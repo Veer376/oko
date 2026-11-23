@@ -15,25 +15,28 @@ final class ScreenPointerStaleWatch {
         case superseded
     }
 
-    static let scrollThreshold: CGFloat = 24.0
-    static let defaultTimeout: TimeInterval = 6.0
+    nonisolated static let scrollThreshold: CGFloat = 24.0
+    nonisolated static let defaultTimeout: TimeInterval = 6.0
 
     private var eventMonitors: [Any] = []
     private var workspaceObservers: [NSObjectProtocol] = []
     private var appObservers: [NSObjectProtocol] = []
     private var timeoutTask: Task<Void, Never>?
-    private var scrolledDistance: CGFloat = 0
+    private var scrollOffset: CGSize = .zero
     private var hasFired = false
     private var onStale: ((Reason) -> Void)?
+    private var onScrollProgress: ((CGSize) -> Void)?
     /// Suppresses `.click` invalidation while a guided `wait_for(event: "click")` is armed.
     var suppressClicks = false
 
     func start(timeout: TimeInterval = ScreenPointerStaleWatch.defaultTimeout,
+               onScrollProgress: (@MainActor (CGSize) -> Void)? = nil,
                onStale: @escaping @MainActor (Reason) -> Void) {
         stop()
         self.onStale = onStale
+        self.onScrollProgress = onScrollProgress
         self.hasFired = false
-        self.scrolledDistance = 0
+        self.scrollOffset = .zero
 
         let clickMask: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
         if let clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: clickMask, handler: { [weak self] _ in
@@ -47,13 +50,11 @@ final class ScreenPointerStaleWatch {
 
         if let scrollMonitor = NSEvent.addGlobalMonitorForEvents(matching: .scrollWheel, handler: { [weak self] event in
             let scale: CGFloat = event.hasPreciseScrollingDeltas ? 1.0 : 12.0
-            let delta = (abs(event.scrollingDeltaX) + abs(event.scrollingDeltaY)) * scale
+            let dx = event.scrollingDeltaX * scale
+            let dy = event.scrollingDeltaY * scale
             Task { @MainActor in
                 guard let self, !self.hasFired else { return }
-                self.scrolledDistance += delta
-                if self.scrolledDistance >= Self.scrollThreshold {
-                    self.fire(.scroll)
-                }
+                self.recordScrollDelta(dx: dx, dy: dy)
             }
         }) {
             eventMonitors.append(scrollMonitor)
@@ -105,6 +106,18 @@ final class ScreenPointerStaleWatch {
         for obs in appObservers { NotificationCenter.default.removeObserver(obs) }
         appObservers.removeAll()
         onStale = nil
+        onScrollProgress = nil
+    }
+
+    /// Accumulates signed scroll offset and fires `.scroll` once vector travel reaches `scrollThreshold`.
+    func recordScrollDelta(dx: CGFloat, dy: CGFloat) {
+        guard !hasFired else { return }
+        scrollOffset.width += dx
+        scrollOffset.height += dy
+        onScrollProgress?(scrollOffset)
+        if hypot(scrollOffset.width, scrollOffset.height) >= Self.scrollThreshold {
+            fire(.scroll)
+        }
     }
 
     private func fire(_ reason: Reason) {

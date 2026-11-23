@@ -9,25 +9,32 @@ final class ModifierShortcutTests: XCTestCase {
     private let shift = CGEventFlags.maskShift.rawValue
     private let control = CGEventFlags.maskControl.rawValue
 
-    func testCommandOptionEitherSideAndEitherOrder() {
+    func testCommandOptionStartsAfterConfirmationAndStaysHeldUntilBothReleased() {
         for first in [cmd, opt] {
             var latch = ModifierHotkeyLatch()
             XCTAssertEqual(latch.sample(flags: 0, at: 0), .none)
             XCTAssertEqual(latch.sample(flags: first, at: 0.01), .none)
-            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.03), .pressed)
-            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.30), .down)
+            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.03), .none)
+            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.06), .none)
+            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.07), .down)
+            XCTAssertTrue(latch.held)
+            // Dropping one key keeps capture active until both keys are released.
+            XCTAssertEqual(latch.sample(flags: first, at: 0.20), .none)
+            XCTAssertTrue(latch.held)
             XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.35), .none)
-            XCTAssertEqual(latch.sample(flags: first, at: 0.5), .up)
+            XCTAssertTrue(latch.held)
+            XCTAssertEqual(latch.sample(flags: 0, at: 0.5), .up)
             XCTAssertFalse(latch.held)
         }
     }
 
-    func testShortChordBecomesTapInsteadOfHold() {
+    func testBriefChordUnderConfirmationIsIgnoredWithoutStarting() {
         var latch = ModifierHotkeyLatch()
         _ = latch.sample(flags: 0, at: 0)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1), .pressed)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1.08), .none)
-        XCTAssertEqual(latch.sample(flags: cmd, at: 1.09), .tapped)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1.00), .none)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1.02), .none)
+        XCTAssertEqual(latch.sample(flags: cmd, at: 1.03), .none)
+        XCTAssertEqual(latch.sample(flags: 0, at: 1.05), .none)
         XCTAssertFalse(latch.held)
     }
 
@@ -38,27 +45,28 @@ final class ModifierShortcutTests: XCTestCase {
             XCTAssertEqual(latch.sample(flags: cmd | opt | extra, at: 1), .none)
             XCTAssertEqual(latch.sample(flags: cmd | opt, at: 2), .none)
             _ = latch.sample(flags: 0, at: 2.1)
-            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 3), .pressed)
-            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 3.3), .down)
+            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 3.00), .none)
+            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 3.05), .down)
             XCTAssertEqual(latch.sample(flags: cmd | opt | extra, at: 3.4), .invalidated)
             XCTAssertEqual(latch.sample(flags: cmd | opt, at: 3.5), .none)
             XCTAssertEqual(latch.sample(flags: cmd, at: 3.6), .none)
             XCTAssertEqual(latch.sample(flags: cmd | opt, at: 3.7), .none)
             _ = latch.sample(flags: 0, at: 3.8)
-            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 4), .pressed)
+            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 4.00), .none)
+            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 4.05), .down)
         }
     }
 
-    func testTapPartialReleaseCannotRearmUntilBothKeysReleased() {
+    func testAbortedCandidatePartialReleaseCannotRearmUntilBothKeysReleased() {
         var latch = ModifierHotkeyLatch()
         _ = latch.sample(flags: 0, at: 0)
-        _ = latch.sample(flags: cmd | opt, at: 1)
-        XCTAssertEqual(latch.sample(flags: opt, at: 1.1), .tapped)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1.2), .none)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1.00), .none)
+        XCTAssertEqual(latch.sample(flags: opt, at: 1.02), .none)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1.05), .none)
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 2), .none)
         _ = latch.sample(flags: 0, at: 2.1)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 3), .pressed)
-        // A busy polling loop may see release after the threshold without a down sample.
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 3.00), .none)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 3.05), .down)
         XCTAssertEqual(latch.sample(flags: 0, at: 3.4), .up)
     }
 
@@ -66,24 +74,24 @@ final class ModifierShortcutTests: XCTestCase {
         var latch = ModifierHotkeyLatch()
         _ = latch.sample(flags: 0, at: 0)
         _ = latch.sample(flags: cmd | opt, at: 0.1)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.38), .down)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.15), .down)
         XCTAssertEqual(latch.sample(flags: 0, at: 0.5), .up)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.6), .pressed)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.9), .down)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.6), .none)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.65), .down)
     }
 
     func testResetDuringHoldRequiresBothModifiersToBeReleased() {
         var latch = ModifierHotkeyLatch()
         _ = latch.sample(flags: 0, at: 0)
         _ = latch.sample(flags: cmd | opt, at: 0.1)
-        _ = latch.sample(flags: cmd | opt, at: 0.38)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.15), .down)
         XCTAssertTrue(latch.cancel(currentFlags: cmd | opt))
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.6), .none)
         XCTAssertEqual(latch.sample(flags: cmd, at: 0.7), .none)
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.9), .none)
         XCTAssertEqual(latch.sample(flags: 0, at: 1.0), .none)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1.2), .pressed)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1.5), .down)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1.2), .none)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1.25), .down)
     }
 
     func testChordAlreadyHeldAtLaunchIsIgnoredUntilNeutral() {
@@ -91,8 +99,8 @@ final class ModifierShortcutTests: XCTestCase {
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1), .none)
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 10), .none)
         XCTAssertEqual(latch.sample(flags: 0, at: 11), .none)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 12), .pressed)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 12.3), .down)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 12.00), .none)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 12.05), .down)
     }
 
     func testTwoHundredRapidValidCycles() {
@@ -111,7 +119,7 @@ final class ModifierShortcutTests: XCTestCase {
                 switch latch.sample(flags: flags, at: instant) {
                 case .down: starts += 1
                 case .up: ends += 1
-                case .pressed, .tapped, .invalidated, .stop, .none: break
+                case .invalidated, .stop, .none: break
                 }
             }
         }
@@ -152,58 +160,60 @@ final class ModifierHotkeyMonitorTests: XCTestCase {
     func testMonitorCancellationIncludesProvisionalCapture() {
         let flags = LockedFlagSource()
         let pair = CGEventFlags.maskCommand.rawValue | CGEventFlags.maskAlternate.rawValue
-        var cancellations = 0, taps = 0
+        var cancellations = 0
         let monitor = ModifierHotkeyMonitor(readFlags: { flags.get() }, onDown: {}, onUp: {},
-            onTap: { taps += 1 }, onCancelled: { cancellations += 1 }, onStatus: { _ in })
+            onCancelled: { cancellations += 1 }, onStatus: { _ in })
         monitor.testSample(flags: 0, at: 0)
         monitor.testSample(flags: pair, at: 1)
         flags.set(pair); monitor.stop()
         monitor.testSample(flags: pair, at: 2)
         monitor.testSample(flags: 0, at: 2.1)
-        XCTAssertEqual(cancellations, 1); XCTAssertEqual(taps, 0)
+        XCTAssertEqual(cancellations, 1)
     }
 
-    func testQuickReleaseLatchesAndHoldReleaseSubmitsWithoutTap() {
+    func testBriefBrushIsIgnoredAndConfirmedHoldReleasesOnlyWhenBothKeysUp() {
         let pair = CGEventFlags.maskCommand.rawValue | CGEventFlags.maskAlternate.rawValue
         var events = [String]()
         let monitor = ModifierHotkeyMonitor(onDown: { events.append("capture") },
-            onUp: { events.append("release") }, onPress: { events.append("interrupt") },
-            onTap: { events.append("tap") }, onCancelled: {}, onStatus: { _ in })
+            onUp: { events.append("release") }, onCancelled: {}, onStatus: { _ in })
         monitor.testSample(flags: 0, at: 0)
-        monitor.testSample(flags: pair, at: 1)
-        XCTAssertEqual(events, ["interrupt"], "Interruption cannot wait for release or the hold threshold")
-        monitor.testSample(flags: pair, at: 1.04)
-        monitor.testSample(flags: 0, at: 1.08)
-        XCTAssertEqual(events, ["interrupt", "tap"])
-        monitor.testSample(flags: pair, at: 2)
-        monitor.testSample(flags: pair, at: 2.3)
-        monitor.testSample(flags: pair, at: 2.35)
-        monitor.testSample(flags: 0, at: 2.4)
-        XCTAssertEqual(events, ["interrupt", "tap", "interrupt", "capture", "release"])
+        monitor.testSample(flags: pair, at: 1.00)
+        monitor.testSample(flags: pair, at: 1.02)
+        monitor.testSample(flags: 0, at: 1.03)
+        XCTAssertTrue(events.isEmpty, "Brief brush under 40ms must not trigger capture")
+        monitor.testSample(flags: pair, at: 2.00)
+        monitor.testSample(flags: pair, at: 2.05)
+        monitor.testSample(flags: CGEventFlags.maskCommand.rawValue, at: 2.20)
+        XCTAssertEqual(events, ["capture"], "Dropping one key must keep capture active")
+        monitor.testSample(flags: 0, at: 2.40)
+        XCTAssertEqual(events, ["capture", "release"])
     }
 
     func testResetAndExtraModifiersDoNotGenerateInterruptions() {
         let pair = CGEventFlags.maskCommand.rawValue | CGEventFlags.maskAlternate.rawValue
         let flags = LockedFlagSource()
-        var presses = 0
-        let monitor = ModifierHotkeyMonitor(readFlags: { flags.get() }, onDown: {}, onUp: {},
-            onPress: { presses += 1 }, onCancelled: {}, onStatus: { _ in })
+        var starts = 0
+        let monitor = ModifierHotkeyMonitor(readFlags: { flags.get() }, onDown: { starts += 1 }, onUp: {},
+            onCancelled: {}, onStatus: { _ in })
         monitor.testSample(flags: 0, at: 0)
         monitor.testSample(flags: pair | CGEventFlags.maskShift.rawValue, at: 1)
         monitor.testSample(flags: pair | CGEventFlags.maskControl.rawValue, at: 2)
-        XCTAssertEqual(presses, 0)
+        XCTAssertEqual(starts, 0)
         monitor.testSample(flags: 0, at: 2.5)
         monitor.testSample(flags: pair, at: 3)
-        XCTAssertEqual(presses, 1)
+        monitor.testSample(flags: pair, at: 3.05)
+        XCTAssertEqual(starts, 1)
         flags.set(pair)
         monitor.resetHeldState()
         monitor.testSample(flags: pair, at: 4)
         monitor.testSample(flags: CGEventFlags.maskCommand.rawValue, at: 5)
         monitor.testSample(flags: pair, at: 6)
-        XCTAssertEqual(presses, 1)
+        monitor.testSample(flags: pair, at: 6.05)
+        XCTAssertEqual(starts, 1)
         monitor.testSample(flags: 0, at: 7)
         monitor.testSample(flags: pair, at: 8)
-        XCTAssertEqual(presses, 2)
+        monitor.testSample(flags: pair, at: 8.05)
+        XCTAssertEqual(starts, 2)
     }
 
     func testActualMonitorCallbackWiringUsingInjectedModifierState() {

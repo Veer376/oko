@@ -1,0 +1,18 @@
+{
+  "id": "04",
+  "title": "Steps",
+  "say": "How do I make cold brew?",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "words"
+  ],
+  "good_answer": "About four steps (grind coarse, stir into cold water, steep 12 to 18 hours, strain and dilute), each appearing as its sentence is spoken.",
+  "used_in": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q5"
+  ],
+  "how_often": null
+}

@@ -15,6 +15,7 @@ Computer use runs through Oko’s bundled native driver and JavaScriptCore helpe
 - [Documentation index](docs/README.md)
 - [Agent code and runtime ownership](Sources/Agent/README.md)
 - [Tests and verification](Tests/README.md)
+- [Evals](evals/README.md)
 - [Computer-use module](ComputerUse/README.md)
 - [Visual design](Design/README.md)
 

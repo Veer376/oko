@@ -1,0 +1,25 @@
+{
+  "id": "05",
+  "title": "A comparison",
+  "say": "MacBook Air or MacBook Pro for video editing?",
+  "screen": "desktop",
+  "given": [
+    "MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.",
+    "MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999."
+  ],
+  "needs": [
+    "words"
+  ],
+  "good_answer": "A side-by-side comparison of 4 to 6 rows (chip, graphics, memory, cooling, ports, price), then a clear pick: the Pro for video editing, for its graphics, fan and SD card slot. The pick is marked.",
+  "point_at": [
+    "MacBook Pro"
+  ],
+  "used_in": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "Q5"
+  ],
+  "how_often": null
+}

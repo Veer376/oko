@@ -11,7 +11,7 @@ final class ShortcutSoundPlayer {
     enum Cue: CaseIterable, Equatable {
         /// Command+Option engaged to start voice capture.
         case press
-        /// Hold released (including accidental single-key drop) or latched capture stopped.
+        /// Both Command and Option released to submit capture.
         case release
         /// Extra modifier invalidated capture or Control+Option stopped the interaction.
         case cancel

@@ -3,10 +3,8 @@ import CoreGraphics
 import Foundation
 
 enum ModifierHotkeyEvent: Equatable {
-    case pressed // Begin provisional capture immediately.
-    case down // Hold threshold crossed; release will submit.
-    case tapped // Short release latches capture on.
-    case up // Hold release submits.
+    case down // Start confirmation crossed; capture active while either key remains held.
+    case up // Both Command and Option released; submits capture.
     case invalidated // Extra modifier cancels this capture without submitting.
     case stop // Control + Option cancels the whole interaction.
     case none
@@ -15,7 +13,9 @@ enum ModifierHotkeyEvent: Equatable {
 /// Generic (left- or right-hand) Command + Option, with no event tap,
 /// global keyboard monitor or TCC permission dependency.
 ///
-/// A short chord toggles listening; a sustained chord retains hold-to-talk.
+/// Hold-to-talk only: both Command and Option must be held for `startConfirmation`
+/// to begin capture; once active, capture continues as long as either key stays
+/// held and ends only when both are released.
 /// Using a monotonic clock makes press/release and sleep timing deterministic.
 struct ModifierHotkeyLatch {
     private(set) var held = false
@@ -25,7 +25,7 @@ struct ModifierHotkeyLatch {
     static let command = CGEventFlags.maskCommand.rawValue
     static let option = CGEventFlags.maskAlternate.rawValue
     static let forbidden = CGEventFlags.maskShift.rawValue | CGEventFlags.maskControl.rawValue
-    static let holdThreshold: TimeInterval = 0.25
+    static let startConfirmation: TimeInterval = 0.04
 
     static func isExactChord(_ flags: UInt64) -> Bool {
         let pair = command | option
@@ -38,34 +38,41 @@ struct ModifierHotkeyLatch {
 
     /// Samples the login session's aggregate modifier flags, not keystrokes.
     mutating func sample(flags: UInt64, at time: TimeInterval) -> ModifierHotkeyEvent {
-        let exact = Self.isExactChord(flags)
         if requireNeutral {
             if !Self.isEitherHeld(flags) { requireNeutral = false }
             return .none
         }
-        if !exact, held || candidateSince != nil {
-            let wasHold = held || time - (candidateSince ?? time) >= Self.holdThreshold
-            held = false
-            candidateSince = nil
-            requireNeutral = Self.isEitherHeld(flags)
-            if flags & Self.forbidden != 0 { return .invalidated }
-            return wasHold ? .up : .tapped
-        }
-        if held { return .none }
-        guard exact else {
-            if flags & (Self.command | Self.option) == (Self.command | Self.option) {
-                requireNeutral = true
+        if held {
+            if flags & Self.forbidden != 0 {
+                held = false
+                requireNeutral = Self.isEitherHeld(flags)
+                return .invalidated
+            }
+            if !Self.isEitherHeld(flags) {
+                held = false
+                return .up
             }
             return .none
         }
-        guard let since = candidateSince else {
-            candidateSince = time
-            return .pressed
+        if Self.isExactChord(flags) {
+            guard let since = candidateSince else {
+                candidateSince = time
+                return .none
+            }
+            guard time - since >= Self.startConfirmation else { return .none }
+            candidateSince = nil
+            held = true
+            return .down
         }
-        guard time - since >= Self.holdThreshold else { return .none }
-        candidateSince = nil
-        held = true
-        return .down
+        if candidateSince != nil {
+            candidateSince = nil
+            requireNeutral = Self.isEitherHeld(flags)
+            return .none
+        }
+        if flags & (Self.command | Self.option) == (Self.command | Self.option) {
+            requireNeutral = true
+        }
+        return .none
     }
 
     @discardableResult
@@ -141,8 +148,6 @@ final class ModifierHotkeyMonitor {
     private let clock: @Sendable () -> TimeInterval
     private let onDown: @MainActor () -> Void
     private let onUp: @MainActor () -> Void
-    private let onPress: @MainActor () -> Void
-    private let onTap: @MainActor () -> Void
     private let onInvalidated: @MainActor () -> Void
     private let onStop: @MainActor () -> Void
     private let onCancelled: @MainActor () -> Void
@@ -165,8 +170,6 @@ final class ModifierHotkeyMonitor {
         },
         onDown: @escaping @MainActor () -> Void,
         onUp: @escaping @MainActor () -> Void,
-        onPress: @escaping @MainActor () -> Void = {},
-        onTap: @escaping @MainActor () -> Void = {},
         onInvalidated: @escaping @MainActor () -> Void = {},
         onStop: @escaping @MainActor () -> Void = {},
         onCancelled: @escaping @MainActor () -> Void,
@@ -177,8 +180,6 @@ final class ModifierHotkeyMonitor {
         self.clock = clock
         self.onDown = onDown
         self.onUp = onUp
-        self.onPress = onPress
-        self.onTap = onTap
         self.onInvalidated = onInvalidated
         self.onStop = onStop
         self.onCancelled = onCancelled
@@ -200,7 +201,7 @@ final class ModifierHotkeyMonitor {
             while !Task.isCancelled {
                 guard let self else { return }
                 self.poll()
-                do { try await Task.sleep(for: .milliseconds(25)) }
+                do { try await Task.sleep(for: .milliseconds(15)) }
                 catch { return }
             }
         }
@@ -241,19 +242,13 @@ final class ModifierHotkeyMonitor {
 
     private func dispatch(_ next: ModifierHotkeyEvent) {
         switch next {
-        case .pressed:
-            diagnostics.recognizedChords += 1
-            diagnostics.lastTransition = "Talk pressed; tap or hold"
-            onPress()
         case .down:
+            diagnostics.recognizedChords += 1
             diagnostics.lastTransition = "Hold-to-talk recognized"
             onDown()
         case .up:
             diagnostics.lastTransition = "Shortcut released"
             onUp()
-        case .tapped:
-            diagnostics.lastTransition = "Tap released; toggle listening"
-            onTap()
         case .invalidated:
             diagnostics.lastTransition = "Talk chord cancelled by extra modifier"
             onInvalidated()

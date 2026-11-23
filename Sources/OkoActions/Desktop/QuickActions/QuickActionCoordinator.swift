@@ -258,6 +258,7 @@ final class QuickActionCoordinator {
                     }
                     await self.typeAndVerify(text: text, submit: submit, pid: targetPID,
                                              beforeValue: focused?.value, cleanLabel: cleanLabel,
+                                             at: freshMapped, signature: signature,
                                              targetSubmission: targetSubmission, context: context)
                 }
             }
@@ -288,10 +289,12 @@ final class QuickActionCoordinator {
         }
 
         let targetSubmission = context.submission
+        let fallbackSignature = snapshot?.signature
         pendingTask = Task { @MainActor [weak self] in
             guard let self, !Task.isCancelled, self.activeSubmission == targetSubmission else { return }
             await self.typeAndVerify(text: text, submit: submit, pid: targetPID,
                                      beforeValue: beforeFocus?.value, cleanLabel: cleanLabel,
+                                     at: nil, signature: fallbackSignature,
                                      targetSubmission: targetSubmission, context: context)
         }
     }
@@ -310,8 +313,12 @@ final class QuickActionCoordinator {
     }
 
     private func typeAndVerify(text: String, submit: Bool, pid: Int32?, beforeValue: String?,
-                               cleanLabel: String?, targetSubmission: AgentSubmissionIdentity,
+                               cleanLabel: String?, at mapped: DisplayCoordinateMapper.MappedPoint?,
+                               signature: DisplaySignature?, targetSubmission: AgentSubmissionIdentity,
                                context: OkoActionContext) async {
+        if let signature {
+            presenter.showTypedText(text: text, submit: submit, at: mapped, signature: signature)
+        }
         await injector.typeText(text, submit: false)
         try? await Task.sleep(for: .milliseconds(120))
         guard !Task.isCancelled, activeSubmission == targetSubmission else { return }
@@ -367,9 +374,10 @@ final class QuickActionCoordinator {
             }
         }
 
-        injector.pressKey(combo)
         let cleanLabel = Self.cleanLabel(label)
         let summary = cleanLabel ?? "Pressed \(combo.displayLabel)"
+        presenter.showKeyPress(combo: combo, label: summary, signature: snapshots.current?.signature)
+        injector.pressKey(combo)
         record(.done, kind: .quickPressKey, message: summary, event: "quickActionExecuted", context: context)
     }
 

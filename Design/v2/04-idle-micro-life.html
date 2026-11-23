@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="v2-pillar" content="Eyes & Presence" />
+  <meta name="v2-title" content="Idle Micro-Life — Circadian Stillness & Peripheral Presence" />
+  <meta name="v2-summary" content="Reimagines Oko's resting state as a four-tier stillness continuum with asymmetric biological breathing, context-coupled peripheral restraint, and whisper-quiet micro-behaviors that feel alive without ever competing for attention." />
+  <title>Oko v2 · 04 Idle Micro-Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ground: #000000; --surface: #090909; --elevated: #111111; --ink: #F4F3EE; --ink-mute: rgba(244, 243, 238, 0.56); --ink-faint: rgba(244, 243, 238, 0.30); --ink-hair: rgba(244, 243, 238, 0.10); --ink-wash: rgba(244, 243, 238, 0.08); --ink-wash-strong: rgba(244, 243, 238, 0.14); --attention: #F2B25C; --attention-soft: rgba(242, 178, 92, 0.16); --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; --font-mono: "Geist Mono", "SF Mono", ui-monospace, monospace; --radius-shell: 22px; --radius-card: 12px; --radius-control: 9px; --ease-spring: cubic-bezier(0.22, 1, 0.36, 1); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden; }
+    .menubar-shell { position: sticky; top: 0; z-index: 40; height: 36px; display: flex; align-items: flex-start; justify-content: center; background: linear-gradient(180deg, rgba(16, 16, 17, 0.92) 0%, rgba(10, 10, 11, 0.72) 100%); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--ink-hair); padding: 0 20px; user-select: none; }
+    .menubar-side { flex: 1; height: 100%; display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--ink-mute); letter-spacing: -0.01em; }
+    .menubar-side.right { justify-content: flex-end; font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }
+    .menubar-app { color: var(--ink); font-weight: 600; }
+    .live-notch { position: relative; width: 244px; height: 34px; background: #000000; border-bottom-left-radius: 13px; border-bottom-right-radius: 13px; display: flex; align-items: center; justify-content: space-between; padding: 0 13px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65); transition: width 260ms var(--ease-spring); cursor: pointer; }
+    .live-notch::before, .live-notch::after { content: ""; position: absolute; top: 0; width: 10px; height: 10px; pointer-events: none; }
+    .live-notch::before { left: -10px; background: radial-gradient(circle at 0 100%, transparent 10px, #000000 10.5px); }
+    .live-notch::after { right: -10px; background: radial-gradient(circle at 100% 100%, transparent 10px, #000000 10.5px); }
+    .notch-camera { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #1c2430 0%, #07090c 60%, #000000 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+    .notch-eye-slot { width: 34px; height: 22px; display: flex; align-items: center; justify-content: center; }
+    .notch-right-slot { width: 34px; height: 22px; display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+    .notch-pill-dot { width: 5px; height: 9px; border-radius: 3px; background: var(--ink-faint); transform: rotate(3deg); transition: background 240ms ease, opacity 240ms ease, height 240ms ease; }
+    .notch-pill-dot.amber { background: var(--attention); }
+    .page { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 20px; }
+    .study-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--ink-hair); }
+    .eyebrow { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 6px; }
+    h1 { font-size: 22px; font-weight: 500; letter-spacing: -0.025em; color: var(--ink); line-height: 1.2; }
+    .thesis { margin-top: 6px; max-width: 640px; font-size: 13.5px; color: var(--ink-mute); line-height: 1.5; }
+    .header-toggles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    button, .chip { font-family: inherit; color: var(--ink); background: transparent; border: 1px solid var(--ink-hair); border-radius: var(--radius-control); cursor: pointer; transition: background 140ms ease, border-color 140ms ease, transform 120ms var(--ease-spring), color 140ms ease; user-select: none; }
+    button:hover { background: var(--ink-wash); border-color: rgba(244, 243, 238, 0.18); } button:active { transform: scale(0.95); } button:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+    .pill-btn { height: 30px; padding: 0 11px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; color: var(--ink-mute); }
+    .pill-btn.active { background: var(--ink); color: var(--ground); border-color: var(--ink); font-weight: 500; } .pill-btn.active:hover { background: #ffffff; }
+    .kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 4px; border-radius: 4px; background: rgba(244, 243, 238, 0.10); color: inherit; }
+    .pill-btn.active .kbd { background: rgba(0, 0, 0, 0.14); }
+    .studio-grid { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(320px, 0.92fr); gap: 16px; align-items: start; }
+    @media (max-width: 920px) { .studio-grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--ink-hair); border-radius: var(--radius-shell); overflow: hidden; }
+    .hero-stage { position: relative; background: #000000; height: 360px; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: crosshair; }
+    .hero-stage canvas { display: block; width: 100%; height: 100%; }
+    .stage-overlay-top { position: absolute; top: 16px; left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+    .stage-badge { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-mute); display: inline-flex; align-items: center; gap: 8px; background: rgba(12, 12, 12, 0.72); border: 1px solid var(--ink-hair); padding: 4px 10px; border-radius: 999px; backdrop-filter: blur(10px); }
+    .state-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); transition: background 240ms ease, opacity 240ms ease; } .state-dot.amber { background: var(--attention); }
+    .stage-overlay-bottom { position: absolute; bottom: 14px; left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }
+    .active-behavior-tag { color: var(--ink); opacity: 0; transform: translateY(3px); transition: opacity 220ms ease, transform 220ms var(--ease-spring); } .active-behavior-tag.visible { opacity: 1; transform: translateY(0); }
+    .specimens-strip { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink-hair); background: var(--surface); }
+    .specimen { padding: 14px 16px; display: flex; align-items: center; gap: 14px; border-right: 1px solid var(--ink-hair); } .specimen:last-child { border-right: none; }
+    .specimen-frame { background: #000000; border: 1px solid var(--ink-hair); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .specimen-frame.notch-mini { width: 64px; height: 30px; border-radius: 10px; } .specimen-frame.app-icon { width: 52px; height: 52px; border-radius: 13px; box-shadow: inset 0 1px 0 rgba(244, 243, 238, 0.12); } .specimen-frame.tab-icon { width: 30px; height: 30px; border-radius: 7px; }
+    .specimen-meta { min-width: 0; } .specimen-title { font-size: 12px; font-weight: 500; color: var(--ink); } .specimen-sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); margin-top: 1px; }
+    .telemetry-section { border-top: 1px solid var(--ink-hair); padding: 14px 18px 16px; background: #050505; display: flex; flex-direction: column; gap: 10px; }
+    .telemetry-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .section-label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+    .telemetry-stats { display: flex; flex-wrap: wrap; gap: 14px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-mute); }
+    .telemetry-stats span strong { color: var(--ink); font-weight: 500; } .telemetry-stats span.warn strong { color: var(--attention); }
+    .wave-wrap { height: 68px; width: 100%; border-radius: 8px; background: #000000; border: 1px solid var(--ink-hair); overflow: hidden; }
+    .wave-wrap canvas { display: block; width: 100%; height: 100%; }
+    .console { display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--ink-hair); border-radius: var(--radius-shell); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-title { font-size: 13px; font-weight: 500; color: var(--ink); } .mono-val { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-mute); }
+    .tier-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .tier-pill { padding: 7px 6px; text-align: center; font-size: 11.5px; color: var(--ink-mute); border-radius: var(--radius-control); display: flex; flex-direction: column; gap: 2px; }
+    .tier-pill small { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-faint); }
+    .tier-pill.active { background: var(--ink-wash-strong); border-color: rgba(244, 243, 238, 0.28); color: var(--ink); } .tier-pill.active small { color: var(--ink-mute); }
+    .scrubber-row { display: flex; flex-direction: column; gap: 8px; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 999px; background: var(--ink-hair); outline: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 2px solid #000000; box-shadow: 0 0 0 1px rgba(244, 243, 238, 0.35); transition: transform 120ms var(--ease-spring); }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    .speed-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .speed-group { display: flex; gap: 4px; }
+    .mini-btn { height: 25px; padding: 0 9px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-mute); border-radius: 7px; }
+    .mini-btn.active { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+    .tier-caption { font-size: 12px; color: var(--ink-mute); line-height: 1.45; padding: 9px 11px; border-radius: var(--radius-control); background: rgba(244, 243, 238, 0.035); border: 1px solid rgba(244, 243, 238, 0.06); }
+    .context-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .ctx-btn { padding: 9px 11px; text-align: left; display: flex; flex-direction: column; gap: 2px; border-radius: var(--radius-control); }
+    .ctx-btn strong { font-size: 12px; font-weight: 500; color: var(--ink); } .ctx-btn span { font-size: 11px; color: var(--ink-faint); }
+    .ctx-btn.active { background: var(--ink-wash-strong); border-color: rgba(244, 243, 238, 0.30); } .ctx-btn.active span { color: var(--ink-mute); }
+    .ctx-btn.amber-active { background: var(--attention-soft); border-color: rgba(242, 178, 92, 0.45); } .ctx-btn.amber-active strong { color: var(--attention); }
+    .stimuli-row { display: flex; gap: 6px; padding-top: 2px; }
+    .stim-btn { flex: 1; height: 30px; font-size: 12px; color: var(--ink-mute); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .bit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .bit-btn { position: relative; overflow: hidden; padding: 9px 11px; text-align: left; display: flex; flex-direction: column; gap: 2px; border-radius: var(--radius-control); }
+    .bit-btn::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: var(--prog, 0%); background: var(--ink); opacity: 0.7; transition: width 60ms linear; }
+    .bit-btn.playing { background: var(--ink-wash-strong); border-color: rgba(244, 243, 238, 0.32); }
+    .bit-btn strong { font-size: 12px; font-weight: 500; color: var(--ink); } .bit-btn span { font-size: 11px; color: var(--ink-faint); }
+    .notes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 4px; }
+    @media (max-width: 820px) { .notes-grid, .specimens-strip { grid-template-columns: 1fr; } .specimen { border-right: none; border-bottom: 1px solid var(--ink-hair); } .specimen:last-child { border-bottom: none; } }
+    .note-card { background: var(--surface); border: 1px solid var(--ink-hair); border-radius: var(--radius-card); padding: 16px 18px; }
+    .note-card h3 { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+    .note-card p { font-size: 12.5px; color: var(--ink-mute); line-height: 1.55; }
+    .note-num { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <header class="menubar-shell" aria-label="Simulated macOS menu bar with live Oko notch">
+    <div class="menubar-side"><span class="menubar-app">Xcode</span><span>File</span><span>Edit</span><span>View</span></div>
+    <div class="live-notch" id="liveNotch" title="Click to wake Oko">
+      <div class="notch-eye-slot"><canvas id="notchTopCanvas" width="68" height="44" style="width:34px;height:22px;"></canvas></div>
+      <div class="notch-camera" aria-hidden="true"></div>
+      <div class="notch-right-slot"><div class="notch-pill-dot" id="notchDot"></div></div>
+    </div>
+    <div class="menubar-side right"><span id="menuTierLabel">PRESENT</span><span id="menuClock">23:47</span></div>
+  </header>
+  <main class="page">
+    <section class="study-header">
+      <div>
+        <div class="eyebrow">Oko v2 · Eyes &amp; Presence · Exploration 04</div>
+        <h1>Idle Micro-Life</h1>
+        <p class="thesis">Rest is not a fixed loop. Over minutes of quiet company, Oko slows its asymmetric breath, narrows its peripheral gaze, and drifts into a light doze—staying quietly alive without ever pulling your eyes from work.</p>
+      </div>
+      <div class="header-toggles">
+        <button class="pill-btn" id="btnGeometry">Geometry: <span id="geoLabel">Capsule</span></button>
+        <button class="pill-btn" id="btnOptics">Sphere Optics <span class="kbd">G</span></button>
+        <button class="pill-btn" id="btnSlow">Slow <span class="kbd">S</span></button>
+        <button class="pill-btn" id="btnReduced">Reduce Motion</button>
+      </div>
+    </section>
+    <section class="studio-grid">
+      <div class="panel">
+        <div class="hero-stage" id="heroStage">
+          <canvas id="heroCanvas"></canvas>
+          <div class="stage-overlay-top">
+            <div class="stage-badge"><span class="state-dot" id="stageDot"></span><span id="stageTierName">Present · 0:00</span></div>
+            <div class="stage-badge" id="stageContextBadge">Quiet Desk</div>
+          </div>
+          <div class="stage-overlay-bottom">
+            <span id="stagePointerHint">Move cursor across the stage to test peripheral tracking</span>
+            <span class="active-behavior-tag" id="activeBehaviorTag"></span>
+          </div>
+        </div>
+        <div class="specimens-strip">
+          <div class="specimen"><div class="specimen-frame notch-mini"><canvas id="specNotch" width="128" height="60" style="width:64px;height:30px;"></canvas></div><div class="specimen-meta"><div class="specimen-title">Notch Shoulder</div><div class="specimen-sub">15 pt · +20% weight</div></div></div>
+          <div class="specimen"><div class="specimen-frame app-icon"><canvas id="specApp" width="104" height="104" style="width:52px;height:52px;"></canvas></div><div class="specimen-meta"><div class="specimen-title">App Icon</div><div class="specimen-sub">64 px · full optics</div></div></div>
+          <div class="specimen"><div class="specimen-frame tab-icon"><canvas id="specTab" width="60" height="60" style="width:30px;height:30px;"></canvas></div><div class="specimen-meta"><div class="specimen-title">Tab / Menu</div><div class="specimen-sub">16 px · micro calm</div></div></div>
+        </div>
+        <div class="telemetry-section">
+          <div class="telemetry-header">
+            <span class="section-label">Respiratory Curve &amp; Peripheral Budget</span>
+            <div class="telemetry-stats">
+              <span>Phase <strong id="statBreathPhase">INHALE</strong></span>
+              <span>Cycle <strong id="statCycle">4.8s</strong></span>
+              <span id="statBudgetWrap">Motion <strong id="statMotion">0.4 °/s</strong></span>
+              <span>Next Blink <strong id="statBlink">3.2s</strong></span>
+            </div>
+          </div>
+          <div class="wave-wrap"><canvas id="waveCanvas"></canvas></div>
+        </div>
+      </div>
+      <aside class="console">
+        <div class="card">
+          <div class="card-head"><span class="card-title">Stillness Continuum</span><span class="mono-val" id="idleClockLabel">0:00 elapsed</span></div>
+          <div class="tier-pills" id="tierPills">
+            <button class="tier-pill active" data-sec="0">Present<small>0:00</small></button>
+            <button class="tier-pill" data-sec="45">Settled<small>0:45</small></button>
+            <button class="tier-pill" data-sec="155">Drowsy<small>2:35</small></button>
+            <button class="tier-pill" data-sec="320">Doze<small>5:20</small></button>
+          </div>
+          <div class="scrubber-row">
+            <input type="range" id="idleScrubber" min="0" max="360" step="1" value="0" aria-label="Idle elapsed seconds" />
+            <div class="speed-row">
+              <div class="speed-group" id="speedGroup">
+                <button class="mini-btn" data-speed="0">Hold</button>
+                <button class="mini-btn active" data-speed="1">1×</button>
+                <button class="mini-btn" data-speed="6">6×</button>
+                <button class="mini-btn" data-speed="20">20×</button>
+              </div>
+              <button class="mini-btn" id="btnWake">Graceful Wake</button>
+            </div>
+          </div>
+          <div class="tier-caption" id="tierCaption">Freshly idle after a turn. Full warm ink, responsive pointer tracking, and soft saccadic glances.</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">Desk Context</span><span class="section-label">Ambient Coupling</span></div>
+          <div class="context-grid">
+            <button class="ctx-btn active" id="ctxQuiet"><strong>Quiet Desk</strong><span>Balanced peripheral life</span></button>
+            <button class="ctx-btn" id="ctxTyping"><strong>Deep Typing</strong><span>Breath only, zero glances</span></button>
+            <button class="ctx-btn active" id="ctxMagnet"><strong>Pointer Magnet</strong><span>Softly tracks cursor</span></button>
+            <button class="ctx-btn" id="ctxAmber"><strong>Unanswered (45s)</strong><span>Amber light + drowsy drift</span></button>
+          </div>
+          <div class="stimuli-row"><button class="stim-btn" id="stimTap">Ambient Tap</button><button class="stim-btn" id="stimSwitch">Window Switch</button></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">Micro-Behavior Vocabulary</span><span class="section-label">Click to audition</span></div>
+          <div class="bit-grid" id="bitGrid">
+            <button class="bit-btn" data-bit="doubleBlink"><strong>Double-Blink Reset</strong><span>Asymmetric 15ms phase lag</span></button>
+            <button class="bit-btn" data-bit="horizonDrift"><strong>Horizon Drift</strong><span>Slow spherical gaze wander</span></button>
+            <button class="bit-btn" data-bit="deepSigh"><strong>Deep Sigh</strong><span>1.35× crest, slow release</span></button>
+            <button class="bit-btn" data-bit="microSquint"><strong>Micro-Squint</strong><span>Quiet focus, 14° slant</span></button>
+            <button class="bit-btn" data-bit="sleepyLag"><strong>Sleepy Lag Blink</strong><span>Heavy 45ms staggered lids</span></button>
+            <button class="bit-btn" data-bit="notchPeek"><strong>Notch-Edge Peek</strong><span>Flattens on lower rim</span></button>
+            <button class="bit-btn" data-bit="halfWake"><strong>Half-Wake Check</strong><span>One eye cracks open in doze</span></button>
+            <button class="bit-btn" data-bit="softPerk"><strong>Ambient Ear-Perk</strong><span>90ms lift, calm settle</span></button>
+          </div>
+        </div>
+      </aside>
+    </section>
+    <section class="notes-grid" aria-label="v2 design rationale">
+      <article class="note-card"><div class="note-num">01 · RESPIRATION</div><h3>Asymmetric breath, not a sine wave</h3><p>Mechanical loops fatigue peripheral vision. v2 replaces symmetric sine breathing with a four-phase cycle—gentle rise, buoyant crest, longer exhale, and a quiet resting trough—whose period lengthens naturally from 4.8 s to 7.2 s as stillness deepens.</p></article>
+      <article class="note-card"><div class="note-num">02 · CONTINUUM</div><h3>Four stillness tiers over one session</h3><p>Instead of jumping between alert idle and a cartoonish bus-nod, Oko eases across Present, Settled, Drowsy, and Deep Doze. Luminance softens from 100% to 42% ink, lids settle with gravity, and waking is a soft blink-open rather than a startle.</p></article>
+      <article class="note-card"><div class="note-num">03 · RESTRAINT</div><h3>Coupled to your focus budget</h3><p>Peripheral vision is tuned to sudden motion. During active typing, Oko freezes glances and micro-behaviors entirely, keeping motion under 0.5 °/s. When you pause or sweep near the notch, curiosity returns on springs.</p></article>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const UNIT = 100, TAU = Math.PI * 2, INK = [244, 243, 238], AMBER_TONE = [[255, 224, 143], [245, 176, 76], [255, 139, 74], [245, 176, 76]];
+      const GEOMETRIES = { capsule: { ratio: 0.62, gap: 1.10, tilt: 0, slant: 28, label: 'Capsule' }, classic: { ratio: 0.43, gap: 0.92, tilt: 3, slant: 30, label: 'Classic' } };
+      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), lerp = (a, b, t) => a + (b - a) * t, smooth = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, span = (s, from, to, edge = 0.16) => smooth((s - from) / edge) * (1 - smooth((s - (to - edge)) / edge));
+      class Spring { constructor(x, omega, zeta) { this.x = x; this.v = 0; this.target = x; this.omega = omega; this.zeta = zeta; } step(dt) { const w = this.omega; this.v += (-2 * this.zeta * w * this.v - w * w * (this.x - this.target)) * dt; this.x += this.v * dt; if (!Number.isFinite(this.x + this.v)) { this.x = this.target; this.v = 0; } } }
+      function clipPoly(poly, f) { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b); if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t)]); } } return out; }
+      function breathCurve(phase) { const p = ((phase % 1) + 1) % 1; if (p < 0.30) return { val: Math.sin((p / 0.30) * Math.PI * 0.5) ** 1.35, label: 'INHALE' }; if (p < 0.38) return { val: 1 - 0.03 * smooth((p - 0.30) / 0.08), label: 'CREST' }; if (p < 0.80) return { val: lerp(0.97, 0, 1 - Math.pow(1 - (p - 0.38) / 0.42, 2.1)), label: 'EXHALE' }; return { val: 0, label: 'TROUGH' }; }
+      const TIERS = [
+        { id: 'present', name: 'Present', start: 0, caption: 'Freshly idle after a turn. Full warm ink, responsive pointer tracking, and soft saccadic glances.' },
+        { id: 'settled', name: 'Settled', start: 25, caption: 'Quiet company while you work. Gaze narrows near the horizon, luminance softens 8%, and idle stays whisper-calm.' },
+        { id: 'drowsy', name: 'Drowsy Drift', start: 120, caption: 'Gravitational surrender. Lids settle slowly, blinks hang longer with slight left-right lag, and breath lengthens.' },
+        { id: 'doze', name: 'Deep Doze', start: 300, caption: 'Two low crescents resting on the notch floor at 42% ink, breathing on a 7.2 s tide with rare half-wake peeks.' },
+      ];
+      const getTier = (s) => s >= 300 ? TIERS[3] : s >= 120 ? TIERS[2] : s >= 25 ? TIERS[1] : TIERS[0];
+      const BEHAVIORS = {
+        doubleBlink: { label: 'Double-Blink Reset', duration: 0.72, start(s) { s.done = {}; }, tick(rig, t, s) { if (!s.done.b1) { s.done.b1 = true; rig.triggerBlink({ hold: 0.045, lag: 0.015, depth: 1 }); } if (t > 0.27 && !s.done.b2) { s.done.b2 = true; rig.triggerBlink({ hold: 0.055, lag: -0.014, depth: 1 }); } return t >= this.duration; } },
+        horizonDrift: { label: 'Horizon Drift', duration: 3.1, start(s, rig) { s.dir = Math.random() < 0.5 ? -1 : 1; s.done = {}; rig.setGaze(s.dir * 0.56, 0.14); }, tick(rig, t, s) { const k = span(t, 0, 2.9, 0.55); rig.add.roll += s.dir * 3.2 * k; rig.add.lid += 0.08 * k; if (t > 2.35 && !s.done.ret) { s.done.ret = true; rig.triggerBlink({ hold: 0.04, lag: 0.01 }); rig.setGaze(0, 0); } return t >= this.duration; } },
+        deepSigh: { label: 'Deep Sigh', duration: 3.6, start(s) { s.done = {}; }, tick(rig, t) { const lift = t < 1.1 ? smooth(t / 1.1) : t < 1.45 ? 1 : 1 - smooth((t - 1.45) / 2.15); rig.add.h += 0.085 * lift; rig.add.w -= 0.025 * lift; rig.add.py -= 0.045 * lift; const release = span(t, 1.4, 3.4, 0.45); rig.add.lid += 0.16 * release; rig.add.dim -= 0.07 * release; rig.add.py += 0.03 * release; return t >= this.duration; } },
+        microSquint: { label: 'Micro-Squint (Focus)', duration: 1.75, start(s) { s.dir = Math.random() < 0.5 ? -1 : 1; }, tick(rig, t, s) { const k = span(t, 0, 1.75, 0.28); rig.add.lid += 0.26 * k; rig.add.slant += 0.65 * k; rig.add.h -= 0.11 * k; rig.add.w += 0.03 * k; rig.add.scale += 0.035 * k; rig.add.roll += s.dir * 2.5 * k; return t >= this.duration; } },
+        sleepyLag: { label: 'Sleepy Lag Blink', duration: 1.55, start(s, rig) { s.done = {}; rig.triggerBlink({ hold: 0.28, lag: 0.048, slow: true }); }, tick(rig, t) { const k = span(t, 0, 1.45, 0.3); rig.add.py += 0.065 * k; rig.add.roll += 4.5 * k; rig.add.lid += 0.22 * k; return t >= this.duration; } },
+        notchPeek: { label: 'Notch-Edge Peek', duration: 2.35, start(s, rig) { s.done = {}; rig.setGaze(lerp(-0.18, 0.18, Math.random()), 0.78); }, tick(rig, t, s) { const k = span(t, 0, 2.2, 0.35); rig.add.py += 0.09 * k; rig.add.h -= 0.08 * k; if (t > 1.75 && !s.done.back) { s.done.back = true; rig.setGaze(0, 0); } return t >= this.duration; } },
+        halfWake: { label: 'Half-Wake Check', duration: 2.5, start(s, rig) { s.eyeIdx = Math.random() < 0.5 ? 0 : 1; s.done = {}; rig.setGaze(s.eyeIdx ? 0.38 : -0.38, 0.08); }, tick(rig, t, s) { const k = span(t, 0.1, 2.2, 0.42); rig.add.forceDozePeek = { eyeIdx: s.eyeIdx, amount: k }; rig.add.roll += (s.eyeIdx ? -4 : 4) * k; if (t > 1.9 && !s.done.back) { s.done.back = true; rig.setGaze(0, 0); } return t >= this.duration; } },
+        softPerk: { label: 'Ambient Ear-Perk', duration: 1.35, start(s, rig) { s.dir = Math.random() < 0.5 ? -1 : 1; s.done = {}; rig.setGaze(s.dir * 0.24, -0.14); }, tick(rig, t, s) { const k = smooth(t / 0.12) * (1 - smooth((t - 0.22) / 1.05)); rig.add.h += 0.11 * k; rig.add.w += 0.03 * k; rig.add.py -= 0.055 * k; rig.add.roll += s.dir * 3.8 * k; rig.add.lid -= 0.35 * k; if (t > 0.85 && !s.done.back) { s.done.back = true; rig.setGaze(0, 0); } return t >= this.duration; } },
+      };
+      class OkoIdleRig {
+        constructor() {
+          this.geoKey = 'capsule'; this.idleSec = 0; this.timeSpeed = 1; this.slowMotion = false; this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false; this.showOptics = false;
+          this.deepTyping = false; this.pointerMagnet = true; this.amberWaiting = false; this.t = 0; this.breathPhase = 0; this.breathPeriod = 4.8; this.breathInfo = { val: 0, label: 'INHALE' };
+          this.pointer = { x: 0, y: 0, active: false, lastMove: -10 }; this.gazeTarget = { x: 0, y: 0 }; this.nextGazeAt = 2.4; this.nextBlinkAt = 3.2; this.nextBehaviorAt = 7.5; this.blinks = [null, null]; this.activeBehavior = null;
+          this.G = { gx: new Spring(0, 9.5, 0.86), gy: new Spring(0, 9.5, 0.86), px: new Spring(0, 12, 0.85), py: new Spring(0, 11, 0.85), roll: new Spring(0, 8.5, 0.82), gap: new Spring(1, 10, 0.85), scale: new Spring(1, 14, 0.82), dim: new Spring(1, 5.5, 0.92), amber: new Spring(0, 4.5, 0.92) };
+          this.E = [0, 1].map(() => ({ h: new Spring(1, 15, 0.84), w: new Spring(GEOMETRIES.capsule.ratio, 15, 0.84), rot: new Spring(GEOMETRIES.capsule.tilt, 12, 0.84), lid: new Spring(0, 13, 0.88), slant: new Spring(0, 12, 0.88), open: new Spring(1, 24, 0.88), bend: new Spring(0, 14, 0.85) }));
+          this.waveHistory = new Array(220).fill(0); this.motionHistory = new Array(220).fill(0); this.motionDegPerSec = 0; this.prevPose = { gx: 0, gy: 0, roll: 0, h: 1 };
+        }
+        get geo() { return GEOMETRIES[this.geoKey]; }
+        setGaze(x, y) { this.gazeTarget.x = clamp(x, -1, 1); this.gazeTarget.y = clamp(y, -1, 1); }
+        triggerBlink({ hold = 0.05, lag = 0.012, slow = false, depth = 1 } = {}) { if (this.reducedMotion) return; const closeDur = slow ? 0.14 : 0.062, openDur = slow ? 0.24 : 0.125; for (let i = 0; i < 2; i++) this.blinks[i] = { start: this.t + (i === 0 ? Math.max(0, -lag) : Math.max(0, lag)), closeDur, hold, openDur, depth }; }
+        triggerBehavior(key) { const def = BEHAVIORS[key]; if (!def) return; const state = { key, def, start: this.t, done: {} }; this.activeBehavior = state; if (def.start) def.start(state, this); }
+        gracefulWake() { const wasSleeping = this.idleSec >= 110; this.idleSec = 0; this.activeBehavior = null; this.setGaze(0, 0); if (wasSleeping && !this.reducedMotion) { this.triggerBlink({ hold: 0.04, lag: 0.01 }); this.G.scale.v += 0.9; } this.nextGazeAt = this.t + 2.2; this.nextBlinkAt = this.t + 2.8; this.nextBehaviorAt = this.t + 6.5; }
+        step(rawDt) {
+          const simDt = clamp(rawDt, 0.001, 0.05) * (this.slowMotion ? 0.25 : 1); this.t += simDt;
+          if (this.timeSpeed > 0) this.idleSec = clamp(this.idleSec + simDt * this.timeSpeed, 0, 360);
+          const settledK = smooth((this.idleSec - 20) / 30), drowsyK = smooth((this.idleSec - 115) / 65), dozeK = smooth((this.idleSec - 285) / 35), effectiveDrowsy = this.amberWaiting ? Math.max(drowsyK, 0.72) : drowsyK;
+          this.breathPeriod = lerp(4.8, 7.2, smooth(this.idleSec / 320)); this.breathPhase = (this.breathPhase + simDt / this.breathPeriod) % 1;
+          this.breathInfo = this.reducedMotion ? { val: 0.35, label: 'STILL' } : breathCurve(this.breathPhase); const b = this.breathInfo.val;
+          this.add = { h: 0, w: 0, py: 0, roll: 0, lid: 0, slant: 0, scale: 0, dim: 0, forceDozePeek: null };
+          if (!this.reducedMotion) { const awakeBreath = 1 - dozeK; this.add.h += (0.032 * b - 0.012) * awakeBreath; this.add.w += (0.045 * b) * dozeK; this.add.py += (-0.016 * b) * awakeBreath + (0.018 * (1 - b)) * dozeK; this.add.dim += 0.025 * b; }
+          if (this.activeBehavior && this.activeBehavior.def.tick(this, this.t - this.activeBehavior.start, this.activeBehavior)) { this.activeBehavior = null; this.nextBehaviorAt = this.t + lerp(8.5, 16, Math.random()); }
+          const pointerFresh = this.pointerMagnet && this.pointer.active && (this.t - this.pointer.lastMove < 2.2);
+          if (!this.reducedMotion) {
+            if (pointerFresh && dozeK < 0.7 && !this.deepTyping) { const reach = lerp(0.82, 0.42, settledK) * (1 - 0.55 * effectiveDrowsy); this.setGaze(this.pointer.x * reach, this.pointer.y * reach * 0.85); this.nextGazeAt = this.t + 1.8; }
+            else if (this.deepTyping || dozeK > 0.65) { if (!this.activeBehavior) this.setGaze(0, dozeK > 0.65 ? 0.18 : 0); }
+            else if (!this.activeBehavior && this.t >= this.nextGazeAt) {
+              const rangeX = lerp(0.55, 0.22, settledK) * (1 - 0.5 * effectiveDrowsy), rangeY = lerp(0.24, 0.12, settledK);
+              if (Math.random() < 0.35) { this.setGaze((Math.random() * 2 - 1) * rangeX, (Math.random() * 2 - 1) * rangeY + 0.08 * effectiveDrowsy); this.nextGazeAt = this.t + lerp(2.2, 4.8, Math.random()); }
+              else { this.setGaze(0, 0.08 * effectiveDrowsy); this.nextGazeAt = this.t + lerp(2.8, 5.6, Math.random()); }
+            }
+            if (dozeK < 0.75 && this.t >= this.nextBlinkAt) {
+              const slowBlink = effectiveDrowsy > 0.35; this.triggerBlink({ hold: slowBlink ? lerp(0.14, 0.28, effectiveDrowsy) : lerp(0.04, 0.07, Math.random()), lag: slowBlink ? 0.036 : lerp(-0.012, 0.012, Math.random()), slow: slowBlink });
+              this.nextBlinkAt = this.t + lerp(this.deepTyping ? 4.8 : lerp(3.0, 5.2, settledK), this.deepTyping ? 8.2 : lerp(6.2, 8.8, settledK), Math.random());
+            }
+            if (!this.deepTyping && !this.activeBehavior && this.t >= this.nextBehaviorAt) {
+              if (dozeK > 0.8) { if (Math.random() < 0.42) this.triggerBehavior('halfWake'); else this.nextBehaviorAt = this.t + 12; }
+              else { const pool = effectiveDrowsy > 0.45 ? ['sleepyLag', 'deepSigh', 'notchPeek'] : settledK > 0.5 ? ['deepSigh', 'horizonDrift', 'doubleBlink', 'microSquint'] : ['doubleBlink', 'horizonDrift', 'microSquint', 'notchPeek', 'deepSigh']; this.triggerBehavior(pool[Math.floor(Math.random() * pool.length)]); }
+            }
+          }
+          const geo = this.geo, finalDim = lerp(lerp(lerp(1.0, 0.92, settledK), 0.72, effectiveDrowsy), 0.42, dozeK);
+          this.G.gx.target = this.reducedMotion ? 0 : this.gazeTarget.x; this.G.gy.target = this.reducedMotion ? 0 : this.gazeTarget.y;
+          this.G.py.target = (0.04 * effectiveDrowsy + 0.16 * dozeK) + this.add.py;
+          this.G.roll.target = (this.reducedMotion ? 0 : Math.sin(this.t * 0.55) * 3.8 * effectiveDrowsy * (1 - dozeK)) + 4.5 * dozeK + this.add.roll;
+          this.G.scale.target = 1 + this.add.scale; this.G.dim.target = clamp(finalDim + this.add.dim, 0.28, 1); this.G.amber.target = this.amberWaiting ? 1 : 0;
+          for (let i = 0; i < 2; i++) {
+            const E = this.E[i], peekAmt = (this.add.forceDozePeek && this.add.forceDozePeek.eyeIdx === i) ? this.add.forceDozePeek.amount : 0, localDoze = clamp(dozeK - peekAmt * 0.65, 0, 1);
+            E.h.target = Math.max(0.08, lerp(1.0 + this.add.h, 0.11, localDoze)); E.w.target = Math.max(0.08, lerp(geo.ratio + this.add.w, (this.geoKey === 'capsule' ? 0.64 : 0.54) + 0.04 * b, localDoze)); E.rot.target = lerp(geo.tilt, 0, localDoze); E.bend.target = lerp(0, -0.14, localDoze); E.lid.target = clamp((0.46 * effectiveDrowsy * (1 - localDoze)) + this.add.lid - peekAmt * 0.3, 0, 0.82); E.slant.target = clamp(this.add.slant, -1, 1);
+            let openTarget = 1; const bl = this.blinks[i];
+            if (bl && this.t >= bl.start) { const u = this.t - bl.start; if (u < bl.closeDur) openTarget = lerp(1, 1 - bl.depth, smooth(u / bl.closeDur)); else if (u < bl.closeDur + bl.hold) openTarget = 1 - bl.depth; else if (u < bl.closeDur + bl.hold + bl.openDur) openTarget = lerp(1 - bl.depth, 1, smooth((u - bl.closeDur - bl.hold) / bl.openDur)); else this.blinks[i] = null; }
+            E.open.target = openTarget;
+          }
+          for (let s = 0; s < 2; s++) { for (const k of Object.keys(this.G)) this.G[k].step(simDt / 2); for (let i = 0; i < 2; i++) for (const k of Object.keys(this.E[i])) this.E[i][k].step(simDt / 2); }
+          const instantVel = (Math.abs(this.G.gx.x - this.prevPose.gx) * 28 + Math.abs(this.G.gy.x - this.prevPose.gy) * 28 + Math.abs(this.G.roll.x - this.prevPose.roll) + Math.abs(this.E[0].h.x - this.prevPose.h) * 18) / Math.max(simDt, 0.008);
+          this.motionDegPerSec = lerp(this.motionDegPerSec, instantVel, 1 - Math.exp(-simDt * 5)); this.prevPose = { gx: this.G.gx.x, gy: this.G.gy.x, roll: this.G.roll.x, h: this.E[0].h.x };
+          this.waveHistory.push(b); if (this.waveHistory.length > 220) this.waveHistory.shift();
+          this.motionHistory.push(clamp(this.motionDegPerSec / 6, 0, 1)); if (this.motionHistory.length > 220) this.motionHistory.shift();
+        }
+        frame(opticalPx) {
+          const geo = this.geo, micro = opticalPx < 22, weight = micro ? 1.2 : 1.0, slantK = micro ? 0.85 : 1.0, G = this.G;
+          const roll = (G.roll.x * Math.PI) / 180, cr = Math.cos(roll), sr = Math.sin(roll), spread = geo.gap / GEOMETRIES.classic.gap, R = UNIT * 0.95 * spread, rim = 0.97 * R;
+          const yaw = (G.gx.x * (micro ? 0.36 : 0.432)) / spread, pitch = (G.gy.x * (micro ? 0.36 : 0.464)) / spread, slideX = G.gx.x * (micro ? 0.055 : 0.068) * UNIT, slideY = G.gy.x * (micro ? 0.036 : 0.044) * UNIT;
+          const turning = Math.abs(yaw) > 1e-4 || Math.abs(pitch) > 1e-4, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+          const turn = (x, y) => { if (!turning) return [x, y, 1]; const d = Math.hypot(x, y), k = d > rim ? rim / d : 1, qx = x * k, qy = y * k, z = Math.sqrt(Math.max(0, R * R - qx * qx - qy * qy)), y1 = qy * cp + z * sp, z1 = -qy * sp + z * cp; let x2 = qx * cyw + z1 * syw, z2 = -qx * syw + z1 * cyw, y2 = y1; if (z2 < 0) { const m = Math.hypot(x2, y2) || 1; x2 *= R / m; y2 *= R / m; } return [x + x2 - qx, y + y2 - qy, z2 / R]; };
+          const half = (geo.gap * G.gap.x * UNIT) / 2, scale = G.scale.x, eyes = [];
+          for (let i = 0; i < 2; i++) {
+            const s = i ? 1 : -1, E = this.E[i], open = clamp(E.open.x, 0, 1.08);
+            let h = UNIT * Math.max(0.05, E.h.x) * (0.07 + 0.93 * open), w = UNIT * Math.max(0.05, E.w.x) * (1 + 0.14 * (1 - open));
+            if (h >= w) w = Math.min(h, w * weight); else h = Math.min(w, h * weight);
+            const hx = s * half, angle = (s * E.rot.x * Math.PI) / 180, ca = Math.cos(angle), sa = Math.sin(angle), after = 0.1 * UNIT * E.h.x * (1 - open);
+            const place = (p) => { const [tx, ty] = turn(hx + p[0] * ca - p[1] * sa, p[0] * sa + p[1] * ca); const x = tx + slideX, y = ty + slideY + after; return [(x * cr - y * sr) * scale + G.px.x * UNIT, (x * sr + y * cr) * scale + G.py.x * UNIT]; };
+            const tall = h >= w, radius = (tall ? w : h) / 2, a = Math.abs(h - w) / 2, offset = E.bend.x * 2 * a, bent = Math.abs(offset) > 0.05, n = a < 0.01 ? 0 : bent ? 10 : 6, spine = [];
+            for (let k = 0; k <= n; k++) { const u = n ? -1 + (2 * k) / n : 0, side = offset * (1 - u * u); spine.push(tall ? [-s * side, a * u] : [a * u, -side]); }
+            const loops = [], ptsPerDisc = micro ? 16 : 28;
+            const addDisc = (c) => { const pts = []; for (let k = 0; k < ptsPerDisc; k++) { const th = (k / ptsPerDisc) * TAU; pts.push(place([c[0] + radius * Math.cos(th), c[1] + radius * Math.sin(th)])); } loops.push(pts); };
+            for (let k = 0; k <= n; k++) { if (k === 0 || k === n || bent) addDisc(spine[k]); if (k === n) break; const p = spine[k], q = spine[k + 1], len = Math.hypot(q[0] - p[0], q[1] - p[1]); if (len < 1e-3) continue; const nx = (-(q[1] - p[1]) / len) * radius, ny = ((q[0] - p[0]) / len) * radius; loops.push([[p[0] - nx, p[1] - ny], [q[0] - nx, q[1] - ny], [q[0] + nx, q[1] + ny], [p[0] + nx, p[1] + ny]].map(place)); }
+            let clipWindow = null; const lid = clamp(E.lid.x, 0, 0.88);
+            if (lid > 0.004) { const far = 4 * UNIT, c = place([0, 0]), ex = place([1, 0]), ey = place([0, 1]), linear = (p) => [c[0] + p[0] * (ex[0] - c[0]) + p[1] * (ey[0] - c[0]), c[1] + p[0] * (ex[1] - c[1]) + p[1] * (ey[1] - c[1])], tan = Math.tan((geo.slant * E.slant.x * slantK * Math.PI) / 180), top = -h / 2 - Math.abs(tan) * (w / 2) + lid * (h + Math.abs(tan) * w), poly = clipPoly([[-far, -far], [far, -far], [far, far], [-far, far]], (p) => p[1] - (top - tan * p[0] * s)); if (poly.length >= 3) clipWindow = poly.map(linear); }
+            eyes.push({ loops, clipWindow, alpha: clamp(G.dim.x, 0.08, 1) });
+          }
+          return { eyes, R, turn, yaw, pitch, amber: G.amber.x };
+        }
+      }
+      function drawEyesOnCanvas(canvas, rig, opticalPx, { showOptics = false } = {}) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2), rect = canvas.getBoundingClientRect(), w = Math.max(1, Math.round(rect.width * dpr)), h = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        const ctx = canvas.getContext('2d'); ctx.save(); ctx.clearRect(0, 0, w, h); const scale = (opticalPx * dpr) / UNIT; ctx.translate(w / 2, h / 2); ctx.scale(scale, scale);
+        const fr = rig.frame(opticalPx);
+        if (showOptics) {
+          ctx.save(); ctx.strokeStyle = 'rgba(244, 243, 238, 0.11)'; ctx.lineWidth = 1.2 / scale; ctx.beginPath(); ctx.arc(0, 0, fr.R, 0, TAU); ctx.stroke();
+          ctx.strokeStyle = 'rgba(244, 243, 238, 0.06)'; for (let lat = -0.6; lat <= 0.61; lat += 0.3) { ctx.beginPath(); for (let k = -24; k <= 24; k++) { const p = fr.turn((k / 24) * fr.R * 0.92, lat * fr.R); if (k === -24) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); } ctx.stroke(); }
+          const g = fr.turn(0, 0); ctx.strokeStyle = 'rgba(242, 178, 92, 0.45)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(g[0] * 1.4, g[1] * 1.4); ctx.stroke(); ctx.fillStyle = 'rgba(242, 178, 92, 0.85)'; ctx.beginPath(); ctx.arc(g[0] * 1.4, g[1] * 1.4, 3 / scale, 0, TAU); ctx.fill(); ctx.restore();
+        }
+        let fillStyle = `rgb(${INK[0]}, ${INK[1]}, ${INK[2]})`;
+        if (fr.amber > 0.01) {
+          const grad = ctx.createLinearGradient(0, -130, 0, 130), shift = (rig.t * 0.35) % 1;
+          for (let s = 0; s <= 4; s++) { const pos = s / 4, c = AMBER_TONE[Math.floor(((pos + shift) * AMBER_TONE.length)) % AMBER_TONE.length]; grad.addColorStop(pos, `rgb(${Math.round(lerp(INK[0], c[0], fr.amber))},${Math.round(lerp(INK[1], c[1], fr.amber))},${Math.round(lerp(INK[2], c[2], fr.amber))})`); }
+          fillStyle = grad;
+        }
+        for (const eye of fr.eyes) {
+          if (!eye) continue; ctx.save(); ctx.globalAlpha = eye.alpha;
+          if (eye.clipWindow) { ctx.beginPath(); eye.clipWindow.forEach((p, idx) => (idx ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.clip(); }
+          ctx.fillStyle = fillStyle; for (const pts of eye.loops) { ctx.beginPath(); pts.forEach((p, idx) => (idx ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fill(); }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+      function drawTelemetryWave(canvas, rig) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2), rect = canvas.getBoundingClientRect(), w = Math.max(1, Math.round(rect.width * dpr)), h = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(244, 243, 238, 0.08)'; ctx.setLineDash([4 * dpr, 4 * dpr]); ctx.lineWidth = 1 * dpr; ctx.beginPath(); ctx.moveTo(0, h * 0.62); ctx.lineTo(w, h * 0.62); ctx.stroke(); ctx.setLineDash([]);
+        const n = rig.motionHistory.length; ctx.beginPath(); for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * w, y = h - rig.motionHistory[i] * (h * 0.85) - 4 * dpr; if (i === 0) ctx.moveTo(x, h); ctx.lineTo(x, y); } ctx.lineTo(w, h); ctx.closePath();
+        ctx.fillStyle = rig.motionDegPerSec > 2.2 ? 'rgba(242, 178, 92, 0.14)' : 'rgba(244, 243, 238, 0.06)'; ctx.fill();
+        ctx.beginPath(); for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * w, y = h * 0.82 - rig.waveHistory[i] * (h * 0.62); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        ctx.strokeStyle = 'rgba(244, 243, 238, 0.72)'; ctx.lineWidth = 1.5 * dpr; ctx.stroke();
+        ctx.fillStyle = '#F4F3EE'; ctx.beginPath(); ctx.arc(w - 3 * dpr, h * 0.82 - rig.waveHistory[n - 1] * (h * 0.62), 2.8 * dpr, 0, TAU); ctx.fill();
+      }
+      const rig = new OkoIdleRig();
+      const el = Object.fromEntries(['heroCanvas', 'notchTopCanvas', 'specNotch', 'specApp', 'specTab', 'waveCanvas', 'heroStage', 'liveNotch', 'notchDot', 'stageDot', 'stageTierName', 'stageContextBadge', 'activeBehaviorTag', 'menuTierLabel', 'idleClockLabel', 'idleScrubber', 'tierCaption', 'statBreathPhase', 'statCycle', 'statMotion', 'statBudgetWrap', 'statBlink', 'geoLabel', 'btnGeometry', 'btnOptics', 'btnSlow', 'btnReduced', 'btnWake', 'ctxQuiet', 'ctxTyping', 'ctxMagnet', 'ctxAmber', 'stimTap', 'stimSwitch'].map(id => [id, document.getElementById(id)]));
+      const tierButtons = [...document.querySelectorAll('.tier-pill')], speedButtons = [...document.querySelectorAll('#speedGroup .mini-btn')], bitButtons = [...document.querySelectorAll('.bit-btn')];
+      const formatSec = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec) % 60).padStart(2, '0')}`;
+      window.addEventListener('pointermove', (e) => { const rect = el.heroStage.getBoundingClientRect(); rig.pointer.x = clamp((e.clientX - (rect.left + rect.width / 2)) / (rect.width * 0.65), -1, 1); rig.pointer.y = clamp((e.clientY - (rect.top + rect.height / 2)) / (rect.height * 0.65), -1, 1); rig.pointer.active = true; rig.pointer.lastMove = rig.t; });
+      el.heroStage.addEventListener('click', () => rig.gracefulWake()); el.liveNotch.addEventListener('click', () => rig.gracefulWake()); el.btnWake.addEventListener('click', () => rig.gracefulWake());
+      el.btnGeometry.addEventListener('click', () => { rig.geoKey = rig.geoKey === 'capsule' ? 'classic' : 'capsule'; el.geoLabel.textContent = rig.geo.label; });
+      el.btnOptics.addEventListener('click', () => { rig.showOptics = !rig.showOptics; el.btnOptics.classList.toggle('active', rig.showOptics); });
+      el.btnSlow.addEventListener('click', () => { rig.slowMotion = !rig.slowMotion; el.btnSlow.classList.toggle('active', rig.slowMotion); });
+      el.btnReduced.classList.toggle('active', rig.reducedMotion); el.btnReduced.addEventListener('click', () => { rig.reducedMotion = !rig.reducedMotion; el.btnReduced.classList.toggle('active', rig.reducedMotion); });
+      window.addEventListener('keydown', (e) => { if (e.target.tagName !== 'INPUT') { if (e.key === 's' || e.key === 'S') el.btnSlow.click(); if (e.key === 'g' || e.key === 'G') el.btnOptics.click(); } });
+      el.idleScrubber.addEventListener('input', (e) => { rig.idleSec = Number(e.target.value); });
+      tierButtons.forEach((btn) => btn.addEventListener('click', () => { rig.idleSec = Number(btn.dataset.sec); rig.activeBehavior = null; }));
+      speedButtons.forEach((btn) => btn.addEventListener('click', () => { rig.timeSpeed = Number(btn.dataset.speed); speedButtons.forEach((b) => b.classList.toggle('active', b === btn)); }));
+      function syncContextUI() { el.ctxQuiet.classList.toggle('active', !rig.deepTyping); el.ctxTyping.classList.toggle('active', rig.deepTyping); el.ctxMagnet.classList.toggle('active', rig.pointerMagnet); el.ctxAmber.classList.toggle('amber-active', rig.amberWaiting); el.notchDot.classList.toggle('amber', rig.amberWaiting); el.stageDot.classList.toggle('amber', rig.amberWaiting); el.stageContextBadge.textContent = rig.amberWaiting ? 'Unanswered · Amber Light' : rig.deepTyping ? 'Deep Typing · Focus Lock' : (rig.pointerMagnet ? 'Quiet Desk · Pointer Magnet' : 'Quiet Desk · Autonomous'); }
+      el.ctxQuiet.addEventListener('click', () => { rig.deepTyping = false; syncContextUI(); }); el.ctxTyping.addEventListener('click', () => { rig.deepTyping = true; rig.activeBehavior = null; syncContextUI(); }); el.ctxMagnet.addEventListener('click', () => { rig.pointerMagnet = !rig.pointerMagnet; syncContextUI(); }); el.ctxAmber.addEventListener('click', () => { rig.amberWaiting = !rig.amberWaiting; if (rig.amberWaiting && rig.idleSec < 130) rig.idleSec = 145; syncContextUI(); });
+      el.stimTap.addEventListener('click', () => rig.triggerBehavior('softPerk')); el.stimSwitch.addEventListener('click', () => rig.triggerBehavior('notchPeek'));
+      bitButtons.forEach((btn) => btn.addEventListener('click', () => { if (btn.dataset.bit === 'halfWake' && rig.idleSec < 290) rig.idleSec = 315; rig.triggerBehavior(btn.dataset.bit); }));
+      syncContextUI();
+      let lastTs = performance.now(), uiCounter = 0;
+      function tick(now) {
+        rig.step((now - lastTs) / 1000); lastTs = now;
+        drawEyesOnCanvas(el.heroCanvas, rig, 108, { showOptics: rig.showOptics }); drawEyesOnCanvas(el.notchTopCanvas, rig, 11.5); drawEyesOnCanvas(el.specNotch, rig, 13.5); drawEyesOnCanvas(el.specApp, rig, 24); drawEyesOnCanvas(el.specTab, rig, 10); drawTelemetryWave(el.waveCanvas, rig);
+        if (++uiCounter % 4 === 0) {
+          const tier = getTier(rig.idleSec), timeStr = formatSec(rig.idleSec);
+          el.stageTierName.textContent = `${tier.name} · ${timeStr}`; el.menuTierLabel.textContent = tier.name.toUpperCase(); el.idleClockLabel.textContent = `${timeStr} elapsed`; el.idleScrubber.value = String(Math.round(rig.idleSec)); el.tierCaption.textContent = tier.caption;
+          tierButtons.forEach((b, idx) => b.classList.toggle('active', TIERS[idx].id === tier.id));
+          el.statBreathPhase.textContent = rig.breathInfo.label; el.statCycle.textContent = `${rig.breathPeriod.toFixed(1)}s`; el.statMotion.textContent = `${rig.motionDegPerSec.toFixed(1)} °/s`; el.statBudgetWrap.classList.toggle('warn', rig.motionDegPerSec > 2.2);
+          el.statBlink.textContent = rig.idleSec >= 295 || rig.reducedMotion ? '—' : `${Math.max(0, rig.nextBlinkAt - rig.t).toFixed(1)}s`;
+          if (rig.activeBehavior) { el.activeBehaviorTag.textContent = `Playing · ${rig.activeBehavior.def.label}`; el.activeBehaviorTag.classList.add('visible'); } else el.activeBehaviorTag.classList.remove('visible');
+          bitButtons.forEach((btn) => { const isPlaying = rig.activeBehavior && rig.activeBehavior.key === btn.dataset.bit; btn.classList.toggle('playing', Boolean(isPlaying)); btn.style.setProperty('--prog', isPlaying ? `${clamp(((rig.t - rig.activeBehavior.start) / rig.activeBehavior.def.duration) * 100, 0, 100).toFixed(1)}%` : '0%'); });
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

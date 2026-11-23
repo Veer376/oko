@@ -28,9 +28,9 @@
 <main class="ideas-main">
   <header class="ideas-head">
     <div>
-      <p class="ideas-kicker"><a href="../">Live Presentation</a> / Stroke ideas</p>
+      <p class="ideas-kicker"><a href="../">Live Presentation</a> / Stroke ideas · <a href="stroke.html">Stroke lab</a></p>
       <h1>Stroke ideas</h1>
-      <p class="study-lede">How Oko’s marks could draw, travel, react and leave. Each card loops one idea on a small mock screen, drawn in one proposed hand: warm ink at rest, gradient light only at the pen head. Click a stage to replay it.</p>
+      <p class="study-lede">How Oko’s marks could draw, travel, react and leave, and what it takes to move each one into the app. Each card loops one idea on a small mock screen, drawn in one hand: ink at rest that adapts to the page (light on dark, dark on light), gradient light only at the pen head. Click a stage to replay it.</p>
     </div>
     <div class="ideas-controls" role="group" aria-label="Stage options">
       <div class="segmented" role="group" aria-label="Backdrop">
@@ -41,25 +41,86 @@
       <button class="ideas-button" id="restart-all" type="button">Replay all</button>
     </div>
   </header>
+  <p class="pen-status" id="pen-status"></p>
 
-  <section class="ideas-picks" aria-label="Recommendation">
-    <div class="pick-card">
-      <h2>What I’d build first</h2>
-      <ol>
-        <li><a href="#one-pen">One pen</a>: the eye follows one moving point instead of hunting for each new mark. No new call.</li>
-        <li><a href="#nib-light">Light at the nib, ink at rest</a>: one finish for every mark, and color only while something is happening.</li>
-        <li><a href="#underline">underline()</a> and <a href="#highlight">highlight()</a>: the “meaning drawn on the word itself” from your own list. Most questions point at text.</li>
-      </ol>
-      <p class="pick-note">Parked, with reasons on each card: numbered steps, “further down” and “not this one”.</p>
+  <section class="migrate" aria-labelledby="migrate-title">
+    <header class="migrate__head">
+      <h2 id="migrate-title">Can we build these now?</h2>
+      <p class="migrate__answer"><strong>Yes, 17 of the 20.</strong> Ten need only drawing changes in the overlay. Seven need one small hook added to code that already exists. Two need something the app doesn’t have yet, and one can’t be done.</p>
+      <p>Checked against <code>Sources/Stage</code>, <code>Sources/OkoActions</code> and the agent prompt on 23 November. The app has eleven stage calls plus <code>point_on_screen</code>, <code>click</code>, <code>type_text</code> and <code>press_key</code>; every card below says what it draws today and what porting takes.</p>
+    </header>
+
+    <div class="answer">
+      <h3>The ones you asked about</h3>
+      <ul class="answer__list">
+        <li><span class="port port--ready">Yes, build now</span><p><strong>One pen.</strong> The overlay already redraws every frame and knows where each mark starts and ends, so the pen can glide from one mark’s end to the next one’s start. <code>point_cursor()</code> already glides this way. Drawing only.</p></li>
+        <li><span class="port port--small">Yes, one small hook</span><p><strong>Steps that wait for your click.</strong> <code>wait_for</code> already waits for the click, ignores clicks elsewhere and takes a fresh screenshot before step 2. What’s missing is on screen: the step number, and the check when you click. The coordinator already knows whether it ended in your click, Esc or a timeout; it just doesn’t tell the overlay yet.</p></li>
+        <li><span class="port port--small">Yes, one small hook</span><p><strong>The loop lighting up as your pointer nears.</strong> While marks are up the overlay redraws every frame, and it can read where the pointer is on each frame with no new permission. It also needs the wait’s target box, which the coordinator has.</p></li>
+        <li><span class="port port--small">Yes, one small hook</span><p><strong>Slipping away with a scroll.</strong> The scroll watcher already sees every scroll, but it only adds up the distance and drops the direction. Keeping the direction lets the mark move with the page until it clears at 24 pt.</p></li>
+        <li><span class="port port--small">Yes, one small hook</span><p><strong>Adaptive ink</strong> (your pick, now the only ink here). Oko already saves the screenshot it looked at for every turn, and takes a new one when a wait ends. When a mark arrives, read the brightness under its box from that image and pick light or dark ink.</p></li>
+        <li><span class="port port--ready">Yes, build now</span><p><strong>Text written in, and the pen-drawn pill.</strong> <code>text()</code> already has plain and pill styles; only how they draw changes. Labels on rings, frames and steps use the same pill.</p></li>
+      </ul>
+      <p class="migrate__note"><strong>Not yet:</strong> landing on the word (speech says when a sentence starts and how long it runs, not when each word plays, so it can only be estimated) and the eyes following marks (the eyes package moves its gaze inside but has no way for the app to say “look here”). <strong>No:</strong> “further down”, because Oko only sees the screenshot.</p>
     </div>
+
+    <div class="migrate__order">
+      <h3>Ready doesn’t mean all at once</h3>
+      <ol>
+        <li><strong>The pen.</strong> One shared stroke (hand loop, light at the nib, taper, quieter older beats) for every mark, adaptive ink, the text and label pill, and one pen gliding between marks. Overlay drawing plus one small brightness reader. Copy the constants from the <a href="stroke.html">stroke lab</a>.</li>
+        <li><strong>Steps that answer you.</strong> Step numbers, the check when you click, the three endings and the loop answering your pointer.</li>
+        <li><strong>The rest, when a real turn needs it:</strong> exits that say why, keycaps, and Oko’s own click and typing marks.</li>
+      </ol>
+      <p class="migrate__note">My push: build 1, use it on real turns for a few days, then decide on 2. Porting all seventeen at once is a week of overlay work before anyone sees whether the pen alone fixes the feel.</p>
+    </div>
+
+    <div class="migrate__map" id="migration-map" aria-label="Every idea by migration status"></div>
+
+    <details class="migrate__calls">
+      <summary>Every call in the app today, and where it’s designed</summary>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Call</th><th scope="col">What the app draws today</th><th scope="col">In the Present simulator</th><th scope="col">Designed here</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>say</code></td><td>A spoken beat. Its marks are spread evenly over 82% of the beat; older beats fade 1 → 0.84 → 0.34 → gone.</td><td>Yes</td><td><a href="#word-anchored">Lands on the word</a>, <a href="#quiet-older">older beats</a></td></tr>
+            <tr><td><code>ring</code></td><td>Ellipse 4% wider than the box, light wobble, 4% wash inside, label centred above.</td><td>Yes, two finishes</td><td><a href="#hand-loop">Hand loop</a></td></tr>
+            <tr><td><code>frame</code></td><td>0.7 pt rounded hairline with 1.3 pt corners and a wash; label 12 pt above the top-left corner.</td><td>Yes, two finishes</td><td><a href="#nib-light">Light at the nib</a></td></tr>
+            <tr><td><code>arrow</code></td><td>Dotted curve with a chevron; an accent bead glides once and rests at the tip.</td><td>Yes, two finishes</td><td><a href="#quiet-older">Older beats</a></td></tr>
+            <tr><td><code>line</code></td><td>Solid or dotted stroke with a light wobble; accent dot at its tip while drawing.</td><td>No</td><td><a href="#underline">Underline</a>, <a href="#line-styles">strike, bar, guide</a></td></tr>
+            <tr><td><code>highlight</code></td><td>26% accent wash with an accent edge, sweeping left to right.</td><td>No</td><td><a href="#highlight">Highlighter</a></td></tr>
+            <tr><td><code>text</code> <span class="new-tag">new</span></td><td>Words centred at (x, y), on a smoked pill or plain with two black shadows; fades in with a 5 pt lift.</td><td>No</td><td><a href="#text-written">Written in</a>; labels use the same pill</td></tr>
+            <tr><td><code>point</code></td><td>Ink ring with an accent dot, and an accent halo while its beat is current.</td><td>Yes</td><td><a href="#pins">Pins</a></td></tr>
+            <tr><td><code>point_cursor</code></td><td>Oko’s gradient pointer; glides from its last spot. Its sheen repeats every 2.4 s while current.</td><td>No</td><td><a href="#one-pen">One pen</a></td></tr>
+            <tr><td><code>wait_for</code></td><td>Nothing on screen. The island says “Waiting: … · Esc to cancel”; a match wakes the agent with a fresh screenshot.</td><td>No</td><td><a href="#steps">Steps</a>, <a href="#wait-outcomes">three endings</a>, <a href="#answer-pointer">pointer</a>, <a href="#keys">keys</a></td></tr>
+            <tr><td><code>clear</code></td><td>Everything fades in 0.22 s.</td><td>Yes</td><td><a href="#exits">Exits</a></td></tr>
+            <tr><td><code>point_on_screen</code></td><td>The same pointer, cleared by a click, a 24 pt scroll, an app switch or a timeout.</td><td>Yes</td><td><a href="#one-pen">One pen</a></td></tr>
+            <tr><td><code>click</code>, <code>type_text</code></td><td>Pointer slides 18 pt in over 0.28 s, acts, and is gone 0.45 s later. A mouse move or key cancels it.</td><td>No</td><td><a href="#oko-clicks">Clicks</a>, <a href="#oko-types">types</a></td></tr>
+            <tr><td><code>press_key</code></td><td>No visual.</td><td>No</td><td><a href="#keys">Keycaps</a></td></tr>
+            <tr><td><code>insert_here</code>, <code>open</code>, <code>copy_to_clipboard</code></td><td>No screen marks; the island reports the outcome.</td><td>No</td><td>Not stroke work</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="ideas-picks" aria-label="Critique">
     <div class="pick-card">
       <h2>What I’d change in today’s marks</h2>
       <ul>
-        <li><strong>Four marks, four finishes.</strong> Ring: solid line with colored ticks. Frame: corner brackets with a colored number. Arrow: dotted line with a moving bead. Point: full-gradient cursor. They don’t read as one hand.</li>
-        <li><strong>The frame’s “03” counts marks on screen</strong>, not steps. With one frame visible it reads as step 3 of nothing.</li>
-        <li><strong>The plan says ring is an “organic hand-drawn loop”; the build draws a precise ellipse.</strong> Around a wide block it has to grow large to clear the corners, and in the code walkthrough its label covers the window title.</li>
-        <li><strong>The arrow’s bead circles for as long as the beat lasts.</strong> It’s the one thing still moving after the point is made. I’d stop it after one pass.</li>
+        <li><strong>Seven marks, seven finishes.</strong> Hairline with heavy corners, a washed ellipse, a dotted curve, a wobbly line, a wash, a pin and a gradient pointer. They still don’t read as one hand.</li>
+        <li><strong>Color stays on at rest.</strong> The arrow’s bead rests in the accent, point()’s dot and halo stay accent, highlight() stays accent, and the pointer’s sheen repeats every 2.4 s, the one thing still moving after the point is made.</li>
+        <li><strong>Every ending looks the same.</strong> clear(), barge-in, a scroll, an app switch, a correct click, Esc and a timeout all fade everything in 0.18–0.25 s. You can’t tell “done” from “stopped”.</li>
+        <li><strong>A frame’s label covers what it frames.</strong> It sits 12 pt above the top-left corner, so a frame around a window sits on the window’s title.</li>
       </ul>
+    </div>
+    <div class="pick-card">
+      <h2>Two gaps before porting</h2>
+      <ul>
+        <li><strong>The Present simulator is behind the app.</strong> Its parser knows say, ring, frame, arrow, point and clear only, so a real turn with line, highlight, text, point_cursor or wait_for can’t be previewed there.</li>
+        <li><strong>Two sets of pen settings.</strong> The simulator’s Nib Light finish has its own five (<code>marks.js</code>); this board and the lab share <a href="stroke.html">one table</a> with twenty. Port from one.</li>
+      </ul>
+      <p class="pick-note">Fixed since my last pass: the arrow’s bead now glides once instead of circling, and the frame’s “03” counter is gone.</p>
     </div>
   </section>
 

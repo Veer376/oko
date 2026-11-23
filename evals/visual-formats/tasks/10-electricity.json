@@ -1,0 +1,28 @@
+{
+  "id": "10",
+  "title": "A bill over time",
+  "say": "Has my electricity bill gone up this year?",
+  "screen": "desktop",
+  "given": [
+    "Electricity bills, US dollars:",
+    "Jan: 92",
+    "Feb: 88",
+    "Mar: 75",
+    "Apr: 64",
+    "May: 70",
+    "Jun: 96",
+    "Jul: 118",
+    "Aug: 121",
+    "Sep: 97",
+    "Oct: 80"
+  ],
+  "needs": [
+    "numbers"
+  ],
+  "good_answer": "A line or bar chart of the ten months with the August peak pointed at, and a spoken answer: it rose over the summer and has come back down.",
+  "used_in": [
+    "Q3",
+    "Q5"
+  ],
+  "how_often": null
+}

@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="v2-pillar" content="Icons & Micro-Motion">
+  <meta name="v2-title" content="Oko Pointer System — Living Cursor &amp; Skins">
+  <meta name="v2-summary" content="A kinetic five-state pointer language and five adaptive skins that evolve Oko's rounded arrow into a living macOS instrument for pointing, clicking, dragging, thinking, and guiding.">
+  <title>Oko v2 · 29 — Custom Cursor &amp; Pointer Skins</title>
+  <style>
+    :root {
+      --ground: #000000; --surface: #0c0d0f; --surface-2: #141518; --ink: #F4F3EE; --ink-rgb: 244 243 238;
+      --mute: rgb(var(--ink-rgb) / 0.56); --faint: rgb(var(--ink-rgb) / 0.30); --hair: rgb(var(--ink-rgb) / 0.11);
+      --wash: rgb(var(--ink-rgb) / 0.06); --wash-strong: rgb(var(--ink-rgb) / 0.12);
+      --warn: #F2B25C; --bad: #FF6A6A; --good: #55F094; --radius: 22px; --radius-card: 14px; --radius-control: 9px;
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      --font-mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    button, select, input { font-family: inherit; color: inherit; }
+    .topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; background: rgba(8, 9, 11, 0.82); backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); border-bottom: 1px solid var(--hair); }
+    .brand-cluster { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .oko-mark { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 10px; background: #000; border: 1px solid var(--hair); }
+    .oko-mark svg { display: block; width: 22px; height: 14px; }
+    .title-group { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .title-group h1 { margin: 0; font-size: 15px; font-weight: 560; letter-spacing: -0.015em; }
+    .pill-tag { font-family: var(--font-mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--wash); border: 1px solid var(--hair); color: var(--mute); letter-spacing: 0.01em; }
+    .topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .seg { display: inline-flex; background: rgba(255,255,255,0.04); border: 1px solid var(--hair); border-radius: 10px; padding: 2px; gap: 2px; }
+    .seg button { border: 0; background: transparent; color: var(--mute); font-size: 12px; padding: 5px 10px; border-radius: 7px; cursor: pointer; transition: background 140ms ease, color 140ms ease; white-space: nowrap; }
+    .seg button:hover { color: var(--ink); } .seg button[aria-pressed="true"] { background: rgba(244,243,238,0.14); color: var(--ink); font-weight: 500; }
+    .toggle-btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--hair); background: rgba(255,255,255,0.04); color: var(--mute); font-size: 12px; padding: 6px 11px; border-radius: 9px; cursor: pointer; transition: all 140ms ease; }
+    .toggle-btn:hover { color: var(--ink); border-color: rgba(244,243,238,0.24); }
+    .toggle-btn[aria-pressed="true"] { background: var(--ink); color: #0b0b0c; border-color: var(--ink); font-weight: 550; }
+    .dot-ind { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.7; }
+    .toggle-btn[aria-pressed="true"] .dot-ind { background: #0b0b0c; opacity: 1; }
+    .studio { max-width: 1480px; margin: 0 auto; padding: 20px 24px 56px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+    @media (max-width: 1080px) { .studio { grid-template-columns: 1fr; } }
+    .stage-shell { display: flex; flex-direction: column; gap: 12px; }
+    .stage { position: relative; width: 100%; height: 600px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--hair); user-select: none; transition: background 240ms ease; }
+    .stage.drive-mode { cursor: none; } .stage.drive-mode * { cursor: none !important; }
+    .stage[data-backdrop="dark"] { background: radial-gradient(900px 520px at 18% 12%, rgba(80,103,255,0.16), transparent 60%), radial-gradient(760px 480px at 84% 88%, rgba(0,217,255,0.12), transparent 60%), linear-gradient(160deg, #0b0c10 0%, #101218 52%, #0a0b0f 100%); --win-bg: rgba(20, 22, 27, 0.84); --win-card: rgba(255, 255, 255, 0.05); --win-border: rgba(255, 255, 255, 0.10); --win-ink: #F4F3EE; --win-mute: rgba(244, 243, 238, 0.56); }
+    .stage[data-backdrop="light"] { background: radial-gradient(900px 520px at 20% 10%, rgba(160,196,255,0.34), transparent 60%), radial-gradient(700px 440px at 80% 90%, rgba(255,214,175,0.32), transparent 60%), linear-gradient(155deg, #f5f4ef 0%, #eae8e0 100%); --win-bg: rgba(255, 255, 255, 0.86); --win-card: rgba(15, 16, 20, 0.045); --win-border: rgba(15, 16, 20, 0.11); --win-ink: #111214; --win-mute: rgba(17, 18, 20, 0.56); }
+    .stage[data-backdrop="wallpaper"] { background: radial-gradient(60% 70% at 22% 28%, #ff6b4a 0%, transparent 62%), radial-gradient(58% 68% at 78% 24%, #5067ff 0%, transparent 64%), radial-gradient(70% 60% at 55% 86%, #13c9d8 0%, transparent 65%), linear-gradient(135deg, #1b1530 0%, #24193d 48%, #102438 100%); --win-bg: rgba(16, 17, 22, 0.72); --win-card: rgba(255, 255, 255, 0.08); --win-border: rgba(255, 255, 255, 0.16); --win-ink: #F4F3EE; --win-mute: rgba(244, 243, 238, 0.68); }
+    .stage[data-backdrop="code"] { background: linear-gradient(180deg, #0d1016 0%, #090b10 100%); --win-bg: rgba(16, 20, 28, 0.92); --win-card: rgba(255, 255, 255, 0.035); --win-border: rgba(140, 170, 220, 0.12); --win-ink: #E6EDF7; --win-mute: rgba(200, 215, 240, 0.54); }
+    .mac-menubar { position: relative; z-index: 4; height: 28px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--win-ink); background: rgba(0, 0, 0, 0.22); backdrop-filter: blur(16px); border-bottom: 1px solid var(--win-border); }
+    .stage[data-backdrop="light"] .mac-menubar { background: rgba(255, 255, 255, 0.55); }
+    .mac-menu-left { display: flex; gap: 14px; align-items: center; font-weight: 500; opacity: 0.9; }
+    .mac-menu-right { display: flex; gap: 10px; align-items: center; font-family: var(--font-mono); font-size: 10.5px; opacity: 0.72; }
+    .oko-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 27px; min-width: 148px; padding: 0 14px; background: #000; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #F4F3EE; box-shadow: 0 6px 22px rgba(0,0,0,0.45); z-index: 6; }
+    .notch-status { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.02em; color: rgba(244,243,238,0.72); transition: color 180ms ease; }
+    .notch-status.warn { color: var(--warn); } .notch-status.bad { color: var(--bad); }
+    .mock-desktop { position: relative; z-index: 2; height: calc(100% - 28px); padding: 20px 24px 82px; display: grid; grid-template-columns: 220px 1fr; gap: 16px; }
+    .mock-window { background: var(--win-bg); border: 1px solid var(--win-border); border-radius: 14px; backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); color: var(--win-ink); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24); }
+    .win-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 13px; border-bottom: 1px solid var(--win-border); font-size: 11.5px; color: var(--win-mute); }
+    .traffic { display: flex; gap: 6px; } .traffic span { width: 9px; height: 9px; border-radius: 50%; background: var(--win-border); }
+    .traffic span:nth-child(1) { background: #ff5f56; opacity: 0.8; } .traffic span:nth-child(2) { background: #ffbd2e; opacity: 0.8; } .traffic span:nth-child(3) { background: #27c93f; opacity: 0.8; }
+    .sidebar-list { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .mock-item { padding: 9px 11px; border-radius: 9px; background: transparent; border: 1px solid transparent; color: var(--win-ink); font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; transition: background 140ms ease, border-color 140ms ease, transform 140ms ease; cursor: pointer; }
+    .mock-item:hover, .mock-item.is-hovered, .mock-item.is-active { background: var(--win-card); border-color: var(--win-border); }
+    .mock-item.is-active { font-weight: 540; }
+    .mock-badge { font-family: var(--font-mono); font-size: 10px; color: var(--win-mute); padding: 1px 6px; border-radius: 999px; border: 1px solid var(--win-border); }
+    .main-pane-body { padding: 16px; display: grid; grid-template-rows: auto 1fr auto; gap: 14px; flex: 1; }
+    .pane-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .mock-search { flex: 1; padding: 7px 11px; border-radius: 9px; background: var(--win-card); border: 1px solid var(--win-border); font-size: 12px; color: var(--win-mute); display: flex; align-items: center; justify-content: space-between; }
+    .mock-btn { padding: 7px 13px; border-radius: 9px; border: 1px solid var(--win-border); background: var(--win-card); color: var(--win-ink); font-size: 12px; font-weight: 520; cursor: pointer; transition: transform 120ms ease, background 140ms ease, border-color 140ms ease; }
+    .mock-btn.primary { background: var(--win-ink); color: #0b0b0c; border-color: var(--win-ink); }
+    .stage[data-backdrop="light"] .mock-btn.primary { background: #111214; color: #F4F3EE; }
+    .mock-btn.flash { transform: scale(0.94); box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.35); }
+    .cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
+    .mock-card { position: relative; padding: 13px; border-radius: 12px; background: var(--win-card); border: 1px solid var(--win-border); display: flex; flex-direction: column; justify-content: space-between; gap: 10px; transition: border-color 160ms ease, transform 180ms ease, box-shadow 180ms ease; }
+    .mock-card.scan-target { border-color: rgba(0, 217, 255, 0.55); box-shadow: inset 0 0 0 1px rgba(0, 217, 255, 0.25); }
+    .mock-card.drop-zone { border-style: dashed; justify-content: center; align-items: center; text-align: center; color: var(--win-mute); font-size: 12px; }
+    .mock-card.drop-zone.armed { border-color: #51ffdc; background: rgba(81, 255, 220, 0.08); color: var(--win-ink); }
+    .card-kicker { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--win-mute); }
+    .card-title { font-size: 13.5px; font-weight: 560; } .card-sub { font-size: 11.5px; color: var(--win-mute); }
+    .mini-bars { display: flex; align-items: flex-end; gap: 5px; height: 36px; margin-top: 4px; }
+    .mini-bars span { flex: 1; border-radius: 3px; background: var(--win-border); } .mini-bars span.hi { background: rgba(0, 217, 255, 0.58); }
+    .pane-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--win-border); font-size: 12px; }
+    .switch-row { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .mac-switch { width: 34px; height: 20px; border-radius: 999px; background: var(--win-border); position: relative; transition: background 180ms ease; }
+    .mac-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.35); transition: transform 180ms cubic-bezier(.22, 1.28, .36, 1); }
+    .mac-switch.on { background: #34c759; } .mac-switch.on::after { transform: translateX(14px); }
+    .drag-ghost { position: absolute; z-index: 14; pointer-events: none; width: 176px; padding: 10px 12px; border-radius: 11px; background: rgba(20, 22, 27, 0.88); border: 1px solid rgba(255,255,255,0.22); color: #F4F3EE; box-shadow: 0 18px 38px rgba(0,0,0,0.45); backdrop-filter: blur(14px); opacity: 0; transform: scale(0.92); transition: opacity 150ms ease; }
+    .drag-ghost.visible { opacity: 1; }
+    .pointer-layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+    .pointer-layer canvas { width: 100%; height: 100%; display: block; }
+    .oko-pill-label { position: absolute; z-index: 22; pointer-events: none; padding: 5px 10px 5px 8px; border-radius: 999px; background: rgba(10, 11, 13, 0.84); border: 1px solid rgba(244, 243, 238, 0.16); color: #F4F3EE; font-size: 11.5px; font-weight: 500; letter-spacing: -0.005em; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transform-origin: top left; transition: opacity 160ms ease; }
+    .oko-pill-label .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: #00d9ff; flex-shrink: 0; }
+    .oko-pill-label.warn .pill-dot { background: var(--warn); } .oko-pill-label.bad .pill-dot { background: var(--bad); } .oko-pill-label[hidden] { display: none; }
+    .stage-dock { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 25; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 14px; background: rgba(10, 11, 14, 0.82); border: 1px solid rgba(244, 243, 238, 0.14); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.48); }
+    .verb-btn { border: 0; background: transparent; color: rgba(244, 243, 238, 0.68); font-size: 12px; font-weight: 500; padding: 7px 12px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 140ms ease, color 140ms ease; white-space: nowrap; }
+    .verb-btn kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.08); color: rgba(244,243,238,0.52); }
+    .verb-btn:hover { color: #F4F3EE; background: rgba(255,255,255,0.06); }
+    .verb-btn[aria-pressed="true"] { background: #F4F3EE; color: #0b0b0c; }
+    .verb-btn[aria-pressed="true"] kbd { background: rgba(0,0,0,0.12); color: #0b0b0c; }
+    .dock-sep { width: 1px; height: 20px; background: rgba(244,243,238,0.14); margin: 0 4px; }
+    .reel-btn { border: 1px solid rgba(244,243,238,0.18); background: rgba(244,243,238,0.08); color: #F4F3EE; font-size: 12px; font-weight: 540; padding: 7px 13px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 140ms ease; white-space: nowrap; }
+    .reel-btn:hover { background: rgba(244,243,238,0.16); } .reel-btn[aria-pressed="true"] { background: #00d9ff; color: #071015; border-color: #00d9ff; }
+    .telemetry { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--hair); font-family: var(--font-mono); font-size: 11.5px; color: var(--mute); flex-wrap: wrap; }
+    .telemetry-group { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .telemetry strong { color: var(--ink); font-weight: 500; } .telemetry-hint { font-family: var(--font-sans); font-size: 12px; color: var(--mute); }
+    .inspector { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 18px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 9px; }
+    .section-head h2 { margin: 0; font-size: 12px; font-weight: 580; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
+    .section-head span { font-family: var(--font-mono); font-size: 11px; color: var(--faint); }
+    .skin-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
+    .skin-card { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,0.025); border: 1px solid var(--hair); cursor: pointer; text-align: left; transition: background 140ms ease, border-color 140ms ease; }
+    .skin-card:hover { background: rgba(255,255,255,0.055); } .skin-card[aria-pressed="true"] { background: rgba(244,243,238,0.10); border-color: rgba(244,243,238,0.34); }
+    .skin-preview { width: 46px; height: 46px; border-radius: 9px; background: #07080a; border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .skin-preview canvas { width: 46px; height: 46px; display: block; }
+    .skin-meta strong { display: block; font-size: 13px; font-weight: 540; color: var(--ink); } .skin-meta small { display: block; font-size: 11.5px; color: var(--mute); margin-top: 1px; }
+    .skin-tag { font-family: var(--font-mono); font-size: 10px; color: var(--faint); }
+    .palette-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .swatch-btn { border: 1px solid var(--hair); background: rgba(255,255,255,0.03); border-radius: 9px; padding: 6px 6px 7px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 10.5px; color: var(--mute); transition: all 140ms ease; }
+    .swatch-btn i { width: 100%; height: 10px; border-radius: 4px; display: block; }
+    .swatch-btn[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); background: rgba(244,243,238,0.09); }
+    .field-stack { display: flex; flex-direction: column; gap: 10px; }
+    .field-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--mute); }
+    .field-row select, .field-row input[type="text"] { flex: 1; max-width: 196px; background: var(--surface-2); border: 1px solid var(--hair); border-radius: 8px; padding: 6px 9px; font-size: 12px; color: var(--ink); outline: none; }
+    .field-row select:focus, .field-row input[type="text"]:focus { border-color: rgba(244,243,238,0.36); }
+    .signal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .signal-btn { padding: 7px 9px; border-radius: 9px; border: 1px solid var(--hair); background: rgba(255,255,255,0.03); font-size: 11.5px; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background 140ms ease; }
+    .signal-btn:hover { background: rgba(255,255,255,0.08); } .signal-btn .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .below-fold { max-width: 1480px; margin: 0 auto; padding: 0 24px 72px; display: flex; flex-direction: column; gap: 24px; }
+    .panel-card { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius); padding: 22px 24px; }
+    .panel-intro { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+    .panel-intro h3 { margin: 0; font-size: 16px; font-weight: 560; letter-spacing: -0.015em; } .panel-intro p { margin: 0; font-size: 12.5px; color: var(--mute); }
+    .matrix-grid { display: grid; grid-template-columns: 145px repeat(5, minmax(0, 1fr)); gap: 10px; align-items: center; }
+    @media (max-width: 900px) { .matrix-grid { overflow-x: auto; } }
+    .matrix-col-head { text-align: center; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); padding-bottom: 6px; }
+    .matrix-row-head { font-size: 12.5px; font-weight: 540; color: var(--ink); padding-right: 8px; }
+    .matrix-row-head small { display: block; font-size: 11px; font-weight: 400; color: var(--mute); }
+    .matrix-cell { height: 92px; border-radius: 12px; background: radial-gradient(circle at 50% 45%, rgba(255,255,255,0.05), rgba(255,255,255,0.015)); border: 1px solid var(--hair); position: relative; overflow: hidden; cursor: pointer; transition: border-color 140ms ease, background 140ms ease; }
+    .matrix-cell:hover { border-color: rgba(244,243,238,0.34); background: rgba(244,243,238,0.06); }
+    .matrix-cell canvas { width: 100%; height: 100%; display: block; }
+    .spec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 900px) { .spec-grid { grid-template-columns: 1fr; } }
+    .spec-box { padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.025); border: 1px solid var(--hair); }
+    .spec-box h4 { margin: 0 0 6px; font-size: 13px; font-weight: 560; } .spec-box p { margin: 0; font-size: 12px; color: var(--mute); line-height: 1.55; }
+    .spec-box code { font-family: var(--font-mono); font-size: 11px; color: var(--ink); background: rgba(255,255,255,0.07); padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand-cluster">
+    <div class="oko-mark" title="Oko — Your Mac, awake."><svg viewBox="0 0 28 18" fill="none" aria-hidden="true"><rect x="4.5" y="2.2" width="6.2" height="13.6" rx="3.1" fill="#F4F3EE" transform="rotate(-3 7.6 9)"/><rect x="17.3" y="2.2" width="6.2" height="13.6" rx="3.1" fill="#F4F3EE" transform="rotate(3 20.4 9)"/></svg></div>
+    <div class="title-group"><h1>Oko Pointer System</h1><span class="pill-tag">v2 · 29</span><span class="pill-tag">Icons &amp; Micro-Motion</span></div>
+  </div>
+  <div class="topbar-controls">
+    <div class="seg" role="group" aria-label="Desktop surface"><button data-backdrop="dark" aria-pressed="true">Dark</button><button data-backdrop="light" aria-pressed="false">Light</button><button data-backdrop="wallpaper" aria-pressed="false">Wallpaper</button><button data-backdrop="code" aria-pressed="false">IDE</button></div>
+    <div class="seg" role="group" aria-label="Optical zoom"><button data-zoom="1" aria-pressed="true">1×</button><button data-zoom="1.6" aria-pressed="false">1.6×</button><button data-zoom="2.4" aria-pressed="false">2.4×</button></div>
+    <button id="driveToggle" class="toggle-btn" aria-pressed="false" title="Control Oko's pointer directly with your mouse inside the stage"><span class="dot-ind"></span> Drive Live</button>
+    <button id="reticleToggle" class="toggle-btn" aria-pressed="false" title="Show (0,0) optical hotspot crosshair">Hotspot (0,0)</button>
+    <button id="reducedToggle" class="toggle-btn" aria-pressed="false" title="Simulate macOS Reduce Motion">Reduce Motion</button>
+  </div>
+</header>
+<main class="studio">
+  <section class="stage-shell">
+    <div class="stage" id="stage" data-backdrop="dark">
+      <div class="mac-menubar">
+        <div class="mac-menu-left"><span></span><span>Oko Studio</span><span style="opacity:.6">File</span><span style="opacity:.6">Edit</span><span style="opacity:.6">Stage</span></div>
+        <div class="oko-notch"><canvas id="notchEyes" width="44" height="22" style="width:22px;height:11px;display:block"></canvas><span class="notch-status" id="notchStatus">Pointing</span></div>
+        <div class="mac-menu-right"><span>Wi-Fi</span><span>23:47</span></div>
+      </div>
+      <div class="mock-desktop" id="mockDesktop">
+        <div class="mock-window">
+          <div class="win-head"><div class="traffic"><span></span><span></span><span></span></div><span>Workspace</span></div>
+          <div class="sidebar-list">
+            <div class="mock-item is-active" data-target="nav-overview"><span>Overview</span><span class="mock-badge">⌘1</span></div>
+            <div class="mock-item" data-target="nav-audio"><span>Audio Pipeline</span><span class="mock-badge">48k</span></div>
+            <div class="mock-item" data-target="nav-stage"><span>Stage Overlay</span><span class="mock-badge">v2</span></div>
+            <div class="mock-item" data-target="nav-exports"><span>Exports</span><span class="mock-badge">3</span></div>
+            <div class="mock-item" data-target="nav-prefs"><span>Pointer Prefs</span><span class="mock-badge">⌘,</span></div>
+          </div>
+        </div>
+        <div class="mock-window">
+          <div class="win-head"><span>Release Notes · Q4 Cut</span><span style="font-family:var(--font-mono);font-size:10.5px;">PointerStyle.swift</span></div>
+          <div class="main-pane-body">
+            <div class="pane-toolbar">
+              <div class="mock-search" data-target="search-bar"><span>Search actions, symbols, or commands…</span><span style="font-family:var(--font-mono);font-size:10px;opacity:.6">⌘K</span></div>
+              <button class="mock-btn" data-target="btn-share">Share</button>
+              <button class="mock-btn primary" data-target="btn-export">Export PDF</button>
+            </div>
+            <div class="cards-grid">
+              <div class="mock-card" id="sourceCard" data-target="card-source">
+                <div><div class="card-kicker">Draggable Asset</div><div class="card-title">Voice_Take_04.wav</div><div class="card-sub">24-bit PCM · 01:14 · Ready to archive</div></div>
+                <div class="mini-bars"><span style="height:35%"></span><span style="height:72%" class="hi"></span><span style="height:54%"></span><span style="height:92%" class="hi"></span><span style="height:64%"></span><span style="height:40%"></span><span style="height:82%" class="hi"></span><span style="height:48%"></span></div>
+              </div>
+              <div class="mock-card drop-zone" id="dropZone" data-target="card-drop"><div style="font-weight:540;margin-bottom:4px;">Drop to Archive</div><div style="font-size:11px;opacity:.72;">Elastic tether + spring settle</div></div>
+            </div>
+            <div class="pane-footer">
+              <label class="switch-row" data-target="switch-sync"><div class="mac-switch on" id="mockSwitch"></div><span>Sync pointer strokes with TTS cadence</span></label>
+              <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--win-mute)" id="stageFeedback">Click anywhere on stage to direct Oko</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="drag-ghost" id="dragGhost"><div class="card-kicker" style="color:rgba(244,243,238,0.55)">Dragging</div><div style="font-size:12.5px;font-weight:560;margin-top:2px;">Voice_Take_04.wav</div></div>
+      <div class="pointer-layer"><canvas id="stageCanvas"></canvas></div>
+      <div class="oko-pill-label" id="pillLabel"><span class="pill-dot"></span><span id="pillText">Export PDF</span></div>
+      <div class="stage-dock" role="toolbar" aria-label="Pointer verbs">
+        <button class="verb-btn" data-verb="point" aria-pressed="true">Point <kbd>1</kbd></button>
+        <button class="verb-btn" data-verb="click" aria-pressed="false">Click <kbd>2</kbd></button>
+        <button class="verb-btn" data-verb="drag" aria-pressed="false">Drag <kbd>3</kbd></button>
+        <button class="verb-btn" data-verb="think" aria-pressed="false">Think <kbd>4</kbd></button>
+        <button class="verb-btn" data-verb="guide" aria-pressed="false">Guide <kbd>5</kbd></button>
+        <div class="dock-sep"></div>
+        <button class="reel-btn" id="reelBtn" aria-pressed="false">▶ Choreography <kbd style="background:rgba(255,255,255,0.12);padding:1px 5px;border-radius:4px;font-family:var(--font-mono);font-size:10px;">Space</kbd></button>
+      </div>
+    </div>
+    <div class="telemetry">
+      <div class="telemetry-group"><span>HOTSPOT <strong id="telPos">0, 0</strong></span><span>VELOCITY <strong id="telVel">0 px/s</strong></span><span>BANK <strong id="telTilt">0.0°</strong></span><span>STATE <strong id="telState">point / prism</strong></span></div>
+      <span class="telemetry-hint" id="verbNote">Click any element on the desktop to trigger the active verb, or toggle Drive Live.</span>
+    </div>
+  </section>
+  <aside class="inspector">
+    <div><div class="section-head"><h2>Pointer Skins</h2><span>5 Adaptive Materials</span></div><div class="skin-grid" id="skinGrid"></div></div>
+    <div><div class="section-head"><h2>Light Palette</h2><span>PointerStyle.swift</span></div><div class="palette-row" id="paletteRow"></div></div>
+    <div>
+      <div class="section-head"><h2>Verb &amp; Finish</h2><span id="activeVerbBadge">Point</span></div>
+      <div class="field-stack">
+        <label class="field-row"><span>Surface finish</span><select id="finishSelect"><option value="sweep" selected>Traveling Sweep</option><option value="full">Full Field</option><option value="plain">Flat Graphite</option></select></label>
+        <label class="field-row" id="gestureRow"><span>Arrival gesture</span><select id="gestureSelect"><option value="glide" selected>Glide in</option><option value="double">Double nudge</option><option value="pivot">Planted tip</option><option value="snap">Magnetic snap</option></select></label>
+        <label class="field-row" id="clickRow" hidden><span>Click cadence</span><select id="clickSelect"><option value="single" selected>Single press</option><option value="double">Double click</option><option value="hold">Hold / Charge</option></select></label>
+        <label class="field-row"><span>Companion pill</span><input id="labelInput" type="text" value="Export PDF" placeholder="Optional label…"></label>
+      </div>
+    </div>
+    <div>
+      <div class="section-head"><h2>System Signals</h2><span>StaleWatch</span></div>
+      <div class="signal-row">
+        <button class="signal-btn" id="triggerAccess"><span class="dot" style="background:var(--warn)"></span> Access Request</button>
+        <button class="signal-btn" id="triggerStale"><span class="dot" style="background:var(--bad)"></span> Stale Scene</button>
+      </div>
+    </div>
+  </aside>
+</main>
+<section class="below-fold">
+  <div class="panel-card"><div class="panel-intro"><h3>Live 5 × 5 Specimen Matrix — Skins × Verbs</h3><p>Every skin preserves Oko's exact (0,0) front-cap hotspot while expressing state through silhouette, light, and physics. Click any cell to load it on stage.</p></div><div class="matrix-grid" id="matrixGrid"></div></div>
+  <div class="panel-card">
+    <div class="panel-intro"><h3>v2 Engineering &amp; Optical Contract</h3><p>Designed to extend <code>Sources/Stage/Point/PointerStyle.swift</code> without breaking Oko's strict single-hotspot geometry or Reduce Motion guarantee.</p></div>
+    <div class="spec-grid">
+      <div class="spec-box"><h4>Exact (0,0) Rounded Cap</h4><p>Inherits the verified <code>24×24</code> unit path (<code>r = 3.5 × 24/22</code>, elbow <code>1.3r</code>) where the front of the rounded tip sits at <code>(0,0)</code>. All five skins—including Twin-Eye and Laser Reticle—anchor clicks and drags to the exact same subpixel hotspot.</p></div>
+      <div class="spec-box"><h4>Velocity-Coupled Spring Physics</h4><p>Flight uses critically damped spring-cubic easing with lateral velocity banking (up to ±12°). Clicking compresses along the pointing axis (<code>0.86×</code>) before firing twin optical ripples; dragging tucks the heel and draws a live Bezier tether with point distance.</p></div>
+      <div class="spec-box"><h4>Truthful State &amp; Stale-Watch</h4><p>Notch eyes stay synchronized with the on-screen pointer. When <code>ScreenPointerStaleWatch</code> detects an app switch, scroll, or display change, the pointer dissolves cleanly with a brief red/amber signal rather than lingering over stale coordinates.</p></div>
+    </div>
+  </div>
+</section>
+<script>
+(() => {
+  const PALETTES = {
+    glacier: { name: 'Glacier', colors: ['#5067ff', '#1598ff', '#00d9ff', '#51ffdc', '#bcfff5'] },
+    daybreak: { name: 'Daybreak', colors: ['#ffc423', '#ff532d', '#ff349d', '#884bff'] },
+    citrus: { name: 'Citrus Tide', colors: ['#ffe42a', '#b9f522', '#55f094', '#21d9ef'] },
+    orchid: { name: 'Orchid', colors: ['#8050ff', '#d449ff', '#ff6a9c'] }
+  };
+  const SKINS = [
+    { id: 'prism', name: 'Obsidian Prism', desc: 'Graphite arrow · traveling light band', tag: 'Default' },
+    { id: 'glass', name: 'Smoked Glass', desc: 'Notch acrylic · specular caustic rim', tag: 'Material' },
+    { id: 'eyes', name: 'Oko Twin-Eye', desc: 'Live blinking eyes seated in the heel', tag: 'Signature' },
+    { id: 'ink', name: 'Pure Ink', desc: 'Adaptive monochrome · signal dot', tag: 'Minimal' },
+    { id: 'reticle', name: 'Laser Reticle', desc: 'Open precision frame · telemetry arc', tag: 'Pro' }
+  ];
+  const VERBS = [
+    { id: 'point', name: 'Point', note: 'Click anywhere on the desktop to direct Oko. Tip lands cleanly on (0,0) with optical gesture.' },
+    { id: 'click', name: 'Click', note: 'Click a button or switch on stage—Oko compresses along its pointing axis and fires a tactile ripple.' },
+    { id: 'drag', name: 'Drag', note: 'Click any destination or watch Oko pick up Voice_Take_04.wav with an elastic Bezier tether.' },
+    { id: 'think', name: 'Think', note: 'Oko orbits softly over a region while reasoning, sweeping light around its silhouette.' },
+    { id: 'guide', name: 'Guide', note: 'Multi-step luminous ribbon (1 → 2 → 3). Move your mouse near the active step to watch Oko yield.' }
+  ];
+  function buildArrowPath(pinch = 0) {
+    const p = new Path2D(), sX = 29.319622 - pinch * 3.8, sY = 13.103030 - pinch * 1.4, eX = 12.976556 - pinch * 1.2, eY = 15.916180 - pinch * 1.0, fX = 2.661671 + pinch * 1.6, fY = 28.240459 - pinch * 3.4, aX = -2.830671, aY = -3.909833, r = 3.5 * 24 / 22;
+    p.moveTo(13.244476 - pinch * 1.6, 4.596598 - pinch * 0.5); p.arcTo(sX, sY, eX, eY, r); p.arcTo(eX, eY, fX, fY, r * 1.3); p.arcTo(fX, fY, aX, aY, r); p.arcTo(aX, aY, sX, sY, r); p.closePath(); return p;
+  }
+  const BASE_FACE = buildArrowPath(0), PINCH_FACE = buildArrowPath(1);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), lerp = (a, b, t) => a + (b - a) * t;
+  function makeGradient(ctx, x0, y0, x1, y1, colors) { const g = ctx.createLinearGradient(x0, y0, x1, y1); colors.forEach((c, i) => g.addColorStop(i / Math.max(1, colors.length - 1), c)); return g; }
+  const sweepBuf = document.createElement('canvas'), sweepCtx = sweepBuf.getContext('2d');
+  function drawOkoPointer(ctx, opts) {
+    const { skin = 'prism', palette = 'glacier', finish = 'sweep', verb = 'point', x = 0, y = 0, scale = 1.08, tiltDeg = 0, squash = 1, phase = 0.5, time = 0, backdrop = 'dark', signal = null, blink = 0, gazeX = 0, gazeY = 0 } = opts;
+    const colors = PALETTES[palette].colors, isLight = backdrop === 'light', face = verb === 'drag' ? PINCH_FACE : BASE_FACE;
+    ctx.save(); ctx.translate(x, y); ctx.rotate((tiltDeg * Math.PI) / 180);
+    if (Math.abs(squash - 1) > 0.002) { const a = 0.58; ctx.rotate(a); ctx.scale(squash, 1 / Math.sqrt(squash)); ctx.rotate(-a); }
+    ctx.scale(scale, scale);
+    const signalColor = signal === 'access' ? '#F2B25C' : signal === 'stale' ? '#FF6A6A' : null;
+    if (skin === 'reticle') {
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.strokeStyle = isLight ? '#111214' : '#F4F3EE'; ctx.lineWidth = 2.0; ctx.stroke(face);
+      ctx.fillStyle = signalColor ? signalColor + '33' : colors[1] + '26'; ctx.fill(face);
+      ctx.strokeStyle = signalColor || makeGradient(ctx, 0, 0, 22, 22, colors); ctx.lineWidth = 1.1; ctx.stroke(face); ctx.restore();
+      ctx.fillStyle = signalColor || colors[colors.length - 1]; ctx.beginPath(); ctx.arc(0.4, 0.4, 1.45, 0, Math.PI * 2); ctx.fill();
+      if (verb === 'think' || verb === 'guide') {
+        ctx.save(); ctx.strokeStyle = signalColor || colors[1]; ctx.lineWidth = 1.15; ctx.globalAlpha = 0.85; const a0 = time * 3.4;
+        ctx.beginPath(); ctx.arc(10, 11, 13.5, a0, a0 + 1.5); ctx.stroke(); ctx.beginPath(); ctx.arc(10, 11, 13.5, a0 + Math.PI, a0 + Math.PI + 1.1); ctx.stroke(); ctx.restore();
+      }
+      ctx.restore(); return;
+    }
+    ctx.save(); ctx.shadowColor = isLight ? 'rgba(0,0,0,0.34)' : 'rgba(0,0,0,0.68)'; ctx.shadowBlur = 3.2; ctx.shadowOffsetY = 1.4;
+    ctx.fillStyle = skin === 'glass' ? (isLight ? 'rgba(18,20,26,0.66)' : 'rgba(20,23,30,0.62)') : skin === 'ink' ? (isLight ? '#0B0B0C' : '#F4F3EE') : '#16191d';
+    ctx.fill(face); ctx.restore();
+    ctx.save(); ctx.clip(face);
+    if (skin === 'prism') {
+      if (signalColor) { ctx.fillStyle = signalColor; ctx.globalAlpha = 0.88; ctx.fillRect(-6, -6, 38, 38); ctx.globalAlpha = 1; }
+      else if (finish === 'full') { ctx.fillStyle = makeGradient(ctx, 1, 1, 20, 19, colors); ctx.fillRect(-6, -6, 38, 38); }
+      else if (finish === 'sweep') {
+        const p = verb === 'think' ? (time * 0.72) % 1 : phase, intensity = verb === 'think' ? 0.92 : Math.sin(clamp(p, 0, 1) * Math.PI);
+        if (intensity > 0.01) {
+          const sz = 96; if (sweepBuf.width !== sz) { sweepBuf.width = sz; sweepBuf.height = sz; }
+          sweepCtx.setTransform(1, 0, 0, 1, 0, 0); sweepCtx.clearRect(0, 0, sz, sz); sweepCtx.setTransform(sz / 34, 0, 0, sz / 34, 5 * sz / 34, 5 * sz / 34);
+          sweepCtx.globalCompositeOperation = 'source-over'; sweepCtx.fillStyle = makeGradient(sweepCtx, 1, 16, 18, 6, [...colors].reverse()); sweepCtx.fillRect(-6, -6, 36, 36);
+          const center = 23 - 26 * p; sweepCtx.globalCompositeOperation = 'destination-in';
+          const mask = sweepCtx.createLinearGradient(center - 6, center - 6, center + 6, center + 6);
+          mask.addColorStop(0, 'rgba(0,0,0,0)'); mask.addColorStop(0.25, 'rgba(0,0,0,0.45)'); mask.addColorStop(0.55, 'rgba(0,0,0,1)'); mask.addColorStop(0.8, 'rgba(0,0,0,0.45)'); mask.addColorStop(1, 'rgba(0,0,0,0)');
+          sweepCtx.fillStyle = mask; sweepCtx.fillRect(-6, -6, 36, 36);
+          ctx.globalAlpha = Math.min(1, intensity * 1.55); ctx.drawImage(sweepBuf, -5, -5, 34, 34); ctx.globalAlpha = 1;
+        }
+      }
+    } else if (skin === 'glass') {
+      const sheen = ctx.createLinearGradient(0, 0, 22, 22);
+      sheen.addColorStop(0, 'rgba(255,255,255,0.42)'); sheen.addColorStop(0.32, 'rgba(255,255,255,0.08)'); sheen.addColorStop(0.65, (signalColor || colors[1]) + '38'); sheen.addColorStop(1, (signalColor || colors[0]) + '58');
+      ctx.fillStyle = sheen; ctx.fillRect(-6, -6, 38, 38);
+      const sPos = ((time * 0.55) % 1) * 34 - 6, spec = ctx.createLinearGradient(sPos - 5, sPos - 5, sPos + 5, sPos + 5);
+      spec.addColorStop(0, 'rgba(255,255,255,0)'); spec.addColorStop(0.5, 'rgba(255,255,255,0.34)'); spec.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = spec; ctx.fillRect(-6, -6, 38, 38);
+    } else if (skin === 'eyes') {
+      const glaze = ctx.createLinearGradient(0, 0, 18, 22); glaze.addColorStop(0, '#22262e'); glaze.addColorStop(1, '#090a0c'); ctx.fillStyle = glaze; ctx.fillRect(-6, -6, 38, 38);
+      const eyeColor = signalColor || '#F4F3EE', open = 1 - clamp(blink, 0, 0.92), eyeH = (verb === 'drag' ? 3.2 : verb === 'click' ? 5.6 : 4.9) * open, eyeW = verb === 'think' ? 2.15 : 2.05;
+      const cx = 9.4 + clamp(gazeX, -1, 1) * 1.4, cy = 10.6 + clamp(gazeY, -1, 1) * 1.4; ctx.fillStyle = eyeColor;
+      ctx.save(); ctx.translate(cx - 2.35, cy); ctx.rotate(-0.07); ctx.beginPath(); ctx.roundRect(-eyeW / 2, -eyeH / 2, eyeW, Math.max(0.8, eyeH), eyeW / 2); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.translate(cx + 2.35, cy); ctx.rotate(0.07); ctx.beginPath(); ctx.roundRect(-eyeW / 2, -eyeH / 2, eyeW, Math.max(0.8, eyeH), eyeW / 2); ctx.fill(); ctx.restore();
+    } else if (skin === 'ink') {
+      ctx.fillStyle = signalColor || (verb === 'think' ? colors[2] : (isLight ? '#F4F3EE' : '#0B0B0C'));
+      ctx.globalAlpha = verb === 'think' ? 0.55 + 0.45 * Math.sin(time * 5) : 0.92; ctx.beginPath(); ctx.arc(9.4, 10.8, 2.0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+    }
+    ctx.lineJoin = 'round'; ctx.lineWidth = skin === 'glass' ? 1.35 : 1.55;
+    ctx.strokeStyle = skin === 'ink' ? (isLight ? 'rgba(244,243,238,0.85)' : 'rgba(11,11,12,0.85)') : skin === 'glass' ? 'rgba(255,255,255,0.72)' : '#ffffff';
+    ctx.stroke(face); ctx.restore();
+    if (verb === 'think') { ctx.save(); const a = time * 2.8; ctx.strokeStyle = signalColor || colors[2]; ctx.lineWidth = 1.1; ctx.globalAlpha = 0.72; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(9.5, 10.5, 14.5, a, a + 1.35); ctx.stroke(); ctx.restore(); }
+    if (verb === 'drag') { ctx.save(); ctx.strokeStyle = signalColor || colors[2]; ctx.lineWidth = 1.15; ctx.globalAlpha = 0.65; ctx.beginPath(); ctx.arc(0.5, 0.5, 4.2, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    ctx.restore();
+  }
+  const state = { skin: 'prism', palette: 'glacier', finish: 'sweep', verb: 'point', gesture: 'glide', clickType: 'single', backdrop: 'dark', zoom: 1, driveLive: false, showReticle: false, reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches, label: 'Export PDF', signal: null, signalUntil: 0, reelActive: false };
+  const stage = document.getElementById('stage'), canvas = document.getElementById('stageCanvas'), ctx = canvas.getContext('2d');
+  const pillLabel = document.getElementById('pillLabel'), pillText = document.getElementById('pillText'), notchStatus = document.getElementById('notchStatus');
+  const dragGhost = document.getElementById('dragGhost'), dropZone = document.getElementById('dropZone'), sourceCard = document.getElementById('sourceCard'), mockSwitch = document.getElementById('mockSwitch'), stageFeedback = document.getElementById('stageFeedback');
+  const telPos = document.getElementById('telPos'), telVel = document.getElementById('telVel'), telTilt = document.getElementById('telTilt'), telState = document.getElementById('telState'), verbNote = document.getElementById('verbNote');
+  const ptr = { x: 420, y: 150, vx: 0, vy: 0, targetX: 540, targetY: 132, fromX: 420, fromY: 150, flightStart: 0, flightDur: 0, gestureStart: 0, tilt: 0, squash: 1, phase: 0.52, blink: 0, nextBlink: 2.4, ripples: [], dragActive: false, dragOrigin: { x: 0, y: 0 }, dragStart: 0, dragDur: 1100, thinkCenter: { x: 400, y: 270 }, thinkRect: null, guideSteps: [], guideIdx: 0, userMouse: { x: -999, y: -999, inside: false }, yieldOffset: { x: 0, y: 0 } };
+  function getTargetCenter(selector) { const el = stage.querySelector(selector); if (!el) return { x: stage.clientWidth * 0.6, y: stage.clientHeight * 0.4, rect: null }; const sr = stage.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2, rect: { x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height }, el }; }
+  function flyTo(x, y, opts = {}) { const now = performance.now(); ptr.fromX = ptr.x; ptr.fromY = ptr.y; ptr.targetX = x; ptr.targetY = y; const dist = Math.hypot(x - ptr.x, y - ptr.y); ptr.flightStart = now; ptr.flightDur = state.reduced ? 0 : (opts.duration ?? (dist > 2 ? Math.min(340, 105 + dist * 0.34) : 0)); ptr.gestureStart = now + ptr.flightDur; if (opts.label !== undefined) { state.label = opts.label; document.getElementById('labelInput').value = opts.label; } }
+  function spawnClickRipple(x, y, strong = false) { const colors = PALETTES[state.palette].colors; ptr.ripples.push({ x, y, born: performance.now(), dur: strong ? 620 : 460, maxR: strong ? 34 : 24, color: colors[Math.min(2, colors.length - 1)] }); }
+  function triggerVerbDemo(verb, customPoint = null) {
+    state.verb = verb; ptr.dragActive = false; dragGhost.classList.remove('visible'); dropZone.classList.remove('armed'); sourceCard.classList.remove('scan-target');
+    const exportBtn = getTargetCenter('[data-target="btn-export"]'), switchRow = getTargetCenter('[data-target="switch-sync"]'), cardSrc = getTargetCenter('[data-target="card-source"]'), cardDrop = getTargetCenter('[data-target="card-drop"]'), navStage = getTargetCenter('[data-target="nav-stage"]');
+    if (verb === 'point') { const dest = customPoint || exportBtn; flyTo(dest.x, dest.y, { label: customPoint ? state.label : 'Export PDF' }); notchStatus.textContent = 'Pointing'; }
+    else if (verb === 'click') {
+      const dest = customPoint || switchRow; flyTo(dest.x, dest.y, { label: customPoint ? 'Click' : 'Toggle Sync' }); notchStatus.textContent = 'Clicking';
+      setTimeout(() => { if (state.verb !== 'click') return; spawnClickRipple(dest.x, dest.y, true); if (state.clickType === 'double') setTimeout(() => spawnClickRipple(dest.x, dest.y, false), 150); if (!customPoint) { mockSwitch.classList.toggle('on'); stageFeedback.textContent = mockSwitch.classList.contains('on') ? 'TTS stroke sync enabled' : 'TTS stroke sync paused'; } }, state.reduced ? 20 : ptr.flightDur + 120);
+    } else if (verb === 'drag') {
+      const origin = cardSrc, dest = customPoint || cardDrop; ptr.dragOrigin = { x: origin.x, y: origin.y }; ptr.x = origin.x; ptr.y = origin.y;
+      flyTo(dest.x, dest.y, { duration: state.reduced ? 0 : 920, label: 'Move to Archive' }); ptr.dragActive = true; ptr.dragStart = performance.now(); ptr.dragDur = state.reduced ? 10 : 920;
+      dragGhost.classList.add('visible'); dropZone.classList.add('armed'); notchStatus.textContent = 'Dragging';
+      setTimeout(() => { if (state.verb === 'drag') { dropZone.classList.remove('armed'); dragGhost.classList.remove('visible'); spawnClickRipple(dest.x, dest.y, false); stageFeedback.textContent = 'Archived Voice_Take_04.wav'; } }, state.reduced ? 80 : 1080);
+    } else if (verb === 'think') { const dest = customPoint ? { x: customPoint.x, y: customPoint.y, rect: null } : cardSrc; ptr.thinkCenter = { x: dest.x, y: dest.y }; ptr.thinkRect = dest.rect; if (!customPoint) sourceCard.classList.add('scan-target'); flyTo(dest.x, dest.y, { label: 'Analyzing waveform…' }); notchStatus.textContent = 'Thinking'; }
+    else if (verb === 'guide') { ptr.guideSteps = [{ x: navStage.x, y: navStage.y, label: '1 · Open Stage Overlay', done: false }, { x: cardSrc.x, y: cardSrc.y, label: '2 · Inspect Voice Take', done: false }, { x: exportBtn.x, y: exportBtn.y, label: '3 · Export PDF', done: false }]; ptr.guideIdx = 0; flyTo(ptr.guideSteps[0].x, ptr.guideSteps[0].y, { label: ptr.guideSteps[0].label }); notchStatus.textContent = 'Guiding · 1/3'; }
+    syncUI();
+  }
+  let reelTimer = null;
+  function stopReel() { state.reelActive = false; if (reelTimer) { clearTimeout(reelTimer); reelTimer = null; } document.getElementById('reelBtn').setAttribute('aria-pressed', 'false'); document.getElementById('reelBtn').innerHTML = '▶ Choreography <kbd style="background:rgba(255,255,255,0.12);padding:1px 5px;border-radius:4px;font-family:var(--font-mono);font-size:10px;">Space</kbd>'; }
+  function startReel() {
+    stopReel(); state.reelActive = true; document.getElementById('reelBtn').setAttribute('aria-pressed', 'true'); document.getElementById('reelBtn').textContent = '■ Stop Reel';
+    const sequence = [{ verb: 'point', dur: 1700 }, { verb: 'think', dur: 2000 }, { verb: 'click', dur: 1600 }, { verb: 'drag', dur: 1900 }, { verb: 'guide', dur: 2800 }]; let i = 0;
+    function nextAct() {
+      if (!state.reelActive) return; const act = sequence[i % sequence.length]; triggerVerbDemo(act.verb);
+      if (act.verb === 'guide') setTimeout(() => { if (state.reelActive && state.verb === 'guide' && ptr.guideSteps[1]) { ptr.guideSteps[0].done = true; ptr.guideIdx = 1; flyTo(ptr.guideSteps[1].x, ptr.guideSteps[1].y, { label: ptr.guideSteps[1].label }); notchStatus.textContent = 'Guiding · 2/3'; } }, 1200);
+      i++; reelTimer = setTimeout(nextAct, act.dur);
+    }
+    nextAct();
+  }
+  const notchCanvas = document.getElementById('notchEyes'), notchCtx = notchCanvas.getContext('2d');
+  function drawNotchEyes() {
+    notchCtx.clearRect(0, 0, notchCanvas.width, notchCanvas.height);
+    const sig = state.signal && performance.now() < state.signalUntil ? state.signal : null;
+    notchCtx.fillStyle = sig === 'access' ? '#F2B25C' : sig === 'stale' ? '#FF6A6A' : '#F4F3EE';
+    const open = 1 - clamp(ptr.blink, 0, 0.9), gx = clamp((ptr.x / Math.max(1, stage.clientWidth) - 0.5) * 4, -2.5, 2.5), gy = clamp((ptr.y / Math.max(1, stage.clientHeight) - 0.5) * 3, -1.5, 1.5), eH = (state.verb === 'think' ? 11 : 14) * open, eW = 6.2;
+    notchCtx.save(); notchCtx.translate(14 + gx, 11 + gy); notchCtx.rotate(-0.06); notchCtx.beginPath(); notchCtx.roundRect(-eW / 2, -eH / 2, eW, Math.max(2, eH), eW / 2); notchCtx.fill(); notchCtx.restore();
+    notchCtx.save(); notchCtx.translate(30 + gx, 11 + gy); notchCtx.rotate(0.06); notchCtx.beginPath(); notchCtx.roundRect(-eW / 2, -eH / 2, eW, Math.max(2, eH), eW / 2); notchCtx.fill(); notchCtx.restore();
+  }
+  let lastNow = performance.now();
+  function resizeStageCanvas() { const dpr = window.devicePixelRatio || 1, w = stage.clientWidth, h = stage.clientHeight; if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); } }
+  function renderStage(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000)); lastNow = now; const time = now / 1000; resizeStageCanvas();
+    const dpr = window.devicePixelRatio || 1, W = stage.clientWidth, H = stage.clientHeight; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    if (!state.reduced) { if (time > ptr.nextBlink) { ptr.blink = Math.min(1, ptr.blink + dt * 16); if (ptr.blink >= 1) ptr.nextBlink = time + 2.6 + Math.random() * 3.4; } else if (ptr.blink > 0) ptr.blink = Math.max(0, ptr.blink - dt * 9); } else ptr.blink = 0;
+    const activeSignal = state.signal && now < state.signalUntil ? state.signal : null;
+    if (!activeSignal && state.signal) { state.signal = null; notchStatus.className = 'notch-status'; notchStatus.textContent = VERBS.find(v => v.id === state.verb).name; }
+    let prevX = ptr.x, prevY = ptr.y, gestureTravel = 0, gestureTilt = 0; ptr.squash = lerp(ptr.squash, 1, Math.min(1, dt * 16));
+    if (state.driveLive && ptr.userMouse.inside) { ptr.x = lerp(ptr.x, ptr.userMouse.x, state.reduced ? 1 : Math.min(1, dt * 28)); ptr.y = lerp(ptr.y, ptr.userMouse.y, state.reduced ? 1 : Math.min(1, dt * 28)); ptr.phase = (time * 0.65) % 1; }
+    else {
+      const elapsed = Math.max(0, now - ptr.flightStart);
+      if (ptr.flightDur > 0 && elapsed < ptr.flightDur) { const u = elapsed / ptr.flightDur, ease = 1 - Math.pow(1 - u, 3); ptr.x = lerp(ptr.fromX, ptr.targetX, ease); ptr.y = lerp(ptr.fromY, ptr.targetY, ease); ptr.phase = u * 0.25; }
+      else {
+        ptr.x = ptr.targetX; ptr.y = ptr.targetY; const gElapsed = Math.max(0, now - ptr.gestureStart) / 1000;
+        if (state.verb === 'point') {
+          const gDur = state.gesture === 'double' ? 0.36 : state.gesture === 'pivot' ? 0.46 : 0.54, t = clamp(gElapsed / gDur, 0, 1); ptr.phase = state.reduced ? 0.55 : t;
+          if (!state.reduced && t < 1) {
+            if (state.gesture === 'double') { const first = t < 0.54, beat = first ? t / 0.54 : (t - 0.54) / 0.46; gestureTravel = (first ? 6.5 : 3.2) * Math.pow(Math.sin(Math.PI * beat), 2); }
+            else if (state.gesture === 'glide') gestureTravel = 11 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.7)), 2);
+            else if (state.gesture === 'pivot') gestureTilt = -13 * Math.pow(Math.sin(Math.PI * t), 2);
+            else if (state.gesture === 'snap') gestureTravel = 5 * Math.exp(-t * 5) * Math.cos(t * Math.PI * 3);
+          }
+        } else if (state.verb === 'click') { const t = clamp(gElapsed / 0.42, 0, 1); ptr.phase = t; if (!state.reduced && t < 0.7) ptr.squash = 1 - 0.16 * Math.sin((t / 0.7) * Math.PI); }
+        else if (state.verb === 'think') { ptr.phase = (time * 0.7) % 1; if (!state.reduced) { ptr.x = ptr.thinkCenter.x + Math.cos(time * 2.1) * 14; ptr.y = ptr.thinkCenter.y + Math.sin(time * 2.1) * 9; } }
+        else if (state.verb === 'guide') {
+          ptr.phase = (time * 0.65) % 1; const cur = ptr.guideSteps[ptr.guideIdx];
+          if (cur && ptr.userMouse.inside) {
+            const dUser = Math.hypot(ptr.userMouse.x - cur.x, ptr.userMouse.y - cur.y);
+            if (dUser < 56) {
+              ptr.yieldOffset.x = lerp(ptr.yieldOffset.x, 22, dt * 10); ptr.yieldOffset.y = lerp(ptr.yieldOffset.y, 14, dt * 10);
+              if (dUser < 26 && !cur.done) { cur.done = true; spawnClickRipple(cur.x, cur.y, true); if (ptr.guideIdx < ptr.guideSteps.length - 1) { ptr.guideIdx++; const nxt = ptr.guideSteps[ptr.guideIdx]; flyTo(nxt.x, nxt.y, { label: nxt.label }); notchStatus.textContent = `Guiding · ${ptr.guideIdx + 1}/3`; } else { notchStatus.textContent = 'Guide Complete'; stageFeedback.textContent = 'All 3 guided steps completed'; } }
+            } else { ptr.yieldOffset.x = lerp(ptr.yieldOffset.x, 0, dt * 8); ptr.yieldOffset.y = lerp(ptr.yieldOffset.y, 0, dt * 8); }
+          }
+          ptr.x += ptr.yieldOffset.x; ptr.y += ptr.yieldOffset.y;
+        }
+      }
+    }
+    ptr.vx = (ptr.x - prevX) / dt; ptr.vy = (ptr.y - prevY) / dt; const speed = Math.hypot(ptr.vx, ptr.vy);
+    ptr.tilt = lerp(ptr.tilt, state.reduced ? 0 : clamp(ptr.vx * 0.012, -12, 12) + gestureTilt, Math.min(1, dt * 14));
+    const drawX = ptr.x + gestureTravel * 0.64, drawY = ptr.y + gestureTravel * 0.77, palColors = PALETTES[state.palette].colors;
+    const accentCol = activeSignal === 'access' ? '#F2B25C' : activeSignal === 'stale' ? '#FF6A6A' : palColors[Math.min(2, palColors.length - 1)];
+    if (state.verb === 'point' && state.gesture === 'snap') {
+      ctx.save(); ctx.strokeStyle = accentCol; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.7; const r = 18;
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.moveTo(ptr.targetX + sx * r, ptr.targetY + sy * (r - 6)); ctx.lineTo(ptr.targetX + sx * r, ptr.targetY + sy * r); ctx.lineTo(ptr.targetX + sx * (r - 6), ptr.targetY + sy * r); ctx.stroke(); });
+      ctx.restore();
+    }
+    if (state.verb === 'drag' && ptr.dragActive) {
+      const ox = ptr.dragOrigin.x, oy = ptr.dragOrigin.y, midX = (ox + drawX) / 2, midY = (oy + drawY) / 2 - 34;
+      ctx.save(); ctx.strokeStyle = accentCol; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.65; ctx.beginPath(); ctx.arc(ox, oy, 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([5, 5]); ctx.lineDashOffset = -time * 28; ctx.lineWidth = 2; ctx.strokeStyle = makeGradient(ctx, ox, oy, drawX, drawY, palColors); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.quadraticCurveTo(midX, midY, drawX, drawY); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(10,11,14,0.85)'; ctx.beginPath(); ctx.roundRect(midX - 24, midY - 10, 48, 20, 999); ctx.fill();
+      ctx.fillStyle = '#F4F3EE'; ctx.font = '500 10px "Geist Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(Math.round(Math.hypot(drawX - ox, drawY - oy)) + ' pt', midX, midY + 0.5); ctx.restore();
+      dragGhost.style.left = (drawX + 16) + 'px'; dragGhost.style.top = (drawY + 14) + 'px'; dragGhost.style.transform = `rotate(${clamp(ptr.tilt * 0.35, -5, 5)}deg) scale(0.96)`;
+    }
+    if (state.verb === 'guide' && ptr.guideSteps.length > 1) {
+      ctx.save();
+      for (let i = 0; i < ptr.guideSteps.length - 1; i++) {
+        const a = ptr.guideSteps[i], b = ptr.guideSteps[i + 1]; ctx.strokeStyle = makeGradient(ctx, a.x, a.y, b.x, b.y, palColors); ctx.lineWidth = 2.2; ctx.globalAlpha = i < ptr.guideIdx ? 0.28 : 0.72;
+        ctx.setLineDash([7, 6]); ctx.lineDashOffset = state.reduced ? 0 : -time * 32; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo((a.x + b.x) / 2, Math.min(a.y, b.y) - 48, b.x, b.y); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ptr.guideSteps.forEach((step, idx) => {
+        const isCurrent = idx === ptr.guideIdx && !step.done;
+        if (isCurrent && !state.reduced) { const pulse = (time * 1.4) % 1; ctx.strokeStyle = accentCol; ctx.lineWidth = 1.6; ctx.globalAlpha = (1 - pulse) * 0.75; ctx.beginPath(); ctx.arc(step.x, step.y, 12 + pulse * 18, 0, Math.PI * 2); ctx.stroke(); }
+        ctx.globalAlpha = 1; ctx.fillStyle = step.done ? '#34c759' : isCurrent ? accentCol : 'rgba(15,17,22,0.88)'; ctx.strokeStyle = 'rgba(244,243,238,0.85)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(step.x, step.y, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = step.done || isCurrent ? '#08090b' : '#F4F3EE'; ctx.font = '600 11px "Geist Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(step.done ? '✓' : String(idx + 1), step.x, step.y + 0.5);
+      });
+      ctx.restore();
+    }
+    ptr.ripples = ptr.ripples.filter(r => now - r.born < r.dur);
+    for (const r of ptr.ripples) {
+      const u = (now - r.born) / r.dur, ease = 1 - Math.pow(1 - u, 3); ctx.save(); ctx.strokeStyle = r.color; ctx.lineWidth = 2.2 * (1 - u * 0.6); ctx.globalAlpha = (1 - u) * 0.9; ctx.beginPath(); ctx.arc(r.x, r.y, 3 + ease * r.maxR, 0, Math.PI * 2); ctx.stroke();
+      if (u > 0.14) { const u2 = (u - 0.14) / 0.86; ctx.lineWidth = 1.2; ctx.globalAlpha = (1 - u2) * 0.55; ctx.beginPath(); ctx.arc(r.x, r.y, 2 + u2 * r.maxR * 0.68, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.restore();
+    }
+    if (state.showReticle) { ctx.save(); ctx.strokeStyle = '#FF6A6A'; ctx.lineWidth = 1; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.moveTo(drawX - 16, drawY); ctx.lineTo(drawX + 16, drawY); ctx.moveTo(drawX, drawY - 16); ctx.lineTo(drawX, drawY + 16); ctx.stroke(); ctx.beginPath(); ctx.arc(drawX, drawY, 2.5, 0, Math.PI * 2); ctx.fillStyle = '#FF6A6A'; ctx.fill(); ctx.restore(); }
+    drawOkoPointer(ctx, { skin: state.skin, palette: state.palette, finish: state.finish, verb: state.verb, x: drawX, y: drawY, scale: 1.12 * state.zoom, tiltDeg: ptr.tilt, squash: ptr.squash, phase: ptr.phase, time, backdrop: state.backdrop, signal: activeSignal, blink: ptr.blink, gazeX: clamp((ptr.targetX - drawX) / 40, -1, 1), gazeY: clamp((ptr.targetY - drawY) / 40, -1, 1) });
+    const labelStr = activeSignal === 'access' ? 'Accessibility needed' : activeSignal === 'stale' ? 'Screen changed · dismissed' : state.label.trim();
+    if (labelStr) {
+      pillLabel.hidden = false; pillText.textContent = labelStr; pillLabel.className = 'oko-pill-label' + (activeSignal === 'access' ? ' warn' : activeSignal === 'stale' ? ' bad' : '');
+      const pw = pillLabel.offsetWidth || 100, ph = pillLabel.offsetHeight || 26; let lx = drawX + 22 * state.zoom, ly = drawY + 24 * state.zoom;
+      if (lx + pw > W - 12) lx = drawX - pw - 12; if (ly + ph > H - 64) ly = drawY - ph - 12;
+      pillLabel.style.left = clamp(lx, 10, W - pw - 10) + 'px'; pillLabel.style.top = clamp(ly, 34, H - ph - 64) + 'px'; pillLabel.querySelector('.pill-dot').style.background = activeSignal ? '' : accentCol;
+    } else pillLabel.hidden = true;
+    telPos.textContent = `${Math.round(drawX)}, ${Math.round(drawY)}`; telVel.textContent = `${Math.round(speed)} px/s`; telTilt.textContent = `${ptr.tilt.toFixed(1)}°`; telState.textContent = `${state.verb} / ${state.skin}`;
+    drawNotchEyes(); requestAnimationFrame(renderStage);
+  }
+  const skinGrid = document.getElementById('skinGrid'), skinCanvases = [];
+  SKINS.forEach(s => {
+    const btn = document.createElement('button'); btn.className = 'skin-card'; btn.dataset.skin = s.id; btn.setAttribute('aria-pressed', s.id === state.skin);
+    btn.innerHTML = `<div class="skin-preview"><canvas width="92" height="92"></canvas></div><div class="skin-meta"><strong>${s.name}</strong><small>${s.desc}</small></div><span class="skin-tag">${s.tag}</span>`;
+    btn.addEventListener('click', () => { state.skin = s.id; syncUI(); }); skinGrid.appendChild(btn); skinCanvases.push({ id: s.id, canvas: btn.querySelector('canvas') });
+  });
+  const paletteRow = document.getElementById('paletteRow');
+  Object.entries(PALETTES).forEach(([id, pal]) => {
+    const btn = document.createElement('button'); btn.className = 'swatch-btn'; btn.dataset.palette = id; btn.setAttribute('aria-pressed', id === state.palette);
+    btn.innerHTML = `<i style="background:linear-gradient(120deg,${pal.colors.join(',')})"></i><span>${pal.name.split(' ')[0]}</span>`;
+    btn.addEventListener('click', () => { state.palette = id; syncUI(); }); paletteRow.appendChild(btn);
+  });
+  const matrixGrid = document.getElementById('matrixGrid'), matrixCells = [];
+  matrixGrid.appendChild(document.createElement('div'));
+  VERBS.forEach(v => { const h = document.createElement('div'); h.className = 'matrix-col-head'; h.textContent = v.name; matrixGrid.appendChild(h); });
+  SKINS.forEach(s => {
+    const rh = document.createElement('div'); rh.className = 'matrix-row-head'; rh.innerHTML = `${s.name}<small>${s.tag}</small>`; matrixGrid.appendChild(rh);
+    VERBS.forEach(v => {
+      const cell = document.createElement('div'); cell.className = 'matrix-cell'; cell.title = `Load ${s.name} · ${v.name}`;
+      const c = document.createElement('canvas'); cell.appendChild(c);
+      cell.addEventListener('click', () => { stopReel(); state.skin = s.id; triggerVerbDemo(v.id); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      matrixGrid.appendChild(cell); matrixCells.push({ skin: s.id, verb: v.id, canvas: c, el: cell });
+    });
+  });
+  function renderSpecimens(now) {
+    const t = now / 1000;
+    for (const item of skinCanvases) { const c = item.canvas, g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); drawOkoPointer(g, { skin: item.id, palette: state.palette, finish: state.finish, verb: 'point', x: 24, y: 22, scale: 2.0, phase: (t * 0.45) % 1, time: t, backdrop: 'dark', blink: Math.sin(t * 1.3) > 0.96 ? 0.9 : 0 }); }
+    const dpr = window.devicePixelRatio || 1;
+    for (const cell of matrixCells) {
+      const w = cell.el.clientWidth, h = cell.el.clientHeight; if (!w || !h) continue;
+      if (cell.canvas.width !== Math.round(w * dpr) || cell.canvas.height !== Math.round(h * dpr)) { cell.canvas.width = Math.round(w * dpr); cell.canvas.height = Math.round(h * dpr); }
+      const g = cell.canvas.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+      const cx = w * 0.44, cy = h * 0.40, pal = PALETTES[state.palette].colors; let px = cx, py = cy, squash = 1, tilt = 0;
+      if (cell.verb === 'point') { const n = 5 * Math.pow(Math.sin(Math.PI * ((t * 0.7) % 1)), 2); px += n * 0.6; py += n * 0.75; }
+      else if (cell.verb === 'click') { const u = (t * 0.9) % 1; squash = u < 0.3 ? 1 - 0.16 * Math.sin((u / 0.3) * Math.PI) : 1; g.strokeStyle = pal[2]; g.lineWidth = 1.5; g.globalAlpha = (1 - u) * 0.75; g.beginPath(); g.arc(cx, cy, 3 + u * 20, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
+      else if (cell.verb === 'drag') { const u = (Math.sin(t * 1.8) + 1) / 2, ox = w * 0.25, oy = h * 0.56; px = lerp(ox + 8, w * 0.62, u); py = lerp(oy - 6, h * 0.32, u); tilt = Math.cos(t * 1.8) * 7; g.strokeStyle = pal[1]; g.lineWidth = 1.5; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(ox, oy); g.quadraticCurveTo((ox + px) / 2, Math.min(oy, py) - 16, px, py); g.stroke(); g.setLineDash([]); }
+      else if (cell.verb === 'think') { px = cx + Math.cos(t * 2.2) * 7; py = cy + Math.sin(t * 2.2) * 5; }
+      else if (cell.verb === 'guide') { const x1 = w * 0.24, y1 = h * 0.64, x2 = w * 0.72, y2 = h * 0.32; g.strokeStyle = pal[2]; g.lineWidth = 1.5; g.setLineDash([4, 4]); g.lineDashOffset = -t * 20; g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(w * 0.45, h * 0.20, x2, y2); g.stroke(); g.setLineDash([]); g.fillStyle = pal[2]; g.beginPath(); g.arc(x2, y2, 4.5, 0, Math.PI * 2); g.fill(); px = x2 - 4; py = y2 + 2; }
+      drawOkoPointer(g, { skin: cell.skin, palette: state.palette, finish: state.finish, verb: cell.verb, x: px, y: py, scale: 1.05, tiltDeg: tilt, squash, phase: (t * 0.6) % 1, time: t, backdrop: 'dark', blink: Math.sin(t * 1.4) > 0.96 ? 0.9 : 0 });
+    }
+    requestAnimationFrame(renderSpecimens);
+  }
+  function syncUI() {
+    stage.dataset.backdrop = state.backdrop; stage.classList.toggle('drive-mode', state.driveLive);
+    document.querySelectorAll('[data-backdrop]').forEach(b => b.setAttribute('aria-pressed', b.dataset.backdrop === state.backdrop));
+    document.querySelectorAll('[data-zoom]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.zoom) === state.zoom));
+    document.querySelectorAll('[data-skin]').forEach(b => b.setAttribute('aria-pressed', b.dataset.skin === state.skin));
+    document.querySelectorAll('[data-palette]').forEach(b => b.setAttribute('aria-pressed', b.dataset.palette === state.palette));
+    document.querySelectorAll('[data-verb]').forEach(b => b.setAttribute('aria-pressed', b.dataset.verb === state.verb));
+    document.getElementById('driveToggle').setAttribute('aria-pressed', state.driveLive);
+    document.getElementById('reticleToggle').setAttribute('aria-pressed', state.showReticle);
+    document.getElementById('reducedToggle').setAttribute('aria-pressed', state.reduced);
+    const vObj = VERBS.find(v => v.id === state.verb); document.getElementById('activeVerbBadge').textContent = vObj.name; verbNote.textContent = vObj.note;
+    document.getElementById('gestureRow').hidden = state.verb !== 'point'; document.getElementById('clickRow').hidden = state.verb !== 'click';
+  }
+  document.querySelectorAll('[data-backdrop]').forEach(b => b.addEventListener('click', () => { state.backdrop = b.dataset.backdrop; syncUI(); }));
+  document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => { state.zoom = Number(b.dataset.zoom); syncUI(); }));
+  document.getElementById('driveToggle').addEventListener('click', () => { stopReel(); state.driveLive = !state.driveLive; stageFeedback.textContent = state.driveLive ? 'Move & click on stage to drive Oko live' : 'Click anywhere on stage to direct Oko'; syncUI(); });
+  document.getElementById('reticleToggle').addEventListener('click', () => { state.showReticle = !state.showReticle; syncUI(); });
+  document.getElementById('reducedToggle').addEventListener('click', () => { state.reduced = !state.reduced; syncUI(); });
+  document.querySelectorAll('[data-verb]').forEach(b => b.addEventListener('click', () => { stopReel(); triggerVerbDemo(b.dataset.verb); }));
+  document.getElementById('reelBtn').addEventListener('click', () => { if (state.reelActive) stopReel(); else startReel(); });
+  document.getElementById('finishSelect').addEventListener('change', e => { state.finish = e.target.value; });
+  document.getElementById('gestureSelect').addEventListener('change', e => { state.gesture = e.target.value; triggerVerbDemo('point'); });
+  document.getElementById('clickSelect').addEventListener('change', e => { state.clickType = e.target.value; triggerVerbDemo('click'); });
+  document.getElementById('labelInput').addEventListener('input', e => { state.label = e.target.value; });
+  document.getElementById('triggerAccess').addEventListener('click', () => { state.signal = 'access'; state.signalUntil = performance.now() + 2600; notchStatus.className = 'notch-status warn'; notchStatus.textContent = 'Access Needed'; });
+  document.getElementById('triggerStale').addEventListener('click', () => { state.signal = 'stale'; state.signalUntil = performance.now() + 2200; notchStatus.className = 'notch-status bad'; notchStatus.textContent = 'Stale · Dismissed'; });
+  stage.addEventListener('mousemove', e => { const r = stage.getBoundingClientRect(); ptr.userMouse.x = e.clientX - r.left; ptr.userMouse.y = e.clientY - r.top; ptr.userMouse.inside = true; });
+  stage.addEventListener('mouseleave', () => { ptr.userMouse.inside = false; });
+  stage.addEventListener('click', e => {
+    if (e.target.closest('.stage-dock')) return; stopReel();
+    const r = stage.getBoundingClientRect(), pt = { x: e.clientX - r.left, y: e.clientY - r.top };
+    const btn = e.target.closest('.mock-btn'); if (btn) { btn.classList.add('flash'); setTimeout(() => btn.classList.remove('flash'), 240); stageFeedback.textContent = `Triggered "${btn.textContent.trim()}"`; }
+    const navItem = e.target.closest('.mock-item'); if (navItem) { stage.querySelectorAll('.mock-item').forEach(n => n.classList.remove('is-active')); navItem.classList.add('is-active'); }
+    if (state.driveLive) { ptr.squash = 0.84; spawnClickRipple(pt.x, pt.y, true); return; }
+    if (state.verb === 'click') triggerVerbDemo('click', pt);
+    else if (state.verb === 'drag') triggerVerbDemo('drag', pt);
+    else if (state.verb === 'think') triggerVerbDemo('think', pt);
+    else if (state.verb === 'guide') { if (ptr.guideIdx < ptr.guideSteps.length - 1) { ptr.guideSteps[ptr.guideIdx].done = true; ptr.guideIdx++; const nxt = ptr.guideSteps[ptr.guideIdx]; flyTo(nxt.x, nxt.y, { label: nxt.label }); notchStatus.textContent = `Guiding · ${ptr.guideIdx + 1}/3`; } else triggerVerbDemo('guide'); }
+    else flyTo(pt.x, pt.y);
+  });
+  window.addEventListener('keydown', e => {
+    if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    const map = { '1': 'point', '2': 'click', '3': 'drag', '4': 'think', '5': 'guide' };
+    if (map[e.key]) { stopReel(); triggerVerbDemo(map[e.key]); }
+    else if (e.code === 'Space') { e.preventDefault(); if (state.reelActive) stopReel(); else startReel(); }
+  });
+  syncUI(); requestAnimationFrame(() => { triggerVerbDemo('point'); requestAnimationFrame(renderStage); requestAnimationFrame(renderSpecimens); });
+})();
+</script>
+</body>
+</html>

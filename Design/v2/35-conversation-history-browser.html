@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="v2-pillar" content="Composer & Conversation" />
+  <meta name="v2-title" content="Conversation History Browser" />
+  <meta name="v2-summary" content="A unified, context-aware history browser across Oko's smoked-glass notch and floating panel—combining fuzzy full-text and app-context search, interactive turn timelines, and instant resume or mid-thread branching." />
+  <title>Oko v2 — Conversation History Browser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ground: #000000; --ink: #F4F3EE; --ink-rgb: 244 243 238; --bad: #FF6A6A; --bad-rgb: 255 106 106; --warn: #F2B25C; --warn-rgb: 242 178 92;
+      --mute: rgb(var(--ink-rgb) / 0.56); --faint: rgb(var(--ink-rgb) / 0.30); --hair: rgb(var(--ink-rgb) / 0.10); --hair-strong: rgb(var(--ink-rgb) / 0.16);
+      --wash: rgb(var(--ink-rgb) / 0.08); --wash-hover: rgb(var(--ink-rgb) / 0.12); --wash-subtle: rgb(var(--ink-rgb) / 0.045);
+      --notch-blur: 25px; --notch-depth: 0.55; --radius: 22px; --radius-card: 12px; --radius-control: 9px; --radius-composer: 17px;
+      --ui: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+      --out: cubic-bezier(0.22, 1, 0.36, 1); --spring: cubic-bezier(0.32, 1.25, 0.52, 1); --shape: 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      --panel-bg: rgb(5 5 6 / 0.84); --panel-solid: #070708; --panel-rail: rgb(255 255 255 / 0.025); --panel-ink: #F4F3EE; --panel-ink-rgb: 244 243 238;
+      --panel-mute: rgb(var(--panel-ink-rgb) / 0.56); --panel-faint: rgb(var(--panel-ink-rgb) / 0.32); --panel-hair: rgb(var(--panel-ink-rgb) / 0.10);
+      --panel-wash: rgb(var(--panel-ink-rgb) / 0.08); --panel-wash-hover: rgb(var(--panel-ink-rgb) / 0.12); --panel-glass-bg: rgb(42 42 46 / 0.56);
+      --panel-mark-bg: rgb(242 178 92 / 0.24); --panel-mark-ink: #F4F3EE; --panel-shadow: 0 32px 90px rgb(0 0 0 / 0.62), 0 0 0 1px rgb(244 243 238 / 0.09);
+      --solid-btn-bg: #F4F3EE; --solid-btn-ink: #000000;
+    }
+    .stage[data-theme="light"] {
+      --panel-bg: rgb(251 250 247 / 0.88); --panel-solid: #FBFAF7; --panel-rail: rgb(11 11 12 / 0.028); --panel-ink: #0B0B0C; --panel-ink-rgb: 11 11 12;
+      --panel-mute: rgb(var(--panel-ink-rgb) / 0.56); --panel-faint: rgb(var(--panel-ink-rgb) / 0.36); --panel-hair: rgb(var(--panel-ink-rgb) / 0.10);
+      --panel-wash: rgb(var(--panel-ink-rgb) / 0.065); --panel-wash-hover: rgb(var(--panel-ink-rgb) / 0.10); --panel-glass-bg: rgb(245 244 240 / 0.72);
+      --panel-mark-bg: rgb(242 178 92 / 0.34); --panel-mark-ink: #0B0B0C; --panel-shadow: 0 28px 80px rgb(0 0 0 / 0.22), 0 0 0 1px rgb(11 11 12 / 0.10);
+      --solid-btn-bg: #0B0B0C; --solid-btn-ink: #FBFAF7;
+    }
+    .stage[data-reduce-motion="true"] *, .stage[data-reduce-motion="true"] *::before, .stage[data-reduce-motion="true"] *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; background: #0A0B0D; color: var(--ink); font-family: var(--ui); font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow: hidden; }
+    button, input, textarea { font: inherit; color: inherit; border: 0; background: none; padding: 0; outline: none; } button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { box-shadow: 0 0 0 1.5px rgb(var(--panel-ink-rgb) / 0.75); }
+    .stage { position: relative; width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; overflow: hidden; background: radial-gradient(1100px 680px at 18% 12%, rgb(46 58 76 / 0.42), transparent 62%), radial-gradient(900px 620px at 82% 24%, rgb(68 54 46 / 0.34), transparent 58%), radial-gradient(800px 560px at 50% 92%, rgb(30 40 52 / 0.35), transparent 60%), linear-gradient(160deg, #14171D 0%, #0E1014 48%, #161413 100%); transition: background 0.4s var(--out); }
+    .stage[data-theme="light"] { background: radial-gradient(1000px 640px at 20% 10%, rgb(225 220 212 / 0.9), transparent 62%), radial-gradient(900px 600px at 84% 22%, rgb(210 218 228 / 0.78), transparent 58%), linear-gradient(160deg, #EAE7E1 0%, #DFE3E8 52%, #EAE4DC 100%); }
+    .desktop-ambient { position: absolute; inset: 32px 0 0; pointer-events: none; overflow: hidden; opacity: 0.48; }
+    .ambient-window { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); width: min(1160px, 92vw); height: calc(100vh - 120px); border-radius: 16px; border: 1px solid rgb(244 243 238 / 0.07); background: linear-gradient(180deg, rgb(22 24 29 / 0.55), rgb(16 17 21 / 0.38)); padding: 18px 24px; font-family: var(--mono); font-size: 11px; color: rgb(244 243 238 / 0.16); display: grid; grid-template-columns: 200px 1fr; gap: 24px; }
+    .stage[data-theme="light"] .ambient-window { border-color: rgb(11 11 12 / 0.08); background: linear-gradient(180deg, rgb(255 255 255 / 0.56), rgb(248 247 244 / 0.42)); color: rgb(11 11 12 / 0.20); }
+    .ambient-dots { display: flex; gap: 6px; margin-bottom: 18px; } .ambient-dots span { width: 9px; height: 9px; border-radius: 50%; background: currentColor; opacity: 0.7; } .ambient-code { line-height: 1.85; white-space: pre; overflow: hidden; }
+    .menubar { position: relative; z-index: 20; width: 100%; height: 32px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 500; color: rgb(244 243 238 / 0.78); user-select: none; }
+    .stage[data-theme="light"] .menubar { color: rgb(11 11 12 / 0.78); }
+    .menubar__left, .menubar__right { display: flex; align-items: center; gap: 16px; } .menubar__app { font-weight: 600; } .menubar__dim { opacity: 0.72; } .menubar__mono { font-family: var(--mono); font-size: 11px; opacity: 0.75; }
+    .notch-anchor { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; justify-content: center; --notch: 172px; --wing: 28px; --full: min(480px, calc(100vw - 24px)); --r: 12px; }
+    .notch-anchor[data-open="true"] { --wing: calc((var(--full) - var(--notch)) / 2); --r: var(--radius); }
+    .island { position: relative; color: var(--ink); }
+    .island::before, .island::after { content: ""; position: absolute; top: 0; width: 7px; height: 7px; background: radial-gradient(circle at 0 100%, transparent 6.4px, #000 7px); pointer-events: none; }
+    .island::before { left: -7px; } .island::after { right: -7px; transform: scaleX(-1); }
+    .island__shell { position: relative; width: calc(var(--notch) + 2 * var(--wing)); border-radius: 0 0 var(--r) var(--r); overflow: hidden; transition: width var(--shape), border-radius 0.35s var(--out), box-shadow 0.35s var(--out); box-shadow: 0 12px 32px rgb(0 0 0 / 0.35); }
+    .notch-anchor[data-open="true"] .island__shell { box-shadow: 0 28px 72px rgb(0 0 0 / 0.58); }
+    .island__glass-back { position: absolute; inset: 0; background: rgb(0 0 0 / 0.01); -webkit-backdrop-filter: blur(var(--notch-blur)) saturate(1.6) brightness(0.84) contrast(0.92); backdrop-filter: blur(var(--notch-blur)) saturate(1.6) brightness(0.84) contrast(0.92); pointer-events: none; }
+    .island__glass-tint { position: absolute; inset: 0; background: #000; --d: var(--notch-depth); -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 32px, rgb(0 0 0 / calc(var(--d) + (1 - var(--d)) * 0.66)) 24%, rgb(0 0 0 / calc(var(--d) + (1 - var(--d)) * 0.30)) 50%, rgb(0 0 0 / calc(var(--d) + (1 - var(--d)) * 0.09)) 76%, rgb(0 0 0 / var(--d)) 100%); mask-image: linear-gradient(to bottom, #000 0, #000 32px, rgb(0 0 0 / calc(var(--d) + (1 - var(--d)) * 0.66)) 24%, rgb(0 0 0 / calc(var(--d) + (1 - var(--d)) * 0.30)) 50%, rgb(0 0 0 / calc(var(--d) + (1 - var(--d)) * 0.09)) 76%, rgb(0 0 0 / var(--d)) 100%); pointer-events: none; }
+    .notch-anchor[data-open="false"] .island__glass-tint { -webkit-mask-image: none; mask-image: none; }
+    .island__band { position: relative; z-index: 2; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; }
+    .island__wing { flex: 1 1 0; min-width: 0; display: flex; align-items: center; height: 100%; padding: 0 8px; } .island__wing--right { justify-content: flex-end; gap: 6px; }
+    .island__camera { flex: none; width: var(--notch); display: grid; place-items: center; } .camera-dot { width: 6px; height: 6px; border-radius: 50%; background: #0d0d10; box-shadow: 0 0 0 1px #19191e; }
+    .island__eyes-wrap { display: grid; place-items: center; width: 30px; height: 24px; border-radius: 8px; transition: background 0.18s var(--out), transform 0.25s var(--spring); } .island__band:hover .island__eyes-wrap { background: var(--wash); }
+    .island__status-pill { font-family: var(--mono); font-size: 10.5px; color: var(--mute); letter-spacing: 0.02em; opacity: 0; transform: translateX(6px); transition: opacity 0.24s var(--out), transform 0.24s var(--out); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .notch-anchor[data-open="true"] .island__status-pill { opacity: 1; transform: translateX(0); }
+    .island__band-btn { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; color: var(--mute); transition: background 0.16s var(--out), color 0.16s var(--out), transform 0.25s var(--spring); }
+    .island__band-btn:hover { background: var(--wash); color: var(--ink); } .island__band-btn:active { transform: scale(0.9); }
+    .island__body { position: relative; z-index: 2; max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.42s var(--out), opacity 0.26s var(--out); }
+    .notch-anchor[data-open="true"] .island__body { max-height: 410px; opacity: 1; }
+    .island__inner { width: var(--full); padding: 4px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+    .notch-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 0; }
+    .notch-head__crumb { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); } .notch-head__crumb strong { color: var(--ink); font-weight: 500; }
+    .notch-head__hint { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+    .notch-list { max-height: 256px; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 2px; -webkit-mask-image: linear-gradient(transparent, #000 12px, #000 calc(100% - 10px), transparent); mask-image: linear-gradient(transparent, #000 12px, #000 calc(100% - 10px), transparent); padding: 6px 0; } .notch-list::-webkit-scrollbar { display: none; }
+    .notch-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: var(--radius-control); text-align: left; transition: background 0.16s var(--out), transform 0.25s var(--spring); }
+    .notch-row:hover, .notch-row[aria-selected="true"] { background: var(--wash); } .notch-row:active { transform: scale(0.985); }
+    .notch-row__top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .notch-row__title { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .notch-row__meta { flex: none; font-family: var(--mono); font-size: 10.5px; color: var(--mute); display: flex; align-items: center; gap: 6px; }
+    .notch-row__peek { display: none; margin-top: 4px; padding: 7px 9px; border-radius: 8px; background: rgb(var(--ink-rgb) / 0.055); border-left: 2px solid rgb(var(--ink-rgb) / 0.22); font-size: 12px; color: var(--mute); line-height: 1.4; }
+    .notch-row[data-peek="true"] .notch-row__peek { display: block; animation: rise 0.22s var(--out); }
+    .notch-row__peek-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--hair); font-family: var(--mono); font-size: 10.5px; }
+    .notch-composer { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 6px 0 11px; border-radius: 13px; background: var(--wash); transition: background 0.16s var(--out); } .notch-composer:hover { background: var(--wash-hover); }
+    .notch-composer__prefix { font-family: var(--mono); font-size: 11.5px; color: var(--mute); padding: 2px 6px; border-radius: 6px; background: rgb(var(--ink-rgb) / 0.08); }
+    .notch-composer input { flex: 1; min-width: 0; font-size: 13px; color: var(--ink); } .notch-composer input::placeholder { color: var(--faint); }
+    .notch-composer__btn { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--ink); color: var(--ground); transition: transform 0.25s var(--spring), box-shadow 0.2s var(--out); }
+    .notch-composer__btn:hover { box-shadow: 0 0 0 3px rgb(var(--ink-rgb) / 0.16); } .notch-composer__btn:active { transform: scale(0.92); }
+    .sig { display: inline-block; flex: none; width: 4px; height: 10px; border-radius: 2px; transform: rotate(8deg); background: rgb(var(--panel-ink-rgb) / 0.28); }
+    .sig--ink { background: var(--panel-ink); } .sig--warn { background: var(--warn); } .sig--bad { background: var(--bad); }
+    .notch-anchor .sig { background: rgb(var(--ink-rgb) / 0.30); } .notch-anchor .sig--ink { background: var(--ink); } .notch-anchor .sig--warn { background: var(--warn); } .notch-anchor .sig--bad { background: var(--bad); }
+    .ico { width: 15px; height: 15px; display: inline-block; flex: none; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+    .ico--copy .ico-rear { transition: transform 0.22s var(--spring); } button:hover .ico--copy .ico-rear, button:focus-visible .ico--copy .ico-rear { transform: translate(-1.2px, -1.2px); }
+    .ico--search .ico-glass { transition: transform 0.28s var(--out); } button:hover .ico--search .ico-glass { transform: rotate(-6deg) scale(1.04); }
+    .ico--branch .ico-fork { transition: transform 0.24s var(--spring); transform-origin: 6px 10px; } button:hover .ico--branch .ico-fork { transform: translate(0.8px, -0.8px); }
+    .ico--pin .ico-head { transition: transform 0.24s var(--spring); transform-origin: center; } button:hover .ico--pin .ico-head { transform: rotate(-10deg) translateY(-0.8px); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: var(--radius-control); font-size: 12.5px; font-weight: 500; transition: background 0.16s var(--out), color 0.16s var(--out), box-shadow 0.2s var(--out), transform 0.25s var(--spring); white-space: nowrap; }
+    .btn:active { transform: scale(0.94); } .btn--solid { background: var(--solid-btn-bg); color: var(--solid-btn-ink); } .btn--solid:hover { box-shadow: 0 0 0 3px rgb(var(--panel-ink-rgb) / 0.14); }
+    .btn--ghost { background: var(--panel-wash); color: var(--panel-ink); } .btn--ghost:hover { background: var(--panel-wash-hover); }
+    .btn--quiet { color: var(--panel-mute); padding: 0 8px; } .btn--quiet:hover { background: var(--panel-wash); color: var(--panel-ink); }
+    .btn--bad { color: var(--bad); background: rgb(var(--bad-rgb) / 0.12); } .btn--bad:hover { background: rgb(var(--bad-rgb) / 0.20); }
+    .kbd { font-family: var(--mono); font-size: 10px; padding: 1px 5px; border-radius: 5px; background: rgb(var(--panel-ink-rgb) / 0.08); color: var(--panel-mute); letter-spacing: 0.02em; }
+    .btn--solid .kbd { background: rgb(0 0 0 / 0.14); color: inherit; opacity: 0.78; } .stage[data-theme="light"] .btn--solid .kbd { background: rgb(255 255 255 / 0.18); }
+    .workspace { position: relative; z-index: 10; flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; padding: 46px 24px 72px; transition: padding-top 0.38s var(--out), opacity 0.28s var(--out), transform 0.34s var(--out); }
+    .stage[data-surface="notch"] .workspace { opacity: 0.18; transform: translateY(18px) scale(0.985); pointer-events: none; }
+    .panel { position: relative; width: min(980px, 100%); height: min(650px, calc(100vh - 132px)); border-radius: var(--radius); background: var(--panel-bg); -webkit-backdrop-filter: blur(26px) saturate(1.45); backdrop-filter: blur(26px) saturate(1.45); box-shadow: var(--panel-shadow); color: var(--panel-ink); display: flex; flex-direction: column; overflow: hidden; transition: width 0.42s var(--out), background 0.3s var(--out), color 0.3s var(--out); }
+    .panel[data-mode="live"] { width: min(472px, 100%); }
+    .panel__topbar { flex: none; height: 52px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--panel-hair); }
+    .panel__identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .panel__eyes-btn { width: 34px; height: 28px; border-radius: 9px; display: grid; place-items: center; transition: background 0.16s var(--out), transform 0.25s var(--spring); } .panel__eyes-btn:hover { background: var(--panel-wash); } .panel__eyes-btn:active { transform: scale(0.92); }
+    .panel__title-group { display: flex; align-items: baseline; gap: 8px; min-width: 0; } .panel__heading { font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; } .panel__count { font-family: var(--mono); font-size: 11px; color: var(--panel-mute); }
+    .glass-group { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid var(--panel-hair); background: var(--panel-glass-bg); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
+    .glass-btn { height: 26px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; color: var(--panel-mute); transition: background 0.16s var(--out), color 0.16s var(--out), transform 0.25s var(--spring); }
+    .glass-btn:hover { background: var(--panel-wash); color: var(--panel-ink); } .glass-btn[aria-pressed="true"] { background: var(--panel-wash-hover); color: var(--panel-ink); } .glass-btn:active { transform: scale(0.92); } .glass-btn--icon { width: 28px; padding: 0; justify-content: center; }
+    .browser { flex: 1; min-height: 0; display: grid; grid-template-columns: 332px minmax(0, 1fr); } .panel[data-mode="live"] .browser { display: none; }
+    .rail { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--panel-hair); background: var(--panel-rail); }
+    .rail__search-wrap { padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 8px; }
+    .search-box { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border-radius: 11px; background: var(--panel-wash); transition: background 0.16s var(--out); } .search-box:hover, .search-box:focus-within { background: var(--panel-wash-hover); }
+    .search-box__icon { color: var(--panel-mute); display: grid; place-items: center; } .search-box input { flex: 1; min-width: 0; font-size: 13px; color: var(--panel-ink); } .search-box input::placeholder { color: var(--panel-faint); }
+    .search-box__clear { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; color: var(--panel-mute); opacity: 0; pointer-events: none; transition: opacity 0.15s var(--out), background 0.15s var(--out); }
+    .search-box[data-has-value="true"] .search-box__clear { opacity: 1; pointer-events: auto; } .search-box__clear:hover { background: var(--panel-wash); color: var(--panel-ink); }
+    .facets { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; } .facets::-webkit-scrollbar { display: none; }
+    .chip { flex: none; height: 24px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 500; color: var(--panel-mute); background: transparent; border: 1px solid transparent; transition: background 0.16s var(--out), color 0.16s var(--out), border-color 0.16s var(--out), transform 0.22s var(--spring); }
+    .chip:hover { background: var(--panel-wash); color: var(--panel-ink); } .chip[aria-pressed="true"] { background: var(--panel-wash-hover); border-color: var(--panel-hair); color: var(--panel-ink); } .chip:active { transform: scale(0.94); } .chip__dot { width: 5px; height: 5px; border-radius: 50%; background: var(--warn); }
+    .app-filter { display: flex; align-items: center; gap: 4px; padding: 0 12px 8px; border-bottom: 1px solid var(--panel-hair); overflow-x: auto; scrollbar-width: none; } .app-filter::-webkit-scrollbar { display: none; }
+    .app-filter__label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--panel-faint); margin-right: 4px; flex: none; }
+    .app-pill { flex: none; height: 21px; padding: 0 7px; border-radius: 6px; font-family: var(--mono); font-size: 10.5px; color: var(--panel-mute); transition: background 0.14s var(--out), color 0.14s var(--out); }
+    .app-pill:hover { background: var(--panel-wash); color: var(--panel-ink); } .app-pill[aria-pressed="true"] { background: var(--panel-ink); color: var(--solid-btn-ink); }
+    .session-list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 8px 8px 14px; } .session-list::-webkit-scrollbar { display: none; }
+    .group-label { padding: 10px 8px 4px; font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--panel-faint); display: flex; align-items: center; justify-content: space-between; } .group-label:first-child { padding-top: 2px; }
+    .session-item { position: relative; width: 100%; text-align: left; padding: 9px 10px; border-radius: 11px; display: flex; flex-direction: column; gap: 4px; margin-bottom: 2px; border: 1px solid transparent; transition: background 0.15s var(--out), border-color 0.15s var(--out), transform 0.22s var(--spring); cursor: pointer; }
+    .session-item:hover { background: var(--panel-wash); } .session-item[aria-selected="true"] { background: var(--panel-wash-hover); border-color: var(--panel-hair); } .session-item:active { transform: scale(0.99); }
+    .session-item__top { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .session-item__title { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; color: var(--panel-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .session-item__time { flex: none; font-family: var(--mono); font-size: 10.5px; color: var(--panel-faint); }
+    .session-item__snippet { font-size: 12px; color: var(--panel-mute); line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .session-item__foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; font-family: var(--mono); font-size: 10.5px; color: var(--panel-faint); }
+    .session-item__tags { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+    .session-item__app { padding: 1px 5px; border-radius: 5px; background: rgb(var(--panel-ink-rgb) / 0.06); color: var(--panel-mute); }
+    .session-item__hover-actions { position: absolute; top: 7px; right: 7px; display: flex; gap: 2px; opacity: 0; pointer-events: none; padding: 2px; border-radius: 8px; background: var(--panel-solid); border: 1px solid var(--panel-hair); transition: opacity 0.14s var(--out); }
+    .session-item:hover .session-item__hover-actions { opacity: 1; pointer-events: auto; }
+    .mini-act { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; color: var(--panel-mute); transition: background 0.14s var(--out), color 0.14s var(--out); }
+    .mini-act:hover { background: var(--panel-wash); color: var(--panel-ink); } .mini-act--bad:hover { background: rgb(var(--bad-rgb) / 0.16); color: var(--bad); } .mini-act[data-active="true"] { color: var(--panel-ink); }
+    mark { background: var(--panel-mark-bg); color: var(--panel-mark-ink); border-radius: 3px; padding: 0 2px; }
+    .empty-state { padding: 40px 18px; text-align: center; color: var(--panel-mute); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .empty-state__title { font-size: 13.5px; font-weight: 500; color: var(--panel-ink); } .empty-state__sub { font-size: 12px; color: var(--panel-faint); max-width: 220px; }
+    .preview { display: flex; flex-direction: column; min-height: 0; min-width: 0; position: relative; }
+    .preview__header { flex: none; padding: 14px 20px 12px; border-bottom: 1px solid var(--panel-hair); display: flex; flex-direction: column; gap: 10px; }
+    .preview__title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .preview__title-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .preview__title { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; color: var(--panel-ink); line-height: 1.3; cursor: text; border-radius: 6px; padding: 1px 4px; margin: -1px -4px; transition: background 0.14s var(--out); }
+    .preview__title:hover { background: var(--panel-wash); } .preview__title:focus { background: var(--panel-wash-hover); outline: none; }
+    .preview__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--panel-mute); } .meta-sep { opacity: 0.35; }
+    .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 500; }
+    .status-badge--warn { background: rgb(var(--warn-rgb) / 0.14); color: var(--warn); } .status-badge--bad { background: rgb(var(--bad-rgb) / 0.14); color: var(--bad); } .status-badge--branch { background: var(--panel-wash); color: var(--panel-mute); }
+    .timeline { display: flex; align-items: center; gap: 10px; } .timeline__label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--panel-faint); flex: none; }
+    .timeline__track { flex: 1; display: flex; align-items: center; gap: 4px; height: 20px; }
+    .timeline__tick { flex: 1; height: 4px; border-radius: 99px; background: rgb(var(--panel-ink-rgb) / 0.14); position: relative; transition: height 0.18s var(--spring), background 0.18s var(--out); }
+    .timeline__tick:hover, .timeline__tick[data-active="true"] { height: 7px; background: var(--panel-ink); }
+    .timeline__tick[data-tone="warn"] { background: rgb(var(--warn-rgb) / 0.55); } .timeline__tick[data-tone="warn"]:hover, .timeline__tick[data-tone="warn"][data-active="true"] { background: var(--warn); }
+    .timeline__tick[data-tone="bad"] { background: rgb(var(--bad-rgb) / 0.55); } .timeline__tick[data-tone="bad"]:hover, .timeline__tick[data-tone="bad"][data-active="true"] { background: var(--bad); }
+    .timeline__readout { font-family: var(--mono); font-size: 10.5px; color: var(--panel-mute); min-width: 72px; text-align: right; }
+    .context-drawer { flex: none; overflow: hidden; max-height: 0; opacity: 0; border-bottom: 0 solid var(--panel-hair); background: rgb(var(--panel-ink-rgb) / 0.025); transition: max-height 0.28s var(--out), opacity 0.22s var(--out), border-width 0.2s var(--out); }
+    .context-drawer[data-open="true"] { max-height: 150px; opacity: 1; border-bottom-width: 1px; }
+    .context-drawer__inner { padding: 10px 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .ctx-cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .ctx-cell__k { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--panel-faint); }
+    .ctx-cell__v { font-size: 12px; color: var(--panel-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ctx-cell__v--mono { font-family: var(--mono); font-size: 11.5px; color: var(--panel-mute); }
+    .transcript { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 18px 22px 28px; display: flex; flex-direction: column; gap: 24px; scroll-behavior: smooth; } .transcript::-webkit-scrollbar { display: none; }
+    .turn { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 8px 10px; margin: -8px -10px; border-radius: 14px; transition: background 0.22s var(--out); }
+    .turn[data-flash="true"] { background: rgb(var(--panel-ink-rgb) / 0.065); }
+    .turn__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; }
+    .turn__stamp { font-family: var(--mono); font-size: 10.5px; color: var(--panel-faint); display: flex; align-items: center; gap: 6px; }
+    .turn__actions { display: flex; align-items: center; gap: 4px; opacity: 0; transition: opacity 0.16s var(--out); } .turn:hover .turn__actions, .turn:focus-within .turn__actions { opacity: 1; }
+    .turn__act-btn { height: 22px; padding: 0 7px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--panel-mute); background: var(--panel-wash); transition: background 0.14s var(--out), color 0.14s var(--out), transform 0.22s var(--spring); }
+    .turn__act-btn:hover { background: var(--panel-wash-hover); color: var(--panel-ink); } .turn__act-btn:active { transform: scale(0.94); }
+    .say-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .say { max-width: 84%; padding: 8px 12px; border-radius: 15px 15px 5px 15px; background: var(--panel-wash); font-size: 13px; line-height: 1.45; color: var(--panel-ink); user-select: text; }
+    .attachment-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+    .attach-pill { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--panel-hair); background: rgb(var(--panel-ink-rgb) / 0.04); font-family: var(--mono); font-size: 11px; color: var(--panel-mute); }
+    .tool-list { display: flex; flex-direction: column; gap: 4px; }
+    .tool-row { border-radius: var(--radius-control); border: 1px solid var(--panel-hair); background: rgb(var(--panel-ink-rgb) / 0.03); overflow: hidden; }
+    .tool-row__summary { width: 100%; padding: 6px 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--panel-mute); text-align: left; transition: background 0.14s var(--out), color 0.14s var(--out); } .tool-row__summary:hover { background: var(--panel-wash); color: var(--panel-ink); }
+    .tool-row__cmd { flex: 1; min-width: 0; font-family: var(--mono); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tool-row__dur { font-family: var(--mono); font-size: 10.5px; color: var(--panel-faint); }
+    .tool-row__detail { display: none; padding: 8px 10px; border-top: 1px solid var(--panel-hair); font-family: var(--mono); font-size: 11px; line-height: 1.5; color: var(--panel-mute); white-space: pre-wrap; background: rgb(0 0 0 / 0.18); }
+    .stage[data-theme="light"] .tool-row__detail { background: rgb(11 11 12 / 0.035); } .tool-row[data-open="true"] .tool-row__detail { display: block; }
+    .answer { font-size: 13.5px; line-height: 1.56; color: var(--panel-ink); padding: 0 2px; user-select: text; } .answer p { margin: 0 0 8px; } .answer p:last-child { margin-bottom: 0; }
+    .answer code { font-family: var(--mono); font-size: 0.86em; padding: 1px 5px; border-radius: 5px; background: var(--panel-wash); }
+    .answer-foot { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+    .ans-btn { height: 24px; padding: 0 7px; border-radius: 7px; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--panel-faint); transition: background 0.15s var(--out), color 0.15s var(--out), transform 0.22s var(--spring); }
+    .ans-btn:hover { background: var(--panel-wash); color: var(--panel-ink); } .ans-btn:active { transform: scale(0.94); } .ans-btn[data-copied="true"] { color: var(--panel-ink); }
+    .card { padding: 11px 13px; border-radius: var(--radius-card); border: 1px solid var(--panel-hair); background: rgb(var(--panel-ink-rgb) / 0.045); display: flex; flex-direction: column; gap: 8px; }
+    .card--warn { border-color: rgb(var(--warn-rgb) / 0.34); background: rgb(var(--warn-rgb) / 0.06); } .card--bad { border-color: rgb(var(--bad-rgb) / 0.34); background: rgb(var(--bad-rgb) / 0.06); }
+    .card__head { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500; } .card--warn .card__head { color: var(--warn); } .card--bad .card__head { color: var(--bad); }
+    .card__body { font-size: 12.5px; color: var(--panel-mute); line-height: 1.45; }
+    .card__cmd { font-family: var(--mono); font-size: 11.5px; padding: 6px 8px; border-radius: 7px; background: rgb(var(--panel-ink-rgb) / 0.06); color: var(--panel-ink); }
+    .card__actions { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .preview__footer { flex: none; padding: 12px 18px; border-top: 1px solid var(--panel-hair); display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgb(var(--panel-ink-rgb) / 0.02); }
+    .preview__footer-left, .preview__footer-right { display: flex; align-items: center; gap: 6px; }
+    .live-view { display: none; flex: 1; min-height: 0; flex-direction: column; } .panel[data-mode="live"] .live-view { display: flex; }
+    .live-banner { flex: none; padding: 8px 16px; border-bottom: 1px solid var(--panel-hair); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--panel-mute); background: rgb(var(--panel-ink-rgb) / 0.03); }
+    .live-composer { flex: none; margin: 0 14px 14px; padding: 6px 6px 6px 12px; border-radius: var(--radius-composer); background: var(--panel-wash); display: flex; align-items: center; gap: 8px; transition: background 0.16s var(--out); } .live-composer:hover { background: var(--panel-wash-hover); }
+    .live-composer input { flex: 1; min-width: 0; height: 30px; font-size: 13px; color: var(--panel-ink); } .live-composer input::placeholder { color: var(--panel-faint); }
+    .send-btn { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--solid-btn-bg); color: var(--solid-btn-ink); opacity: 0; transform: scale(0.8); pointer-events: none; transition: opacity 0.18s var(--out), transform 0.26s var(--spring); }
+    .live-composer[data-has-draft="true"] .send-btn { opacity: 1; transform: scale(1); pointer-events: auto; }
+    .toast { position: fixed; bottom: 66px; left: 50%; transform: translateX(-50%) translateY(12px); z-index: 60; padding: 8px 14px; border-radius: 999px; background: #141416; border: 1px solid rgb(244 243 238 / 0.14); color: var(--ink); font-size: 12.5px; display: flex; align-items: center; gap: 10px; box-shadow: 0 14px 40px rgb(0 0 0 / 0.45); opacity: 0; pointer-events: none; transition: opacity 0.22s var(--out), transform 0.28s var(--spring); }
+    .toast[data-open="true"] { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    .toast__undo { font-family: var(--mono); font-size: 11px; color: var(--warn); text-decoration: underline; text-underline-offset: 2px; }
+    .dock { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 999px; border: 1px solid rgb(244 243 238 / 0.12); background: rgb(16 16 19 / 0.78); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); color: var(--ink); box-shadow: 0 16px 40px rgb(0 0 0 / 0.42); }
+    .dock__sep { width: 1px; height: 16px; background: rgb(244 243 238 / 0.12); margin: 0 2px; }
+    .dock__btn { height: 26px; padding: 0 10px; border-radius: 999px; font-size: 11.5px; font-weight: 500; color: rgb(244 243 238 / 0.60); transition: background 0.16s var(--out), color 0.16s var(--out); white-space: nowrap; }
+    .dock__btn:hover { background: rgb(244 243 238 / 0.08); color: var(--ink); } .dock__btn[aria-pressed="true"] { background: rgb(244 243 238 / 0.14); color: var(--ink); }
+    .dock__label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: rgb(244 243 238 / 0.36); padding: 0 8px 0 6px; }
+    @keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 820px) { .browser { grid-template-columns: 250px minmax(0, 1fr); } .context-drawer__inner { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage" data-theme="dark" data-surface="split" data-reduce-motion="false">
+    <div class="desktop-ambient" aria-hidden="true">
+      <div class="ambient-window">
+        <div><div class="ambient-dots"><span></span><span></span><span></span></div><div class="ambient-code">Sources/
+  Voice/
+    Capture/
+      MicrophoneCapture.swift
+  Presentation/
+    IslandComposer.swift
+    AppCoordinator.swift
+Packages/
+  Island/
+    IslandDesignTokens.swift
+    Signature/EyesView.swift</div></div>
+        <div class="ambient-code">// Sources/Voice/Capture/MicrophoneCapture.swift
+final actor MicrophoneCapture {
+  private var engine = AVAudioEngine()
+  private var routeObserver: NSObjectProtocol?
+
+  func beginListening(inputDevice: AudioDeviceID?) async throws {
+    guard await authorizeMicrophone() else { throw CaptureError.denied }
+    observeConfigurationChanges()
+    try engine.start()
+  }
+
+  private func handleConfigurationChange() {
+    // Recover safely when AirPods or display mic switches mid-turn
+    engine.reset()
+  }
+}</div>
+      </div>
+    </div>
+    <header class="menubar">
+      <div class="menubar__left"><span class="menubar__app">Xcode</span><span class="menubar__dim">File</span><span class="menubar__dim">Edit</span><span class="menubar__dim">View</span><span class="menubar__dim">Product</span></div>
+      <div class="menubar__right"><span class="menubar__mono">⌘H History</span><span class="menubar__mono" id="clock">Sun Nov 22  11:47 PM</span></div>
+    </header>
+    <div class="notch-anchor" id="notchAnchor" data-open="false">
+      <div class="island">
+        <div class="island__shell">
+          <div class="island__glass-back"></div><div class="island__glass-tint"></div>
+          <div class="island__band" id="notchBand" title="Click to toggle Notch /history">
+            <div class="island__wing"><div class="island__eyes-wrap"><canvas id="notchEyes" width="60" height="32" style="width:30px;height:16px;"></canvas></div></div>
+            <div class="island__camera"><span class="camera-dot"></span></div>
+            <div class="island__wing island__wing--right"><span class="island__status-pill" id="notchStatus">/history</span><button class="island__band-btn" id="notchExpandPanelBtn" title="Open in full History Browser"><svg class="ico" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5L8.5 7.5M6.5 13.5h-4v-4M2.5 13.5l5-5"/></svg></button></div>
+          </div>
+          <div class="island__body">
+            <div class="island__inner">
+              <div class="notch-head"><div class="notch-head__crumb"><span>/</span><strong>history</strong><span id="notchMatchCount">8 sessions</span></div><span class="notch-head__hint">Space peek · ↵ resume</span></div>
+              <div class="notch-list" id="notchList" role="listbox" aria-label="Notch history sessions"></div>
+              <div class="notch-composer"><span class="notch-composer__prefix">/history</span><input id="notchSearch" type="text" placeholder="Search transcripts, apps, commands…" autocomplete="off" /><button class="notch-composer__btn" id="notchResumeBtn" title="Resume selected session"><svg class="ico" viewBox="0 0 16 16" style="width:13px;height:13px;"><path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"/></svg></button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <main class="workspace">
+      <section class="panel" id="panel" data-mode="history" aria-label="Oko Conversation History Browser">
+        <div class="panel__topbar">
+          <div class="panel__identity">
+            <button class="panel__eyes-btn" id="panelEyesBtn" title="Oko — click to toggle History / Live view"><canvas id="panelEyes" width="60" height="32" style="width:30px;height:16px;"></canvas></button>
+            <div class="panel__title-group"><span class="panel__heading" id="panelHeading">History</span><span class="panel__count" id="panelCount">8 sessions</span></div>
+          </div>
+          <div class="glass-group">
+            <button class="glass-btn" id="modeHistoryBtn" aria-pressed="true"><svg class="ico" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.4-3.5L3 6"/><path d="M3 3v3h3"/><path d="M8 5.2V8l2 1.2"/></svg><span>Browse</span></button>
+            <button class="glass-btn" id="modeLiveBtn" aria-pressed="false"><svg class="ico" viewBox="0 0 16 16"><path d="M2.5 4.5A2 2 0 0 1 4.5 2.5h7a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7l-3 2.5v-2.5h-.5a2 2 0 0 1-1-1.7z"/></svg><span>Live</span></button>
+          </div>
+          <div class="glass-group">
+            <button class="glass-btn glass-btn--icon" id="toggleContextBtn" aria-pressed="false" title="Toggle captured Mac context snapshot"><svg class="ico" viewBox="0 0 16 16"><rect x="2.2" y="3" width="11.6" height="8.2" rx="1.6"/><path d="M5.5 13.5h5M8 11.2v2.3"/></svg></button>
+            <button class="glass-btn glass-btn--icon" id="newChatBtn" title="New conversation"><svg class="ico" viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></button>
+          </div>
+        </div>
+        <div class="browser">
+          <aside class="rail">
+            <div class="rail__search-wrap">
+              <div class="search-box" id="searchBox" data-has-value="false">
+                <span class="search-box__icon"><svg class="ico ico--search" viewBox="0 0 16 16"><g class="ico-glass"><circle cx="7.2" cy="7.2" r="4.4"/><path d="M10.5 10.5L13.5 13.5"/></g></svg></span>
+                <input id="searchInput" type="text" placeholder="Search sessions, tools, apps…" autocomplete="off" />
+                <span class="kbd" id="searchKbd">⌘K</span>
+                <button class="search-box__clear" id="searchClear" title="Clear search"><svg class="ico" viewBox="0 0 16 16" style="width:12px;height:12px;"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+              </div>
+              <div class="facets" id="facetBar" role="group" aria-label="Filter sessions">
+                <button class="chip" data-facet="all" aria-pressed="true">All</button><button class="chip" data-facet="pinned" aria-pressed="false">Pinned</button>
+                <button class="chip" data-facet="voice" aria-pressed="false">Voice</button><button class="chip" data-facet="tools" aria-pressed="false">With tools</button>
+                <button class="chip" data-facet="attention" aria-pressed="false"><span class="chip__dot"></span>Needs attention</button>
+              </div>
+            </div>
+            <div class="app-filter" id="appFilterBar"><span class="app-filter__label">App</span></div>
+            <div class="session-list" id="sessionList" role="listbox" aria-label="Past conversations"></div>
+          </aside>
+          <section class="preview" id="previewStage" aria-label="Session preview">
+            <div class="preview__header">
+              <div class="preview__title-row">
+                <div class="preview__title-wrap"><div class="preview__title" id="previewTitle" contenteditable="true" spellcheck="false" title="Click to rename session"></div><div class="preview__meta" id="previewMeta"></div></div>
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <button class="btn btn--quiet" id="previewPinBtn" title="Pin session (P)"><svg class="ico ico--pin" viewBox="0 0 16 16"><g class="ico-head"><path d="M9.8 2.8l3.4 3.4-1.2 1.2-1.1-.4-2.5 2.5.3 1.4-1.1 1.1-2.4-2.4-2.7 2.7"/><path d="M5.2 9.6L2.8 7.2l1.1-1.1 1.4.3 2.5-2.5-.4-1.1z"/></g></svg><span id="previewPinLabel">Pin</span></button>
+                  <button class="btn btn--quiet" id="previewExportBtn" title="Copy Markdown transcript"><svg class="ico ico--copy" viewBox="0 0 16 16"><rect class="ico-rear" x="5.2" y="2.4" width="8" height="9.4" rx="1.5"/><rect x="2.8" y="4.6" width="8" height="9.4" rx="1.5" style="fill:var(--panel-solid);"/></svg><span id="previewExportLabel">Copy .md</span></button>
+                </div>
+              </div>
+              <div class="timeline"><span class="timeline__label">Turns</span><div class="timeline__track" id="timelineTrack"></div><span class="timeline__readout" id="timelineReadout">1 / 5</span></div>
+            </div>
+            <div class="context-drawer" id="contextDrawer" data-open="false"><div class="context-drawer__inner" id="contextDrawerInner"></div></div>
+            <div class="transcript" id="previewTranscript"></div>
+            <div class="preview__footer">
+              <div class="preview__footer-left">
+                <button class="btn btn--quiet" id="branchLatestBtn" title="Fork a fresh session from this thread (⌘B)"><svg class="ico ico--branch" viewBox="0 0 16 16"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle class="ico-fork" cx="11.5" cy="6" r="1.5"/><path d="M4.5 5v6"/><path class="ico-fork" d="M4.5 11c0-3 7-1.5 7-3.5"/></svg><span>Branch</span><span class="kbd">⌘B</span></button>
+                <button class="btn btn--quiet" id="deleteSessionBtn" title="Delete session"><svg class="ico" viewBox="0 0 16 16"><path d="M3.2 4.5h9.6M6.2 4.5V3.2a1 1 0 0 1 1-1h1.6a1 1 0 0 1 1 1v1.3M4.8 4.5l.6 8.3a1.2 1.2 0 0 0 1.2 1.1h2.8a1.2 1.2 0 0 0 1.2-1.1l.6-8.3"/></svg></button>
+              </div>
+              <div class="preview__footer-right">
+                <button class="btn btn--ghost" id="resumeVoiceBtn" title="Resume and start listening"><svg class="ico" viewBox="0 0 16 16"><rect x="6" y="2.2" width="4" height="7" rx="2"/><path d="M3.8 7.8a4.2 4.2 0 0 0 8.4 0M8 12v2"/></svg><span>Speak to resume</span></button>
+                <button class="btn btn--solid" id="resumeBtn"><span id="resumeBtnLabel">Resume session</span><span class="kbd">↵</span></button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="live-view" id="liveView">
+          <div class="live-banner"><span id="liveBannerText">Resumed from History</span><button class="btn btn--quiet" id="backToHistoryBtn" style="height:22px;font-size:11px;"><span>← History</span><span class="kbd">Esc</span></button></div>
+          <div class="transcript" id="liveTranscript"></div>
+          <div class="live-composer" id="liveComposer" data-has-draft="false"><input id="liveInput" type="text" placeholder="Continue this conversation, or type /history…" autocomplete="off" /><button class="send-btn" id="liveSendBtn" title="Send"><svg class="ico" viewBox="0 0 16 16" style="width:13px;height:13px;"><path d="M8 12.5V3.5M4.5 7L8 3.5 11.5 7"/></svg></button></div>
+        </div>
+      </section>
+    </main>
+    <div class="toast" id="toast" data-open="false" role="status" aria-live="polite"><span id="toastText"></span><button class="toast__undo" id="toastUndo" hidden>Undo</button></div>
+    <nav class="dock" aria-label="Prototype view controls">
+      <span class="dock__label">Oko v2 · 35</span>
+      <button class="dock__btn" data-set-surface="split" aria-pressed="true">Panel + Notch</button><button class="dock__btn" data-set-surface="notch" aria-pressed="false">Notch /history</button>
+      <div class="dock__sep"></div><button class="dock__btn" id="dockThemeBtn" aria-pressed="false">Light panel</button><button class="dock__btn" id="dockMotionBtn" aria-pressed="false">Reduce Motion</button>
+    </nav>
+  </div>
+  <script>
+    const INITIAL_SESSIONS = [
+      { id: "s-audio-recovery", title: "AVAudioEngine recovery on device switch", group: "Today", time: "10:42 PM", fullDate: "Nov 22, 2026 · 10:42 PM", duration: "4m 12s", origin: "voice", app: "Xcode", windowTitle: "MicrophoneCapture.swift — MacVoiceCompanion", pinned: true, status: "warn", statusLabel: "Waiting for approval", branchOf: null, turns: [
+        { id: "t1", time: "10:38 PM", origin: "voice", user: "When my AirPods connect mid-recording, MicrophoneCapture drops the session instead of recovering. Check how we handle AVAudioEngineConfigurationChange.", attachments: [{ type: "file", name: "MicrophoneCapture.swift" }], tools: [{ kind: "file", label: "Read Sources/Voice/Capture/MicrophoneCapture.swift", duration: "0.2s", detail: "Lines 114–168: routeObserver currently calls stopCapture(reason: .microphoneInterrupted) without attempting engine.reset() or re-attaching the input tap." }], answer: ["Right now `handleConfigurationChange()` immediately ends capture with `.microphoneInterrupted` without checking whether the new default input node is valid.", "To recover cleanly without leaking the tap: remove the existing tap on `inputNode`, call `engine.reset()`, re-read `inputNode.outputFormat(forBus: 0)`, and restart only if the turn is still in `.listening`."] },
+        { id: "t2", time: "10:40 PM", origin: "voice", user: "Patch that safely and run the voice integration suite so we know it didn't regress permission denials.", tools: [{ kind: "file", label: "Edit Sources/Voice/Capture/MicrophoneCapture.swift (+34 −11)", duration: "0.4s", detail: "Added safeReconfigureIfListening() with cancellation recheck after suspension and distinct error mapping for denied vs routeChanged." }], answer: ["Updated `MicrophoneCapture.swift` to attempt one bounded reconfiguration on `AVAudioEngineConfigurationChange` while keeping permission denials distinct."], request: { type: "access", title: "Run integration test script", detail: "Oko wants to execute the local test harness to verify microphone and session lifecycle tests.", command: "scripts/test-integration.sh --filter MicrophoneCaptureTests", resolved: false } }
+      ] },
+      { id: "s-smoked-glass", title: "Smoked-glass notch depth curve", group: "Today", time: "4:18 PM", fullDate: "Nov 22, 2026 · 4:18 PM", duration: "6m 05s", origin: "typed", app: "Safari", windowTitle: "glass.html — Notch Material Study", pinned: true, status: "ok", statusLabel: null, branchOf: null, turns: [
+        { id: "t1", time: "4:12 PM", origin: "typed", user: "Compare 0.55 vs 0.65 bottom depth on bright wallpapers—does the 32pt solid band show a seam?", attachments: [{ type: "image", name: "glass-comparison.png" }], tools: [{ kind: "file", label: "Read Design/notch/glass.css", duration: "0.1s", detail: "--notch-blur: 25px; --notch-depth: 0.55; 5-stop eased mask from 38px down to 100%." }], answer: ["At `0.55` depth with the 5-stop eased mask (`0.66 → 0.30 → 0.09 → depth`), the 32 pt hardware band dissolves without a visible horizontal step, even over `#FBFAF7` paper backgrounds.", "Bumping to `0.65` preserves slightly higher contrast on dense code underneath, but starts to read as opaque black rather than smoked glass."] },
+        { id: "t2", time: "4:16 PM", origin: "typed", user: "Keep 0.55 and confirm Reduce Transparency still falls back to solid black.", tools: [], answer: ["Confirmed. Both `Reduce Transparency` and `Increase Contrast` bypass the mask and hold `#000000` solid across the entire shell."] }
+      ] },
+      { id: "s-mail-elena", title: "Draft reply to Elena on TestFlight build", group: "Today", time: "1:05 PM", fullDate: "Nov 22, 2026 · 1:05 PM", duration: "1m 48s", origin: "voice", app: "Mail", windowTitle: "Re: Oko 0.9.4 signed notarization?", pinned: false, status: "ok", statusLabel: null, branchOf: null, turns: [{ id: "t1", time: "1:04 PM", origin: "voice", user: "Reply to Elena that build 0.9.4 is signed and uploaded, and ask if she can test the notch hover dwell on her 14-inch MacBook Pro.", tools: [{ kind: "action", label: "Inserted reply into Mail", duration: "0.3s", detail: "Placed 3-sentence reply at cursor in Mail compose window." }], answer: ["Inserted into Mail: let Elena know 0.9.4 is up on TestFlight and asked her to check the 150 ms notch hover dwell on the 14-inch MacBook Pro."] }] },
+      { id: "s-notarize-fail", title: "Export notarized release archive", group: "Yesterday", time: "8:50 PM", fullDate: "Nov 21, 2026 · 8:50 PM", duration: "2m 34s", origin: "voice", app: "Terminal", windowTitle: "zsh — mac-voice-companion", pinned: false, status: "bad", statusLabel: "Failed · codesign", branchOf: null, turns: [{ id: "t1", time: "8:48 PM", origin: "voice", user: "Build the Release archive and submit Oko.app to notarytool.", tools: [{ kind: "term", label: "xcodebuild -scheme MacVoiceCompanion -configuration Release archive", duration: "41.2s", detail: "Archive succeeded: build/Oko-0.9.4.xcarchive (0 warnings)." }, { kind: "term", label: "codesign --timestamp --options runtime build/Oko.app", duration: "15.0s", detail: "error: The timestamp service is not available (NSURLErrorTimedOut)." }], answer: ["The Release archive compiled cleanly, but `codesign` timed out reaching Apple's timestamp server."], failure: { title: "Timestamp service timed out", detail: "The unsigned archive at build/Oko-0.9.4.xcarchive is intact and nothing was uploaded. Retry signing once network connectivity settles." } }] },
+      { id: "s-stt-latency", title: "Compare WhisperKit vs ElevenLabs latency", group: "Yesterday", time: "2:14 PM", fullDate: "Nov 21, 2026 · 2:14 PM", duration: "8m 20s", origin: "typed", app: "Safari", windowTitle: "Benchmarks — Local STT vs Streaming", pinned: false, status: "ok", statusLabel: null, branchOf: null, turns: [{ id: "t1", time: "2:06 PM", origin: "typed", user: "Pull our last 20 interaction logs and compare median time-to-first-word between local WhisperKit and Groq.", tools: [{ kind: "file", label: "Parse Diagnostics/interactions.jsonl (20 records)", duration: "0.3s", detail: "WhisperKit medium.en: p50 310ms, p95 540ms. Groq whisper-large-v3-turbo: p50 420ms, p95 890ms." }], answer: ["Across your last 20 voice turns, local WhisperKit (`medium.en`) hits **310 ms p50** to first partial word vs **420 ms p50** over Groq—with noticeably tighter p95 tail latency (`540 ms` vs `890 ms`)."] }, { id: "t2", time: "2:11 PM", origin: "typed", user: "What about accuracy on Swift symbol names like AppCoordinator or NSVisualEffectView?", tools: [], answer: ["Groq `large-v3-turbo` still wins on camelCase Swift identifiers (`94%` vs `78%` exact casing) unless we pass an active-file symbol prompt to WhisperKit."] }] },
+      { id: "s-pointer-grace", title: "Fix floating panel pointer exit grace", group: "Earlier this week", time: "Nov 20", fullDate: "Nov 20, 2026 · 6:30 PM", duration: "5m 14s", origin: "voice", app: "Xcode", windowTitle: "AppCoordinator.swift — MacVoiceCompanion", pinned: false, status: "ok", statusLabel: null, branchOf: null, turns: [{ id: "t1", time: "6:26 PM", origin: "voice", user: "The notch collapses too eagerly when I drag my pointer slightly past the bottom edge to copy text. Verify the 220ms exit grace.", attachments: [{ type: "file", name: "AppCoordinator.swift" }], tools: [{ kind: "file", label: "Read Sources/Presentation/AppCoordinator.swift", duration: "0.2s", detail: "exitGraceDuration = .milliseconds(220), but text-selection mouseDown was not pausing the dismissal timer." }], answer: ["The `220 ms` grace timer is set correctly, but dragging a text selection outside the bounds fires `mouseExited` without checking `NSEvent.pressedMouseButtons`.", "Deferring dismissal while primary mouse button is held keeps selection steady until release."] }] },
+      { id: "s-linear-sprint", title: "Summarize Linear sprint blockers", group: "Earlier this week", time: "Nov 19", fullDate: "Nov 19, 2026 · 11:12 AM", duration: "2m 02s", origin: "voice", app: "Linear", windowTitle: "Oko v2 — Cycle 14", pinned: false, status: "ok", statusLabel: null, branchOf: null, turns: [{ id: "t1", time: "11:10 AM", origin: "voice", user: "Read what's still blocking Cycle 14 on screen right now.", tools: [{ kind: "search", label: "Captured active Linear window", duration: "0.4s", detail: "3 issues marked Blocked: OKO-114 (History browser spec), OKO-118 (Audio route recovery), OKO-121 (Notarization CI key)." }], answer: ["Three items are blocking Cycle 14: the v2 conversation history browser (`OKO-114`), audio route recovery (`OKO-118`), and the CI notarization key (`OKO-121`)."] }] },
+      { id: "s-brew-cleanup", title: "Clean up stale Homebrew caches", group: "Earlier this week", time: "Nov 17", fullDate: "Nov 17, 2026 · 9:05 PM", duration: "1m 10s", origin: "typed", app: "Finder", windowTitle: "Macintosh HD — Storage", pinned: false, status: "ok", statusLabel: null, branchOf: null, turns: [{ id: "t1", time: "9:04 PM", origin: "typed", user: "Check how much space Homebrew caches are using and prune anything older than 30 days.", tools: [{ kind: "term", label: "brew cleanup --prune=30", duration: "2.1s", detail: "Removed 42 cached downloads. Freed 2.84 GB." }], answer: ["Pruned 42 cached Homebrew downloads older than 30 days and freed **2.84 GB**."] }] }
+    ];
+    const state = { sessions: structuredClone(INITIAL_SESSIONS), selectedId: INITIAL_SESSIONS[0].id, search: "", facet: "all", appFilter: "All", mode: "history", contextOpen: false, notchOpen: false, notchPeekId: null, theme: "dark", reduceMotion: false, lastDeleted: null, activeTurnIndex: 0 };
+    class OkoEyesRig {
+      constructor(canvas, opts = {}) { this.canvas = canvas; this.ctx = canvas.getContext("2d"); this.alwaysInk = opts.alwaysInk ?? true; this.gaze = { x: 0, y: 0, tx: 0, ty: 0 }; this.blink = 0; this.nextBlink = performance.now() + 2600 + Math.random() * 2400; this.pop = 0; this.tone = "neutral"; this.happyUntil = 0; }
+      setTarget(nx, ny) { this.gaze.tx = Math.max(-1, Math.min(1, nx)); this.gaze.ty = Math.max(-1, Math.min(1, ny)); }
+      setTone(tone) { if (this.tone !== tone) { this.tone = tone; this.pop = 1; } }
+      celebrate() { this.happyUntil = performance.now() + 650; this.pop = 1.2; }
+      render(now) {
+        const ctx = this.ctx, w = this.canvas.width, h = this.canvas.height; ctx.clearRect(0, 0, w, h);
+        const rm = state.reduceMotion, ease = rm ? 1 : 0.14; this.gaze.x += (this.gaze.tx - this.gaze.x) * ease; this.gaze.y += (this.gaze.ty - this.gaze.y) * ease; this.pop *= rm ? 0 : 0.86;
+        if (!rm) { if (now > this.nextBlink) { this.blink = 1; this.nextBlink = now + 2800 + Math.random() * 3400; } else if (this.blink > 0.01) this.blink *= 0.72; else this.blink = 0; } else this.blink = 0;
+        const isHappy = !rm && now < this.happyUntil, baseH = h * 0.66 * (1 + this.pop * 0.08), baseW = baseH * 0.48, gap = baseH * 0.92, cx = w / 2 + this.gaze.x * 4.5, cy = h / 2 + this.gaze.y * 2.6;
+        let fill = (!this.alwaysInk && state.theme === "light") ? "#0B0B0C" : "#F4F3EE";
+        if (this.tone === "warn") { const g = ctx.createLinearGradient(0, h, 0, 0); g.addColorStop(0, "#F2B25C"); g.addColorStop(0.65, "#F6CA86"); g.addColorStop(1, fill); fill = g; }
+        else if (this.tone === "bad") { const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#FF6A6A"); g.addColorStop(0.7, "#FF9494"); g.addColorStop(1, fill); fill = g; }
+        ctx.fillStyle = fill;
+        [-1, 1].forEach((side) => {
+          const ew = baseW * (1 - side * this.gaze.x * 0.12), eh = Math.max(2.2, baseH * (1 - this.blink * 0.88) * (isHappy ? 0.72 : 1));
+          ctx.save(); ctx.translate(cx + side * (gap / 2), cy - (isHappy ? 1.5 : 0)); ctx.rotate((side * 3 * Math.PI) / 180);
+          if (isHappy) { ctx.beginPath(); ctx.arc(0, 2, ew * 0.72, Math.PI * 1.15, Math.PI * 1.85); ctx.lineWidth = 3.2; ctx.lineCap = "round"; ctx.strokeStyle = fill; ctx.stroke(); }
+          else { ctx.beginPath(); ctx.roundRect(-ew / 2, -eh / 2, ew, eh, Math.min(ew, eh) / 2); ctx.fill(); }
+          ctx.restore();
+        });
+      }
+    }
+    const notchRig = new OkoEyesRig(document.getElementById("notchEyes"), { alwaysInk: true }), panelRig = new OkoEyesRig(document.getElementById("panelEyes"), { alwaysInk: false });
+    function animateEyes(now) { notchRig.render(now); panelRig.render(now); requestAnimationFrame(animateEyes); } requestAnimationFrame(animateEyes);
+    window.addEventListener("pointermove", (e) => { const nx = (e.clientX / window.innerWidth) * 2 - 1, ny = (e.clientY / window.innerHeight) * 2 - 1; notchRig.setTarget(nx * 0.85, Math.max(0, ny * 0.7)); panelRig.setTarget(nx * 0.8, ny * 0.7); });
+    function escapeHtml(str) { return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+    function highlight(text, query) { const safe = escapeHtml(text), q = query.trim(); if (!q) return safe; return safe.replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"), "<mark>$1</mark>"); }
+    function renderInlineCode(text, query) { return highlight(text, query).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>"); }
+    function sessionSearchBlob(s) { const parts = [s.title, s.app, s.windowTitle, s.statusLabel || ""]; for (const t of s.turns) { parts.push(t.user, ...(t.answer || [])); for (const tool of (t.tools || [])) parts.push(tool.label, tool.detail); if (t.request) parts.push(t.request.title, t.request.command); if (t.failure) parts.push(t.failure.title, t.failure.detail); } return parts.join(" ").toLowerCase(); }
+    function getSnippet(s, query) { const q = query.trim().toLowerCase(); if (q) { for (const t of s.turns) { if (t.user.toLowerCase().includes(q)) return t.user; for (const p of (t.answer || [])) if (p.toLowerCase().includes(q)) return p; for (const tool of (t.tools || [])) if (tool.label.toLowerCase().includes(q)) return tool.label; } } const last = s.turns[s.turns.length - 1]; return last?.answer?.[0] || last?.user || ""; }
+    function getFilteredSessions(overrideQuery = null) {
+      const q = (overrideQuery !== null ? overrideQuery : state.search).trim().toLowerCase();
+      return state.sessions.filter((s) => {
+        if (overrideQuery === null) {
+          if (state.facet === "pinned" && !s.pinned) return false; if (state.facet === "voice" && s.origin !== "voice") return false;
+          if (state.facet === "tools" && !s.turns.some((t) => (t.tools || []).length > 0)) return false;
+          if (state.facet === "attention" && s.status !== "warn" && s.status !== "bad") return false;
+          if (state.appFilter !== "All" && s.app !== state.appFilter) return false;
+        }
+        return !(q && !sessionSearchBlob(s).includes(q));
+      });
+    }
+    function getSelectedSession() { return state.sessions.find((s) => s.id === state.selectedId) || state.sessions[0] || null; }
+    function iconSvg(kind) {
+      const map = { voice: '<svg class="ico" viewBox="0 0 16 16" style="width:12px;height:12px;"><rect x="6" y="2.2" width="4" height="7" rx="2"/><path d="M3.8 7.8a4.2 4.2 0 0 0 8.4 0M8 12v2"/></svg>', typed: '<svg class="ico" viewBox="0 0 16 16" style="width:12px;height:12px;"><rect x="2" y="4" width="12" height="8" rx="1.6"/><path d="M4.5 7h1M7.5 7h1M10.5 7h1M5.5 9.6h5"/></svg>', term: '<svg class="ico" viewBox="0 0 16 16" style="width:13px;height:13px;"><path d="M3.2 5l3 3-3 3M7.8 11h5"/></svg>', file: '<svg class="ico" viewBox="0 0 16 16" style="width:13px;height:13px;"><path d="M4 2.5h5.2L12.5 5.8v7.7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/><path d="M9 2.5V6h3.5"/></svg>', search: '<svg class="ico" viewBox="0 0 16 16" style="width:13px;height:13px;"><circle cx="7.2" cy="7.2" r="4"/><path d="M10.2 10.2L13 13"/></svg>', action: '<svg class="ico" viewBox="0 0 16 16" style="width:13px;height:13px;"><path d="M8 3v9M4.8 8.8L8 12l3.2-3.2"/></svg>', image: '<svg class="ico" viewBox="0 0 16 16" style="width:12px;height:12px;"><rect x="2.5" y="3" width="11" height="10" rx="1.6"/><circle cx="6" cy="6.4" r="1"/><path d="M3 11.5l3-3 2.2 2.2 2-2 2.8 2.8"/></svg>' };
+      return map[kind] || map.file;
+    }
+    function renderAppFilters() { const apps = ["All", ...Array.from(new Set(state.sessions.map((s) => s.app)))]; document.getElementById("appFilterBar").innerHTML = '<span class="app-filter__label">App</span>' + apps.map((app) => `<button class="app-pill" data-app="${escapeHtml(app)}" aria-pressed="${state.appFilter === app}">${escapeHtml(app)}</button>`).join(""); }
+    function renderSessionList() {
+      const listEl = document.getElementById("sessionList"), filtered = getFilteredSessions();
+      document.getElementById("panelCount").textContent = `${filtered.length} ${filtered.length === 1 ? "session" : "sessions"}`;
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state"><div class="empty-state__title">No matching sessions</div><div class="empty-state__sub">Try another phrase, or clear the active filter.</div><button class="btn btn--ghost" id="resetFiltersBtn" style="margin-top:6px;">Reset filters</button></div>`;
+        document.getElementById("resetFiltersBtn")?.addEventListener("click", () => { state.search = ""; state.facet = "all"; state.appFilter = "All"; document.getElementById("searchInput").value = ""; document.getElementById("searchBox").dataset.hasValue = "false"; syncFacetButtons(); renderAll(); });
+        return;
+      }
+      if (!filtered.some((s) => s.id === state.selectedId)) state.selectedId = filtered[0].id;
+      const pinned = filtered.filter((s) => s.pinned), rest = filtered.filter((s) => !s.pinned), groups = [];
+      if (pinned.length) groups.push({ label: "Pinned", items: pinned });
+      for (const gName of ["Today", "Yesterday", "Earlier this week"]) { const items = rest.filter((s) => s.group === gName); if (items.length) groups.push({ label: gName, items }); }
+      listEl.innerHTML = groups.map((g) => `<div class="group-label"><span>${g.label}</span><span>${g.items.length}</span></div>${g.items.map((s) => { const selected = s.id === state.selectedId, sigClass = s.status === "warn" ? "sig--warn" : s.status === "bad" ? "sig--bad" : (selected ? "sig--ink" : ""), toolCount = s.turns.reduce((a, t) => a + (t.tools?.length || 0), 0); return `<div class="session-item" role="option" tabindex="0" data-id="${s.id}" aria-selected="${selected}"><div class="session-item__top"><span class="sig ${sigClass}" aria-hidden="true"></span><span class="session-item__title">${highlight(s.title, state.search)}</span><span class="session-item__time">${escapeHtml(s.time)}</span></div><div class="session-item__snippet">${highlight(getSnippet(s, state.search).replace(/`|\*\*/g, ""), state.search)}</div><div class="session-item__foot"><div class="session-item__tags">${iconSvg(s.origin)}<span class="session-item__app">${escapeHtml(s.app)}</span><span>${s.turns.length}t${toolCount ? ` · ${toolCount} tool${toolCount > 1 ? "s" : ""}` : ""}</span></div>${s.statusLabel ? `<span style="color:${s.status === "warn" ? "var(--warn)" : "var(--bad)"}">${escapeHtml(s.statusLabel)}</span>` : ""}</div><div class="session-item__hover-actions"><button class="mini-act" data-act="pin" data-id="${s.id}" data-active="${s.pinned}" title="${s.pinned ? "Unpin" : "Pin"}"><svg class="ico" viewBox="0 0 16 16" style="width:12px;height:12px;"><path d="M9.8 2.8l3.4 3.4-1.2 1.2-1.1-.4-2.5 2.5.3 1.4-1.1 1.1-2.4-2.4-2.7 2.7"/></svg></button><button class="mini-act mini-act--bad" data-act="delete" data-id="${s.id}" title="Delete session"><svg class="ico" viewBox="0 0 16 16" style="width:12px;height:12px;"><path d="M3.5 4.5h9M6 4.5V3h4v1.5M5 4.5l.5 8h5l.5-8"/></svg></button></div></div>`; }).join("")}`).join("");
+    }
+    function renderTranscriptInto(container, s, query = "", isLive = false) {
+      if (!s.turns.length) { container.innerHTML = `<div class="empty-state"><div class="empty-state__title">What's on your mind?</div><div class="empty-state__sub">Type below or speak to start this thread.</div></div>`; return; }
+      container.innerHTML = s.turns.map((t, idx) => {
+        const attachHtml = (t.attachments || []).length ? `<div class="attachment-row">${t.attachments.map((a) => `<span class="attach-pill">${iconSvg(a.type)}<span>${escapeHtml(a.name)}</span></span>`).join("")}</div>` : "";
+        const toolsHtml = (t.tools || []).length ? `<div class="tool-list">${t.tools.map((tool, ti) => `<div class="tool-row" data-open="false"><button class="tool-row__summary" data-toggle-tool="${t.id}-${ti}">${iconSvg(tool.kind)}<span class="tool-row__cmd">${highlight(tool.label, query)}</span><span class="tool-row__dur">${escapeHtml(tool.duration)}</span></button><div class="tool-row__detail">${escapeHtml(tool.detail)}</div></div>`).join("")}</div>` : "";
+        const answerHtml = (t.answer || []).length ? `<div class="answer">${t.answer.map((p) => `<p>${renderInlineCode(p, query)}</p>`).join("")}</div><div class="answer-foot"><button class="ans-btn" data-copy-turn="${t.id}" title="Copy answer"><svg class="ico ico--copy" viewBox="0 0 16 16" style="width:13px;height:13px;"><rect class="ico-rear" x="5.2" y="2.4" width="8" height="9.4" rx="1.5"/><rect x="2.8" y="4.6" width="8" height="9.4" rx="1.5" style="fill:var(--panel-solid);"/></svg><span>Copy</span></button><button class="ans-btn" data-speak-turn="${t.id}" title="Read answer aloud"><svg class="ico" viewBox="0 0 16 16" style="width:13px;height:13px;"><path d="M2.8 6.5h2.6l3.2-2.8v8.6L5.4 9.5H2.8zM11 5.8a3.2 3.2 0 0 1 0 4.4M12.8 4.2a5.4 5.4 0 0 1 0 7.6"/></svg><span>Speak</span></button></div>` : "";
+        const requestHtml = t.request ? (t.request.resolved ? `<div class="card"><div class="card__head" style="color:var(--panel-mute);"><span class="sig sig--ink"></span><span>Allowed for this chat · ${escapeHtml(t.request.title)}</span></div></div>` : `<div class="card card--warn"><div class="card__head"><span class="sig sig--warn"></span><span>${escapeHtml(t.request.title)}</span></div><div class="card__body">${escapeHtml(t.request.detail)}</div><div class="card__cmd">${escapeHtml(t.request.command)}</div><div class="card__actions"><button class="btn btn--solid" data-resolve-req="${t.id}" data-choice="allow">This chat</button><button class="btn btn--ghost" data-resolve-req="${t.id}" data-choice="always">Always</button><button class="btn btn--quiet" data-resolve-req="${t.id}" data-choice="deny">Not now</button></div></div>`) : "";
+        const failureHtml = t.failure ? `<div class="card card--bad"><div class="card__head"><span class="sig sig--bad"></span><span>${escapeHtml(t.failure.title)}</span></div><div class="card__body">${escapeHtml(t.failure.detail)}</div></div>` : "";
+        return `<article class="turn" data-turn-index="${idx}" id="${isLive ? "live-" : "prev-"}${t.id}"><div class="turn__bar"><span class="turn__stamp">${iconSvg(t.origin)}<span>Turn ${idx + 1} · ${escapeHtml(t.time)}</span></span>${!isLive ? `<div class="turn__actions"><button class="turn__act-btn" data-branch-from="${idx}" title="Start a new conversation branched from Turn ${idx + 1}"><svg class="ico ico--branch" viewBox="0 0 16 16" style="width:12px;height:12px;"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle class="ico-fork" cx="11.5" cy="6" r="1.5"/><path d="M4.5 5v6"/><path class="ico-fork" d="M4.5 11c0-3 7-1.5 7-3.5"/></svg><span>Branch from here</span></button></div>` : ""}</div><div class="say-wrap"><div class="say">${highlight(t.user, query)}</div>${attachHtml}</div>${toolsHtml}${answerHtml}${requestHtml}${failureHtml}</article>`;
+      }).join("");
+    }
+    function renderPreview() {
+      const s = getSelectedSession(); if (!s) return;
+      const tone = s.status === "warn" ? "warn" : s.status === "bad" ? "bad" : "neutral"; panelRig.setTone(tone); notchRig.setTone(tone);
+      const titleEl = document.getElementById("previewTitle"); if (document.activeElement !== titleEl) titleEl.textContent = s.title;
+      const metaParts = [`<span>${escapeHtml(s.fullDate)}</span>`, `<span class="meta-sep">·</span>`, `<span>${s.origin === "voice" ? "Voice" : "Typed"} · ${escapeHtml(s.duration)}</span>`, `<span class="meta-sep">·</span>`, `<span>${escapeHtml(s.app)}</span>`];
+      if (s.status === "warn") metaParts.push(`<span class="status-badge status-badge--warn">Paused request</span>`);
+      if (s.status === "bad") metaParts.push(`<span class="status-badge status-badge--bad">Failed</span>`);
+      if (s.branchOf) metaParts.push(`<span class="status-badge status-badge--branch">Branched from ${escapeHtml(s.branchOf)}</span>`);
+      document.getElementById("previewMeta").innerHTML = metaParts.join("");
+      document.getElementById("previewPinLabel").textContent = s.pinned ? "Pinned" : "Pin";
+      document.getElementById("resumeBtnLabel").textContent = s.status === "warn" ? "Resume & review" : "Resume session";
+      state.activeTurnIndex = Math.max(0, Math.min(state.activeTurnIndex, Math.max(0, s.turns.length - 1)));
+      document.getElementById("timelineTrack").innerHTML = s.turns.map((t, idx) => `<button class="timeline__tick" data-jump-turn="${idx}" data-tone="${(t.request && !t.request.resolved) ? "warn" : t.failure ? "bad" : "ok"}" data-active="${idx === state.activeTurnIndex}" title="Jump to Turn ${idx + 1}: ${escapeHtml(t.user.slice(0, 60))}"></button>`).join("");
+      document.getElementById("timelineReadout").textContent = s.turns.length ? `Turn ${state.activeTurnIndex + 1} / ${s.turns.length}` : "0 turns";
+      const totalTools = s.turns.reduce((a, t) => a + (t.tools?.length || 0), 0);
+      document.getElementById("contextDrawerInner").innerHTML = `<div class="ctx-cell"><span class="ctx-cell__k">Active Window</span><span class="ctx-cell__v" title="${escapeHtml(s.windowTitle)}">${escapeHtml(s.windowTitle)}</span></div><div class="ctx-cell"><span class="ctx-cell__k">Captured Origin</span><span class="ctx-cell__v ctx-cell__v--mono">${s.origin === "voice" ? "Microphone · WhisperKit" : "Composer · Keyboard"}</span></div><div class="ctx-cell"><span class="ctx-cell__k">Activity</span><span class="ctx-cell__v ctx-cell__v--mono">${s.turns.length} turns · ${totalTools} tool calls</span></div>`;
+      renderTranscriptInto(document.getElementById("previewTranscript"), s, state.search, false);
+    }
+    function renderNotchList() {
+      const q = document.getElementById("notchSearch").value, items = getFilteredSessions(q), list = document.getElementById("notchList");
+      document.getElementById("notchMatchCount").textContent = `${items.length} ${items.length === 1 ? "session" : "sessions"}`;
+      if (!items.length) { list.innerHTML = `<div style="padding:18px;text-align:center;color:var(--faint);font-size:12px;">No sessions match "${escapeHtml(q)}"</div>`; return; }
+      list.innerHTML = items.map((s) => {
+        const selected = s.id === state.selectedId, peeked = s.id === state.notchPeekId, sigClass = s.status === "warn" ? "sig--warn" : s.status === "bad" ? "sig--bad" : (selected ? "sig--ink" : ""), lastTurn = s.turns[s.turns.length - 1], peekText = lastTurn ? (lastTurn.answer?.[0]?.replace(/`|\*\*/g, "") || lastTurn.user) : "Empty conversation";
+        return `<button class="notch-row" data-notch-id="${s.id}" aria-selected="${selected}" data-peek="${peeked}"><div class="notch-row__top"><span class="sig ${sigClass}"></span><span class="notch-row__title">${highlight(s.title, q)}</span><span class="notch-row__meta"><span>${escapeHtml(s.app)}</span><span>${escapeHtml(s.time)}</span></span></div><div class="notch-row__peek"><div>${escapeHtml(peekText)}</div><div class="notch-row__peek-actions"><span>${s.turns.length} turns · ${s.origin === "voice" ? "Voice" : "Typed"}</span><span style="color:var(--ink);">↵ Resume</span></div></div></button>`;
+      }).join("");
+    }
+    function renderAll() { renderAppFilters(); renderSessionList(); renderPreview(); renderNotchList(); if (state.mode === "live") { const s = getSelectedSession(); if (s) renderTranscriptInto(document.getElementById("liveTranscript"), s, "", true); } }
+    let toastTimer = null;
+    function showToast(message, undoFn = null) {
+      const toast = document.getElementById("toast"), undoBtn = document.getElementById("toastUndo"); document.getElementById("toastText").textContent = message;
+      if (undoFn) { undoBtn.hidden = false; undoBtn.onclick = () => { undoFn(); toast.dataset.open = "false"; }; } else undoBtn.hidden = true;
+      toast.dataset.open = "true"; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.dataset.open = "false"; }, 4200);
+    }
+    function setMode(mode) {
+      state.mode = mode; document.getElementById("panel").dataset.mode = mode; document.getElementById("modeHistoryBtn").ariaPressed = String(mode === "history"); document.getElementById("modeLiveBtn").ariaPressed = String(mode === "live");
+      const s = getSelectedSession();
+      if (mode === "live" && s) { document.getElementById("panelHeading").textContent = s.title; document.getElementById("panelCount").textContent = s.app; document.getElementById("liveBannerText").textContent = `Resumed · ${s.fullDate}`; renderTranscriptInto(document.getElementById("liveTranscript"), s, "", true); const lt = document.getElementById("liveTranscript"); requestAnimationFrame(() => { lt.scrollTop = lt.scrollHeight; }); document.getElementById("liveInput").focus(); }
+      else { document.getElementById("panelHeading").textContent = "History"; renderAll(); }
+    }
+    function resumeSession(viaVoice = false) { const s = getSelectedSession(); if (!s) return; setNotchOpen(false); setSurface("split"); setMode("live"); panelRig.celebrate(); notchRig.celebrate(); document.getElementById("notchStatus").textContent = viaVoice ? "Listening…" : s.app; showToast(viaVoice ? `Listening on "${s.title}"` : `Resumed "${s.title}"`); }
+    function branchSession(fromTurnIdx = null) {
+      const s = getSelectedSession(); if (!s) return; const endIdx = fromTurnIdx !== null ? fromTurnIdx + 1 : s.turns.length, forked = structuredClone(s);
+      forked.id = "s-branch-" + Date.now(); forked.title = `${s.title} (branch)`; forked.group = "Today"; forked.time = "Just now"; forked.fullDate = "Nov 22, 2026 · Just now"; forked.pinned = false; forked.branchOf = s.title; forked.turns = forked.turns.slice(0, endIdx);
+      forked.status = forked.turns.some((t) => t.request && !t.request.resolved) ? "warn" : "ok"; forked.statusLabel = forked.status === "warn" ? "Waiting for approval" : null;
+      state.sessions.unshift(forked); state.selectedId = forked.id; state.activeTurnIndex = Math.max(0, forked.turns.length - 1); panelRig.celebrate(); renderAll(); showToast(`Branched from Turn ${endIdx} of "${s.title}"`);
+    }
+    function togglePin(id) { const s = state.sessions.find((x) => x.id === id); if (!s) return; s.pinned = !s.pinned; renderAll(); showToast(s.pinned ? `Pinned "${s.title}"` : `Unpinned "${s.title}"`); }
+    function deleteSession(id) { const idx = state.sessions.findIndex((x) => x.id === id); if (idx === -1) return; const [removed] = state.sessions.splice(idx, 1); state.lastDeleted = { item: removed, idx }; if (state.selectedId === id) state.selectedId = state.sessions[Math.min(idx, state.sessions.length - 1)]?.id || null; renderAll(); showToast(`Deleted "${removed.title}"`, () => { state.sessions.splice(state.lastDeleted.idx, 0, state.lastDeleted.item); state.selectedId = state.lastDeleted.item.id; renderAll(); }); }
+    function setNotchOpen(open) { state.notchOpen = open; document.getElementById("notchAnchor").dataset.open = String(open); if (open) { renderNotchList(); setTimeout(() => document.getElementById("notchSearch").focus(), 140); } }
+    function setSurface(surface) { document.getElementById("stage").dataset.surface = surface; document.querySelectorAll("[data-set-surface]").forEach((b) => { b.ariaPressed = String(b.dataset.setSurface === surface); }); setNotchOpen(surface === "notch"); }
+    function syncFacetButtons() { document.querySelectorAll("#facetBar .chip").forEach((c) => { c.ariaPressed = String(c.dataset.facet === state.facet); }); }
+    const searchInput = document.getElementById("searchInput");
+    searchInput.addEventListener("input", () => { state.search = searchInput.value; document.getElementById("searchBox").dataset.hasValue = String(state.search.length > 0); renderSessionList(); renderPreview(); });
+    document.getElementById("searchClear").addEventListener("click", () => { state.search = ""; searchInput.value = ""; document.getElementById("searchBox").dataset.hasValue = "false"; searchInput.focus(); renderSessionList(); renderPreview(); });
+    document.getElementById("facetBar").addEventListener("click", (e) => { const btn = e.target.closest(".chip"); if (!btn) return; state.facet = btn.dataset.facet; syncFacetButtons(); renderSessionList(); renderPreview(); });
+    document.getElementById("appFilterBar").addEventListener("click", (e) => { const btn = e.target.closest(".app-pill"); if (!btn) return; state.appFilter = btn.dataset.app; renderAll(); });
+    document.getElementById("sessionList").addEventListener("click", (e) => { const actBtn = e.target.closest("[data-act]"); if (actBtn) { e.stopPropagation(); if (actBtn.dataset.act === "pin") togglePin(actBtn.dataset.id); if (actBtn.dataset.act === "delete") deleteSession(actBtn.dataset.id); return; } const item = e.target.closest(".session-item"); if (!item) return; state.selectedId = item.dataset.id; state.activeTurnIndex = 0; renderSessionList(); renderPreview(); renderNotchList(); });
+    document.getElementById("previewTitle").addEventListener("blur", (e) => { const s = getSelectedSession(), next = e.target.textContent.trim(); if (s && next && next !== s.title) { s.title = next; renderSessionList(); renderNotchList(); showToast("Session renamed"); } else if (s) e.target.textContent = s.title; });
+    document.getElementById("previewTitle").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
+    document.getElementById("timelineTrack").addEventListener("click", (e) => { const tick = e.target.closest("[data-jump-turn]"); if (!tick) return; const idx = Number(tick.dataset.jumpTurn); state.activeTurnIndex = idx; renderPreview(); const s = getSelectedSession(), turnEl = document.getElementById(`prev-${s.turns[idx].id}`); if (turnEl) { turnEl.scrollIntoView({ behavior: state.reduceMotion ? "auto" : "smooth", block: "start" }); turnEl.dataset.flash = "true"; setTimeout(() => { turnEl.dataset.flash = "false"; }, 650); } });
+    function handleTranscriptClick(e) {
+      const toolBtn = e.target.closest("[data-toggle-tool]"); if (toolBtn) { const row = toolBtn.closest(".tool-row"); row.dataset.open = row.dataset.open === "true" ? "false" : "true"; return; }
+      const copyBtn = e.target.closest("[data-copy-turn]"); if (copyBtn) { const turn = getSelectedSession()?.turns.find((t) => t.id === copyBtn.dataset.copyTurn); if (turn) { navigator.clipboard?.writeText((turn.answer || []).join("\n\n")).catch(() => {}); copyBtn.dataset.copied = "true"; const span = copyBtn.querySelector("span"), orig = span.textContent; span.textContent = "Copied"; setTimeout(() => { copyBtn.dataset.copied = "false"; span.textContent = orig; }, 1500); } return; }
+      if (e.target.closest("[data-speak-turn]")) { panelRig.celebrate(); showToast("Reading answer aloud…"); return; }
+      const branchBtn = e.target.closest("[data-branch-from]"); if (branchBtn) { branchSession(Number(branchBtn.dataset.branchFrom)); return; }
+      const resBtn = e.target.closest("[data-resolve-req]"); if (resBtn) { const s = getSelectedSession(), turn = s?.turns.find((t) => t.id === resBtn.dataset.resolveReq); if (turn?.request) { if (resBtn.dataset.choice === "deny") showToast("Kept paused — not run"); else { turn.request.resolved = true; s.status = "ok"; s.statusLabel = null; panelRig.celebrate(); renderAll(); showToast("Allowed for this chat — running tests"); } } }
+    }
+    document.getElementById("previewTranscript").addEventListener("click", handleTranscriptClick);
+    document.getElementById("liveTranscript").addEventListener("click", handleTranscriptClick);
+    document.getElementById("previewPinBtn").addEventListener("click", () => togglePin(state.selectedId));
+    document.getElementById("previewExportBtn").addEventListener("click", () => { const s = getSelectedSession(); if (!s) return; const md = `# ${s.title}\n_${s.fullDate} · ${s.app}_\n\n` + s.turns.map((t, i) => `### Turn ${i + 1}\n**You:** ${t.user}\n\n**Oko:** ${(t.answer || []).join("\n\n")}`).join("\n\n"); navigator.clipboard?.writeText(md).catch(() => {}); const lbl = document.getElementById("previewExportLabel"); lbl.textContent = "Copied"; setTimeout(() => { lbl.textContent = "Copy .md"; }, 1500); });
+    document.getElementById("branchLatestBtn").addEventListener("click", () => branchSession(null));
+    document.getElementById("deleteSessionBtn").addEventListener("click", () => deleteSession(state.selectedId));
+    document.getElementById("resumeBtn").addEventListener("click", () => resumeSession(false));
+    document.getElementById("resumeVoiceBtn").addEventListener("click", () => resumeSession(true));
+    document.getElementById("modeHistoryBtn").addEventListener("click", () => setMode("history"));
+    document.getElementById("modeLiveBtn").addEventListener("click", () => setMode("live"));
+    document.getElementById("panelEyesBtn").addEventListener("click", () => setMode(state.mode === "history" ? "live" : "history"));
+    document.getElementById("backToHistoryBtn").addEventListener("click", () => setMode("history"));
+    document.getElementById("toggleContextBtn").addEventListener("click", (e) => { state.contextOpen = !state.contextOpen; e.currentTarget.ariaPressed = String(state.contextOpen); document.getElementById("contextDrawer").dataset.open = String(state.contextOpen); });
+    document.getElementById("newChatBtn").addEventListener("click", () => { const fresh = { id: "s-new-" + Date.now(), title: "New conversation", group: "Today", time: "Just now", fullDate: "Nov 22, 2026 · Just now", duration: "0m 00s", origin: "typed", app: "Xcode", windowTitle: "MacVoiceCompanion", pinned: false, status: "ok", statusLabel: null, branchOf: null, turns: [] }; state.sessions.unshift(fresh); state.selectedId = fresh.id; setMode("live"); showToast("Started a new conversation"); });
+    const liveInput = document.getElementById("liveInput");
+    liveInput.addEventListener("input", () => { document.getElementById("liveComposer").dataset.hasDraft = String(liveInput.value.trim().length > 0); });
+    function sendLiveMessage() {
+      const val = liveInput.value.trim(); if (!val) return;
+      if (val === "/history") { liveInput.value = ""; document.getElementById("liveComposer").dataset.hasDraft = "false"; setMode("history"); return; }
+      const s = getSelectedSession(); if (!s) return; if (s.title === "New conversation") s.title = val.slice(0, 42);
+      s.turns.push({ id: "t-" + Date.now(), time: "Just now", origin: "typed", user: val, tools: [], answer: ["Got it—continuing with the full context of this thread. Press Esc or type `/history` any time to switch sessions."] });
+      s.time = "Just now"; liveInput.value = ""; document.getElementById("liveComposer").dataset.hasDraft = "false"; panelRig.celebrate();
+      renderTranscriptInto(document.getElementById("liveTranscript"), s, "", true); const lt = document.getElementById("liveTranscript"); requestAnimationFrame(() => { lt.scrollTop = lt.scrollHeight; });
+    }
+    liveInput.addEventListener("keydown", (e) => { if (e.key === "Enter") sendLiveMessage(); });
+    document.getElementById("liveSendBtn").addEventListener("click", sendLiveMessage);
+    document.getElementById("notchBand").addEventListener("click", (e) => { if (!e.target.closest("#notchExpandPanelBtn")) setNotchOpen(!state.notchOpen); });
+    document.getElementById("notchExpandPanelBtn").addEventListener("click", () => { setSurface("split"); setMode("history"); });
+    document.getElementById("notchSearch").addEventListener("input", () => renderNotchList());
+    document.getElementById("notchResumeBtn").addEventListener("click", () => resumeSession(false));
+    document.getElementById("notchList").addEventListener("click", (e) => { const row = e.target.closest(".notch-row"); if (!row) return; const id = row.dataset.notchId; if (state.selectedId === id && state.notchPeekId === id) resumeSession(false); else { state.selectedId = id; state.notchPeekId = id; renderAll(); } });
+    document.querySelectorAll("[data-set-surface]").forEach((b) => b.addEventListener("click", () => setSurface(b.dataset.setSurface)));
+    document.getElementById("dockThemeBtn").addEventListener("click", (e) => { state.theme = state.theme === "dark" ? "light" : "dark"; document.getElementById("stage").dataset.theme = state.theme; e.currentTarget.ariaPressed = String(state.theme === "light"); });
+    document.getElementById("dockMotionBtn").addEventListener("click", (e) => { state.reduceMotion = !state.reduceMotion; document.getElementById("stage").dataset.reduceMotion = String(state.reduceMotion); e.currentTarget.ariaPressed = String(state.reduceMotion); });
+    window.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName, editing = tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.isContentEditable;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); if (state.notchOpen) document.getElementById("notchSearch").focus(); else { setMode("history"); searchInput.focus(); searchInput.select(); } return; }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "h") { e.preventDefault(); setNotchOpen(!state.notchOpen); return; }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b" && state.mode === "history") { e.preventDefault(); branchSession(null); return; }
+      if (e.key === "Escape") { if (state.notchOpen) { setNotchOpen(false); return; } if (state.mode === "live") { setMode("history"); return; } if (state.search) { state.search = ""; searchInput.value = ""; document.getElementById("searchBox").dataset.hasValue = "false"; renderAll(); } return; }
+      if (editing && document.activeElement !== searchInput && document.activeElement !== document.getElementById("notchSearch")) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (state.mode !== "history" && !state.notchOpen) return; e.preventDefault(); const list = getFilteredSessions(state.notchOpen ? document.getElementById("notchSearch").value : null); if (!list.length) return; const cur = list.findIndex((s) => s.id === state.selectedId); state.selectedId = list[e.key === "ArrowDown" ? (cur + 1) % list.length : (cur - 1 + list.length) % list.length].id; state.activeTurnIndex = 0; renderSessionList(); renderPreview(); renderNotchList(); return; }
+      if (e.key === " " && state.notchOpen && document.activeElement !== document.getElementById("notchSearch")) { e.preventDefault(); state.notchPeekId = state.notchPeekId === state.selectedId ? null : state.selectedId; renderNotchList(); return; }
+      if (e.key === "Enter" && !editing && (state.mode === "history" || state.notchOpen)) { e.preventDefault(); resumeSession(false); return; }
+      if (e.key.toLowerCase() === "p" && !editing && state.mode === "history") { e.preventDefault(); togglePin(state.selectedId); }
+    });
+    renderAll();
+  </script>
+</body>
+</html>

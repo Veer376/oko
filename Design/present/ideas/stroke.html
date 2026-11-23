@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Stroke Lab — Oko</title>
+<link rel="icon" href="../../brand/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+<link rel="stylesheet" href="../../signature.css">
+<link rel="stylesheet" href="../../study.css">
+<link rel="stylesheet" href="ideas.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<nav class="study-nav" aria-label="Design studies">
+  <a class="study-nav__home" href="../../">Oko / Design</a>
+  <div>
+    <a href="../../icons/">Icons</a>
+    <a href="../../eyes/">Eyes</a>
+    <a href="../../notch/">Notch &amp; panel</a>
+    <a href="../../cursor/">Cursor</a>
+    <a href="../" aria-current="page">Present</a>
+  </div>
+</nav>
+
+<main class="lab">
+  <header class="lab-head">
+    <p class="ideas-kicker"><a href="../">Live Presentation</a> / <a href="./">Stroke ideas</a> / Stroke lab</p>
+    <h1>Stroke lab</h1>
+    <p class="study-lede">One mark at a time through its whole life: drawn with light at the nib, settling into ink, going quiet as later beats start, then leaving. Ink adapts to what’s under each mark: light on dark pages, dark on light. Every default is a slider. Save the pen to redraw the ideas board with it, or copy it as Swift for the port.</p>
+  </header>
+
+  <div class="lab-bench">
+    <section class="lab-card" aria-label="Specimen">
+      <div class="lab-chips" id="specimen-chips" role="group" aria-label="Mark"></div>
+      <div class="lab-stage"><canvas id="lab-canvas" aria-label="Stroke specimen"></canvas></div>
+
+      <div class="lab-transport">
+        <button class="ideas-button lab-play" id="lab-play" type="button" aria-pressed="true">Pause</button>
+        <button class="ideas-button" id="lab-replay" type="button">Replay</button>
+        <input id="lab-scrub" type="range" min="0" max="5" step="0.01" value="0" aria-label="Time in the mark’s life">
+        <span class="lab-time" id="lab-time">0.00 s</span>
+      </div>
+      <p class="lab-phase"><span id="lab-phase">Ready</span><span class="lab-zoom" id="zoom-readout"></span></p>
+
+      <div class="lab-options">
+        <div class="segmented" id="backdrop-choice" role="group" aria-label="Backdrop">
+          <button type="button" data-value="dark" aria-pressed="true">Dark</button>
+          <button type="button" data-value="light" aria-pressed="false">Light</button>
+          <button type="button" data-value="split" aria-pressed="false">Split</button>
+        </div>
+        <div class="segmented" id="scene-choice" role="group" aria-label="Screen">
+          <button type="button" data-value="screen" aria-pressed="true">On a screen</button>
+          <button type="button" data-value="bare" aria-pressed="false">Stroke only</button>
+        </div>
+        <label class="ideas-field">Exit <select id="lab-exit"></select></label>
+        <label class="ideas-field lab-check"><input type="checkbox" id="lab-ageing" checked> Older beats</label>
+        <label class="ideas-field">Speed
+          <select id="lab-speed">
+            <option value="0.25">¼×</option>
+            <option value="0.5">½×</option>
+            <option value="1" selected>1×</option>
+          </select>
+        </label>
+        <label class="ideas-field">Accent <select id="lab-palette"></select></label>
+        <button class="ideas-button" id="lab-size" type="button">Actual size</button>
+      </div>
+      <pre class="idea__call lab-call" id="lab-call"></pre>
+    </section>
+
+    <aside class="lab-panel" aria-label="Pen defaults">
+      <div class="lab-actions">
+        <button class="ideas-button lab-primary" id="use-on-board" type="button">Use on the board</button>
+        <button class="ideas-button" id="copy-swift" type="button">Copy Swift</button>
+        <button class="ideas-button" id="copy-json" type="button">Copy JSON</button>
+        <button class="ideas-button" id="reset-all" type="button">Reset all</button>
+      </div>
+      <p class="lab-toast" id="lab-toast" role="status" hidden></p>
+      <div id="pen-controls"></div>
+      <details class="lab-export" open>
+        <summary>Swift</summary>
+        <pre id="swift-out"></pre>
+      </details>
+      <details class="lab-export">
+        <summary>JSON</summary>
+        <pre id="json-out"></pre>
+      </details>
+    </aside>
+  </div>
+
+  <p class="ideas-foot">Points at product size: the mock screens use macOS control sizes. The app’s pacer picks each mark’s draw time (0.22–0.75 s) from the beat, so Draw here is a typical value, not a fixed one. Space plays and pauses.</p>
+</main>
+
+<script type="module" src="lab.js"></script>
+</body>
+</html>

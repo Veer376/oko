@@ -52,7 +52,22 @@ protocol StageActionWatching: AnyObject {
                displaySignature: DisplaySignature,
                speakResponse: Bool,
                onOutcome: @escaping @MainActor (StageWaitOutcome) -> Void)
+    func start(spec: StageWaitSpec,
+               displaySignature: DisplaySignature,
+               speakResponse: Bool,
+               onModifiersChanged: (@MainActor (NSEvent.ModifierFlags) -> Void)?,
+               onOutcome: @escaping @MainActor (StageWaitOutcome) -> Void)
     func cancel()
+}
+
+extension StageActionWatching {
+    func start(spec: StageWaitSpec,
+               displaySignature: DisplaySignature,
+               speakResponse: Bool,
+               onModifiersChanged: (@MainActor (NSEvent.ModifierFlags) -> Void)?,
+               onOutcome: @escaping @MainActor (StageWaitOutcome) -> Void) {
+        start(spec: spec, displaySignature: displaySignature, speakResponse: speakResponse, onOutcome: onOutcome)
+    }
 }
 
 /// Watches macOS global input and workspace events for a single guided `wait_for(...)` step.
@@ -66,13 +81,23 @@ final class StageActionWatcher: StageActionWatching {
     private var submitCheckTask: Task<Void, Never>?
     private var finished = false
     private var onOutcome: ((StageWaitOutcome) -> Void)?
+    private var onModifiersChanged: ((NSEvent.ModifierFlags) -> Void)?
 
     func start(spec: StageWaitSpec,
                displaySignature: DisplaySignature,
                speakResponse: Bool,
                onOutcome: @escaping @MainActor (StageWaitOutcome) -> Void) {
+        start(spec: spec, displaySignature: displaySignature, speakResponse: speakResponse, onModifiersChanged: nil, onOutcome: onOutcome)
+    }
+
+    func start(spec: StageWaitSpec,
+               displaySignature: DisplaySignature,
+               speakResponse: Bool,
+               onModifiersChanged: (@MainActor (NSEvent.ModifierFlags) -> Void)?,
+               onOutcome: @escaping @MainActor (StageWaitOutcome) -> Void) {
         cancel()
         self.onOutcome = onOutcome
+        self.onModifiersChanged = onModifiersChanged
         self.finished = false
 
         // Always allow Escape to cancel an armed guided step immediately.
@@ -196,7 +221,17 @@ final class StageActionWatcher: StageActionWatching {
             }
             workspaceObservers.append(obs)
 
-        case .key, .submit:
+        case .key:
+            let flagsMonitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
+                let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+                Task { @MainActor [weak self] in
+                    guard let self, !self.finished else { return }
+                    self.onModifiersChanged?(flags)
+                }
+            }
+            if let flagsMonitor { eventMonitors.append(flagsMonitor) }
+
+        case .submit:
             break
         }
 
@@ -219,6 +254,7 @@ final class StageActionWatcher: StageActionWatching {
         for obs in workspaceObservers { wsCenter.removeObserver(obs) }
         workspaceObservers.removeAll()
         onOutcome = nil
+        onModifiersChanged = nil
         finished = true
     }
 

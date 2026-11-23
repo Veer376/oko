@@ -7,16 +7,37 @@ final class StageCoordinatorTests: XCTestCase {
         var shown: [ReleasedStageMark] = []
         var opacities: [(Int, Double)] = []
         var clears: [Double] = []
+        var clearReasons: [StageClearReason] = []
+        var scrollSlips: [CGSize] = []
+        var activeWaits: [StageWaitSpec?] = []
+        var waitOutcomes: [StageWaitFinishOutcome] = []
+        var heldModifiers: [NSEvent.ModifierFlags] = []
         var immediateDismisses = 0
 
         func showMark(_ mark: ReleasedStageMark, displaySignature: DisplaySignature) {
             shown.append(mark)
+        }
+        func setActiveWait(_ spec: StageWaitSpec?, displaySignature: DisplaySignature?) {
+            activeWaits.append(spec)
+        }
+        func updateHeldModifiers(_ flags: NSEvent.ModifierFlags) {
+            heldModifiers.append(flags)
+        }
+        func finishWait(outcome: StageWaitFinishOutcome) {
+            waitOutcomes.append(outcome)
+        }
+        func setScrollSlip(_ offset: CGSize) {
+            scrollSlips.append(offset)
         }
         func updateBeatOpacity(beat: Int, opacity: Double) {
             opacities.append((beat, opacity))
         }
         func clearMarks(fadeDuration: Double) {
             clears.append(fadeDuration)
+        }
+        func clearMarks(reason: StageClearReason) {
+            clearReasons.append(reason)
+            clears.append(reason.duration)
         }
         func dismissImmediately() {
             immediateDismisses += 1
@@ -267,6 +288,8 @@ final class StageCoordinatorTests: XCTestCase {
         XCTAssertFalse(staleWatch.suppressClicks)
         XCTAssertNil(waitStatuses.last ?? "non-nil")
         XCTAssertEqual(receivedEvents, [envelope])
+        XCTAssertEqual(presenter.activeWaits.compactMap(\.?.id), ["step_1"])
+        XCTAssertEqual(presenter.waitOutcomes, [.matched])
         XCTAssertTrue(envelope.renderedMessage.hasPrefix("<host_event kind=\"step_watch\" id=\"step_1\" source=\"stage\">\n"))
         XCTAssertEqual(HostEventEnvelope.displaySummary(for: envelope.renderedMessage), "Click matched")
 
@@ -292,5 +315,43 @@ final class StageCoordinatorTests: XCTestCase {
         let hostIdentity = AgentSubmissionIdentity(id: UUID(), origin: .hostEvent(envelope.makeOrigin()))
         XCTAssertTrue(policy.canStart(hostIdentity, microphoneBlocked: false))
         XCTAssertFalse(policy.canStart(hostIdentity, microphoneBlocked: true))
+    }
+
+    func testClearReasonsAndSignedScrollSlipPropagateToPresenter() {
+        let snapshots = DisplaySnapshotStore()
+        let invocationID = UUID()
+        snapshots.replace(makeSnapshot(), invocation: invocationID)
+
+        let clock = InstantClock()
+        let presenter = MockPresenter()
+        let staleWatch = ScreenPointerStaleWatch()
+        let coordinator = StageCoordinator(
+            snapshots: snapshots,
+            pacer: StagePacer(clock: clock),
+            presenter: presenter,
+            staleWatch: staleWatch,
+            diagnostics: nil
+        )
+        let identity = AgentSubmissionIdentity(id: UUID(), origin: .voice(invocationID))
+        coordinator.configureSpeechActive(false)
+        coordinator.turnStarted(identity)
+        let ctx = OkoActionContext(submission: identity, turnID: "t5", itemID: "m5", position: 0)
+        coordinator.handle(OkoAction(name: "ring", arguments: [
+            .init(name: "x", value: .integer(100)),
+            .init(name: "y", value: .integer(100)),
+            .init(name: "w", value: .integer(120)),
+            .init(name: "h", value: .integer(60)),
+        ]), context: ctx)
+        clock.flushAll()
+
+        staleWatch.recordScrollDelta(dx: 0, dy: -10)
+        XCTAssertEqual(presenter.scrollSlips.last, CGSize(width: 0, height: -10))
+
+        coordinator.handle(OkoAction(name: "clear", arguments: []), context: ctx)
+        clock.flushAll()
+        XCTAssertEqual(presenter.clearReasons.last, .retract)
+
+        coordinator.stop()
+        XCTAssertEqual(presenter.clearReasons.last, .freeze)
     }
 }

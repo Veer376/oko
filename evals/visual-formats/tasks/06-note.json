@@ -1,0 +1,16 @@
+{
+  "id": "06",
+  "title": "A note to keep",
+  "say": "Make a note: call the dentist, buy bread, renew my passport.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "words"
+  ],
+  "good_answer": "A short note with the three items, and one spoken line confirming it.",
+  "used_in": [
+    "Q3",
+    "Q5"
+  ],
+  "how_often": null
+}

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="v2-pillar" content="Notch & Surfaces">
+  <meta name="v2-title" content="Ambient Screen-Edge Presence">
+  <meta name="v2-summary" content="Oko's state bleeds out of the notch as a directional, monochromatic bezel filament and penumbra—using warm ink light, spatial gaze triangulation, and rising amber rather than rainbow chrome so you feel Oko listening, watching, or working in your periphery.">
+  <title>Ambient Screen-Edge Presence — Oko v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --ground: #000000; --surface: #0A0A0B; --ink: #F4F3EE; --ink-rgb: 244 243 238; --warn: #F2B25C; --warn-rgb: 242 178 92; --bad: #FF6A6A; --bad-rgb: 255 106 106;
+      --mute: rgb(var(--ink-rgb) / 0.56); --faint: rgb(var(--ink-rgb) / 0.30); --hair: rgb(var(--ink-rgb) / 0.10); --wash: rgb(var(--ink-rgb) / 0.08); --wash-strong: rgb(var(--ink-rgb) / 0.14);
+      --radius: 22px; --radius-card: 12px; --radius-control: 9px;
+      --font: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+      --spring: cubic-bezier(0.22, 1.08, 0.36, 1); --out: cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; background: #050506; color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    body { display: flex; flex-direction: column; align-items: center; padding: 20px 24px 36px; gap: 18px; background: radial-gradient(1200px 620px at 50% -10%, rgb(244 243 238 / 0.045), transparent 65%), #050506; }
+    .studio-header { width: min(1240px, 100%); display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .studio-brand { display: flex; flex-direction: column; gap: 6px; max-width: 680px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--mute); }
+    .eyebrow .pill-dot { width: 5px; height: 10px; border-radius: 99px; background: var(--ink); transform: rotate(6deg); display: inline-block; }
+    .studio-header h1 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
+    .studio-header p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--mute); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+    button:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+    .btn { height: 32px; padding: 0 12px; border-radius: var(--radius-control); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; background: var(--wash); border: 1px solid var(--hair); color: var(--ink); transition: background 0.16s var(--out), transform 0.16s var(--spring), border-color 0.16s var(--out); white-space: nowrap; }
+    .btn:hover { background: var(--wash-strong); } .btn:active { transform: scale(0.94); }
+    .btn--solid { background: var(--ink); color: #000; border-color: transparent; } .btn--solid:hover { background: #fff; box-shadow: 0 0 0 3px rgb(var(--ink-rgb) / 0.14); }
+    .btn[aria-pressed="true"] { background: rgb(var(--ink-rgb) / 0.16); border-color: rgb(var(--ink-rgb) / 0.28); }
+    .btn--mic[aria-pressed="true"] { background: rgb(var(--ink-rgb) / 0.92); color: #000; }
+    .btn kbd { font-family: var(--mono); font-size: 10px; padding: 1px 4px; border-radius: 4px; background: rgb(var(--ink-rgb) / 0.10); color: var(--mute); }
+    .btn--solid kbd { background: rgb(0 0 0 / 0.12); color: rgb(0 0 0 / 0.65); }
+    .stage-wrap { width: min(1240px, 100%); display: flex; flex-direction: column; gap: 14px; }
+    .macbook-bezel { position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: 68vh; min-height: 460px; background: #000; border-radius: 24px; padding: 10px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.11), 0 32px 90px rgb(0 0 0 / 0.8), inset 0 0 0 1px rgb(255 255 255 / 0.04); transition: all 0.35s var(--out); }
+    .macbook-screen { position: relative; width: 100%; height: 100%; border-radius: 15px; overflow: hidden; background: #0D0E11; transition: background 0.35s var(--out); user-select: none; }
+    .macbook-screen[data-theme="dark"] { background: radial-gradient(900px 540px at 78% 18%, rgb(46 52 64 / 0.38), transparent 62%), radial-gradient(700px 520px at 22% 82%, rgb(38 34 30 / 0.42), transparent 60%), #0B0C0E; }
+    .macbook-screen[data-theme="light"] { background: radial-gradient(920px 580px at 78% 16%, rgb(228 224 214 / 0.8), transparent 65%), radial-gradient(740px 500px at 20% 85%, rgb(236 232 224 / 0.9), transparent 65%), #F4F2EC; color: #0B0B0C; }
+    .menubar { position: absolute; top: 0; left: 0; right: 0; height: 30px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; z-index: 6; pointer-events: none; color: rgb(var(--ink-rgb) / 0.72); background: rgb(0 0 0 / 0.24); backdrop-filter: blur(18px); }
+    .macbook-screen[data-theme="light"] .menubar { color: rgb(11 11 12 / 0.74); background: rgb(251 250 247 / 0.58); }
+    .menubar-left, .menubar-right { display: flex; align-items: center; gap: 14px; } .menubar-left b { font-weight: 600; color: inherit; } .menubar-right { font-family: var(--mono); font-size: 11px; opacity: 0.78; }
+    .island { --notch-w: 158px; --wing: 0px; --r: 10px; position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 20; pointer-events: auto; }
+    .island[data-mode="live"] { --wing: 42px; } .island[data-mode="cue"] { --wing: 128px; }
+    .island::before, .island::after { content: ""; position: absolute; top: 0; width: 8px; height: 8px; background: radial-gradient(circle at 0 100%, transparent 7.2px, #000 7.8px); pointer-events: none; }
+    .island::before { left: -8px; } .island::after { right: -8px; transform: scaleX(-1); }
+    .island__shell { width: calc(var(--notch-w) + 2 * var(--wing)); height: 30px; background: #000; border-radius: 0 0 var(--r) var(--r); display: flex; align-items: center; justify-content: center; overflow: hidden; transition: width 0.48s var(--spring), border-radius 0.3s var(--out); box-shadow: 0 4px 18px rgb(0 0 0 / 0.32); }
+    .island__wing { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: center; position: relative; overflow: hidden; }
+    .island__wing--left { justify-content: flex-start; padding-left: 10px; } .island__wing--right { justify-content: flex-end; padding-right: 11px; }
+    .island__camera { flex: none; width: var(--notch-w); height: 100%; display: grid; place-items: center; }
+    .camera-lens { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #1d2636 0%, #090c12 65%, #000 100%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); }
+    .oko-eyes { width: 24px; height: 16px; display: block; opacity: 0; transform: scale(0.85); transition: opacity 0.22s var(--out), transform 0.32s var(--spring); }
+    .island:not([data-mode="rest"]) .oko-eyes { opacity: 1; transform: scale(1); }
+    .island__status { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 500; color: var(--ink); white-space: nowrap; opacity: 0; transition: opacity 0.2s var(--out); }
+    .island:not([data-mode="rest"]) .island__status { opacity: 1; }
+    .island__status[data-tone="warn"] { color: var(--warn); } .island__status[data-tone="bad"] { color: var(--bad); }
+    .status-bars { display: flex; align-items: center; gap: 2px; height: 14px; } .status-bars i { display: block; width: 2px; height: 4px; border-radius: 1px; background: currentColor; transition: height 0.08s linear; }
+    .status-label { max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+    .desktop-workspace { position: absolute; inset: 38px 18px 18px 18px; display: grid; grid-template-columns: 1.32fr 0.92fr; grid-template-rows: 1fr 0.72fr; gap: 14px; z-index: 4; }
+    .win { position: relative; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid rgb(255 255 255 / 0.08); background: rgb(18 19 22 / 0.88); box-shadow: 0 14px 34px rgb(0 0 0 / 0.36); transition: border-color 0.22s var(--out), transform 0.25s var(--out), background 0.3s var(--out), box-shadow 0.22s var(--out); cursor: pointer; }
+    .macbook-screen[data-theme="light"] .win { background: rgb(255 255 255 / 0.86); border-color: rgb(11 11 12 / 0.10); box-shadow: 0 12px 30px rgb(0 0 0 / 0.08); }
+    .win[data-watched="true"] { border-color: rgb(var(--ink-rgb) / 0.26); } .macbook-screen[data-theme="light"] .win[data-watched="true"] { border-color: rgb(11 11 12 / 0.28); }
+    .win--editor { grid-row: 1 / 3; grid-column: 1 / 2; } .win--notes { grid-row: 1 / 2; grid-column: 2 / 3; } .win--terminal { grid-row: 2 / 3; grid-column: 2 / 3; }
+    .win__bar { height: 30px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgb(255 255 255 / 0.06); font-size: 11px; color: rgb(var(--ink-rgb) / 0.52); }
+    .macbook-screen[data-theme="light"] .win__bar { border-bottom-color: rgb(11 11 12 / 0.07); color: rgb(11 11 12 / 0.52); }
+    .win__dots { display: flex; gap: 6px; } .win__dots span { width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--ink-rgb) / 0.14); } .macbook-screen[data-theme="light"] .win__dots span { background: rgb(11 11 12 / 0.14); }
+    .win__title { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.01em; }
+    .win__tag { font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.07em; padding: 2px 6px; border-radius: 5px; opacity: 0; background: rgb(var(--ink-rgb) / 0.08); color: var(--ink); transition: opacity 0.22s var(--out); }
+    .macbook-screen[data-theme="light"] .win__tag { background: rgb(11 11 12 / 0.07); color: #0B0B0C; } .win[data-watched="true"] .win__tag { opacity: 1; }
+    .win__body { flex: 1; padding: 13px 15px; overflow: hidden; font-size: 12px; line-height: 1.58; }
+    .code-lines { font-family: var(--mono); font-size: 11px; line-height: 1.66; color: rgb(var(--ink-rgb) / 0.72); margin: 0; } .macbook-screen[data-theme="light"] .code-lines { color: rgb(11 11 12 / 0.76); }
+    .code-lines .ln { display: inline-block; width: 22px; color: rgb(var(--ink-rgb) / 0.24); user-select: none; } .macbook-screen[data-theme="light"] .code-lines .ln { color: rgb(11 11 12 / 0.28); }
+    .code-lines .kw { color: rgb(var(--ink-rgb) / 0.94); font-weight: 500; } .macbook-screen[data-theme="light"] .code-lines .kw { color: #0B0B0C; }
+    .code-lines .cm { color: rgb(var(--ink-rgb) / 0.36); } .macbook-screen[data-theme="light"] .code-lines .cm { color: rgb(11 11 12 / 0.40); }
+    .code-lines .hl { display: block; margin: 0 -15px; padding: 0 15px; background: rgb(var(--ink-rgb) / 0.06); } .macbook-screen[data-theme="light"] .code-lines .hl { background: rgb(11 11 12 / 0.05); }
+    .notes-content h3 { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .notes-content p { margin: 0 0 8px; font-size: 12px; color: rgb(var(--ink-rgb) / 0.64); } .macbook-screen[data-theme="light"] .notes-content p { color: rgb(11 11 12 / 0.66); }
+    .term-lines { font-family: var(--mono); font-size: 10.5px; line-height: 1.62; color: rgb(var(--ink-rgb) / 0.66); margin: 0; } .macbook-screen[data-theme="light"] .term-lines { color: rgb(11 11 12 / 0.72); }
+    .term-prompt { color: rgb(var(--ink-rgb) / 0.92); } .macbook-screen[data-theme="light"] .term-prompt { color: #0B0B0C; font-weight: 500; }
+    .attention-card { position: absolute; top: 42px; left: 50%; transform: translateX(-50%) translateY(-8px); width: 344px; padding: 12px 14px; border-radius: 16px; background: rgb(8 8 9 / 0.84); backdrop-filter: blur(25px); border: 1px solid rgb(var(--warn-rgb) / 0.28); box-shadow: 0 22px 54px rgb(0 0 0 / 0.56); color: var(--ink); z-index: 22; opacity: 0; pointer-events: none; transition: opacity 0.25s var(--out), transform 0.32s var(--spring); }
+    .attention-card[data-visible="true"] { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    .attention-card__kicker { display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--warn); margin-bottom: 5px; }
+    .attention-card__kicker i { width: 4px; height: 8px; border-radius: 99px; background: var(--warn); transform: rotate(6deg); }
+    .attention-card p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.42; color: rgb(var(--ink-rgb) / 0.88); } .attention-card code { font-family: var(--mono); font-size: 11px; }
+    .attention-card__actions { display: flex; align-items: center; gap: 6px; } .attention-card__actions .btn { height: 27px; font-size: 11.5px; padding: 0 10px; }
+    .attention-card__actions .btn--quiet { background: transparent; border-color: transparent; color: var(--mute); margin-left: auto; } .attention-card__actions .btn--quiet:hover { color: var(--ink); background: var(--wash); }
+    #edge-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; }
+    .stage-telemetry { position: absolute; left: 18px; bottom: 14px; z-index: 18; pointer-events: none; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 9px; background: rgb(0 0 0 / 0.56); backdrop-filter: blur(14px); border: 1px solid rgb(var(--ink-rgb) / 0.09); font-size: 11.5px; color: rgb(var(--ink-rgb) / 0.78); transition: opacity 0.25s var(--out); }
+    .stage-telemetry__state { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink); }
+    .stage-telemetry__state[data-tone="warn"] { color: var(--warn); } .stage-telemetry__state[data-tone="bad"] { color: var(--bad); } .stage-telemetry__sep { opacity: 0.28; }
+    body.is-fullscreen { padding: 0; overflow: hidden; }
+    body.is-fullscreen .studio-header, body.is-fullscreen .control-deck, body.is-fullscreen .spec-strip { display: none; }
+    body.is-fullscreen .stage-wrap { width: 100vw; height: 100vh; }
+    body.is-fullscreen .macbook-bezel { max-height: none; height: 100vh; aspect-ratio: auto; border-radius: 0; padding: 0; box-shadow: none; }
+    body.is-fullscreen .macbook-screen { border-radius: 0; }
+    .fs-exit-pill { position: fixed; bottom: 20px; right: 22px; z-index: 40; display: none; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: rgb(10 10 11 / 0.82); backdrop-filter: blur(20px); border: 1px solid rgb(var(--ink-rgb) / 0.14); box-shadow: 0 12px 32px rgb(0 0 0 / 0.5); }
+    body.is-fullscreen .fs-exit-pill { display: flex; }
+    .control-deck { width: min(1240px, 100%); display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; }
+    .panel { background: rgb(14 14 16 / 0.86); border: 1px solid var(--hair); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .panel__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .panel__label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+    .state-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .state-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 9px 10px; border-radius: 10px; background: rgb(var(--ink-rgb) / 0.04); border: 1px solid rgb(var(--ink-rgb) / 0.07); text-align: left; transition: background 0.16s var(--out), border-color 0.16s var(--out), transform 0.15s var(--spring); }
+    .state-btn:hover { background: rgb(var(--ink-rgb) / 0.09); } .state-btn:active { transform: scale(0.96); }
+    .state-btn[aria-pressed="true"] { background: rgb(var(--ink-rgb) / 0.14); border-color: rgb(var(--ink-rgb) / 0.34); }
+    .state-btn[data-tone="warn"][aria-pressed="true"] { background: rgb(var(--warn-rgb) / 0.13); border-color: rgb(var(--warn-rgb) / 0.45); }
+    .state-btn[data-tone="bad"][aria-pressed="true"] { background: rgb(var(--bad-rgb) / 0.13); border-color: rgb(var(--bad-rgb) / 0.45); }
+    .state-btn__top { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 500; color: var(--ink); }
+    .state-btn[data-tone="warn"] .state-btn__dot { background: var(--warn); } .state-btn[data-tone="bad"] .state-btn__dot { background: var(--bad); }
+    .state-btn__dot { width: 4px; height: 8px; border-radius: 99px; background: var(--ink); transform: rotate(6deg); opacity: 0.72; }
+    .state-btn__sub { font-size: 11px; color: var(--mute); line-height: 1.3; }
+    .sub-strip { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--hair); min-height: 36px; flex-wrap: wrap; }
+    .chip-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .chip { height: 26px; padding: 0 9px; border-radius: 7px; font-size: 11.5px; color: var(--mute); background: rgb(var(--ink-rgb) / 0.04); border: 1px solid transparent; transition: all 0.15s var(--out); }
+    .chip:hover { color: var(--ink); background: var(--wash); } .chip[aria-pressed="true"] { color: var(--ink); background: rgb(var(--ink-rgb) / 0.14); border-color: rgb(var(--ink-rgb) / 0.24); }
+    .tune-rows { display: flex; flex-direction: column; gap: 11px; }
+    .segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 10px; background: rgb(var(--ink-rgb) / 0.05); border: 1px solid var(--hair); }
+    .segmented button { height: 28px; border-radius: 7px; font-size: 11.5px; font-weight: 500; color: var(--mute); transition: all 0.16s var(--out); }
+    .segmented button:hover { color: var(--ink); } .segmented button[aria-pressed="true"] { background: var(--ink); color: #000; }
+    .slider-row { display: grid; grid-template-columns: 82px 1fr 40px; align-items: center; gap: 10px; font-size: 12px; }
+    .slider-row label { color: var(--mute); } .slider-row output { font-family: var(--mono); font-size: 11px; text-align: right; color: var(--ink); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 99px; background: rgb(var(--ink-rgb) / 0.14); outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); cursor: pointer; box-shadow: 0 2px 6px rgb(0 0 0 / 0.5); }
+    .toggle-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .spec-strip { width: min(1240px, 100%); display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .spec-card { background: rgb(14 14 16 / 0.6); border: 1px solid var(--hair); border-radius: 14px; padding: 13px 15px; display: flex; flex-direction: column; gap: 5px; }
+    .spec-card h3 { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--ink); } .spec-card p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--mute); }
+    @media (max-width: 960px) { .control-deck { grid-template-columns: 1fr; } .spec-strip { grid-template-columns: 1fr; } .state-grid { grid-template-columns: repeat(2, 1fr); } .desktop-workspace { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } .win--editor { grid-row: 1 / 2; } .win--notes { display: none; } .win--terminal { grid-row: 2 / 3; grid-column: 1 / 2; } }
+  </style>
+</head>
+<body>
+  <header class="studio-header">
+    <div class="studio-brand">
+      <div class="eyebrow"><span class="pill-dot" aria-hidden="true"></span> Oko v2 / Notch &amp; Surfaces</div>
+      <h1>Ambient Screen-Edge Presence</h1>
+      <p>The bezel itself wakes up: Oko's state bleeds out of the notch as a directional ink filament and optical penumbra—never a rainbow border—so you feel listening, gaze, tool work, and rising amber in your periphery.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn--solid" id="btn-play-turn" type="button"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.8l7.5 4.2-7.5 4.2V1.8z"/></svg><span>Play live turn</span><kbd>Space</kbd></button>
+      <button class="btn btn--mic" id="btn-mic" type="button" aria-pressed="false" title="Feed your real microphone amplitude into the Listening edge"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="2" width="5" height="8" rx="2.5"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5"/></svg><span>Live mic</span></button>
+      <button class="btn" id="btn-fullscreen" type="button" title="Test the ambient aura edge-to-edge on your real screen"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg><span>Real-edge test</span><kbd>F</kbd></button>
+    </div>
+  </header>
+  <main class="stage-wrap">
+    <div class="macbook-bezel">
+      <div class="macbook-screen" id="screen" data-theme="dark">
+        <div class="menubar" aria-hidden="true">
+          <div class="menubar-left"><b>Xcode</b><span>File</span><span>Edit</span><span>View</span><span>Product</span></div>
+          <div class="menubar-right"><span id="menubar-hint">Click any window to steer gaze</span><span>Sun 23:47</span></div>
+        </div>
+        <div class="island" id="island" data-mode="live">
+          <div class="island__shell">
+            <div class="island__wing island__wing--left">
+              <svg class="oko-eyes" id="oko-eyes" viewBox="-42 -28 84 56" aria-hidden="true">
+                <defs>
+                  <linearGradient id="eye-grad-warn" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#F2B25C"/><stop offset="58%" stop-color="#F2B25C"/><stop offset="100%" stop-color="#F4F3EE"/></linearGradient>
+                  <linearGradient id="eye-grad-bad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF6A6A"/><stop offset="62%" stop-color="#FF6A6A"/><stop offset="100%" stop-color="#F4F3EE"/></linearGradient>
+                </defs>
+                <g id="eyes-rig"><rect id="eye-l" x="-22" y="-14" width="13" height="28" rx="6.5" fill="#F4F3EE"/><rect id="eye-r" x="9" y="-14" width="13" height="28" rx="6.5" fill="#F4F3EE"/></g>
+              </svg>
+            </div>
+            <div class="island__camera"><span class="camera-lens"></span></div>
+            <div class="island__wing island__wing--right">
+              <div class="island__status" id="island-status" data-tone="ink"><span class="status-label" id="island-label"></span><span class="status-bars" id="island-bars"><i></i><i></i><i></i><i></i></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="attention-card" id="attention-card" data-visible="false" role="region" aria-label="Oko access request">
+          <div class="attention-card__kicker"><i></i> Needs you</div>
+          <p>Allow Oko to run <code>swift test --filter IslandEdgeTests</code> in <code>mac-voice-companion</code>?</p>
+          <div class="attention-card__actions"><button class="btn btn--solid" id="btn-allow-chat" type="button">This chat</button><button class="btn" id="btn-allow-always" type="button">Always</button><button class="btn btn--quiet" id="btn-deny" type="button">Not now</button></div>
+        </div>
+        <div class="desktop-workspace" id="desktop">
+          <section class="win win--editor" data-win="editor" data-watched="false">
+            <div class="win__bar"><div class="win__dots"><span></span><span></span><span></span></div><span class="win__title">IslandEdgeWindow.swift — mac-voice-companion</span><span class="win__tag">In view</span></div>
+            <div class="win__body"><pre class="code-lines"><span class="ln">1</span><span class="kw">import</span> AppKit
+<span class="ln">2</span><span class="kw">import</span> MetalKit
+<span class="ln">3</span>
+<span class="ln">4</span><span class="cm">// Non-activating, click-through peripheral layer hugging the active screen bezel.</span>
+<span class="ln">5</span><span class="kw">final class</span> IslandEdgeWindow: NSPanel {
+<span class="ln">6</span>    <span class="kw">override var</span> canBecomeKey: Bool { <span class="kw">false</span> }
+<span class="ln">7</span>    <span class="kw">override var</span> canBecomeMain: Bool { <span class="kw">false</span> }
+<span class="ln">8</span>
+<span class="ln">9</span>    <span class="kw">func</span> configure(for screen: NSScreen) {
+<span class="ln">10</span>        ignoresMouseEvents = <span class="kw">true</span>
+<span class="ln">11</span>        level = .screenSaver - 1
+<span class="ln">12</span>        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+<span class="hl"><span class="ln">13</span>        setFrame(screen.frame, display: <span class="kw">true</span>)</span>
+<span class="ln">14</span>        <span class="cm">// Source coordinates anchor directly to hardware notch corners.</span>
+<span class="ln">15</span>        edgeRenderer.notchRect = screen.auxiliaryTopLeftArea
+<span class="ln">16</span>            .map { CGRect(x: $0.maxX, y: screen.frame.maxY - $0.height, width: notchWidth, height: $0.height) }
+<span class="ln">17</span>    }
+<span class="ln">18</span>}</pre></div>
+          </section>
+          <section class="win win--notes" data-win="notes" data-watched="false">
+            <div class="win__bar"><div class="win__dots"><span></span><span></span><span></span></div><span class="win__title">Notes — Peripheral Presence Spec</span><span class="win__tag">In view</span></div>
+            <div class="win__body notes-content"><h3>Three words decide close calls</h3><p>Quiet, alive, sharp. Never loud, cute, or busy. The screen edge is an optical instrument, not wallpaper chrome.</p><p>Listening pools warm ink out from the notch shoulders. Watching triangulates the focused window without boxing it in. Amber rises from below only when Oko waits on you.</p></div>
+          </section>
+          <section class="win win--terminal" data-win="terminal" data-watched="false">
+            <div class="win__bar"><div class="win__dots"><span></span><span></span><span></span></div><span class="win__title">zsh — ~/Projects/mac-voice-companion</span><span class="win__tag">In view</span></div>
+            <div class="win__body"><pre class="term-lines"><span class="term-prompt">aryaveer@mac %</span> swift test --filter SignatureEyesParityTests
+Building for debugging...
+[14/14] Linking MacVoiceCompanionTests
+Test Suite 'SignatureEyesParityTests' passed (0.184s).
+<span class="term-prompt">aryaveer@mac %</span> <span id="term-cursor">█</span></pre></div>
+          </section>
+        </div>
+        <canvas id="edge-canvas" aria-hidden="true"></canvas>
+        <div class="stage-telemetry" id="stage-telemetry"><span class="stage-telemetry__state" id="tel-state" data-tone="ink">Listening</span><span class="stage-telemetry__sep">/</span><span id="tel-desc">Acoustic meniscus swells from the notch shoulders with your voice</span></div>
+      </div>
+    </div>
+  </main>
+  <div class="fs-exit-pill"><button class="btn" id="fs-prev" type="button">Prev</button><button class="btn" id="fs-next" type="button">Next state</button><button class="btn btn--solid" id="fs-exit" type="button">Exit real-edge <kbd>Esc</kbd></button></div>
+  <section class="control-deck" aria-label="Prototype controls">
+    <div class="panel">
+      <div class="panel__head"><span class="panel__label">1. Oko State (Keys 1–8)</span><span class="panel__label" id="live-turn-badge" style="color: var(--ink); opacity: 0;">Turn playback active</span></div>
+      <div class="state-grid" id="state-grid">
+        <button class="state-btn" data-state="rest" aria-pressed="false"><div class="state-btn__top"><span>Rest</span><span class="state-btn__dot" style="opacity:0.22"></span></div><span class="state-btn__sub">Silent bezel, zero chrome</span></button>
+        <button class="state-btn" data-state="listening" aria-pressed="true"><div class="state-btn__top"><span>Listening</span><span class="state-btn__dot"></span></div><span class="state-btn__sub">Acoustic meniscus from notch</span></button>
+        <button class="state-btn" data-state="watching" aria-pressed="false"><div class="state-btn__top"><span>Watching</span><span class="state-btn__dot"></span></div><span class="state-btn__sub">Edge triangulation to gaze</span></button>
+        <button class="state-btn" data-state="working" aria-pressed="false"><div class="state-btn__top"><span>Working</span><span class="state-btn__dot"></span></div><span class="state-btn__sub">Tool-cadence bezel filament</span></button>
+        <button class="state-btn" data-state="speaking" aria-pressed="false"><div class="state-btn__top"><span>Speaking</span><span class="state-btn__dot"></span></div><span class="state-btn__sub">Dual-phase syllabic warmth</span></button>
+        <button class="state-btn" data-state="attention" data-tone="warn" aria-pressed="false"><div class="state-btn__top"><span>Needs you</span><span class="state-btn__dot"></span></div><span class="state-btn__sub">Amber rising from below</span></button>
+        <button class="state-btn" data-state="failure" data-tone="bad" aria-pressed="false"><div class="state-btn__top"><span>Failure</span><span class="state-btn__dot"></span></div><span class="state-btn__sub">Single red drop from top</span></button>
+        <button class="state-btn" data-state="interrupted" aria-pressed="false"><div class="state-btn__top"><span>Interrupted</span><span class="state-btn__dot"></span></div><span class="state-btn__sub">Crisp ink cut, never red</span></button>
+      </div>
+      <div class="sub-strip" id="sub-strip"></div>
+    </div>
+    <div class="panel">
+      <div class="panel__head"><span class="panel__label">2. Optical Architecture &amp; Calibration</span></div>
+      <div class="tune-rows">
+        <div class="segmented" id="style-segmented" role="group" aria-label="Edge architecture"><button type="button" data-style="horizon" aria-pressed="true">Horizon Hairline</button><button type="button" data-style="bleed" aria-pressed="false">Notch Bleed</button><button type="button" data-style="calipers" aria-pressed="false">Corner Calipers</button></div>
+        <div class="slider-row"><label for="sl-intensity">Intensity</label><input id="sl-intensity" type="range" min="0.3" max="1.25" step="0.05" value="0.8"><output id="out-intensity">80%</output></div>
+        <div class="slider-row"><label for="sl-reach">Penumbra</label><input id="sl-reach" type="range" min="14" max="64" step="2" value="32"><output id="out-reach">32px</output></div>
+        <div class="toggle-row"><button class="btn" id="btn-theme" type="button" aria-pressed="false"><span>Light desktop</span><kbd>L</kbd></button><button class="btn" id="btn-reduce" type="button" aria-pressed="false"><span>Reduce motion</span><kbd>R</kbd></button></div>
+      </div>
+    </div>
+  </section>
+  <section class="spec-strip" aria-label="Design invariants">
+    <article class="spec-card"><h3>Originates at the hardware notch</h3><p>Light never floats arbitrarily around the screen. Every ink filament emerges from the notch's physical shoulders, treating the bezel as an extension of Oko's body—and drops to absolute zero at rest.</p></article>
+    <article class="spec-card"><h3>Spatial truth over decorative glow</h3><p>In Watching mode, the perimeter stays dark except for optical caustics triangulating the exact window or cursor Oko is reading—paired with the eyes turning on their sphere in the same direction.</p></article>
+    <article class="spec-card"><h3>Adaptive contrast &amp; directional signals</h3><p>Amber rises from the bottom corners only when Oko waits on you; red drops once from above on a real failure. On Light desktops, warm-charcoal edge absorption preserves legibility over bright white apps.</p></article>
+  </section>
+  <script>
+    (() => {
+      const STATES = ['rest', 'listening', 'watching', 'working', 'speaking', 'attention', 'failure', 'interrupted'];
+      const STATE_META = {
+        rest:        { label: 'Rest',        tone: 'ink',  notchMode: 'rest', notchText: '',          desc: 'Bare notch, silent bezel — zero peripheral noise' },
+        listening:   { label: 'Listening',   tone: 'ink',  notchMode: 'live', notchText: '',          desc: 'Acoustic meniscus swells from the notch shoulders with your voice' },
+        watching:    { label: 'Watching',    tone: 'ink',  notchMode: 'live', notchText: 'In view',   desc: 'Directional edge caustics triangulate what Oko is reading' },
+        working:     { label: 'Working',     tone: 'ink',  notchMode: 'live', notchText: 'Terminal',  desc: 'Kinetic hairline filament reflects active tool cadence' },
+        speaking:    { label: 'Speaking',    tone: 'ink',  notchMode: 'live', notchText: '',          desc: 'Warm dual-phase ripples — right shoulder a beat behind left' },
+        attention:   { label: 'Needs you',   tone: 'warn', notchMode: 'cue',  notchText: 'Needs you', desc: 'Amber rises from the lower corners and holds until you answer' },
+        failure:     { label: 'Failure',     tone: 'bad',  notchMode: 'cue',  notchText: 'Failed',    desc: 'Single red drop descends from above, then recedes after 4.4s' },
+        interrupted: { label: 'Interrupted', tone: 'ink',  notchMode: 'cue',  notchText: 'Stopped',   desc: 'Crisp ink freeze at the shoulders, then clean silence — never red' },
+      };
+      const app = { state: 'listening', prevState: 'listening', stateEnteredAt: performance.now(), style: 'horizon', theme: 'dark', reduceMotion: false, intensity: 0.80, reach: 32, workTool: 'terminal', dozing: false, voiceSim: 0.62, gazeX: 0.32, gazeY: 0.54, smoothGazeX: 0.32, smoothGazeY: 0.54, watchedWin: 'editor', weights: Object.fromEntries(STATES.map(s => [s, s === 'listening' ? 1 : 0])), micActive: false, micLevel: 0, smoothLevel: 0, audioCtx: null, analyser: null, micStream: null, playingTurn: false, turnTimers: [], nextBlinkAt: performance.now() + 3200, blinkProgress: 0 };
+      const screenEl = document.getElementById('screen'), canvas = document.getElementById('edge-canvas'), ctx = canvas.getContext('2d'), islandEl = document.getElementById('island'), islandStatusEl = document.getElementById('island-status'), islandLabelEl = document.getElementById('island-label'), islandBarsEl = document.getElementById('island-bars'), attentionCardEl = document.getElementById('attention-card'), telStateEl = document.getElementById('tel-state'), telDescEl = document.getElementById('tel-desc'), subStripEl = document.getElementById('sub-strip'), liveTurnBadgeEl = document.getElementById('live-turn-badge'), eyeL = document.getElementById('eye-l'), eyeR = document.getElementById('eye-r'), eyesRig = document.getElementById('eyes-rig'), winEls = Array.from(document.querySelectorAll('.win'));
+      let W = 0, H = 0, DPR = 1;
+      function resizeCanvas() { const rect = screenEl.getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2); W = Math.max(1, rect.width); H = Math.max(1, rect.height); canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR); }
+      new ResizeObserver(resizeCanvas).observe(screenEl); resizeCanvas();
+      function setState(next, opts = {}) {
+        if (!STATE_META[next]) return; if (!opts.fromTurn && app.playingTurn) stopTurnPlayback();
+        app.prevState = app.state; app.state = next; app.stateEnteredAt = performance.now(); if (next !== 'attention') app.dozing = false;
+        document.querySelectorAll('#state-grid .state-btn').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.state === next ? 'true' : 'false'));
+        updateSurfaceChrome(); renderSubStrip();
+      }
+      function updateSurfaceChrome() {
+        const meta = STATE_META[app.state]; islandEl.dataset.mode = meta.notchMode; islandStatusEl.dataset.tone = meta.tone;
+        let notchText = meta.notchText;
+        if (app.state === 'working') notchText = { thinking: 'Thinking', terminal: 'Terminal', search: 'Searching', pointer: 'Clicking' }[app.workTool] || 'Working';
+        else if (app.state === 'attention' && app.dozing) notchText = 'Waiting (45s)';
+        islandLabelEl.textContent = notchText; islandBarsEl.style.display = (app.state === 'listening' || app.state === 'speaking') ? 'flex' : 'none';
+        attentionCardEl.dataset.visible = app.state === 'attention' ? 'true' : 'false';
+        telStateEl.textContent = app.state === 'attention' && app.dozing ? 'Needs you (45s)' : meta.label; telStateEl.dataset.tone = meta.tone; telDescEl.textContent = meta.desc;
+        winEls.forEach(w => { w.dataset.watched = (app.state === 'watching' && w.dataset.win === app.watchedWin) ? 'true' : 'false'; });
+      }
+      function renderSubStrip() {
+        subStripEl.innerHTML = '';
+        if (app.state === 'working') {
+          const lbl = document.createElement('span'); lbl.className = 'panel__label'; lbl.textContent = 'Tool signature'; const row = document.createElement('div'); row.className = 'chip-row';
+          [['thinking', 'Thinking'], ['terminal', 'Terminal'], ['search', 'Search'], ['pointer', 'Pointer']].forEach(([id, label]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = label; b.setAttribute('aria-pressed', app.workTool === id ? 'true' : 'false'); b.addEventListener('click', () => { app.workTool = id; updateSurfaceChrome(); renderSubStrip(); }); row.appendChild(b); });
+          subStripEl.append(lbl, row);
+        } else if (app.state === 'listening') {
+          const lbl = document.createElement('span'); lbl.className = 'panel__label'; lbl.textContent = app.micActive ? 'Live microphone active' : 'Simulated voice energy';
+          const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;align-items:center;gap:10px;min-width:210px;flex:1;max-width:300px;';
+          const inp = document.createElement('input'); inp.type = 'range'; inp.min = '0.05'; inp.max = '1'; inp.step = '0.05'; inp.value = String(app.voiceSim); inp.disabled = app.micActive;
+          const out = document.createElement('span'); out.style.cssText = 'font-family:var(--mono);font-size:11px;color:var(--mute);width:36px;text-align:right;'; out.textContent = Math.round(app.voiceSim * 100) + '%';
+          inp.addEventListener('input', () => { app.voiceSim = parseFloat(inp.value); out.textContent = Math.round(app.voiceSim * 100) + '%'; });
+          wrap.append(inp, out); subStripEl.append(lbl, wrap);
+        } else if (app.state === 'watching') { const lbl = document.createElement('span'); lbl.className = 'panel__label'; lbl.textContent = 'Move cursor or click a window to steer peripheral triangulation'; subStripEl.append(lbl); }
+        else if (app.state === 'attention') { const lbl = document.createElement('span'); lbl.className = 'panel__label'; lbl.textContent = 'Unanswered request behavior'; const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = app.dozing ? '45s doze active (click to wake)' : 'Simulate 45s unanswered'; b.setAttribute('aria-pressed', app.dozing ? 'true' : 'false'); b.addEventListener('click', () => { app.dozing = !app.dozing; updateSurfaceChrome(); renderSubStrip(); }); subStripEl.append(lbl, b); }
+        else if (app.state === 'failure') { const lbl = document.createElement('span'); lbl.className = 'panel__label'; lbl.textContent = 'Red sinks once from top, then settles after 4.4s'; const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = 'Replay drop'; b.addEventListener('click', () => { app.stateEnteredAt = performance.now(); }); subStripEl.append(lbl, b); }
+        else if (app.state === 'interrupted') { const lbl = document.createElement('span'); lbl.className = 'panel__label'; lbl.textContent = 'An interruption is never red — crisp cut to silence'; const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = 'Replay cut'; b.addEventListener('click', () => { app.stateEnteredAt = performance.now(); }); subStripEl.append(lbl, b); }
+        else { const lbl = document.createElement('span'); lbl.className = 'panel__label'; lbl.textContent = app.state === 'rest' ? 'At rest, Oko withdraws completely into the hardware bezel' : 'Right shoulder trails left by ~110ms, mirroring Oko speaking eyes'; subStripEl.append(lbl); }
+      }
+      function focusWindow(winEl) { app.watchedWin = winEl.dataset.win; const sRect = screenEl.getBoundingClientRect(), wRect = winEl.getBoundingClientRect(); app.gazeX = ((wRect.left + wRect.width * 0.5) - sRect.left) / sRect.width; app.gazeY = ((wRect.top + wRect.height * 0.5) - sRect.top) / sRect.height; updateSurfaceChrome(); }
+      winEls.forEach(w => w.addEventListener('click', () => { focusWindow(w); if (app.state === 'rest') setState('watching'); }));
+      screenEl.addEventListener('pointermove', (e) => { const rect = screenEl.getBoundingClientRect(); app.gazeX = Math.max(0.04, Math.min(0.96, (e.clientX - rect.left) / rect.width)); app.gazeY = Math.max(0.06, Math.min(0.96, (e.clientY - rect.top) / rect.height)); });
+      document.getElementById('btn-allow-chat').addEventListener('click', () => { app.workTool = 'terminal'; setState('working'); });
+      document.getElementById('btn-allow-always').addEventListener('click', () => { app.workTool = 'terminal'; setState('working'); });
+      document.getElementById('btn-deny').addEventListener('click', () => setState('interrupted'));
+      document.querySelectorAll('#state-grid .state-btn').forEach(btn => btn.addEventListener('click', () => setState(btn.dataset.state)));
+      document.querySelectorAll('#style-segmented button').forEach(btn => btn.addEventListener('click', () => { app.style = btn.dataset.style; document.querySelectorAll('#style-segmented button').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false')); }));
+      const slIntensity = document.getElementById('sl-intensity'), outIntensity = document.getElementById('out-intensity'); slIntensity.addEventListener('input', () => { app.intensity = parseFloat(slIntensity.value); outIntensity.textContent = Math.round(app.intensity * 100) + '%'; });
+      const slReach = document.getElementById('sl-reach'), outReach = document.getElementById('out-reach'); slReach.addEventListener('input', () => { app.reach = parseFloat(slReach.value); outReach.textContent = app.reach + 'px'; });
+      const btnTheme = document.getElementById('btn-theme'); function toggleTheme() { app.theme = app.theme === 'dark' ? 'light' : 'dark'; screenEl.dataset.theme = app.theme; btnTheme.setAttribute('aria-pressed', app.theme === 'light' ? 'true' : 'false'); } btnTheme.addEventListener('click', toggleTheme);
+      const btnReduce = document.getElementById('btn-reduce'); function toggleReduceMotion() { app.reduceMotion = !app.reduceMotion; btnReduce.setAttribute('aria-pressed', app.reduceMotion ? 'true' : 'false'); } btnReduce.addEventListener('click', toggleReduceMotion);
+      const btnMic = document.getElementById('btn-mic');
+      async function toggleMic() {
+        if (app.micActive) { app.micStream?.getTracks().forEach(t => t.stop()); app.audioCtx?.close(); app.micActive = false; app.micStream = null; app.audioCtx = null; app.analyser = null; btnMic.setAttribute('aria-pressed', 'false'); renderSubStrip(); return; }
+        try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), audioCtx = new (window.AudioContext || window.webkitAudioContext)(), src = audioCtx.createMediaStreamSource(stream), analyser = audioCtx.createAnalyser(); analyser.fftSize = 256; src.connect(analyser); app.micStream = stream; app.audioCtx = audioCtx; app.analyser = analyser; app.micActive = true; btnMic.setAttribute('aria-pressed', 'true'); if (app.state !== 'listening') setState('listening'); else renderSubStrip(); }
+        catch { btnMic.setAttribute('aria-pressed', 'false'); telDescEl.textContent = 'Microphone unavailable — using simulated voice cadence'; }
+      }
+      btnMic.addEventListener('click', toggleMic);
+      function setFullscreen(on) { document.body.classList.toggle('is-fullscreen', on); setTimeout(resizeCanvas, 40); }
+      document.getElementById('btn-fullscreen').addEventListener('click', () => setFullscreen(!document.body.classList.contains('is-fullscreen')));
+      document.getElementById('fs-exit').addEventListener('click', () => setFullscreen(false));
+      document.getElementById('fs-next').addEventListener('click', () => setState(STATES[(STATES.indexOf(app.state) + 1) % STATES.length]));
+      document.getElementById('fs-prev').addEventListener('click', () => setState(STATES[(STATES.indexOf(app.state) - 1 + STATES.length) % STATES.length]));
+      const btnPlayTurn = document.getElementById('btn-play-turn');
+      function stopTurnPlayback() { app.playingTurn = false; app.turnTimers.forEach(clearTimeout); app.turnTimers = []; liveTurnBadgeEl.style.opacity = '0'; btnPlayTurn.querySelector('span').textContent = 'Play live turn'; }
+      function startTurnPlayback() {
+        if (app.playingTurn) { stopTurnPlayback(); return; }
+        app.playingTurn = true; liveTurnBadgeEl.style.opacity = '1'; btnPlayTurn.querySelector('span').textContent = 'Stop turn';
+        app.turnTimers = [[0, () => setState('listening', { fromTurn: true })], [2600, () => { app.watchedWin = 'editor'; app.gazeX = 0.28; app.gazeY = 0.52; setState('watching', { fromTurn: true }); }], [5000, () => { app.workTool = 'search'; setState('working', { fromTurn: true }); }], [7300, () => { app.workTool = 'terminal'; setState('working', { fromTurn: true }); }], [9500, () => setState('attention', { fromTurn: true })], [12500, () => setState('speaking', { fromTurn: true })], [15200, () => { setState('rest', { fromTurn: true }); stopTurnPlayback(); }]].map(([ms, fn]) => setTimeout(fn, ms));
+      }
+      btnPlayTurn.addEventListener('click', startTurnPlayback);
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key >= '1' && e.key <= '8') setState(STATES[parseInt(e.key, 10) - 1]);
+        else if (e.key === ' ') { e.preventDefault(); startTurnPlayback(); }
+        else if (e.key === 'f' || e.key === 'F') setFullscreen(!document.body.classList.contains('is-fullscreen'));
+        else if (e.key === 'Escape' && document.body.classList.contains('is-fullscreen')) setFullscreen(false);
+        else if (e.key === 'l' || e.key === 'L') toggleTheme();
+        else if (e.key === 'r' || e.key === 'R') toggleReduceMotion();
+        else if (e.key === 'm' || e.key === 'M') toggleMic();
+      });
+      const micData = new Uint8Array(128);
+      function sampleVoiceEnergy(tSec) {
+        if (app.micActive && app.analyser) { app.analyser.getByteTimeDomainData(micData); let sum = 0; for (let i = 0; i < micData.length; i++) { const v = (micData[i] - 128) / 128; sum += v * v; } return Math.min(1, Math.sqrt(sum / micData.length) * 4.2); }
+        if (app.reduceMotion) return app.voiceSim * 0.65;
+        return Math.min(1, app.voiceSim * (0.28 + 0.72 * Math.max(0, Math.sin(tSec * 1.15) * 0.65 + 0.52) * (0.65 * (0.5 + 0.5 * Math.sin(tSec * 7.8 + Math.sin(tSec * 2.3) * 1.4)) + 0.35 * (0.5 + 0.5 * Math.sin(tSec * 13.4)))));
+      }
+      const inkColor = (a) => app.theme === 'light' ? `rgba(18, 17, 16, ${Math.min(1, a * 0.72).toFixed(4)})` : `rgba(244, 243, 238, ${Math.min(1, a).toFixed(4)})`;
+      const warnColor = (a) => app.theme === 'light' ? `rgba(214, 134, 28, ${Math.min(1, a * 0.95).toFixed(4)})` : `rgba(242, 178, 92, ${Math.min(1, a).toFixed(4)})`;
+      const badColor = (a) => app.theme === 'light' ? `rgba(224, 64, 64, ${Math.min(1, a * 0.92).toFixed(4)})` : `rgba(255, 106, 106, ${Math.min(1, a).toFixed(4)})`;
+      function drawEdgeBloom(x, y, radiusX, radiusY, colorFn, peakAlpha) {
+        if (peakAlpha <= 0.004) return; ctx.save(); ctx.translate(x, y); ctx.scale(1, radiusY / radiusX);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, radiusX); g.addColorStop(0, colorFn(peakAlpha)); g.addColorStop(0.35, colorFn(peakAlpha * 0.42)); g.addColorStop(0.72, colorFn(peakAlpha * 0.10)); g.addColorStop(1, colorFn(0));
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, radiusX, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      function traceBezelPath(inset) {
+        const r = document.body.classList.contains('is-fullscreen') ? 4 : Math.max(2, 15 - inset), x = inset, y = inset, w = W - inset * 2, h = H - inset * 2;
+        ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+      }
+      function drawCornerCaliper(corner, len, thickness, colorFn, alpha) {
+        if (alpha <= 0.005) return; const r = document.body.classList.contains('is-fullscreen') ? 8 : 14, pad = 1.2;
+        ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = colorFn(alpha); ctx.lineWidth = thickness; ctx.beginPath();
+        if (corner === 'tl') { ctx.moveTo(pad, pad + r + len); ctx.lineTo(pad, pad + r); ctx.quadraticCurveTo(pad, pad, pad + r, pad); ctx.lineTo(pad + r + len, pad); }
+        else if (corner === 'tr') { ctx.moveTo(W - pad - r - len, pad); ctx.lineTo(W - pad - r, pad); ctx.quadraticCurveTo(W - pad, pad, W - pad, pad + r); ctx.lineTo(W - pad, pad + r + len); }
+        else if (corner === 'br') { ctx.moveTo(W - pad, H - pad - r - len); ctx.lineTo(W - pad, H - pad - r); ctx.quadraticCurveTo(W - pad, H - pad, W - pad - r, H - pad); ctx.lineTo(W - pad - r - len, H - pad); }
+        else if (corner === 'bl') { ctx.moveTo(pad + r + len, H - pad); ctx.lineTo(pad + r, H - pad); ctx.quadraticCurveTo(pad, H - pad, pad, H - pad - r); ctx.lineTo(pad, H - pad - r - len); }
+        ctx.stroke(); ctx.restore();
+      }
+      function updateOkoEyes(now, tSec, voiceLvl) {
+        const s = app.state, elapsed = (now - app.stateEnteredAt) / 1000;
+        if (!app.reduceMotion && now > app.nextBlinkAt && (s === 'watching' || s === 'speaking' || s === 'working')) { app.blinkProgress = 1; app.nextBlinkAt = now + 2600 + Math.random() * 3400; }
+        app.blinkProgress *= 0.80; const blinkScaleY = 1 - Math.min(0.92, app.blinkProgress * 1.1);
+        const fill = s === 'attention' ? 'url(#eye-grad-warn)' : s === 'failure' ? 'url(#eye-grad-bad)' : '#F4F3EE';
+        eyeL.setAttribute('fill', fill); eyeR.setAttribute('fill', fill);
+        let lw = 13, lh = 28, lx = -22, ly = -14, lrx = 6.5, rw = 13, rh = 28, rx = 9, ry = -14, rrx = 6.5, tx = 0, ty = 0;
+        if (s === 'listening') { const open = 15 + voiceLvl * 10; lw = rw = lh = rh = open; lrx = rrx = open / 2; lx = -15.5 - open / 2; rx = 15.5 - open / 2; ly = ry = -open / 2; ty = app.reduceMotion ? 0 : -voiceLvl * 2; }
+        else if (s === 'watching') { const gx = (app.smoothGazeX - 0.5) * 2, gy = (app.smoothGazeY - 0.35) * 1.6; tx = gx * 7.5; ty = Math.max(-4, Math.min(6, gy * 5.5)); lw = 13 * (1 - gx * 0.14); rw = 13 * (1 + gx * 0.14); lh = rh = 26 * blinkScaleY; ly = ry = -lh / 2; }
+        else if (s === 'working') {
+          if (app.workTool === 'terminal') { lw = 11; lh = 16; ly = -8; rw = 4; rh = app.reduceMotion ? 22 : (Math.sin(tSec * 6.5) > -0.2 ? 22 : 4); ry = -rh / 2; rrx = 2; }
+          else if (app.workTool === 'search') { lw = 14; lh = 4; ly = -2; lrx = 2; rw = 19; rh = 19; ry = -9.5; rrx = 9.5; tx = app.reduceMotion ? 0 : Math.sin(tSec * 2.2) * 4; }
+          else if (app.workTool === 'pointer') { const press = app.reduceMotion ? 0 : Math.max(0, Math.sin(tSec * 3.8)); lh = rh = 22 - press * 5; ly = ry = -lh / 2 + press * 3; }
+          else { tx = 5; ty = -4.5; lh = rh = 24 * blinkScaleY; ly = ry = -lh / 2; }
+        } else if (s === 'speaking') { const lP = app.reduceMotion ? 0.5 : (0.5 + 0.5 * Math.sin(tSec * 9.5)), rP = app.reduceMotion ? 0.5 : (0.5 + 0.5 * Math.sin(tSec * 9.5 - 0.95)); lh = 18 + lP * 11; rh = 18 + rP * 11; ly = -lh / 2; ry = -rh / 2; }
+        else if (s === 'attention') { if (app.dozing) { lh = rh = 5; ly = ry = 4; lrx = rrx = 2.5; } else { ty = (app.reduceMotion ? 0 : Math.sin(tSec * 1.9)) > 0 ? 4.5 : -2; lh = rh = 26; ly = ry = -13; } }
+        else if (s === 'failure') { const flinch = Math.exp(-elapsed * 3.2); lh = rh = 10 + (1 - flinch) * 10; ly = ry = -lh / 2 + 4; }
+        else if (s === 'interrupted') { lw = rw = 5; lh = rh = 24; lx = -14; rx = 9; ly = ry = -12; lrx = rrx = 2.5; }
+        eyeL.setAttribute('x', lx.toFixed(1)); eyeL.setAttribute('y', ly.toFixed(1)); eyeL.setAttribute('width', lw.toFixed(1)); eyeL.setAttribute('height', Math.max(2, lh).toFixed(1)); eyeL.setAttribute('rx', lrx.toFixed(1));
+        eyeR.setAttribute('x', rx.toFixed(1)); eyeR.setAttribute('y', ry.toFixed(1)); eyeR.setAttribute('width', rw.toFixed(1)); eyeR.setAttribute('height', Math.max(2, rh).toFixed(1)); eyeR.setAttribute('rx', rrx.toFixed(1));
+        eyesRig.setAttribute('transform', `translate(${tx.toFixed(1)} ${ty.toFixed(1)})`);
+        if (s === 'listening' || s === 'speaking') { const bars = islandBarsEl.children; for (let i = 0; i < bars.length; i++) { const amp = s === 'listening' ? voiceLvl : (0.35 + 0.55 * (0.5 + 0.5 * Math.sin(tSec * 10 - i * 0.7))); bars[i].style.height = (app.reduceMotion ? 7 : Math.round(3 + amp * (i === 1 || i === 2 ? 11 : 8))) + 'px'; } }
+      }
+      let lastNow = performance.now();
+      function frame(now) {
+        const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now; const tSec = now / 1000;
+        app.smoothLevel += (sampleVoiceEnergy(tSec) - app.smoothLevel) * Math.min(1, dt * 14);
+        app.smoothGazeX += (app.gazeX - app.smoothGazeX) * Math.min(1, dt * 8); app.smoothGazeY += (app.gazeY - app.smoothGazeY) * Math.min(1, dt * 8);
+        for (const s of STATES) { const target = s === app.state ? 1 : 0, speed = (s === 'listening' || s === 'failure' || s === 'interrupted') && target === 1 ? 18 : 6.5; app.weights[s] += (target - app.weights[s]) * Math.min(1, dt * speed); if (Math.abs(target - app.weights[s]) < 0.001) app.weights[s] = target; }
+        updateOkoEyes(now, tSec, app.smoothLevel);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+        const I = app.intensity, R = app.reach, notchHalf = 100, cx = W * 0.5, elapsed = (now - app.stateEnteredAt) / 1000;
+        const wListen = app.weights.listening;
+        if (wListen > 0.005) {
+          const lvl = app.smoothLevel, span = (W * 0.24 + lvl * W * 0.28), depth = R * (0.7 + lvl * 0.85), alpha = wListen * I * (0.28 + lvl * 0.52);
+          if (app.style === 'calipers') { const cLen = 28 + lvl * 46; drawCornerCaliper('tl', cLen, 1.8, inkColor, alpha * 0.95); drawCornerCaliper('tr', cLen, 1.8, inkColor, alpha * 0.95); drawEdgeBloom(cx - notchHalf - 14, 0, 110 + lvl * 90, depth * 0.7, inkColor, alpha * 0.55); drawEdgeBloom(cx + notchHalf + 14, 0, 110 + lvl * 90, depth * 0.7, inkColor, alpha * 0.55); }
+          else {
+            drawEdgeBloom(cx - notchHalf * 0.65, 0, span, depth, inkColor, alpha * 0.62); drawEdgeBloom(cx + notchHalf * 0.65, 0, span, depth, inkColor, alpha * 0.62);
+            const grad = ctx.createLinearGradient(cx - span, 0, cx + span, 0); grad.addColorStop(0, inkColor(0)); grad.addColorStop(0.28, inkColor(alpha * 0.72)); grad.addColorStop(0.5, inkColor(alpha * 0.98)); grad.addColorStop(0.72, inkColor(alpha * 0.72)); grad.addColorStop(1, inkColor(0));
+            ctx.strokeStyle = grad; ctx.lineWidth = 1.6 + lvl * 0.8; ctx.beginPath(); ctx.moveTo(Math.max(12, cx - span), 1); ctx.lineTo(Math.min(W - 12, cx + span), 1); ctx.stroke();
+            if (app.style === 'horizon' && lvl > 0.25) { const wrap = (lvl - 0.25) * 1.33; drawEdgeBloom(0, 26, R * 0.65, 70 + wrap * 120, inkColor, alpha * 0.36 * wrap); drawEdgeBloom(W, 26, R * 0.65, 70 + wrap * 120, inkColor, alpha * 0.36 * wrap); }
+          }
+        }
+        const wWatch = app.weights.watching;
+        if (wWatch > 0.005) {
+          const gx = app.smoothGazeX * W, gy = app.smoothGazeY * H, alpha = wWatch * I * 0.62 * (app.reduceMotion ? 1 : (0.86 + 0.14 * Math.sin(tSec * 2.1)));
+          if (app.style === 'calipers') { const isL = app.smoothGazeX < 0.5, isT = app.smoothGazeY < 0.5; drawCornerCaliper('tl', isL && isT ? 58 : 22, isL && isT ? 2 : 1.2, inkColor, isL && isT ? alpha * 1.15 : alpha * 0.28); drawCornerCaliper('tr', !isL && isT ? 58 : 22, !isL && isT ? 2 : 1.2, inkColor, !isL && isT ? alpha * 1.15 : alpha * 0.28); drawCornerCaliper('bl', isL && !isT ? 58 : 22, isL && !isT ? 2 : 1.2, inkColor, isL && !isT ? alpha * 1.15 : alpha * 0.28); drawCornerCaliper('br', !isL && !isT ? 58 : 22, !isL && !isT ? 2 : 1.2, inkColor, !isL && !isT ? alpha * 1.15 : alpha * 0.28); }
+          else {
+            const nearX = app.smoothGazeX < 0.5 ? 0 : W, nearY = app.smoothGazeY < 0.5 ? 0 : H;
+            drawEdgeBloom(nearX, gy, R * 0.95, 130, inkColor, alpha * 0.65);
+            const sideGrad = ctx.createLinearGradient(0, gy - 84, 0, gy + 84); sideGrad.addColorStop(0, inkColor(0)); sideGrad.addColorStop(0.5, inkColor(alpha * 1.1)); sideGrad.addColorStop(1, inkColor(0));
+            ctx.strokeStyle = sideGrad; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(nearX === 0 ? 1 : W - 1, Math.max(14, gy - 84)); ctx.lineTo(nearX === 0 ? 1 : W - 1, Math.min(H - 14, gy + 84)); ctx.stroke();
+            const projY = app.style === 'bleed' ? 0 : nearY; drawEdgeBloom(gx, projY, 150, R * 0.8, inkColor, alpha * 0.55);
+            const hGrad = ctx.createLinearGradient(gx - 95, 0, gx + 95, 0); hGrad.addColorStop(0, inkColor(0)); hGrad.addColorStop(0.5, inkColor(alpha * 1.0)); hGrad.addColorStop(1, inkColor(0));
+            ctx.strokeStyle = hGrad; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(Math.max(14, gx - 95), projY === 0 ? 1 : H - 1); ctx.lineTo(Math.min(W - 14, gx + 95), projY === 0 ? 1 : H - 1); ctx.stroke();
+          }
+        }
+        const wWork = app.weights.working;
+        if (wWork > 0.005) {
+          const alpha = wWork * I * 0.64;
+          if (app.style === 'calipers') { const pulse = app.reduceMotion ? 0.8 : (0.55 + 0.45 * Math.sin(tSec * 3.0)); drawCornerCaliper('tl', 36 + pulse * 14, 1.6, inkColor, alpha * pulse); drawCornerCaliper('tr', 36 + pulse * 14, 1.6, inkColor, alpha * (1.2 - pulse * 0.4)); drawCornerCaliper('br', 30, 1.2, inkColor, alpha * 0.35); drawCornerCaliper('bl', 30, 1.2, inkColor, alpha * 0.35); }
+          else if (app.workTool === 'search') { const sx = (app.reduceMotion ? 0.5 : (0.5 + 0.44 * Math.sin(tSec * 1.6))) * W; drawEdgeBloom(sx, 0, 130, R * 1.05, inkColor, alpha * 0.72); const g = ctx.createLinearGradient(sx - 90, 0, sx + 90, 0); g.addColorStop(0, inkColor(0)); g.addColorStop(0.5, inkColor(alpha * 1.15)); g.addColorStop(1, inkColor(0)); ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Math.max(12, sx - 90), 1); ctx.lineTo(Math.min(W - 12, sx + 90), 1); ctx.stroke(); }
+          else if (app.workTool === 'terminal') { const beat = app.reduceMotion ? 0.6 : (0.5 + 0.5 * Math.sin(tSec * 5.2)); drawEdgeBloom(cx, 0, W * 0.38, R * 0.85, inkColor, alpha * (0.35 + beat * 0.3)); for (let i = 0; i < 5; i++) { const prog = app.reduceMotion ? (i + 1) / 6 : ((tSec * 0.55 + i / 5) % 1), dist = notchHalf + prog * (W * 0.42 - notchHalf); ctx.strokeStyle = inkColor(Math.sin(prog * Math.PI) * alpha * 0.95); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(cx - dist, 1); ctx.lineTo(cx - dist - 14, 1); ctx.moveTo(cx + dist, 1); ctx.lineTo(cx + dist + 14, 1); ctx.stroke(); } }
+          else if (app.workTool === 'pointer') { const pulse = app.reduceMotion ? 0.7 : (0.5 + 0.5 * Math.sin(tSec * 3.8)); drawEdgeBloom(W * 0.78, H, 150, R * 0.9, inkColor, alpha * (0.4 + pulse * 0.4)); drawEdgeBloom(W, H * 0.72, R * 0.85, 130, inkColor, alpha * (0.4 + pulse * 0.4)); drawEdgeBloom(cx, 0, 140, R * 0.65, inkColor, alpha * 0.35); }
+          else { const breath = app.reduceMotion ? 0.75 : (0.55 + 0.45 * Math.sin(tSec * 1.35)); drawEdgeBloom(cx, 0, W * 0.46, R * (0.75 + breath * 0.45), inkColor, alpha * (0.4 + breath * 0.35)); }
+        }
+        const wSpeak = app.weights.speaking;
+        if (wSpeak > 0.005) {
+          const pL = app.reduceMotion ? 0.65 : (0.45 + 0.55 * Math.sin(tSec * 5.6)), pR = app.reduceMotion ? 0.65 : (0.45 + 0.55 * Math.sin(tSec * 5.6 - 0.85)), alphaL = wSpeak * I * (0.28 + pL * 0.46), alphaR = wSpeak * I * (0.28 + pR * 0.46);
+          if (app.style === 'calipers') { drawCornerCaliper('tl', 30 + pL * 32, 1.8, inkColor, alphaL); drawCornerCaliper('tr', 30 + pR * 32, 1.8, inkColor, alphaR); }
+          else { drawEdgeBloom(cx - notchHalf * 0.95, 0, W * 0.28 + pL * 90, R * (0.75 + pL * 0.55), inkColor, alphaL * 0.65); drawEdgeBloom(cx + notchHalf * 0.95, 0, W * 0.28 + pR * 90, R * (0.75 + pR * 0.55), inkColor, alphaR * 0.65); ctx.lineWidth = 1.6; const gL = ctx.createLinearGradient(cx - W * 0.36, 0, cx, 0); gL.addColorStop(0, inkColor(0)); gL.addColorStop(1, inkColor(alphaL)); ctx.strokeStyle = gL; ctx.beginPath(); ctx.moveTo(cx - W * 0.36, 1); ctx.lineTo(cx, 1); ctx.stroke(); const gR = ctx.createLinearGradient(cx, 0, cx + W * 0.36, 0); gR.addColorStop(0, inkColor(alphaR)); gR.addColorStop(1, inkColor(0)); ctx.strokeStyle = gR; ctx.beginPath(); ctx.moveTo(cx, 1); ctx.lineTo(cx + W * 0.36, 1); ctx.stroke(); }
+        }
+        const wAttn = app.weights.attention;
+        if (wAttn > 0.005) {
+          const alpha = wAttn * I * 0.72 * (app.reduceMotion ? 0.9 : (0.82 + 0.18 * Math.sin(tSec * 1.4))) * (app.dozing ? 0.42 : 1.0);
+          if (app.style === 'calipers') { drawCornerCaliper('bl', app.dozing ? 34 : 68, 2.0, warnColor, alpha * 1.15); drawCornerCaliper('br', app.dozing ? 34 : 68, 2.0, warnColor, alpha * 1.15); drawEdgeBloom(0, H, 120, 120, warnColor, alpha * 0.38); drawEdgeBloom(W, H, 120, 120, warnColor, alpha * 0.38); }
+          else {
+            const riseH = app.dozing ? H * 0.24 : H * 0.56; drawEdgeBloom(0, H, R * 1.4, riseH, warnColor, alpha * 0.62); drawEdgeBloom(W, H, R * 1.4, riseH, warnColor, alpha * 0.62); drawEdgeBloom(cx, H, W * 0.52, R * (app.dozing ? 0.7 : 1.15), warnColor, alpha * 0.50);
+            ctx.save(); const leftG = ctx.createLinearGradient(0, H, 0, H - riseH); leftG.addColorStop(0, warnColor(alpha * 1.1)); leftG.addColorStop(1, warnColor(0)); ctx.strokeStyle = leftG; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(1, H - 14); ctx.lineTo(1, H - riseH); ctx.stroke(); ctx.beginPath(); ctx.moveTo(W - 1, H - 14); ctx.lineTo(W - 1, H - riseH); ctx.stroke();
+            const botG = ctx.createLinearGradient(0, 0, W, 0); botG.addColorStop(0, warnColor(alpha * 1.1)); botG.addColorStop(0.5, warnColor(alpha * 0.65)); botG.addColorStop(1, warnColor(alpha * 1.1)); ctx.strokeStyle = botG; ctx.beginPath(); ctx.moveTo(14, H - 1); ctx.lineTo(W - 14, H - 1); ctx.stroke(); ctx.restore();
+          }
+        }
+        const wFail = app.weights.failure;
+        if (wFail > 0.005) {
+          const dropEnv = app.reduceMotion ? 0.65 : Math.max(0.22, Math.exp(-Math.max(0, elapsed - 0.5) * 0.55)), alpha = wFail * I * 0.85 * dropEnv;
+          if (app.style === 'calipers') { drawCornerCaliper('tl', 56 * dropEnv + 18, 2.0, badColor, alpha); drawCornerCaliper('tr', 56 * dropEnv + 18, 2.0, badColor, alpha); }
+          else { drawEdgeBloom(cx, 0, W * 0.42, R * (1.55 * dropEnv + 0.4), badColor, alpha * 0.72); const g = ctx.createLinearGradient(cx - W * 0.36, 0, cx + W * 0.36, 0); g.addColorStop(0, badColor(0)); g.addColorStop(0.5, badColor(alpha * 1.15)); g.addColorStop(1, badColor(0)); ctx.strokeStyle = g; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(Math.max(12, cx - W * 0.36), 1); ctx.lineTo(Math.min(W - 12, cx + W * 0.36), 1); ctx.stroke(); }
+        }
+        const wInt = app.weights.interrupted;
+        if (wInt > 0.005) {
+          const alpha = wInt * I * 0.82 * (app.reduceMotion ? 0.4 : Math.max(0, 1 - elapsed / 1.4));
+          if (alpha > 0.01) { ctx.strokeStyle = inkColor(alpha); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - notchHalf - 16, 2); ctx.lineTo(cx - notchHalf - 16, 16); ctx.moveTo(cx + notchHalf + 16, 2); ctx.lineTo(cx + notchHalf + 16, 16); ctx.stroke(); drawEdgeBloom(cx, 0, 180, R * 0.5, inkColor, alpha * 0.35); }
+        }
+        const activeSum = 1 - app.weights.rest;
+        if (activeSum > 0.02 && app.style === 'horizon') { ctx.save(); traceBezelPath(0.75); const edgeColor = app.weights.attention > 0.5 ? warnColor : (app.weights.failure > 0.5 ? badColor : inkColor); ctx.strokeStyle = edgeColor(activeSum * I * 0.11); ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
+        requestAnimationFrame(frame);
+      }
+      updateSurfaceChrome(); renderSubStrip(); requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

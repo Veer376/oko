@@ -6,6 +6,8 @@
 //   doc(ctx, env)       → { phrase(line, text) → { x, y, w, h, baseline } }
 //   editor(ctx, env)    → { lines(i0, i1) → rect, token(line, text) → rect }
 //   desktop(ctx, env, { gaze: [x, y] | (tiles) => [x, y] }) → { notch, tiles[] }
+//   notch(ctx, env, { gaze })   → notch rect, eyes included (for drawing over other scenes)
+//   searchField(ctx, env, { text, caret }) → { field, textX }
 
 const fontUI = (px, weight = 400) => `${weight} ${px}px Geist, system-ui, sans-serif`;
 const fontMono = (px, weight = 400) => `${weight} ${px}px "Geist Mono", ui-monospace, monospace`;
@@ -309,14 +311,55 @@ export function desktop(ctx, env, { gaze = [0, 0], tiles = true } = {}) {
     });
   }
 
-  const notch = { x: W / 2 - 62 * u, y: 0, w: 124 * u, h: 30 * u };
+  // `gaze` may depend on where the tiles landed, so it can be a function of them.
+  const notchRect = notch(ctx, env, { gaze: typeof gaze === 'function' ? gaze(placed) : gaze });
+  return { notch: notchRect, tiles: placed };
+}
+
+/** The notch with Oko's eyes, drawn over any scene. Returns its rect. */
+export function notch(ctx, env, { gaze = [0, 0] } = {}) {
+  const { W, u } = env;
+  const rect = { x: W / 2 - 62 * u, y: 0, w: 124 * u, h: 30 * u };
   ctx.fillStyle = '#000';
   ctx.beginPath();
-  ctx.roundRect(notch.x, notch.y - 10 * u, notch.w, notch.h + 10 * u, 10 * u);
+  ctx.roundRect(rect.x, rect.y - 10 * u, rect.w, rect.h + 10 * u, 10 * u);
   ctx.fill();
-  // `gaze` may depend on where the tiles landed, so it can be a function of them.
-  drawEyes(ctx, W / 2, notch.h / 2 + 0.5 * u, 15 * u, typeof gaze === 'function' ? gaze(placed) : gaze);
-  return { notch, tiles: placed };
+  drawEyes(ctx, W / 2, rect.h / 2 + 0.5 * u, 15 * u, gaze);
+  return rect;
+}
+
+/** A Spotlight-style search field centred on a desktop. Returns the field rect and where text starts. */
+export function searchField(ctx, env, { text = '', caret = false } = {}) {
+  const { W, H, u } = env;
+  const field = { x: W * 0.2, y: H * 0.34, w: W * 0.6, h: 30 * u };
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.35)';
+  ctx.shadowBlur = 16 * u;
+  ctx.fillStyle = env.dark ? 'rgba(38, 39, 44, 0.96)' : 'rgba(250, 250, 248, 0.97)';
+  ctx.beginPath();
+  ctx.roundRect(field.x, field.y, field.w, field.h, 10 * u);
+  ctx.fill();
+  ctx.restore();
+  const ink = env.dark ? 'rgba(244,243,238,0.9)' : '#1b1c20';
+  const faint = env.dark ? 'rgba(244,243,238,0.38)' : 'rgba(27,28,32,0.4)';
+  ctx.strokeStyle = faint;
+  ctx.lineWidth = 1.3 * u;
+  ctx.beginPath();
+  ctx.arc(field.x + 15 * u, field.y + field.h / 2 - 1 * u, 4.2 * u, 0, Math.PI * 2);
+  ctx.moveTo(field.x + 18 * u, field.y + field.h / 2 + 2 * u);
+  ctx.lineTo(field.x + 21 * u, field.y + field.h / 2 + 5 * u);
+  ctx.stroke();
+  const textX = field.x + 30 * u;
+  ctx.font = fontUI(12 * u);
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = text ? ink : faint;
+  ctx.fillText(text || 'Spotlight Search', textX, field.y + field.h / 2 + 0.5);
+  if (caret) {
+    const cx = textX + (text ? ctx.measureText(text).width + 1.5 * u : 0);
+    ctx.fillStyle = ink;
+    ctx.fillRect(cx, field.y + 8 * u, 1.2 * u, field.h - 16 * u);
+  }
+  return { field, textX };
 }
 
 function drawEyes(ctx, cx, cy, h, [gx, gy]) {

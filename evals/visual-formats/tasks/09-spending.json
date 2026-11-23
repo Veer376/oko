@@ -1,0 +1,31 @@
+{
+  "id": "09",
+  "title": "Spending",
+  "say": "Where did my money go this month?",
+  "screen": "desktop",
+  "given": [
+    "Spending in November, US dollars:",
+    "Rent: 1,450",
+    "Groceries: 420",
+    "Eating out: 310",
+    "Shopping: 260",
+    "Transport: 180",
+    "Utilities: 140",
+    "Subscriptions: 95",
+    "Other: 75"
+  ],
+  "needs": [
+    "numbers"
+  ],
+  "good_answer": "A bar chart of the 8 categories, with rent ringed as the biggest, about half of the total. It may also call out eating out.",
+  "point_at": [
+    "Rent"
+  ],
+  "used_in": [
+    "Q1",
+    "Q3",
+    "Q4",
+    "Q5"
+  ],
+  "how_often": null
+}

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="v2-pillar" content="Eyes & Presence" />
+  <meta name="v2-title" content="Kinetic Presence — Emotion & State Choreography" />
+  <meta name="v2-summary" content="A spring-coupled spherical eye rig and pairwise transition choreographer that makes listening, thinking, working, asking, celebrating, and recovering unmistakable at both 24pt notch scale and studio close-up." />
+  <title>Oko v2 · Emotion & State Choreography</title>
+  <style>
+    :root { --ground: #000000; --surface: #09090b; --card: #101014; --card-elev: #15151b; --ink: #f4f3ee; --ink-mute: rgba(244, 243, 238, 0.56); --ink-faint: rgba(244, 243, 238, 0.30); --hair: rgba(244, 243, 238, 0.10); --hair-strong: rgba(244, 243, 238, 0.18); --wash: rgba(244, 243, 238, 0.06); --wash-hover: rgba(244, 243, 238, 0.10); --attention: #f2b25c; --failure: #ff6a6a; --warm: #ffb07a; --rose: #ff7ca6; --violet: #a283ff; --cool: #6cc4ff; --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; --font-mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace; --r-island: 22px; --r-card: 16px; --r-pill: 999px; --r-ctrl: 10px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--surface); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden; }
+    button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+    .mac-menubar { position: sticky; top: 0; z-index: 40; height: 44px; background: linear-gradient(180deg, rgba(16, 16, 20, 0.92) 0%, rgba(16, 16, 20, 0.72) 100%); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--hair); display: flex; align-items: flex-start; justify-content: space-between; padding: 0 20px; user-select: none; }
+    .menubar-side { height: 44px; display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--ink-mute); }
+    .menubar-brand { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 560; letter-spacing: -0.01em; }
+    .v2-badge { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: var(--r-pill); background: var(--wash); border: 1px solid var(--hair); color: var(--ink-mute); }
+    .notch-anchor { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .hardware-notch { position: relative; height: 36px; min-width: 224px; padding: 0 14px; background: var(--ground); border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55); transition: min-width 360ms cubic-bezier(0.22, 1, 0.36, 1), padding 360ms cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; }
+    .hardware-notch.wide { min-width: 308px; padding: 0 16px; }
+    .hardware-notch::before, .hardware-notch::after { content: ""; position: absolute; top: 0; width: 10px; height: 10px; pointer-events: none; }
+    .hardware-notch::before { left: -10px; background: radial-gradient(circle at 0 100%, transparent 10px, #000 10.5px); }
+    .hardware-notch::after { right: -10px; background: radial-gradient(circle at 100% 100%, transparent 10px, #000 10.5px); }
+    .notch-camera { width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #1d2433, #07080b 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); flex-shrink: 0; }
+    .notch-eyes-slot { width: 34px; height: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .notch-right-slot { display: flex; align-items: center; justify-content: flex-end; gap: 7px; min-width: 34px; font-size: 11px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+    .notch-cue-text { max-width: 120px; overflow: hidden; text-overflow: ellipsis; color: var(--ink-mute); transition: color 240ms ease; }
+    .notch-tray { position: absolute; top: 34px; width: 360px; padding: 14px 16px 15px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; background: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.62) 100%); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); box-shadow: 0 24px 54px rgba(0, 0, 0, 0.65); opacity: 0; transform: translateY(-8px) scaleY(0.94); transform-origin: top center; pointer-events: none; transition: opacity 220ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .notch-anchor.tray-open .notch-tray { opacity: 1; transform: translateY(0) scaleY(1); pointer-events: auto; }
+    .tray-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .tray-title { font-size: 13px; font-weight: 550; color: var(--ink); } .tray-sub { font-size: 12px; color: var(--ink-mute); margin-top: 3px; }
+    .tray-pill { font-family: var(--font-mono); font-size: 10px; padding: 3px 8px; border-radius: var(--r-pill); background: var(--wash); color: var(--ink-mute); border: 1px solid var(--hair); flex-shrink: 0; }
+    .voice-bars { display: flex; align-items: center; gap: 2px; height: 14px; } .voice-bars span { width: 2px; height: 4px; border-radius: 2px; background: var(--ink); transition: height 60ms linear; }
+    .shoulder-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+    .studio { max-width: 1220px; margin: 0 auto; padding: 24px 24px 56px; display: grid; gap: 18px; }
+    .hero-stage { position: relative; background: var(--ground); border: 1px solid var(--hair); border-radius: 26px; min-height: 370px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 20px 24px 22px; overflow: hidden; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65); }
+    .stage-aura { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 420ms ease; }
+    .hero-top-bar { position: relative; z-index: 2; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .stage-identity { display: flex; align-items: center; gap: 10px; }
+    .state-tag { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: var(--r-pill); background: rgba(244, 243, 238, 0.06); border: 1px solid var(--hair); font-size: 12px; font-weight: 540; letter-spacing: -0.01em; }
+    .state-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); transition: background 260ms ease, box-shadow 260ms ease; }
+    .stage-meta { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }
+    .stage-tools { display: flex; align-items: center; gap: 6px; }
+    .mini-toggle { height: 28px; padding: 0 10px; border-radius: 8px; font-size: 11.5px; font-weight: 500; color: var(--ink-mute); background: var(--wash); border: 1px solid transparent; display: inline-flex; align-items: center; gap: 5px; transition: background 140ms ease, color 140ms ease, transform 120ms ease, border-color 140ms ease; }
+    .mini-toggle:hover { background: var(--wash-hover); color: var(--ink); } .mini-toggle:active { transform: scale(0.95); } .mini-toggle.active { background: rgba(244, 243, 238, 0.14); color: var(--ink); border-color: var(--hair-strong); }
+    .kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 4px; border-radius: 4px; background: rgba(244, 243, 238, 0.08); color: var(--ink-faint); }
+    .hero-rig-wrap { position: relative; z-index: 2; width: 100%; max-width: 520px; height: 215px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    #hero-svg { width: 360px; height: 204px; overflow: visible; display: block; }
+    .submode-bar { position: relative; z-index: 2; min-height: 32px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .choreo-caption { font-size: 12.5px; color: var(--ink-mute); display: flex; align-items: center; gap: 8px; padding: 5px 13px; border-radius: var(--r-pill); background: rgba(244, 243, 238, 0.045); border: 1px solid var(--hair); }
+    .choreo-arrow { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); } .choreo-bridge { color: var(--ink); font-weight: 520; }
+    .sub-chip { height: 26px; padding: 0 10px; border-radius: var(--r-pill); font-size: 11.5px; color: var(--ink-mute); background: rgba(244, 243, 238, 0.05); border: 1px solid var(--hair); transition: all 140ms ease; }
+    .sub-chip:hover { color: var(--ink); background: var(--wash-hover); } .sub-chip.active { color: var(--ground); background: var(--ink); border-color: var(--ink); font-weight: 560; }
+    .state-deck { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .state-card { position: relative; text-align: left; padding: 13px 14px 14px; border-radius: var(--r-card); background: var(--card); border: 1px solid var(--hair); display: flex; flex-direction: column; gap: 6px; transition: background 160ms ease, border-color 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .state-card:hover { background: var(--card-elev); border-color: var(--hair-strong); transform: translateY(-1px); } .state-card:active { transform: scale(0.975); }
+    .state-card.active { background: #17171f; border-color: rgba(244, 243, 238, 0.36); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(244, 243, 238, 0.12); }
+    .state-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .state-card-name { font-size: 13.5px; font-weight: 580; letter-spacing: -0.01em; display: flex; align-items: center; gap: 7px; }
+    .state-swatch { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .state-card-desc { font-size: 11.5px; color: var(--ink-mute); line-height: 1.38; }
+    .state-card-cue { margin-top: auto; padding-top: 6px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); letter-spacing: 0.01em; }
+    .lower-grid { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 16px; }
+    .panel { background: var(--card); border: 1px solid var(--hair); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .panel-title { font-size: 13px; font-weight: 580; letter-spacing: -0.01em; color: var(--ink); } .panel-sub { font-size: 11.5px; color: var(--ink-faint); }
+    .story-list { display: grid; gap: 8px; }
+    .story-btn { width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; background: rgba(244, 243, 238, 0.03); border: 1px solid var(--hair); display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: background 140ms ease, border-color 160ms ease, transform 120ms ease; }
+    .story-btn:hover { background: var(--wash-hover); border-color: var(--hair-strong); } .story-btn.playing { background: rgba(244, 243, 238, 0.09); border-color: rgba(244, 243, 238, 0.32); }
+    .story-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .story-name { font-size: 12.5px; font-weight: 550; color: var(--ink); } .story-chain { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .story-play-badge { font-family: var(--font-mono); font-size: 10.5px; padding: 4px 9px; border-radius: var(--r-pill); background: var(--wash); color: var(--ink-mute); flex-shrink: 0; }
+    .story-btn.playing .story-play-badge { background: var(--ink); color: var(--ground); font-weight: 600; }
+    .controls-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--hair); flex-wrap: wrap; }
+    .slider-group { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 190px; } .slider-label { font-size: 11.5px; color: var(--ink-mute); white-space: nowrap; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; flex: 1; height: 4px; border-radius: 4px; background: rgba(244, 243, 238, 0.14); outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); cursor: pointer; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+    .scope-wrap { position: relative; background: #070709; border: 1px solid var(--hair); border-radius: 14px; padding: 10px 12px 8px; }
+    .scope-legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-mute); }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; } .leg-line { width: 10px; height: 2px; border-radius: 2px; }
+    #scope-canvas { width: 100%; height: 108px; display: block; }
+    .matrix-section { display: flex; flex-direction: column; gap: 8px; }
+    .matrix-grid { display: grid; grid-template-columns: 68px repeat(6, minmax(0, 1fr)); gap: 4px; font-family: var(--font-mono); font-size: 10px; }
+    .matrix-head { text-align: center; color: var(--ink-faint); padding: 4px 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .matrix-row-lbl { color: var(--ink-mute); display: flex; align-items: center; padding-right: 4px; font-size: 10px; }
+    .matrix-cell { height: 26px; border-radius: 6px; background: rgba(244, 243, 238, 0.035); border: 1px solid transparent; color: var(--ink-mute); font-family: var(--font-mono); font-size: 9.5px; display: flex; align-items: center; justify-content: center; transition: all 140ms ease; }
+    .matrix-cell:hover:not(.diag) { background: var(--wash-hover); border-color: var(--hair-strong); color: var(--ink); } .matrix-cell.diag { opacity: 0.22; cursor: default; }
+    .matrix-cell.recent { background: rgba(244, 243, 238, 0.16); border-color: rgba(244, 243, 238, 0.42); color: var(--ink); font-weight: 600; }
+    .rule-readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 4px; }
+    .rule-pill { background: rgba(244, 243, 238, 0.03); border: 1px solid var(--hair); border-radius: 10px; padding: 8px 10px; }
+    .rule-k { font-family: var(--font-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); }
+    .rule-v { font-size: 12px; font-weight: 540; color: var(--ink); margin-top: 2px; }
+    @media (max-width: 980px) { .state-deck { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lower-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 620px) { .state-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); } .menubar-side.right { display: none; } .rule-readout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="mac-menubar">
+    <div class="menubar-side left"><span class="menubar-brand">Oko</span><span class="v2-badge">v2 · Eyes &amp; Presence</span></div>
+    <div class="notch-anchor" id="notch-anchor">
+      <div class="hardware-notch" id="hardware-notch" title="Click to preview smoked-glass notch tray">
+        <div class="notch-eyes-slot"><svg id="notch-svg" width="32" height="19" viewBox="-46 -28 92 56" aria-label="Oko notch eyes"></svg></div>
+        <div class="notch-camera" aria-hidden="true"></div>
+        <div class="notch-right-slot" id="notch-right-slot"><span class="notch-cue-text" id="notch-cue-text"></span><div id="notch-glyph"></div></div>
+      </div>
+      <div class="notch-tray" id="notch-tray"><div class="tray-row"><div><div class="tray-title" id="tray-title">Listening to your voice</div><div class="tray-sub" id="tray-sub">First-frame truthful capture · lean-in tracks syllable energy</div></div><span class="tray-pill" id="tray-pill">1:1 Notch</span></div></div>
+    </div>
+    <div class="menubar-side right"><span id="clock-readout" style="font-family: var(--font-mono); font-size: 11px;"></span></div>
+  </header>
+  <main class="studio">
+    <section class="hero-stage" id="hero-stage">
+      <div class="stage-aura" id="stage-aura"></div>
+      <div class="hero-top-bar">
+        <div class="stage-identity"><span class="state-tag"><span class="state-dot" id="stage-dot"></span><span id="stage-state-label">Listening</span></span><span class="stage-meta" id="stage-phase-meta">frame-1 truthful · acoustic lean-in</span></div>
+        <div class="stage-tools">
+          <button class="mini-toggle" id="btn-slow"><span>1.0×</span> <span class="kbd">S</span></button>
+          <button class="mini-toggle" id="btn-guides"><span>Guides</span> <span class="kbd">G</span></button>
+          <button class="mini-toggle" id="btn-blink"><span>Blink</span> <span class="kbd">B</span></button>
+          <button class="mini-toggle" id="btn-reduced"><span>Reduce Motion</span> <span class="kbd">R</span></button>
+        </div>
+      </div>
+      <div class="hero-rig-wrap" id="hero-rig-wrap" title="Move pointer to guide gaze · Click eyes to blink"><svg id="hero-svg" viewBox="-120 -68 240 136" aria-label="Oko v2 interactive eye rig"></svg></div>
+      <div class="submode-bar" id="submode-bar"><div class="choreo-caption" id="choreo-caption"><span class="choreo-arrow" id="cap-from">ready</span><span class="choreo-bridge" id="cap-text">Acoustic lean-in · syllables lift &amp; breathe</span></div><div id="submode-chips" style="display:flex; gap:6px; align-items:center;"></div></div>
+    </section>
+    <section class="state-deck" id="state-deck" aria-label="Emotional states"></section>
+    <section class="lower-grid">
+      <div class="panel">
+        <div class="panel-header"><div><div class="panel-title">Choreographed Turns</div><div class="panel-sub">Click any sequence to watch live multi-state handoffs — or interrupt mid-flight</div></div><button class="mini-toggle" id="btn-stop-story" style="display:none;">Stop <span class="kbd">Esc</span></button></div>
+        <div class="story-list" id="story-list"></div>
+        <div class="controls-row"><div class="slider-group"><span class="slider-label">Voice Energy</span><input type="range" id="voice-slider" min="0" max="100" value="0" /></div><button class="mini-toggle" id="btn-pulse-voice">Tap Syllable</button><button class="mini-toggle" id="btn-mic">Live Mic</button></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div><div class="panel-title">Spring Physics &amp; Pairwise Transition Matrix</div><div class="panel-sub">Click any cell (From → To) to test that exact choreographic bridge</div></div></div>
+        <div class="scope-wrap"><div class="scope-legend"><span class="leg-item"><span class="leg-line" style="background:#f4f3ee"></span>Height</span><span class="leg-item"><span class="leg-line" style="background:#6cc4ff"></span>Gaze X</span><span class="leg-item"><span class="leg-line" style="background:#a283ff"></span>Bend/Smile</span><span class="leg-item"><span class="leg-line" style="background:#f2b25c"></span>Amber Tide</span><span class="leg-item"><span class="leg-line" style="background:#ff6a6a"></span>Crimson Tide</span></div><canvas id="scope-canvas" width="540" height="108"></canvas></div>
+        <div class="matrix-section"><div class="matrix-grid" id="matrix-grid"></div><div class="rule-readout"><div class="rule-pill"><div class="rule-k">Entry Policy</div><div class="rule-v" id="rule-entry">First-frame truthful</div></div><div class="rule-pill"><div class="rule-k">Light Aperture</div><div class="rule-v" id="rule-light">Bone ink (#F4F3EE)</div></div><div class="rule-pill"><div class="rule-k">Spring Feel (ω / ζ)</div><div class="rule-v" id="rule-spring">20 rad/s · ζ 0.72</div></div></div></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), lerp = (a, b, t) => a + (b - a) * t, smooth = (t) => { const c = clamp(t, 0, 1); return c * c * (3 - 2 * c); }, easeOut = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3), easeInOut = (t) => { const c = clamp(t, 0, 1); return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2; }, span = (t, a, b, edge = 0.08) => smooth((t - a) / edge) * (1 - smooth((t - (b - edge)) / edge)), blendRGB = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+      class Spring { constructor(x = 0, omega = 18, zeta = 0.78) { this.x = x; this.v = 0; this.target = x; this.omega = omega; this.zeta = zeta; } set(target, omega, zeta) { this.target = target; if (omega != null) this.omega = omega; if (zeta != null) this.zeta = zeta; } impulse(dv) { this.v += dv; } snap(val) { this.x = val; this.target = val; this.v = 0; } step(dt) { const w = this.omega; this.v += (-2 * this.zeta * w * this.v - w * w * (this.x - this.target)) * dt; this.x += this.v * dt; if (!Number.isFinite(this.x + this.v)) { this.x = this.target; this.v = 0; } } }
+      class VoiceModel {
+        constructor() { this.reset(); }
+        reset() { this.clock = 0; this.env = 0; this.speaking = true; this.until = 1.8; this.nextSyl = 0.1; this.attackUntil = 0; this.peak = 0; this.prev = 0; }
+        step(dt, manualLevel = null) {
+          this.clock += dt; const out = { env: 0, syllable: false, stressed: false, speaking: false };
+          if (manualLevel !== null) { const lv = clamp(manualLevel, 0, 1); if (lv - this.prev > 0.12 && this.clock >= this.nextSyl) { out.syllable = true; out.stressed = lv > 0.68; this.nextSyl = this.clock + 0.14; } this.prev = lv; this.env += (lv - this.env) * (1 - Math.exp(-dt / (lv > this.env ? 0.025 : 0.12))); out.env = this.env; out.speaking = this.env > 0.06; return out; }
+          if (this.clock >= this.until) { this.speaking = !this.speaking; this.until = this.clock + (this.speaking ? (1.4 + Math.random() * 1.9) : (0.45 + Math.random() * 0.65)); if (this.speaking) this.nextSyl = this.clock; }
+          if (this.speaking && this.clock >= this.nextSyl) { out.syllable = true; out.stressed = Math.random() < 0.28; this.peak = out.stressed ? 0.98 : (0.48 + Math.random() * 0.34); this.attackUntil = this.clock + 0.055; this.nextSyl = this.clock + 0.16 + Math.random() * 0.13; }
+          const tgt = this.clock < this.attackUntil ? this.peak : 0.05; this.env += (tgt - this.env) * (1 - Math.exp(-dt / (tgt > this.env ? 0.024 : 0.12))); out.env = this.env; out.speaking = this.speaking; return out;
+        }
+      }
+      const STATE_ORDER = ['listening', 'thinking', 'working', 'asking', 'celebrating', 'recovering'];
+      const STATE_META = {
+        listening: { key: '1', label: 'Listening', short: 'LST', swatch: '#f4f3ee', desc: 'First-frame truthful acoustic lean-in. Syllables breathe & micro-nod.', cue: '0ms blink · voice-coupled', entry: 'First-frame truthful (0ms)', lightLabel: 'Warm Bone + Acoustic Halo', springLabel: '22 rad/s · ζ 0.70 (crisp)', notchCue: '', trayTitle: 'Listening to your voice', traySub: 'Immediate capture · eyes widen and track syllable stress', aura: 'radial-gradient(circle at 50% 48%, rgba(244,243,238,0.085), transparent 62%)' },
+        thinking: { key: '2', label: 'Thinking', short: 'THK', swatch: '#a283ff', desc: 'Blink-masked upward drift. Asymmetric contemplation along a figure-8 orbit.', cue: 'blink-masked · figure-8 gaze', entry: 'Blink-masked transition', lightLabel: 'Quiet Ink + Violet Whisper', springLabel: '11 rad/s · ζ 0.86 (reflective)', notchCue: 'Thinking', trayTitle: 'Weighing the best approach', traySub: 'Gaze lifts up-and-away so you know Oko is synthesizing, not stalled', aura: 'radial-gradient(circle at 54% 38%, rgba(162,131,255,0.11), transparent 60%)' },
+        working: { key: '3', label: 'Working', short: 'WRK', swatch: '#6cc4ff', desc: 'Kinetic craft embodied in the eyes: reading, searching, typing, or pointing.', cue: '4 tool gestures · rhythmic', entry: 'Acknowledging pop + dive', lightLabel: 'Crisp Ink + Tool Focus', springLabel: '19 rad/s · ζ 0.74 (tactile)', notchCue: 'Reading', trayTitle: 'Working with active tool', traySub: 'Eye choreography mirrors the live action; right shoulder names the tool', aura: 'radial-gradient(circle at 50% 52%, rgba(108,196,255,0.09), transparent 60%)' },
+        asking: { key: '4', label: 'Asking', short: 'ASK', swatch: '#f2b25c', desc: 'Brake-hop, 11° curious head tilt, asymmetric eye size, and rising amber light.', cue: 'rising amber · head tilt', entry: 'Brake-hop + amber tide up', lightLabel: 'Amber Rising (#F2B25C)', springLabel: '16 rad/s · ζ 0.64 (inquisitive)', notchCue: 'Needs you', trayTitle: 'Allow access to Downloads?', traySub: 'Warm amber rises from below and holds until you decide — never times out', aura: 'radial-gradient(ellipse at 50% 85%, rgba(242,178,92,0.19), transparent 64%)' },
+        celebrating: { key: '5', label: 'Celebrating', short: 'CLB', swatch: '#ffb07a', desc: 'Anticipation crouch → buoyant arc jump → crescent smiles with a warm glint.', cue: 'crouch-jump · ∩ ∩ smile', entry: 'Squash crouch → arc leap', lightLabel: 'Warm Prism Glint → Ink', springLabel: '24 rad/s · ζ 0.54 (buoyant)', notchCue: 'Done', trayTitle: 'Finished cleanly', traySub: 'Physical squash-and-stretch joy that settles calmly without lingering badges', aura: 'radial-gradient(circle at 50% 42%, rgba(255,176,122,0.16), rgba(255,124,166,0.06) 42%, transparent 68%)' },
+        recovering: { key: '6', label: 'Recovering', short: 'RCV', swatch: '#ff6a6a', desc: 'Truthful frame-1 crimson flinch → grounded beat → 3-stage exhale & self-right.', cue: 'sinking red → calm reset', entry: 'First-frame flinch (0ms)', lightLabel: 'Crimson Sinking → Drain', springLabel: '26→10 rad/s (snap → exhale)', notchCue: 'Recovering', trayTitle: 'Microphone busy · Recovering', traySub: 'Honest crimson wince, then drains cleanly back to ready without fake cheer', aura: 'radial-gradient(ellipse at 50% 15%, rgba(255,106,106,0.20), transparent 62%)' }
+      };
+      function getTransitionSpec(from, to) {
+        if (!from || from === to) return { tag: 'HOLD', desc: `${STATE_META[to].label} · steady rhythm`, blink: false, hop: 0.25, crouch: 0, flinch: 0 };
+        const table = {
+          'listening->thinking': { tag: 'EXH', desc: 'Acoustic exhale + blink-masked gaze lift', blink: true, hop: 0.15, crouch: 0, flinch: 0 },
+          'listening->working': { tag: 'POP', desc: 'Confirming micro-nod → immediate tool dive', blink: false, hop: 0.45, crouch: 0, flinch: 0 },
+          'listening->asking': { tag: 'TIL', desc: 'Quick double-take hop → 11° curious tilt + amber rise', blink: false, hop: 0.65, crouch: 0, flinch: 0 },
+          'listening->celebrating': { tag: 'ARC', desc: 'Instant crouch anticipation → buoyant smile arc', blink: false, hop: 0, crouch: 1, flinch: 0 },
+          'listening->recovering': { tag: 'FLN', desc: 'Frame-1 crimson flinch · zero-blink honest wince', blink: false, hop: 0, crouch: 0, flinch: 1 },
+          'thinking->listening': { tag: 'BRG', desc: 'Mid-thought barge-in · instant snap to speaker (0ms)', blink: false, hop: 0.55, crouch: 0, flinch: 0 },
+          'thinking->working': { tag: 'AHA', desc: 'Bright "found it" pop → focus lock onto tool', blink: false, hop: 0.6, crouch: 0, flinch: 0 },
+          'thinking->asking': { tag: 'CUR', desc: 'Gaze returns from orbit → tilts head + amber rises', blink: true, hop: 0.5, crouch: 0, flinch: 0 },
+          'thinking->celebrating': { tag: 'EUK', desc: 'Eureka crouch → upward crescent smile leap', blink: false, hop: 0, crouch: 1, flinch: 0 },
+          'thinking->recovering': { tag: 'FLN', desc: 'Thought interrupted · crimson falls from above', blink: false, hop: 0, crouch: 0, flinch: 1 },
+          'working->listening': { tag: 'BRG', desc: 'Tool paused mid-stroke · immediate attentive lean-in', blink: false, hop: 0.45, crouch: 0, flinch: 0 },
+          'working->thinking': { tag: 'LFT', desc: 'Blink hides tool clear → eyes drift up to reflect', blink: true, hop: 0.1, crouch: 0, flinch: 0 },
+          'working->asking': { tag: 'BRK', desc: 'Physical brake-hop → pauses work, amber tide rises', blink: false, hop: 0.72, crouch: 0, flinch: 0 },
+          'working->celebrating': { tag: 'FIN', desc: 'Work settles → joyful anticipation crouch & smile jump', blink: false, hop: 0, crouch: 1, flinch: 0 },
+          'working->recovering': { tag: 'ERR', desc: 'Tool fault · immediate pinch-flinch + crimson sink', blink: false, hop: 0, crouch: 0, flinch: 1 },
+          'asking->listening': { tag: 'YES', desc: 'Amber clears fast · eager lean-in for your answer', blink: false, hop: 0.5, crouch: 0, flinch: 0 },
+          'asking->thinking': { tag: 'NOD', desc: 'Acknowledging nod → amber fades, eyes lift to weigh', blink: true, hop: 0.35, crouch: 0, flinch: 0 },
+          'asking->working': { tag: 'GO!', desc: 'Double-nod approval → amber drains, dives into tool', blink: false, hop: 0.6, crouch: 0, flinch: 0 },
+          'asking->celebrating': { tag: 'JOY', desc: 'Amber warms into peach glint → buoyant smile jump', blink: false, hop: 0, crouch: 1, flinch: 0 },
+          'asking->recovering': { tag: 'DEN', desc: 'Amber yields to crimson · honest wince & self-right', blink: false, hop: 0, crouch: 0, flinch: 1 },
+          'celebrating->listening': { tag: 'RDY', desc: 'Warm smile opens directly into attentive listening', blink: false, hop: 0.35, crouch: 0, flinch: 0 },
+          'celebrating->thinking': { tag: 'DRF', desc: 'Soft blink dissolves smile → calm upward reflection', blink: true, hop: 0.1, crouch: 0, flinch: 0 },
+          'celebrating->working': { tag: 'DIV', desc: 'Buoyant momentum carries straight into next tool', blink: false, hop: 0.4, crouch: 0, flinch: 0 },
+          'celebrating->asking': { tag: 'CHK', desc: 'Settles with a gentle head-tilt & rising amber cue', blink: false, hop: 0.5, crouch: 0, flinch: 0 },
+          'celebrating->recovering': { tag: 'FLN', desc: 'Abrupt contrast · smile snaps to honest crimson flinch', blink: false, hop: 0, crouch: 0, flinch: 1 },
+          'recovering->listening': { tag: 'INT', desc: 'Instant frame-1 recovery · crimson clears, eyes open', blink: false, hop: 0.5, crouch: 0, flinch: 0 },
+          'recovering->thinking': { tag: 'INH', desc: 'Deep reset blink → steady gaze lifts to rethink', blink: true, hop: 0.2, crouch: 0, flinch: 0 },
+          'recovering->working': { tag: 'TRY', desc: 'Crimson drains → determined pop back into tool', blink: true, hop: 0.45, crouch: 0, flinch: 0 },
+          'recovering->asking': { tag: 'HLP', desc: 'Red hands off to warm amber · tilts to ask for help', blink: false, hop: 0.4, crouch: 0, flinch: 0 },
+          'recovering->celebrating': { tag: 'RLF', desc: 'Relieved exhale crouch → triumphant crescent leap', blink: false, hop: 0, crouch: 1, flinch: 0 },
+        };
+        return table[`${from}->${to}`] || { tag: 'TRN', desc: `${STATE_META[from].label} → ${STATE_META[to].label}`, blink: true, hop: 0.3, crouch: 0, flinch: 0 };
+      }
+      const STORIES = [
+        { id: 'voice-turn', name: 'Full Voice Turn', chain: 'Listening → Thinking → Working (Read → Search) → Celebrating', steps: [{ state: 'listening', dur: 2500 }, { state: 'thinking', dur: 2300 }, { state: 'working', tool: 'read', dur: 2200 }, { state: 'working', tool: 'search', dur: 2200 }, { state: 'celebrating', dur: 2700 }] },
+        { id: 'permission', name: 'Needs Permission', chain: 'Listening → Working (Point) → Asking → Working (Type) → Celebrating', steps: [{ state: 'listening', dur: 2000 }, { state: 'working', tool: 'point', dur: 2100 }, { state: 'asking', dur: 3200 }, { state: 'working', tool: 'type', dur: 2400 }, { state: 'celebrating', dur: 2600 }] },
+        { id: 'recovery', name: 'Graceful Failure & Recovery', chain: 'Listening → Working (Type) → Recovering (3-Beat Reset) → Listening', steps: [{ state: 'listening', dur: 1900 }, { state: 'working', tool: 'type', dur: 1900 }, { state: 'recovering', dur: 4400 }, { state: 'listening', dur: 2400 }] },
+        { id: 'barge-in', name: 'Mid-Thought Barge-In', chain: 'Thinking → (0ms Interrupt) Listening → Working (Read) → Celebrating', steps: [{ state: 'thinking', dur: 2200 }, { state: 'listening', dur: 2100 }, { state: 'working', tool: 'read', dur: 2000 }, { state: 'celebrating', dur: 2600 }] },
+        { id: 'all-six', name: 'Complete 6-State Showcase', chain: 'Listening → Thinking → Working → Asking → Celebrating → Recovering', steps: [{ state: 'listening', dur: 2500 }, { state: 'thinking', dur: 2500 }, { state: 'working', tool: 'search', dur: 2600 }, { state: 'asking', dur: 2800 }, { state: 'celebrating', dur: 2800 }, { state: 'recovering', dur: 4300 }] }
+      ];
+      const INK = [244, 243, 238], AMBER_BAND = [[242, 178, 92], [255, 209, 134], [229, 152, 62], [248, 194, 114]], RED_BAND = [[255, 106, 106], [255, 146, 132], [228, 72, 82], [255, 122, 118]], PRISM_BAND = [[255, 176, 122], [255, 142, 172], [186, 162, 255], [244, 243, 238]];
+      class OkoV2Rig {
+        constructor() {
+          this.t = 0; this.state = 'listening'; this.prevState = null; this.stateEnteredAt = 0; this.tool = 'read'; this.askingDrowsy = false; this.reduced = false; this.showGuides = false; this.timeScale = 1.0; this.pointer = { x: 0, y: 0, active: false }; this.manualVoice = null; this.voicePulse = 0; this.voice = new VoiceModel();
+          this.transitionNote = 'Acoustic lean-in · syllables lift & breathe'; this.transitionFrom = 'ready'; this.liveSubBeat = 'frame-1 truthful · acoustic lean-in';
+          this.gazeX = new Spring(0, 14, 0.80); this.gazeY = new Spring(0, 14, 0.80); this.roll = new Spring(0, 13, 0.72); this.posX = new Spring(0, 16, 0.74); this.posY = new Spring(0, 18, 0.66); this.scale = new Spring(1, 20, 0.68);
+          this.eyes = [0, 1].map(() => ({ h: new Spring(1.0, 20, 0.72), w: new Spring(0.62, 20, 0.74), bend: new Spring(0.0, 18, 0.68), kink: new Spring(0.0, 22, 0.75), lid: new Spring(0.0, 26, 0.82), slant: new Spring(0.0, 18, 0.78), rot: new Spring(0.0, 18, 0.76), dx: new Spring(0.0, 20, 0.78), dy: new Spring(0.0, 20, 0.78), alpha: new Spring(1.0, 24, 0.85) }));
+          this.amber = new Spring(0, 6.5, 0.90); this.crimson = new Spring(0, 12.0, 0.85); this.prism = new Spring(0, 8.5, 0.82); this.lightPhase = 0;
+          this.blink = { active: false, start: 0, dur: 170 }; this.nextBlinkAt = 2400; this.workState = { i: 0, next: 0, side: 1, from: 0, phase: 'aim', count: 0 }; this.askSide = 1; this.nextAskFlip = 2600; this.recoverBeat = 1; this.zs = []; this.lastZ = 0; this.history = []; this.maxHistory = 180;
+        }
+        triggerBlink(dur = 175) { if (!this.reduced) this.blink = { active: true, start: this.t, dur }; }
+        setState(next, opts = {}) {
+          const from = this.state; if (opts.tool) this.tool = opts.tool; const spec = getTransitionSpec(from, next);
+          this.prevState = from; this.state = next; this.stateEnteredAt = this.t; this.transitionFrom = from === next ? 'loop' : STATE_META[from].label; this.transitionNote = spec.desc;
+          this.workState = { i: 0, next: this.t, side: 1, from: this.t, phase: 'aim', count: 0 }; this.askSide = Math.random() < 0.5 ? 1 : -1; this.nextAskFlip = this.t + 2600; this.recoverBeat = 1; if (next !== 'asking') this.askingDrowsy = false;
+          if (!this.reduced) {
+            if (spec.blink) this.triggerBlink(165);
+            if (spec.hop > 0) { this.posY.impulse(-4.8 * spec.hop); this.scale.impulse(0.9 * spec.hop); }
+            if (spec.flinch > 0) { this.posY.impulse(5.2); this.roll.impulse(-28); this.eyes[0].h.impulse(-6.5); this.eyes[1].h.impulse(-6.5); this.crimson.x = Math.max(this.crimson.x, 0.35); }
+            if (next === 'listening') { this.blink.active = false; this.scale.impulse(0.65); }
+            if (from === 'asking' && next === 'working') this.posY.impulse(3.2);
+          }
+          return spec;
+        }
+        step(dtMs) {
+          const dt = Math.min(dtMs, 50) * this.timeScale / 1000; if (dt <= 0) return;
+          this.t += dt * 1000; this.lightPhase += dt * (this.reduced ? 0 : 0.62); this.voicePulse = Math.max(0, this.voicePulse - dt * 2.4);
+          const elapsed = (this.t - this.stateEnteredAt) / 1000, levelInput = this.manualVoice !== null ? Math.max(this.manualVoice, this.voicePulse) : (this.voicePulse > 0.05 ? this.voicePulse : null), v = this.voice.step(dt, levelInput);
+          let gx = 0, gy = 0, roll = 0, px = 0, py = 0, sc = 1.0, amberT = 0, crimsonT = 0, prismT = 0, pointerWeight = 0.55, autoBlink = true, liveSubBeat = '';
+          const eyeT = [0, 1].map(() => ({ h: 1.0, w: 0.62, bend: 0, kink: 0, lid: 0, slant: 0, rot: 0, dx: 0, dy: 0, alpha: 1 }));
+          if (this.state === 'listening') {
+            pointerWeight = 0.85; const env = this.reduced ? 0.35 : v.env, breath = this.reduced ? 0 : Math.sin(this.t * 0.0042) * 0.03;
+            sc = 1.05 + env * 0.11; py = -0.05 - env * 0.08;
+            eyeT.forEach(e => { e.h = 1.06 + env * 0.16 + breath; e.w = 0.66 + env * 0.05; e.bend = 0.10 + env * 0.12; });
+            if (!this.reduced && v.syllable) { const kick = v.stressed ? 1.0 : 0.45; this.posY.impulse(1.6 * kick); this.roll.impulse((Math.random() < 0.5 ? 1 : -1) * 7.5 * kick); }
+            liveSubBeat = v.speaking ? `capturing speech · energy ${(env * 100).toFixed(0)}%` : 'attentive stillness · waiting for next phrase';
+          } else if (this.state === 'thinking') {
+            pointerWeight = 0.16; const phase = elapsed * 0.85; gx = this.reduced ? 0.48 : Math.sin(phase) * 0.58 + 0.16; gy = this.reduced ? -0.42 : -0.44 + Math.sin(phase * 2) * 0.14; roll = this.reduced ? -4 : -4.5 + Math.sin(phase * 0.7) * 2.8; py = -0.06;
+            Object.assign(eyeT[0], { h: 0.84, w: 0.60, lid: 0.14, slant: 0.22 }); Object.assign(eyeT[1], { h: 0.96, w: 0.62, lid: 0.05, slant: -0.10 }); liveSubBeat = 'upward figure-8 orbit · asymmetric ponder';
+          } else if (this.state === 'working') {
+            pointerWeight = 0.12; autoBlink = false; const w = this.workState;
+            if (this.tool === 'read') { const stops = [-0.78, -0.26, 0.26, 0.78]; if (!this.reduced && this.t >= w.next) { if (w.i < stops.length) { w.targetX = stops[w.i++]; w.next = this.t + 220; } else { w.i = 0; w.targetX = stops[0]; this.triggerBlink(120); w.next = this.t + 310; } } gx = this.reduced ? -0.35 : (w.targetX ?? -0.6); gy = 0.24; eyeT.forEach(e => { e.h = 0.82; e.w = 0.56; }); liveSubBeat = 'tool: read · saccadic line scan + blink return'; }
+            else if (this.tool === 'search') { const cycle = (elapsed % 2.0) / 2.0, side = Math.floor(elapsed / 2.0) % 2 === 0 ? 1 : -1; gx = this.reduced ? 0.4 : side * lerp(-0.88, 0.88, easeInOut(clamp(cycle * 1.15, 0, 1))); gy = 0.12; roll = side * 6.5; const lens = { h: 0.94, w: 0.92, bend: 0, kink: 0, lid: 0, slant: 0, rot: 0, dx: 0, dy: 0, alpha: 1 }, shut = { h: 0.18, w: 0.58, bend: 0, kink: 0, lid: 0, slant: 0, rot: 0, dx: 0, dy: 0.04, alpha: 1 }; eyeT[0] = side > 0 ? shut : lens; eyeT[1] = side > 0 ? lens : shut; liveSubBeat = 'tool: search · monocle lens sweep'; }
+            else if (this.tool === 'type') { const c = elapsed % 2.4, typing = c < 1.15; eyeT[0] = { h: 0.68, w: 0.24, bend: 0.78, kink: 1.0, lid: 0, slant: 0, rot: 0, dx: -0.06, dy: 0, alpha: 1 }; eyeT[1] = { h: 0.18, w: 0.54, bend: 0, kink: 0, lid: 0, slant: 0, rot: 0, dx: (typing ? 0.055 * Math.floor(c / 0.16) : 0.32) - 0.1, dy: 0.28, alpha: (!typing && !this.reduced && ((c - 1.15) % 0.46 > 0.25)) ? 0.08 : 1.0 }; if (!this.reduced && Math.abs(c - 1.16) < 0.025) this.posY.impulse(2.8); liveSubBeat = typing ? 'tool: type · chevron + advancing cursor' : 'tool: type · Return nod + cursor blink'; }
+            else if (this.tool === 'point') { const seg = elapsed % 1.6, pts = [[-0.65, -0.35], [0.72, 0.35], [-0.45, 0.45], [0.58, -0.28]], idx = Math.floor(elapsed / 1.6) % 4; gx = this.reduced ? 0.45 : pts[idx][0]; gy = this.reduced ? 0.2 : pts[idx][1]; const pressing = !this.reduced && seg > 0.55 && seg < 0.78; eyeT.forEach(e => { e.h = pressing ? 0.56 : 0.90; e.w = pressing ? 0.74 : 0.60; }); py = pressing ? 0.12 : 0; liveSubBeat = pressing ? 'tool: point · tactile click squash' : 'tool: point · aiming at target'; }
+          } else if (this.state === 'asking') {
+            pointerWeight = 0.72; amberT = 1.0;
+            if (!this.reduced && !this.askingDrowsy && this.t >= this.nextAskFlip) { this.askSide = -this.askSide; this.nextAskFlip = this.t + 2800; this.posY.impulse(-1.4); }
+            if (this.askingDrowsy && !this.reduced) {
+              const c = elapsed % 4.6, jolt = c > 3.55 && c < 3.9, drift = clamp(c / 3.4, 0, 1);
+              if (jolt) { eyeT.forEach(e => { e.h = 1.14; }); py = -0.14; roll = 0; liveSubBeat = 'waited 45s · jolt awake & check'; }
+              else { eyeT.forEach(e => { e.lid = lerp(0.28, 0.78, drift); }); py = lerp(0.02, 0.26, drift); roll = lerp(3, 14, drift); if (c > 1.2 && c < 3.2 && this.t - this.lastZ > 750) { this.zs.push({ born: this.t }); this.lastZ = this.t; } liveSubBeat = 'waited 45s · drowsy lids (amber stays lit)'; }
+            } else { const s = this.reduced ? 1 : this.askSide; roll = s * 11; gx = s * 0.16; gy = -0.06; eyeT[0].h = s > 0 ? 1.12 : 0.80; eyeT[1].h = s > 0 ? 0.80 : 1.12; eyeT[0].w = s > 0 ? 0.68 : 0.58; eyeT[1].w = s > 0 ? 0.58 : 0.68; eyeT[0].dy = s > 0 ? -0.05 : 0.04; eyeT[1].dy = s > 0 ? 0.04 : -0.05; liveSubBeat = 'rising amber tide · curious 11° tilt awaiting decision'; }
+          } else if (this.state === 'celebrating') {
+            pointerWeight = 0.4; autoBlink = false;
+            if (this.reduced) { eyeT.forEach(e => { e.h = 0.62; e.w = 0.82; e.bend = 0.92; }); prismT = 0.55; liveSubBeat = 'crescent smile · reduced-motion celebratory hold'; }
+            else if (elapsed < 0.26) { const u = easeInOut(elapsed / 0.26); py = 0.24 * u; eyeT.forEach(e => { e.h = lerp(1.0, 0.66, u); e.w = lerp(0.62, 0.78, u); }); liveSubBeat = 'beat 1/3 · anticipation crouch (squash)'; }
+            else if (elapsed < 1.35) { const u = (elapsed - 0.26) / 1.09, arc = Math.sin(clamp(u * 1.25, 0, 1) * Math.PI); py = -0.34 * arc; sc = 1.0 + 0.14 * arc; roll = Math.sin(u * Math.PI * 2) * 5.5; eyeT.forEach(e => { e.h = 0.54; e.w = 0.86; e.bend = 1.0; }); prismT = span(u, 0.0, 0.95, 0.22); liveSubBeat = 'beat 2/3 · buoyant arc jump + ∩ ∩ crescent smile'; }
+            else { const pulse = Math.max(0, Math.sin((elapsed - 1.35) * 1.9)); py = -0.05 * pulse; eyeT.forEach(e => { e.h = 0.66; e.w = 0.78; e.bend = 0.82; }); prismT = 0.18 + 0.12 * pulse; liveSubBeat = 'beat 3/3 · warm satisfied settle'; }
+          } else if (this.state === 'recovering') {
+            pointerWeight = elapsed > 2.8 ? 0.65 : 0.1; autoBlink = false;
+            if (this.reduced) { const f = elapsed < 2.2; crimsonT = f ? 0.9 : 0.0; eyeT.forEach(e => { e.h = f ? 0.58 : 0.96; e.slant = f ? -0.55 : 0; e.lid = f ? 0.28 : 0; }); liveSubBeat = f ? 'honest crimson signal' : 'cleared · steady & ready'; }
+            else if (elapsed < 1.35) { crimsonT = 1.0; const u = clamp(elapsed / 1.35, 0, 1); py = lerp(0.20, 0.28, easeOut(u)); gy = 0.38; roll = lerp(-7, -3, u); eyeT.forEach(e => { e.h = 0.50; e.w = 0.70; e.bend = -0.35; e.lid = 0.24; e.slant = -0.65; }); liveSubBeat = 'beat 1/3 · truthful crimson flinch & drop'; }
+            else if (elapsed < 2.75) { if (this.recoverBeat < 2) { this.recoverBeat = 2; this.triggerBlink(280); } const u = (elapsed - 1.35) / 1.4; crimsonT = lerp(0.85, 0.0, smooth(u)); py = lerp(0.24, 0.06, easeInOut(u)); gy = lerp(0.32, 0.05, easeInOut(u)); roll = lerp(-3, 0, easeInOut(u)); eyeT.forEach(e => { e.h = lerp(0.62, 0.94, easeInOut(u)); e.lid = lerp(0.22, 0.0, u); e.slant = lerp(-0.4, 0.0, u); }); liveSubBeat = 'beat 2/3 · crimson drains + deep inhale reset'; }
+            else { if (this.recoverBeat < 3) { this.recoverBeat = 3; this.posY.impulse(1.9); } crimsonT = 0.0; gy = -0.02; eyeT.forEach(e => { e.h = 0.98; e.w = 0.62; }); liveSubBeat = 'beat 3/3 · steady eye-level poise · ready again'; }
+          }
+          this.liveSubBeat = liveSubBeat;
+          if (this.pointer.active) { gx = clamp(gx + this.pointer.x * pointerWeight, -1, 1); gy = clamp(gy + this.pointer.y * pointerWeight * 0.72, -0.85, 0.85); }
+          if (!this.reduced && autoBlink && !this.blink.active && this.t >= this.nextBlinkAt) { this.triggerBlink(165); this.nextBlinkAt = this.t + 2600 + Math.random() * 2600; }
+          let blinkLid = 0; if (this.blink.active) { const u = (this.t - this.blink.start) / this.blink.dur; if (u >= 1) this.blink.active = false; else blinkLid = u < 0.35 ? easeOut(u / 0.35) : (u < 0.47 ? 1 : 1 - easeInOut((u - 0.47) / 0.53)); }
+          const omega = this.state === 'thinking' ? 11 : (this.state === 'celebrating' ? 23 : (this.state === 'recovering' && elapsed < 1.2 ? 26 : 19)), zeta = this.state === 'celebrating' ? 0.56 : (this.state === 'asking' ? 0.64 : 0.76);
+          this.gazeX.set(gx, omega * 0.8, 0.82); this.gazeY.set(gy, omega * 0.8, 0.82); this.roll.set(roll, omega * 0.72, zeta); this.posX.set(px, omega, 0.78); this.posY.set(py, omega, zeta); this.scale.set(sc, omega, 0.72);
+          this.amber.set(amberT, 6.5, 0.90); this.crimson.set(crimsonT, crimsonT > this.crimson.x ? 16 : 5.5, 0.86); this.prism.set(prismT, 8.5, 0.84);
+          for (let i = 0; i < 2; i++) { const E = this.eyes[i], T = eyeT[i]; E.h.set(T.h, omega, zeta); E.w.set(T.w, omega, zeta); E.bend.set(T.bend, omega * 0.95, zeta); E.kink.set(T.kink, 22, 0.78); E.lid.set(Math.max(T.lid, blinkLid * 0.94), blinkLid > 0.05 ? 48 : 22, 0.86); E.slant.set(T.slant, 18, 0.78); E.rot.set(T.rot, 18, 0.78); E.dx.set(T.dx, 20, 0.78); E.dy.set(T.dy, 20, 0.78); E.alpha.set(T.alpha, 28, 0.88); }
+          for (const sp of [this.gazeX, this.gazeY, this.roll, this.posX, this.posY, this.scale, this.amber, this.crimson, this.prism, ...this.eyes.flatMap(e => [e.h, e.w, e.bend, e.kink, e.lid, e.slant, e.rot, e.dx, e.dy, e.alpha])]) { if (this.reduced) sp.x = lerp(sp.x, sp.target, clamp(dt * 14, 0, 1)); else sp.step(dt); }
+          this.zs = this.zs.filter(z => (this.t - z.born) < 1850);
+          this.history.push({ h: (this.eyes[0].h.x + this.eyes[1].h.x) * 0.5, gx: this.gazeX.x, bend: (this.eyes[0].bend.x + this.eyes[1].bend.x) * 0.5, amber: clamp(this.amber.x, 0, 1), crimson: clamp(this.crimson.x, 0, 1) });
+          if (this.history.length > this.maxHistory) this.history.shift();
+        }
+        buildEyePath(index, unit) {
+          const s = index === 0 ? -1 : 1, E = this.eyes[index], gx = clamp(this.gazeX.x, -1, 1), gy = clamp(this.gazeY.x, -0.9, 0.9), yaw = gx * 0.52, pitch = gy * 0.42;
+          const cx = (s * 0.55 * unit * Math.cos(yaw * 0.45) + Math.sin(yaw) * unit * 0.62 + E.dx.x * unit) * this.scale.x + this.posX.x * unit;
+          const cy = (Math.sin(pitch) * unit * 0.52 + E.dy.x * unit) * this.scale.x + this.posY.x * unit;
+          const h = Math.max(4, E.h.x * unit * 0.96 * clamp(0.76 + 0.24 * Math.cos(pitch), 0.70, 1.0) * this.scale.x);
+          const w = Math.max(4, E.w.x * unit * 0.96 * clamp(0.68 + 0.34 * Math.cos(s * 0.28 + yaw), 0.58, 1.05) * this.scale.x);
+          const bend = clamp(E.bend.x, -0.8, 1.05), kink = clamp(E.kink.x, 0, 1);
+          if (kink > 0.35) return { cx, cy, w, h, d: `M ${(-w * 0.48).toFixed(2)} ${(-h * 0.48).toFixed(2)} L ${(w * 0.55).toFixed(2)} 0 L ${(-w * 0.48).toFixed(2)} ${(h * 0.48).toFixed(2)}`, isStroke: true, strokeWidth: Math.max(3.2, w * 0.55), lid: E.lid.x, slant: E.slant.x * s, alpha: clamp(E.alpha.x, 0.05, 1) };
+          if (bend > 0.38) { const archLift = h * 0.52 * smooth((bend - 0.35) / 0.65), rx = w * 0.52; return { cx, cy, w, h, d: `M ${(-rx).toFixed(2)} ${(archLift * 0.58).toFixed(2)} Q 0 ${(-archLift * 1.37).toFixed(2)} ${rx.toFixed(2)} ${(archLift * 0.58).toFixed(2)}`, isStroke: true, strokeWidth: Math.max(unit * 0.19, h * 0.34), lid: E.lid.x, slant: E.slant.x * s, alpha: clamp(E.alpha.x, 0.05, 1) }; }
+          const rx = w * 0.5, ry = h * 0.5, r = Math.min(rx, ry), curve = bend * ry * 0.36, k = 0.55228475, x0 = -rx, x1 = rx, y0 = -ry, y1 = ry;
+          const d = [`M ${(x0 + r).toFixed(2)} ${(y0 - curve * 0.4).toFixed(2)}`, `Q 0 ${(y0 - curve).toFixed(2)} ${(x1 - r).toFixed(2)} ${(y0 - curve * 0.4).toFixed(2)}`, `C ${(x1 - r + r * k).toFixed(2)} ${(y0 - curve * 0.4).toFixed(2)} ${x1.toFixed(2)} ${(y0 + r - r * k).toFixed(2)} ${x1.toFixed(2)} ${(y0 + r).toFixed(2)}`, `L ${x1.toFixed(2)} ${(y1 - r).toFixed(2)}`, `C ${x1.toFixed(2)} ${(y1 - r + r * k).toFixed(2)} ${(x1 - r + r * k).toFixed(2)} ${(y1 - curve * 0.25).toFixed(2)} ${(x1 - r).toFixed(2)} ${(y1 - curve * 0.25).toFixed(2)}`, `Q 0 ${(y1 - curve * 0.7).toFixed(2)} ${(x0 + r).toFixed(2)} ${(y1 - curve * 0.25).toFixed(2)}`, `C ${(x0 + r - r * k).toFixed(2)} ${(y1 - curve * 0.25).toFixed(2)} ${x0.toFixed(2)} ${(y1 - r + r * k).toFixed(2)} ${x0.toFixed(2)} ${(y1 - r).toFixed(2)}`, `L ${x0.toFixed(2)} ${(y0 + r).toFixed(2)}`, `C ${x0.toFixed(2)} ${(y0 + r - r * k).toFixed(2)} ${(x0 + r - r * k).toFixed(2)} ${(y0 - curve * 0.4).toFixed(2)} ${(x0 + r).toFixed(2)} ${(y0 - curve * 0.4).toFixed(2)}`, 'Z'].join(' ');
+          return { cx, cy, w, h, d, isStroke: false, strokeWidth: 0, lid: E.lid.x, slant: E.slant.x * s, alpha: clamp(E.alpha.x, 0.05, 1) };
+        }
+        computeLightStops() {
+          const amb = clamp(this.amber.x, 0, 1), red = clamp(this.crimson.x, 0, 1), pri = clamp(this.prism.x, 0, 1), stops = [];
+          for (let k = 0; k < 6; k++) {
+            const across = k / 5, bandIdx = Math.floor((k + this.lightPhase * 2) % 4); let c = [...INK];
+            if (amb > 0.01) c = blendRGB(c, AMBER_BAND[bandIdx], this.reduced ? amb : smooth((amb * 1.65 - (1 - across)) / 0.65));
+            if (red > 0.01) c = blendRGB(c, RED_BAND[bandIdx], this.reduced ? red : smooth((red * 1.65 - across) / 0.65));
+            if (pri > 0.01) c = blendRGB(c, PRISM_BAND[bandIdx], pri * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(across * Math.PI * 1.5 - this.lightPhase * 3))));
+            stops.push({ offset: across, color: `rgb(${c.map(Math.round).join(',')})` });
+          }
+          return stops;
+        }
+      }
+      function createEyeView(svgEl, idPrefix, unit, withGuides = false) {
+        const ns = 'http://www.w3.org/2000/svg', el = (tag, attrs = {}) => { const n = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+        const defs = el('defs'), grad = el('linearGradient', { id: `${idPrefix}-light`, x1: '0', y1: (-unit * 1.15).toFixed(1), x2: '0', y2: (unit * 1.15).toFixed(1), gradientUnits: 'userSpaceOnUse' });
+        const stops = [0, 1, 2, 3, 4, 5].map(i => { const st = el('stop', { offset: (i / 5).toFixed(2), 'stop-color': '#f4f3ee' }); grad.appendChild(st); return st; });
+        defs.appendChild(grad);
+        const clips = [0, 1].map(i => { const cp = el('clipPath', { id: `${idPrefix}-clip-${i}` }), poly = el('polygon'); cp.appendChild(poly); defs.appendChild(cp); return { cp, poly }; });
+        svgEl.appendChild(defs);
+        let guideGroup = null;
+        if (withGuides) {
+          guideGroup = el('g', { opacity: '0', style: 'transition: opacity 220ms ease;' });
+          guideGroup.appendChild(el('circle', { cx: 0, cy: 0, r: (unit * 1.52).toFixed(1), fill: 'none', stroke: 'rgba(244,243,238,0.12)', 'stroke-dasharray': '3 4', 'stroke-width': '1' }));
+          guideGroup.appendChild(el('ellipse', { cx: 0, cy: 0, rx: (unit * 0.72).toFixed(1), ry: (unit * 1.52).toFixed(1), fill: 'none', stroke: 'rgba(244,243,238,0.08)', 'stroke-width': '1' }));
+          guideGroup.appendChild(el('line', { x1: -unit * 1.7, y1: 0, x2: unit * 1.7, y2: 0, stroke: 'rgba(244,243,238,0.08)', 'stroke-width': '1' }));
+          guideGroup.gazeLine = el('line', { x1: 0, y1: 0, x2: 0, y2: 0, stroke: '#6cc4ff', 'stroke-width': '1.2', 'stroke-dasharray': '2 2' });
+          guideGroup.gazeDot = el('circle', { cx: 0, cy: 0, r: '3', fill: '#6cc4ff' });
+          guideGroup.appendChild(guideGroup.gazeLine); guideGroup.appendChild(guideGroup.gazeDot); svgEl.appendChild(guideGroup);
+        }
+        const headGroup = el('g'), eyeNodes = [0, 1].map(i => { const g = el('g', { 'clip-path': `url(#${idPrefix}-clip-${i})` }), p = el('path', { fill: `url(#${idPrefix}-light)`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }); g.appendChild(p); headGroup.appendChild(g); return { g, p }; });
+        const marksGroup = el('g'); headGroup.appendChild(marksGroup); svgEl.appendChild(headGroup);
+        return { unit, idPrefix, stops, clips, headGroup, eyeNodes, marksGroup, guideGroup };
+      }
+      function renderView(rig, view) {
+        rig.computeLightStops().forEach((s, i) => { view.stops[i].setAttribute('offset', s.offset.toFixed(3)); view.stops[i].setAttribute('stop-color', s.color); });
+        view.headGroup.setAttribute('transform', `rotate(${rig.roll.x.toFixed(2)})`);
+        const fillRef = `url(#${view.idPrefix}-light)`;
+        for (let i = 0; i < 2; i++) {
+          const eye = rig.buildEyePath(i, view.unit), node = view.eyeNodes[i];
+          node.p.setAttribute('d', eye.d); node.p.setAttribute('transform', `translate(${eye.cx.toFixed(2)} ${eye.cy.toFixed(2)})`); node.p.setAttribute('opacity', eye.alpha.toFixed(3));
+          if (eye.isStroke) { node.p.setAttribute('fill', 'none'); node.p.setAttribute('stroke', fillRef); node.p.setAttribute('stroke-width', eye.strokeWidth.toFixed(2)); }
+          else { node.p.setAttribute('fill', fillRef); node.p.setAttribute('stroke', 'none'); }
+          const pad = view.unit * 1.4, lidY = eye.cy - eye.h * 0.56 + clamp(eye.lid, 0, 0.96) * (eye.h * 1.1424), slantDrop = eye.slant * eye.w * 0.32;
+          view.clips[i].poly.setAttribute('points', `${(eye.cx - pad).toFixed(1)},${(lidY - slantDrop).toFixed(1)} ${(eye.cx + pad).toFixed(1)},${(lidY + slantDrop).toFixed(1)} ${(eye.cx + pad).toFixed(1)},${(eye.cy + pad).toFixed(1)} ${(eye.cx - pad).toFixed(1)},${(eye.cy + pad).toFixed(1)}`);
+        }
+        view.marksGroup.innerHTML = '';
+        if (rig.zs.length) {
+          const ns = 'http://www.w3.org/2000/svg';
+          for (const z of rig.zs) { const u = clamp((rig.t - z.born) / 1850, 0, 1), sz = view.unit * lerp(0.11, 0.22, u), zx = view.unit * (0.55 + 0.65 * u + 0.04 * Math.sin(u * 6)), zy = view.unit * (-0.42 - 0.68 * u), p = document.createElementNS(ns, 'path'); p.setAttribute('d', `M ${(zx - sz).toFixed(1)} ${(zy - sz).toFixed(1)} L ${(zx + sz).toFixed(1)} ${(zy - sz).toFixed(1)} L ${(zx - sz).toFixed(1)} ${(zy + sz).toFixed(1)} L ${(zx + sz).toFixed(1)} ${(zy + sz).toFixed(1)}`); p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#f2b25c'); p.setAttribute('stroke-width', (view.unit * 0.075).toFixed(2)); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); p.setAttribute('opacity', (0.85 * span(u, 0, 1, 0.22)).toFixed(2)); view.marksGroup.appendChild(p); }
+        }
+        if (view.guideGroup) { view.guideGroup.setAttribute('opacity', rig.showGuides ? '1' : '0'); if (rig.showGuides) { const tx = rig.gazeX.x * view.unit * 1.15, ty = rig.gazeY.x * view.unit * 0.85; view.guideGroup.gazeLine.setAttribute('x2', tx.toFixed(1)); view.guideGroup.gazeLine.setAttribute('y2', ty.toFixed(1)); view.guideGroup.gazeDot.setAttribute('cx', tx.toFixed(1)); view.guideGroup.gazeDot.setAttribute('cy', ty.toFixed(1)); } }
+      }
+      const rig = new OkoV2Rig(), heroView = createEyeView(document.getElementById('hero-svg'), 'hero', 38, true), notchView = createEyeView(document.getElementById('notch-svg'), 'notch', 14.5, false);
+      const dom = { deck: document.getElementById('state-deck'), storyList: document.getElementById('story-list'), matrix: document.getElementById('matrix-grid'), stageDot: document.getElementById('stage-dot'), stageLabel: document.getElementById('stage-state-label'), stagePhase: document.getElementById('stage-phase-meta'), stageAura: document.getElementById('stage-aura'), capFrom: document.getElementById('cap-from'), capText: document.getElementById('cap-text'), subChips: document.getElementById('submode-chips'), notch: document.getElementById('hardware-notch'), notchAnchor: document.getElementById('notch-anchor'), notchCue: document.getElementById('notch-cue-text'), notchGlyph: document.getElementById('notch-glyph'), trayTitle: document.getElementById('tray-title'), traySub: document.getElementById('tray-sub'), ruleEntry: document.getElementById('rule-entry'), ruleLight: document.getElementById('rule-light'), ruleSpring: document.getElementById('rule-spring'), btnSlow: document.getElementById('btn-slow'), btnGuides: document.getElementById('btn-guides'), btnBlink: document.getElementById('btn-blink'), btnReduced: document.getElementById('btn-reduced'), btnStopStory: document.getElementById('btn-stop-story'), voiceSlider: document.getElementById('voice-slider'), btnPulseVoice: document.getElementById('btn-pulse-voice'), btnMic: document.getElementById('btn-mic'), scopeCanvas: document.getElementById('scope-canvas'), clock: document.getElementById('clock-readout') };
+      const stateCards = {};
+      STATE_ORDER.forEach((id) => { const m = STATE_META[id], btn = document.createElement('button'); btn.className = 'state-card'; btn.innerHTML = `<div class="state-card-head"><span class="state-card-name"><span class="state-swatch" style="background:${m.swatch}"></span>${m.label}</span><span class="kbd">${m.key}</span></div><div class="state-card-desc">${m.desc}</div><div class="state-card-cue">${m.cue}</div>`; btn.addEventListener('click', () => { stopStory(); activateState(id); }); dom.deck.appendChild(btn); stateCards[id] = btn; });
+      const matrixCells = {}; dom.matrix.appendChild(document.createElement('div'));
+      STATE_ORDER.forEach((to) => { const h = document.createElement('div'); h.className = 'matrix-head'; h.textContent = STATE_META[to].short; dom.matrix.appendChild(h); });
+      STATE_ORDER.forEach((from) => {
+        const r = document.createElement('div'); r.className = 'matrix-row-lbl'; r.textContent = STATE_META[from].short + ' →'; dom.matrix.appendChild(r);
+        STATE_ORDER.forEach((to) => {
+          const cell = document.createElement('button'); cell.className = 'matrix-cell' + (from === to ? ' diag' : ''); const spec = getTransitionSpec(from, to); cell.textContent = from === to ? '·' : spec.tag; cell.title = from === to ? STATE_META[to].label : `${STATE_META[from].label} → ${STATE_META[to].label}: ${spec.desc}`;
+          if (from !== to) cell.addEventListener('click', () => { stopStory(); activateState(from); clearTimeout(window._pairTimer); window._pairTimer = setTimeout(() => activateState(to), 480); });
+          dom.matrix.appendChild(cell); matrixCells[`${from}->${to}`] = cell;
+        });
+      });
+      let activeStory = null, storyTimer = null; const storyButtons = {};
+      STORIES.forEach((story) => { const btn = document.createElement('button'); btn.className = 'story-btn'; btn.innerHTML = `<div class="story-info"><div class="story-name">${story.name}</div><div class="story-chain">${story.chain}</div></div><span class="story-play-badge">Play</span>`; btn.addEventListener('click', () => { if (activeStory && activeStory.id === story.id) stopStory(); else playStory(story); }); dom.storyList.appendChild(btn); storyButtons[story.id] = btn; });
+      function stopStory() { clearTimeout(storyTimer); clearTimeout(window._pairTimer); activeStory = null; dom.btnStopStory.style.display = 'none'; Object.values(storyButtons).forEach((b) => { b.classList.remove('playing'); b.querySelector('.story-play-badge').textContent = 'Play'; }); }
+      function playStory(story) { stopStory(); activeStory = story; dom.btnStopStory.style.display = 'inline-flex'; storyButtons[story.id].classList.add('playing'); let idx = 0; const runStep = () => { if (!activeStory || activeStory.id !== story.id) return; const step = story.steps[idx]; storyButtons[story.id].querySelector('.story-play-badge').textContent = `${idx + 1}/${story.steps.length}`; activateState(step.state, { tool: step.tool }); idx++; storyTimer = setTimeout(idx < story.steps.length ? runStep : stopStory, step.dur / rig.timeScale); }; runStep(); }
+      function updateSubmodeChips() {
+        dom.subChips.innerHTML = '';
+        if (rig.state === 'working') ['read', 'search', 'type', 'point'].forEach((tool) => { const c = document.createElement('button'); c.className = 'sub-chip' + (rig.tool === tool ? ' active' : ''); c.textContent = tool[0].toUpperCase() + tool.slice(1); c.addEventListener('click', () => { rig.tool = tool; rig.workState = { i: 0, next: rig.t, side: 1, from: rig.t, phase: 'aim', count: 0 }; dom.notchCue.textContent = tool[0].toUpperCase() + tool.slice(1); updateSubmodeChips(); }); dom.subChips.appendChild(c); });
+        else if (rig.state === 'asking') { const c = document.createElement('button'); c.className = 'sub-chip' + (rig.askingDrowsy ? ' active' : ''); c.textContent = rig.askingDrowsy ? 'Wake Up' : 'Simulate 45s Wait'; c.addEventListener('click', () => { rig.askingDrowsy = !rig.askingDrowsy; rig.stateEnteredAt = rig.t; updateSubmodeChips(); }); dom.subChips.appendChild(c); }
+        else if (rig.state === 'recovering') { const c = document.createElement('button'); c.className = 'sub-chip'; c.textContent = 'Replay 3-Beat Recovery'; c.addEventListener('click', () => activateState('recovering')); dom.subChips.appendChild(c); }
+        else if (rig.state === 'celebrating') { const c = document.createElement('button'); c.className = 'sub-chip'; c.textContent = 'Replay Jump'; c.addEventListener('click', () => activateState('celebrating')); dom.subChips.appendChild(c); }
+      }
+      function updateNotchShoulder(id) {
+        const m = STATE_META[id]; dom.notch.classList.toggle('wide', id === 'asking' || id === 'recovering' || id === 'working');
+        dom.notchCue.textContent = id === 'working' ? (rig.tool[0].toUpperCase() + rig.tool.slice(1)) : m.notchCue;
+        dom.notchCue.style.color = id === 'asking' ? 'var(--attention)' : (id === 'recovering' ? 'var(--failure)' : 'var(--ink-mute)');
+        dom.trayTitle.textContent = m.trayTitle; dom.traySub.textContent = m.traySub;
+        dom.notchGlyph.innerHTML = id === 'listening' ? `<div class="voice-bars" id="live-bars"><span></span><span></span><span></span><span></span></div>` : id === 'asking' ? `<span class="shoulder-dot" style="background:var(--attention); box-shadow:0 0 10px var(--attention)"></span>` : id === 'recovering' ? `<span class="shoulder-dot" style="background:var(--failure); box-shadow:0 0 10px var(--failure)"></span>` : id === 'celebrating' ? `<span style="color:var(--warm); font-size:12px;">✦</span>` : `<span class="shoulder-dot" style="background:${m.swatch}; opacity:0.8"></span>`;
+      }
+      function activateState(id, opts = {}) {
+        const prev = rig.state; rig.setState(id, opts); const m = STATE_META[id];
+        Object.entries(stateCards).forEach(([k, card]) => card.classList.toggle('active', k === id));
+        Object.values(matrixCells).forEach((c) => c.classList.remove('recent'));
+        if (matrixCells[`${prev}->${id}`]) matrixCells[`${prev}->${id}`].classList.add('recent');
+        dom.stageDot.style.background = m.swatch; dom.stageDot.style.boxShadow = `0 0 12px ${m.swatch}`; dom.stageLabel.textContent = m.label; dom.stageAura.style.background = m.aura; dom.stageAura.style.opacity = '1';
+        dom.capFrom.textContent = `${rig.transitionFrom} → ${m.label}`; dom.capText.textContent = rig.transitionNote;
+        dom.ruleEntry.textContent = m.entry; dom.ruleLight.textContent = m.lightLabel; dom.ruleSpring.textContent = m.springLabel;
+        updateNotchShoulder(id); updateSubmodeChips();
+      }
+      const stage = document.getElementById('hero-stage');
+      stage.addEventListener('pointermove', (e) => { const rect = stage.getBoundingClientRect(); rig.pointer = { x: clamp(((e.clientX - rect.left) / rect.width) * 2 - 1, -1, 1), y: clamp(((e.clientY - rect.top) / rect.height) * 2 - 1, -1, 1), active: true }; });
+      stage.addEventListener('pointerleave', () => { rig.pointer.active = false; });
+      document.getElementById('hero-rig-wrap').addEventListener('click', () => { rig.triggerBlink(160); rig.scale.impulse(0.45); });
+      dom.notch.addEventListener('click', () => dom.notchAnchor.classList.toggle('tray-open'));
+      const speedSteps = [1.0, 0.35, 0.15]; let speedIdx = 0;
+      function cycleSpeed() { speedIdx = (speedIdx + 1) % speedSteps.length; rig.timeScale = speedSteps[speedIdx]; dom.btnSlow.querySelector('span').textContent = `${rig.timeScale.toFixed(rig.timeScale === 1 ? 1 : 2)}×`; dom.btnSlow.classList.toggle('active', speedIdx !== 0); }
+      dom.btnSlow.addEventListener('click', cycleSpeed); dom.btnGuides.addEventListener('click', () => { rig.showGuides = !rig.showGuides; dom.btnGuides.classList.toggle('active', rig.showGuides); }); dom.btnBlink.addEventListener('click', () => rig.triggerBlink(170)); dom.btnReduced.addEventListener('click', () => { rig.reduced = !rig.reduced; dom.btnReduced.classList.toggle('active', rig.reduced); }); dom.btnStopStory.addEventListener('click', stopStory);
+      dom.voiceSlider.addEventListener('input', (e) => { const val = Number(e.target.value); rig.manualVoice = val === 0 ? null : val / 100; if (val > 0 && rig.state !== 'listening') activateState('listening'); });
+      dom.btnPulseVoice.addEventListener('click', () => { if (rig.state !== 'listening') activateState('listening'); rig.voicePulse = 1.0; rig.posY.impulse(2.1); rig.scale.impulse(0.6); });
+      let micStream = null, micAnalyser = null, micData = null;
+      dom.btnMic.addEventListener('click', async () => {
+        if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; micAnalyser = null; rig.manualVoice = null; dom.btnMic.classList.remove('active'); dom.btnMic.textContent = 'Live Mic'; return; }
+        try { micStream = await navigator.mediaDevices.getUserMedia({ audio: true }); const ctx = new (window.AudioContext || window.webkitAudioContext)(); const src = ctx.createMediaStreamSource(micStream); micAnalyser = ctx.createAnalyser(); micAnalyser.fftSize = 256; src.connect(micAnalyser); micData = new Uint8Array(micAnalyser.frequencyBinCount); dom.btnMic.classList.add('active'); dom.btnMic.textContent = 'Mic Live'; activateState('listening'); }
+        catch { activateState('recovering'); dom.trayTitle.textContent = 'Microphone unavailable · Recovering'; }
+      });
+      window.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; if (e.key >= '1' && e.key <= '6') { stopStory(); activateState(STATE_ORDER[Number(e.key) - 1]); } else if (e.key === 's' || e.key === 'S') cycleSpeed(); else if (e.key === 'g' || e.key === 'G') dom.btnGuides.click(); else if (e.key === 'b' || e.key === 'B') rig.triggerBlink(170); else if (e.key === 'r' || e.key === 'R') dom.btnReduced.click(); else if (e.key === 'Escape') stopStory(); });
+      const scopeCtx = dom.scopeCanvas.getContext('2d');
+      function drawScope() {
+        const w = dom.scopeCanvas.width, h = dom.scopeCanvas.height; scopeCtx.clearRect(0, 0, w, h); scopeCtx.strokeStyle = 'rgba(244,243,238,0.07)'; scopeCtx.lineWidth = 1; scopeCtx.beginPath(); scopeCtx.moveTo(0, h * 0.5); scopeCtx.lineTo(w, h * 0.5); scopeCtx.stroke();
+        const hist = rig.history; if (hist.length < 2) return;
+        const plot = (fn, color, lw = 1.6) => { scopeCtx.strokeStyle = color; scopeCtx.lineWidth = lw; scopeCtx.beginPath(); for (let i = 0; i < hist.length; i++) { const x = (i / (rig.maxHistory - 1)) * w, y = clamp(fn(hist[i]), 0.04, 0.96) * h; if (i === 0) scopeCtx.moveTo(x, y); else scopeCtx.lineTo(x, y); } scopeCtx.stroke(); };
+        plot(s => 1 - (s.h * 0.62), '#f4f3ee', 1.8); plot(s => 0.5 - s.gx * 0.36, '#6cc4ff', 1.4); plot(s => 0.52 - s.bend * 0.38, '#a283ff', 1.4); plot(s => 0.94 - s.amber * 0.82, '#f2b25c', 1.5); plot(s => 0.94 - s.crimson * 0.82, '#ff6a6a', 1.5);
+      }
+      const updateClock = () => { dom.clock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }; updateClock(); setInterval(updateClock, 15000);
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { rig.reduced = true; dom.btnReduced.classList.add('active'); }
+      activateState('listening'); let lastTs = performance.now();
+      function loop(ts) {
+        const dt = ts - lastTs; lastTs = ts;
+        if (micAnalyser && micData) { micAnalyser.getByteTimeDomainData(micData); let sum = 0; for (let i = 0; i < micData.length; i++) { const v = (micData[i] - 128) / 128; sum += v * v; } rig.manualVoice = clamp(Math.sqrt(sum / micData.length) * 4.2, 0, 1); }
+        rig.step(dt); renderView(rig, heroView); renderView(rig, notchView); drawScope(); dom.stagePhase.textContent = rig.liveSubBeat;
+        const bars = document.getElementById('live-bars'); if (bars) { const env = rig.reduced ? 0.35 : rig.voice.env; [...bars.children].forEach((bar, i) => { bar.style.height = `${Math.round(3 + env * 11 * (0.45 + 0.55 * Math.abs(Math.sin(rig.t * 0.011 + i * 1.3))))}px`; }); }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

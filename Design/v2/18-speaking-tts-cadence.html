@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="v2-pillar" content="Voice & Audio">
+<meta name="v2-title" content="Vocal Breath & Prosodic Cadence">
+<meta name="v2-summary" content="Oko shifts from 1D volume stretching to a four-phase respiratory-prosodic choreography—pre-phonation inhale, formant-shaped stereo resonance, punctuation-aware breath holds, and graceful barge-in yield—coupled across both the 3D capsule eyes and a whisper-thin notch acoustic light field.">
+<title>Oko v2 — Vocal Breath &amp; Prosodic Cadence</title>
+<style>
+  :root {
+    --bg: #09090B; --surface: #111114; --surface-2: #17171B; --surface-3: #1E1E24; --ink: #F4F3EE; --ink-2: rgba(244, 243, 238, 0.64); --ink-3: rgba(244, 243, 238, 0.36);
+    --hair: rgba(244, 243, 238, 0.09); --hair-strong: rgba(244, 243, 238, 0.16); --wash: rgba(244, 243, 238, 0.05);
+    --warm: #F5C378; --amber: #F2B25C; --rose: #FF7CA6; --cool: #88C8FF; --mint: #8CE0B6;
+    --radius: 22px; --card-radius: 14px; --control-radius: 9px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; min-height: 100vh; overflow-x: hidden; }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(900px 420px at 50% 8%, rgba(245, 195, 120, 0.055), transparent 70%), radial-gradient(600px 340px at 80% 70%, rgba(136, 200, 255, 0.03), transparent 70%); z-index: 0; }
+  .menubar { position: sticky; top: 0; z-index: 40; height: 36px; background: rgba(9, 9, 11, 0.78); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--hair); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 12px; color: var(--ink-2); user-select: none; }
+  .menubar-left, .menubar-right { display: flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; }
+  .menubar-app { font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+  .menubar-muted { color: var(--ink-3); }
+  .notch-anchor { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; flex-direction: column; align-items: center; }
+  .notch-shell { position: relative; background: #000000; border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; min-width: 224px; height: 34px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; border: 1px solid rgba(244, 243, 238, 0.08); border-top: none; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65); transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1), height 360ms cubic-bezier(0.22, 1, 0.36, 1), border-radius 360ms cubic-bezier(0.22, 1, 0.36, 1), padding 360ms cubic-bezier(0.22, 1, 0.36, 1); overflow: hidden; }
+  .notch-shell.expanded { width: 448px; height: 126px; border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; padding: 10px 18px 16px; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+  .notch-lip-glow { position: absolute; left: 16%; right: 16%; bottom: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgba(244, 243, 238, 0.85), rgba(245, 195, 120, 0.9), rgba(244, 243, 238, 0.85), transparent); opacity: 0; filter: blur(0.6px); pointer-events: none; transition: opacity 140ms ease; }
+  .notch-top-row { width: 100%; height: 24px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .notch-left-shoulder { display: flex; align-items: center; gap: 8px; width: 52px; }
+  .notch-camera { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #1d2233, #06070a 70%); border: 1px solid rgba(255, 255, 255, 0.06); flex-shrink: 0; }
+  .notch-right-shoulder { display: flex; align-items: center; justify-content: flex-end; gap: 6px; width: 52px; }
+  .notch-cadence-dots { display: flex; align-items: center; gap: 2.5px; height: 14px; }
+  .notch-cadence-bar { width: 2px; height: 4px; border-radius: 2px; background: var(--ink); opacity: 0.72; transform-origin: center; will-change: transform, opacity; }
+  .notch-expanded-body { margin-top: 12px; display: none; flex-direction: column; gap: 8px; }
+  .notch-shell.expanded .notch-expanded-body { display: flex; }
+  .notch-transcript { font-size: 13.5px; line-height: 1.48; color: var(--ink-3); letter-spacing: -0.01em; min-height: 40px; }
+  .notch-transcript .w { display: inline; transition: color 120ms ease, text-shadow 180ms ease; }
+  .notch-transcript .w.spoken { color: rgba(244, 243, 238, 0.74); }
+  .notch-transcript .w.active { color: #FFFFFF; text-shadow: 0 0 14px rgba(245, 195, 120, 0.45); }
+  .notch-transcript .w.tag { font-family: var(--font-mono); font-size: 11px; padding: 1px 5px; border-radius: 4px; background: rgba(245, 195, 120, 0.12); color: var(--warm); margin: 0 2px; }
+  .notch-meta-row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--ink-3); font-family: var(--font-mono); }
+  .page { position: relative; z-index: 1; max-width: 1140px; margin: 0 auto; padding: 44px 28px 80px; display: flex; flex-direction: column; gap: 28px; }
+  .header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .kicker { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--warm); margin-bottom: 10px; }
+  .kicker-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--warm); box-shadow: 0 0 10px rgba(245, 195, 120, 0.7); }
+  h1 { font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; color: var(--ink); }
+  .subtitle { margin-top: 8px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); max-width: 660px; }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  button, .btn { font-family: inherit; font-size: 12.5px; font-weight: 500; color: var(--ink); background: var(--surface-2); border: 1px solid var(--hair); border-radius: var(--control-radius); padding: 7px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: background 120ms ease, border-color 120ms ease, transform 80ms ease, color 120ms ease; user-select: none; }
+  button:hover { background: var(--surface-3); border-color: var(--hair-strong); }
+  button:active { transform: scale(0.98); }
+  button.primary { background: var(--ink); color: #09090B; border-color: transparent; font-weight: 600; }
+  button.primary:hover { background: #FFFFFF; }
+  button.active-toggle { background: rgba(245, 195, 120, 0.14); border-color: rgba(245, 195, 120, 0.38); color: var(--warm); }
+  button.danger-yield { background: rgba(255, 124, 166, 0.1); border-color: rgba(255, 124, 166, 0.28); color: #FFA8C4; }
+  button.danger-yield:hover { background: rgba(255, 124, 166, 0.18); border-color: rgba(255, 124, 166, 0.48); }
+  .kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); color: var(--ink-2); }
+  .stage-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .stage-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius); position: relative; overflow: hidden; }
+  .hero-stage { display: flex; flex-direction: column; justify-content: space-between; min-height: 440px; padding: 20px 22px 22px; background: radial-gradient(460px 260px at 50% 44%, rgba(245, 195, 120, 0.05), transparent 72%), var(--surface); }
+  .stage-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .phase-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .phase-pill { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; color: var(--ink-3); background: rgba(244, 243, 238, 0.03); border: 1px solid transparent; transition: all 140ms ease; }
+  .phase-pill.on { color: var(--ink); background: rgba(244, 243, 238, 0.09); border-color: rgba(244, 243, 238, 0.16); }
+  .phase-pill.on.inhale { color: var(--cool); border-color: rgba(136, 200, 255, 0.35); background: rgba(136, 200, 255, 0.09); }
+  .phase-pill.on.phonate { color: var(--warm); border-color: rgba(245, 195, 120, 0.38); background: rgba(245, 195, 120, 0.1); }
+  .phase-pill.on.hold { color: var(--mint); border-color: rgba(140, 224, 182, 0.35); background: rgba(140, 224, 182, 0.09); }
+  .phase-pill.on.yield { color: var(--rose); border-color: rgba(255, 124, 166, 0.38); background: rgba(255, 124, 166, 0.1); }
+  .eye-viewport { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 230px; }
+  .acoustic-halo { position: absolute; width: 280px; height: 150px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(245, 195, 120, 0.22), rgba(244, 243, 238, 0.06) 45%, transparent 72%); filter: blur(26px); opacity: 0; pointer-events: none; transform: scale(0.92); will-change: transform, opacity; }
+  .eye-svg-hero { width: 300px; height: 180px; overflow: visible; position: relative; z-index: 2; }
+  .transcript-ribbon { background: rgba(9, 9, 11, 0.56); border: 1px solid var(--hair); border-radius: var(--card-radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .transcript-text { font-size: 16px; line-height: 1.5; letter-spacing: -0.015em; color: var(--ink-3); min-height: 48px; }
+  .transcript-text .w { display: inline; transition: color 100ms ease, text-shadow 140ms ease; }
+  .transcript-text .w.spoken { color: rgba(244, 243, 238, 0.78); }
+  .transcript-text .w.active { color: #FFFFFF; text-shadow: 0 0 18px rgba(245, 195, 120, 0.5); }
+  .transcript-text .w.stressed.active { color: var(--warm); }
+  .transcript-text .w.tag { font-family: var(--font-mono); font-size: 11.5px; padding: 2px 6px; border-radius: 5px; background: rgba(245, 195, 120, 0.12); color: var(--warm); margin: 0 2px; }
+  .transcript-text .b-mark { display: inline-block; font-family: var(--font-mono); font-size: 9.5px; vertical-align: super; color: var(--mint); opacity: 0.65; margin: 0 3px 0 1px; }
+  .transport-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .transport-left, .transport-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .speed-group { display: inline-flex; background: var(--surface-2); border: 1px solid var(--hair); border-radius: var(--control-radius); padding: 2px; }
+  .speed-group button { border: none; background: transparent; padding: 4px 8px; font-size: 11.5px; font-family: var(--font-mono); color: var(--ink-2); border-radius: 7px; }
+  .speed-group button.on { background: rgba(244, 243, 238, 0.12); color: var(--ink); }
+  .scenarios-panel { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .panel-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); display: flex; align-items: center; justify-content: space-between; }
+  .scenario-list { display: flex; flex-direction: column; gap: 7px; }
+  .scenario-item { text-align: left; width: 100%; padding: 10px 12px; border-radius: 12px; background: rgba(244, 243, 238, 0.025); border: 1px solid var(--hair); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; transition: all 140ms ease; }
+  .scenario-item:hover { background: rgba(244, 243, 238, 0.055); border-color: var(--hair-strong); }
+  .scenario-item.selected { background: rgba(245, 195, 120, 0.08); border-color: rgba(245, 195, 120, 0.36); }
+  .scenario-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .scenario-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .scenario-badge { font-family: var(--font-mono); font-size: 10px; color: var(--warm); background: rgba(245, 195, 120, 0.1); padding: 2px 6px; border-radius: 5px; }
+  .scenario-preview { font-size: 12px; color: var(--ink-2); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .custom-input-box { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--hair); display: flex; flex-direction: column; gap: 8px; }
+  .custom-row { display: flex; gap: 8px; }
+  .custom-row input { flex: 1; background: rgba(9, 9, 11, 0.7); border: 1px solid var(--hair); border-radius: var(--control-radius); padding: 8px 11px; color: var(--ink); font-family: inherit; font-size: 12.5px; outline: none; }
+  .custom-row input:focus { border-color: rgba(245, 195, 120, 0.45); }
+  .lower-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; }
+  @media (max-width: 900px) { .lower-grid { grid-template-columns: 1fr; } }
+  .compare-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .compare-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; }
+  .compare-pane { background: rgba(9, 9, 11, 0.65); border: 1px solid var(--hair); border-radius: var(--card-radius); padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; }
+  .compare-pane.v2-pane { border-color: rgba(245, 195, 120, 0.25); background: radial-gradient(200px 120px at 50% 45%, rgba(245, 195, 120, 0.06), rgba(9, 9, 11, 0.72)); }
+  .compare-tag { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.04em; color: var(--ink-2); text-transform: uppercase; }
+  .compare-pane.v2-pane .compare-tag { color: var(--warm); }
+  .compare-caption { font-size: 11.5px; color: var(--ink-3); text-align: center; line-height: 1.4; }
+  .scope-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .scope-legend { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-2); }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 8px; height: 2.5px; border-radius: 2px; }
+  .scope-wrap { position: relative; height: 152px; background: rgba(9, 9, 11, 0.72); border: 1px solid var(--hair); border-radius: var(--card-radius); overflow: hidden; }
+  #scopeCanvas { width: 100%; height: 100%; display: block; }
+  .telemetry-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .metric { background: rgba(244, 243, 238, 0.025); border: 1px solid var(--hair); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+  .metric-k { font-family: var(--font-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
+  .metric-v { font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .spec-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 900px) { .spec-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .spec-grid { grid-template-columns: 1fr; } }
+  .spec-card { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--card-radius); padding: 15px 16px; display: flex; flex-direction: column; gap: 7px; }
+  .spec-num { font-family: var(--font-mono); font-size: 10.5px; color: var(--warm); letter-spacing: 0.05em; }
+  .spec-title { font-size: 14px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+  .spec-desc { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .spec-swift { margin-top: auto; padding-top: 8px; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); border-top: 1px solid var(--hair); }
+  .footer-note { text-align: center; font-size: 12px; color: var(--ink-3); padding-top: 4px; }
+</style>
+</head>
+<body>
+<div class="menubar">
+  <div class="menubar-left"><span class="menubar-app">Oko</span><span>Design Study</span><span class="menubar-muted">Voice &amp; Audio · v2</span></div>
+  <div class="menubar-right"><span id="menubarHint" class="menubar-muted">Click notch to expand island</span><span id="menubarClock">23:47</span></div>
+</div>
+<div class="notch-anchor">
+  <div class="notch-shell" id="notchShell" title="Click to toggle compact / expanded island">
+    <div class="notch-top-row">
+      <div class="notch-left-shoulder"><svg id="notchEyesSvg" width="32" height="18" viewBox="-46 -26 92 52" aria-label="Oko eyes at true notch scale"></svg></div>
+      <div class="notch-camera" aria-hidden="true"></div>
+      <div class="notch-right-shoulder"><div class="notch-cadence-dots" id="notchBars" aria-hidden="true"><div class="notch-cadence-bar"></div><div class="notch-cadence-bar"></div><div class="notch-cadence-bar"></div><div class="notch-cadence-bar"></div></div></div>
+    </div>
+    <div class="notch-expanded-body">
+      <div class="notch-transcript" id="notchTranscript"></div>
+      <div class="notch-meta-row"><span id="notchPhaseLabel">SPEAKING · PHONATION</span><span>24 kHz PCM · Beat Sync</span></div>
+    </div>
+    <div class="notch-lip-glow" id="notchLipGlow"></div>
+  </div>
+</div>
+<main class="page">
+  <header class="header">
+    <div>
+      <div class="kicker"><span class="kicker-dot"></span>Oko v2 · Voice &amp; Audio</div>
+      <h1>Vocal Breath &amp; Prosodic Cadence</h1>
+      <p class="subtitle">How Oko looks and breathes while speaking back to you. Rather than stretching on a flat volume meter, the 3D capsule eyes and notch lip choreograph pre-phonation inhales, formant-shaped stereo resonance, punctuation-aware breath holds, and a graceful barge-in yield.</p>
+    </div>
+    <div class="header-actions">
+      <button id="soundToggle" title="Synthesize gentle vocal formant cadence with Web Audio"><span id="soundDot">🔇</span> Sound Off</button>
+      <button id="reducedToggle" title="Preview macOS Reduce Motion accessibility mode">Reduce Motion</button>
+      <button id="expandNotchBtn">Expand Notch</button>
+    </div>
+  </header>
+  <section class="stage-grid">
+    <div class="card hero-stage">
+      <div class="stage-topbar">
+        <div class="phase-pills" id="phasePills">
+          <span class="phase-pill" data-phase="idle">Idle</span>
+          <span class="phase-pill inhale" data-phase="inhale">1 · Inhale</span>
+          <span class="phase-pill phonate" data-phase="phonate">2 · Phonate</span>
+          <span class="phase-pill hold" data-phase="hold">3 · Breath Hold</span>
+          <span class="phase-pill yield" data-phase="yield">4 · Barge-In Yield</span>
+        </div>
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3);" id="inflectionReadout">CONTOUR: NEUTRAL</span>
+      </div>
+      <div class="eye-viewport"><div class="acoustic-halo" id="acousticHalo"></div><svg class="eye-svg-hero" id="heroEyesSvg" viewBox="-76 -46 152 92" aria-label="Oko v2 macro speaking eyes"></svg></div>
+      <div class="transcript-ribbon">
+        <div class="transcript-text" id="heroTranscript"></div>
+        <div class="transport-bar">
+          <div class="transport-left">
+            <button class="primary" id="playBtn">▶ Speak</button>
+            <button class="danger-yield" id="bargeInBtn" title="Interrupt Oko mid-sentence (Spacebar)">✋ Interrupt <span class="kbd">Space</span></button>
+            <button id="loopToggle" class="active-toggle">↻ Loop</button>
+          </div>
+          <div class="transport-right">
+            <div class="speed-group" id="speedGroup"><button data-rate="0.5">0.5×</button><button data-rate="1" class="on">1.0×</button><button data-rate="1.25">1.25×</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="card scenarios-panel">
+      <div class="panel-label"><span>Prosodic Utterances</span><span style="color:var(--ink-3)">6 presets</span></div>
+      <div class="scenario-list" id="scenarioList"></div>
+      <div class="custom-input-box">
+        <div class="panel-label"><span>Live Phrase Planner Sandbox</span><span style="color:var(--warm)">Try , ? — [sigh]</span></div>
+        <div class="custom-row"><input id="customInput" type="text" placeholder="Type any sentence with , ? — or [sigh]..." /><button id="speakCustomBtn">Speak</button></div>
+      </div>
+    </aside>
+  </section>
+  <section class="lower-grid">
+    <div class="card compare-card">
+      <div class="panel-label"><span>Side-by-Side Rig Comparison</span><span>Same Audio Envelope</span></div>
+      <div class="compare-pair">
+        <div class="compare-pane"><span class="compare-tag">v1 · Volume Stretch</span><svg id="v1EyesSvg" width="128" height="78" viewBox="-72 -44 144 88"></svg><span class="compare-caption">1D RMS height stretch + 30ms right-eye lag. No inhale, no pitch tilt, flat white fill.</span></div>
+        <div class="compare-pane v2-pane"><span class="compare-tag">v2 · Prosodic Breath</span><svg id="v2EyesSvg" width="128" height="78" viewBox="-72 -44 144 88"></svg><span class="compare-caption">Pre-phonation inhale, formant openness, pitch gaze/roll, warm vocal sheen &amp; boundary exhale.</span></div>
+      </div>
+    </div>
+    <div class="card scope-card">
+      <div class="panel-label">
+        <span>Real-Time Prosodic Telemetry</span>
+        <div class="scope-legend">
+          <span class="legend-item"><span class="swatch" style="background:var(--ink)"></span>RMS Envelope</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--warm)"></span>Pitch Contour</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--cool)"></span>Breath Pressure</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--mint)"></span>Boundary</span>
+        </div>
+      </div>
+      <div class="scope-wrap"><canvas id="scopeCanvas"></canvas></div>
+      <div class="telemetry-strip">
+        <div class="metric"><span class="metric-k">Breath Phase</span><span class="metric-v" id="mPhase">PHONATE</span></div>
+        <div class="metric"><span class="metric-k">Formant Tilt</span><span class="metric-v" id="mFormant">0.00</span></div>
+        <div class="metric"><span class="metric-k">Stereo Lag</span><span class="metric-v" id="mLag">28 ms</span></div>
+        <div class="metric"><span class="metric-k">Boundary</span><span class="metric-v" id="mBoundary">.sentence</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="spec-grid">
+    <article class="spec-card"><span class="spec-num">01 · ANTICIPATION</span><h3 class="spec-title">Pre-Phonation Inhale</h3><p class="spec-desc">During the first 100–160 ms while PCM packets buffer, both capsules lift slightly (+0.07 h, +0.06 w) and gather inward—signaling Oko is about to speak before the first syllable lands.</p><div class="spec-swift">SpeechCoordinator → markBeatStart()</div></article>
+    <article class="spec-card"><span class="spec-num">02 · RESONANCE</span><h3 class="spec-title">Formant &amp; Pitch Coupling</h3><p class="spec-desc">Open vowels broaden the capsule with warm internal sheen; crisp plosives micro-tap height. Rising question contours lift gaze and roll (+4.5°); declarative endings settle grounded.</p><div class="spec-swift">StreamingPCMPlayer → 24 kHz RMS + ZCR</div></article>
+    <article class="spec-card"><span class="spec-num">03 · PUNCTUATION</span><h3 class="spec-title">Boundary Choreography</h3><p class="spec-desc">Each <code>SpeechPhrase.Boundary</code> gets a distinct breath: <code>.clause</code> suspends buoyantly, <code>.sentence</code> exhales with a natural blink, and <code>.messageBoundary</code> holds poised across tool gaps.</p><div class="spec-swift">BoundedSpeechPhrasePlanner.Boundary</div></article>
+    <article class="spec-card"><span class="spec-num">04 · BARGE-IN</span><h3 class="spec-title">Graceful Yield</h3><p class="spec-desc">Interrupting mid-word never snaps cold. The active syllable catches, softens into round listening eyes in 90 ms, drains the acoustic lip glow upward, and leans subtly forward.</p><div class="spec-swift">SpeechCoordinator.cancel() → yieldAct</div></article>
+  </section>
+  <p class="footer-note">Press <strong>Space</strong> anytime to test mid-sentence barge-in yield · Click the macOS notch above to inspect 1:1 compact vs. expanded cadence.</p>
+</main>
+<script>
+(() => {
+  const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+  const SCENARIOS = [
+    { id: 'crisp', name: 'Crisp Confirmation', badge: 'declarative', tone: 'warm', text: 'Done. I moved the three design tokens into your shared stylesheet.' },
+    { id: 'question', name: 'Clarifying Question', badge: 'rising ?', tone: 'warm', text: 'Should I commit just the speech coordinator, or the eye rig parity tests too?' },
+    { id: 'streaming', name: 'Streaming Multi-Clause', badge: '.clause + dash', tone: 'warm', text: 'I checked the audio buffer, trimmed the hundred-millisecond stall, and — actually, the sample rate is already locked at twenty-four kilohertz.' },
+    { id: 'caution', name: 'Empathetic Caution', badge: 'amber undertone', tone: 'amber', text: 'Wait — this branch has two uncommitted migrations. Nothing was touched yet.' },
+    { id: 'tags', name: 'Expressive Voice Tags', badge: '[sigh] [pause]', tone: 'warm', text: '[sigh] That build took four minutes, [pause] but every single parity test passed.' },
+    { id: 'toolgap', name: 'Message Boundary Hold', badge: '.messageBoundary', tone: 'cool', text: 'Opening your audio diagnostics now. [hold] Found three device changes since Tuesday.' }
+  ];
+  function countSyllables(word) { const clean = word.toLowerCase().replace(/[^a-z]/g, ''); if (!clean || clean.length <= 3) return 1; const groups = clean.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').match(/[aeiouy]{1,2}/g); return Math.max(1, groups ? groups.length : 1); }
+  function wordOpenness(word) { const clean = word.toLowerCase().replace(/[^a-z]/g, ''); if (!clean) return 0.5; return clamp(0.45 + (clean.match(/[ao]/g) || []).length * 0.16 - (clean.match(/[ptkbdg]/g) || []).length * 0.08 + (clean.match(/[iey]/g) || []).length * 0.04, 0.15, 1.0); }
+  function planUtterance(rawText, tone = 'warm') {
+    const rawTokens = rawText.trim().split(/\s+/).filter(Boolean), events = []; let t = 0;
+    events.push({ type: 'inhale', start: t, end: t + 0.17, wordIdx: -1, boundary: 'start' }); t += 0.17;
+    const wordMeta = rawTokens.map((tok, idx) => { let isQuestionSentence = false; for (let j = idx; j < rawTokens.length; j++) { if (rawTokens[j].endsWith('?')) { isQuestionSentence = true; break; } if (rawTokens[j].endsWith('.') || rawTokens[j].endsWith('!')) break; } return { tok, idx, isQuestionSentence }; });
+    const words = []; let clauseWordCount = 0;
+    for (let i = 0; i < wordMeta.length; i++) {
+      const { tok, isQuestionSentence } = wordMeta[i], isTag = /^\[[a-z]+\]$/i.test(tok);
+      if (isTag) {
+        const tagName = tok.slice(1, -1).toLowerCase(), dur = tagName === 'hold' ? 0.85 : tagName === 'sigh' ? 0.56 : 0.34;
+        words.push({ text: tok, isTag: true, start: t, end: t + dur, stressed: false, boundary: null });
+        events.push({ type: tagName === 'sigh' ? 'sigh' : 'hold', boundary: tagName === 'hold' ? '.messageBoundary' : '.clause', start: t, end: t + dur, wordIdx: i }); t += dur;
+        if (tagName === 'hold') { events.push({ type: 'inhale', start: t, end: t + 0.15, wordIdx: i, boundary: 'resume' }); t += 0.15; }
+        continue;
+      }
+      if (tok === '—' || tok === '--') { words.push({ text: '—', isTag: false, start: t, end: t + 0.24, stressed: false, boundary: '.clause' }); events.push({ type: 'hold', boundary: '.clause', start: t, end: t + 0.24, wordIdx: i }); t += 0.24; continue; }
+      const sylCount = countSyllables(tok), clean = tok.replace(/[^a-zA-Z0-9'-]/g, ''), stressed = clean.length >= 6 || /[!?.]$/.test(tok) || (clauseWordCount === 0 && clean.length >= 4), openness = wordOpenness(clean), baseSylDur = 0.135 + (stressed ? 0.025 : 0), wordStart = t, syllables = [];
+      for (let s = 0; s < sylCount; s++) {
+        const sDur = baseSylDur * (s === 0 && stressed ? 1.16 : 0.94), progress = i / Math.max(1, wordMeta.length - 1);
+        let pitch = 0;
+        if (isQuestionSentence && i >= wordMeta.length - 3) pitch = lerp(0.15, 0.95, (i - (wordMeta.length - 3) + (s + 1) / sylCount) / 3);
+        else if (tok.endsWith(',')) pitch = 0.28; else if (tok.endsWith('.')) pitch = -0.52; else if (stressed && s === 0) pitch = 0.36; else pitch = 0.12 - progress * 0.22;
+        syllables.push({ start: t, end: t + sDur, amp: clamp(stressed && s === 0 ? 0.92 : 0.56 + (s % 2 === 0 ? 0.14 : -0.06), 0.25, 1.0), openness, pitch, stressed: stressed && s === 0 }); t += sDur;
+      }
+      let boundary = null;
+      if (tok.endsWith(',')) boundary = '.clause'; else if (tok.endsWith('?') || tok.endsWith('!') || tok.endsWith('.')) boundary = i === wordMeta.length - 1 ? '.final' : '.sentence';
+      words.push({ text: tok, isTag: false, start: wordStart, end: t, stressed, boundary, isQuestion: tok.endsWith('?') });
+      events.push({ type: 'word', start: wordStart, end: t, wordIdx: i, syllables, stressed, isQuestion: tok.endsWith('?'), boundary });
+      clauseWordCount++; t += 0.032;
+      if (boundary === '.clause') { events.push({ type: 'hold', boundary: '.clause', start: t, end: t + 0.22, wordIdx: i }); t += 0.22; clauseWordCount = 0; }
+      else if (boundary === '.sentence') { events.push({ type: 'exhale', boundary: '.sentence', start: t, end: t + 0.38, wordIdx: i }); t += 0.38; if (i < wordMeta.length - 1) { events.push({ type: 'inhale', boundary: 'resume', start: t, end: t + 0.15, wordIdx: i + 1 }); t += 0.15; } clauseWordCount = 0; }
+      else if (boundary === '.final') { events.push({ type: 'exhale', boundary: '.final', start: t, end: t + 0.52, wordIdx: i }); t += 0.52; }
+    }
+    return { words, events, duration: t, tone };
+  }
+  class CadenceAudioSynth {
+    constructor() { this.ctx = null; this.enabled = false; this.master = null; this.osc = null; this.osc2 = null; this.filter = null; this.gain = null; this.breathGain = null; this.breathFilter = null; }
+    init() {
+      if (this.ctx) return;
+      const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = 0.0; this.master.connect(this.ctx.destination);
+      this.osc = this.ctx.createOscillator(); this.osc.type = 'triangle'; this.osc.frequency.value = 178;
+      this.osc2 = this.ctx.createOscillator(); this.osc2.type = 'sine'; this.osc2.frequency.value = 356;
+      this.filter = this.ctx.createBiquadFilter(); this.filter.type = 'bandpass'; this.filter.frequency.value = 620; this.filter.Q.value = 2.6;
+      this.gain = this.ctx.createGain(); this.gain.gain.value = 0;
+      const subGain = this.ctx.createGain(); subGain.gain.value = 0.35;
+      this.osc.connect(this.filter); this.osc2.connect(subGain); subGain.connect(this.filter); this.filter.connect(this.gain); this.gain.connect(this.master);
+      const bufSize = this.ctx.sampleRate * 2, noiseBuf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate), data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = this.ctx.createBufferSource(); noise.buffer = noiseBuf; noise.loop = true;
+      this.breathFilter = this.ctx.createBiquadFilter(); this.breathFilter.type = 'bandpass'; this.breathFilter.frequency.value = 950; this.breathFilter.Q.value = 1.4;
+      this.breathGain = this.ctx.createGain(); this.breathGain.gain.value = 0;
+      noise.connect(this.breathFilter); this.breathFilter.connect(this.breathGain); this.breathGain.connect(this.master);
+      this.osc.start(); this.osc2.start(); noise.start();
+    }
+    setEnabled(on) { this.enabled = on; if (on) { this.init(); if (this.ctx.state === 'suspended') this.ctx.resume(); } if (this.master && this.ctx) this.master.gain.setTargetAtTime(on ? 0.22 : 0.0, this.ctx.currentTime, 0.04); }
+    update(env, pitch, openness, breathAmt) {
+      if (!this.ctx || !this.enabled) return; const now = this.ctx.currentTime, f0 = 172 + pitch * 58;
+      this.osc.frequency.setTargetAtTime(f0, now, 0.03); this.osc2.frequency.setTargetAtTime(f0 * 2.0, now, 0.03);
+      this.filter.frequency.setTargetAtTime(420 + openness * 680, now, 0.03); this.gain.gain.setTargetAtTime(clamp(env * 0.65, 0, 0.7), now, 0.025);
+      this.breathGain.gain.setTargetAtTime(clamp(breathAmt * 0.14, 0, 0.16), now, 0.04);
+    }
+  }
+  class Spring {
+    constructor(x, omega, zeta) { this.x = x; this.v = 0; this.target = x; this.omega = omega; this.zeta = zeta; }
+    step(dt) { const w = this.omega, z = this.zeta, a = -2 * z * w * this.v - w * w * (this.x - this.target); this.v += a * dt; this.x += this.v * dt; return this.x; }
+    snap(x) { this.x = x; this.target = x; this.v = 0; }
+  }
+  function buildCapsulePath(cx, cy, w, h, rotDeg, bend = 0) {
+    const hw = Math.max(1.2, w / 2), hh = Math.max(1.2, h / 2), r = Math.min(hw, hh), rad = (rotDeg * Math.PI) / 180, cos = Math.cos(rad), sin = Math.sin(rad), pts = [];
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * TAU, ca = Math.cos(a), sa = Math.sin(a);
+      let x = ca * r + Math.sign(ca) * Math.max(0, hw - r), y = sa * r + Math.sign(sa) * Math.max(0, hh - r);
+      y -= bend * (1 - (x / (hw + 0.001)) ** 2) * hh * 0.35;
+      pts.push([x * cos - y * sin + cx, x * sin + y * cos + cy]);
+    }
+    let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+    for (let i = 1; i < pts.length; i++) d += ` L ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)}`;
+    return d + ' Z';
+  }
+  function createEyeSvgRig(svg, { unit = 26, idPrefix = 'eye' } = {}) {
+    const ns = 'http://www.w3.org/2000/svg'; svg.innerHTML = '';
+    const defs = document.createElementNS(ns, 'defs'), grad = document.createElementNS(ns, 'linearGradient');
+    grad.id = `${idPrefix}-vocal-grad`; grad.setAttribute('x1', '0%'); grad.setAttribute('y1', '0%'); grad.setAttribute('x2', '20%'); grad.setAttribute('y2', '100%');
+    const s1 = document.createElementNS(ns, 'stop'), s2 = document.createElementNS(ns, 'stop'), s3 = document.createElementNS(ns, 'stop');
+    s1.setAttribute('offset', '0%'); s2.setAttribute('offset', '52%'); s3.setAttribute('offset', '100%'); grad.append(s1, s2, s3); defs.appendChild(grad); svg.appendChild(defs);
+    const group = document.createElementNS(ns, 'g'), left = document.createElementNS(ns, 'path'), right = document.createElementNS(ns, 'path');
+    left.setAttribute('fill', `url(#${grad.id})`); right.setAttribute('fill', `url(#${grad.id})`); group.append(left, right); svg.appendChild(group);
+    return {
+      unit, group, eyes: [left, right], stops: [s1, s2, s3],
+      render(pose) {
+        const U = this.unit, sheen = clamp(pose.sheen || 0, 0, 1), tone = pose.tone || 'warm';
+        const mixRgb = (a, b, t) => `rgb(${Math.round(lerp(a[0], b[0], t))},${Math.round(lerp(a[1], b[1], t))},${Math.round(lerp(a[2], b[2], t))})`;
+        const base = [244, 243, 238]; let hi = [255, 232, 190], mid = [248, 214, 152], lo = [244, 243, 238];
+        if (tone === 'amber') { hi = [255, 224, 143]; mid = [245, 176, 76]; lo = [245, 145, 78]; }
+        else if (tone === 'cool') { hi = [220, 240, 255]; mid = [165, 212, 255]; lo = [235, 242, 250]; }
+        else if (tone === 'yield') { hi = [255, 232, 240]; mid = [244, 243, 238]; lo = [236, 235, 230]; }
+        this.stops[0].setAttribute('stop-color', mixRgb(base, hi, sheen)); this.stops[1].setAttribute('stop-color', mixRgb(base, mid, sheen * 0.85)); this.stops[2].setAttribute('stop-color', mixRgb(base, lo, sheen * 0.4));
+        const gap = (pose.gap ?? 1.1) * U, gx = pose.gx ?? 0, gy = pose.gy ?? 0, px = (pose.px ?? 0) * U, py = (pose.py ?? 0) * U, roll = pose.roll ?? 0, scale = pose.scale ?? 1;
+        this.group.setAttribute('transform', `translate(${px.toFixed(2)}, ${py.toFixed(2)}) rotate(${roll.toFixed(2)}) scale(${scale.toFixed(3)})`);
+        for (let i = 0; i < 2; i++) {
+          const side = i === 0 ? -1 : 1, e = pose.eye[i], rimFactor = 1 - side * gx * 0.14, vertFlat = 1 - Math.abs(gy) * 0.12;
+          this.eyes[i].setAttribute('d', buildCapsulePath(side * (gap * 0.52) + gx * U * 0.32 + (e.dx ?? 0) * U * side, gy * U * 0.24 + (e.dy ?? 0) * U, Math.max(0.18, e.w * rimFactor) * U, Math.max(0.08, e.h * vertFlat * (e.open ?? 1)) * U, (e.rot ?? 0) * side, e.bend ?? 0));
+        }
+      }
+    };
+  }
+  const synth = new CadenceAudioSynth();
+  const heroRig = createEyeSvgRig(document.getElementById('heroEyesSvg'), { unit: 34, idPrefix: 'hero' });
+  const notchRig = createEyeSvgRig(document.getElementById('notchEyesSvg'), { unit: 15.5, idPrefix: 'notch' });
+  const v1Rig = createEyeSvgRig(document.getElementById('v1EyesSvg'), { unit: 25, idPrefix: 'v1' });
+  const v2Rig = createEyeSvgRig(document.getElementById('v2EyesSvg'), { unit: 25, idPrefix: 'v2' });
+  const state = {
+    scenarioIdx: 0, plan: null, playing: true, loop: true, rate: 1.0, reduced: false, t: 0, globalT: 0, yielding: false, yieldT: 0,
+    env: 0, lagEnv: 0, pitch: 0, openness: 0.5, breath: 0, phase: 'idle', boundary: '—', blinkTimer: 0, nextBlink: 2.8,
+    sp: { gx: new Spring(0, 18, 0.8), gy: new Spring(0, 18, 0.8), roll: new Spring(0, 11, 0.72), py: new Spring(0, 16, 0.65), gap: new Spring(1.1, 14, 0.8), scale: new Spring(1, 16, 0.6), sheen: new Spring(0, 9, 0.9), lH: new Spring(0.94, 22, 0.62), rH: new Spring(0.94, 22, 0.62), lW: new Spring(0.62, 20, 0.68), rW: new Spring(0.62, 20, 0.68), bend: new Spring(0, 16, 0.75) },
+    scope: Array.from({ length: 180 }, () => ({ env: 0, pitch: 0, breath: 0, boundary: false }))
+  };
+  const heroTranscriptEl = document.getElementById('heroTranscript'), notchTranscriptEl = document.getElementById('notchTranscript'), notchShell = document.getElementById('notchShell'), notchLipGlow = document.getElementById('notchLipGlow');
+  const notchBars = Array.from(document.querySelectorAll('#notchBars .notch-cadence-bar')), notchPhaseLabel = document.getElementById('notchPhaseLabel'), acousticHalo = document.getElementById('acousticHalo');
+  const phasePills = Array.from(document.querySelectorAll('#phasePills .phase-pill')), inflectionReadout = document.getElementById('inflectionReadout'), playBtn = document.getElementById('playBtn');
+  const mPhase = document.getElementById('mPhase'), mFormant = document.getElementById('mFormant'), mLag = document.getElementById('mLag'), mBoundary = document.getElementById('mBoundary');
+  const scopeCanvas = document.getElementById('scopeCanvas'), scopeCtx = scopeCanvas.getContext('2d');
+  function renderTranscriptDOM(plan) {
+    const buildHtml = (withMarkers) => plan.words.map((w, idx) => { const cls = ['w', w.isTag ? 'tag' : '', w.stressed ? 'stressed' : ''].filter(Boolean).join(' '); const mark = withMarkers && w.boundary && w.boundary !== '.final' ? `<span class="b-mark">${w.boundary}</span>` : ''; return `<span class="${cls}" data-w="${idx}">${w.text}</span>${mark} `; }).join('');
+    heroTranscriptEl.innerHTML = buildHtml(true); notchTranscriptEl.innerHTML = buildHtml(false);
+  }
+  function loadScenario(idx, customText = null) {
+    state.yielding = false; state.yieldT = 0;
+    if (customText != null) state.plan = planUtterance(customText, 'warm');
+    else { state.scenarioIdx = idx; const sc = SCENARIOS[idx]; state.plan = planUtterance(sc.text, sc.tone); document.querySelectorAll('.scenario-item').forEach((el, i) => el.classList.toggle('selected', i === idx)); }
+    state.t = 0; state.playing = true; playBtn.textContent = '⏸ Pause'; renderTranscriptDOM(state.plan);
+  }
+  function triggerBargeIn() { state.yielding = true; state.yieldT = 0; state.playing = false; playBtn.textContent = '▶ Speak'; state.boundary = 'barge-in'; }
+  const scenarioListEl = document.getElementById('scenarioList');
+  SCENARIOS.forEach((sc, i) => {
+    const btn = document.createElement('button'); btn.className = 'scenario-item' + (i === 0 ? ' selected' : '');
+    btn.innerHTML = `<div class="scenario-head"><span class="scenario-name">${sc.name}</span><span class="scenario-badge">${sc.badge}</span></div><div class="scenario-preview">${sc.text}</div>`;
+    btn.addEventListener('click', () => loadScenario(i)); scenarioListEl.appendChild(btn);
+  });
+  playBtn.addEventListener('click', () => { if (state.yielding) { state.yielding = false; state.t = 0; state.playing = true; playBtn.textContent = '⏸ Pause'; return; } state.playing = !state.playing; if (state.playing && state.t >= state.plan.duration) state.t = 0; playBtn.textContent = state.playing ? '⏸ Pause' : '▶ Speak'; });
+  document.getElementById('bargeInBtn').addEventListener('click', triggerBargeIn);
+  const loopToggle = document.getElementById('loopToggle'); loopToggle.addEventListener('click', () => { state.loop = !state.loop; loopToggle.classList.toggle('active-toggle', state.loop); });
+  document.getElementById('speedGroup').addEventListener('click', (e) => { const btn = e.target.closest('button[data-rate]'); if (!btn) return; state.rate = parseFloat(btn.dataset.rate); document.querySelectorAll('#speedGroup button').forEach(b => b.classList.toggle('on', b === btn)); });
+  const soundToggle = document.getElementById('soundToggle'); soundToggle.addEventListener('click', () => { const next = !synth.enabled; synth.setEnabled(next); soundToggle.classList.toggle('active-toggle', next); soundToggle.innerHTML = next ? '<span>🔊</span> Sound On' : '<span>🔇</span> Sound Off'; });
+  const reducedToggle = document.getElementById('reducedToggle'); reducedToggle.addEventListener('click', () => { state.reduced = !state.reduced; reducedToggle.classList.toggle('active-toggle', state.reduced); });
+  const toggleNotchExpand = () => { const exp = notchShell.classList.toggle('expanded'); document.getElementById('expandNotchBtn').textContent = exp ? 'Collapse Notch' : 'Expand Notch'; };
+  notchShell.addEventListener('click', toggleNotchExpand); document.getElementById('expandNotchBtn').addEventListener('click', toggleNotchExpand);
+  const customInput = document.getElementById('customInput'), speakCustom = () => { const val = customInput.value.trim(); if (!val) return; document.querySelectorAll('.scenario-item').forEach(el => el.classList.remove('selected')); loadScenario(-1, val); };
+  document.getElementById('speakCustomBtn').addEventListener('click', speakCustom); customInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') speakCustom(); });
+  window.addEventListener('keydown', (e) => { if (document.activeElement === customInput) return; if (e.code === 'Space') { e.preventDefault(); if (state.playing) triggerBargeIn(); else { state.yielding = false; state.t = 0; state.playing = true; playBtn.textContent = '⏸ Pause'; } } });
+  function updateClock() { const d = new Date(); document.getElementById('menubarClock').textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+  updateClock(); setInterval(updateClock, 15000);
+  function resizeScope() { const rect = scopeCanvas.parentElement.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; scopeCanvas.width = Math.round(rect.width * dpr); scopeCanvas.height = Math.round(rect.height * dpr); scopeCtx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  resizeScope(); window.addEventListener('resize', resizeScope);
+  function drawScope() {
+    const w = scopeCanvas.parentElement.clientWidth, h = scopeCanvas.parentElement.clientHeight; scopeCtx.clearRect(0, 0, w, h);
+    scopeCtx.strokeStyle = 'rgba(244,243,238,0.07)'; scopeCtx.lineWidth = 1; scopeCtx.beginPath(); scopeCtx.moveTo(0, h * 0.55); scopeCtx.lineTo(w, h * 0.55); scopeCtx.stroke();
+    const N = state.scope.length, dx = w / (N - 1);
+    for (let i = 0; i < N; i++) { if (state.scope[i].boundary) { scopeCtx.strokeStyle = 'rgba(140, 224, 182, 0.35)'; scopeCtx.beginPath(); scopeCtx.moveTo(i * dx, 8); scopeCtx.lineTo(i * dx, h - 8); scopeCtx.stroke(); } }
+    const plot = (fn, col, lw) => { scopeCtx.beginPath(); for (let i = 0; i < N; i++) { const y = fn(state.scope[i]); if (i === 0) scopeCtx.moveTo(i * dx, y); else scopeCtx.lineTo(i * dx, y); } scopeCtx.strokeStyle = col; scopeCtx.lineWidth = lw; scopeCtx.stroke(); };
+    plot(s => h * 0.85 - s.breath * (h * 0.32), 'rgba(136, 200, 255, 0.72)', 1.5);
+    plot(s => h * 0.55 - s.pitch * (h * 0.32), 'rgba(245, 195, 120, 0.88)', 1.6);
+    plot(s => h * 0.86 - s.env * (h * 0.62), 'rgba(244, 243, 238, 0.92)', 2);
+  }
+  function updateTranscriptHighlight(t) {
+    [heroTranscriptEl, notchTranscriptEl].forEach((root) => {
+      const spans = root.querySelectorAll('.w');
+      state.plan.words.forEach((w, i) => { const el = spans[i]; if (!el) return; el.classList.toggle('active', t >= w.start && t <= w.end); el.classList.toggle('spoken', t > w.end); });
+    });
+  }
+  let lastFrame = performance.now(), prevEventType = '';
+  function tick(now) {
+    const rawDt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now; const dt = rawDt * state.rate; state.globalT += rawDt;
+    let targetEnv = 0, targetPitch = 0, targetOpen = 0.5, targetBreath = 0, activePhase = 'idle', hitBoundary = false, activeTone = state.plan ? state.plan.tone : 'warm';
+    if (state.yielding) { state.yieldT += rawDt; activePhase = 'yield'; activeTone = 'yield'; targetBreath = Math.max(0, 0.4 - state.yieldT * 0.8); if (state.yieldT > 1.8) state.yielding = false; }
+    else if (state.playing && state.plan) {
+      state.t += dt;
+      if (state.t > state.plan.duration) { if (state.loop) state.t = 0; else { state.t = state.plan.duration; state.playing = false; playBtn.textContent = '▶ Speak'; } }
+      const ev = state.plan.events.find(e => state.t >= e.start && state.t <= e.end);
+      if (ev) {
+        const u = clamp((state.t - ev.start) / Math.max(0.001, ev.end - ev.start), 0, 1);
+        if (ev.type !== prevEventType) { if (ev.boundary) { state.boundary = ev.boundary; hitBoundary = ev.boundary.startsWith('.'); } if (ev.type === 'exhale' && !state.reduced && Math.random() < 0.72) state.blinkTimer = 0.14; prevEventType = ev.type; }
+        if (ev.type === 'inhale') { activePhase = 'inhale'; targetBreath = Math.sin(u * Math.PI); targetPitch = 0.12 * u; }
+        else if (ev.type === 'word') {
+          activePhase = 'phonate'; const syl = ev.syllables.find(s => state.t >= s.start && state.t <= s.end) || ev.syllables[ev.syllables.length - 1];
+          const su = clamp((state.t - syl.start) / Math.max(0.001, syl.end - syl.start), 0, 1), attack = su < 0.25 ? su / 0.25 : 1 - (su - 0.25) / 0.75 * 0.62;
+          targetEnv = syl.amp * Math.sin(clamp(attack, 0, 1) * Math.PI * 0.5); targetPitch = syl.pitch; targetOpen = syl.openness; targetBreath = 0.18 + targetEnv * 0.22;
+        } else if (ev.type === 'hold') { activePhase = 'hold'; targetEnv = 0.04; targetBreath = 0.35 * (1 - 0.3 * u); targetPitch = 0.16; }
+        else if (ev.type === 'sigh') { activePhase = 'hold'; targetEnv = 0.12 * Math.sin(u * Math.PI); targetBreath = 0.92 * Math.sin(u * Math.PI); targetPitch = -0.35 * u; }
+        else if (ev.type === 'exhale') { activePhase = 'hold'; targetBreath = 0.45 * (1 - u); targetPitch = -0.25 * (1 - u); }
+      }
+      updateTranscriptHighlight(state.t);
+    }
+    state.phase = activePhase;
+    state.env += (targetEnv - state.env) * (1 - Math.exp(-rawDt / (targetEnv > state.env ? 0.022 : 0.095)));
+    state.lagEnv += (state.env - state.lagEnv) * (1 - Math.exp(-rawDt / 0.028));
+    state.pitch += (targetPitch - state.pitch) * (1 - Math.exp(-rawDt / 0.09));
+    state.openness += (targetOpen - state.openness) * (1 - Math.exp(-rawDt / 0.06));
+    state.breath += (targetBreath - state.breath) * (1 - Math.exp(-rawDt / 0.08));
+    synth.update(state.env, state.pitch, state.openness, state.breath);
+    let openLid = 1;
+    if (!state.reduced) {
+      if (state.blinkTimer > 0) { state.blinkTimer = Math.max(0, state.blinkTimer - rawDt); const b = state.blinkTimer / 0.14; openLid = Math.max(0.08, b > 0.5 ? 1 - (1 - b) * 2 : b * 2); }
+      else { state.nextBlink -= rawDt; if (state.nextBlink <= 0 && activePhase !== 'phonate') { state.blinkTimer = 0.14; state.nextBlink = 3.2 + Math.random() * 2.8; } }
+    }
+    const sp = state.sp, slowBreath = Math.sin(state.globalT * 1.65) * 0.022;
+    if (state.reduced) {
+      sp.gx.target = 0; sp.gy.target = 0; sp.roll.target = 0; sp.py.target = 0; sp.gap.target = 1.1; sp.scale.target = 1; sp.bend.target = 0;
+      sp.lH.target = 0.94 + state.env * 0.12; sp.rH.target = 0.94 + state.env * 0.12; sp.lW.target = 0.62; sp.rW.target = 0.62; sp.sheen.target = clamp(0.18 + state.env * 0.72 + state.breath * 0.2, 0, 1);
+    } else if (activePhase === 'yield') {
+      const yFade = clamp(state.yieldT / 0.12, 0, 1);
+      sp.lH.target = lerp(0.92, 0.84, yFade); sp.rH.target = lerp(0.92, 0.84, yFade); sp.lW.target = lerp(0.62, 0.80, yFade); sp.rW.target = lerp(0.62, 0.80, yFade);
+      sp.gx.target = 0; sp.gy.target = -0.05; sp.roll.target = 0; sp.py.target = 0.03; sp.gap.target = 1.04; sp.scale.target = 1.05; sp.bend.target = 0.08; sp.sheen.target = Math.max(0, 0.4 - state.yieldT * 0.8);
+    } else if (activePhase === 'inhale') {
+      sp.lH.target = 1.02 + state.breath * 0.08; sp.rH.target = 1.02 + state.breath * 0.08; sp.lW.target = 0.66 + state.breath * 0.04; sp.rW.target = 0.66 + state.breath * 0.04;
+      sp.py.target = -0.08 * state.breath; sp.gap.target = 1.05; sp.gx.target = 0; sp.gy.target = -0.1 * state.breath; sp.roll.target = 0.8 * state.breath; sp.scale.target = 1.02; sp.bend.target = 0.12 * state.breath; sp.sheen.target = 0.32 * state.breath;
+    } else if (activePhase === 'phonate') {
+      const vowelW = (state.openness - 0.5) * 0.16;
+      sp.lH.target = 0.92 + state.env * 0.44; sp.rH.target = 0.92 + state.lagEnv * 0.40; sp.lW.target = 0.62 - state.env * 0.08 + vowelW; sp.rW.target = 0.62 - state.lagEnv * 0.07 + vowelW * 0.9;
+      sp.py.target = -0.05 * state.env - 0.06 * Math.max(0, state.pitch); sp.gx.target = state.pitch > 0.3 ? 0.24 * state.pitch : Math.sin(state.globalT * 0.9) * 0.06;
+      sp.gy.target = -0.26 * state.pitch; sp.roll.target = state.pitch * 4.8 + Math.sin(state.globalT * 1.7) * 1.4; sp.gap.target = 1.1 + state.env * 0.04; sp.scale.target = 1 + state.env * 0.03;
+      sp.bend.target = state.pitch > 0.4 ? 0.14 : 0; sp.sheen.target = clamp(0.16 + state.env * 0.72 + Math.max(0, state.pitch) * 0.2, 0, 1);
+    } else if (activePhase === 'hold') {
+      const isMessageHold = state.boundary === '.messageBoundary';
+      sp.lH.target = isMessageHold ? 0.88 + slowBreath : 0.90 + state.breath * 0.06; sp.rH.target = isMessageHold ? 0.88 + slowBreath : 0.90 + state.breath * 0.06;
+      sp.lW.target = 0.64; sp.rW.target = 0.64; sp.py.target = 0.04 * (1 - state.breath); sp.gx.target = isMessageHold ? 0.25 : 0; sp.gy.target = isMessageHold ? -0.15 : 0.06 * (1 - state.breath);
+      sp.roll.target = isMessageHold ? 2.4 : 0; sp.gap.target = 1.1; sp.scale.target = 1.0; sp.bend.target = 0; sp.sheen.target = 0.18 + state.breath * 0.22;
+    } else {
+      sp.lH.target = 1.0 + slowBreath; sp.rH.target = 1.0 + slowBreath; sp.lW.target = 0.62; sp.rW.target = 0.62; sp.gx.target = 0; sp.gy.target = 0; sp.roll.target = 0; sp.py.target = 0; sp.gap.target = 1.1; sp.scale.target = 1; sp.bend.target = 0; sp.sheen.target = 0;
+    }
+    for (const key in sp) sp[key].step(rawDt);
+    const v2Pose = { gx: sp.gx.x, gy: sp.gy.x, px: 0, py: sp.py.x, roll: sp.roll.x, gap: sp.gap.x, scale: sp.scale.x, sheen: sp.sheen.x, tone: activeTone, eye: [{ w: sp.lW.x, h: sp.lH.x, open: openLid, bend: sp.bend.x, rot: 0, dx: 0, dy: 0 }, { w: sp.rW.x, h: sp.rH.x, open: openLid, bend: sp.bend.x, rot: 0, dx: 0, dy: 0 }] };
+    const v1Pose = { gx: 0, gy: 0, px: 0, py: state.reduced ? 0 : -0.05 * state.env, roll: state.reduced ? 0 : 2.4 * Math.sin(state.globalT * (TAU / 3.7)), gap: 1.1, scale: 1, sheen: 0, tone: 'warm', eye: [{ w: 0.62 - 0.1 * state.env, h: 0.93 + 0.5 * state.env, open: openLid, bend: 0, rot: 0, dx: 0, dy: 0 }, { w: 0.62 - 0.09 * state.lagEnv, h: 0.93 + 0.46 * state.lagEnv, open: openLid, bend: 0, rot: 0, dx: 0, dy: 0 }] };
+    heroRig.render(v2Pose); notchRig.render(v2Pose); v2Rig.render(v2Pose); v1Rig.render(v1Pose);
+    acousticHalo.style.opacity = clamp(sp.sheen.x * 0.95, 0, 0.9).toFixed(3);
+    acousticHalo.style.transform = `scale(${(0.92 + state.env * 0.22 + state.breath * 0.08).toFixed(3)})`;
+    notchLipGlow.style.opacity = clamp(sp.sheen.x * 0.85, 0, 0.85).toFixed(3);
+    const barWeights = [0.65, 1.0, 0.85, 0.55];
+    notchBars.forEach((bar, i) => { const energy = i < 2 ? state.env : state.lagEnv; bar.style.transform = `scaleY(${(state.reduced ? 1 + energy * 0.8 : 0.7 + energy * 2.5 * barWeights[i] + state.breath * 0.4).toFixed(2)})`; bar.style.opacity = (0.35 + energy * 0.65).toFixed(2); });
+    phasePills.forEach(p => p.classList.toggle('on', p.dataset.phase === activePhase));
+    notchPhaseLabel.textContent = `SPEAKING · ${activePhase.toUpperCase()}`;
+    inflectionReadout.textContent = state.pitch > 0.35 ? 'CONTOUR: RISING (?)' : state.pitch < -0.25 ? 'CONTOUR: FALLING (.)' : activePhase === 'inhale' ? 'CONTOUR: INHALE' : activePhase === 'yield' ? 'CONTOUR: YIELD → LISTEN' : 'CONTOUR: NEUTRAL';
+    mPhase.textContent = activePhase.toUpperCase(); mFormant.textContent = `${state.openness.toFixed(2)} open`; mLag.textContent = state.reduced ? '0 ms' : '28 ms'; mBoundary.textContent = state.boundary;
+    state.scope.shift(); state.scope.push({ env: state.env, pitch: state.pitch, breath: state.breath, boundary: hitBoundary }); drawScope();
+    requestAnimationFrame(tick);
+  }
+  loadScenario(0); requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

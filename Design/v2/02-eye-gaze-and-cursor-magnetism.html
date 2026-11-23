@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="v2-pillar" content="Eyes & Presence" />
+  <meta name="v2-title" content="Eye Gaze & Cursor Magnetism" />
+  <meta name="v2-summary" content="Oko's eyes evolve from reactive pointer tracking into an anticipatory perceptual instrument—leading fast cursor flicks with ballistic saccades, converging in near-field notch magnetism, and arbitrating between pointer, typing caret, and screen signals." />
+  <title>Oko v2 — Eye Gaze & Cursor Magnetism</title>
+  <style>
+    :root { --ground: #000000; --ink: #F4F3EE; --ink-70: rgba(244, 243, 238, 0.70); --ink-56: rgba(244, 243, 238, 0.56); --ink-30: rgba(244, 243, 238, 0.30); --ink-14: rgba(244, 243, 238, 0.14); --ink-08: rgba(244, 243, 238, 0.08); --amber: #F2B25C; --red: #FF6A6A; --green: #71D69A; --desk-bg: #0A0A0B; --desk-grid: rgba(244, 243, 238, 0.032); --win-bg: rgba(17, 17, 19, 0.88); --win-bar: rgba(24, 24, 26, 0.92); --win-border: rgba(244, 243, 238, 0.10); --win-text: #F4F3EE; --win-muted: #898885; --win-faint: #55544F; --glass-bg: rgba(14, 14, 15, 0.78); --glass-border: rgba(244, 243, 238, 0.12); --menubar-bg: rgba(10, 10, 11, 0.72); --menubar-text: rgba(244, 243, 238, 0.76); --shadow-win: 0 24px 60px rgba(0, 0, 0, 0.52); --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Geist", "Inter", system-ui, sans-serif; --font-mono: ui-monospace, "SF Mono", "Geist Mono", Menlo, Monaco, monospace; --r-island: 22px; --r-card: 12px; --r-ctrl: 9px; }
+    html[data-theme="light"] { --desk-bg: #F4F3EE; --desk-grid: rgba(11, 11, 12, 0.045); --win-bg: rgba(255, 255, 255, 0.92); --win-bar: rgba(247, 246, 242, 0.95); --win-border: rgba(11, 11, 12, 0.10); --win-text: #0B0B0C; --win-muted: #5E5D59; --win-faint: #8F8E88; --glass-bg: rgba(18, 18, 20, 0.86); --glass-border: rgba(244, 243, 238, 0.14); --menubar-bg: rgba(244, 243, 238, 0.78); --menubar-text: rgba(11, 11, 12, 0.78); --shadow-win: 0 22px 54px rgba(11, 11, 12, 0.10); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--desk-bg); color: var(--win-text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; user-select: none; transition: background 240ms ease, color 240ms ease; }
+    .desktop { position: relative; width: 100vw; height: 100vh; overflow: hidden; background-image: linear-gradient(to right, var(--desk-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--desk-grid) 1px, transparent 1px); background-size: 48px 48px; }
+    .menubar { position: fixed; top: 0; left: 0; right: 0; height: 32px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; background: var(--menubar-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--win-border); font-size: 12px; font-weight: 500; color: var(--menubar-text); z-index: 30; pointer-events: auto; }
+    .menubar-left, .menubar-right { display: flex; align-items: center; gap: 14px; }
+    .menubar-brand { font-weight: 600; letter-spacing: -0.01em; color: var(--win-text); }
+    .menubar-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--win-border); background: transparent; color: var(--menubar-text); font-family: var(--font-mono); font-size: 10.5px; cursor: pointer; transition: background 140ms ease, color 140ms ease, transform 120ms ease; }
+    .menubar-pill:hover { background: var(--ink-08); color: var(--win-text); }
+    .menubar-pill:active { transform: scale(0.95); }
+    .menubar-pill.active { background: var(--win-text); color: var(--desk-bg); border-color: transparent; }
+    .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.85; }
+    .notch-anchor { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+    .notch-shell { position: relative; pointer-events: auto; background: #000000; color: var(--ink); border-radius: 0 0 14px 14px; min-width: 248px; transition: border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1), background 280ms ease; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28); will-change: transform, width; }
+    .notch-shell.expanded { border-radius: 0 0 var(--r-island) var(--r-island); background: transparent; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.56); }
+    .notch-band { position: relative; height: 36px; background: #000000; border-radius: 0 0 14px 14px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 12px; z-index: 2; transition: border-radius 240ms ease, padding 220ms ease; }
+    .notch-shell.expanded .notch-band { border-radius: 0; padding: 0 18px; }
+    .notch-ear { position: absolute; top: 0; width: 12px; height: 12px; pointer-events: none; fill: #000000; }
+    .notch-ear.left { left: -11.5px; }
+    .notch-ear.right { right: -11.5px; transform: scaleX(-1); }
+    .notch-shoulder { display: flex; align-items: center; height: 100%; min-width: 44px; }
+    .notch-shoulder.left { justify-content: flex-start; gap: 8px; }
+    .notch-shoulder.right { justify-content: flex-end; gap: 7px; }
+    .camera-well { width: 112px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .camera-lens { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #1F2633 0%, #090B0E 65%, #000 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+    #notchEyesCanvas { width: 34px; height: 22px; display: block; }
+    .notch-cue { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.03em; color: var(--ink-56); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+    .notch-cue-pill { width: 5px; height: 8px; border-radius: 99px; transform: rotate(6deg); background: var(--ink-56); transition: background 180ms ease, transform 180ms ease; }
+    .notch-cue-pill.amber { background: var(--amber); } .notch-cue-pill.red { background: var(--red); } .notch-cue-pill.active { background: var(--ink); }
+    .notch-drawer { overflow: hidden; max-height: 0; opacity: 0; border-radius: 0 0 var(--r-island) var(--r-island); background: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0.56) 100%); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); transition: max-height 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease; }
+    .notch-shell.expanded .notch-drawer { max-height: 220px; opacity: 1; }
+    .notch-drawer-inner { width: 420px; padding: 12px 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .notch-status-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ink-70); }
+    .notch-status-main { display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--ink); }
+    .notch-telemetry-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .notch-metric { background: rgba(244, 243, 238, 0.06); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+    .notch-metric-k { font-family: var(--font-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-56); }
+    .notch-metric-v { font-family: var(--font-mono); font-size: 12px; color: var(--ink); }
+    .notch-drop-hint { display: none; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; background: rgba(244, 243, 238, 0.09); border: 1px dashed rgba(244, 243, 238, 0.28); font-size: 12px; color: var(--ink); }
+    .notch-shell.drop-armed .notch-drop-hint { display: flex; }
+    #xrayCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 45; }
+    .stage-windows { position: relative; width: 100%; height: 100%; padding: 86px 28px 148px; display: grid; grid-template-columns: minmax(320px, 1.25fr) minmax(270px, 0.9fr); gap: 24px; max-width: 1180px; margin: 0 auto; align-items: start; z-index: 10; }
+    .mac-window { background: var(--win-bg); border: 1px solid var(--win-border); border-radius: 14px; box-shadow: var(--shadow-win); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); overflow: hidden; transition: border-color 180ms ease, box-shadow 220ms ease, background 240ms ease; }
+    .mac-window.focused-attractor { border-color: rgba(244, 243, 238, 0.24); }
+    html[data-theme="light"] .mac-window.focused-attractor { border-color: rgba(11, 11, 12, 0.24); }
+    .win-titlebar { height: 36px; padding: 0 14px; background: var(--win-bar); border-bottom: 1px solid var(--win-border); display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--win-muted); }
+    .win-dots { display: flex; gap: 7px; align-items: center; }
+    .win-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--win-border); }
+    .win-title { font-family: var(--font-mono); font-size: 11px; color: var(--win-text); opacity: 0.85; }
+    .win-badge { font-family: var(--font-mono); font-size: 10px; color: var(--win-muted); padding: 2px 7px; border-radius: 6px; background: var(--ink-08); }
+    .editor-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .editor-hint { font-size: 11.5px; color: var(--win-muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .editor-surface { position: relative; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.72; color: var(--win-text); background: rgba(128, 128, 124, 0.06); border: 1px solid var(--win-border); border-radius: 10px; padding: 12px 14px; min-height: 190px; outline: none; white-space: pre-wrap; word-break: break-word; user-select: text; cursor: text; caret-color: var(--win-text); }
+    .editor-surface:focus { border-color: var(--win-muted); }
+    .editor-footer { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: var(--win-muted); }
+    .lab-body { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .lab-section-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--win-muted); margin-bottom: 8px; }
+    .drag-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--win-border); background: rgba(128, 128, 124, 0.07); cursor: grab; transition: transform 140ms ease, background 140ms ease, border-color 140ms ease; }
+    .drag-card:hover { background: rgba(128, 128, 124, 0.13); border-color: var(--win-muted); }
+    .drag-card:active { cursor: grabbing; transform: scale(0.98); }
+    .drag-card-meta { display: flex; align-items: center; gap: 10px; }
+    .drag-icon { width: 28px; height: 28px; border-radius: 7px; background: var(--ink-08); display: grid; place-items: center; font-family: var(--font-mono); font-size: 10px; color: var(--win-text); }
+    .drag-name { font-size: 12.5px; font-weight: 500; } .drag-sub { font-size: 11px; color: var(--win-muted); } .drag-handle { font-family: var(--font-mono); font-size: 10px; color: var(--win-muted); }
+    .signal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .signal-btn { display: flex; align-items: center; gap: 8px; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--win-border); background: rgba(128, 128, 124, 0.06); color: var(--win-text); font-family: var(--font-sans); font-size: 12px; font-weight: 500; cursor: pointer; transition: background 140ms ease, transform 120ms ease, border-color 140ms ease; }
+    .signal-btn:hover { background: rgba(128, 128, 124, 0.13); } .signal-btn:active { transform: scale(0.96); }
+    .signal-pill { width: 6px; height: 11px; border-radius: 99px; transform: rotate(5deg); flex-shrink: 0; }
+    .signal-pill.amber { background: var(--amber); } .signal-pill.red { background: var(--red); }
+    .focus-bars { display: flex; flex-direction: column; gap: 7px; }
+    .focus-bar-row { display: grid; grid-template-columns: 64px 1fr 34px; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 10px; color: var(--win-muted); }
+    .focus-bar-track { height: 5px; border-radius: 99px; background: rgba(128, 128, 124, 0.14); overflow: hidden; }
+    .focus-bar-fill { height: 100%; width: 0%; border-radius: 99px; background: var(--win-text); transition: width 90ms linear; }
+    .focus-bar-fill.amber { background: var(--amber); } .focus-bar-fill.red { background: var(--red); }
+    .drag-ghost { position: fixed; top: 0; left: 0; z-index: 80; pointer-events: none; display: none; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.88); color: var(--ink); border: 1px solid rgba(244, 243, 238, 0.24); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45); font-size: 12px; font-weight: 500; transform: translate(-50%, -50%); }
+    .drag-ghost.visible { display: flex; }
+    .desktop-toast { position: fixed; top: 56px; right: 24px; z-index: 55; width: 268px; padding: 12px 14px; border-radius: 13px; background: rgba(14, 14, 15, 0.90); color: var(--ink); border: 1px solid rgba(244, 243, 238, 0.14); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); display: flex; align-items: flex-start; gap: 10px; opacity: 0; transform: translateX(18px) scale(0.97); pointer-events: none; transition: opacity 220ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .desktop-toast.show { opacity: 1; transform: translateX(0) scale(1); pointer-events: auto; }
+    .toast-title { font-size: 12px; font-weight: 600; margin-bottom: 2px; } .toast-sub { font-size: 11px; color: var(--ink-56); line-height: 1.4; }
+    .demo-cursor { position: fixed; top: 0; left: 0; width: 18px; height: 22px; z-index: 90; pointer-events: none; opacity: 0; transition: opacity 180ms ease; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45)); }
+    .demo-cursor.visible { opacity: 1; }
+    .hero-loupe { position: fixed; left: 20px; bottom: 18px; z-index: 50; width: 244px; background: #000000; color: var(--ink); border-radius: var(--r-island); border: 1px solid rgba(244, 243, 238, 0.12); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.50); overflow: hidden; }
+    .loupe-head { display: flex; align-items: center; justify-content: space-between; padding: 9px 13px 0; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-56); }
+    .loupe-toggle { background: transparent; border: none; color: var(--ink-56); font-family: var(--font-mono); font-size: 9.5px; cursor: pointer; padding: 2px 6px; border-radius: 5px; transition: background 120ms ease, color 120ms ease; }
+    .loupe-toggle:hover { background: var(--ink-08); color: var(--ink); } .loupe-toggle.active { color: var(--ink); background: var(--ink-14); }
+    #heroEyesCanvas { width: 244px; height: 112px; display: block; cursor: pointer; }
+    .loupe-foot { display: flex; align-items: center; justify-content: space-between; padding: 0 13px 10px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-56); }
+    .loupe-foot strong { color: var(--ink); font-weight: 500; }
+    .control-dock { position: fixed; right: 20px; bottom: 18px; z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+    .tuner-panel { width: 320px; padding: 14px 16px; border-radius: 16px; background: var(--glass-bg); color: var(--ink); border: 1px solid var(--glass-border); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48); display: none; flex-direction: column; gap: 11px; }
+    .tuner-panel.open { display: flex; }
+    .tuner-header { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-56); }
+    .tuner-row { display: flex; flex-direction: column; gap: 5px; }
+    .tuner-row-top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-70); }
+    .tuner-row-top span:last-child { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink); }
+    .tuner-panel input[type="range"] { width: 100%; accent-color: var(--ink); height: 3px; cursor: pointer; }
+    .tuner-switches { display: flex; gap: 6px; padding-top: 4px; }
+    .tuner-chip { flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(244, 243, 238, 0.14); background: transparent; color: var(--ink-70); font-family: var(--font-mono); font-size: 10px; cursor: pointer; transition: background 120ms ease, color 120ms ease; }
+    .tuner-chip:hover { background: var(--ink-08); color: var(--ink); } .tuner-chip.active { background: var(--ink); color: #000000; border-color: transparent; }
+    .dock-bar { display: flex; align-items: center; gap: 5px; padding: 6px; border-radius: 14px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42); flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 296px); }
+    .dock-btn { padding: 7px 11px; border-radius: var(--r-ctrl); border: none; background: transparent; color: var(--ink-70); font-family: var(--font-sans); font-size: 12px; font-weight: 500; cursor: pointer; transition: background 130ms ease, color 130ms ease, transform 110ms ease; white-space: nowrap; }
+    .dock-btn:hover { background: var(--ink-08); color: var(--ink); } .dock-btn:active { transform: scale(0.94); } .dock-btn.active { background: var(--ink); color: #000000; }
+    .dock-sep { width: 1px; height: 18px; background: rgba(244, 243, 238, 0.14); margin: 0 3px; }
+    @media (max-width: 820px) { .stage-windows { grid-template-columns: 1fr; padding: 72px 16px 176px; overflow-y: auto; } .hero-loupe { width: 186px; } #heroEyesCanvas { width: 186px; height: 86px; } .dock-bar { max-width: calc(100vw - 224px); } }
+  </style>
+</head>
+<body>
+  <div class="desktop" id="desktop">
+    <header class="menubar">
+      <div class="menubar-left"><span class="menubar-brand">Oko v2</span><span>Eye Gaze &amp; Cursor Magnetism</span></div>
+      <div class="menubar-right">
+        <button class="menubar-pill active" id="btnXray" title="Toggle X-Ray physics vectors (X)"><span class="pill-dot"></span>X-Ray</button>
+        <button class="menubar-pill" id="btnTheme" title="Toggle Obsidian / Paper desktop">Paper</button>
+      </div>
+    </header>
+    <div class="notch-anchor" id="notchAnchor">
+      <div class="notch-shell" id="notchShell">
+        <svg class="notch-ear left" viewBox="0 0 12 12"><path d="M12,0 L12,12 C12,5.37 6.63,0 0,0 Z"/></svg>
+        <svg class="notch-ear right" viewBox="0 0 12 12"><path d="M12,0 L12,12 C12,5.37 6.63,0 0,0 Z"/></svg>
+        <div class="notch-band" id="notchBand">
+          <div class="notch-shoulder left"><canvas id="notchEyesCanvas" width="68" height="44"></canvas></div>
+          <div class="camera-well"><div class="camera-lens"></div></div>
+          <div class="notch-shoulder right"><div class="notch-cue" id="notchCue"><span id="notchCueText">FAR</span><span class="notch-cue-pill" id="notchCuePill"></span></div></div>
+        </div>
+        <div class="notch-drawer" id="notchDrawer">
+          <div class="notch-drawer-inner">
+            <div class="notch-status-row"><div class="notch-status-main"><span id="notchStatusLabel">Following pointer · Smooth pursuit</span></div><span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-56)" id="notchZoneBadge">CAPTURE WELL</span></div>
+            <div class="notch-drop-hint" id="notchDropHint"><span>Release to attach <strong>architecture-v2.pdf</strong></span><span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-56)">LOCKED</span></div>
+            <div class="notch-telemetry-grid">
+              <div class="notch-metric"><span class="notch-metric-k">Lead Vector</span><span class="notch-metric-v" id="metricLead">0 px</span></div>
+              <div class="notch-metric"><span class="notch-metric-k">Vergence</span><span class="notch-metric-v" id="metricVergence">0.0%</span></div>
+              <div class="notch-metric"><span class="notch-metric-k">Focus Owner</span><span class="notch-metric-v" id="metricOwner">POINTER</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <canvas id="xrayCanvas"></canvas>
+    <main class="stage-windows">
+      <section class="mac-window" id="editorWindow">
+        <div class="win-titlebar"><div class="win-dots"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span></div><span class="win-title">IslandController.swift</span><span class="win-badge" id="caretBadge">CARET IDLE</span></div>
+        <div class="editor-body">
+          <div class="editor-hint"><span>Click &amp; type here while leaving your mouse still — Oko shifts gaze to your caret.</span></div>
+          <div class="editor-surface" id="codeEditor" contenteditable="true" spellcheck="false">// Oko v2 — Perceptual Gaze Arbitration
+struct GazeTarget {
+    var position: CGPoint
+    var velocity: CGVector
+    var leadTime: TimeInterval = 0.115
+
+    func predictedPoint() -&gt; CGPoint {
+        CGPoint(
+            x: position.x + velocity.dx * leadTime,
+            y: position.y + velocity.dy * leadTime
+        )
+    }
+}</div>
+          <div class="editor-footer"><span id="editorCursorPos">Ln 12, Col 1</span><span>UTF-8 · Swift 6</span></div>
+        </div>
+      </section>
+      <section class="mac-window" id="labWindow">
+        <div class="win-titlebar"><div class="win-dots"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span></div><span class="win-title">Attention &amp; Magnetism</span><span class="win-badge" id="zoneBadge">FAR FIELD</span></div>
+        <div class="lab-body">
+          <div>
+            <div class="lab-section-label">Drag-to-Notch Magnetism</div>
+            <div class="drag-card" id="dragCard"><div class="drag-card-meta"><div class="drag-icon">PDF</div><div><div class="drag-name">architecture-v2.pdf</div><div class="drag-sub">Drag toward the notch to trigger eager lock</div></div></div><span class="drag-handle">DRAG ↑</span></div>
+          </div>
+          <div>
+            <div class="lab-section-label">Peripheral Glance Reflex</div>
+            <div class="signal-grid">
+              <button class="signal-btn" id="btnAmberSignal"><span class="signal-pill amber"></span><span>Access Prompt</span></button>
+              <button class="signal-btn" id="btnRedSignal"><span class="signal-pill red"></span><span>Build Error</span></button>
+            </div>
+          </div>
+          <div>
+            <div class="lab-section-label">Live Attention Arbiter</div>
+            <div class="focus-bars">
+              <div class="focus-bar-row"><span>POINTER</span><div class="focus-bar-track"><div class="focus-bar-fill" id="barPointer"></div></div><span id="valPointer">0%</span></div>
+              <div class="focus-bar-row"><span>CARET</span><div class="focus-bar-track"><div class="focus-bar-fill" id="barCaret"></div></div><span id="valCaret">0%</span></div>
+              <div class="focus-bar-row"><span>DRAG</span><div class="focus-bar-track"><div class="focus-bar-fill" id="barDrag"></div></div><span id="valDrag">0%</span></div>
+              <div class="focus-bar-row"><span>SIGNAL</span><div class="focus-bar-track"><div class="focus-bar-fill amber" id="barSignal"></div></div><span id="valSignal">0%</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <aside class="desktop-toast" id="desktopToast"><span class="signal-pill amber" id="toastPill" style="margin-top:3px"></span><div><div class="toast-title" id="toastTitle">Microphone access requested</div><div class="toast-sub" id="toastSub">Oko glances peripherally toward the signal, then checks back with you.</div></div></aside>
+    <div class="drag-ghost" id="dragGhost"><span style="font-family:var(--font-mono);font-size:10px;opacity:0.6">PDF</span><span>architecture-v2.pdf</span></div>
+    <svg class="demo-cursor" id="demoCursor" viewBox="0 0 18 22"><path d="M1.5 1.5 L1.5 17.5 L5.8 13.4 L9.0 20.2 L11.6 19.0 L8.4 12.2 L14.5 12.2 Z" fill="#000000" stroke="#F4F3EE" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    <aside class="hero-loupe" id="heroLoupe">
+      <div class="loupe-head"><span>4.5× Sphere Loupe</span><button class="loupe-toggle active" id="btnSphereGrid" title="Toggle sphere meridian lines">Sphere</button></div>
+      <canvas id="heroEyesCanvas" width="488" height="224" title="Click to poke"></canvas>
+      <div class="loupe-foot"><span>YAW <strong id="readYaw">0.0°</strong> · PITCH <strong id="readPitch">0.0°</strong></span><span id="readMode">PURSUIT</span></div>
+    </aside>
+    <div class="control-dock">
+      <div class="tuner-panel" id="tunerPanel">
+        <div class="tuner-header"><span>Gaze &amp; Magnetism Physics</span><span style="opacity:0.7">Live Rig</span></div>
+        <div class="tuner-row"><div class="tuner-row-top"><span>Anticipation Lead</span><span id="lblLead">115 ms</span></div><input type="range" id="rngLead" min="0" max="220" value="115" step="5" /></div>
+        <div class="tuner-row"><div class="tuner-row-top"><span>Magnetic Pull</span><span id="lblMag">100%</span></div><input type="range" id="rngMag" min="0" max="150" value="100" step="5" /></div>
+        <div class="tuner-row"><div class="tuner-row-top"><span>Near Vergence</span><span id="lblVerg">100%</span></div><input type="range" id="rngVerg" min="0" max="150" value="100" step="5" /></div>
+        <div class="tuner-row"><div class="tuner-row-top"><span>Saccade Threshold</span><span id="lblSacc">850 px/s</span></div><input type="range" id="rngSacc" min="400" max="1800" value="850" step="50" /></div>
+        <div class="tuner-switches"><button class="tuner-chip active" id="btnGeoCapsule">Capsule</button><button class="tuner-chip" id="btnGeoClassic">Classic</button><button class="tuner-chip" id="btnReduced">Reduce Motion</button></div>
+      </div>
+      <nav class="dock-bar" aria-label="Gaze scenarios">
+        <button class="dock-btn active" data-scenario="free">Free</button>
+        <button class="dock-btn" data-scenario="flick">Fast Flick</button>
+        <button class="dock-btn" data-scenario="magnet">Approach</button>
+        <button class="dock-btn" data-scenario="typing">Typing</button>
+        <button class="dock-btn" data-scenario="drag">Drag Lock</button>
+        <button class="dock-btn" data-scenario="signal">Signal</button>
+        <span class="dock-sep"></span>
+        <button class="dock-btn" id="btnTuner">Tune</button>
+      </nav>
+    </div>
+  </div>
+  <script>
+    (() => {
+      'use strict';
+      const TAU = Math.PI * 2;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+      class Spring {
+        constructor(x, omega, zeta) { this.x = x; this.v = 0; this.target = x; this.omega = omega; this.zeta = zeta; this.baseOmega = omega; this.baseZeta = zeta; }
+        step(dt) { const w = this.omega; this.v += (-2 * this.zeta * w * this.v - w * w * (this.x - this.target)) * dt; this.x += this.v * dt; }
+      }
+      function clipPoly(poly, f) {
+        const out = [];
+        for (let i = 0; i < poly.length; i++) {
+          const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b);
+          if (fa >= 0) out.push(a);
+          if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t)]); }
+        }
+        return out;
+      }
+      const UNIT = 44;
+      const GEOMETRY_PRESETS = { capsule: { ratio: 0.62, gap: 1.10, tilt: 0, slant: 28 }, classic: { ratio: 0.43, gap: 0.92, tilt: 3, slant: 30 } };
+      const TONES = { attention: { colors: ['#FFE08F', '#F5B04C', '#FF8B4A', '#F5B04C'], drift: -0.45 }, failure: { colors: ['#FFA48C', '#FF5A62', '#EE4468', '#FF5A62'], drift: 0.26 } };
+      class OkoGazeRig {
+        constructor() {
+          this.geo = { ...GEOMETRY_PRESETS.capsule }; this.reduced = false; this.t = 0; this.nextBlink = 2800; this.openTarget = [1, 1]; this.openRate = [46, 24]; this.queue = [];
+          this.G = { gx: new Spring(0, 16, 0.86), gy: new Spring(0, 16, 0.86), vergence: new Spring(0, 14, 0.90), roll: new Spring(0, 11, 0.82), scale: new Spring(1, 18, 0.72), gap: new Spring(1, 14, 0.84), px: new Spring(0, 15, 0.82), py: new Spring(0, 16, 0.78), dive: new Spring(0, 14, 0.85) };
+          this.E = [0, 1].map(() => ({ h: new Spring(1, 18, 0.76), w: new Spring(this.geo.ratio, 18, 0.76), rot: new Spring(this.geo.tilt, 16, 0.80), lid: new Spring(0, 20, 0.88), slant: new Spring(0, 16, 0.85), open: new Spring(1, 46, 0.95) }));
+          this.signal = null; this.field = { attention: new Spring(0, 8, 0.95), failure: new Spring(0, 10, 0.92), phase: 0 }; this.modeLabel = 'PURSUIT'; this.saccadeTimer = 0;
+        }
+        setGeometry(name) { this.geo = { ...GEOMETRY_PRESETS[name] }; }
+        setReducedMotion(flag) { this.reduced = flag; const setDamp = (s) => { s.zeta = flag ? Math.max(1.0, s.baseZeta) : s.baseZeta; }; Object.values(this.G).forEach(setDamp); this.E.forEach((e) => Object.values(e).forEach(setDamp)); }
+        at(ms, fn) { this.queue.push({ at: this.t + ms, fn }); this.queue.sort((a, b) => a.at - b.at); }
+        blink({ hold = 36, depth = 0, fast = false } = {}) { if (this.reduced) return; this.openTarget = [depth, depth]; this.openRate = fast ? [64, 34] : [48, 25]; this.at((fast ? 42 : 62) + hold, () => { this.openTarget = [1, 1]; }); }
+        poke() { this.blink({ hold: 65, depth: 0.16 }); this.G.scale.v -= 1.45; this.G.py.v += 0.35; }
+        pop(k = 0.55) { if (!this.reduced) this.G.scale.v += k; }
+        triggerSaccade(jumpDist) { if (this.reduced) return; this.saccadeTimer = 0.17; this.G.gx.omega = 34; this.G.gy.omega = 34; this.modeLabel = 'SACCADE'; if (jumpDist > 0.72) this.blink({ hold: 16, depth: 0.12, fast: true }); }
+        step(dt, inputs) {
+          this.t += dt * 1000;
+          while (this.queue.length && this.queue[0].at <= this.t) this.queue.shift().fn();
+          if (!this.reduced && this.t >= this.nextBlink) { this.blink(); if (Math.random() < 0.15) this.at(210, () => this.blink({ hold: 18 })); this.nextBlink = this.t + 2600 + Math.random() * 3600; }
+          if (this.saccadeTimer > 0) { this.saccadeTimer -= dt; if (this.saccadeTimer <= 0) { this.G.gx.omega = 15; this.G.gy.omega = 15; } }
+          const breath = this.reduced ? 0 : Math.sin(this.t * 0.0017) * 0.018;
+          this.G.gx.target = clamp(this.reduced ? inputs.gx * 0.35 : inputs.gx, -1.08, 1.08);
+          this.G.gy.target = clamp(this.reduced ? inputs.gy * 0.35 : inputs.gy, -0.92, 1.05);
+          this.G.vergence.target = this.reduced ? 0 : clamp(inputs.vergence, 0, 1.4);
+          this.G.roll.target = this.reduced ? 0 : clamp(inputs.roll, -9, 9);
+          this.G.scale.target = 1 + (this.reduced ? 0 : inputs.scaleBoost) + breath;
+          this.G.gap.target = 1 - (this.reduced ? 0 : inputs.vergence * 0.075);
+          this.G.px.target = this.reduced ? 0 : inputs.px; this.G.py.target = this.reduced ? 0 : inputs.py; this.G.dive.target = this.reduced ? 0 : inputs.dive;
+          for (let i = 0; i < 2; i++) {
+            const E = this.E[i]; const nearEyeBoost = (i === 0 ? -inputs.gx : inputs.gx) * 0.025;
+            E.h.target = 1 + inputs.hDelta + breath * 0.6; E.w.target = this.geo.ratio + inputs.wDelta + nearEyeBoost; E.rot.target = this.geo.tilt + inputs.rotDelta; E.lid.target = inputs.lid; E.slant.target = inputs.slant;
+            E.open.target = this.openTarget[i]; E.open.omega = this.openRate[E.open.target < E.open.x ? 0 : 1];
+            for (const k in E) E[k].step(dt);
+          }
+          for (const k in this.G) this.G[k].step(dt);
+          for (const name of ['attention', 'failure']) {
+            const lvl = this.field[name], was = lvl.x; lvl.target = this.signal === name ? 1 : 0; lvl.step(dt);
+            if (!this.reduced) this.field.phase += TONES[name].drift * clamp(lvl.x, 0, 1) * dt + Math.sign(TONES[name].drift) * Math.max(0, lvl.x - was);
+          }
+        }
+        _buildFill(ctx, scaleUnit) {
+          const att = clamp(this.field.attention.x, 0, 1), fail = clamp(this.field.failure.x, 0, 1), level = Math.max(att, fail);
+          if (level < 0.01) return '#F4F3EE';
+          const tone = fail > att ? TONES.failure : TONES.attention, grad = ctx.createLinearGradient(0, -1.2 * scaleUnit, 0, 1.2 * scaleUnit), shift = ((this.field.phase % 1) + 1) % 1;
+          const mixHex = (hex, t) => `rgb(${Math.round(lerp(244, parseInt(hex.slice(1, 3), 16), t))},${Math.round(lerp(243, parseInt(hex.slice(3, 5), 16), t))},${Math.round(lerp(238, parseInt(hex.slice(5, 7), 16), t))})`;
+          grad.addColorStop(0, mixHex(tone.colors[0], level)); grad.addColorStop(clamp(0.35 + 0.15 * Math.sin(shift * TAU), 0.1, 0.9), mixHex(tone.colors[1], level)); grad.addColorStop(clamp(0.70 + 0.15 * Math.cos(shift * TAU), 0.2, 0.95), mixHex(tone.colors[2], level)); grad.addColorStop(1, mixHex(tone.colors[3], level));
+          return grad;
+        }
+        render(ctx, width, height, optical = 'display', showSphere = false) {
+          const micro = optical === 'micro', { G, geo } = this;
+          ctx.clearRect(0, 0, width, height); ctx.save(); ctx.translate(width / 2, height / 2);
+          const pxScale = micro ? (height / (UNIT * 2.05)) : (height / (UNIT * 2.55)); ctx.scale(pxScale, pxScale);
+          const spread = geo.gap / GEOMETRY_PRESETS.classic.gap, R = UNIT * 0.95 * spread, rim = 0.97 * R;
+          const baseYaw = (G.gx.x * (micro ? 0.40 : 0.44)) / spread, pitch = (G.gy.x * (micro ? 0.41 : 0.46)) / spread;
+          const slideX = G.gx.x * (micro ? 0.06 : 0.068) * UNIT, slideY = G.gy.x * (micro ? 0.04 : 0.046) * UNIT;
+          const roll = (G.roll.x * Math.PI) / 180, cr = Math.cos(roll), sr = Math.sin(roll), scale = G.scale.x;
+          if (showSphere && !micro) {
+            ctx.save(); ctx.strokeStyle = 'rgba(244, 243, 238, 0.09)'; ctx.lineWidth = 0.7 / pxScale;
+            ctx.beginPath(); ctx.arc(slideX * 0.35, slideY * 0.35, R * 0.98, 0, TAU); ctx.stroke();
+            const cyw = Math.cos(baseYaw), syw = Math.sin(baseYaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+            const rot3 = (x, y, z) => { const y1 = y * cp + z * sp, z1 = -y * sp + z * cp; return [x * cyw + z1 * syw, y1, -x * syw + z1 * cyw]; };
+            const drawArc = (fn) => { ctx.beginPath(); let started = false; for (let a = -Math.PI / 2; a <= Math.PI / 2 + 0.01; a += 0.12) { const [sx, sy, sz] = fn(a); if (sz < 0) { started = false; continue; } const px = (sx * cr - sy * sr) * scale + slideX * 0.35, py = (sx * sr + sy * cr) * scale + slideY * 0.35; if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py); } ctx.stroke(); };
+            drawArc((a) => rot3(0, Math.sin(a) * R * 0.96, Math.cos(a) * R * 0.96)); drawArc((a) => rot3(Math.sin(a) * R * 0.96, 0, Math.cos(a) * R * 0.96)); ctx.restore();
+          }
+          const half = (geo.gap * G.gap.x * UNIT) / 2, weight = micro ? 1.15 : 1.0, fill = this._buildFill(ctx, UNIT);
+          for (let i = 0; i < 2; i++) {
+            const s = i ? 1 : -1, E = this.E[i], open = clamp(E.open.x, 0, 1.08);
+            let h = UNIT * Math.max(0.05, E.h.x) * (0.07 + 0.93 * open), w = UNIT * Math.max(0.05, E.w.x) * (1 + 0.16 * (1 - open));
+            if (h >= w) w = Math.min(h, w * weight); else h = Math.min(w, h * weight);
+            const eyeYaw = baseYaw - s * (G.vergence.x * 0.135), cyw = Math.cos(eyeYaw), syw = Math.sin(eyeYaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+            const turn = (x, y) => {
+              const d = Math.hypot(x, y), k = d > rim ? rim / d : 1, qx = x * k, qy = y * k, z = Math.sqrt(Math.max(0, R * R - qx * qx - qy * qy));
+              const y1 = qy * cp + z * sp, z1 = -qy * sp + z * cp; let x2 = qx * cyw + z1 * syw, z2 = -qx * syw + z1 * cyw, y2 = y1;
+              if (z2 < 0) { const m = Math.hypot(x2, y2) || 1; x2 *= R / m; y2 *= R / m; }
+              return [x + x2 - qx, y + y2 - qy, z2 / R];
+            };
+            const hx = s * half, hy = 0; if (turn(hx, hy)[2] <= 0.03) continue;
+            const angle = (s * E.rot.x * Math.PI) / 180, ca = Math.cos(angle), sa = Math.sin(angle), afterY = 0.1 * UNIT * E.h.x * (1 - open) + G.dive.x * UNIT;
+            const place = (p) => { const [tx, ty] = turn(hx + p[0] * ca - p[1] * sa, hy + p[0] * sa + p[1] * ca); const x = tx + slideX, y = ty + slideY + afterY; return [(x * cr - y * sr) * scale + G.px.x * UNIT, (x * sr + y * cr) * scale + G.py.x * UNIT]; };
+            const r = Math.min(w, h) / 2, segs = 24, pts = [];
+            if (h >= w) { const dy = h / 2 - r; for (let k = 0; k <= segs; k++) { const a = Math.PI + (k / segs) * Math.PI; pts.push([Math.cos(a) * r, -dy + Math.sin(a) * r]); } for (let k = 0; k <= segs; k++) { const a = (k / segs) * Math.PI; pts.push([Math.cos(a) * r, dy + Math.sin(a) * r]); } }
+            else { const dx = w / 2 - r; for (let k = 0; k <= segs; k++) { const a = -Math.PI / 2 + (k / segs) * Math.PI; pts.push([dx + Math.cos(a) * r, Math.sin(a) * r]); } for (let k = 0; k <= segs; k++) { const a = Math.PI / 2 + (k / segs) * Math.PI; pts.push([-dx + Math.cos(a) * r, Math.sin(a) * r]); } }
+            const projected = pts.map(place); ctx.save();
+            const lid = clamp(E.lid.x, 0, 0.85);
+            if (lid > 0.005) {
+              const far = 3.5 * UNIT; let poly = [[-far, -far], [far, -far], [far, far], [-far, far]];
+              const tan = Math.tan((geo.slant * E.slant.x * (micro ? 0.5 : 1) * Math.PI) / 180), top = -h / 2 - Math.abs(tan) * (w / 2) + lid * (h + Math.abs(tan) * w);
+              poly = clipPoly(poly, (p) => p[1] - (top - tan * p[0] * s)).map(place);
+              if (poly.length > 2) { ctx.beginPath(); ctx.moveTo(poly[0][0], poly[0][1]); for (let k = 1; k < poly.length; k++) ctx.lineTo(poly[k][0], poly[k][1]); ctx.closePath(); ctx.clip(); }
+            }
+            ctx.beginPath(); ctx.moveTo(projected[0][0], projected[0][1]); for (let k = 1; k < projected.length; k++) ctx.lineTo(projected[k][0], projected[k][1]); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.restore();
+          }
+          ctx.restore();
+        }
+      }
+      const rig = new OkoGazeRig();
+      const notchCanvas = document.getElementById('notchEyesCanvas'), notchCtx = notchCanvas.getContext('2d');
+      const heroCanvas = document.getElementById('heroEyesCanvas'), heroCtx = heroCanvas.getContext('2d');
+      const xrayCanvas = document.getElementById('xrayCanvas'), xrayCtx = xrayCanvas.getContext('2d');
+      const notchShell = document.getElementById('notchShell'), notchBand = document.getElementById('notchBand'), notchCueText = document.getElementById('notchCueText'), notchCuePill = document.getElementById('notchCuePill'), notchStatusLabel = document.getElementById('notchStatusLabel'), notchZoneBadge = document.getElementById('notchZoneBadge'), metricLead = document.getElementById('metricLead'), metricVergence = document.getElementById('metricVergence'), metricOwner = document.getElementById('metricOwner');
+      const editorWindow = document.getElementById('editorWindow'), labWindow = document.getElementById('labWindow'), codeEditor = document.getElementById('codeEditor'), caretBadge = document.getElementById('caretBadge'), zoneBadge = document.getElementById('zoneBadge'), editorCursorPos = document.getElementById('editorCursorPos'), dragCard = document.getElementById('dragCard'), dragGhost = document.getElementById('dragGhost'), desktopToast = document.getElementById('desktopToast'), toastPill = document.getElementById('toastPill'), toastTitle = document.getElementById('toastTitle'), toastSub = document.getElementById('toastSub'), demoCursor = document.getElementById('demoCursor');
+      const readYaw = document.getElementById('readYaw'), readPitch = document.getElementById('readPitch'), readMode = document.getElementById('readMode');
+      const bars = { pointer: [document.getElementById('barPointer'), document.getElementById('valPointer')], caret: [document.getElementById('barCaret'), document.getElementById('valCaret')], drag: [document.getElementById('barDrag'), document.getElementById('valDrag')], signal: [document.getElementById('barSignal'), document.getElementById('valSignal')] };
+      const params = { leadMs: 115, magnetism: 1.0, vergence: 1.0, saccadeThresh: 850, xray: true, sphereGrid: true, reduced: false };
+      const ptr = { x: window.innerWidth * 0.48, y: window.innerHeight * 0.45, vx: 0, vy: 0, speed: 0, lastMove: performance.now(), active: false, dragging: false };
+      const caret = { x: window.innerWidth * 0.30, y: window.innerHeight * 0.42, lastType: -99999, active: false };
+      const signal = { x: window.innerWidth - 150, y: 88, kind: null, until: 0, phaseStart: 0 };
+      const notchState = { hovering: false, expanded: false, dwellTimer: null, exitTimer: null, shellShiftX: new Spring(0, 18, 0.80), shellShiftY: new Spring(0, 18, 0.80), shoulderPad: new Spring(0, 16, 0.82) };
+      const focusScreen = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.45, owner: 'IDLE', zone: 'FAR', weights: { pointer: 0, caret: 0, drag: 0, signal: 0 } };
+      let activeScenario = 'free', scenarioClock = 0, syntheticTypingInterval = null;
+      function stopScenario(returnToFree = false) {
+        if (syntheticTypingInterval) { clearInterval(syntheticTypingInterval); syntheticTypingInterval = null; }
+        demoCursor.classList.remove('visible');
+        if (returnToFree && activeScenario !== 'free') { activeScenario = 'free'; document.querySelectorAll('.dock-btn[data-scenario]').forEach((b) => b.classList.toggle('active', b.dataset.scenario === 'free')); if (ptr.dragging) endDrag(false); }
+      }
+      function updatePointer(x, y, isSynthetic = false) {
+        const now = performance.now();
+        if (!isSynthetic && activeScenario !== 'free' && Math.hypot(x - ptr.x, y - ptr.y) > 10) stopScenario(true);
+        const dt = Math.max(0.008, Math.min(0.06, (now - ptr.lastMove) / 1000));
+        ptr.vx = lerp(ptr.vx, clamp((x - ptr.x) / dt, -3600, 3600), 0.38); ptr.vy = lerp(ptr.vy, clamp((y - ptr.y) / dt, -3600, 3600), 0.38);
+        ptr.speed = Math.hypot(ptr.vx, ptr.vy); ptr.x = x; ptr.y = y; ptr.lastMove = now; ptr.active = true;
+        if (ptr.speed > params.saccadeThresh && rig.saccadeTimer <= 0) rig.triggerSaccade(clamp(ptr.speed / 2200, 0.35, 1.0));
+        if (ptr.dragging) { dragGhost.style.left = `${x}px`; dragGhost.style.top = `${y}px`; }
+      }
+      window.addEventListener('pointermove', (e) => updatePointer(e.clientX, e.clientY, false));
+      function openNotch() { clearTimeout(notchState.exitTimer); if (notchState.expanded) return; notchState.expanded = true; notchShell.classList.add('expanded'); rig.pop(0.45); }
+      function scheduleCloseNotch() { clearTimeout(notchState.dwellTimer); clearTimeout(notchState.exitTimer); notchState.exitTimer = setTimeout(() => { if (!notchState.hovering && !ptr.dragging) { notchState.expanded = false; notchShell.classList.remove('expanded'); } }, 220); }
+      notchShell.addEventListener('pointerenter', () => { notchState.hovering = true; clearTimeout(notchState.exitTimer); notchState.dwellTimer = setTimeout(openNotch, 150); });
+      notchShell.addEventListener('pointerleave', () => { notchState.hovering = false; scheduleCloseNotch(); });
+      notchBand.addEventListener('click', () => { if (notchState.expanded) { notchState.expanded = false; notchShell.classList.remove('expanded'); } else openNotch(); });
+      heroCanvas.addEventListener('click', () => rig.poke());
+      function measureCaretPosition() {
+        const sel = window.getSelection(); if (!sel || sel.rangeCount === 0) return;
+        const range = sel.getRangeAt(0).cloneRange(); range.collapse(true); const rects = range.getClientRects();
+        if (rects.length > 0) { caret.x = rects[0].left; caret.y = rects[0].top + rects[0].height * 0.5; }
+        else { const er = codeEditor.getBoundingClientRect(); caret.x = er.left + 24; caret.y = er.top + 32; }
+        const lines = codeEditor.innerText.slice(0, 500).split('\n'); editorCursorPos.textContent = `Ln ${lines.length}, Col ${lines[lines.length - 1].length + 1}`;
+      }
+      ['input', 'keyup', 'click'].forEach(ev => codeEditor.addEventListener(ev, () => { measureCaretPosition(); caret.lastType = performance.now(); caret.active = true; }));
+      function startDrag(x, y) { ptr.dragging = true; dragGhost.classList.add('visible'); dragGhost.style.left = `${x}px`; dragGhost.style.top = `${y}px`; rig.pop(0.5); }
+      function endDrag(droppedOnNotch = false) {
+        ptr.dragging = false; dragGhost.classList.remove('visible'); notchShell.classList.remove('drop-armed');
+        if (droppedOnNotch) { rig.pop(0.85); rig.blink({ hold: 24, fast: true }); notchStatusLabel.textContent = 'Attached architecture-v2.pdf to thread'; }
+        if (!notchState.hovering) scheduleCloseNotch();
+      }
+      dragCard.addEventListener('pointerdown', (e) => { e.preventDefault(); stopScenario(true); startDrag(e.clientX, e.clientY); });
+      window.addEventListener('pointerup', () => { if (!ptr.dragging) return; const nr = notchShell.getBoundingClientRect(); endDrag(ptr.y < nr.bottom + 80 && Math.abs(ptr.x - (nr.left + nr.width / 2)) < nr.width * 0.75); });
+      function fireSignal(kind) {
+        const now = performance.now(); signal.kind = kind; signal.phaseStart = now; signal.until = now + 3800; rig.signal = kind; rig.triggerSaccade(0.8); rig.pop(0.75);
+        signal.x = window.innerWidth - 150; signal.y = 86;
+        toastPill.className = `signal-pill ${kind === 'failure' ? 'red' : 'amber'}`;
+        toastTitle.textContent = kind === 'failure' ? 'Build failed in IslandUI' : 'Screen context requested';
+        toastSub.textContent = kind === 'failure' ? 'Red light sinks from above as Oko glances at the failure, then checks back.' : 'Amber rises from below as Oko glances at the request, then looks back to you.';
+        desktopToast.classList.add('show'); bars.signal[0].className = `focus-bar-fill ${kind === 'failure' ? 'red' : 'amber'}`;
+      }
+      document.getElementById('btnAmberSignal').addEventListener('click', () => fireSignal('attention'));
+      document.getElementById('btnRedSignal').addEventListener('click', () => fireSignal('failure'));
+      const btnXray = document.getElementById('btnXray'); btnXray.addEventListener('click', () => { params.xray = !params.xray; btnXray.classList.toggle('active', params.xray); });
+      window.addEventListener('keydown', (e) => { if (e.target !== codeEditor && e.key.toLowerCase() === 'x') { params.xray = !params.xray; btnXray.classList.toggle('active', params.xray); } });
+      const btnTheme = document.getElementById('btnTheme'); btnTheme.addEventListener('click', () => { const isLight = document.documentElement.dataset.theme === 'light'; document.documentElement.dataset.theme = isLight ? 'dark' : 'light'; btnTheme.textContent = isLight ? 'Paper' : 'Obsidian'; });
+      const btnSphereGrid = document.getElementById('btnSphereGrid'); btnSphereGrid.addEventListener('click', () => { params.sphereGrid = !params.sphereGrid; btnSphereGrid.classList.toggle('active', params.sphereGrid); });
+      const tunerPanel = document.getElementById('tunerPanel'), btnTuner = document.getElementById('btnTuner'); btnTuner.addEventListener('click', () => { btnTuner.classList.toggle('active', tunerPanel.classList.toggle('open')); });
+      const bindRange = (id, lblId, fmt, setter) => { const el = document.getElementById(id), lbl = document.getElementById(lblId); el.addEventListener('input', () => { const v = Number(el.value); setter(v); lbl.textContent = fmt(v); }); };
+      bindRange('rngLead', 'lblLead', (v) => `${v} ms`, (v) => { params.leadMs = v; }); bindRange('rngMag', 'lblMag', (v) => `${v}%`, (v) => { params.magnetism = v / 100; }); bindRange('rngVerg', 'lblVerg', (v) => `${v}%`, (v) => { params.vergence = v / 100; }); bindRange('rngSacc', 'lblSacc', (v) => `${v} px/s`, (v) => { params.saccadeThresh = v; });
+      const btnGeoCapsule = document.getElementById('btnGeoCapsule'), btnGeoClassic = document.getElementById('btnGeoClassic'), btnReduced = document.getElementById('btnReduced');
+      btnGeoCapsule.addEventListener('click', () => { rig.setGeometry('capsule'); btnGeoCapsule.classList.add('active'); btnGeoClassic.classList.remove('active'); });
+      btnGeoClassic.addEventListener('click', () => { rig.setGeometry('classic'); btnGeoClassic.classList.add('active'); btnGeoCapsule.classList.remove('active'); });
+      btnReduced.addEventListener('click', () => { params.reduced = !params.reduced; rig.setReducedMotion(params.reduced); btnReduced.classList.toggle('active', params.reduced); });
+      document.querySelectorAll('.dock-btn[data-scenario]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopScenario(false); activeScenario = btn.dataset.scenario; scenarioClock = 0;
+          document.querySelectorAll('.dock-btn[data-scenario]').forEach((b) => b.classList.toggle('active', b === btn));
+          if (activeScenario === 'free') { demoCursor.classList.remove('visible'); if (ptr.dragging) endDrag(false); }
+          else if (activeScenario === 'typing') {
+            const er = codeEditor.getBoundingClientRect(); ptr.x = window.innerWidth * 0.80; ptr.y = window.innerHeight * 0.56; ptr.vx = 0; ptr.vy = 0; ptr.speed = 0; ptr.lastMove = performance.now() - 3200; demoCursor.classList.add('visible');
+            let col = 0; syntheticTypingInterval = setInterval(() => { col = (col + 1) % 34; caret.x = er.left + 26 + (col % 11) * 18; caret.y = er.top + 38 + Math.floor(col / 11) * 22; caret.lastType = performance.now(); caret.active = true; }, 190);
+          } else if (activeScenario === 'signal') fireSignal('attention');
+          else demoCursor.classList.add('visible');
+        });
+      });
+      function stepScenario(dt) {
+        if (activeScenario === 'free') return; scenarioClock += dt; const W = window.innerWidth, H = window.innerHeight;
+        if (activeScenario === 'flick') {
+          const cycle = scenarioClock % 4.4, targets = [[W * 0.16, H * 0.24], [W * 0.84, H * 0.62], [W * 0.22, H * 0.68], [W * 0.78, H * 0.22]], seg = Math.floor(cycle / 1.1), moveT = smoothstep(0.0, 0.22, (cycle % 1.1) / 1.1);
+          updatePointer(lerp(targets[seg][0], targets[(seg + 1) % 4][0], moveT), lerp(targets[seg][1], targets[(seg + 1) % 4][1], moveT), true);
+        } else if (activeScenario === 'magnet') {
+          const u = (scenarioClock % 5.4) / 5.4; let nx, ny;
+          if (u < 0.36) { const t = smoothstep(0, 0.36, u); nx = lerp(W * 0.32, W * 0.50, t); ny = lerp(H * 0.58, 28, t); }
+          else if (u < 0.68) { const t = (u - 0.36) / 0.32; nx = W * 0.50 + Math.sin(t * TAU) * 58; ny = 30 + Math.sin(t * Math.PI) * 26; }
+          else { const t = smoothstep(0.68, 1.0, u); nx = lerp(W * 0.50, W * 0.32, t); ny = lerp(30, H * 0.58, t); }
+          updatePointer(nx, ny, true);
+        } else if (activeScenario === 'drag') {
+          const u = (scenarioClock % 4.6) / 4.6, cr = dragCard.getBoundingClientRect(), sx = cr.left + cr.width * 0.5, sy = cr.top + cr.height * 0.5;
+          if (u < 0.12) { if (ptr.dragging) endDrag(false); updatePointer(sx, sy, true); }
+          else if (u < 0.62) { if (!ptr.dragging) startDrag(sx, sy); const t = smoothstep(0.12, 0.62, u); updatePointer(lerp(sx, W * 0.50, t), lerp(sy, 54, t), true); }
+          else if (u < 0.80) updatePointer(W * 0.50, 54, true);
+          else if (ptr.dragging) endDrag(true);
+        } else if (activeScenario === 'signal' && performance.now() > signal.until + 700) fireSignal(signal.kind === 'attention' ? 'failure' : 'attention');
+        demoCursor.style.transform = `translate(${ptr.x - 2}px, ${ptr.y - 2}px)`;
+      }
+      let lastTime = performance.now();
+      function resizeXray() { const dpr = Math.min(window.devicePixelRatio || 1, 2); xrayCanvas.width = Math.floor(window.innerWidth * dpr); xrayCanvas.height = Math.floor(window.innerHeight * dpr); xrayCtx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+      resizeXray(); window.addEventListener('resize', resizeXray);
+      function frame(now) {
+        requestAnimationFrame(frame); const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)); lastTime = now; stepScenario(dt);
+        if (now - ptr.lastMove > 28) { const decay = Math.exp(-dt / 0.065); ptr.vx *= decay; ptr.vy *= decay; ptr.speed = Math.hypot(ptr.vx, ptr.vy); }
+        const notchRect = notchBand.getBoundingClientRect(), eyeOriginX = notchRect.left + 32, eyeOriginY = notchRect.top + notchRect.height * 0.5, notchCenterX = notchRect.left + notchRect.width * 0.5, notchCenterY = notchRect.top + notchRect.height * 0.5;
+        const leadSec = (params.leadMs / 1000) * (params.reduced ? 0 : 1), leadDx = clamp(ptr.vx * leadSec, -220, 220), leadDy = clamp(ptr.vy * leadSec, -180, 180), leadX = clamp(ptr.x + leadDx, 16, window.innerWidth - 16), leadY = clamp(ptr.y + leadDy, 16, window.innerHeight - 16);
+        const dxNotch = ptr.x - notchCenterX, dyNotch = ptr.y - notchCenterY, distNotch = Math.hypot(dxNotch, dyNotch), captureRadius = 130, approachRadius = 275;
+        const approachVel = Math.max(0, ptr.vx * (distNotch > 1 ? -dxNotch / distNotch : 0) + ptr.vy * (distNotch > 1 ? -dyNotch / distNotch : 0));
+        const approachIntent = smoothstep(90, 620, approachVel) * (1 - smoothstep(captureRadius, approachRadius + 90, distNotch));
+        const inCapture = distNotch < captureRadius, inApproach = !inCapture && distNotch < approachRadius, zone = inCapture ? 'CAPTURE' : (inApproach ? 'APPROACH' : 'FAR');
+        focusScreen.zone = zone;
+        const nearProx = 1 - smoothstep(42, 235, distNotch), magneticFactor = (nearProx * 0.85 + approachIntent * 0.55) * params.magnetism, magActive = (inCapture || inApproach || ptr.dragging) && !params.reduced;
+        notchState.shellShiftX.target = magActive ? clamp((dxNotch / approachRadius) * 4.5 * params.magnetism, -4.5, 4.5) : 0;
+        notchState.shellShiftY.target = magActive ? clamp((Math.max(0, dyNotch) / approachRadius) * 2.5 * params.magnetism, 0, 2.5) : 0;
+        notchState.shoulderPad.target = magActive ? clamp(magneticFactor * 10 + (ptr.dragging ? 12 : 0), 0, 18) : 0;
+        notchState.shellShiftX.step(dt); notchState.shellShiftY.step(dt); notchState.shoulderPad.step(dt);
+        notchShell.style.transform = `translate3d(${notchState.shellShiftX.x.toFixed(2)}px, ${notchState.shellShiftY.x.toFixed(2)}px, 0)`;
+        notchBand.style.paddingLeft = `${(14 + notchState.shoulderPad.x).toFixed(1)}px`; notchBand.style.paddingRight = `${(14 + notchState.shoulderPad.x).toFixed(1)}px`;
+        if (ptr.dragging && distNotch < approachRadius * 0.92) { notchShell.classList.add('drop-armed'); openNotch(); } else if (!ptr.dragging) notchShell.classList.remove('drop-armed');
+        const ptrIdleMs = now - ptr.lastMove, caretAgeMs = now - caret.lastType, signalActive = now < signal.until;
+        if (!signalActive && rig.signal !== null) { rig.signal = null; desktopToast.classList.remove('show'); }
+        let wPointer = ptr.active ? (1 - smoothstep(1400, 2800, ptrIdleMs)) : 0; if (inCapture || inApproach) wPointer = Math.max(wPointer, 0.85 * (1 - smoothstep(3200, 5200, ptrIdleMs)));
+        let wCaret = caret.active ? (1 - smoothstep(1600, 3400, caretAgeMs)) * 1.18 : 0, wDrag = ptr.dragging ? 2.4 : 0, wSignal = 0;
+        if (signalActive) { const elapsed = now - signal.phaseStart; wSignal = elapsed < 1250 ? 2.6 : (elapsed < 2200 ? 0.45 : 0.12); }
+        const totalW = wPointer + wCaret + wDrag + wSignal;
+        let targetX = notchCenterX, targetY = window.innerHeight * 0.34, owner = 'IDLE';
+        if (totalW > 0.04) {
+          const np = wPointer / totalW, nc = wCaret / totalW, nd = wDrag / totalW, ns = wSignal / totalW;
+          focusScreen.weights = { pointer: np, caret: nc, drag: nd, signal: ns };
+          targetX = leadX * np + caret.x * nc + ptr.x * nd + signal.x * ns; targetY = leadY * np + caret.y * nc + ptr.y * nd + signal.y * ns;
+          if (nd >= np && nd >= nc && nd >= ns) owner = 'DRAG'; else if (ns >= np && ns >= nc) owner = 'SIGNAL'; else if (nc >= np) owner = 'CARET'; else owner = 'POINTER';
+        } else { focusScreen.weights = { pointer: 0, caret: 0, drag: 0, signal: 0 }; targetX = notchCenterX + Math.sin(now * 0.00055) * 90; targetY = window.innerHeight * 0.32 + Math.cos(now * 0.00041) * 35; }
+        focusScreen.owner = owner; focusScreen.x = lerp(focusScreen.x, targetX, 1 - Math.exp(-dt * 16)); focusScreen.y = lerp(focusScreen.y, targetY, 1 - Math.exp(-dt * 16));
+        const normX = clamp((targetX - eyeOriginX) / (window.innerWidth * 0.46), -1, 1), normY = clamp((targetY - eyeOriginY) / (window.innerHeight * 0.62), -0.35, 1);
+        const rimPeek = (inCapture && dyNotch > 18 && Math.abs(dxNotch) < 95) ? clamp((dyNotch - 18) / 110, 0, 0.24) * params.magnetism : 0;
+        const vergenceAmt = clamp((nearProx * 0.95 + (ptr.dragging ? 0.35 : 0)) * params.vergence, 0, 1.35), eagerLift = clamp(approachIntent * 0.75 + (ptr.dragging ? 0.85 : 0), 0, 1), readingCaret = owner === 'CARET' ? 1 : 0;
+        if (rig.saccadeTimer > 0) rig.modeLabel = 'SACCADE'; else if (owner === 'DRAG') rig.modeLabel = 'EAGER LOCK'; else if (owner === 'SIGNAL') rig.modeLabel = 'GLANCE REFLEX'; else if (owner === 'CARET') rig.modeLabel = 'CARET TRACK'; else if (inCapture) rig.modeLabel = 'VERGENCE'; else if (approachIntent > 0.25) rig.modeLabel = 'ANTICIPATE'; else if (owner === 'IDLE') rig.modeLabel = 'REST'; else rig.modeLabel = 'PURSUIT';
+        rig.step(dt, { gx: normX * (owner === 'IDLE' ? 0.32 : 0.96), gy: (normY - 0.16) * (owner === 'IDLE' ? 0.28 : 0.92), vergence: vergenceAmt, roll: normX * 4.5 + (owner === 'CARET' ? -2.2 : 0), scaleBoost: eagerLift * 0.065 + (inCapture ? 0.03 : 0), hDelta: eagerLift * 0.08 - readingCaret * 0.10, wDelta: eagerLift * 0.04 + readingCaret * 0.04, rotDelta: readingCaret * -1.2, lid: readingCaret * 0.11, slant: readingCaret * 0.25, px: clamp(normX * 0.08 * (1 + nearProx), -0.14, 0.14), py: clamp((normY - 0.15) * 0.05 - approachIntent * 0.04, -0.09, 0.10), dive: rimPeek });
+        rig.render(notchCtx, notchCanvas.width, notchCanvas.height, 'micro', false); rig.render(heroCtx, heroCanvas.width, heroCanvas.height, 'display', params.sphereGrid);
+        readYaw.textContent = `${(rig.G.gx.x * 24.5).toFixed(1)}°`; readPitch.textContent = `${(rig.G.gy.x * 22.0).toFixed(1)}°`; readMode.textContent = rig.modeLabel;
+        metricLead.textContent = `${Math.round(Math.hypot(leadDx, leadDy))} px`; metricVergence.textContent = `${Math.round(clamp(rig.G.vergence.x, 0, 1.35) * 100)}%`; metricOwner.textContent = owner;
+        notchCueText.textContent = owner === 'DRAG' ? 'DROP' : (owner === 'SIGNAL' ? (signal.kind === 'failure' ? 'ERR' : 'ASK') : zone);
+        notchCuePill.className = 'notch-cue-pill ' + (signal.kind === 'failure' && signalActive ? 'red' : signal.kind === 'attention' && signalActive ? 'amber' : (inCapture || ptr.dragging ? 'active' : ''));
+        notchZoneBadge.textContent = `${zone} FIELD`; zoneBadge.textContent = `${zone} FIELD`;
+        if (!ptr.dragging) notchStatusLabel.textContent = owner === 'CARET' ? 'Arbitrated to typing caret · IslandController.swift' : owner === 'SIGNAL' ? 'Peripheral glance reflex · Signal acknowledged' : inCapture ? 'Near-field magnetic capture · Binocular vergence' : approachIntent > 0.25 ? 'Anticipating notch approach · Shoulders breathing' : owner === 'IDLE' ? 'Cursor parked · Returning to calm rest' : 'Tracking pointer · Predictive lead active';
+        editorWindow.classList.toggle('focused-attractor', owner === 'CARET'); labWindow.classList.toggle('focused-attractor', owner === 'DRAG' || owner === 'SIGNAL');
+        caretBadge.textContent = owner === 'CARET' ? 'FOCUS OWNER' : (caret.active && caretAgeMs < 3200 ? 'RECENT' : 'CARET IDLE');
+        for (const k of ['pointer', 'caret', 'drag', 'signal']) { const pct = Math.round(focusScreen.weights[k] * 100); bars[k][0].style.width = `${pct}%`; bars[k][1].textContent = `${pct}%`; }
+        renderXray(notchCenterX, notchCenterY, eyeOriginX, eyeOriginY, captureRadius, approachRadius, leadX, leadY, distNotch, approachIntent, owner);
+      }
+      function renderXray(ncx, ncy, eox, eoy, capR, appR, leadX, leadY, distNotch, approachIntent, owner) {
+        const W = window.innerWidth, H = window.innerHeight; xrayCtx.clearRect(0, 0, W, H); if (!params.xray) return;
+        const inkRGB = document.documentElement.dataset.theme === 'light' ? '11, 11, 12' : '244, 243, 238', ctx = xrayCtx; ctx.save();
+        const drawFieldArc = (r, active, label) => { ctx.beginPath(); ctx.arc(ncx, ncy, r, 0.08 * Math.PI, 0.92 * Math.PI); ctx.strokeStyle = active ? `rgba(${inkRGB}, 0.34)` : `rgba(${inkRGB}, 0.09)`; ctx.lineWidth = active ? 1.25 : 1; ctx.setLineDash(active ? [] : [4, 6]); ctx.stroke(); ctx.setLineDash([]); ctx.font = '500 9.5px ui-monospace, SFMono-Regular, Menlo, monospace'; ctx.fillStyle = active ? `rgba(${inkRGB}, 0.65)` : `rgba(${inkRGB}, 0.28)`; ctx.textAlign = 'center'; ctx.fillText(label, ncx, ncy + r + 12); };
+        drawFieldArc(capR, distNotch < capR, 'CAPTURE WELL · VERGENCE'); drawFieldArc(appR, distNotch >= capR && distNotch < appR, 'APPROACH CORRIDOR · ANTICIPATION');
+        if (ptr.active && Math.hypot(leadX - ptr.x, leadY - ptr.y) > 5 && !params.reduced) {
+          ctx.beginPath(); ctx.moveTo(ptr.x, ptr.y); ctx.lineTo(leadX, leadY); ctx.strokeStyle = approachIntent > 0.25 ? 'rgba(242, 178, 92, 0.72)' : `rgba(${inkRGB}, 0.45)`; ctx.lineWidth = 1.25; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+          ctx.beginPath(); ctx.arc(leadX, leadY, 6, 0, TAU); ctx.strokeStyle = approachIntent > 0.25 ? 'rgba(242, 178, 92, 0.85)' : `rgba(${inkRGB}, 0.62)`; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, monospace'; ctx.fillStyle = `rgba(${inkRGB}, 0.55)`; ctx.textAlign = 'left'; ctx.fillText(`+${params.leadMs}ms`, leadX + 10, leadY + 3);
+        }
+        const rayColor = owner === 'SIGNAL' ? (signal.kind === 'failure' ? 'rgba(255, 106, 106, 0.58)' : 'rgba(242, 178, 92, 0.62)') : `rgba(${inkRGB}, ${owner === 'IDLE' ? 0.14 : 0.30})`;
+        ctx.beginPath(); ctx.moveTo(eox, eoy); ctx.lineTo(focusScreen.x, focusScreen.y); ctx.strokeStyle = rayColor; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.beginPath(); ctx.arc(focusScreen.x, focusScreen.y, owner === 'IDLE' ? 5 : 10, 0, TAU); ctx.strokeStyle = rayColor; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(focusScreen.x, focusScreen.y, 2.2, 0, TAU); ctx.fillStyle = rayColor; ctx.fill();
+        if (owner === 'CARET') { ctx.beginPath(); ctx.arc(caret.x, caret.y, 16, 0, TAU); ctx.strokeStyle = `rgba(${inkRGB}, 0.25)`; ctx.setLineDash([2, 3]); ctx.stroke(); ctx.setLineDash([]); }
+        ctx.restore();
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

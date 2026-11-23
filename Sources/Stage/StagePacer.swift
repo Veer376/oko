@@ -242,6 +242,7 @@ final class StagePacer {
     var onArmWait: (@MainActor (StageWaitSpec) -> Void)?
     var onUpdateBeatOpacity: (@MainActor (Int, Double) -> Void)?
     var onClearMarks: (@MainActor (Double) -> Void)?
+    var onClearMarksWithReason: (@MainActor (StageClearReason) -> Void)?
 
     init(clock: any StageClock = LiveStageClock()) {
         self.clock = clock
@@ -366,15 +367,20 @@ final class StagePacer {
         guard !snapshotStale else { return }
         snapshotStale = true
         pendingMarks.removeAll()
-        onClearMarks?(Self.interruptFadeDuration)
+        emitClear(.fade(Self.interruptFadeDuration))
     }
 
-    /// Called on PTT barge-in, Stop, or new conversation: drops all pending beats and fades active marks.
+    /// Called on PTT barge-in, Stop, or new conversation: drops all pending beats and freezes active marks out.
     func stop() {
         generation += 1
         cancelTimers()
         pendingMarks.removeAll()
-        onClearMarks?(Self.interruptFadeDuration)
+        emitClear(.freeze)
+    }
+
+    private func emitClear(_ reason: StageClearReason) {
+        onClearMarksWithReason?(reason)
+        onClearMarks?(reason.duration)
     }
 
     private func scheduleReadingBeat(_ beat: Int, duration: Double) {
@@ -396,7 +402,7 @@ final class StagePacer {
     private func releaseSingleMark(_ mark: StageMark, beat: Int, drawDuration: Double) {
         guard !snapshotStale else { return }
         if case .clear = mark {
-            onClearMarks?(0.22)
+            emitClear(.retract)
             return
         }
         if case .waitFor(let spec) = mark {

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en" data-oko-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="v2-pillar" content="Notch & Surfaces" />
+  <meta name="v2-title" content="Liquid Meniscus — Notch Morph Physics & Spring Choreography" />
+  <meta name="v2-summary" content="Coupled multi-axis RK4 spring physics with dynamic concave meniscus fillets, asymmetric two-beat expansion and slurp-collapse phasing, and mid-flight velocity preservation across Rest, Live, Cue, Expanded, and Collapse." />
+  <title>Oko v2 — Notch Morph Physics &amp; Spring Choreography</title>
+  <style>
+    :root {
+      --ground: #000000; --ink: #F4F3EE; --ink-rgb: 244 243 238; --mute: rgb(244 243 238 / 0.56); --faint: rgb(244 243 238 / 0.30); --hair: rgb(244 243 238 / 0.10); --wash: rgb(244 243 238 / 0.08);
+      --surface: #0D0D0E; --surface-2: #141416; --warn: #F2B25C; --warn-rgb: 242 178 92; --bad: #FF6A6A; --bad-rgb: 255 106 106; --ok: #71D69A; --ok-rgb: 113 214 154; --cool: #6CC4FF; --cool-rgb: 108 196 255; --violet: #A283FF;
+      --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      --voice: "New York", "Iowan Old Style", Georgia, serif;
+      --mono: "SF Mono", "Geist Mono", ui-monospace, Menlo, monospace;
+      --radius: 22px; --radius-card: 12px; --radius-control: 9px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; background: #08080A; color: var(--ink); font-family: var(--ui); font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    .page { max-width: 1280px; margin: 0 auto; padding: 24px 24px 48px; display: flex; flex-direction: column; gap: 20px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--hair); }
+    .topbar__meta { display: flex; flex-direction: column; gap: 4px; max-width: 720px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 500 10.5px var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--mute); }
+    .eyebrow__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px rgb(var(--ok-rgb) / 0.7); }
+    h1 { margin: 0; font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+    .subtitle { margin: 0; font-size: 13px; color: var(--mute); }
+    .topbar__toggles { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; align-items: center; padding: 3px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--hair); gap: 2px; }
+    .pill-btn { height: 26px; padding: 0 10px; border-radius: 999px; font: 500 11.5px var(--mono); color: var(--mute); transition: background 0.16s ease, color 0.16s ease; }
+    .pill-btn:hover { color: var(--ink); } .pill-btn[aria-pressed="true"] { background: rgb(var(--ink-rgb) / 0.14); color: var(--ink); }
+    .toggle-btn { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--hair); background: var(--surface-2); display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; color: var(--mute); transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease; }
+    .toggle-btn:hover { color: var(--ink); border-color: rgb(var(--ink-rgb) / 0.22); }
+    .toggle-btn[aria-pressed="true"] { color: var(--ink); background: rgb(var(--warn-rgb) / 0.14); border-color: rgb(var(--warn-rgb) / 0.45); }
+    .studio { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+    @media (max-width: 1020px) { .studio { grid-template-columns: 1fr; } }
+    .stage-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .mac-frame { position: relative; width: 100%; height: 520px; border-radius: 18px; border: 1px solid rgb(var(--ink-rgb) / 0.14); background: radial-gradient(120% 85% at 15% 0%, #2a2838 0%, transparent 58%), radial-gradient(95% 80% at 88% 12%, #1d2633 0%, transparent 55%), radial-gradient(80% 70% at 50% 95%, #1a1822 0%, transparent 65%), #111115; overflow: hidden; box-shadow: 0 32px 80px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.08); user-select: none; }
+    .mac-frame::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, rgb(255 255 255 / 0.045), transparent 45%), linear-gradient(180deg, rgb(255 255 255 / 0.03) 0px, transparent 34px); pointer-events: none; }
+    .menubar { position: relative; z-index: 1; height: 32px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: rgb(var(--ink-rgb) / 0.66); background: rgb(255 255 255 / 0.03); border-bottom: 1px solid rgb(255 255 255 / 0.04); backdrop-filter: blur(12px); }
+    .menubar__left, .menubar__right { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+    .menubar b { font-weight: 600; color: rgb(var(--ink-rgb) / 0.88); }
+    .bg-window { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); width: min(740px, calc(100% - 64px)); height: 410px; border-radius: 14px; border: 1px solid rgb(255 255 255 / 0.07); background: rgb(18 18 22 / 0.62); backdrop-filter: blur(22px); box-shadow: 0 24px 60px rgb(0 0 0 / 0.45); overflow: hidden; pointer-events: none; transition: filter 0.35s ease, opacity 0.35s ease; }
+    .bg-window__bar { height: 36px; padding: 0 14px; display: flex; align-items: center; gap: 7px; border-bottom: 1px solid rgb(255 255 255 / 0.05); }
+    .traffic { width: 10px; height: 10px; border-radius: 50%; background: rgb(255 255 255 / 0.14); }
+    .bg-window__title { margin-left: 10px; font: 500 11.5px var(--mono); color: rgb(255 255 255 / 0.34); }
+    .bg-window__code { padding: 18px 22px; font: 12px/1.75 var(--mono); color: rgb(244 243 238 / 0.24); white-space: pre; }
+    .bg-window__code .kw { color: rgb(162 131 255 / 0.45); } .bg-window__code .ty { color: rgb(108 196 255 / 0.42); } .bg-window__code .num { color: rgb(242 178 92 / 0.45); }
+    .island-anchor { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 20; pointer-events: none; }
+    .meniscus-svg { display: block; overflow: visible; pointer-events: none; }
+    .meniscus-hit { position: absolute; top: 0; left: 50%; transform: translateX(-50%); pointer-events: auto; cursor: grab; touch-action: none; border-radius: 0 0 22px 22px; overflow: hidden; }
+    .meniscus-hit.is-dragging { cursor: grabbing; }
+    .notch-band { position: relative; height: 32px; width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; z-index: 3; }
+    .camera-lens { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #1d2738 0%, #0a0d14 55%, #050507 100%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05); pointer-events: none; }
+    .camera-lens::after { content: ""; position: absolute; top: 2.5px; left: 3px; width: 2.5px; height: 2.5px; border-radius: 50%; background: rgb(110 175 255 / 0.32); }
+    .shoulder-left { display: flex; align-items: center; height: 28px; opacity: 0; transform: translateX(8px) scale(0.84); will-change: transform, opacity; }
+    .oko-eyes { width: 26px; height: 16px; overflow: visible; }
+    .shoulder-right { display: flex; align-items: center; justify-content: flex-end; gap: 7px; height: 28px; min-width: 0; opacity: 0; transform: translateX(-8px) scale(0.84); will-change: transform, opacity; }
+    .live-bars { display: inline-flex; align-items: center; gap: 2.5px; height: 16px; padding-right: 2px; }
+    .live-bars i { display: block; width: 2.2px; height: 4px; border-radius: 2px; background: var(--ink); will-change: height; }
+    .cue-pill { display: none; align-items: center; gap: 6px; font-size: 12px; font-weight: 550; letter-spacing: -0.005em; white-space: nowrap; color: var(--ink); }
+    .cue-pill.is-visible { display: inline-flex; }
+    .cue-pill__icon { width: 17px; height: 17px; border-radius: 5px; display: grid; place-items: center; background: rgb(var(--ink-rgb) / 0.11); flex: none; }
+    .notch-body { position: relative; width: 448px; margin: 0 auto; padding: 6px 14px 12px; display: flex; flex-direction: column; gap: 12px; opacity: 0; transform: translateY(-8px) scale(0.985); transform-origin: top center; pointer-events: none; will-change: transform, opacity; }
+    .notch-body.is-interactive { pointer-events: auto; }
+    .thread { display: flex; flex-direction: column; gap: 11px; padding: 4px 2px 6px; }
+    .msg-user { align-self: flex-end; max-width: 78%; padding: 7px 12px; border-radius: 15px 15px 5px 15px; background: var(--wash); font-size: 13px; color: var(--ink); }
+    .msg-tool { display: flex; align-items: center; gap: 8px; font: 11.5px var(--mono); color: var(--mute); padding: 0 2px; }
+    .msg-tool code { color: var(--faint); font-family: var(--mono); }
+    .msg-answer { font-family: var(--voice); font-size: 14.5px; line-height: 1.52; color: var(--ink); padding: 0 2px; }
+    .msg-answer strong { font-weight: 600; }
+    .composer { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px 0 12px; border-radius: 14px; background: var(--wash); }
+    .composer input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 13px var(--ui); cursor: text; }
+    .composer input::placeholder { color: var(--faint); }
+    .composer__send { width: 26px; height: 26px; border-radius: 9px; background: var(--ink); color: #000; display: grid; place-items: center; flex: none; transition: transform 0.16s ease, opacity 0.16s ease; }
+    .composer__send:hover { transform: scale(1.06); } .composer__send:active { transform: scale(0.92); }
+    .stage-hud { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; z-index: 10; }
+    .hud-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: 999px; background: rgb(10 10 12 / 0.72); border: 1px solid rgb(255 255 255 / 0.09); backdrop-filter: blur(12px); font: 500 11px var(--mono); color: var(--mute); }
+    .hud-chip b { color: var(--ink); font-weight: 600; }
+    .choreo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--hair); }
+    .state-rail { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .state-btn { position: relative; height: 32px; padding: 0 13px; border-radius: 9px; font-size: 12.5px; font-weight: 500; color: var(--mute); display: inline-flex; align-items: center; gap: 7px; transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease; }
+    .state-btn:hover { background: var(--wash); color: var(--ink); } .state-btn:active { transform: scale(0.96); }
+    .state-btn[aria-pressed="true"] { background: var(--ink); color: #000; font-weight: 600; }
+    .state-btn kbd { font: 500 10px var(--mono); opacity: 0.55; }
+    .rail-arrow { color: var(--faint); font: 11px var(--mono); user-select: none; }
+    .action-rail { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-action { height: 32px; padding: 0 13px; border-radius: 999px; background: var(--wash); border: 1px solid var(--hair); font-size: 12px; font-weight: 550; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease; }
+    .btn-action:hover { background: rgb(var(--ink-rgb) / 0.14); border-color: rgb(var(--ink-rgb) / 0.22); } .btn-action:active { transform: scale(0.96); }
+    .btn-action.is-running { background: rgb(var(--ok-rgb) / 0.16); border-color: rgb(var(--ok-rgb) / 0.45); color: var(--ok); }
+    .scope-card { padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--hair); display: flex; flex-direction: column; gap: 10px; }
+    .scope-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .card-title { font: 600 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+    .legend { display: flex; align-items: center; gap: 14px; font: 500 11px var(--mono); color: var(--mute); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; } .legend i { width: 8px; height: 2.5px; border-radius: 2px; display: inline-block; }
+    #scopeCanvas { width: 100%; height: 132px; display: block; border-radius: 10px; background: #08080A; border: 1px solid rgb(255 255 255 / 0.05); }
+    .inspector { display: flex; flex-direction: column; gap: 14px; }
+    .panel { padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--hair); display: flex; flex-direction: column; gap: 12px; }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .preset-btn { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--hair); background: var(--surface-2); text-align: left; display: flex; flex-direction: column; gap: 2px; transition: border-color 0.16s ease, background 0.16s ease; }
+    .preset-btn:hover { border-color: rgb(var(--ink-rgb) / 0.25); } .preset-btn[aria-pressed="true"] { border-color: var(--ink); background: rgb(var(--ink-rgb) / 0.10); }
+    .preset-btn strong { font-size: 12px; font-weight: 600; color: var(--ink); } .preset-btn span { font: 10.5px var(--mono); color: var(--faint); }
+    .slider-row { display: flex; flex-direction: column; gap: 5px; }
+    .slider-label { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--mute); }
+    .slider-label code { font: 500 11.5px var(--mono); color: var(--ink); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 4px; background: rgb(var(--ink-rgb) / 0.14); outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); cursor: pointer; box-shadow: 0 2px 6px rgb(0 0 0 / 0.6); }
+    .signal-row { display: flex; gap: 6px; }
+    .sig-btn { flex: 1; height: 28px; border-radius: 8px; border: 1px solid var(--hair); background: var(--surface-2); font-size: 11.5px; font-weight: 500; color: var(--mute); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .sig-btn[aria-pressed="true"] { color: var(--ink); border-color: rgb(var(--ink-rgb) / 0.35); background: rgb(var(--ink-rgb) / 0.10); }
+    .sig-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .swift-box { padding: 10px 12px; border-radius: 10px; background: #08080A; border: 1px solid rgb(255 255 255 / 0.06); font: 11px/1.6 var(--mono); color: var(--mute); white-space: pre; overflow-x: auto; }
+    .swift-box b { color: var(--ink); font-weight: 500; } .swift-box .hl { color: var(--cool); } .swift-box .am { color: var(--warn); }
+    .beats { display: flex; flex-direction: column; gap: 7px; }
+    .beat { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: baseline; padding: 6px 8px; border-radius: 8px; background: rgb(var(--ink-rgb) / 0.03); border: 1px solid transparent; transition: border-color 0.2s ease, background 0.2s ease; }
+    .beat.is-active { background: rgb(var(--ink-rgb) / 0.08); border-color: rgb(var(--ink-rgb) / 0.2); }
+    .beat__name { font: 600 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink); }
+    .beat__desc { font-size: 11.5px; color: var(--mute); line-height: 1.35; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar__meta">
+        <div class="eyebrow"><span class="eyebrow__dot"></span><span>Oko v2 · Notch &amp; Surfaces · Study 09</span></div>
+        <h1>Liquid Meniscus — Notch Morph Physics &amp; Spring Choreography</h1>
+        <p class="subtitle">Coupled RK4 multi-axis spring solver with dynamic concave top-ear fillets, asymmetric two-beat expansion/collapse, direct pointer-fling physics, and mid-flight velocity preservation.</p>
+      </div>
+      <div class="topbar__toggles">
+        <div class="pill-group" role="group" aria-label="Time scale">
+          <button class="pill-btn" data-speed="1" aria-pressed="true">1×</button>
+          <button class="pill-btn" data-speed="0.5" aria-pressed="false">0.5×</button>
+          <button class="pill-btn" data-speed="0.25" aria-pressed="false">0.25×</button>
+          <button class="pill-btn" data-speed="0.1" aria-pressed="false">0.1×</button>
+        </div>
+        <button class="toggle-btn" id="wireframeBtn" aria-pressed="false" title="Show concave fillet control points &amp; spring vectors"><span>Meniscus X-Ray</span></button>
+        <button class="toggle-btn" id="reduceMotionBtn" aria-pressed="false" title="Test Oko's Reduce Motion contract"><span>Reduce Motion</span></button>
+      </div>
+    </header>
+    <div class="studio">
+      <div class="stage-col">
+        <section class="mac-frame" id="macFrame" aria-label="Interactive macOS notch stage">
+          <div class="menubar">
+            <div class="menubar__left"><b></b><b>Oko</b><span>File</span><span>Edit</span><span>View</span><span>Window</span></div>
+            <div class="menubar__right"><span>Wi-Fi</span><span>100%</span><span id="macClock">Sun 23:47</span></div>
+          </div>
+          <div class="bg-window" id="bgWindow">
+            <div class="bg-window__bar"><span class="traffic"></span><span class="traffic"></span><span class="traffic"></span><span class="bg-window__title">NotchMorphPhysics.swift — Oko</span></div>
+            <div class="bg-window__code"><span class="kw">struct</span> <span class="ty">MeniscusSpring</span> {
+  <span class="kw">var</span> width: <span class="ty">SpringAxis</span>    <span class="kw">// leads on bloom (rest → live → cue → expanded)</span>
+  <span class="kw">var</span> height: <span class="ty">SpringAxis</span>   <span class="kw">// leads on collapse (liquid slurp retraction)</span>
+  <span class="kw">var</span> earRadius: <span class="ty">CGFloat</span>   <span class="kw">// dynamically flexes with vertical acceleration</span>
+  <span class="kw">var</span> bottomRadius: <span class="ty">CGFloat</span>
+
+  <span class="kw">mutating func</span> step(dt: <span class="ty">Double</span>) {
+    <span class="kw">// Cross-axis velocity coupling preserves surface tension</span>
+    <span class="kw">let</span> meniscusTension = clamp(height.velocity * <span class="num">0.0024</span>, -<span class="num">3.0</span>, <span class="num">5.2</span>)
+    earRadius = baseEar + meniscusTension
+  }
+}</div>
+          </div>
+          <div class="island-anchor" id="islandAnchor">
+            <svg class="meniscus-svg" id="meniscusSvg" width="600" height="440" viewBox="-300 0 600 440">
+              <defs>
+                <filter id="islandShadow" x="-30%" y="-10%" width="160%" height="160%"><feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#000000" flood-opacity="0.62" /></filter>
+                <linearGradient id="rimGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="rgba(244,243,238,0.0)" /><stop offset="55%" stop-color="rgba(244,243,238,0.12)" /><stop offset="100%" stop-color="rgba(244,243,238,0.22)" /></linearGradient>
+                <linearGradient id="signalRim" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" id="sigStopL" stop-color="rgba(244,243,238,0.0)" /><stop offset="50%" id="sigStopM" stop-color="rgba(244,243,238,0.0)" /><stop offset="100%" id="sigStopR" stop-color="rgba(244,243,238,0.0)" /></linearGradient>
+              </defs>
+              <path id="meniscusFill" fill="#000000" filter="url(#islandShadow)" />
+              <path id="meniscusRim" fill="none" stroke="url(#rimGrad)" stroke-width="1" />
+              <path id="meniscusSignal" fill="none" stroke="url(#signalRim)" stroke-width="1.4" opacity="0" />
+              <g id="xrayLayer" opacity="0"></g>
+            </svg>
+            <div class="meniscus-hit" id="meniscusHit" title="Drag down to pull open, or click to cycle">
+              <div class="camera-lens"></div>
+              <div class="notch-band">
+                <div class="shoulder-left" id="shoulderLeft">
+                  <svg class="oko-eyes" viewBox="0 0 32 20" aria-hidden="true"><g id="eyeGroup" transform="translate(16 10)"><g id="eyeLeftWrap" transform="translate(-5.5 0)"><rect id="eyeLeft" x="-2.6" y="-6.2" width="5.2" height="12.4" rx="2.6" fill="#F4F3EE" transform="skewX(-12)" /></g><g id="eyeRightWrap" transform="translate(5.5 0)"><rect id="eyeRight" x="-2.6" y="-6.2" width="5.2" height="12.4" rx="2.6" fill="#F4F3EE" transform="skewX(-12)" /></g></g></svg>
+                </div>
+                <div class="shoulder-right" id="shoulderRight">
+                  <span class="live-bars" id="liveBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                  <span class="cue-pill" id="cuePill"><span class="cue-pill__label" id="cueLabel">Inserted</span><span class="cue-pill__icon" id="cueIcon"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M6 2v7m0 0L3 6.2M6 9l3-2.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+                </div>
+              </div>
+              <div class="notch-body" id="notchBody">
+                <div class="thread">
+                  <div class="msg-user">Make the notch collapse feel like surface tension instead of a shrinking box.</div>
+                  <div class="msg-tool"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M4.2 6.2 5.5 7.5 8 4.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Coupled 2-beat retraction</span><code>height leads 72ms</code></div>
+                  <div class="msg-answer">On <strong>expand</strong>, width opens first to establish the canopy before height drops down. On <strong>collapse</strong>, height pulls up first so the body tucks into a tight horizontal pill before the shoulders retract into the bare notch.</div>
+                </div>
+                <div class="composer">
+                  <input type="text" id="composerInput" placeholder="Ask Oko, or press 1–5 to morph…" autocomplete="off" spellcheck="false" />
+                  <button class="composer__send" id="composerSend" title="Trigger Cue"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 9.5V2.5m0 0L3 5.5m3-3 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="stage-hud">
+            <div class="hud-chip"><span>STATE</span><b id="hudState">REST</b><span>·</span><span id="hudDims">184 × 32 pt</span><span>·</span><span id="hudEar">ear 7.0</span></div>
+            <div class="hud-chip"><span>TIP</span><b>Drag notch down</b><span>or press keys 1–5 / Space</span></div>
+          </div>
+        </section>
+        <div class="choreo-bar">
+          <div class="state-rail" role="group" aria-label="Notch states">
+            <button class="state-btn" data-state="rest" aria-pressed="true">Rest <kbd>1</kbd></button><span class="rail-arrow">→</span>
+            <button class="state-btn" data-state="live" aria-pressed="false">Live <kbd>2</kbd></button><span class="rail-arrow">→</span>
+            <button class="state-btn" data-state="cue" aria-pressed="false">Cue <kbd>3</kbd></button><span class="rail-arrow">→</span>
+            <button class="state-btn" data-state="expanded" aria-pressed="false">Expanded <kbd>4</kbd></button><span class="rail-arrow">→</span>
+            <button class="state-btn" data-state="collapse" aria-pressed="false">Collapse <kbd>5</kbd></button>
+          </div>
+          <div class="action-rail">
+            <button class="btn-action" id="playSeqBtn"><svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor"><path d="M3 2.2v7.6L10 6 3 2.2Z"/></svg><span>Play Full Cycle</span></button>
+            <button class="btn-action" id="interruptBtn" title="Rapidly reverse mid-flight to verify velocity preservation"><span>Interrupt Test</span></button>
+          </div>
+        </div>
+        <section class="scope-card">
+          <div class="scope-head">
+            <span class="card-title">Live Spring Telemetry (RK4 Coupled Solver)</span>
+            <div class="legend"><span><i style="background:#F4F3EE"></i>Width</span><span><i style="background:#6CC4FF"></i>Height</span><span><i style="background:#F2B25C"></i>Ear Meniscus</span><span><i style="background:#A283FF"></i>Velocity |v|</span></div>
+          </div>
+          <canvas id="scopeCanvas" width="840" height="132"></canvas>
+        </section>
+      </div>
+      <aside class="inspector">
+        <section class="panel">
+          <span class="card-title">Physics Presets</span>
+          <div class="preset-grid">
+            <button class="preset-btn" data-preset="signature" aria-pressed="true"><strong>v2 Liquid Meniscus</strong><span>ζ 0.72 · 2-beat</span></button>
+            <button class="preset-btn" data-preset="crisp" aria-pressed="false"><strong>Critically Damped</strong><span>ζ 0.96 · zero bounce</span></button>
+            <button class="preset-btn" data-preset="elastic" aria-pressed="false"><strong>Elastic Organic</strong><span>ζ 0.56 · lively pop</span></button>
+            <button class="preset-btn" data-preset="v1" aria-pressed="false"><strong>v1 Baseline</strong><span>0ms stagger · rigid ear</span></button>
+          </div>
+        </section>
+        <section class="panel">
+          <span class="card-title">Spring Parameters</span>
+          <div class="slider-row"><div class="slider-label"><span>Stiffness (k)</span><code id="valK">310</code></div><input type="range" id="sliderK" min="120" max="540" step="5" value="310" /></div>
+          <div class="slider-row"><div class="slider-label"><span>Damping (c)</span><code id="valC">25.5</code></div><input type="range" id="sliderC" min="12" max="48" step="0.5" value="25.5" /></div>
+          <div class="slider-row"><div class="slider-label"><span>Mass (m)</span><code id="valM">1.00</code></div><input type="range" id="sliderM" min="0.6" max="2.0" step="0.05" value="1.00" /></div>
+          <div class="slider-row"><div class="slider-label"><span>Two-Beat Phase Stagger</span><code id="valStagger">62 ms</code></div><input type="range" id="sliderStagger" min="0" max="140" step="2" value="62" /></div>
+          <div class="slider-row"><div class="slider-label"><span>Meniscus Ear Flex</span><code id="valFlex">1.00×</code></div><input type="range" id="sliderFlex" min="0" max="2.2" step="0.05" value="1.00" /></div>
+        </section>
+        <section class="panel">
+          <span class="card-title">Cue Signal Light</span>
+          <div class="signal-row">
+            <button class="sig-btn" data-signal="neutral" aria-pressed="true"><span class="sig-dot" style="background:#F4F3EE"></span>Inserted</button>
+            <button class="sig-btn" data-signal="warn" aria-pressed="false"><span class="sig-dot" style="background:#F2B25C"></span>Attention</button>
+            <button class="sig-btn" data-signal="bad" aria-pressed="false"><span class="sig-dot" style="background:#FF6A6A"></span>Failure</button>
+          </div>
+        </section>
+        <section class="panel">
+          <span class="card-title">Choreography Contract</span>
+          <div class="beats" id="beatsList">
+            <div class="beat is-active" data-beat="rest"><span class="beat__name">Rest</span><span class="beat__desc">Bare 184×32 hardware notch. Zero mark, zero shoulders.</span></div>
+            <div class="beat" data-beat="live"><span class="beat__name">Live</span><span class="beat__desc">Crisp horizontal bloom (+42pt shoulders); eyes pop awake, bars breathe.</span></div>
+            <div class="beat" data-beat="cue"><span class="beat__name">Cue</span><span class="beat__desc">Equal wide shoulders with 2pt weight dip and directional signal rim.</span></div>
+            <div class="beat" data-beat="expanded"><span class="beat__name">Expanded</span><span class="beat__desc">Beat 1 widens canopy; Beat 2 drops reader while top ears flex.</span></div>
+            <div class="beat" data-beat="collapse"><span class="beat__name">Collapse</span><span class="beat__desc">Reverse-phased slurp: height tucks first, then width snaps home.</span></div>
+          </div>
+        </section>
+        <section class="panel"><span class="card-title">SwiftUI Spring Parity</span><div class="swift-box" id="swiftSpec"></div></section>
+      </aside>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const STATES = {
+        rest:     { w: 184, h: 32,  r: 10, ear: 7.0,  eyeAlpha: 0, rightAlpha: 0, bodyAlpha: 0, label: 'REST' },
+        live:     { w: 268, h: 32,  r: 11, ear: 8.5,  eyeAlpha: 1, rightAlpha: 1, bodyAlpha: 0, label: 'LIVE' },
+        cue:      { w: 432, h: 34,  r: 13, ear: 10.0, eyeAlpha: 1, rightAlpha: 1, bodyAlpha: 0, label: 'CUE' },
+        expanded: { w: 448, h: 302, r: 22, ear: 12.5, eyeAlpha: 1, rightAlpha: 1, bodyAlpha: 1, label: 'EXPANDED' },
+        collapse: { w: 184, h: 32,  r: 10, ear: 7.0,  eyeAlpha: 0, rightAlpha: 0, bodyAlpha: 0, label: 'COLLAPSE → REST' }
+      };
+      const PRESETS = { signature: { k: 310, c: 25.5, m: 1.00, stagger: 62, flex: 1.00 }, crisp: { k: 390, c: 38.0, m: 1.00, stagger: 48, flex: 0.70 }, elastic: { k: 270, c: 18.5, m: 1.00, stagger: 74, flex: 1.45 }, v1: { k: 240, c: 28.0, m: 1.15, stagger: 0, flex: 0.00 } };
+      const SIGNALS = { neutral: { color: '#F4F3EE', rgb: '244,243,238', text: 'Inserted' }, warn: { color: '#F2B25C', rgb: '242,178,92', text: 'Check insertion' }, bad: { color: '#FF6A6A', rgb: '255,106,106', text: 'Draft saved' } };
+      const makeAxis = (val) => ({ x: val, v: 0, target: val });
+      const sim = { state: 'rest', signal: 'neutral', timeScale: 1, reduceMotion: false, xray: false, params: { ...PRESETS.signature }, w: makeAxis(STATES.rest.w), h: makeAxis(STATES.rest.h), r: makeAxis(STATES.rest.r), ear: makeAxis(STATES.rest.ear), eyeScale: makeAxis(0), bodyReveal: makeAxis(0), rimGlow: makeAxis(0), hovering: false, dragging: false, dragStartY: 0, dragStartH: 32, dragLastY: 0, dragVelY: 0, pointerX: 0, pointerY: 0, timers: [], seqTimers: [], seqRunning: false, blinkPhase: 1, nextBlink: performance.now() + 2600, history: [] };
+      const macFrame = document.getElementById('macFrame'), bgWindow = document.getElementById('bgWindow'), meniscusFill = document.getElementById('meniscusFill'), meniscusRim = document.getElementById('meniscusRim'), meniscusSignal = document.getElementById('meniscusSignal'), xrayLayer = document.getElementById('xrayLayer'), meniscusHit = document.getElementById('meniscusHit'), shoulderLeft = document.getElementById('shoulderLeft'), shoulderRight = document.getElementById('shoulderRight'), liveBars = document.getElementById('liveBars'), cuePill = document.getElementById('cuePill'), cueLabel = document.getElementById('cueLabel'), cueIcon = document.getElementById('cueIcon'), notchBody = document.getElementById('notchBody'), eyeGroup = document.getElementById('eyeGroup'), eyeLeft = document.getElementById('eyeLeft'), eyeRight = document.getElementById('eyeRight'), sigStopL = document.getElementById('sigStopL'), sigStopM = document.getElementById('sigStopM'), sigStopR = document.getElementById('sigStopR'), hudState = document.getElementById('hudState'), hudDims = document.getElementById('hudDims'), hudEar = document.getElementById('hudEar'), swiftSpec = document.getElementById('swiftSpec'), scopeCanvas = document.getElementById('scopeCanvas'), scopeCtx = scopeCanvas.getContext('2d'), playSeqBtn = document.getElementById('playSeqBtn'), composerInput = document.getElementById('composerInput');
+      function stepSpringRK4(axis, k, c, m, dt) {
+        const accel = (x, v) => (-k * (x - axis.target) - c * v) / m;
+        const x1 = axis.x, v1 = axis.v, a1 = accel(x1, v1);
+        const x2 = x1 + 0.5 * v1 * dt, v2 = v1 + 0.5 * a1 * dt, a2 = accel(x2, v2);
+        const x3 = x1 + 0.5 * v2 * dt, v3 = v2 + 0.5 * a2 * dt, a3 = accel(x3, v3);
+        const x4 = x1 + v3 * dt, v4 = v1 + a3 * dt, a4 = accel(x4, v4);
+        axis.x += (dt / 6) * (v1 + 2 * v2 + 2 * v3 + v4); axis.v += (dt / 6) * (a1 + 2 * a2 + 2 * a3 + a4);
+        if (Math.abs(axis.x - axis.target) < 0.01 && Math.abs(axis.v) < 0.05) { axis.x = axis.target; axis.v = 0; }
+      }
+      function buildMeniscusPath(w, h, r, ear) {
+        const hw = w / 2, safeR = Math.min(r, hw - 2, h - 2), safeEar = Math.max(0, Math.min(ear, h * 0.55));
+        return [`M ${(-hw - safeEar).toFixed(2)} 0`, `Q ${(-hw).toFixed(2)} 0 ${(-hw).toFixed(2)} ${safeEar.toFixed(2)}`, `L ${(-hw).toFixed(2)} ${(h - safeR).toFixed(2)}`, `Q ${(-hw).toFixed(2)} ${h.toFixed(2)} ${(-hw + safeR).toFixed(2)} ${h.toFixed(2)}`, `L ${(hw - safeR).toFixed(2)} ${h.toFixed(2)}`, `Q ${hw.toFixed(2)} ${h.toFixed(2)} ${hw.toFixed(2)} ${(h - safeR).toFixed(2)}`, `L ${hw.toFixed(2)} ${safeEar.toFixed(2)}`, `Q ${hw.toFixed(2)} 0 ${(hw + safeEar).toFixed(2)} 0`, `Z`].join(' ');
+      }
+      function clearBeatTimers() { for (const t of sim.timers) clearTimeout(t); sim.timers = []; }
+      function scheduleBeat(fn, delayMs) { const scaled = delayMs / Math.max(sim.timeScale, 0.08); if (scaled <= 0 || sim.reduceMotion) { fn(); return; } sim.timers.push(setTimeout(fn, scaled)); }
+      function transitionTo(nextState, { fromSequence = false, releaseVelocityY = 0 } = {}) {
+        if (!fromSequence && sim.seqRunning) stopSequence();
+        clearBeatTimers(); const prev = sim.state; sim.state = nextState; const cfg = STATES[nextState], stagger = sim.params.stagger;
+        document.querySelectorAll('.state-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === nextState)));
+        document.querySelectorAll('.beat').forEach(el => el.classList.toggle('is-active', el.dataset.beat === nextState));
+        hudState.textContent = cfg.label;
+        const isCue = nextState === 'cue'; liveBars.style.display = isCue ? 'none' : 'inline-flex'; cuePill.classList.toggle('is-visible', isCue);
+        if (sim.reduceMotion) {
+          sim.w.x = sim.w.target = cfg.w; sim.w.v = 0; sim.h.x = sim.h.target = cfg.h; sim.h.v = 0; sim.r.x = sim.r.target = cfg.r; sim.r.v = 0; sim.ear.x = sim.ear.target = cfg.ear; sim.ear.v = 0;
+          sim.eyeScale.x = sim.eyeScale.target = cfg.eyeAlpha; sim.eyeScale.v = 0; sim.bodyReveal.x = sim.bodyReveal.target = cfg.bodyAlpha; sim.bodyReveal.v = 0; sim.rimGlow.x = sim.rimGlow.target = isCue ? 1 : 0; sim.rimGlow.v = 0;
+          notchBody.classList.toggle('is-interactive', nextState === 'expanded'); bgWindow.style.filter = nextState === 'expanded' ? 'brightness(0.75)' : ''; return;
+        }
+        if (releaseVelocityY) sim.h.v += releaseVelocityY;
+        if (cfg.eyeAlpha > 0) sim.eyeScale.v += 5.5;
+        sim.rimGlow.target = isCue ? 1.0 : 0.0; sim.rimGlow.v += isCue ? 7.0 : 4.2;
+        if (nextState === 'expanded') {
+          sim.w.target = cfg.w; sim.ear.target = cfg.ear; sim.eyeScale.target = 1; bgWindow.style.filter = 'brightness(0.72)';
+          scheduleBeat(() => { sim.h.target = cfg.h; sim.r.target = cfg.r; sim.bodyReveal.target = 1; notchBody.classList.add('is-interactive'); }, stagger);
+        } else if (nextState === 'collapse') {
+          notchBody.classList.remove('is-interactive'); sim.bodyReveal.target = 0; sim.h.target = STATES.live.h; sim.r.target = 11; sim.h.v -= 220; bgWindow.style.filter = '';
+          scheduleBeat(() => { sim.w.target = STATES.rest.w; sim.ear.target = STATES.rest.ear; sim.r.target = STATES.rest.r; sim.eyeScale.target = 0; }, Math.round(stagger * 1.15));
+        } else if (nextState === 'cue') {
+          notchBody.classList.remove('is-interactive'); sim.bodyReveal.target = 0; bgWindow.style.filter = '';
+          sim.w.target = cfg.w; sim.h.target = cfg.h; sim.r.target = cfg.r; sim.ear.target = cfg.ear; sim.eyeScale.target = 1; if (prev !== 'expanded') sim.h.v += 95;
+        } else {
+          notchBody.classList.remove('is-interactive'); sim.bodyReveal.target = 0; bgWindow.style.filter = '';
+          if (sim.h.x > 64 && stagger > 0) { sim.h.target = cfg.h; sim.r.target = cfg.r; scheduleBeat(() => { sim.w.target = cfg.w; sim.ear.target = cfg.ear; sim.eyeScale.target = cfg.eyeAlpha; }, Math.round(stagger * 0.95)); }
+          else { sim.w.target = cfg.w; sim.h.target = cfg.h; sim.r.target = cfg.r; sim.ear.target = cfg.ear; sim.eyeScale.target = cfg.eyeAlpha; }
+        }
+      }
+      function stopSequence() { for (const t of sim.seqTimers) clearTimeout(t); sim.seqTimers = []; sim.seqRunning = false; playSeqBtn.classList.remove('is-running'); playSeqBtn.querySelector('span').textContent = 'Play Full Cycle'; }
+      function playFullCycle() {
+        if (sim.seqRunning) { stopSequence(); return; }
+        sim.seqRunning = true; playSeqBtn.classList.add('is-running'); playSeqBtn.querySelector('span').textContent = 'Stop Cycle';
+        const scale = 1 / Math.max(sim.timeScale, 0.1);
+        [['rest',0],['live',650],['cue',1650],['expanded',2850],['collapse',4750],['rest',5700]].forEach(([st, ms]) => { sim.seqTimers.push(setTimeout(() => transitionTo(st, { fromSequence: true }), ms * scale)); });
+        sim.seqTimers.push(setTimeout(() => stopSequence(), 6100 * scale));
+      }
+      function runInterruptTest() {
+        stopSequence(); const scale = 1 / Math.max(sim.timeScale, 0.1); transitionTo('expanded', { fromSequence: true });
+        sim.seqTimers.push(setTimeout(() => transitionTo('cue', { fromSequence: true }), 140 * scale));
+        sim.seqTimers.push(setTimeout(() => transitionTo('expanded', { fromSequence: true }), 290 * scale));
+        sim.seqTimers.push(setTimeout(() => transitionTo('collapse', { fromSequence: true }), 460 * scale));
+        sim.seqTimers.push(setTimeout(() => transitionTo('live', { fromSequence: true }), 640 * scale));
+      }
+      function updateSwiftSpec() {
+        const { k, c, m, stagger, flex } = sim.params, omega = Math.sqrt(k / m), response = (2 * Math.PI) / omega, zeta = c / (2 * Math.sqrt(k * m));
+        const regime = zeta < 0.92 ? 'underdamped' : zeta <= 1.05 ? 'critically damped' : 'overdamped';
+        swiftSpec.innerHTML = `<b>.spring(</b><span class="hl">response:</span> ${response.toFixed(3)}, <span class="hl">dampingFraction:</span> ${zeta.toFixed(2)}<b>)</b>\nstiffness: <b>${k}</b>  damping: <b>${c.toFixed(1)}</b>  mass: <b>${m.toFixed(2)}</b>\nregime: <span class="am">${regime}</span> · beatStagger: <b>${stagger}ms</b>\nmeniscusFlex: <b>${flex.toFixed(2)}×</b> (coupled to v_y)`;
+      }
+      function applySignal(sigKey) {
+        sim.signal = sigKey; const s = SIGNALS[sigKey]; cueLabel.textContent = s.text; cueLabel.style.color = sigKey === 'neutral' ? '#F4F3EE' : s.color; cueIcon.style.color = sigKey === 'neutral' ? '#F4F3EE' : s.color; cueIcon.style.background = `rgba(${s.rgb}, 0.14)`;
+        eyeLeft.setAttribute('fill', sigKey === 'neutral' ? '#F4F3EE' : s.color); eyeRight.setAttribute('fill', sigKey === 'neutral' ? '#F4F3EE' : s.color);
+        sigStopL.setAttribute('stop-color', `rgba(${s.rgb}, 0.0)`); sigStopM.setAttribute('stop-color', `rgba(${s.rgb}, 0.65)`); sigStopR.setAttribute('stop-color', `rgba(${s.rgb}, 0.0)`);
+        document.querySelectorAll('.sig-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.signal === sigKey)));
+      }
+      meniscusHit.addEventListener('pointerenter', () => { sim.hovering = true; }); meniscusHit.addEventListener('pointerleave', () => { sim.hovering = false; });
+      macFrame.addEventListener('pointermove', (e) => { const rect = macFrame.getBoundingClientRect(); sim.pointerX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2); sim.pointerY = (e.clientY - rect.top) / rect.height; });
+      meniscusHit.addEventListener('pointerdown', (e) => { if (e.target.closest('input, button')) return; sim.dragging = true; sim.dragStartY = e.clientY; sim.dragLastY = e.clientY; sim.dragStartH = sim.h.x; sim.dragVelY = 0; meniscusHit.classList.add('is-dragging'); meniscusHit.setPointerCapture(e.pointerId); });
+      meniscusHit.addEventListener('pointermove', (e) => {
+        if (!sim.dragging) return; const dy = e.clientY - sim.dragStartY; sim.dragVelY = (e.clientY - sim.dragLastY) * 45; sim.dragLastY = e.clientY;
+        let targetH = sim.dragStartH + dy; if (targetH < 32) targetH = 32 - Math.pow(32 - targetH, 0.55); if (targetH > 302) targetH = 302 + Math.pow(targetH - 302, 0.65);
+        sim.h.target = targetH; const progress = Math.max(0, Math.min(1, (targetH - 32) / (302 - 32)));
+        sim.w.target = STATES.rest.w + (STATES.expanded.w - STATES.rest.w) * Math.pow(progress, 0.62); sim.r.target = 10 + 12 * progress; sim.ear.target = 7 + 5.5 * progress; sim.eyeScale.target = Math.min(1, progress * 3.5); sim.bodyReveal.target = Math.max(0, (progress - 0.35) / 0.65);
+      });
+      function endDrag(e) {
+        if (!sim.dragging) return; sim.dragging = false; meniscusHit.classList.remove('is-dragging');
+        if (Math.abs(e.clientY - sim.dragStartY) < 6) { transitionTo({ rest: 'live', live: 'expanded', cue: 'expanded', expanded: 'collapse', collapse: 'live' }[sim.state] || 'live'); return; }
+        const projectedH = sim.h.x + sim.dragVelY * 0.14;
+        if (projectedH > 135) transitionTo('expanded', { releaseVelocityY: sim.dragVelY * 0.45 });
+        else if (projectedH > 55 && sim.state === 'rest') transitionTo('live');
+        else transitionTo('collapse', { releaseVelocityY: sim.dragVelY * 0.35 });
+      }
+      meniscusHit.addEventListener('pointerup', endDrag); meniscusHit.addEventListener('pointercancel', endDrag);
+      function drawScope() {
+        const w = scopeCanvas.width, h = scopeCanvas.height; scopeCtx.clearRect(0, 0, w, h);
+        scopeCtx.strokeStyle = 'rgba(244,243,238,0.05)'; scopeCtx.lineWidth = 1;
+        for (let y = 26; y < h; y += 26) { scopeCtx.beginPath(); scopeCtx.moveTo(0, y); scopeCtx.lineTo(w, y); scopeCtx.stroke(); }
+        const len = sim.history.length; if (len < 2) return;
+        const plot = (getter, color, lineWidth = 1.75) => {
+          scopeCtx.beginPath(); scopeCtx.strokeStyle = color; scopeCtx.lineWidth = lineWidth;
+          for (let i = 0; i < len; i++) { const x = (i / 240) * w, y = h - 12 - Math.max(0, Math.min(1, getter(sim.history[i]))) * (h - 24); if (i === 0) scopeCtx.moveTo(x, y); else scopeCtx.lineTo(x, y); }
+          scopeCtx.stroke();
+        };
+        plot(s => s.vel, 'rgba(162,131,255,0.55)', 1.25); plot(s => s.ear, '#F2B25C', 1.5); plot(s => s.h, '#6CC4FF', 1.9); plot(s => s.w, '#F4F3EE', 1.9);
+      }
+      let lastTs = performance.now();
+      function frame(now) {
+        const rawDt = Math.min((now - lastTs) / 1000, 0.05); lastTs = now; const dt = rawDt * sim.timeScale, { k, c, m, flex } = sim.params;
+        const peekW = (!sim.dragging && sim.hovering && (sim.state === 'rest' || sim.state === 'live')) ? 10 : 0, peekH = (!sim.dragging && sim.hovering && (sim.state === 'rest' || sim.state === 'live')) ? 2.5 : 0;
+        for (let s = 0; s < 2; s++) {
+          const subDt = dt / 2, kW = k * 1.06, kH = sim.state === 'collapse' ? k * 1.28 : k * 0.92, cH = sim.state === 'collapse' ? c * 1.15 : c;
+          const savedW = sim.w.target, savedH = sim.h.target; sim.w.target += peekW; sim.h.target += peekH;
+          stepSpringRK4(sim.w, kW, c, m, subDt); stepSpringRK4(sim.h, kH, cH, m, subDt); stepSpringRK4(sim.r, k * 1.1, c * 1.08, m, subDt); stepSpringRK4(sim.ear, k * 1.2, c * 0.95, m, subDt);
+          stepSpringRK4(sim.eyeScale, 360, 24, 1, subDt); stepSpringRK4(sim.bodyReveal, 260, 26, 1, subDt); stepSpringRK4(sim.rimGlow, 180, 22, 1, subDt);
+          sim.w.target = savedW; sim.h.target = savedH;
+        }
+        const earTension = sim.reduceMotion ? 0 : Math.max(-3.0, Math.min(5.2, sim.h.v * 0.0024 * flex)), dynamicEar = Math.max(2, sim.ear.x + earTension);
+        const curW = Math.max(150, sim.w.x), curH = Math.max(28, sim.h.x), curR = Math.max(6, sim.r.x), d = buildMeniscusPath(curW, curH, curR, dynamicEar);
+        meniscusFill.setAttribute('d', d); meniscusRim.setAttribute('d', d); meniscusSignal.setAttribute('d', d);
+        const speedMag = Math.hypot(sim.w.v, sim.h.v), velGlow = Math.min(0.45, speedMag / 1800), sigAlpha = Math.max(0, Math.min(1, sim.rimGlow.x * 0.95 + (sim.state === 'cue' ? 0.3 : velGlow)));
+        meniscusSignal.setAttribute('opacity', sigAlpha.toFixed(3));
+        if (sim.xray) {
+          xrayLayer.setAttribute('opacity', '1'); const hw = curW / 2, vxLen = Math.max(-70, Math.min(70, sim.w.v * 0.04)), vyLen = Math.max(-70, Math.min(70, sim.h.v * 0.04));
+          xrayLayer.innerHTML = `<line x1="${-hw - dynamicEar}" y1="0" x2="${-hw}" y2="0" stroke="#F2B25C" stroke-width="1.2" stroke-dasharray="2 2"/><line x1="${-hw}" y1="0" x2="${-hw}" y2="${dynamicEar}" stroke="#F2B25C" stroke-width="1.2" stroke-dasharray="2 2"/><circle cx="${-hw}" cy="0" r="3" fill="#F2B25C"/><circle cx="${-hw - dynamicEar}" cy="0" r="2.5" fill="#6CC4FF"/><circle cx="${-hw}" cy="${dynamicEar}" r="2.5" fill="#6CC4FF"/><line x1="${hw + dynamicEar}" y1="0" x2="${hw}" y2="0" stroke="#F2B25C" stroke-width="1.2" stroke-dasharray="2 2"/><line x1="${hw}" y1="0" x2="${hw}" y2="${dynamicEar}" stroke="#F2B25C" stroke-width="1.2" stroke-dasharray="2 2"/><circle cx="${hw}" cy="0" r="3" fill="#F2B25C"/><line x1="0" y1="${curH}" x2="0" y2="${curH + vyLen}" stroke="#6CC4FF" stroke-width="2" stroke-linecap="round"/><line x1="${hw}" y1="${curH / 2}" x2="${hw + vxLen}" y2="${curH / 2}" stroke="#A283FF" stroke-width="2" stroke-linecap="round"/>`;
+        } else xrayLayer.setAttribute('opacity', '0');
+        meniscusHit.style.width = `${curW.toFixed(1)}px`; meniscusHit.style.height = `${curH.toFixed(1)}px`; meniscusHit.style.borderRadius = `0 0 ${curR.toFixed(1)}px ${curR.toFixed(1)}px`;
+        const eA = Math.max(0, Math.min(1, sim.eyeScale.x)), eS = 0.8 + 0.2 * sim.eyeScale.x;
+        shoulderLeft.style.opacity = eA.toFixed(3); shoulderLeft.style.transform = `translateX(${((1 - eA) * 10).toFixed(1)}px) scale(${eS.toFixed(3)})`;
+        shoulderRight.style.opacity = eA.toFixed(3); shoulderRight.style.transform = `translateX(${(-(1 - eA) * 10).toFixed(1)}px) scale(${eS.toFixed(3)})`;
+        const bA = Math.max(0, Math.min(1, sim.bodyReveal.x));
+        notchBody.style.opacity = bA.toFixed(3); notchBody.style.transform = `translateY(${((1 - bA) * -10).toFixed(1)}px) scale(${(0.985 + 0.015 * bA).toFixed(4)})`;
+        if (!sim.reduceMotion) {
+          if (now > sim.nextBlink) { sim.blinkPhase = 0; sim.nextBlink = now + 2600 + Math.random() * 2800; }
+          if (sim.blinkPhase < 1) sim.blinkPhase = Math.min(1, sim.blinkPhase + rawDt * 6.5);
+          const lidScaleY = sim.blinkPhase < 0.35 ? 1 - (sim.blinkPhase / 0.35) * 0.88 : 0.12 + ((sim.blinkPhase - 0.35) / 0.65) * 0.88;
+          const gazeX = Math.max(-2.2, Math.min(2.2, sim.pointerX * 2.4)), gazeY = Math.max(-1.4, Math.min(1.8, (sim.pointerY - 0.12) * 2.2));
+          eyeGroup.setAttribute('transform', `translate(${(16 + gazeX).toFixed(2)} ${(10 + gazeY).toFixed(2)}) scale(1 ${lidScaleY.toFixed(3)})`);
+          const bars = liveBars.children;
+          for (let i = 0; i < bars.length; i++) { const active = sim.state === 'live' || sim.state === 'expanded'; bars[i].style.height = `${(active ? 4 + Math.abs(Math.sin(now * 0.0065 + i * 1.45)) * (i % 2 === 0 ? 10 : 7) : 3.5).toFixed(1)}px`; }
+        } else eyeGroup.setAttribute('transform', 'translate(16 10) scale(1 1)');
+        hudDims.textContent = `${Math.round(curW)} × ${Math.round(curH)} pt`; hudEar.textContent = `ear ${dynamicEar.toFixed(1)}`;
+        sim.history.push({ w: (curW - 170) / (470 - 170), h: (curH - 28) / (330 - 28), ear: (dynamicEar - 4) / 14, vel: Math.min(1, speedMag / 1600) });
+        if (sim.history.length > 240) sim.history.shift(); drawScope(); requestAnimationFrame(frame);
+      }
+      document.querySelectorAll('.state-btn').forEach(btn => btn.addEventListener('click', () => transitionTo(btn.dataset.state)));
+      playSeqBtn.addEventListener('click', playFullCycle); document.getElementById('interruptBtn').addEventListener('click', runInterruptTest);
+      document.querySelectorAll('.pill-btn').forEach(btn => btn.addEventListener('click', () => { sim.timeScale = parseFloat(btn.dataset.speed); document.querySelectorAll('.pill-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn))); }));
+      const wireframeBtn = document.getElementById('wireframeBtn'); wireframeBtn.addEventListener('click', () => { sim.xray = !sim.xray; wireframeBtn.setAttribute('aria-pressed', String(sim.xray)); });
+      const reduceMotionBtn = document.getElementById('reduceMotionBtn'); reduceMotionBtn.addEventListener('click', () => { sim.reduceMotion = !sim.reduceMotion; reduceMotionBtn.setAttribute('aria-pressed', String(sim.reduceMotion)); });
+      document.querySelectorAll('.sig-btn').forEach(btn => btn.addEventListener('click', () => { applySignal(btn.dataset.signal); if (sim.state !== 'cue') transitionTo('cue'); }));
+      const bindSlider = (id, key, valId, fmt) => { const el = document.getElementById(id), out = document.getElementById(valId); el.addEventListener('input', () => { sim.params[key] = parseFloat(el.value); out.textContent = fmt(sim.params[key]); document.querySelectorAll('.preset-btn').forEach(b => b.setAttribute('aria-pressed', 'false')); updateSwiftSpec(); }); };
+      bindSlider('sliderK', 'k', 'valK', v => `${Math.round(v)}`); bindSlider('sliderC', 'c', 'valC', v => v.toFixed(1)); bindSlider('sliderM', 'm', 'valM', v => v.toFixed(2)); bindSlider('sliderStagger', 'stagger', 'valStagger', v => `${Math.round(v)} ms`); bindSlider('sliderFlex', 'flex', 'valFlex', v => `${v.toFixed(2)}×`);
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => {
+        const p = PRESETS[btn.dataset.preset]; sim.params = { ...p };
+        document.getElementById('sliderK').value = p.k; document.getElementById('sliderC').value = p.c; document.getElementById('sliderM').value = p.m; document.getElementById('sliderStagger').value = p.stagger; document.getElementById('sliderFlex').value = p.flex;
+        document.getElementById('valK').textContent = `${Math.round(p.k)}`; document.getElementById('valC').textContent = p.c.toFixed(1); document.getElementById('valM').textContent = p.m.toFixed(2); document.getElementById('valStagger').textContent = `${Math.round(p.stagger)} ms`; document.getElementById('valFlex').textContent = `${p.flex.toFixed(2)}×`;
+        document.querySelectorAll('.preset-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn))); updateSwiftSpec();
+      }));
+      document.getElementById('composerSend').addEventListener('click', () => { composerInput.value = ''; transitionTo('cue'); });
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement === composerInput) { if (e.key === 'Enter') { composerInput.value = ''; transitionTo('cue'); } if (e.key === 'Escape') { composerInput.blur(); transitionTo('collapse'); } return; }
+        const keyMap = { '1': 'rest', '2': 'live', '3': 'cue', '4': 'expanded', '5': 'collapse' };
+        if (keyMap[e.key]) transitionTo(keyMap[e.key]);
+        if (e.code === 'Space') { e.preventDefault(); playFullCycle(); }
+      });
+      const updateClock = () => { const d = new Date(), days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; document.getElementById('macClock').textContent = `${days[d.getDay()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+      updateClock(); setInterval(updateClock, 15000); applySignal('neutral'); updateSwiftSpec(); requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

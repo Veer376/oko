@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="v2-pillar" content="Notch & Surfaces" />
+  <meta name="v2-title" content="Surface Tension — Notch-to-Panel Spatial Handoff" />
+  <meta name="v2-summary" content="Oko behaves as one continuous smoked-glass organism that peels out of the hardware notch through viscous liquid tension, docks magnetically to either screen edge, and slurps back home without ever interrupting or reflowing a live conversation." />
+  <title>Oko v2 — Surface Tension: Notch-to-Panel Spatial Handoff</title>
+  <style>
+    :root {
+      --ground: #000000; --ink: #F4F3EE; --ink-rgb: 244 243 238; --bad: #FF6A6A; --warn: #F2B25C; --good: #6FE3A1;
+      --mute: rgb(var(--ink-rgb) / 0.56); --faint: rgb(var(--ink-rgb) / 0.30); --hair: rgb(var(--ink-rgb) / 0.11); --wash: rgb(var(--ink-rgb) / 0.08); --wash-hi: rgb(var(--ink-rgb) / 0.13);
+      --notch-blur: 25px; --notch-depth: 0.62; --radius: 22px; --radius-card: 12px; --radius-control: 9px; --radius-composer: 16px;
+      --sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      --mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0c0d10; color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; user-select: none; }
+    .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; transition: background 450ms ease; }
+    .backdrop { position: absolute; inset: 0; pointer-events: none; transition: opacity 420ms ease; }
+    .backdrop--dark { background: radial-gradient(70% 60% at 22% 18%, #1d2130 0%, #12141a 55%, #0d0e12 100%); display: flex; align-items: center; justify-content: center; padding: 54px 48px 86px; }
+    .mock-ide { width: min(940px, 84vw); height: min(640px, 78vh); border-radius: 14px; background: #15171d; border: 1px solid rgb(255 255 255 / 0.08); box-shadow: 0 32px 90px rgb(0 0 0 / 0.55); display: grid; grid-template-rows: 38px 1fr; overflow: hidden; }
+    .mock-ide__bar { display: flex; align-items: center; gap: 12px; padding: 0 14px; background: #1a1c24; border-bottom: 1px solid rgb(255 255 255 / 0.06); font-size: 12px; color: rgb(255 255 255 / 0.48); font-family: var(--mono); }
+    .traffic { display: flex; gap: 7px; } .traffic i { width: 11px; height: 11px; border-radius: 50%; display: block; opacity: 0.72; }
+    .traffic i:nth-child(1) { background: #ff5f57; } .traffic i:nth-child(2) { background: #febc2e; } .traffic i:nth-child(3) { background: #28c840; }
+    .mock-ide__body { display: grid; grid-template-columns: 185px 1fr; overflow: hidden; }
+    .mock-ide__tree { padding: 14px 12px; border-right: 1px solid rgb(255 255 255 / 0.05); font-family: var(--mono); font-size: 11.5px; line-height: 1.9; color: rgb(255 255 255 / 0.36); }
+    .mock-ide__tree .active { color: rgb(255 255 255 / 0.85); background: rgb(255 255 255 / 0.06); padding: 2px 8px; margin: 0 -8px; border-radius: 6px; }
+    .mock-ide__code { padding: 20px 26px; font-family: var(--mono); font-size: 12.5px; line-height: 1.8; color: #9ba1ad; white-space: pre; overflow: hidden; }
+    .mock-ide__code .k { color: #e06c9f; } .mock-ide__code .t { color: #6cb6ff; } .mock-ide__code .s { color: #7fd88f; } .mock-ide__code .n { color: #e5c07b; } .mock-ide__code .c { color: #565d6d; }
+    .backdrop--light { background: #e9e6df; display: flex; align-items: flex-start; justify-content: center; padding-top: 64px; }
+    .mock-sheet { width: min(620px, 64vw); min-height: 76vh; padding: 54px 60px; background: #ffffff; border-radius: 6px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 24px 60px -18px rgb(0 0 0 / 0.2); color: #1d1d1a; font-family: "Iowan Old Style", Georgia, serif; }
+    .mock-sheet small { display: block; font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: #8a8880; margin-bottom: 14px; }
+    .mock-sheet h1 { margin: 0 0 18px; font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 500; }
+    .mock-sheet p { margin: 0 0 16px; font-size: 16px; line-height: 1.68; color: #32312c; }
+    .backdrop--colour { background: radial-gradient(34% 62% at 30% 22%, #ff8a4c 0%, transparent 70%), radial-gradient(30% 56% at 52% 12%, #f0478a 0%, transparent 72%), radial-gradient(36% 70% at 68% 34%, #7a5cff 0%, transparent 70%), radial-gradient(40% 80% at 44% 96%, #1fa7e8 0%, transparent 70%), radial-gradient(26% 50% at 82% 80%, #23c8a0 0%, transparent 70%), #1b1830; }
+    .stage[data-backdrop="dark"] .backdrop:not(.backdrop--dark), .stage[data-backdrop="light"] .backdrop:not(.backdrop--light), .stage[data-backdrop="colour"] .backdrop:not(.backdrop--colour) { opacity: 0; }
+    .menubar { position: absolute; inset: 0 0 auto; height: 34px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 500; color: rgb(255 255 255 / 0.82); background: rgb(0 0 0 / 0.16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 10; transition: color 300ms ease, background 300ms ease; }
+    .stage[data-backdrop="light"] .menubar { color: rgb(0 0 0 / 0.72); background: rgb(255 255 255 / 0.45); }
+    .menubar__left, .menubar__right { display: flex; align-items: center; gap: 16px; } .menubar__app { font-weight: 650; } .menubar__muted { opacity: 0.78; font-weight: 450; }
+    .hw-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 176px; height: 34px; background: #000; border-radius: 0 0 12px 12px; z-index: 30; display: flex; align-items: center; justify-content: center; pointer-events: auto; cursor: pointer; transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .hw-notch::before, .hw-notch::after { content: ""; position: absolute; top: 0; width: 9px; height: 9px; background: radial-gradient(circle at 0 100%, transparent 8.4px, #000 9px); pointer-events: none; }
+    .hw-notch::before { left: -9px; } .hw-notch::after { right: -9px; transform: scaleX(-1); }
+    .hw-notch__cam { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #233044, #090b10 65%, #000); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+    .hw-notch__beacon { position: absolute; left: 16px; display: flex; align-items: center; gap: 5px; opacity: 0; transform: scale(0.7); transition: opacity 280ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
+    .hw-notch[data-detached="true"] .hw-notch__beacon { opacity: 1; transform: scale(1); }
+    .hw-notch__beacon-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); opacity: 0.42; transition: background 240ms ease, opacity 240ms ease, transform 240ms ease; }
+    .hw-notch[data-capture="true"] .hw-notch__beacon-dot { opacity: 1; transform: scale(1.35); background: var(--ink); box-shadow: 0 0 10px rgb(var(--ink-rgb) / 0.7); }
+    .hw-notch__hint { position: absolute; right: 14px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; color: rgb(var(--ink-rgb) / 0.72); opacity: 0; transform: translateY(-2px); transition: opacity 200ms ease, transform 200ms ease; white-space: nowrap; pointer-events: none; }
+    .hw-notch[data-capture="true"] { width: 248px; } .hw-notch[data-capture="true"] .hw-notch__hint { opacity: 1; transform: translateY(0); }
+    .dock-zone { position: absolute; top: 48px; bottom: 76px; width: 372px; border-radius: 22px; border: 1.5px dashed rgb(var(--ink-rgb) / 0.24); background: rgb(0 0 0 / 0.18); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 18; pointer-events: none; opacity: 0; transform: scale(0.96); transition: opacity 220ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, background 220ms ease; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+    .dock-zone--right { right: 16px; } .dock-zone--left { left: 16px; }
+    .stage[data-backdrop="light"] .dock-zone { border-color: rgb(0 0 0 / 0.22); background: rgb(0 0 0 / 0.06); }
+    .dock-zone[data-active="true"] { opacity: 1; transform: scale(1); border-style: solid; border-color: rgb(var(--ink-rgb) / 0.48); background: rgb(0 0 0 / 0.28); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08) inset, 0 20px 60px rgb(0 0 0 / 0.28); }
+    .dock-zone__badge { padding: 6px 12px; border-radius: 999px; background: rgb(0 0 0 / 0.72); color: var(--ink); font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; border: 1px solid rgb(var(--ink-rgb) / 0.14); }
+    .dock-zone__sub { font-size: 12px; color: rgb(var(--ink-rgb) / 0.65); } .stage[data-backdrop="light"] .dock-zone__sub { color: rgb(0 0 0 / 0.58); }
+    .tether-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 24; overflow: visible; }
+    .oko { position: absolute; top: 0; left: 0; z-index: 28; color: var(--ink); will-change: transform, width, height, border-radius; transform-origin: top center; box-shadow: 0 1px 0 rgb(0 0 0 / 0.55), 0 8px 20px rgb(0 0 0 / 0.22), 0 26px 56px -14px rgb(0 0 0 / 0.56); }
+    .oko__ear { position: absolute; top: 0; width: 9px; height: 9px; background: radial-gradient(circle at 0 100%, transparent 8.4px, #000 9px); pointer-events: none; will-change: opacity; }
+    .oko__ear--l { left: -9px; } .oko__ear--r { right: -9px; transform: scaleX(-1); }
+    .oko__glass { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+    .oko__back { position: absolute; inset: 0; background: rgb(0 0 0 / 0.01); backdrop-filter: blur(var(--notch-blur)) saturate(1.55) brightness(0.82) contrast(0.95); -webkit-backdrop-filter: blur(var(--notch-blur)) saturate(1.55) brightness(0.82) contrast(0.95); }
+    .oko__tint { position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(0 0 0 / 0.96) 0%, rgb(0 0 0 / 0.90) 14%, rgb(8 8 10 / 0.78) 48%, rgb(10 10 12 / 0.72) 100%); transition: background 320ms ease; }
+    .oko[data-mode="dock-right"] .oko__tint, .oko[data-mode="dock-left"] .oko__tint, .oko[data-mode="float"] .oko__tint { background: linear-gradient(165deg, rgb(14 14 16 / 0.84) 0%, rgb(8 8 10 / 0.78) 55%, rgb(6 6 8 / 0.82) 100%); }
+    .oko__grain { position: absolute; inset: 0; opacity: 0.055; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    .oko__rim { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 -1px 0 rgb(255 255 255 / 0.05); transition: box-shadow 260ms ease; }
+    .oko[data-mode="notch-rest"] .oko__rim, .oko[data-mode="notch-open"] .oko__rim { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), inset 0 -1px 0 rgb(255 255 255 / 0.06); }
+    .oko[data-dragging="true"] .oko__rim { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 0 0 1px rgb(255 255 255 / 0.16); }
+    .oko__inner { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: inherit; }
+    .oko__band { position: relative; flex: 0 0 34px; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; cursor: grab; z-index: 4; transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1), padding 280ms ease, background 280ms ease; }
+    .oko__band:active { cursor: grabbing; }
+    .oko[data-mode="notch-rest"] .oko__band, .oko[data-mode="notch-open"] .oko__band { background: #000; }
+    .oko[data-mode="dock-right"] .oko__band, .oko[data-mode="dock-left"] .oko__band, .oko[data-mode="float"] .oko__band { flex: 0 0 46px; height: 46px; padding: 0 14px 0 16px; background: transparent; border-bottom: 1px solid var(--hair); }
+    .oko__brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .oko__eyes-wrap { width: 30px; height: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .oko__eyes-svg { width: 28px; height: 15px; overflow: visible; }
+    .oko__title-group { display: flex; align-items: center; gap: 8px; opacity: 0; transform: translateX(-6px); transition: opacity 240ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; white-space: nowrap; overflow: hidden; }
+    .oko[data-mode="dock-right"] .oko__title-group, .oko[data-mode="dock-left"] .oko__title-group, .oko[data-mode="float"] .oko__title-group { opacity: 1; transform: translateX(0); pointer-events: auto; }
+    .oko__title { font-size: 13px; font-weight: 560; color: var(--ink); letter-spacing: -0.01em; }
+    .oko__state-pill { font-family: var(--mono); font-size: 10px; color: var(--mute); padding: 2px 7px; border-radius: 999px; background: var(--wash); letter-spacing: 0.02em; }
+    .oko__state-pill[data-tone="warn"] { color: var(--warn); background: rgb(242 178 92 / 0.14); } .oko__state-pill[data-tone="live"] { color: var(--ink); background: rgb(var(--ink-rgb) / 0.14); }
+    .oko__right { display: flex; align-items: center; gap: 8px; }
+    .bars { display: flex; align-items: center; gap: 2.5px; height: 14px; opacity: 0; transition: opacity 200ms ease; }
+    .bars[data-show="true"] { opacity: 1; } .bars i { display: block; width: 2px; height: 4px; border-radius: 2px; background: var(--ink); transition: height 60ms linear; }
+    .oko__cue { font-size: 11.5px; font-weight: 500; color: var(--mute); white-space: nowrap; display: flex; align-items: center; gap: 5px; transition: opacity 200ms ease, color 200ms ease; }
+    .oko__cue[data-tone="warn"] { color: var(--warn); }
+    .oko[data-mode="dock-right"] .oko__cue, .oko[data-mode="dock-left"] .oko__cue, .oko[data-mode="float"] .oko__cue { display: none; }
+    .oko__actions { display: flex; align-items: center; gap: 4px; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
+    .oko[data-mode="notch-open"]:hover .oko__actions, .oko[data-mode="dock-right"] .oko__actions, .oko[data-mode="dock-left"] .oko__actions, .oko[data-mode="float"] .oko__actions { opacity: 1; pointer-events: auto; }
+    .icon-btn { appearance: none; border: 0; background: transparent; color: var(--mute); width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; cursor: pointer; transition: background 150ms ease, color 150ms ease, transform 150ms ease; }
+    .icon-btn:hover { background: var(--wash-hi); color: var(--ink); } .icon-btn:active { transform: scale(0.92); }
+    .icon-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .oko__grip { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); width: 34px; height: 4px; border-radius: 99px; background: rgb(var(--ink-rgb) / 0.22); opacity: 0; transition: opacity 200ms ease, width 200ms ease, background 200ms ease; pointer-events: none; }
+    .oko[data-mode="float"] .oko__grip, .oko[data-mode="dock-right"] .oko__grip, .oko[data-mode="dock-left"] .oko__grip { opacity: 0.7; }
+    .oko__band:hover .oko__grip { opacity: 1; width: 44px; background: rgb(var(--ink-rgb) / 0.38); }
+    .oko__body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; opacity: 1; transition: opacity 200ms ease; }
+    .oko[data-mode="notch-rest"] .oko__body { opacity: 0; pointer-events: none; }
+    .escalate-chip { position: absolute; top: 42px; right: 14px; z-index: 6; display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgb(20 20 24 / 0.92); border: 1px solid rgb(var(--ink-rgb) / 0.16); color: var(--ink); font-size: 11.5px; font-weight: 500; cursor: pointer; box-shadow: 0 8px 20px rgb(0 0 0 / 0.4); opacity: 0; transform: translateY(-6px) scale(0.95); pointer-events: none; transition: opacity 240ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease; }
+    .escalate-chip[data-show="true"] { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    .escalate-chip:hover { border-color: rgb(var(--ink-rgb) / 0.36); background: rgb(32 32 38 / 0.96); }
+    .escalate-chip svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .thread { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 18px 18px; display: flex; flex-direction: column; gap: 14px; user-select: text; scrollbar-width: none; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 18px), transparent); }
+    .thread::-webkit-scrollbar { display: none; }
+    .msg-user { align-self: flex-end; max-width: 84%; padding: 8px 12px; border-radius: 14px 14px 4px 14px; background: var(--wash-hi); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06); font-size: 13.5px; line-height: 1.48; color: var(--ink); }
+    .msg-assistant { display: flex; flex-direction: column; gap: 8px; font-size: 13.8px; line-height: 1.56; color: rgb(var(--ink-rgb) / 0.92); }
+    .msg-assistant p { margin: 0; } .msg-assistant code { font-family: var(--mono); font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--wash); color: var(--ink); }
+    .tool-trace { display: flex; flex-direction: column; gap: 4px; padding: 7px 10px; border-radius: 10px; background: rgb(var(--ink-rgb) / 0.05); border: 1px solid rgb(var(--ink-rgb) / 0.07); font-family: var(--mono); font-size: 11px; color: var(--mute); }
+    .tool-trace__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tool-trace__lead { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .tool-trace__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good); flex-shrink: 0; }
+    .tool-trace__dot[data-busy="true"] { background: var(--ink); animation: pulseDot 1.1s ease-in-out infinite; }
+    @keyframes pulseDot { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.2); } }
+    .tool-trace__steps { display: flex; flex-direction: column; gap: 3px; padding-left: 13px; margin-top: 2px; max-height: 0; opacity: 0; overflow: hidden; transition: max-height 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, margin-top 240ms ease; }
+    .oko[data-mode="dock-right"] .tool-trace__steps, .oko[data-mode="dock-left"] .tool-trace__steps, .oko[data-mode="float"] .tool-trace__steps { max-height: 120px; opacity: 1; margin-top: 5px; }
+    .tool-trace__step { font-size: 10.8px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .code-card { padding: 10px 12px; border-radius: 10px; background: rgb(0 0 0 / 0.45); border: 1px solid rgb(var(--ink-rgb) / 0.08); font-family: var(--mono); font-size: 11.5px; line-height: 1.6; color: rgb(var(--ink-rgb) / 0.82); overflow-x: auto; white-space: pre; }
+    .msg-actions { display: flex; align-items: center; gap: 6px; height: 0; opacity: 0; overflow: hidden; transition: height 240ms ease, opacity 220ms ease, margin-top 220ms ease; }
+    .oko[data-mode="dock-right"] .msg-actions, .oko[data-mode="dock-left"] .msg-actions, .oko[data-mode="float"] .msg-actions { height: 24px; opacity: 1; margin-top: 2px; }
+    .msg-action-btn { appearance: none; border: 0; background: transparent; color: var(--mute); font-family: var(--sans); font-size: 11.5px; padding: 3px 8px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: background 140ms ease, color 140ms ease; }
+    .msg-action-btn:hover { background: var(--wash); color: var(--ink); }
+    .access-card { padding: 11px 13px; border-radius: var(--radius-card); background: rgb(242 178 92 / 0.09); border: 1px solid rgb(242 178 92 / 0.28); display: flex; flex-direction: column; gap: 10px; }
+    .access-card__title { font-size: 13px; font-weight: 560; color: var(--ink); display: flex; align-items: center; gap: 7px; }
+    .access-card__title i { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+    .access-card__desc { font-size: 12px; color: var(--mute); line-height: 1.45; }
+    .access-card__btns { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+    .btn-quiet { appearance: none; border: 0; background: transparent; color: var(--mute); font: 500 12px var(--sans); padding: 6px 9px; border-radius: var(--radius-control); cursor: pointer; } .btn-quiet:hover { color: var(--ink); }
+    .btn-sec { appearance: none; border: 1px solid var(--hair); background: var(--wash); color: var(--ink); font: 500 12px var(--sans); padding: 6px 11px; border-radius: var(--radius-control); cursor: pointer; } .btn-sec:hover { background: var(--wash-hi); }
+    .btn-solid { appearance: none; border: 0; background: var(--ink); color: #0b0b0c; font: 600 12px var(--sans); padding: 6px 12px; border-radius: var(--radius-control); cursor: pointer; } .btn-solid:hover { opacity: 0.92; }
+    .cmd-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 12px; display: none; flex-direction: column; justify-content: flex-end; gap: 3px; }
+    .cmd-list[data-open="true"] { display: flex; }
+    .cmd-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 11px; border-radius: 10px; cursor: pointer; font-size: 13px; color: var(--ink); transition: background 120ms ease; }
+    .cmd-item:hover, .cmd-item[data-active="true"] { background: var(--wash-hi); }
+    .cmd-item__name { font-family: var(--mono); font-size: 12px; font-weight: 500; } .cmd-item__desc { font-size: 12px; color: var(--mute); }
+    .composer-wrap { position: relative; flex: 0 0 auto; padding: 0 12px 12px; }
+    .composer { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 5px 6px 5px 13px; border-radius: var(--radius-composer); background: var(--wash); transition: background 160ms ease; }
+    .composer:hover, .composer:focus-within { background: rgb(var(--ink-rgb) / 0.105); }
+    .composer input { flex: 1 1 auto; min-width: 0; border: 0; outline: none; background: transparent; color: var(--ink); font-family: var(--sans); font-size: 13.5px; caret-color: var(--ink); }
+    .composer input::placeholder { color: rgb(var(--ink-rgb) / 0.42); }
+    .composer__btn { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--ink); color: #000; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; opacity: 0; transform: scale(0.75); pointer-events: none; transition: opacity 160ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms ease; }
+    .composer__btn[data-visible="true"] { opacity: 1; transform: scale(1); pointer-events: auto; }
+    .composer__btn[data-kind="stop"] { background: rgb(var(--ink-rgb) / 0.16); color: var(--ink); }
+    .composer__btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .peel-corner { position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; cursor: nwse-resize; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity 220ms ease; z-index: 6; }
+    .oko[data-mode="notch-open"] .peel-corner { opacity: 0.45; pointer-events: auto; } .oko[data-mode="notch-open"]:hover .peel-corner { opacity: 0.9; }
+    .peel-corner svg { width: 11px; height: 11px; stroke: var(--ink); stroke-width: 1.6; fill: none; stroke-linecap: round; }
+    .hud { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 16px; background: rgb(12 12 15 / 0.84); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); border: 1px solid rgb(var(--ink-rgb) / 0.13); box-shadow: 0 18px 44px rgb(0 0 0 / 0.48); max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; }
+    .hud::-webkit-scrollbar { display: none; }
+    .hud__group { display: flex; align-items: center; gap: 3px; padding-right: 7px; border-right: 1px solid rgb(var(--ink-rgb) / 0.10); } .hud__group:last-child { padding-right: 0; border-right: 0; }
+    .hud__btn { appearance: none; border: 0; background: transparent; color: var(--mute); font-family: var(--sans); font-size: 11.5px; font-weight: 500; padding: 6px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; transition: background 140ms ease, color 140ms ease; }
+    .hud__btn:hover { background: var(--wash); color: var(--ink); } .hud__btn[aria-pressed="true"] { background: var(--ink); color: #0a0a0b; font-weight: 600; }
+    .hud__btn--accent { color: var(--ink); background: rgb(var(--ink-rgb) / 0.10); } .hud__btn--accent:hover { background: rgb(var(--ink-rgb) / 0.18); }
+    .gesture-hint { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); z-index: 35; padding: 6px 13px; border-radius: 999px; background: rgb(10 10 12 / 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgb(var(--ink-rgb) / 0.12); font-size: 11.5px; color: rgb(var(--ink-rgb) / 0.76); pointer-events: none; transition: opacity 400ms ease, transform 400ms ease; white-space: nowrap; }
+    .gesture-hint[data-hidden="true"] { opacity: 0; transform: translateX(-50%) translateY(6px); }
+    .gesture-hint kbd { font-family: var(--mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px; background: rgb(var(--ink-rgb) / 0.14); color: var(--ink); }
+    .telemetry { position: fixed; top: 46px; left: 18px; z-index: 35; padding: 5px 10px; border-radius: 8px; background: rgb(0 0 0 / 0.62); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgb(var(--ink-rgb) / 0.10); font-family: var(--mono); font-size: 10.5px; color: rgb(var(--ink-rgb) / 0.68); pointer-events: none; opacity: 0; transform: translateY(-4px); transition: opacity 200ms ease, transform 200ms ease; }
+    .telemetry[data-show="true"] { opacity: 1; transform: translateY(0); }
+    .stage[data-reduced="true"] *, .stage[data-reduced="true"] *::before, .stage[data-reduced="true"] *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage" data-backdrop="dark" data-reduced="false">
+    <div class="backdrop backdrop--dark">
+      <div class="mock-ide">
+        <div class="mock-ide__bar"><div class="traffic"><i></i><i></i><i></i></div><span>Sources / App / AppCoordinator.swift — Oko</span></div>
+        <div class="mock-ide__body">
+          <div class="mock-ide__tree"><div>Sources/</div><div>&nbsp;&nbsp;App/</div><div class="active">&nbsp;&nbsp;&nbsp;&nbsp;AppCoordinator.swift</div><div>&nbsp;&nbsp;&nbsp;&nbsp;SurfacePhysics.swift</div><div>&nbsp;&nbsp;Notch/</div><div>&nbsp;&nbsp;&nbsp;&nbsp;NotchWindow.swift</div><div>&nbsp;&nbsp;&nbsp;&nbsp;MeniscusBridge.swift</div><div>&nbsp;&nbsp;Panel/</div><div>&nbsp;&nbsp;&nbsp;&nbsp;SideDockController.swift</div><div>&nbsp;&nbsp;Voice/</div><div>&nbsp;&nbsp;&nbsp;&nbsp;MicrophoneCapture.swift</div></div>
+          <div class="mock-ide__code"><span class="k">@MainActor</span>
+<span class="k">final class</span> <span class="t">AppCoordinator</span>: <span class="t">ObservableObject</span> {
+    <span class="k">enum</span> <span class="t">SurfaceAnchor</span>: <span class="t">Equatable</span> {
+        <span class="k">case</span> notchCompact
+        <span class="k">case</span> notchExpanded
+        <span class="k">case</span> floating(<span class="t">CGPoint</span>)
+        <span class="k">case</span> docked(<span class="t">HorizontalEdge</span>)
+    }
+
+    <span class="k">private let</span> tensionThreshold: <span class="t">CGFloat</span> = <span class="n">112</span>
+    <span class="k">private let</span> captureConeRadius: <span class="t">CGFloat</span> = <span class="n">148</span>
+    <span class="k">private var</span> activeThread: <span class="t">ConversationModel</span>
+
+    <span class="c">// One surface owner: detaching preserves the live scroll</span>
+    <span class="c">// offset, streaming buffer, and draft without remounting.</span>
+    <span class="k">func</span> handoff(to destination: <span class="t">SurfaceAnchor</span>, velocity: <span class="t">CGVector</span>) {
+        <span class="k">let</span> spring = <span class="t">SpringDescriptor</span>(stiffness: <span class="n">310</span>, damping: <span class="n">28</span>)
+        surfaceWindow.morph(to: destination, initialVelocity: velocity, using: spring)
+        eyesController.gaze(toward: destination.screenVector)
+    }
+}</div>
+        </div>
+      </div>
+    </div>
+    <div class="backdrop backdrop--light">
+      <article class="mock-sheet">
+        <small>Oko Design Note · Surface Continuity</small>
+        <h1>One body, never two windows</h1>
+        <p>When a voice companion lives in the MacBook notch, quick answers belong right beside the camera. The moment a conversation deepens—an architecture review, a multi-step tool run, or a long diff—holding it centered at the top edge starts competing with the document underneath.</p>
+        <p>Instead of closing the notch and spawning a separate panel, Oko peels away with real surface tension. The meniscus stretches, snaps cleanly into rounded obsidian glass, and docks magnetically to either edge while the live stream never drops a frame.</p>
+      </article>
+    </div>
+    <div class="backdrop backdrop--colour"></div>
+    <header class="menubar">
+      <div class="menubar__left"><span></span><span class="menubar__app">Oko</span><span class="menubar__muted">Conversation</span><span class="menubar__muted">Surface</span><span class="menubar__muted">Window</span></div>
+      <div class="menubar__right"><span class="menubar__muted">Wi-Fi</span><span class="menubar__muted">100%</span><span id="clock">Sun 11:47 PM</span></div>
+    </header>
+    <div class="hw-notch" id="hw-notch" data-detached="false" data-capture="false" title="Click to toggle notch or return Oko">
+      <div class="hw-notch__beacon"><span class="hw-notch__beacon-dot"></span></div>
+      <div class="hw-notch__cam"></div>
+      <div class="hw-notch__hint">Return to notch</div>
+    </div>
+    <div class="dock-zone dock-zone--left" id="dock-left" data-active="false"><div class="dock-zone__badge">Dock Left Panel</div><div class="dock-zone__sub">Full transcript · Tool trace · Actions</div></div>
+    <div class="dock-zone dock-zone--right" id="dock-right" data-active="false"><div class="dock-zone__badge">Dock Right Panel</div><div class="dock-zone__sub">Full transcript · Tool trace · Actions</div></div>
+    <svg class="tether-layer" id="tether-svg" aria-hidden="true"><path id="tether-path" fill="#000000" opacity="0" /><path id="tether-rim" fill="none" stroke="rgba(244,243,238,0.16)" stroke-width="1" opacity="0" /><circle id="tether-drop-top" r="0" fill="#000000" opacity="0" /><circle id="tether-drop-bot" r="0" fill="#000000" opacity="0" /></svg>
+    <div class="telemetry" id="telemetry">tension 0% · anchored</div>
+    <section class="oko" id="oko" data-mode="notch-open" data-dragging="false" aria-label="Oko Conversation Surface">
+      <div class="oko__ear oko__ear--l" id="ear-l"></div><div class="oko__ear oko__ear--r" id="ear-r"></div>
+      <div class="oko__glass"><div class="oko__back"></div><div class="oko__tint"></div><div class="oko__grain"></div><div class="oko__rim"></div></div>
+      <div class="oko__inner">
+        <div class="oko__band" id="drag-band">
+          <div class="oko__grip"></div>
+          <div class="oko__brand">
+            <div class="oko__eyes-wrap" id="eyes-wrap"><svg class="oko__eyes-svg" viewBox="0 0 36 18" aria-hidden="true"><rect id="eye-l" x="5" y="2.5" width="9.3" height="13" rx="4.6" fill="#F4F3EE" /><rect id="eye-r" x="21.7" y="2.5" width="9.3" height="13" rx="4.6" fill="#F4F3EE" /></svg></div>
+            <div class="oko__title-group"><span class="oko__title">Oko</span><span class="oko__state-pill" id="state-pill">AppCoordinator.swift</span></div>
+          </div>
+          <div class="oko__right">
+            <div class="bars" id="bars" data-show="false" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="oko__cue" id="notch-cue"></span>
+            <div class="oko__actions" id="surface-actions">
+              <button class="icon-btn" id="btn-dock-toggle" type="button" title="Peel to side panel (D)"><svg id="icon-dock-toggle" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="2.2" /><line x1="10" y1="2.5" x2="10" y2="13.5" /></svg></button>
+              <button class="icon-btn" id="btn-collapse" type="button" title="Collapse to notch (N)"><svg viewBox="0 0 16 16"><path d="M4.5 9.5L8 6l3.5 3.5" /></svg></button>
+            </div>
+          </div>
+        </div>
+        <button class="escalate-chip" id="escalate-chip" type="button" data-show="false"><span>Peel to side</span><svg viewBox="0 0 16 16"><path d="M3.5 8h9M9 4.5L12.5 8 9 11.5" /></svg></button>
+        <div class="oko__body" id="oko-body">
+          <div class="thread" id="thread">
+            <div class="msg-user">How should Oko hand off from the notch to the side panel without feeling like two separate windows?</div>
+            <div class="msg-assistant">
+              <div class="tool-trace">
+                <div class="tool-trace__head"><span class="tool-trace__lead"><i class="tool-trace__dot" data-busy="false"></i><span>Read AppCoordinator.swift · 3 steps</span></span><span>1.4s</span></div>
+                <div class="tool-trace__steps"><div class="tool-trace__step">1. Inspected NotchWindow.swift shoulder geometry &amp; 9pt fillets</div><div class="tool-trace__step">2. Verified ConversationModel owns scroll &amp; draft across surfaces</div><div class="tool-trace__step">3. Mapped spring velocity handoff (stiffness 310, damping 28)</div></div>
+              </div>
+              <p>Keep one shared <code>ConversationModel</code> and let the surface peel off the hardware notch with viscous tension. Crossing <code>112pt</code> snaps the liquid meniscus cleanly into rounded smoked glass—and dragging toward either screen edge magnetically docks it into the full panel.</p>
+              <div class="msg-actions"><button class="msg-action-btn" type="button" data-copy="true">Copy</button><button class="msg-action-btn" type="button" data-speak="true">Speak</button></div>
+            </div>
+          </div>
+          <div class="cmd-list" id="cmd-list" data-open="false" role="listbox"></div>
+          <div class="composer-wrap">
+            <div class="composer">
+              <input id="composer-input" type="text" placeholder="Ask, or type / for commands…" autocomplete="off" spellcheck="false" />
+              <button class="composer__btn" id="composer-btn" type="button" data-visible="false" data-kind="send" aria-label="Send"><svg id="composer-btn-icon" viewBox="0 0 16 16"><path d="M8 12.5V3.5M4.5 7L8 3.5 11.5 7" /></svg></button>
+            </div>
+            <div class="peel-corner" id="peel-corner" title="Drag down or outward to peel from notch"><svg viewBox="0 0 12 12"><path d="M10.5 4.5L4.5 10.5M10.5 8.5L8.5 10.5" /></svg></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="gesture-hint" id="gesture-hint">Drag the top band or corner handle to <strong>peel from the notch</strong> · Drop near an edge to dock · <kbd>D</kbd> Dock · <kbd>N</kbd> Notch</div>
+    <nav class="hud" aria-label="Prototype Controls">
+      <div class="hud__group"><button class="hud__btn" data-set-mode="notch-rest" aria-pressed="false">Notch Rest</button><button class="hud__btn" data-set-mode="notch-open" aria-pressed="true">Notch Open</button><button class="hud__btn" data-set-mode="float" aria-pressed="false">Float</button><button class="hud__btn" data-set-mode="dock-right" aria-pressed="false">Dock Right</button><button class="hud__btn" data-set-mode="dock-left" aria-pressed="false">Dock Left</button></div>
+      <div class="hud__group"><button class="hud__btn hud__btn--accent" id="demo-peel">▶ Peel &amp; Dock</button><button class="hud__btn hud__btn--accent" id="demo-escalate">▶ Stream &amp; Escalate</button></div>
+      <div class="hud__group"><button class="hud__btn" data-set-status="idle" aria-pressed="true">Idle</button><button class="hud__btn" data-set-status="listening" aria-pressed="false">Listening</button><button class="hud__btn" data-set-status="working" aria-pressed="false">Working</button><button class="hud__btn" data-set-status="access" aria-pressed="false">Access</button></div>
+      <div class="hud__group"><button class="hud__btn" data-set-backdrop="dark" aria-pressed="true">Code</button><button class="hud__btn" data-set-backdrop="light" aria-pressed="false">Light</button><button class="hud__btn" data-set-backdrop="colour" aria-pressed="false">Colour</button></div>
+      <div class="hud__group"><button class="hud__btn" id="toggle-reduced" aria-pressed="false">Reduce Motion</button></div>
+    </nav>
+  </div>
+  <script>
+    (() => {
+      const stage = document.getElementById('stage'), oko = document.getElementById('oko'), earL = document.getElementById('ear-l'), earR = document.getElementById('ear-r'), hwNotch = document.getElementById('hw-notch'), dockLeft = document.getElementById('dock-left'), dockRight = document.getElementById('dock-right'), tetherPath = document.getElementById('tether-path'), tetherRim = document.getElementById('tether-rim'), dropTop = document.getElementById('tether-drop-top'), dropBot = document.getElementById('tether-drop-bot'), dragBand = document.getElementById('drag-band'), peelCorner = document.getElementById('peel-corner'), telemetry = document.getElementById('telemetry'), gestureHint = document.getElementById('gesture-hint'), thread = document.getElementById('thread'), cmdList = document.getElementById('cmd-list'), input = document.getElementById('composer-input'), sendBtn = document.getElementById('composer-btn'), sendIcon = document.getElementById('composer-btn-icon'), escalateChip = document.getElementById('escalate-chip'), btnDockToggle = document.getElementById('btn-dock-toggle'), btnCollapse = document.getElementById('btn-collapse'), notchCue = document.getElementById('notch-cue'), statePill = document.getElementById('state-pill'), bars = document.getElementById('bars'), eyeL = document.getElementById('eye-l'), eyeR = document.getElementById('eye-r');
+      const makeSpring = (val, stiffness = 310, damping = 28) => ({ v: val, t: val, vel: 0, k: stiffness, d: damping });
+      function stepSpring(s, dt, instant = false) { if (instant) { s.v = s.t; s.vel = 0; return s.v; } s.vel += ((s.t - s.v) * s.k - s.vel * s.d) * dt; s.v += s.vel * dt; if (Math.abs(s.t - s.v) < 0.05 && Math.abs(s.vel) < 0.05) { s.v = s.t; s.vel = 0; } return s.v; }
+      const HW_H = 34, SNAP_DIST = 112, CAPTURE_DIST = 148;
+      let mode = 'notch-open', status = 'idle', reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches, floatPos = { x: null, y: null }, isDragging = false, dragWasAnchored = false, tetherSnapped = false, snapRecoil = 0, snapOrigin = { x: 0, y: 0, tx: 0, ty: 0 }, dragOffset = { x: 0, y: 0 }, pointer = { x: window.innerWidth / 2, y: 200, vx: 0, vy: 0, lastX: 0, lastY: 0 }, activeStreamTimer = null, demoTimers = [];
+      const stageSize = () => ({ W: window.innerWidth, H: window.innerHeight });
+      function getTargetRect(m) {
+        const { W, H } = stageSize();
+        if (m === 'notch-rest') { const w = status === 'idle' ? 236 : (status === 'access' ? 320 : 264); return { x: (W - w) / 2, y: 0, w, h: 34, rTop: 0, rBot: 12, ear: 1 }; }
+        if (m === 'notch-open') { const w = Math.min(452, W - 36), h = Math.min(358, H - 150); return { x: (W - w) / 2, y: 0, w, h, rTop: 0, rBot: 22, ear: 1 }; }
+        if (m === 'dock-right') { const w = Math.min(372, W - 32), h = Math.max(360, H - 124); return { x: W - w - 16, y: 48, w, h, rTop: 22, rBot: 22, ear: 0 }; }
+        if (m === 'dock-left') { const w = Math.min(372, W - 32), h = Math.max(360, H - 124); return { x: 16, y: 48, w, h, rTop: 22, rBot: 22, ear: 0 }; }
+        const w = Math.min(404, W - 40), h = Math.min(440, H - 150);
+        return { x: floatPos.x == null ? (W - w) / 2 + 120 : Math.max(16, Math.min(W - w - 16, floatPos.x)), y: floatPos.y == null ? 116 : Math.max(46, Math.min(H - h - 82, floatPos.y)), w, h, rTop: 22, rBot: 22, ear: 0 };
+      }
+      const initRect = getTargetRect(mode);
+      const sp = { x: makeSpring(initRect.x, 320, 29), y: makeSpring(initRect.y, 320, 29), w: makeSpring(initRect.w, 300, 28), h: makeSpring(initRect.h, 290, 28), rTop: makeSpring(initRect.rTop, 360, 30), rBot: makeSpring(initRect.rBot, 340, 29), ear: makeSpring(initRect.ear, 400, 32) };
+      function setMode(next, opts = {}) {
+        const prev = mode; mode = next; oko.dataset.mode = next;
+        const detached = next === 'float' || next === 'dock-right' || next === 'dock-left';
+        hwNotch.dataset.detached = String(detached); hwNotch.dataset.capture = 'false'; dockLeft.dataset.active = 'false'; dockRight.dataset.active = 'false';
+        if (detached) escalateChip.dataset.show = 'false';
+        btnDockToggle.title = detached ? 'Return to notch (N)' : 'Peel to side panel (D)';
+        const r = getTargetRect(next); sp.x.t = r.x; sp.y.t = r.y; sp.w.t = r.w; sp.h.t = r.h; sp.rTop.t = r.rTop; sp.rBot.t = r.rBot; sp.ear.t = r.ear;
+        if (opts.vx) sp.x.vel += opts.vx; if (opts.vy) sp.y.vel += opts.vy;
+        if (prev !== next) { if (next === 'dock-right') eyeLookImpulse(3.2, 0.5, 480); else if (next === 'dock-left') eyeLookImpulse(-3.2, 0.5, 480); else if (next === 'notch-open' || next === 'notch-rest') eyeLookImpulse(0, -2.2, 420); triggerBlink(); }
+        document.querySelectorAll('[data-set-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setMode === next)));
+      }
+      function setStatus(next) {
+        status = next; bars.dataset.show = String(next === 'listening');
+        if (next === 'idle') { notchCue.textContent = ''; notchCue.dataset.tone = ''; statePill.textContent = 'AppCoordinator.swift'; statePill.dataset.tone = ''; }
+        else if (next === 'listening') { notchCue.textContent = 'Listening'; notchCue.dataset.tone = ''; statePill.textContent = 'Listening…'; statePill.dataset.tone = 'live'; }
+        else if (next === 'working') { notchCue.textContent = 'Reading files…'; notchCue.dataset.tone = ''; statePill.textContent = 'Working'; statePill.dataset.tone = 'live'; }
+        else if (next === 'access') { notchCue.textContent = 'Access'; notchCue.dataset.tone = 'warn'; statePill.textContent = 'Access requested'; statePill.dataset.tone = 'warn'; ensureAccessCard(); }
+        if (next !== 'access') removeAccessCard();
+        if (mode === 'notch-rest') setMode('notch-rest');
+        document.querySelectorAll('[data-set-status]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setStatus === next)));
+        updateComposerButton();
+      }
+      function ensureAccessCard() {
+        if (document.getElementById('live-access-card')) return;
+        const card = document.createElement('div'); card.className = 'access-card'; card.id = 'live-access-card';
+        card.innerHTML = `<div class="access-card__title"><i></i>Allow access to Xcode?</div><div class="access-card__desc">Oko wants to inspect the active editor buffer to verify your <code>SurfaceAnchor</code> enum.</div><div class="access-card__btns"><button class="btn-quiet" type="button" data-grant="no">Not now</button><button class="btn-sec" type="button" data-grant="always">Always</button><button class="btn-solid" type="button" data-grant="chat">This chat</button></div>`;
+        card.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => { const c = btn.dataset.grant; card.remove(); setStatus('idle'); appendSystemReceipt(c === 'no' ? 'Access declined for Xcode.' : `Xcode access granted (${c === 'chat' ? 'this chat' : 'always'}).`); }));
+        thread.append(card); thread.scrollTop = thread.scrollHeight;
+      }
+      function removeAccessCard() { document.getElementById('live-access-card')?.remove(); }
+      function appendSystemReceipt(text) { const r = document.createElement('div'); r.style.cssText = 'font-family:var(--mono);font-size:11px;color:var(--faint);padding:2px 0;'; r.textContent = `✓ ${text}`; thread.append(r); thread.scrollTop = thread.scrollHeight; }
+      const eyeState = { gx: makeSpring(0, 180, 18), gy: makeSpring(0, 180, 18), lid: makeSpring(1, 420, 26), impulseUntil: 0, impulseX: 0, impulseY: 0, nextBlink: performance.now() + 2600 };
+      function triggerBlink() { if (reducedMotion) return; eyeState.lid.t = 0.08; setTimeout(() => { eyeState.lid.t = 1; }, 95); }
+      function eyeLookImpulse(x, y, ms) { eyeState.impulseX = x; eyeState.impulseY = y; eyeState.impulseUntil = performance.now() + ms; }
+      function updateEyes(now, dt) {
+        if (!reducedMotion && now > eyeState.nextBlink && status !== 'listening') { triggerBlink(); eyeState.nextBlink = now + 2600 + Math.random() * 3400; }
+        const cx = sp.x.v + 30, cy = sp.y.v + 18;
+        if (now < eyeState.impulseUntil) { eyeState.gx.t = eyeState.impulseX; eyeState.gy.t = eyeState.impulseY; }
+        else if (isDragging) { eyeState.gx.t = Math.max(-3.4, Math.min(3.4, pointer.vx * 0.12)); eyeState.gy.t = Math.max(-2.4, Math.min(2.4, pointer.vy * 0.12)); }
+        else if (status === 'working') { eyeState.gx.t = Math.sin(now / 420) * 2.4; eyeState.gy.t = -0.5; }
+        else { eyeState.gx.t = Math.max(-2.2, Math.min(2.2, ((pointer.x - cx) / 260) * 2.2)); eyeState.gy.t = Math.max(-1.6, Math.min(1.6, ((pointer.y - cy) / 260) * 1.6)); }
+        const gx = stepSpring(eyeState.gx, dt, reducedMotion), gy = stepSpring(eyeState.gy, dt, reducedMotion), lid = stepSpring(eyeState.lid, dt, reducedMotion);
+        const pulse = status === 'listening' && !reducedMotion ? (1 + 0.08 * Math.sin(now / 130)) : 1, h = Math.max(1.4, 13 * lid * pulse), y = 9 - h / 2 + gy, color = status === 'access' ? '#F2B25C' : '#F4F3EE';
+        eyeL.setAttribute('x', (5 + gx).toFixed(2)); eyeL.setAttribute('y', y.toFixed(2)); eyeL.setAttribute('height', h.toFixed(2)); eyeL.setAttribute('rx', Math.min(4.6, h / 2).toFixed(2)); eyeL.setAttribute('fill', color);
+        eyeR.setAttribute('x', (21.7 + gx).toFixed(2)); eyeR.setAttribute('y', y.toFixed(2)); eyeR.setAttribute('height', h.toFixed(2)); eyeR.setAttribute('rx', Math.min(4.6, h / 2).toFixed(2)); eyeR.setAttribute('fill', color);
+      }
+      function renderTether(now, dt) {
+        const { W } = stageSize(), notchCx = W / 2, notchBottom = HW_H - 4, cardCx = sp.x.v + sp.w.v / 2, cardTop = sp.y.v, dx = cardCx - notchCx, dy = Math.max(0, cardTop - 2), dist = Math.hypot(dx, dy);
+        if (snapRecoil > 0) {
+          snapRecoil = Math.max(0, snapRecoil - dt * 3.8); const ease = snapRecoil * snapRecoil, r = 6.5 * ease;
+          dropTop.setAttribute('cx', (notchCx + (snapOrigin.tx - notchCx) * 0.25 * ease).toFixed(1)); dropTop.setAttribute('cy', (notchBottom + 18 * ease).toFixed(1)); dropTop.setAttribute('r', r.toFixed(1)); dropTop.setAttribute('opacity', (ease * 0.95).toFixed(2));
+          dropBot.setAttribute('cx', cardCx.toFixed(1)); dropBot.setAttribute('cy', (cardTop - 10 * ease).toFixed(1)); dropBot.setAttribute('r', (r * 0.8).toFixed(1)); dropBot.setAttribute('opacity', (ease * 0.85).toFixed(2));
+        } else { dropTop.setAttribute('opacity', '0'); dropBot.setAttribute('opacity', '0'); }
+        const isPeeling = isDragging && dragWasAnchored && !tetherSnapped && dist > 3 && dist < SNAP_DIST + 14;
+        const isCapturing = isDragging && (!dragWasAnchored || tetherSnapped) && dist < CAPTURE_DIST && cardTop < 150;
+        if (!isPeeling && !isCapturing) { tetherPath.setAttribute('opacity', '0'); tetherRim.setAttribute('opacity', '0'); return; }
+        const maxD = isPeeling ? SNAP_DIST : CAPTURE_DIST, t = Math.min(1, dist / maxD), strength = isPeeling ? (1 - t) : Math.pow(1 - t, 1.15);
+        const topHalf = 42 + 34 * strength, botHalf = 36 + 52 * strength, neckPinch = Math.max(5, (topHalf * 0.55) * Math.pow(strength, 1.15));
+        const nL = notchCx - topHalf, nR = notchCx + topHalf, cL = cardCx - botHalf, cR = cardCx + botHalf, midX = (notchCx + cardCx) / 2, midY = (notchBottom + cardTop + 14) / 2;
+        const d = [`M ${nL.toFixed(1)} ${notchBottom}`, `C ${nL.toFixed(1)} ${midY.toFixed(1)}, ${(midX - neckPinch).toFixed(1)} ${(midY - 8).toFixed(1)}, ${(midX - neckPinch).toFixed(1)} ${midY.toFixed(1)}`, `C ${(midX - neckPinch).toFixed(1)} ${(midY + 8).toFixed(1)}, ${cL.toFixed(1)} ${midY.toFixed(1)}, ${cL.toFixed(1)} ${(cardTop + 18).toFixed(1)}`, `L ${cR.toFixed(1)} ${(cardTop + 18).toFixed(1)}`, `C ${cR.toFixed(1)} ${midY.toFixed(1)}, ${(midX + neckPinch).toFixed(1)} ${(midY + 8).toFixed(1)}, ${(midX + neckPinch).toFixed(1)} ${midY.toFixed(1)}`, `C ${(midX + neckPinch).toFixed(1)} ${(midY - 8).toFixed(1)}, ${nR.toFixed(1)} ${midY.toFixed(1)}, ${nR.toFixed(1)} ${notchBottom}`, 'Z'].join(' ');
+        const alpha = Math.min(0.96, 0.25 + strength * 0.75); tetherPath.setAttribute('d', d); tetherPath.setAttribute('opacity', alpha.toFixed(2)); tetherRim.setAttribute('d', d); tetherRim.setAttribute('opacity', (alpha * 0.6).toFixed(2));
+      }
+      function startDrag(e, fromCorner = false) {
+        if (e.button !== 0 || e.target.closest('button, input, a')) return; e.preventDefault(); clearDemos(); gestureHint.dataset.hidden = 'true';
+        if (mode === 'notch-rest') { mode = 'notch-open'; oko.dataset.mode = 'notch-open'; const r = getTargetRect('notch-open'); sp.w.t = r.w; sp.h.t = r.h; sp.rBot.t = r.rBot; }
+        isDragging = true; oko.dataset.dragging = 'true'; dragWasAnchored = (mode === 'notch-open' || mode === 'notch-rest'); tetherSnapped = !dragWasAnchored;
+        dragOffset.x = fromCorner ? Math.min(sp.w.v - 30, Math.max(30, e.clientX - sp.x.v)) : (e.clientX - sp.x.v); dragOffset.y = e.clientY - sp.y.v;
+        pointer.lastX = e.clientX; pointer.lastY = e.clientY; telemetry.dataset.show = 'true';
+        window.addEventListener('pointermove', onDragMove); window.addEventListener('pointerup', onDragEnd);
+      }
+      function onDragMove(e) {
+        if (!isDragging) return; const { W, H } = stageSize();
+        pointer.vx = e.clientX - pointer.lastX; pointer.vy = e.clientY - pointer.lastY; pointer.lastX = e.clientX; pointer.lastY = e.clientY; pointer.x = e.clientX; pointer.y = e.clientY;
+        const rawX = e.clientX - dragOffset.x, rawY = Math.max(0, e.clientY - dragOffset.y), notchCx = W / 2, cardCx = rawX + sp.w.v / 2, distFromNotch = Math.hypot(cardCx - notchCx, rawY);
+        if (dragWasAnchored && !tetherSnapped) {
+          const progress = Math.min(1, distFromNotch / SNAP_DIST), resist = 0.56 + 0.34 * progress, anchoredX = (W - sp.w.t) / 2;
+          sp.x.t = anchoredX + (rawX - anchoredX) * resist; sp.y.t = rawY * resist; sp.rTop.t = progress * 14; sp.ear.t = Math.max(0, 1 - progress * 1.4);
+          telemetry.textContent = `surface tension ${Math.round(progress * 100)}% · pull to detach`;
+          if (distFromNotch >= SNAP_DIST) { tetherSnapped = true; snapRecoil = 1; snapOrigin = { x: notchCx, y: HW_H, tx: cardCx, ty: rawY }; mode = 'float'; oko.dataset.mode = 'float'; hwNotch.dataset.detached = 'true'; escalateChip.dataset.show = 'false'; sp.w.t = Math.min(404, W - 40); sp.h.t = Math.min(430, H - 150); sp.rTop.t = 22; sp.rBot.t = 22; sp.ear.t = 0; triggerBlink(); }
+        } else {
+          sp.x.t = Math.max(8, Math.min(W - sp.w.t - 8, rawX)); sp.y.t = Math.max(8, Math.min(H - 120, rawY));
+          const nearRight = (e.clientX > W - 150) || (sp.x.t + sp.w.t > W - 54), nearLeft = (e.clientX < 150) || (sp.x.t < 54), nearNotch = !nearRight && !nearLeft && distFromNotch < CAPTURE_DIST && rawY < 138;
+          dockRight.dataset.active = String(nearRight); dockLeft.dataset.active = String(nearLeft); hwNotch.dataset.capture = String(nearNotch);
+          if (nearRight) { telemetry.textContent = 'magnetic zone · release to dock right panel'; sp.rTop.t = 22; }
+          else if (nearLeft) { telemetry.textContent = 'magnetic zone · release to dock left panel'; sp.rTop.t = 22; }
+          else if (nearNotch) { const pull = 1 - distFromNotch / CAPTURE_DIST; telemetry.textContent = `notch gravity ${Math.round(pull * 100)}% · release to re-dock`; sp.rTop.t = 22 * (1 - pull * 0.7); eyeLookImpulse(0, -2.5, 220); }
+          else { telemetry.textContent = 'detached · drag to edge to dock, or up to notch'; sp.rTop.t = 22; }
+        }
+      }
+      function onDragEnd() {
+        if (!isDragging) return; isDragging = false; oko.dataset.dragging = 'false'; telemetry.dataset.show = 'false';
+        window.removeEventListener('pointermove', onDragMove); window.removeEventListener('pointerup', onDragEnd);
+        const { W } = stageSize(), distFromNotch = Math.hypot((sp.x.v + sp.w.v / 2) - W / 2, sp.y.v);
+        if (dragWasAnchored && !tetherSnapped) { setMode('notch-open'); return; }
+        if (dockRight.dataset.active === 'true') setMode('dock-right', { vx: pointer.vx * 6, vy: pointer.vy * 4 });
+        else if (dockLeft.dataset.active === 'true') setMode('dock-left', { vx: pointer.vx * 6, vy: pointer.vy * 4 });
+        else if (hwNotch.dataset.capture === 'true' || (distFromNotch < CAPTURE_DIST && sp.y.v < 130)) setMode('notch-open', { vx: pointer.vx * 4, vy: -180 });
+        else { floatPos.x = sp.x.t + pointer.vx * 2.2; floatPos.y = sp.y.t + pointer.vy * 2.2; setMode('float', { vx: pointer.vx * 5, vy: pointer.vy * 5 }); }
+      }
+      dragBand.addEventListener('pointerdown', (e) => startDrag(e, false)); peelCorner.addEventListener('pointerdown', (e) => startDrag(e, true));
+      hwNotch.addEventListener('click', () => { clearDemos(); setMode(mode === 'notch-rest' ? 'notch-open' : mode === 'notch-open' ? 'notch-rest' : 'notch-open'); });
+      btnDockToggle.addEventListener('click', () => { clearDemos(); if (mode === 'notch-open' || mode === 'notch-rest') runPeelDemo(); else setMode('notch-open'); });
+      btnCollapse.addEventListener('click', () => { clearDemos(); setMode('notch-rest'); });
+      escalateChip.addEventListener('click', () => { clearDemos(); runPeelDemo(); });
+      function clearDemos() { demoTimers.forEach(clearTimeout); demoTimers = []; }
+      function scheduleDemo(fn, ms) { demoTimers.push(setTimeout(fn, ms)); }
+      function runPeelDemo() {
+        clearDemos(); gestureHint.dataset.hidden = 'true'; if (mode !== 'notch-open') setMode('notch-open'); const { W } = stageSize();
+        scheduleDemo(() => { isDragging = true; dragWasAnchored = true; tetherSnapped = false; oko.dataset.dragging = 'true'; telemetry.dataset.show = 'true'; telemetry.textContent = 'surface tension 68% · peeling from notch'; sp.x.t = (W - 452) / 2 + 54; sp.y.t = 68; sp.rTop.t = 11; sp.ear.t = 0.25; eyeLookImpulse(2.6, 1.4, 500); }, 120);
+        scheduleDemo(() => { tetherSnapped = true; snapRecoil = 1; snapOrigin = { x: W / 2, y: HW_H, tx: W / 2 + 120, ty: 118 }; mode = 'float'; oko.dataset.mode = 'float'; hwNotch.dataset.detached = 'true'; sp.x.t = W - 490; sp.y.t = 92; sp.w.t = 404; sp.h.t = 430; sp.rTop.t = 22; sp.ear.t = 0; dockRight.dataset.active = 'true'; telemetry.textContent = 'snapped · entering magnetic right dock'; triggerBlink(); }, 560);
+        scheduleDemo(() => { isDragging = false; oko.dataset.dragging = 'false'; telemetry.dataset.show = 'false'; setMode('dock-right', { vx: 220 }); }, 980);
+      }
+      function runStreamAndEscalateDemo() { clearDemos(); gestureHint.dataset.hidden = 'true'; setMode('notch-open'); scheduleDemo(() => sendPrompt('Audit the notch-to-panel spring handoff and show the Swift transition code.', { autoEscalate: true }), 260); }
+      const COMMANDS = [{ cmd: '/dock', desc: 'Peel & dock to right side panel', run: () => runPeelDemo() }, { cmd: '/left', desc: 'Dock to left side panel', run: () => setMode('dock-left') }, { cmd: '/float', desc: 'Detach as a free-floating card', run: () => setMode('float') }, { cmd: '/notch', desc: 'Return conversation to hardware notch', run: () => setMode('notch-open') }, { cmd: '/access', desc: 'Simulate amber permission request', run: () => setStatus('access') }, { cmd: '/clear', desc: 'Reset conversation thread', run: () => resetThread() }];
+      function updateComposerButton() {
+        const hasText = input.value.trim().length > 0;
+        if (status === 'working' && !hasText) { sendBtn.dataset.visible = 'true'; sendBtn.dataset.kind = 'stop'; sendIcon.innerHTML = '<rect x="4.5" y="4.5" width="7" height="7" rx="1.2" fill="currentColor" stroke="none"/>'; }
+        else if (hasText && !input.value.startsWith('/')) { sendBtn.dataset.visible = 'true'; sendBtn.dataset.kind = 'send'; sendIcon.innerHTML = '<path d="M8 12.5V3.5M4.5 7L8 3.5 11.5 7"/>'; }
+        else sendBtn.dataset.visible = 'false';
+      }
+      function renderCommands(filter) {
+        const q = filter.slice(1).toLowerCase(), matches = COMMANDS.filter(c => c.cmd.slice(1).includes(q) || c.desc.toLowerCase().includes(q));
+        cmdList.innerHTML = ''; matches.forEach((c, i) => { const row = document.createElement('div'); row.className = 'cmd-item'; row.dataset.active = String(i === 0); row.innerHTML = `<span class="cmd-item__name">${c.cmd}</span><span class="cmd-item__desc">${c.desc}</span>`; row.addEventListener('click', () => { input.value = ''; closeCommands(); c.run(); }); cmdList.append(row); });
+        const show = filter.startsWith('/') && matches.length > 0; cmdList.dataset.open = String(show); thread.style.display = show ? 'none' : 'flex';
+      }
+      function closeCommands() { cmdList.dataset.open = 'false'; thread.style.display = 'flex'; updateComposerButton(); }
+      input.addEventListener('input', () => { if (input.value.startsWith('/')) renderCommands(input.value); else closeCommands(); updateComposerButton(); });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { input.value = ''; closeCommands(); return; }
+        if (e.key === 'Enter') { e.preventDefault(); if (cmdList.dataset.open === 'true') { cmdList.querySelector('.cmd-item')?.click(); return; } const val = input.value.trim(); if (val) { input.value = ''; updateComposerButton(); sendPrompt(val); } }
+      });
+      sendBtn.addEventListener('click', () => { if (sendBtn.dataset.kind === 'stop') stopStream(); else if (input.value.trim()) { const val = input.value.trim(); input.value = ''; updateComposerButton(); sendPrompt(val); } });
+      function stopStream() { if (activeStreamTimer) { clearInterval(activeStreamTimer); activeStreamTimer = null; } setStatus('idle'); }
+      function sendPrompt(text, opts = {}) {
+        stopStream(); const u = document.createElement('div'); u.className = 'msg-user'; u.textContent = text; thread.append(u);
+        const a = document.createElement('div'); a.className = 'msg-assistant';
+        a.innerHTML = `<div class="tool-trace"><div class="tool-trace__head"><span class="tool-trace__lead"><i class="tool-trace__dot" data-busy="true"></i><span class="trace-label">Inspecting SurfacePhysics.swift…</span></span><span class="trace-time">live</span></div><div class="tool-trace__steps"><div class="tool-trace__step">1. Read NotchWindow.swift meniscus threshold (112pt)</div><div class="tool-trace__step">2. Verified zero-remount NSHostingView transfer</div><div class="tool-trace__step">3. Computed magnetic edge capture cone (148pt)</div></div></div><p class="stream-p"></p><div class="code-card" style="display:none"></div><div class="msg-actions"><button class="msg-action-btn" type="button" data-copy="true">Copy</button><button class="msg-action-btn" type="button" data-speak="true">Speak</button></div>`;
+        thread.append(a); thread.scrollTop = thread.scrollHeight; setStatus('working');
+        const p = a.querySelector('.stream-p'), codeCard = a.querySelector('.code-card'), dot = a.querySelector('.tool-trace__dot'), traceLabel = a.querySelector('.trace-label'), traceTime = a.querySelector('.trace-time');
+        const words = 'Because the conversation view is never torn down, you can peel Oko out of the notch mid-stream and dock it to the right edge without losing a single word. The meniscus breaks at 112pt, corner radii spring from 0 to 22pt, and panel-only controls fade in smoothly once docked.'.split(' ');
+        let idx = 0;
+        activeStreamTimer = setInterval(() => {
+          if (idx === 6 && mode === 'notch-open') { escalateChip.dataset.show = 'true'; if (opts.autoEscalate) runPeelDemo(); }
+          if (idx < words.length) { p.textContent += (idx === 0 ? '' : ' ') + words[idx++]; thread.scrollTop = thread.scrollHeight; }
+          else { clearInterval(activeStreamTimer); activeStreamTimer = null; dot.dataset.busy = 'false'; traceLabel.textContent = 'Verified SurfacePhysics.swift · 3 steps'; traceTime.textContent = '2.1s'; codeCard.style.display = 'block'; codeCard.textContent = `surface.morph(\n  to: .docked(.trailing),\n  preserveScrollOffset: true,\n  meniscusRecoil: .elastic(0.32)\n)`; thread.scrollTop = thread.scrollHeight; setStatus('idle'); }
+        }, 95);
+      }
+      function resetThread() { stopStream(); escalateChip.dataset.show = 'false'; thread.innerHTML = `<div class="msg-assistant"><p style="color:var(--mute)">New conversation ready. Drag the top band to test the notch-to-panel handoff anytime.</p></div>`; }
+      thread.addEventListener('click', (e) => { const btn = e.target.closest('.msg-action-btn'); if (!btn) return; if (btn.dataset.copy) { const orig = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = orig; }, 1200); } else if (btn.dataset.speak) { setStatus('listening'); setTimeout(() => setStatus('idle'), 2200); } });
+      document.querySelectorAll('[data-set-mode]').forEach(btn => btn.addEventListener('click', () => { clearDemos(); setMode(btn.dataset.setMode); }));
+      document.querySelectorAll('[data-set-status]').forEach(btn => btn.addEventListener('click', () => setStatus(btn.dataset.setStatus)));
+      document.querySelectorAll('[data-set-backdrop]').forEach(btn => btn.addEventListener('click', () => { stage.dataset.backdrop = btn.dataset.setBackdrop; document.querySelectorAll('[data-set-backdrop]').forEach(b => b.setAttribute('aria-pressed', String(b === btn))); }));
+      document.getElementById('demo-peel').addEventListener('click', runPeelDemo);
+      document.getElementById('demo-escalate').addEventListener('click', runStreamAndEscalateDemo);
+      const reducedBtn = document.getElementById('toggle-reduced'); reducedBtn.setAttribute('aria-pressed', String(reducedMotion)); stage.dataset.reduced = String(reducedMotion);
+      reducedBtn.addEventListener('click', () => { reducedMotion = !reducedMotion; stage.dataset.reduced = String(reducedMotion); reducedBtn.setAttribute('aria-pressed', String(reducedMotion)); });
+      window.addEventListener('pointermove', (e) => { if (!isDragging) { pointer.x = e.clientX; pointer.y = e.clientY; } });
+      window.addEventListener('resize', () => { if (!isDragging) setMode(mode); });
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement === input) return;
+        if (e.key === 'd' || e.key === 'D') { clearDemos(); setMode(mode === 'dock-right' ? 'notch-open' : 'dock-right'); }
+        else if (e.key === 'l' || e.key === 'L') { clearDemos(); setMode('dock-left'); }
+        else if (e.key === 'f' || e.key === 'F') { clearDemos(); setMode('float'); }
+        else if (e.key === 'n' || e.key === 'N') { clearDemos(); setMode('notch-open'); }
+        else if (e.key === 'Escape') { clearDemos(); setMode('notch-rest'); }
+        else if (e.key === ' ') { e.preventDefault(); clearDemos(); setMode(mode === 'notch-rest' ? 'notch-open' : 'notch-rest'); }
+      });
+      const BAR_WEIGHTS = [5, 11, 8, 13, 7, 10]; let lastTime = performance.now();
+      function tick(now) {
+        requestAnimationFrame(tick); const dt = Math.min(0.033, (now - lastTime) / 1000); lastTime = now; const instant = reducedMotion;
+        const x = stepSpring(sp.x, dt, instant), y = stepSpring(sp.y, dt, instant), w = stepSpring(sp.w, dt, instant), h = stepSpring(sp.h, dt, instant), rTop = Math.max(0, stepSpring(sp.rTop, dt, instant)), rBot = Math.max(0, stepSpring(sp.rBot, dt, instant)), ear = Math.max(0, Math.min(1, stepSpring(sp.ear, dt, instant)));
+        oko.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`; oko.style.width = `${w.toFixed(1)}px`; oko.style.height = `${h.toFixed(1)}px`; oko.style.borderRadius = `${rTop.toFixed(1)}px ${rTop.toFixed(1)}px ${rBot.toFixed(1)}px ${rBot.toFixed(1)}px`;
+        earL.style.opacity = ear.toFixed(2); earR.style.opacity = ear.toFixed(2);
+        if (status === 'listening') { const level = reducedMotion ? 0.5 : (0.55 + 0.45 * Math.sin(now / 170)); for (let i = 0; i < bars.children.length; i++) bars.children[i].style.height = `${(3 + level * BAR_WEIGHTS[i] * (0.65 + 0.35 * Math.sin(now / 85 + i * 1.6))).toFixed(1)}px`; }
+        updateEyes(now, dt); renderTether(now, dt);
+      }
+      const clockEl = document.getElementById('clock'); const updateClock = () => { clockEl.textContent = new Date().toLocaleTimeString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }); };
+      updateClock(); setInterval(updateClock, 30000); requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

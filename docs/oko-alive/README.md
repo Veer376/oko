@@ -69,3 +69,4 @@ Left out for now: drawing over other apps. Neither the model's aim from a screen
 - How to pause a video reliably. The play/pause key only toggles, and since macOS 15.4 apps can't read what is playing. Fallback: draw on a still of the frame, laid over the video.
 - Which price data source to use for gold.
 - Calendar: the agent says the weekday itself. If it is wrong, the voice and the card disagree. Asking Oko first costs one more model call.
+- What the agent writes when Oko builds a visual: drawing with coordinates, SVG, HTML, or Oko's own cards and charts. The [visual formats eval](../../evals/visual-formats/README.md) compares them one question at a time.

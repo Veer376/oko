@@ -460,7 +460,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var shortcutStatus: ModifierHotkeyStatus = .unavailable
     @Published private(set) var responseShortcutRegistered = false
     @Published private(set) var shortcutDiagnostics = ModifierHotkeyDiagnostics()
-    private enum RecordingGesture { case shortcutPress, hold, toggle, manual, composer }
+    private enum RecordingGesture { case hold, manual, composer }
     @Published private var recordingGesture: RecordingGesture?
     /// Active capture, including latched/manual recording; not physical key state.
     var isRecordingHeld: Bool { recordingGesture != nil }
@@ -475,37 +475,23 @@ final class AppCoordinator: NSObject, ObservableObject {
     private let shortcutSounds = ShortcutSoundPlayer()
     private lazy var shortcut: ModifierHotkeyMonitor = ModifierHotkeyMonitor(
         onDown: { [weak self] in
-            guard let self, self.recordingGesture == .shortcutPress else { return }
-            self.recordingGesture = .hold
-        },
-        onUp: { [weak self] in
-            guard let self, self.recordingGesture == .hold || self.recordingGesture == .shortcutPress else { return }
-            self.shortcutSounds.play(.release)
-            self.keyUp()
-        },
-        onPress: { [weak self] in
             guard let self, !self.isQuitting, !self.manualRecording else { return }
             guard self.onboarding.shown && self.onboarding.step == .keys || self.permitRegularInteraction() else { return }
             self.stopSpeech()
-            // Sending a latched recording must leave that invocation eligible
-            // for narration. Only a separate interruption mutes pending speech.
-            if self.recordingGesture != .toggle { self.narrationPolicy.silence() }
-            if self.recordingGesture == .toggle {
-                self.shortcutSounds.play(.release)
-                self.keyUp()
-                self.shortcut.resetHeldState() // This stop press cannot become another hold/tap.
-            } else if self.recordingGesture == nil,
-                      self.voiceDisplay.phase != .finalizing, self.voiceSubmissionTask == nil {
+            self.narrationPolicy.silence()
+            if self.recordingGesture == nil,
+               self.voiceDisplay.phase != .finalizing, self.voiceSubmissionTask == nil {
                 self.shortcutSounds.play(.press)
-                self.beginRecording(.shortcutPress)
+                self.beginRecording(.hold)
             }
         },
-        onTap: { [weak self] in
-            guard let self, self.recordingGesture == .shortcutPress else { return }
-            self.recordingGesture = .toggle
+        onUp: { [weak self] in
+            guard let self, self.recordingGesture == .hold else { return }
+            self.shortcutSounds.play(.release)
+            self.keyUp()
         },
         onInvalidated: { [weak self] in
-            guard let self, self.recordingGesture == .shortcutPress || self.recordingGesture == .hold else { return }
+            guard let self, self.recordingGesture == .hold else { return }
             self.shortcutSounds.play(.cancel)
             self.cancelVoiceInput()
         },
@@ -516,7 +502,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         },
         onCancelled: { [weak self] in
             guard let self else { return }
-            if self.recordingGesture == .shortcutPress || self.recordingGesture == .hold || self.recordingGesture == .toggle {
+            if self.recordingGesture == .hold {
                 self.shortcutSounds.play(.cancel)
             }
             self.cancelVoiceInput()
@@ -826,7 +812,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private func beginRecording(_ gesture: RecordingGesture) {
         guard !isQuitting, recordingGesture == nil else { return }
         onboarding.refreshPrerequisites()
-        let setupShortcut = onboarding.shown && onboarding.step == .keys && gesture == .shortcutPress
+        let setupShortcut = onboarding.shown && onboarding.step == .keys && gesture == .hold
         guard setupShortcut || permitRegularInteraction() else { return }
         recordingGesture = gesture
         // Stop local audio at the very start of the shortcut callback: overlay
@@ -846,7 +832,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         quickActions.cancel()
         pointOnScreenHandler.dismiss()
         stage.stop()
-        if onboarding.shown && onboarding.step == .keys && gesture == .shortcutPress {
+        if onboarding.shown && onboarding.step == .keys && gesture == .hold {
             onboarding.questionID = invocationID
             onboarding.proof = nil; onboarding.note = "Listening… Release both keys to ask."
         }

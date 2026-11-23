@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-material="signature" data-accent="ink" data-state="interactive" data-optical="on" data-reduced-motion="off">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="v2-pillar" content="Icons & Micro-Motion">
+  <meta name="v2-title" content="Ocular Geometry — Core Icon System v2">
+  <meta name="v2-summary" content="A 32-glyph optical-pill icon grammar with adaptive stroke compensation, spring-damped hover anticipation, tactile press detents, and live mechanical loops unified from 12px to 64px.">
+  <title>Oko v2 — Core Icon System &amp; Geometric Language</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --ground: #000000; --surface-1: #0B0B0D; --surface-2: #121215; --surface-glass: rgba(16, 16, 20, 0.72);
+      --ink: #F4F3EE; --ink-rgb: 244 243 238; --accent-ink: #F4F3EE; --accent-rgb: 244 243 238;
+      --amber: #F2B25C; --amber-rgb: 242 178 92; --red: #FF6A6A; --red-rgb: 255 106 106; --green: #6CE5A4;
+      --mute: rgb(var(--ink-rgb) / 0.56); --faint: rgb(var(--ink-rgb) / 0.30); --hair: rgb(var(--ink-rgb) / 0.11); --hair-strong: rgb(var(--ink-rgb) / 0.18);
+      --wash: rgb(var(--ink-rgb) / 0.06); --wash-hover: rgb(var(--ink-rgb) / 0.10); --wash-active: rgb(var(--ink-rgb) / 0.14);
+      --radius-lg: 22px; --radius-md: 14px; --radius-sm: 10px; --radius-pill: 999px;
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif; --font-mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+      --spring: cubic-bezier(0.22, 1.38, 0.36, 1); --spring-soft: cubic-bezier(0.25, 1.18, 0.38, 1); --detent: cubic-bezier(0.2, 0.9, 0.3, 1); --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --catalog-size: 20px; --catalog-stroke: 1.75; --duotone-opacity: 0; --shell-opacity: 1;
+    }
+    html[data-theme="light"] {
+      --ground: #FBFAF7; --surface-1: #F3F1EB; --surface-2: #EAE7DF; --surface-glass: rgba(248, 246, 241, 0.78);
+      --ink: #0B0B0C; --ink-rgb: 11 11 12; --accent-ink: #0B0B0C; --accent-rgb: 11 11 12;
+      --amber: #C97A16; --amber-rgb: 201 122 22; --red: #D93838; --red-rgb: 217 56 56; --green: #169B56;
+      --mute: rgb(var(--ink-rgb) / 0.58); --faint: rgb(var(--ink-rgb) / 0.34); --hair: rgb(var(--ink-rgb) / 0.11); --hair-strong: rgb(var(--ink-rgb) / 0.20);
+      --wash: rgb(var(--ink-rgb) / 0.045); --wash-hover: rgb(var(--ink-rgb) / 0.085); --wash-active: rgb(var(--ink-rgb) / 0.12);
+    }
+    html[data-accent="amber"] { --accent-ink: var(--amber); --accent-rgb: var(--amber-rgb); }
+    html[data-accent="red"] { --accent-ink: var(--red); --accent-rgb: var(--red-rgb); }
+    html[data-material="duotone"] { --duotone-opacity: 0.14; }
+    html[data-material="wireframe"] { --duotone-opacity: 0; --shell-opacity: 0.92; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--ground); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-behavior: smooth; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(1200px 600px at 50% -180px, rgb(var(--accent-rgb) / 0.055), transparent 65%), var(--ground); color: var(--ink); line-height: 1.5; transition: background-color 0.28s var(--ease-out), color 0.28s var(--ease-out); }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    button:focus-visible { outline: 1.5px solid rgb(var(--accent-rgb) / 0.72); outline-offset: 2px; }
+    .topbar { position: sticky; top: 0; z-index: 40; backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); background: var(--surface-glass); border-bottom: 1px solid var(--hair); }
+    .topbar__inner { max-width: 1320px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 500; letter-spacing: -0.02em; font-size: 14px; }
+    .brand__badge { font-family: var(--font-mono); font-size: 11px; padding: 3px 8px; border-radius: var(--radius-pill); border: 1px solid var(--hair-strong); color: var(--mute); letter-spacing: 0.01em; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .seg { display: inline-flex; align-items: center; padding: 3px; border-radius: var(--radius-sm); background: var(--wash); border: 1px solid var(--hair); gap: 2px; }
+    .seg__btn { font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 7px; color: var(--mute); transition: background 0.16s ease, color 0.16s ease, transform 0.12s var(--detent); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .seg__btn:hover { color: var(--ink); }
+    .seg__btn:active { transform: scale(0.96); }
+    .seg__btn[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.22), inset 0 0 0 1px var(--hair-strong); }
+    .swatch { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .swatch--ink { background: var(--ink); } .swatch--amber { background: var(--amber); } .swatch--red { background: var(--red); }
+    .page { max-width: 1320px; margin: 0 auto; padding: 36px 24px 96px; display: flex; flex-direction: column; gap: 48px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    @media (max-width: 980px) { .hero { grid-template-columns: 1fr; } }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute); margin-bottom: 14px; }
+    .eyebrow__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-ink); box-shadow: 0 0 10px rgb(var(--accent-rgb) / 0.6); }
+    h1 { margin: 0 0 14px; font-size: clamp(32px, 4.4vw, 48px); line-height: 1.04; letter-spacing: -0.038em; font-weight: 600; }
+    .lede { margin: 0 0 24px; font-size: 16px; line-height: 1.55; color: var(--mute); max-width: 56ch; }
+    .pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 640px) { .pillars { grid-template-columns: 1fr; } }
+    .pillar-card { padding: 14px 16px; border-radius: var(--radius-md); background: var(--surface-1); border: 1px solid var(--hair); }
+    .pillar-card__num { font-family: var(--font-mono); font-size: 11px; color: var(--faint); margin-bottom: 6px; }
+    .pillar-card__title { font-size: 13.5px; font-weight: 500; margin-bottom: 4px; letter-spacing: -0.01em; }
+    .pillar-card__desc { font-size: 12.5px; color: var(--mute); line-height: 1.45; }
+    .inspector { background: var(--surface-1); border: 1px solid var(--hair); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28); }
+    .inspector__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .inspector__title-group { display: flex; align-items: baseline; gap: 10px; }
+    .inspector__name { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+    .inspector__family { font-family: var(--font-mono); font-size: 11.5px; color: var(--mute); padding: 2px 8px; border-radius: var(--radius-pill); background: var(--wash); border: 1px solid var(--hair); }
+    .inspector__actions { display: flex; align-items: center; gap: 8px; }
+    .btn-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 500; background: var(--wash); border: 1px solid var(--hair); color: var(--ink); transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s var(--detent); }
+    .btn-pill:hover { background: var(--wash-hover); border-color: var(--hair-strong); }
+    .btn-pill:active { transform: scale(0.95); }
+    .btn-pill.is-ok { border-color: rgba(108, 229, 164, 0.45); color: var(--green); }
+    .inspector__stage { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 18px; align-items: stretch; }
+    @media (max-width: 680px) { .inspector__stage { grid-template-columns: 1fr; } }
+    .loupe { position: relative; width: 248px; height: 248px; margin: 0 auto; border-radius: 18px; background: var(--ground); border: 1px solid var(--hair-strong); display: grid; place-items: center; overflow: hidden; user-select: none; cursor: pointer; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .loupe:hover { border-color: rgb(var(--accent-rgb) / 0.34); box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.12); }
+    .loupe__blueprint { position: absolute; inset: 14px; width: 220px; height: 220px; pointer-events: none; opacity: 1; transition: opacity 0.2s ease; }
+    .loupe[data-grid="off"] .loupe__grid-layer, .loupe[data-keylines="off"] .loupe__keyline-layer, .loupe[data-anchors="off"] .loupe__anchor-layer { opacity: 0; }
+    .loupe__icon-wrap { position: relative; z-index: 2; width: 220px; height: 220px; display: grid; place-items: center; color: var(--accent-ink); transition: transform 0.16s var(--detent); }
+    .loupe__icon-wrap .oko-i { width: 220px; height: 220px; --sw: 1.45; }
+    .loupe__badge { position: absolute; left: 10px; bottom: 9px; font-family: var(--font-mono); font-size: 10px; color: var(--faint); letter-spacing: 0.03em; pointer-events: none; }
+    .loupe__state-chip { position: absolute; right: 10px; top: 10px; font-family: var(--font-mono); font-size: 10px; padding: 2px 7px; border-radius: var(--radius-pill); background: rgb(var(--ink-rgb) / 0.08); border: 1px solid var(--hair); color: var(--mute); pointer-events: none; }
+    .inspector__meta { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .meta-desc { font-size: 13.5px; color: var(--mute); line-height: 1.5; margin: 0; }
+    .spec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .spec-cell { padding: 9px 11px; border-radius: 10px; background: var(--ground); border: 1px solid var(--hair); }
+    .spec-cell__k { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--faint); margin-bottom: 3px; }
+    .spec-cell__v { font-family: var(--font-mono); font-size: 12px; color: var(--ink); }
+    .overlay-toggles { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mini-toggle { font-family: var(--font-mono); font-size: 11px; padding: 4px 9px; border-radius: 7px; border: 1px solid var(--hair); color: var(--mute); background: transparent; transition: all 0.14s ease; }
+    .mini-toggle[aria-pressed="true"] { background: var(--wash-hover); border-color: var(--hair-strong); color: var(--ink); }
+    .tactile-pad { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pad-btn { flex: 1; min-width: 96px; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 500; background: var(--wash); border: 1px solid var(--hair); color: var(--ink); transition: background 0.14s ease, transform 0.12s var(--detent), border-color 0.14s ease; text-align: center; }
+    .pad-btn:hover { background: var(--wash-hover); border-color: var(--hair-strong); }
+    .pad-btn:active, .pad-btn.is-active { background: rgb(var(--accent-rgb) / 0.16); border-color: rgb(var(--accent-rgb) / 0.45); transform: scale(0.97); }
+    .scale-strip { border-top: 1px solid var(--hair); padding-top: 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .scale-strip__label { width: 100%; display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 11px; color: var(--faint); margin-bottom: 4px; }
+    .scale-specimen { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--ground); border: 1px solid var(--hair); min-width: 68px; flex: 1; cursor: pointer; transition: border-color 0.18s ease, background 0.18s ease; }
+    .scale-specimen:hover { border-color: var(--hair-strong); background: var(--surface-2); }
+    .scale-specimen__box { height: 68px; display: grid; place-items: center; color: var(--accent-ink); }
+    .scale-specimen__meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--mute); text-align: center; line-height: 1.3; }
+    .scale-specimen__sw { display: block; font-size: 9.5px; color: var(--faint); }
+    .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .sec-head h2 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.025em; font-weight: 600; }
+    .sec-head p { margin: 0; font-size: 14px; color: var(--mute); }
+    .filter-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .filter-chip { font-size: 12.5px; font-weight: 500; padding: 6px 12px; border-radius: var(--radius-pill); border: 1px solid var(--hair); color: var(--mute); background: transparent; transition: all 0.15s ease; }
+    .filter-chip:hover { color: var(--ink); border-color: var(--hair-strong); }
+    .filter-chip[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+    .catalog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 10px; }
+    .icon-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px 12px 16px; border-radius: var(--radius-md); background: var(--surface-1); border: 1px solid var(--hair); color: var(--accent-ink); transition: background 0.18s ease, border-color 0.18s ease, transform 0.14s var(--detent), box-shadow 0.2s ease; user-select: none; }
+    .icon-tile:hover { background: var(--surface-2); border-color: var(--hair-strong); }
+    .icon-tile:active, .icon-tile.is-pressed { transform: scale(0.96); background: var(--wash-active); }
+    .icon-tile.is-selected { border-color: rgb(var(--accent-rgb) / 0.55); box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / 0.25), 0 10px 28px rgba(0, 0, 0, 0.24); }
+    .icon-tile__slot { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 12px; background: var(--wash); transition: background 0.18s ease, transform 0.16s var(--detent); }
+    .icon-tile:hover .icon-tile__slot { background: var(--wash-hover); }
+    .icon-tile:active .icon-tile__slot, .icon-tile.is-pressed .icon-tile__slot { transform: scale(0.92); }
+    .icon-tile__slot .oko-i { width: var(--catalog-size); height: var(--catalog-size); --sw: var(--catalog-stroke); }
+    .icon-tile__name { font-size: 12.5px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
+    .icon-tile__tag { position: absolute; top: 9px; right: 9px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 5px; border-radius: 5px; color: var(--faint); border: 1px solid var(--hair); }
+    .icon-tile__tag--new { color: var(--amber); border-color: rgb(var(--amber-rgb) / 0.35); background: rgb(var(--amber-rgb) / 0.08); }
+    .icon-tile__live-dot { position: absolute; top: 11px; left: 11px; width: 5px; height: 5px; border-radius: 50%; background: var(--faint); }
+    html[data-state="live"] .icon-tile__live-dot { background: var(--accent-ink); box-shadow: 0 0 8px rgb(var(--accent-rgb) / 0.8); }
+    .context-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 880px) { .context-grid { grid-template-columns: 1fr; } }
+    .context-card { background: var(--surface-1); border: 1px solid var(--hair); border-radius: var(--radius-lg); padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+    .context-card__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .context-card__title { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+    .context-card__sub { font-size: 12.5px; color: var(--mute); }
+    .desktop-bezel { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--hair-strong); background: radial-gradient(260px 120px at 50% 0%, rgba(244, 243, 238, 0.08), transparent 72%), linear-gradient(180deg, #171923 0%, #0d0f16 100%); min-height: 156px; display: flex; flex-direction: column; align-items: center; padding-bottom: 22px; }
+    .menubar { width: 100%; height: 36px; display: flex; align-items: flex-start; justify-content: center; position: relative; }
+    .notch-shell { background: #000000; color: #F4F3EE; height: 36px; padding: 0 14px; border-radius: 0 0 16px 16px; display: inline-flex; align-items: center; gap: 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); transition: all 0.36s var(--spring-soft); }
+    .notch-camera { width: 112px; height: 18px; display: flex; align-items: center; justify-content: center; }
+    .notch-camera__lens { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2a3350, #07080d 75%); box-shadow: 0 0 0 1px rgba(255,255,255,0.06); }
+    .notch-shoulder { display: inline-flex; align-items: center; gap: 8px; min-width: 24px; font-size: 12px; font-weight: 500; letter-spacing: -0.01em; }
+    .notch-shoulder--right { justify-content: flex-end; }
+    .notch-shoulder .oko-i { width: 16px; height: 16px; --sw: 1.85; }
+    .notch-caption { margin-top: auto; padding-top: 26px; font-family: var(--font-mono); font-size: 11px; color: rgba(244, 243, 238, 0.56); text-align: center; }
+    .panel-demo { display: flex; flex-direction: column; gap: 14px; }
+    .demo-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--ground); border: 1px solid var(--hair); flex-wrap: wrap; }
+    .demo-row__label { font-size: 12px; color: var(--mute); min-width: 110px; }
+    .demo-row__items { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .action-swap-btn { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 9px; background: var(--wash); border: 1px solid var(--hair); font-size: 12px; font-weight: 500; color: var(--ink); transition: background 0.16s ease, transform 0.12s var(--detent), border-color 0.16s ease; }
+    .action-swap-btn:hover { background: var(--wash-hover); border-color: var(--hair-strong); }
+    .action-swap-btn:active { transform: scale(0.95); }
+    .swap-slot { position: relative; width: 16px; height: 16px; display: inline-grid; place-items: center; }
+    .swap-slot > span { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity 0.2s var(--ease-out), transform 0.28s var(--spring); }
+    .swap-slot__id { opacity: 1; transform: scale(1); }
+    .swap-slot__act { opacity: 0; transform: scale(0.68) rotate(-12deg); }
+    .action-swap-btn:hover .swap-slot__id, .action-swap-btn:focus-visible .swap-slot__id { opacity: 0; transform: scale(0.68) rotate(12deg); }
+    .action-swap-btn:hover .swap-slot__act, .action-swap-btn:focus-visible .swap-slot__act { opacity: 1; transform: scale(1) rotate(0deg); }
+    .swap-slot .oko-i { width: 16px; height: 16px; --sw: 1.85; }
+    .att-pill { display: inline-flex; align-items: center; border-radius: 9px; background: var(--wash); border: 1px solid var(--hair); overflow: hidden; }
+    .att-pill__main { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px 6px 10px; font-size: 12px; color: var(--ink); transition: background 0.15s ease; }
+    .att-pill__main:hover { background: var(--wash-hover); }
+    .att-pill__main .oko-i { width: 15px; height: 15px; --sw: 1.9; }
+    .att-pill__close { width: 24px; height: 28px; display: grid; place-items: center; color: var(--mute); border-left: 1px solid var(--hair); transition: background 0.15s ease, color 0.15s ease; }
+    .att-pill__close:hover { background: var(--wash-hover); color: var(--ink); }
+    .att-pill__close .oko-i { width: 12px; height: 12px; --sw: 2.1; }
+    .copy-ctrl { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 9px; background: var(--wash); border: 1px solid var(--hair); font-size: 12px; font-weight: 500; min-width: 96px; justify-content: center; transition: background 0.16s ease, transform 0.12s var(--detent), color 0.16s ease, border-color 0.16s ease; }
+    .copy-ctrl:hover { background: var(--wash-hover); border-color: var(--hair-strong); }
+    .copy-ctrl:active { transform: scale(0.94); }
+    .copy-ctrl.is-copied { color: var(--green); border-color: rgba(108, 229, 164, 0.35); background: rgba(108, 229, 164, 0.08); }
+    .copy-ctrl.is-failed { color: var(--red); border-color: rgb(var(--red-rgb) / 0.4); background: rgb(var(--red-rgb) / 0.08); }
+    .copy-ctrl .oko-i { width: 15px; height: 15px; --sw: 1.9; }
+    .optical-lab { background: var(--surface-1); border: 1px solid var(--hair); border-radius: var(--radius-lg); padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+    .optical-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 760px) { .optical-compare { grid-template-columns: 1fr; } }
+    .optical-panel { padding: 18px; border-radius: 14px; background: var(--ground); border: 1px solid var(--hair); display: flex; flex-direction: column; gap: 14px; }
+    .optical-panel__head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 500; }
+    .optical-panel__badge { font-family: var(--font-mono); font-size: 10.5px; color: var(--mute); padding: 2px 7px; border-radius: 6px; background: var(--wash); }
+    .optical-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 10px; border-radius: 10px; background: var(--surface-1); color: var(--accent-ink); }
+    .slider-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .slider-row input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--accent-ink); }
+    .slider-readout { font-family: var(--font-mono); font-size: 12px; color: var(--mute); min-width: 195px; text-align: right; }
+    .oko-i { display: block; flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: var(--sw, 1.75); stroke-linecap: round; stroke-linejoin: round; transition: transform 0.38s var(--spring), opacity 0.2s ease; }
+    .oko-i .shell { stroke: currentColor; fill: none; opacity: var(--shell-opacity); transform-box: view-box; transform-origin: 12px 12px; transition: transform 0.38s var(--spring), opacity 0.22s ease; }
+    .oko-i .fill-tint { fill: currentColor; stroke: none; opacity: var(--duotone-opacity); transition: opacity 0.22s ease, transform 0.38s var(--spring); }
+    .oko-i .core { fill: currentColor; stroke: none; transform-box: fill-box; transform-origin: center; transition: transform 0.42s var(--spring), opacity 0.2s ease; }
+    .oko-i .core-stroke { fill: none; stroke: currentColor; transform-box: fill-box; transform-origin: center; transition: transform 0.42s var(--spring), opacity 0.2s ease; }
+    .oko-i .ripple-ring { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.4); transition: transform 0.28s var(--ease-out), opacity 0.24s ease; }
+    html[data-material="wireframe"] .oko-i .core { fill: none; stroke: currentColor; stroke-width: calc(var(--sw, 1.75) * 0.85); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="thinking"] .c1 { transform: translate(0, -1.4px) scale(1.08); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="thinking"] .c2 { transform: translate(-1.2px, 1px) scale(1.08); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="thinking"] .c3 { transform: translate(1.2px, 1px) scale(1.08); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="thinking"] .c1 { transform: translate(0, 1.8px) scale(0.92); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="thinking"] .c2 { transform: translate(1.6px, -1.2px) scale(0.92); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="thinking"] .c3 { transform: translate(-1.6px, -1.2px) scale(0.92); }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="thinking"] .orbit { transform-origin: 12px 12.4px; animation: oko-orbit 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="terminal"] .core { transform: translateX(2.1px); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="terminal"] .shell { transform: translateX(0.6px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="terminal"] .core { transform: translateX(2.6px) scaleX(0.72); }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="terminal"] .core { animation: oko-caret 1.05s steps(1) infinite; }
+    .oko-i[data-i="search"] .search-beam { opacity: 0; transform: translateX(-12px); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="search"] .search-pose { transform: translate(-0.4px, -0.4px) scale(1.03); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="search"] .search-beam { animation: oko-beam 0.78s var(--ease-out) 1; }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="search"] .search-pose { transform: scale(0.92); }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="search"] .search-pose { transform-origin: 12px 12px; animation: oko-search-tilt 3.6s ease-in-out infinite; }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="search"] .search-beam { animation: oko-beam-loop 3.6s ease-in-out infinite; }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="pointer"] .ptr-body { transform: translate(-0.9px, -0.9px) rotate(-6deg); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="pointer"] .ptr-body { transform: translate(0.7px, 0.9px) scale(0.92); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="pointer"] .ripple-ring { opacity: 0.7; transform: scale(1.25); }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="pointer"] .ptr-body { transform-origin: 10px 10px; animation: oko-pointer-live 2.2s ease-in-out infinite; }
+    .oko-i[data-i="file"] .l1 { transform-origin: 8px 13px; } .oko-i[data-i="file"] .l2 { transform-origin: 8px 16.5px; }
+    :is(.icon-tile:hover, .loupe:hover, .att-pill__main:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="file"] .l1 { transform: scaleX(0.72); }
+    :is(.icon-tile:hover, .loupe:hover, .att-pill__main:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="file"] .l2 { transform: scaleX(1.28); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="file"] .l1 { transform: scaleX(1.05); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="file"] .l2 { transform: scaleX(0.65); }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="file"] .l1 { animation: oko-line-a 2.4s ease-in-out infinite; }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="file"] .l2 { animation: oko-line-b 2.4s ease-in-out infinite; }
+    .oko-i[data-i="tool"] .wrench { transform-box: view-box; transform-origin: 6.6px 17.4px; transition: transform 0.42s var(--spring); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="tool"] .wrench { transform: rotate(-16deg); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="tool"] .wrench { transform: rotate(14deg); }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="tool"] .wrench { animation: oko-wrench 2.8s ease-in-out infinite; }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="skill"] .core { transform: rotate(18deg) scale(1.08); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="skill"] .spark { transform: scale(1.22); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="skill"] .core { transform: rotate(45deg) scale(0.86); }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="skill"] .core { animation: oko-sparkle 2.4s ease-in-out infinite; }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="scrollDown"] .core-stroke { transform: translateY(2.6px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="scrollDown"] .core-stroke { transform: translateY(4px) scale(0.92); }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="scrollDown"] .core-stroke { animation: oko-bob-down 1.4s ease-in-out infinite; }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="mic"] .core { transform: translateY(-0.8px) scale(1.04, 1.12); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="mic"] .core { transform: translateY(1px) scale(0.94, 0.88); }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="mic"] .core { animation: oko-voice-pill 0.52s ease-in-out infinite alternate; }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="speak"] .core { transform: scale(1, 1.24); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="speak"] .w1 { transform: translateX(0.9px); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="speak"] .w2 { transform: translateX(1.7px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="speak"] .core { transform: scale(0.92, 0.86); }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="speak"] .core { animation: oko-voice-pill 0.44s ease-in-out infinite alternate; }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="speak"] .w2 { animation: oko-wave-fade 0.88s ease-in-out infinite alternate; }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="mute"] .core { transform: scale(1, 1.18); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="mute"] .x-mark { transform: rotate(90deg); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="mute"] .core { transform: scale(0.86, 0.72); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="pause"] .core { transform: scale(1, 0.7); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="pause"] .p1 { transform: translateX(1.2px) scale(1, 0.82); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="pause"] .p2 { transform: translateX(-1.2px) scale(1, 0.82); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="stop"] .core { transform: scale(0.85); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="stop"] .core { transform: scale(0.72); }
+    :is(.icon-tile:hover, .loupe:hover, .copy-ctrl:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="copy"] .core-stroke { transform: translate(-1.7px, -1.7px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .copy-ctrl:active, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="copy"] .core-stroke { transform: translate(1.2px, 1.2px); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="compose"] .core-stroke { transform: translate(-1.8px, 1.8px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="compose"] .core-stroke { transform: translate(-2.6px, 2.6px) scale(0.92); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="send"] { transform: translateY(-2.4px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="send"] { transform: translateY(-4px) scale(0.92); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="plus"] .core { transform: scale(1, 1.16); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="plus"] { transform: rotate(90deg) scale(0.9); }
+    .oko-i[data-i="history"] .core { transform-box: view-box; transform-origin: 12px 12px; }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="history"] .core { transform: rotate(-55deg); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="history"] .core { transform: rotate(-110deg); }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="history"] .core { animation: oko-rewind 3.2s linear infinite; }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="lock"] .core { transform: rotate(90deg); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="lock"] .shackle { transform: translateY(-1.2px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="lock"] .shackle { transform: translateY(0.8px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="lock"] .core { transform: rotate(90deg) scale(0.85); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="question"] .core { transform: translateY(-1.5px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="question"] .core { transform: translateY(0.8px) scale(0.9); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="folder"] .core, :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="window"] .core { transform: scaleX(1.38); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="folder"] .core, :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="window"] .core { transform: scaleX(0.82); }
+    :is(.icon-tile:hover, .loupe:hover, .att-pill__main:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="image"] .core { transform: translateY(-1.8px) scale(1.1); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="image"] .core { transform: translateY(0.8px) scale(0.88); }
+    :is(.icon-tile:hover, .loupe:hover, .att-pill__main:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="screenshot"] .tl { transform: translate(1.1px, 1.1px); }
+    :is(.icon-tile:hover, .loupe:hover, .att-pill__main:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="screenshot"] .tr { transform: translate(-1.1px, 1.1px); }
+    :is(.icon-tile:hover, .loupe:hover, .att-pill__main:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="screenshot"] .br { transform: translate(-1.1px, -1.1px); }
+    :is(.icon-tile:hover, .loupe:hover, .att-pill__main:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="screenshot"] .bl { transform: translate(1.1px, -1.1px); }
+    :is(.icon-tile:hover, .loupe:hover, .att-pill__main:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="screenshot"] .core { transform: scaleY(0.76); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="screenshot"] .tl { transform: translate(2.1px, 2.1px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="screenshot"] .tr { transform: translate(-2.1px, 2.1px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="screenshot"] .br { transform: translate(-2.1px, -2.1px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="screenshot"] .bl { transform: translate(2.1px, -2.1px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="screenshot"] .core { transform: scale(1.25, 0.25); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="settings"] .s1 { transform: translateX(-4.6px); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="settings"] .s2 { transform: translateX(4.6px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="settings"] .s1 { transform: translateX(-2.2px) scaleY(0.85); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="settings"] .s2 { transform: translateX(2.2px) scaleY(0.85); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="hide"] .core { transform: translateX(2.1px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="hide"] .core { transform: translateX(3.2px) scaleX(0.72); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="check"] .shell { transform: scale(1.08) translateY(-0.5px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="check"] .shell { transform: scale(0.92); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="chevron"] .shell { transform: translateX(2.2px); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="chevron"] .shell { transform: translateX(3.5px) scale(0.92); }
+    :is(.icon-tile:hover, .loupe:hover, .att-pill__close:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="close"] .shell { transform: rotate(90deg); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="close"] .shell { transform: rotate(90deg) scale(0.84); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="eye"] .e-l { transform: translate(0.6px, -0.8px) rotate(-4deg) scaleY(1.08); }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="eye"] .e-r { transform: translate(0.6px, -0.8px) rotate(4deg) scaleY(1.08); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="eye"] .core { transform: scaleY(0.14); }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="eye"] .core { animation: oko-blink 3.6s ease-in-out infinite; }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="notch"] .core { transform: translateY(1.2px) scaleY(1.18); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="notch"] .core { transform: scaleY(0.22); }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="notch"] .core { animation: oko-blink 3.2s ease-in-out infinite; }
+    :is(.icon-tile:hover, .loupe:hover, .force-hover, html[data-state="hover"] .icon-tile, html[data-state="hover"] .loupe) .oko-i[data-i="annotate"] .core { transform: translate(1.8px, -1.8px) rotate(10deg); }
+    :is(.icon-tile:active, .icon-tile.is-pressed, .loupe.is-pressed, .force-press, html[data-state="press"] .icon-tile, html[data-state="press"] .loupe) .oko-i[data-i="annotate"] .core { transform: translate(-1.2px, 1.4px) scale(0.9); }
+    :is(.is-live, html[data-state="live"] .icon-tile, html[data-state="live"] .loupe) .oko-i[data-i="annotate"] .ribbon { stroke-dasharray: 28; animation: oko-draw 2.2s ease-in-out infinite; }
+    @keyframes oko-orbit { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes oko-caret { 50% { opacity: 0; } }
+    @keyframes oko-beam { 0% { opacity: 0; transform: translateX(-12px); } 18% { opacity: 0.92; } 82% { opacity: 0.92; } 100% { opacity: 0; transform: translateX(14px); } }
+    @keyframes oko-beam-loop { 0%, 15% { opacity: 0; transform: translateX(-12px); } 25% { opacity: 0.95; } 42% { opacity: 0.95; } 48%, 100% { opacity: 0; transform: translateX(14px); } }
+    @keyframes oko-search-tilt { 0%, 100% { transform: rotate(0deg); } 22% { transform: rotate(-10deg); } 62% { transform: rotate(8deg); } 82% { transform: rotate(0deg); } }
+    @keyframes oko-pointer-live { 0%, 100% { transform: translate(0, 0) scale(1); } 30% { transform: translate(-1.4px, -1.2px) scale(1.03); } 48% { transform: translate(0.6px, 0.8px) scale(0.92); } 62% { transform: translate(0, 0) scale(1); } }
+    @keyframes oko-line-a { 0%, 100% { transform: scaleX(1); opacity: 1; } 24% { transform: scaleX(0.5); opacity: 0.45; } 48% { transform: scaleX(1); opacity: 1; } }
+    @keyframes oko-line-b { 0%, 44%, 100% { transform: scaleX(1); opacity: 1; } 68% { transform: scaleX(0.45); opacity: 0.45; } 90% { transform: scaleX(1); opacity: 1; } }
+    @keyframes oko-wrench { 0%, 100% { transform: rotate(0deg); } 28% { transform: rotate(-18deg); } 52% { transform: rotate(0deg); } 74% { transform: rotate(12deg); } }
+    @keyframes oko-sparkle { 0%, 100% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(22deg) scale(1.1); } }
+    @keyframes oko-bob-down { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.8px); } }
+    @keyframes oko-voice-pill { 0% { transform: scale(1, 0.88); } 100% { transform: scale(1.04, 1.24); } }
+    @keyframes oko-wave-fade { 0% { opacity: 0.32; transform: translateX(-0.5px); } 100% { opacity: 1; transform: translateX(1.3px); } }
+    @keyframes oko-rewind { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+    @keyframes oko-blink { 0%, 44%, 52%, 100% { transform: scaleY(1); } 48% { transform: scaleY(0.12); } }
+    @keyframes oko-draw { 0% { stroke-dashoffset: 28; } 55%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -28; } }
+    html[data-reduced-motion="on"] .oko-i, html[data-reduced-motion="on"] .oko-i *, html[data-reduced-motion="on"] .swap-slot > span, html[data-reduced-motion="on"] .icon-tile { transition: none !important; animation: none !important; transform: none !important; }
+    @media (prefers-reduced-motion: reduce) { .oko-i, .oko-i * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand"><span id="brand-eye-slot" style="width:20px;height:20px;display:inline-grid;place-items:center;"></span><span>Oko v2</span><span class="brand__badge">Icons &amp; Micro-Motion</span></div>
+      <div class="controls" role="toolbar" aria-label="Icon system controls">
+        <div class="seg" role="group" aria-label="Surface theme"><button class="seg__btn" data-set-theme="dark" aria-pressed="true">Dark</button><button class="seg__btn" data-set-theme="light" aria-pressed="false">Paper</button></div>
+        <div class="seg" role="group" aria-label="Ink signal"><button class="seg__btn" data-set-accent="ink" aria-pressed="true"><span class="swatch swatch--ink"></span>Ink</button><button class="seg__btn" data-set-accent="amber" aria-pressed="false"><span class="swatch swatch--amber"></span>Amber</button><button class="seg__btn" data-set-accent="red" aria-pressed="false"><span class="swatch swatch--red"></span>Red</button></div>
+        <div class="seg" role="group" aria-label="Glyph material"><button class="seg__btn" data-set-material="signature" aria-pressed="true">Signature</button><button class="seg__btn" data-set-material="duotone" aria-pressed="false">Duotone</button><button class="seg__btn" data-set-material="wireframe" aria-pressed="false">Wire</button></div>
+        <div class="seg" role="group" aria-label="Motion state"><button class="seg__btn" data-set-state="interactive" aria-pressed="true">Interactive</button><button class="seg__btn" data-set-state="hover" aria-pressed="false">Hover</button><button class="seg__btn" data-set-state="press" aria-pressed="false">Press</button><button class="seg__btn" data-set-state="live" aria-pressed="false">Live</button></div>
+        <div class="seg" role="group" aria-label="Motion accessibility"><button class="seg__btn" id="reduced-motion-btn" aria-pressed="false">Reduce Motion</button></div>
+      </div>
+    </div>
+  </header>
+  <main class="page">
+    <section class="hero" aria-label="Geometric language and optical inspector">
+      <div>
+        <div class="eyebrow"><span class="eyebrow__dot"></span>System Spec 23 · 24px Master Grid</div>
+        <h1>Ocular Geometry.<br>Every glyph moves like the thing it is.</h1>
+        <p class="lede">Oko's v2 icon language distills the notch eyes into a single <strong>optical-pill primitive</strong>. Each of the 32 glyphs pairs a structural chassis with a solid acting core—compensated optically from 12px to 64px, with spring-damped hover anticipation and tactile press detents.</p>
+        <div class="pillars">
+          <div class="pillar-card"><div class="pillar-card__num">01 / GRAMMAR</div><div class="pillar-card__title">Chassis + Ocular Core</div><div class="pillar-card__desc">Rounded 24px shells carry solid pill cores inherited from Oko's eyes. The shell anchors identity; the core acts.</div></div>
+          <div class="pillar-card"><div class="pillar-card__num">02 / OPTICS</div><div class="pillar-card__title">Adaptive Stroke Curve</div><div class="pillar-card__desc">Stroke weight interpolates automatically across 12px–64px so micro notch icons stay crisp without bloating hero marks.</div></div>
+          <div class="pillar-card"><div class="pillar-card__num">03 / KINETICS</div><div class="pillar-card__title">Hover, Press &amp; Live</div><div class="pillar-card__desc">Three distinct mechanical layers: spring anticipation on hover, firm commit detent on press, and calm ambient loops when active.</div></div>
+        </div>
+      </div>
+      <div class="inspector" id="inspector" aria-label="Icon optical inspector">
+        <div class="inspector__top">
+          <div class="inspector__title-group"><span class="inspector__name" id="insp-name">screenshot</span><span class="inspector__family" id="insp-family">Places</span></div>
+          <div class="inspector__actions"><button class="btn-pill" id="copy-svg-btn" type="button">Copy SVG</button><button class="btn-pill" id="copy-spec-btn" type="button">Copy Motion Spec</button></div>
+        </div>
+        <div class="inspector__stage">
+          <div class="loupe" id="loupe" data-grid="on" data-keylines="on" data-anchors="on" tabindex="0" role="button" aria-label="Interactive icon loupe. Hover to preview hover pose, press and hold to feel press detent.">
+            <svg class="loupe__blueprint" viewBox="0 0 24 24" aria-hidden="true">
+              <g class="loupe__grid-layer" stroke="currentColor" stroke-opacity="0.08" stroke-width="0.08" fill="none"><path d="M2 0v24M4 0v24M6 0v24M8 0v24M10 0v24M12 0v24M14 0v24M16 0v24M18 0v24M20 0v24M22 0v24"/><path d="M0 2h24M0 4h24M0 6h24M0 8h24M0 10h24M0 12h24M0 14h24M0 16h24M0 18h24M0 20h24M0 22h24"/></g>
+              <g class="loupe__keyline-layer" stroke="currentColor" stroke-opacity="0.22" stroke-width="0.12" fill="none" stroke-dasharray="0.45 0.45"><rect x="2" y="2" width="20" height="20" rx="2"/><rect x="3" y="3" width="18" height="18" rx="4.2"/><circle cx="12" cy="12" r="10"/><path d="M0 12h24M12 0v24" stroke-opacity="0.14"/><path d="M2 2 22 22M22 2 2 22" stroke-opacity="0.12"/></g>
+              <g class="loupe__anchor-layer" id="loupe-anchors"></g>
+            </svg>
+            <div class="loupe__icon-wrap" id="loupe-icon-wrap"></div>
+            <span class="loupe__state-chip" id="loupe-state-chip">REST</span>
+            <span class="loupe__badge">24×24 · 2px SAFE MARGIN</span>
+          </div>
+          <div class="inspector__meta">
+            <p class="meta-desc" id="insp-desc"></p>
+            <div class="spec-grid">
+              <div class="spec-cell"><div class="spec-cell__k">Hover Pose</div><div class="spec-cell__v" id="insp-hover">—</div></div>
+              <div class="spec-cell"><div class="spec-cell__k">Press Detent</div><div class="spec-cell__v" id="insp-press">—</div></div>
+              <div class="spec-cell"><div class="spec-cell__k">Live Loop</div><div class="spec-cell__v" id="insp-live">—</div></div>
+              <div class="spec-cell"><div class="spec-cell__k">Pivot Anchor</div><div class="spec-cell__v" id="insp-anchor">12, 12</div></div>
+            </div>
+            <div>
+              <div class="overlay-toggles" style="margin-bottom:10px;"><button class="mini-toggle" data-loupe-toggle="grid" aria-pressed="true">Grid</button><button class="mini-toggle" data-loupe-toggle="keylines" aria-pressed="true">Keylines</button><button class="mini-toggle" data-loupe-toggle="anchors" aria-pressed="true">Anchors</button></div>
+              <div class="tactile-pad"><button class="pad-btn" id="pad-hover" type="button">Hover Pose</button><button class="pad-btn" id="pad-press" type="button">Hold to Press</button><button class="pad-btn" id="pad-live" type="button">Toggle Live</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="scale-strip" aria-label="Simultaneous scale inspection">
+          <div class="scale-strip__label"><span>SIMULTANEOUS OPTICAL SCALE CHECK (12PX → 64PX)</span><span id="optical-status-label">ADAPTIVE STROKE: ON</span></div>
+          <div id="scale-specimens" style="display:flex;gap:8px;width:100%;flex-wrap:wrap;"></div>
+        </div>
+      </div>
+    </section>
+    <section aria-label="32-glyph core catalog">
+      <div class="sec-head">
+        <div><h2>Core Catalog — 32 Glyphs</h2><p>Hover any tile for mechanical anticipation, press and hold for tactile detent, or click to inspect in the loupe.</p></div>
+        <div class="seg" role="group" aria-label="Catalog icon size">
+          <button class="seg__btn" data-cat-size="12" aria-pressed="false">12px</button>
+          <button class="seg__btn" data-cat-size="16" aria-pressed="false">16px</button>
+          <button class="seg__btn" data-cat-size="20" aria-pressed="true">20px</button>
+          <button class="seg__btn" data-cat-size="24" aria-pressed="false">24px</button>
+          <button class="seg__btn" data-cat-size="32" aria-pressed="false">32px</button>
+        </div>
+      </div>
+      <div class="catalog-toolbar"><div class="filter-bar" id="filter-bar" role="group" aria-label="Filter by icon family"></div></div>
+      <div class="catalog-grid" id="catalog-grid"></div>
+    </section>
+    <section aria-label="Product context validation">
+      <div class="sec-head"><div><h2>True-Size Product Validation</h2><p>Every glyph is judged at real 16px product size inside the MacBook notch shoulders and floating panel controls.</p></div></div>
+      <div class="context-grid">
+        <div class="context-card">
+          <div class="context-card__head"><div><div class="context-card__title">MacBook Notch Shoulders (16px)</div><div class="context-card__sub">Switch live Oko phases to inspect silhouette clarity beside the eyes.</div></div></div>
+          <div class="desktop-bezel">
+            <div class="menubar"><div class="notch-shell" id="notch-shell"><div class="notch-shoulder" id="notch-left"></div><div class="notch-camera"><span class="notch-camera__lens"></span></div><div class="notch-shoulder notch-shoulder--right" id="notch-right"></div></div></div>
+            <div class="notch-caption" id="notch-caption">Listening · Live microphone capsule beside resting eyes</div>
+          </div>
+          <div class="seg" style="width:fit-content;max-width:100%;flex-wrap:wrap;" role="group" aria-label="Notch scenario">
+            <button class="seg__btn" data-notch-scene="listening" aria-pressed="true">Listening</button>
+            <button class="seg__btn" data-notch-scene="search" aria-pressed="false">Searching</button>
+            <button class="seg__btn" data-notch-scene="terminal" aria-pressed="false">Terminal</button>
+            <button class="seg__btn" data-notch-scene="speaking" aria-pressed="false">Speaking</button>
+            <button class="seg__btn" data-notch-scene="attention" aria-pressed="false">Access</button>
+            <button class="seg__btn" data-notch-scene="annotate" aria-pressed="false">Annotate</button>
+          </div>
+        </div>
+        <div class="context-card">
+          <div class="context-card__head"><div><div class="context-card__title">Panel Controls: Swaps, Copy &amp; Attachments</div><div class="context-card__sub">Hover swaps preview actions; Copy state is strictly caller-driven.</div></div></div>
+          <div class="panel-demo">
+            <div class="demo-row"><span class="demo-row__label">Identity → Action</span><div class="demo-row__items" id="swap-demos"></div></div>
+            <div class="demo-row"><span class="demo-row__label">Attachment Pills</span><div class="demo-row__items" id="attachment-demos"></div></div>
+            <div class="demo-row"><span class="demo-row__label">Copy Confirmation</span><div class="demo-row__items"><button class="copy-ctrl" id="demo-copy-ok" type="button"><span class="copy-ctrl__icon"></span><span class="copy-ctrl__txt">Copy</span></button><button class="copy-ctrl" id="demo-copy-fail" type="button" title="Simulates clipboard write failure"><span class="copy-ctrl__icon"></span><span class="copy-ctrl__txt">Test Failure</span></button></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="optical-lab" aria-label="Optical weight compensation lab">
+      <div class="sec-head" style="margin-bottom:0;">
+        <div><h2>Optical Weight Compensation Lab</h2><p>Linear SVG scaling makes 12px icons wispy and 64px icons heavy. Scrub the size to compare static v1 strokes against v2 optical compensation.</p></div>
+        <div class="seg" role="group" aria-label="Global optical compensation"><button class="seg__btn" data-set-optical="on" aria-pressed="true">Optical Curve: On</button><button class="seg__btn" data-set-optical="off" aria-pressed="false">Static 1.75px</button></div>
+      </div>
+      <div class="slider-row"><input type="range" id="optical-slider" min="12" max="64" step="2" value="24" aria-label="Icon pixel size"><div class="slider-readout" id="optical-readout">24px · Static 1.75 vs Optical 1.65</div></div>
+      <div class="optical-compare">
+        <div class="optical-panel"><div class="optical-panel__head"><span>v1 Static Stroke (Linear)</span><span class="optical-panel__badge" id="badge-static">1.75px in 24px box</span></div><div class="optical-row" id="optical-row-static"></div></div>
+        <div class="optical-panel"><div class="optical-panel__head"><span>v2 Optical Compensation (Adaptive)</span><span class="optical-panel__badge" id="badge-adaptive">1.65px in 24px box</span></div><div class="optical-row" id="optical-row-adaptive"></div></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    let searchUid = 0;
+    function buildSearchSvg() {
+      const id = `oko-s-${++searchUid}`;
+      return `<defs><clipPath id="${id}-clip"><circle cx="10.2" cy="10.2" r="5.3"/></clipPath><linearGradient id="${id}-beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="currentColor" stop-opacity="0"/><stop offset="45%" stop-color="currentColor" stop-opacity="0.24"/><stop offset="76%" stop-color="currentColor" stop-opacity="0.88"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><g class="search-pose" style="transition:transform 0.42s var(--spring);"><circle class="fill-tint" cx="10.2" cy="10.2" r="6"/><circle class="shell" cx="10.2" cy="10.2" r="6"/><path class="shell" d="m14.7 14.7 5.2 5.2"/><g clip-path="url(#${id}-clip)"><rect class="search-beam" x="4" y="2" width="7" height="17" transform="rotate(26 10.2 10.2)" fill="url(#${id}-beam)" stroke="none"/></g></g>`;
+    }
+    const ICONS = [
+      { name: 'thinking', family: 'Tools', live: true, anchor: [12, 12.4], desc: 'Three ocular pills arranged in a triadic orbit. Expands with quiet curiosity on hover and orbits smoothly while reasoning.', hover: 'Triad expands +1.4px', press: 'Contracts inward to center', liveSpec: '2.4s smooth orbital loop', svg: () => `<g class="orbit"><circle class="core c1" cx="12" cy="5.6" r="2.15"/><circle class="core c2" cx="6.2" cy="15.8" r="2.15"/><circle class="core c3" cx="17.8" cy="15.8" r="2.15"/></g>` },
+      { name: 'terminal', family: 'Tools', live: true, anchor: [15.5, 16], desc: 'Prompt chevron paired with a horizontal ocular cursor pill. The cursor advances on hover and blinks during active shell execution.', hover: 'Cursor pill +2.1px X', press: 'Pill compresses 0.72× X', liveSpec: '1.05s stepped caret blink', svg: () => `<path class="shell" d="M4.5 7.4 9.6 12l-5.1 4.6"/><rect class="core" x="12" y="14.7" width="7.2" height="2.6" rx="1.3"/>` },
+      { name: 'search', family: 'Tools', live: true, anchor: [10.2, 10.2], desc: 'Precision magnifier with a clipped diagonal glass reflection. Hover sweeps a single light beam across the aperture without shaking the rim.', hover: '780ms clipped glass sweep', press: 'Aperture scales 0.92×', liveSpec: '3.6s dual-tilt + beam', svg: () => buildSearchSvg() },
+      { name: 'pointer', family: 'Tools', live: true, anchor: [10, 10], desc: 'Direct screen-action cursor. Banks slightly on hover and fires a crisp tactile tap ring on press.', hover: 'Lifts -0.9px, -6° bank', press: 'Dips + tap ripple ring', liveSpec: '2.2s target & click cycle', svg: () => `<circle class="ripple-ring" cx="6" cy="5.2" r="3.4"/><g class="ptr-body" style="transition:transform 0.36s var(--spring);"><path class="fill-tint" d="M5.4 4.2 18 11.2 11.3 12.4 7.7 17.5z"/><path class="shell" d="M5.4 4.2 18 11.2 11.3 12.4 7.7 17.5z"/><path class="shell" d="m11.3 12.4 3.3 6.8"/></g>` },
+      { name: 'file', family: 'Tools', live: true, anchor: [8, 14.5], desc: 'Folded document chassis with two acting text lines that retract and extend like live streaming edits.', hover: 'Line 1 0.72×, Line 2 1.28×', press: 'Lines invert rhythm', liveSpec: '2.4s staggered stream', svg: () => `<path class="fill-tint" d="M13.4 3.3H6.8A2 2 0 0 0 4.8 5.3v13.4a2 2 0 0 0 2 2h10.4a2 2 0 0 0 2-2V9.1z"/><path class="shell" d="M13.4 3.3H6.8A2 2 0 0 0 4.8 5.3v13.4a2 2 0 0 0 2 2h10.4a2 2 0 0 0 2-2V9.1zM13.4 3.3v3.8a2 2 0 0 0 2 2h3.8"/><path class="core-stroke l1" d="M8.1 13h7.8"/><path class="core-stroke l2" d="M8.1 16.5h5.4"/>` },
+      { name: 'tool', family: 'Tools', live: true, anchor: [6.6, 17.4], desc: 'Mechanical wrench anchored around its ocular bolt core. Pivots cleanly around the true fastener axis.', hover: 'Pivots -16° on bolt', press: 'Ratchets +14° commit', liveSpec: '2.8s alternating turn', svg: () => `<g class="wrench"><path class="fill-tint" d="M13.8 3.8a4.6 4.6 0 0 0-4.8 6.1L4.4 14.6a3 3 0 0 0 4.2 4.2l4.7-4.7a4.6 4.6 0 0 0 6.2-4.8l-3.4 1.5-2.9-2.9z"/><path class="shell" d="M13.8 3.8a4.6 4.6 0 0 0-4.8 6.1L4.4 14.6a3 3 0 0 0 4.2 4.2l4.7-4.7a4.6 4.6 0 0 0 6.2-4.8l-3.4 1.5-2.9-2.9z"/><circle class="core" cx="6.6" cy="17.4" r="1.2"/></g>` },
+      { name: 'skill', family: 'Tools', live: true, anchor: [9.5, 11], desc: 'Four-point sparkle core representing reusable agent skills. Blooms with satellite twinkles on hover.', hover: 'Rotates +18°, 1.08× bloom', press: 'Snaps +45° detent', liveSpec: '2.4s calm luminous pulse', svg: () => `<path class="core" d="m9.5 3.4 2.4 5.2 5.2 2.4-5.2 2.4-2.4 5.2-2.4-5.2-5.2-2.4 5.2-2.4z"/><path class="shell spark" d="M18.6 3.5v4.4M16.4 5.7h4.4M17.6 16.4v3.8M15.7 18.3h3.8"/>` },
+      { name: 'scrollDown', family: 'Tools', live: true, anchor: [12, 16.2], desc: 'Vertical track with an acting downward chevron that leads the eye toward newest output.', hover: 'Chevron drops +2.6px Y', press: 'Snaps +4px down', liveSpec: '1.4s gentle vertical bob', svg: () => `<path class="shell" d="M12 4.2v12.6"/><path class="core-stroke" d="m6.6 11.8 5.4 5.4 5.4-5.4"/>` },
+      { name: 'mic', family: 'Voice', live: true, anchor: [12, 8.8], desc: 'Oko’s core voice trigger: a tall ocular capsule suspended in an open acoustic cradle.', hover: 'Capsule lifts & swells 1.12×', press: 'Seats into cradle 0.88×', liveSpec: '0.52s voice-level breath', svg: () => `<rect class="core" x="9.2" y="3.6" width="5.6" height="10.4" rx="2.8"/><path class="shell" d="M6.1 11.8a5.9 5.9 0 0 0 11.8 0M12 17.8v2.6"/>` },
+      { name: 'speak', family: 'Voice', live: true, anchor: [6, 12], desc: 'Acoustic emitter pill radiating two concentric sound arcs. Staggers outward on hover and pulses with speech.', hover: 'Core 1.24× Y, arcs fan out', press: 'Core compresses 0.86×', liveSpec: '0.44s syllable pulse', svg: () => `<rect class="core" x="4.4" y="8.2" width="3.2" height="7.6" rx="1.6"/><path class="shell w1" d="M11.2 8a5.8 5.8 0 0 1 0 8"/><path class="shell w2" d="M15 5.2a9.8 9.8 0 0 1 0 13.6"/>` },
+      { name: 'mute', family: 'Voice', live: false, anchor: [15.5, 12], desc: 'Muted acoustic emitter pairing the speaker pill with a crisp rotational cross.', hover: 'Cross rotates 90°, core swells', press: 'Core flattens 0.72×', liveSpec: 'Static state glyph', svg: () => `<rect class="core" x="4.4" y="8.2" width="3.2" height="7.6" rx="1.6"/><path class="shell x-mark" d="m12.5 9 6 6m0-6-6 6"/>` },
+      { name: 'pause', family: 'Voice', live: false, anchor: [12, 12], desc: 'Twin ocular pills echoing Oko’s eyes. Compresses vertically on hover to signal poised suspension.', hover: 'Twin pills compress 0.70× Y', press: 'Pills pinch inward ±1.2px', liveSpec: 'Static state glyph', svg: () => `<rect class="core p1" x="7.2" y="6.2" width="3.4" height="11.6" rx="1.7"/><rect class="core p2" x="13.4" y="6.2" width="3.4" height="11.6" rx="1.7"/>` },
+      { name: 'stop', family: 'Voice', live: false, anchor: [12, 12], desc: 'Solid superellipse stop block with firm tactile compression.', hover: 'Block tightens 0.85×', press: 'Hard detent 0.72×', liveSpec: 'Static state glyph', svg: () => `<rect class="core" x="6.4" y="6.4" width="11.2" height="11.2" rx="3.4"/>` },
+      { name: 'copy', family: 'Conversation', live: false, anchor: [9, 9], desc: 'Two layered sheets with no inner mark. The rear cap lifts up-left on hover and seats flush on click before confirming.', hover: 'Rear cap -1.7px, -1.7px', press: 'Cap seats flush +1.2px', liveSpec: 'Caller-driven Check swap', svg: () => `<rect class="fill-tint" x="8" y="8" width="12.5" height="12.5" rx="3.2"/><rect class="shell" x="8" y="8" width="12.5" height="12.5" rx="3.2"/><path class="core-stroke" d="M15.4 4.2H7.2a3 3 0 0 0-3 3v8.2"/>` },
+      { name: 'compose', family: 'Conversation', live: false, anchor: [16, 8], desc: 'Open conversation frame with a poised diagonal pen nib that dips inward to write.', hover: 'Nib dips -1.8px, +1.8px', press: 'Writing stroke -2.6px', liveSpec: 'Static action glyph', svg: () => `<path class="fill-tint" d="M11.2 4.8H7.8a3 3 0 0 0-3 3v8.4a3 3 0 0 0 3 3h8.4a3 3 0 0 0 3-3v-3.4"/><path class="shell" d="M11.2 4.8H7.8a3 3 0 0 0-3 3v8.4a3 3 0 0 0 3 3h8.4a3 3 0 0 0 3-3v-3.4"/><path class="core-stroke" style="stroke-width:calc(var(--sw,1.75)*1.25);" d="M18.6 5.4 13 11"/>` },
+      { name: 'send', family: 'Conversation', live: false, anchor: [12, 12], desc: 'Upward launch chevron anchored by an ocular shaft pill. Entire glyph lifts on hover and launches on press.', hover: 'Entire glyph lifts -2.4px Y', press: 'Launches -4px, 0.92×', liveSpec: 'Static action glyph', svg: () => `<path class="shell" d="M6.8 11.1 12 5.9l5.2 5.2"/><rect class="core" x="10.55" y="6.6" width="2.9" height="12.2" rx="1.45"/>` },
+      { name: 'plus', family: 'Conversation', live: false, anchor: [12, 12], desc: 'Balanced cross with a solid vertical ocular pill for adding attachments or new threads.', hover: 'Vertical pill 1.16× Y', press: 'Rotates 90° detent', liveSpec: 'Static action glyph', svg: () => `<path class="shell" d="M5.6 12h12.8"/><rect class="core" x="10.55" y="5.4" width="2.9" height="13.2" rx="1.45"/>` },
+      { name: 'history', family: 'Conversation', live: true, anchor: [12, 12], desc: 'Dial shell with an ocular hour hand pivoting from the true center to rewind conversation history.', hover: 'Hand rewinds -55°', press: 'Hand ticks -110°', liveSpec: '3.2s continuous rewind', svg: () => `<circle class="fill-tint" cx="12" cy="12" r="8"/><circle class="shell" cx="12" cy="12" r="8"/><path class="shell" d="m12 12 3.2 2.2"/><rect class="core" x="10.55" y="6.7" width="2.9" height="6.8" rx="1.45"/>` },
+      { name: 'lock', family: 'Access', live: false, anchor: [12, 15.5], desc: 'Permission & privacy lock. Hover lifts the shackle and turns the ocular keyhole pill 90°.', hover: 'Keyhole +90°, shackle -1.2px', press: 'Latches shut +0.8px', liveSpec: 'Amber signal on request', svg: () => `<rect class="fill-tint" x="5.6" y="10.8" width="12.8" height="9.2" rx="3"/><rect class="shell" x="5.6" y="10.8" width="12.8" height="9.2" rx="3"/><path class="shell shackle" d="M8.6 10.8V8.2a3.4 3.4 0 0 1 6.8 0v2.6"/><rect class="core" x="10.55" y="12.9" width="2.9" height="5" rx="1.45"/>` },
+      { name: 'question', family: 'Access', live: false, anchor: [12, 10.2], desc: 'Inline clarification bubble carrying a floating ocular pill stem inside.', hover: 'Pill lifts -1.5px Y', press: 'Pill dips +0.8px', liveSpec: 'Amber signal while awaiting', svg: () => `<path class="fill-tint" d="M7.5 4.5h9a3 3 0 0 1 3 3v5.6a3 3 0 0 1-3 3h-5.1L7.9 19.5v-3.4h-.4a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3z"/><path class="shell" d="M7.5 4.5h9a3 3 0 0 1 3 3v5.6a3 3 0 0 1-3 3h-5.1L7.9 19.5v-3.4h-.4a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3z"/><rect class="core" x="10.55" y="7.1" width="2.9" height="6.4" rx="1.45"/>` },
+      { name: 'folder', family: 'Places', live: false, anchor: [10.2, 14.2], desc: 'Directory shell with an interior ocular index bar that expands horizontally on hover.', hover: 'Index pill 1.38× X', press: 'Pill tucks 0.82× X', liveSpec: 'Static place glyph', svg: () => `<path class="fill-tint" d="M4.1 8.2A2.2 2.2 0 0 1 6.3 6h3.3l2.1 2.2h6A2.2 2.2 0 0 1 19.9 10.4v6.1a2.2 2.2 0 0 1-2.2 2.2H6.3a2.2 2.2 0 0 1-2.2-2.2z"/><path class="shell" d="M4.1 8.2A2.2 2.2 0 0 1 6.3 6h3.3l2.1 2.2h6A2.2 2.2 0 0 1 19.9 10.4v6.1a2.2 2.2 0 0 1-2.2 2.2H6.3a2.2 2.2 0 0 1-2.2-2.2z"/><rect class="core" x="7.5" y="13" width="5.4" height="2.6" rx="1.3"/>` },
+      { name: 'window', family: 'Places', live: false, anchor: [9.4, 9], desc: 'Desktop window chassis with an ocular titlebar pill that widens to preview active focus.', hover: 'Titlebar pill 1.38× X', press: 'Pill tucks 0.82× X', liveSpec: 'Static place glyph', svg: () => `<rect class="fill-tint" x="4.1" y="4.9" width="15.8" height="14.2" rx="3.3"/><rect class="shell" x="4.1" y="4.9" width="15.8" height="14.2" rx="3.3"/><rect class="core" x="6.9" y="7.7" width="4.8" height="2.6" rx="1.3"/>` },
+      { name: 'image', family: 'Places', live: false, anchor: [15, 9.3], desc: 'Framed landscape with an ocular sun disc that rises gently above the ridge on hover.', hover: 'Sun rises -1.8px, 1.1×', press: 'Sun dips behind ridge', liveSpec: 'Static attachment glyph', svg: () => `<rect class="fill-tint" x="4.1" y="4.9" width="15.8" height="14.2" rx="3.3"/><rect class="shell" x="4.1" y="4.9" width="15.8" height="14.2" rx="3.3"/><path class="shell" d="m5.4 16.4 4.2-4.1 3.4 3.2 2.4-2.1 3.3 3"/><circle class="core" cx="15" cy="9.3" r="1.75"/>` },
+      { name: 'screenshot', family: 'Places', live: false, anchor: [12, 12], desc: 'Four viewfinder brackets framing a central ocular shutter pill. Brackets snap inward on hover; shutter blinks shut on press.', hover: 'Corners +1.1px in, pill 0.76× Y', press: 'Shutter fires 0.25× Y', liveSpec: 'Static capture glyph', svg: () => `<path class="core-stroke tl" d="M7.9 4.1H6.4a2.3 2.3 0 0 0-2.3 2.3v1.5"/><path class="core-stroke tr" d="M16.1 4.1h1.5a2.3 2.3 0 0 1 2.3 2.3v1.5"/><path class="core-stroke br" d="M19.9 16.1v1.5a2.3 2.3 0 0 1-2.3 2.3h-1.5"/><path class="core-stroke bl" d="M7.9 19.9H6.4a2.3 2.3 0 0 1-2.3-2.3v-1.5"/><rect class="core" x="10.55" y="8.8" width="2.9" height="6.4" rx="1.45"/>` },
+      { name: 'settings', family: 'Places', live: false, anchor: [12, 12], desc: 'Two calibrated slider rails (55% ink) with opposing ocular thumb pills that glide across their tracks.', hover: 'Top -4.6px X, bottom +4.6px X', press: 'Thumbs center & compress', liveSpec: 'Static control glyph', svg: () => `<path class="shell" opacity="0.52" d="M4.1 8.2h15.8M4.1 15.8h15.8"/><rect class="core s1" x="14" y="5.1" width="2.9" height="6.2" rx="1.45"/><rect class="core s2" x="7.1" y="12.7" width="2.9" height="6.2" rx="1.45"/>` },
+      { name: 'hide', family: 'Places', live: false, anchor: [15.5, 12], desc: 'Window shell with a right-aligned ocular sidebar pill that slides toward the edge to tuck away.', hover: 'Sidebar pill +2.1px X', press: 'Tucks +3.2px, 0.72× X', liveSpec: 'Static control glyph', svg: () => `<rect class="fill-tint" x="4.1" y="4.9" width="15.8" height="14.2" rx="3.3"/><rect class="shell" x="4.1" y="4.9" width="15.8" height="14.2" rx="3.3"/><rect class="core" x="14.1" y="7.9" width="2.9" height="8.2" rx="1.45"/>` },
+      { name: 'check', family: 'Marks', live: false, anchor: [11, 13], desc: 'Asymmetric confirmation mark used by Copy and completed actions. Crisp, confident proportion.', hover: 'Lifts -0.5px, 1.08×', press: 'Settles 0.92× detent', liveSpec: 'Confirmation state', svg: () => `<path class="shell" d="m5.6 12.6 4.4 4.3 8.4-9"/>` },
+      { name: 'chevron', family: 'Marks', live: false, anchor: [12, 12], desc: 'Directional disclosure mark for nested menus and command levels.', hover: 'Nudges +2.2px X', press: 'Advances +3.5px X', liveSpec: 'Static mark', svg: () => `<path class="shell" d="m9 5.6 6.4 6.4L9 18.4"/>` },
+      { name: 'close', family: 'Marks', live: false, anchor: [12, 12], desc: 'Symmetric dismissal cross with a crisp 90° quarter-turn on hover.', hover: 'Quarter-turn +90°', press: 'Compresses 0.84×', liveSpec: 'Static mark', svg: () => `<path class="shell" d="m6.8 6.8 10.4 10.4m0-10.4L6.8 17.2"/>` },
+      { name: 'eye', family: 'New in v2', isNew: true, live: true, anchor: [12, 12], desc: 'Oko’s living ocular signature brought directly into the icon grid: two tall rounded pills leaning outward 3°.', hover: 'Curious lift & 1.08× widen', press: 'Crisp ocular blink 0.14× Y', liveSpec: '3.6s natural blink cycle', svg: () => `<rect class="core e-l" x="6.4" y="6.2" width="4.1" height="11.6" rx="2.05" transform="rotate(-3 8.45 12)"/><rect class="core e-r" x="13.5" y="6.2" width="4.1" height="11.6" rx="2.05" transform="rotate(3 15.55 12)"/>` },
+      { name: 'notch', family: 'New in v2', isNew: true, live: true, anchor: [12, 10], desc: 'Dedicated hardware-shell glyph showing Oko tucked into the MacBook notch. Wakes on hover and blinks on press.', hover: 'Eyes wake +1.2px Y', press: 'Eyes blink shut 0.22× Y', liveSpec: '3.2s ambient notch blink', svg: () => `<path class="fill-tint" d="M3.5 5.5h17v4.5a5 5 0 0 1-5 5h-7a5 5 0 0 1-5-5z"/><path class="shell" d="M2.5 5.5h19M4.2 5.5v4.5a4.8 4.8 0 0 0 4.8 4.8h6a4.8 4.8 0 0 0 4.8-4.8V5.5"/><rect class="core" x="8.6" y="7.8" width="2.2" height="4.4" rx="1.1"/><rect class="core" x="13.2" y="7.8" width="2.2" height="4.4" rx="1.1"/>` },
+      { name: 'annotate', family: 'New in v2', isNew: true, live: true, anchor: [16.8, 7.6], desc: 'Built for Oko’s upcoming audio-synced screen annotation: a flowing ink ribbon led by an ocular stylus nib.', hover: 'Stylus glides +1.8px up-right', press: 'Stamps focal mark', liveSpec: '2.2s continuous ink draw', svg: () => `<path class="shell ribbon" d="M4.2 18.2c2.2-5.4 5.4-5.4 7.4-2.4s4.4 2.8 7.8-2.6"/><rect class="core" x="14.6" y="4.2" width="3.2" height="6.8" rx="1.6" transform="rotate(32 16.2 7.6)"/>` }
+    ];
+    const ICON_MAP = Object.fromEntries(ICONS.map(i => [i.name, i]));
+    function opticalStroke(px) { if (document.documentElement.dataset.optical === 'off') return 1.75; const t = Math.max(0, Math.min(1, (px - 12) / (64 - 12))); return +(2.25 - Math.pow(t, 0.62) * 0.92).toFixed(2); }
+    function renderIcon(name, { size = null, stroke = null, live = false } = {}) {
+      const def = ICON_MAP[name]; if (!def) return '';
+      const styleParts = []; if (size) styleParts.push(`width:${size}px;height:${size}px`); if (stroke) styleParts.push(`--sw:${stroke}`);
+      return `<svg class="oko-i${live ? ' is-live' : ''}" data-i="${name}" viewBox="0 0 24 24" aria-hidden="true"${styleParts.length ? ` style="${styleParts.join(';')}"` : ''}>${def.svg()}</svg>`;
+    }
+    let selectedName = 'screenshot', activeFamily = 'All', catalogSize = 20, loupeForcedLive = false;
+    const root = document.documentElement, loupeEl = document.getElementById('loupe'), loupeWrap = document.getElementById('loupe-icon-wrap'), loupeAnchors = document.getElementById('loupe-anchors'), loupeChip = document.getElementById('loupe-state-chip');
+    document.getElementById('brand-eye-slot').innerHTML = renderIcon('eye', { size: 20, stroke: 1.75, live: true });
+    function updateInspector() {
+      const def = ICON_MAP[selectedName];
+      document.getElementById('insp-name').textContent = def.name; document.getElementById('insp-family').textContent = def.family; document.getElementById('insp-desc').textContent = def.desc;
+      document.getElementById('insp-hover').textContent = def.hover; document.getElementById('insp-press').textContent = def.press; document.getElementById('insp-live').textContent = def.liveSpec; document.getElementById('insp-anchor').textContent = `${def.anchor[0]}, ${def.anchor[1]}`;
+      loupeWrap.innerHTML = renderIcon(def.name, { live: loupeForcedLive });
+      const [ax, ay] = def.anchor;
+      loupeAnchors.innerHTML = `<circle cx="${ax}" cy="${ay}" r="0.65" fill="var(--amber)" fill-opacity="0.9"/><path d="M${ax - 1.7} ${ay}h3.4M${ax} ${ay - 1.7}v3.4" stroke="var(--amber)" stroke-width="0.16" stroke-opacity="0.85"/>`;
+      renderScaleSpecimens();
+      document.querySelectorAll('.icon-tile').forEach(tile => tile.classList.toggle('is-selected', tile.dataset.name === selectedName));
+    }
+    function renderScaleSpecimens() {
+      const sizes = [12, 16, 20, 24, 32, 64];
+      document.getElementById('optical-status-label').textContent = root.dataset.optical !== 'off' ? 'ADAPTIVE STROKE: ON' : 'ADAPTIVE STROKE: OFF (STATIC 1.75)';
+      document.getElementById('scale-specimens').innerHTML = sizes.map(px => { const sw = opticalStroke(px); return `<div class="scale-specimen" title="Hover or press to inspect ${selectedName} at ${px}px"><div class="scale-specimen__box">${renderIcon(selectedName, { size: px, stroke: sw, live: loupeForcedLive })}</div><div class="scale-specimen__meta">${px}px<span class="scale-specimen__sw">${sw}px</span></div></div>`; }).join('');
+    }
+    loupeEl.addEventListener('pointerenter', () => { if (!loupeEl.classList.contains('is-pressed')) loupeChip.textContent = 'HOVER'; });
+    loupeEl.addEventListener('pointerleave', () => { loupeEl.classList.remove('is-pressed'); loupeChip.textContent = loupeForcedLive ? 'LIVE' : 'REST'; });
+    loupeEl.addEventListener('pointerdown', () => { loupeEl.classList.add('is-pressed'); loupeChip.textContent = 'PRESS'; });
+    window.addEventListener('pointerup', () => { if (loupeEl.classList.contains('is-pressed')) { loupeEl.classList.remove('is-pressed'); loupeChip.textContent = loupeForcedLive ? 'LIVE' : 'REST'; } });
+    const padHover = document.getElementById('pad-hover'), padPress = document.getElementById('pad-press'), padLive = document.getElementById('pad-live');
+    padHover.addEventListener('click', () => { const on = loupeEl.classList.toggle('force-hover'); padHover.classList.toggle('is-active', on); loupeChip.textContent = on ? 'HOVER' : (loupeForcedLive ? 'LIVE' : 'REST'); });
+    padPress.addEventListener('pointerdown', () => { loupeEl.classList.add('is-pressed'); padPress.classList.add('is-active'); loupeChip.textContent = 'PRESS'; });
+    const releasePadPress = () => { loupeEl.classList.remove('is-pressed'); padPress.classList.remove('is-active'); loupeChip.textContent = loupeEl.classList.contains('force-hover') ? 'HOVER' : (loupeForcedLive ? 'LIVE' : 'REST'); };
+    padPress.addEventListener('pointerup', releasePadPress); padPress.addEventListener('pointerleave', releasePadPress);
+    padLive.addEventListener('click', () => { loupeForcedLive = !loupeForcedLive; padLive.classList.toggle('is-active', loupeForcedLive); loupeChip.textContent = loupeForcedLive ? 'LIVE' : 'REST'; updateInspector(); });
+    document.querySelectorAll('[data-loupe-toggle]').forEach(btn => btn.addEventListener('click', () => { const key = btn.dataset.loupeToggle, next = btn.getAttribute('aria-pressed') !== 'true'; btn.setAttribute('aria-pressed', String(next)); loupeEl.dataset[key] = next ? 'on' : 'off'; }));
+    function flashCopyBtn(btn, label) { const orig = btn.textContent; btn.textContent = label; btn.classList.add('is-ok'); clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = orig; btn.classList.remove('is-ok'); }, 1500); }
+    document.getElementById('copy-svg-btn').addEventListener('click', async e => { try { await navigator.clipboard.writeText(renderIcon(selectedName, { size: 24, stroke: opticalStroke(24) })); } catch {} flashCopyBtn(e.currentTarget, 'Copied SVG ✓'); });
+    document.getElementById('copy-spec-btn').addEventListener('click', async e => { const d = ICON_MAP[selectedName]; try { await navigator.clipboard.writeText(JSON.stringify({ icon: d.name, grid: 24, anchor: d.anchor, opticalStroke16px: opticalStroke(16), opticalStroke24px: opticalStroke(24), hover: d.hover, press: d.press, live: d.liveSpec, spring: 'cubic-bezier(0.22, 1.38, 0.36, 1)' }, null, 2)); } catch {} flashCopyBtn(e.currentTarget, 'Copied JSON ✓'); });
+    const families = ['All', 'Tools', 'Voice', 'Conversation', 'Access', 'Places', 'Marks', 'New in v2'], filterBar = document.getElementById('filter-bar');
+    filterBar.innerHTML = families.map(f => `<button class="filter-chip" data-family="${f}" aria-pressed="${f === 'All'}">${f} (${f === 'All' ? ICONS.length : ICONS.filter(i => i.family === f).length})</button>`).join('');
+    filterBar.addEventListener('click', e => { const btn = e.target.closest('.filter-chip'); if (!btn) return; activeFamily = btn.dataset.family; filterBar.querySelectorAll('.filter-chip').forEach(b => b.setAttribute('aria-pressed', String(b === btn))); renderCatalog(); });
+    function renderCatalog() {
+      const list = activeFamily === 'All' ? ICONS : ICONS.filter(i => i.family === activeFamily);
+      root.style.setProperty('--catalog-size', `${catalogSize}px`); root.style.setProperty('--catalog-stroke', String(opticalStroke(catalogSize)));
+      document.getElementById('catalog-grid').innerHTML = list.map(i => `<button class="icon-tile${i.name === selectedName ? ' is-selected' : ''}" data-name="${i.name}" type="button">${i.live ? '<span class="icon-tile__live-dot" title="Has live animation loop"></span>' : ''}${i.isNew ? '<span class="icon-tile__tag icon-tile__tag--new">v2</span>' : ''}<div class="icon-tile__slot">${renderIcon(i.name)}</div><span class="icon-tile__name">${i.name}</span></button>`).join('');
+    }
+    document.getElementById('catalog-grid').addEventListener('click', e => { const tile = e.target.closest('.icon-tile'); if (!tile) return; selectedName = tile.dataset.name; updateInspector(); });
+    document.querySelectorAll('[data-cat-size]').forEach(btn => btn.addEventListener('click', () => { catalogSize = Number(btn.dataset.catSize); document.querySelectorAll('[data-cat-size]').forEach(b => b.setAttribute('aria-pressed', String(b === btn))); renderCatalog(); }));
+    function bindGroup(attr, handler) { document.querySelectorAll(`[${attr}]`).forEach(btn => btn.addEventListener('click', () => { const val = btn.getAttribute(attr); document.querySelectorAll(`[${attr}]`).forEach(b => b.setAttribute('aria-pressed', String(b === btn))); handler(val); })); }
+    bindGroup('data-set-theme', v => { root.dataset.theme = v; }); bindGroup('data-set-accent', v => { root.dataset.accent = v; }); bindGroup('data-set-material', v => { root.dataset.material = v; });
+    bindGroup('data-set-state', v => { root.dataset.state = v; loupeChip.textContent = v === 'live' ? 'LIVE' : v === 'hover' ? 'HOVER' : v === 'press' ? 'PRESS' : (loupeForcedLive ? 'LIVE' : 'REST'); });
+    bindGroup('data-set-optical', v => { root.dataset.optical = v; renderCatalog(); renderScaleSpecimens(); renderOpticalLab(); });
+    const rmBtn = document.getElementById('reduced-motion-btn'); rmBtn.addEventListener('click', () => { const on = root.dataset.reducedMotion !== 'on'; root.dataset.reducedMotion = on ? 'on' : 'off'; rmBtn.setAttribute('aria-pressed', String(on)); });
+    const NOTCH_SCENES = {
+      listening: { icon: 'mic', label: '', color: '#F4F3EE', live: true, caption: 'Listening · Live ocular capsule pulsing at 16px in right notch shoulder' },
+      search: { icon: 'search', label: 'Searching', color: '#F4F3EE', live: true, caption: 'Searching · Clipped diagonal glass beam sweeping across 16px lens' },
+      terminal: { icon: 'terminal', label: 'Running', color: '#F4F3EE', live: true, caption: 'Terminal · Stepped ocular caret blinking cleanly at 16px' },
+      speaking: { icon: 'speak', label: '', color: '#F4F3EE', live: true, caption: 'Speaking · Syllable-driven speaker pill and propagating arc' },
+      attention: { icon: 'lock', label: 'Allow', color: '#F2B25C', live: false, caption: 'Access Request · Amber signal tone carried by eyes and 16px lock' },
+      annotate: { icon: 'annotate', label: 'Drawing', color: '#F4F3EE', live: true, caption: 'Screen Annotation (v2) · Continuous audio-synced ink ribbon at 16px' }
+    };
+    function renderNotch(key) {
+      const s = NOTCH_SCENES[key], left = document.getElementById('notch-left'), right = document.getElementById('notch-right');
+      left.style.color = s.color; right.style.color = s.color; left.innerHTML = renderIcon('eye', { size: 16, stroke: 1.85, live: true });
+      right.innerHTML = `${s.label ? `<span>${s.label}</span>` : ''}${renderIcon(s.icon, { size: 16, stroke: 1.85, live: s.live })}`;
+      document.getElementById('notch-caption').textContent = s.caption;
+    }
+    bindGroup('data-notch-scene', renderNotch); renderNotch('listening');
+    document.getElementById('swap-demos').innerHTML = [{ id: 'mic', act: 'mute', label: 'Mute' }, { id: 'speak', act: 'stop', label: 'Stop' }, { id: 'window', act: 'hide', label: 'Hide' }, { id: 'file', act: 'close', label: 'Remove' }].map(s => `<button class="action-swap-btn" type="button" title="Hover to swap ${s.id} → ${s.act}"><span class="swap-slot"><span class="swap-slot__id">${renderIcon(s.id)}</span><span class="swap-slot__act">${renderIcon(s.act)}</span></span><span>${s.label}</span></button>`).join('');
+    document.getElementById('attachment-demos').innerHTML = [{ kind: 'file', label: 'tokens.json' }, { kind: 'image', label: 'notch-crop.png' }, { kind: 'screenshot', label: 'Screen 23:47' }].map(a => `<span class="att-pill"><button class="att-pill__main" type="button">${renderIcon(a.kind)}<span>${a.label}</span></button><button class="att-pill__close" type="button" aria-label="Remove ${a.label}">${renderIcon('close')}</button></span>`).join('');
+    function setupCopyDemo(btnId, succeed) {
+      const btn = document.getElementById(btnId), iconSlot = btn.querySelector('.copy-ctrl__icon'), txt = btn.querySelector('.copy-ctrl__txt'), baseText = txt.textContent;
+      iconSlot.innerHTML = renderIcon('copy');
+      btn.addEventListener('click', () => {
+        clearTimeout(btn._timer); btn.classList.remove('is-copied', 'is-failed');
+        if (succeed) { btn.classList.add('is-copied'); iconSlot.innerHTML = renderIcon('check'); txt.textContent = 'Copied'; }
+        else { btn.classList.add('is-failed'); iconSlot.innerHTML = renderIcon('copy'); txt.textContent = 'Retry'; }
+        btn._timer = setTimeout(() => { btn.classList.remove('is-copied', 'is-failed'); iconSlot.innerHTML = renderIcon('copy'); txt.textContent = baseText; }, 1500);
+      });
+    }
+    setupCopyDemo('demo-copy-ok', true); setupCopyDemo('demo-copy-fail', false);
+    const OPTICAL_SAMPLE = ['mic', 'search', 'screenshot', 'terminal', 'lock', 'settings'], slider = document.getElementById('optical-slider');
+    function renderOpticalLab() {
+      const px = Number(slider.value), staticSw = 1.75, adaptiveSw = +(2.25 - Math.pow(Math.max(0, Math.min(1, (px - 12) / (64 - 12))), 0.62) * 0.92).toFixed(2);
+      document.getElementById('optical-readout').textContent = `${px}px · Static ${staticSw} vs Optical ${adaptiveSw}`;
+      document.getElementById('badge-static').textContent = `${staticSw}px in 24px box`; document.getElementById('badge-adaptive').textContent = `${adaptiveSw}px in 24px box`;
+      document.getElementById('optical-row-static').innerHTML = OPTICAL_SAMPLE.map(n => renderIcon(n, { size: px, stroke: staticSw })).join('');
+      document.getElementById('optical-row-adaptive').innerHTML = OPTICAL_SAMPLE.map(n => renderIcon(n, { size: px, stroke: adaptiveSw })).join('');
+    }
+    slider.addEventListener('input', renderOpticalLab);
+    renderCatalog(); updateInspector(); renderOpticalLab();
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "id": "08",
+  "title": "Gold",
+  "say": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.",
+  "screen": "desktop",
+  "given": [
+    "Gold, US dollars per ounce, monthly close:",
+    "Dec 2025: 2,310",
+    "Jan 2026: 2,250",
+    "Feb 2026: 2,380",
+    "Mar 2026: 2,520",
+    "Apr 2026: 2,760",
+    "May 2026: 2,950",
+    "Jun 2026: 3,080",
+    "Jul 2026: 3,200",
+    "Aug 2026: 3,010",
+    "Sep 2026: 2,870",
+    "Oct 2026: 2,720",
+    "Nov 2026: 2,600",
+    "The user bought in July 2026 at 3,200."
+  ],
+  "needs": [
+    "numbers"
+  ],
+  "good_answer": "A line chart of the 12 months. The July buy is ringed, the fall from July to November is marked (about −19%), and a dotted line marks the year's low of 2,250 (about −30% from the buy).",
+  "point_at": [
+    "Jul 2026",
+    "Jul to Nov 2026",
+    "2,250"
+  ],
+  "used_in": [
+    "Q2",
+    "Q3",
+    "Q4",
+    "Q5"
+  ],
+  "how_often": null
+}

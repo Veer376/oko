@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="v2-pillar" content="Eyes & Presence">
+  <meta name="v2-title" content="Living Ligature — Wordmark-to-Eyes Morph">
+  <meta name="v2-summary" content="The 'k' is no longer lifted from a trapdoor: parting eyes pull a viscous ink meniscus that snaps into the stem and unfolds parametrically into Oko's exact wordmark, with asymmetric reverse reeling and full 3D-ball gaze continuity.">
+  <title>Oko v2 — Wordmark-to-Eyes Morph</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ground: #000000;
+      --ink: #F4F3EE;
+      --ink-rgb: 244 243 238;
+      --mute: rgba(244, 243, 238, 0.56);
+      --faint: rgba(244, 243, 238, 0.30);
+      --hair: rgba(244, 243, 238, 0.10);
+      --hair-strong: rgba(244, 243, 238, 0.18);
+      --wash: rgba(244, 243, 238, 0.08);
+      --wash-soft: rgba(244, 243, 238, 0.04);
+      --attention: #F2B25C;
+      --failure: #FF6A6A;
+      --radius: 22px;
+      --card-radius: 12px;
+      --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --sans: "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--ground); color: var(--ink);
+      font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; min-height: 100vh;
+    }
+    ::selection { background: var(--ink); color: var(--ground); }
+    :focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+    .page { max-width: 1140px; margin: 0 auto; padding: 24px 22px 88px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--hair); }
+    .topbar__left { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+    .topbar__brand { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+    .mono-label { font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+    .topbar__keys { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .keyhint { display: inline-flex; align-items: center; gap: 5px; font: 500 10.5px/1 var(--mono); color: var(--faint); letter-spacing: 0.04em; text-transform: uppercase; }
+    .keyhint kbd { font: 500 10px/1 var(--mono); color: var(--mute); background: var(--wash); border: 1px solid var(--hair); border-radius: 5px; padding: 3px 5px; }
+    .intro { padding: 32px 0 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: end; }
+    .intro h1 { margin: 0; font-size: clamp(24px, 3.2vw, 32px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; }
+    .intro p { margin: 8px 0 0; color: var(--mute); max-width: 62ch; text-wrap: pretty; }
+    .mode-switch { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--wash); border: 1px solid var(--hair); }
+    .mode-switch button { font: 500 13px/1 var(--sans); color: var(--mute); background: none; border: 0; padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: background 0.2s var(--out), color 0.2s var(--out), transform 0.16s var(--out); }
+    .mode-switch button:hover { color: var(--ink); }
+    .mode-switch button:active { transform: scale(0.95); }
+    .mode-switch button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+    .stage-shell { border: 1px solid var(--hair); border-radius: var(--radius); overflow: hidden; background: var(--ground); }
+    .stage { position: relative; display: grid; place-items: center; height: clamp(300px, 44vw, 440px); padding: 24px; cursor: pointer; user-select: none; touch-action: manipulation; overflow: hidden; background: radial-gradient(60% 60% at 50% 50%, rgba(244, 243, 238, 0.025) 0%, rgba(0, 0, 0, 0) 100%); }
+    .stage__svg { display: block; height: clamp(140px, 24vw, 232px); width: auto; max-width: 100%; overflow: visible; }
+    .stage__hud-top { position: absolute; top: 16px; left: 20px; right: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
+    .stage__status { display: inline-flex; align-items: center; gap: 8px; font: 500 10.5px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+    .stage__dot { width: 6px; height: 6px; border-radius: 999px; background: var(--ink); opacity: 0.45; transition: opacity 0.2s var(--out), background 0.2s var(--out), transform 0.2s var(--out); }
+    .stage__dot[data-active="true"] { opacity: 1; transform: scale(1.25); }
+    .stage__hint { font: 500 10.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); opacity: 0.85; }
+    .stage__hello-caption { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(6px); font: 500 13px/1 var(--sans); color: var(--mute); letter-spacing: -0.01em; opacity: 0; pointer-events: none; transition: opacity 0.35s var(--out), transform 0.35s var(--out); }
+    .stage__hello-caption[data-visible="true"] { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .controls-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 18px; flex-wrap: wrap; padding: 14px 18px; border-top: 1px solid var(--hair); background: var(--wash-soft); }
+    .choreo-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill-btn { font: 500 12.5px/1 var(--sans); color: var(--mute); background: var(--wash); border: 1px solid transparent; border-radius: 999px; padding: 7px 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 0.18s var(--out), color 0.18s var(--out), border-color 0.18s var(--out), transform 0.16s var(--out); white-space: nowrap; }
+    .pill-btn:hover { color: var(--ink); background: rgba(244, 243, 238, 0.13); }
+    .pill-btn:active { transform: scale(0.95); }
+    .pill-btn[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+    .pill-btn .tag { font: 500 9.5px/1 var(--mono); opacity: 0.6; letter-spacing: 0.04em; }
+    .pill-btn[aria-pressed="true"] .tag { opacity: 0.65; }
+    .pill-btn--ghost { background: transparent; border-color: var(--hair); }
+    .pill-btn--ghost:hover { border-color: var(--hair-strong); background: var(--wash); }
+    .pill-btn--ghost[aria-pressed="true"] { background: var(--wash); color: var(--ink); border-color: var(--ink); }
+    .swatch { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+    .scrubber-panel { padding: 16px 20px 18px; border-top: 1px solid var(--hair); display: grid; gap: 14px; }
+    .scrubber-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; }
+    .scrub-end { font: 500 10.5px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--mute); cursor: pointer; user-select: none; }
+    .scrub-end:hover { color: var(--ink); }
+    .scrubber-wrap { position: relative; display: flex; align-items: center; height: 28px; }
+    input[type="range"].scrubber { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: ew-resize; margin: 0; position: relative; z-index: 2; }
+    .scrubber-track { position: absolute; left: 0; right: 0; top: 50%; height: 2px; transform: translateY(-50%); background: var(--hair-strong); border-radius: 2px; pointer-events: none; }
+    .scrubber-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); border-radius: 2px; width: 0%; }
+    .scrubber-ticks { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); height: 10px; pointer-events: none; }
+    .scrubber-ticks span { position: absolute; top: 0; width: 1px; height: 10px; background: var(--hair-strong); }
+    input[type="range"].scrubber::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 20px; border-radius: 999px; background: var(--ink); border: 2px solid var(--ground); box-shadow: 0 0 0 1px rgba(244, 243, 238, 0.35); transition: transform 0.15s var(--out); }
+    input[type="range"].scrubber:hover::-webkit-slider-thumb { transform: scale(1.12); }
+    input[type="range"].scrubber::-moz-range-thumb { width: 14px; height: 20px; border-radius: 999px; background: var(--ink); border: 2px solid var(--ground); box-shadow: 0 0 0 1px rgba(244, 243, 238, 0.35); }
+    .phases-and-telemetry { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; }
+    .phases { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .phase-chip { display: inline-flex; align-items: center; gap: 6px; font: 500 10.5px/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); background: transparent; padding: 5px 9px; border-radius: 999px; border: 1px solid transparent; cursor: pointer; transition: color 0.18s var(--out), border-color 0.18s var(--out), background 0.18s var(--out); }
+    .phase-chip:hover { color: var(--mute); }
+    .phase-chip[data-active="true"] { color: var(--ink); background: var(--wash); border-color: var(--hair-strong); }
+    .telemetry { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font: 400 11px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--faint); }
+    .telemetry strong { color: var(--mute); font-weight: 500; margin-left: 4px; }
+    .choreo-note { margin-top: 14px; padding: 14px 18px; border: 1px solid var(--hair); border-radius: 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+    .choreo-note p { margin: 0; color: var(--mute); font-size: 13.5px; text-wrap: pretty; }
+    .choreo-note strong { color: var(--ink); font-weight: 600; margin-right: 8px; }
+    .section-head { margin-top: 44px; margin-bottom: 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .section-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.015em; }
+    .contexts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--hair); border: 1px solid var(--hair); border-radius: var(--radius); overflow: hidden; }
+    .ctx { position: relative; background: var(--ground); min-height: 196px; padding: 22px 22px 38px; display: grid; place-items: center; cursor: pointer; overflow: hidden; }
+    .ctx__label { position: absolute; left: 18px; bottom: 13px; font: 500 10.5px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+    .ctx__sub { position: absolute; right: 18px; bottom: 13px; font: 500 10.5px/1 var(--mono); letter-spacing: 0.04em; color: var(--faint); }
+    .mac-desktop { width: 100%; max-width: 440px; height: 124px; border-radius: 14px; background: linear-gradient(160deg, #E8E6DF 0%, #D9D6CC 100%); position: relative; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65); }
+    .mac-menubar { height: 26px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font: 500 10px/1 var(--sans); color: rgba(0, 0, 0, 0.65); }
+    .mac-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); background: #000000; border-radius: 0 0 16px 16px; display: grid; place-items: center; transition: width 0.55s var(--out), height 0.55s var(--out), border-radius 0.55s var(--out); width: 112px; height: 30px; padding: 4px 14px 6px; color: var(--ink); }
+    .mac-notch[data-expanded="true"] { width: 248px; height: 92px; border-radius: 0 0 22px 22px; padding: 14px 20px 16px; }
+    .mac-notch svg { height: 100%; width: auto; max-height: 54px; overflow: visible; }
+    .scale-strip { display: flex; align-items: flex-end; justify-content: center; gap: 28px; flex-wrap: wrap; }
+    .scale-item { display: grid; justify-items: center; gap: 10px; }
+    .scale-item span { font: 500 10px/1 var(--mono); color: var(--faint); }
+    .ctx--paper { background: var(--ink); color: var(--ground); }
+    .ctx--paper .ctx__label, .ctx--paper .ctx__sub { color: rgba(0, 0, 0, 0.42); }
+    .site-bar { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; max-width: 420px; height: 50px; padding: 0 8px 0 18px; border: 1px solid var(--hair-strong); border-radius: 14px; background: rgba(244, 243, 238, 0.02); }
+    .site-nav { display: flex; align-items: center; gap: 16px; font-size: 12.5px; color: var(--mute); }
+    .site-cta { padding: 6px 13px; border-radius: 999px; background: var(--ink); color: var(--ground); font-weight: 500; font-size: 12px; }
+    .specs { margin-top: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .spec-card { border: 1px solid var(--hair); border-radius: 16px; padding: 18px 20px; background: var(--wash-soft); }
+    .spec-card h3 { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .spec-card p { margin: 0; font-size: 13px; color: var(--mute); text-wrap: pretty; }
+    @media (max-width: 820px) { .intro { grid-template-columns: 1fr; } .contexts { grid-template-columns: 1fr; } .specs { grid-template-columns: 1fr; } .topbar__keys { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .mac-notch { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar__left">
+        <span class="topbar__brand">Oko</span>
+        <span class="mono-label">v2 Study · 06 · Eyes &amp; Presence</span>
+      </div>
+      <div class="topbar__keys" aria-hidden="true">
+        <span class="keyhint"><kbd>M</kbd> Morph</span>
+        <span class="keyhint"><kbd>Space</kbd> Hello Cut</span>
+        <span class="keyhint"><kbd>X</kbd> Anatomy</span>
+        <span class="keyhint"><kbd>S</kbd> Slow-Mo</span>
+      </div>
+    </header>
+    <section class="intro">
+      <div>
+        <h1>Wordmark-to-Eyes Morph</h1>
+        <p>In v1, the <code style="font-family:var(--mono);font-size:12.5px;color:var(--ink)">k</code> rises from a trapdoor after the eyes part. In v2, the living eyes <em>pull</em> the letter out of their own ink—preserving exact <code style="font-family:var(--mono);font-size:12.5px;color:var(--ink)">AGENT</code>, <code style="font-family:var(--mono);font-size:12.5px;color:var(--ink)">NAME</code>, and <code style="font-family:var(--mono);font-size:12.5px;color:var(--ink)">K_PATH</code> geometry for 1:1 Swift porting.</p>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Target state">
+        <button type="button" data-target="agent" aria-pressed="true">Agent (Eyes)</button>
+        <button type="button" data-target="name" aria-pressed="false">Wordmark (oko)</button>
+      </div>
+    </section>
+    <section class="stage-shell" aria-label="Interactive morph stage">
+      <div class="stage" id="hero-stage" tabindex="0" role="button" aria-label="Toggle between Oko agent eyes and wordmark">
+        <div class="stage__hud-top">
+          <div class="stage__status">
+            <span class="stage__dot" id="status-dot"></span>
+            <span id="status-text">AGENT · LIVING EYES</span>
+          </div>
+          <span class="stage__hint" id="stage-hint">Click to morph · Move cursor to gaze</span>
+        </div>
+        <svg class="stage__svg" id="hero-svg" viewBox="-146 -106 292 168" role="img" aria-label="Oko living mark">
+          <defs id="hero-defs"></defs>
+          <g id="hero-xray" style="display:none"></g>
+          <g id="hero-mark" fill="currentColor"></g>
+        </svg>
+        <div class="stage__hello-caption" id="hello-caption">Hi, I’m Oko.</div>
+      </div>
+      <div class="controls-bar">
+        <div class="choreo-group" role="group" aria-label="Morph choreography">
+          <button type="button" class="pill-btn" data-choreo="mitosis" aria-pressed="true"><span class="tag">V2 HERO</span> Bridged Mitosis</button>
+          <button type="button" class="pill-btn" data-choreo="glance" aria-pressed="false"><span class="tag">V2 ALT</span> Glance-Carved</button>
+          <button type="button" class="pill-btn" data-choreo="kinetic" aria-pressed="false"><span class="tag">V2 ALT</span> Kinetic Strokes</button>
+          <button type="button" class="pill-btn" data-choreo="v1" aria-pressed="false"><span class="tag">BASELINE</span> v1 Trapdoor</button>
+        </div>
+        <div class="choreo-group">
+          <button type="button" class="pill-btn pill-btn--ghost" id="btn-hello">Play Hello</button>
+          <button type="button" class="pill-btn pill-btn--ghost" id="btn-slow" aria-pressed="false">0.3× Slow</button>
+          <button type="button" class="pill-btn pill-btn--ghost" id="btn-xray" aria-pressed="false">Anatomy</button>
+          <button type="button" class="pill-btn pill-btn--ghost" id="btn-tone" aria-label="Cycle signal light">
+            <span class="swatch" id="tone-swatch" style="background:#F4F3EE"></span>
+            <span id="tone-label">Ink</span>
+          </button>
+        </div>
+      </div>
+      <div class="scrubber-panel">
+        <div class="scrubber-row">
+          <span class="scrub-end" id="scrub-agent">0.00 Agent</span>
+          <div class="scrubber-wrap">
+            <div class="scrubber-track"><div class="scrubber-fill" id="scrubber-fill"></div></div>
+            <div class="scrubber-ticks" aria-hidden="true"><span style="left:16%"></span><span style="left:48%"></span><span style="left:84%"></span></div>
+            <input type="range" class="scrubber" id="scrubber" min="0" max="1000" value="0" aria-label="Scrub morph progress">
+          </div>
+          <span class="scrub-end" id="scrub-name">1.00 oko</span>
+        </div>
+        <div class="phases-and-telemetry">
+          <div class="phases" id="phases">
+            <button type="button" class="phase-chip" data-phase="0" data-jump="0.08">01 Gather</button>
+            <button type="button" class="phase-chip" data-phase="1" data-jump="0.34">02 Bridge &amp; Snap</button>
+            <button type="button" class="phase-chip" data-phase="2" data-jump="0.68">03 Stem &amp; Limbs</button>
+            <button type="button" class="phase-chip" data-phase="3" data-jump="0.94">04 Settle</button>
+          </div>
+          <div class="telemetry" aria-live="off">
+            <span>t<strong id="tel-t">0.00</strong></span>
+            <span>ratio<strong id="tel-ratio">0.62</strong></span>
+            <span>gap<strong id="tel-gap">1.10</strong></span>
+            <span>tilt<strong id="tel-tilt">0.0°</strong></span>
+            <span>reach<strong id="tel-reach">1.00</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="choreo-note" id="choreo-note">
+      <p><strong>Bridged Mitosis:</strong> Eyes gather inward, stretch a tangent-continuous ink meniscus across the widening gap, and snap it into the <code style="font-family:var(--mono);font-size:12px">k</code> stem—which shoots to its ascender while arm and leg hinge open. In reverse, the <code style="font-family:var(--mono);font-size:12px">k</code> folds and reels the eyes back home.</p>
+    </div>
+    <div class="section-head">
+      <h2>Synchronized Contexts</h2>
+      <span class="mono-label">All four surfaces share the same live rig &amp; scrub state</span>
+    </div>
+    <section class="contexts" aria-label="Synchronized brand contexts">
+      <div class="ctx" data-ctx-toggle>
+        <div class="mac-desktop">
+          <div class="mac-menubar"><span>&#xF8FF; &nbsp; Finder &nbsp; File &nbsp; Edit</span><span>Tue 9:41</span></div>
+          <div class="mac-notch" id="ctx-notch" data-expanded="false"><svg viewBox="-146 -106 292 168" id="svg-notch" aria-label="Oko in MacBook notch"></svg></div>
+        </div>
+        <span class="ctx__label">Notch ↔ Curtain</span>
+        <span class="ctx__sub" id="notch-state-label">Rest · Agent</span>
+      </div>
+      <div class="ctx" data-ctx-toggle>
+        <div class="scale-strip">
+          <div class="scale-item"><svg viewBox="-146 -106 292 168" id="svg-56" style="height:56px;width:auto;overflow:visible"></svg><span>56 px</span></div>
+          <div class="scale-item"><svg viewBox="-146 -106 292 168" id="svg-28" style="height:28px;width:auto;overflow:visible"></svg><span>28 px</span></div>
+          <div class="scale-item"><svg viewBox="-146 -106 292 168" id="svg-16" style="height:16px;width:auto;overflow:visible"></svg><span>16 px · micro</span></div>
+        </div>
+        <span class="ctx__label">Optical Scale</span>
+        <span class="ctx__sub">Crisp vector · Zero blur</span>
+      </div>
+      <div class="ctx ctx--paper" data-ctx-toggle>
+        <svg viewBox="-146 -106 292 168" id="svg-paper" style="height:64px;width:auto;overflow:visible"></svg>
+        <span class="ctx__label">On Paper</span>
+        <span class="ctx__sub">#000000 on #F4F3EE</span>
+      </div>
+      <div class="ctx" data-ctx-toggle>
+        <div class="site-bar" id="ctx-site">
+          <svg viewBox="-146 -106 292 168" id="svg-site" style="height:24px;width:auto;overflow:visible;flex:none"></svg>
+          <div class="site-nav"><span>Demos</span><span>Privacy</span><span class="site-cta">Download</span></div>
+        </div>
+        <span class="ctx__label">Site Header</span>
+        <span class="ctx__sub">Hover to wake</span>
+      </div>
+    </section>
+    <section class="specs" aria-label="Design and engineering architecture">
+      <article class="spec-card"><h3>1. Conservation of Ink</h3><p>Instead of fading an alien glyph into empty space, the parting eyes stretch an analytical cubic-Bézier meniscus that pinches at both rims and condenses into the exact <code style="font-family:var(--mono);font-size:11.5px">28 u</code> stem width—razor-sharp at 16 px with zero SVG filter blur.</p></article>
+      <article class="spec-card"><h3>2. Parametric solidK Parity</h3><p>Every frame evaluates Oko’s exact <code style="font-family:var(--mono);font-size:11.5px">solidK()</code> polygon builder—animating ascender <code style="font-family:var(--mono);font-size:11.5px">A</code>, arm <code style="font-family:var(--mono);font-size:11.5px">p/a</code>, and leg <code style="font-family:var(--mono);font-size:11.5px">q/a2</code> directly to canonical values so <code style="font-family:var(--mono);font-size:11.5px">t = 1</code> is bit-identical to the shipped wordmark.</p></article>
+      <article class="spec-card"><h3>3. Living Gaze &amp; Asymmetric Return</h3><p>The virtual gaze sphere expands seamlessly with eye spacing while clamping reach (<code style="font-family:var(--mono);font-size:11.5px">1.0 → 0.22</code>) so the <code style="font-family:var(--mono);font-size:11.5px">o</code>s never clip the <code style="font-family:var(--mono);font-size:11.5px">k</code>. Returning to Agent folds the limbs first, then reels the eyes back together.</p></article>
+    </section>
+  </div>
+  <script>
+    (() => {
+      const NS = 'http://www.w3.org/2000/svg';
+      const TAU = Math.PI * 2;
+      const UNIT = 100;
+      const AGENT = { ratio: 0.62, gap: 1.10, tilt: 0 };
+      const NAME  = { ratio: 0.74, gap: 1.90, tilt: 3 };
+      const CLASSIC_GAP = 0.92;
+      const NAME_REACH = 0.22;
+      const K_STROKE = 4;
+      const K_SPEC = { x0: -44, s: 28, A: -92, T: -50, B: 50, p: 46, a: 34, q: 50, a2: 38, yU: 2, yD: 14 };
+      const CHOREO_COPY = {
+        mitosis: { title: 'Bridged Mitosis', desc: 'Eyes gather inward, stretch a tangent-continuous ink meniscus across the widening gap, and snap it into the k stem—which shoots to its ascender while arm and leg hinge open. In reverse, the k folds and reels the eyes back home.', phases: ['01 Gather', '02 Bridge & Snap', '03 Stem & Limbs', '04 Settle'], jumps: [0.08, 0.34, 0.68, 0.94] },
+        glance: { title: 'Glance-Carved', desc: 'Eyes sweep rightward on their virtual 3D sphere; the trailing wake of the left eye carves out the k stem while the right eye’s recoil unfurls the arm and leg—like typography revealed behind an eyelid.', phases: ['01 Sweep Right', '02 Wake Carve', '03 Recoil Unfurl', '04 Center Lock'], jumps: [0.12, 0.38, 0.70, 0.95] },
+        kinetic: { title: 'Kinetic Strokes', desc: 'Eyes blink into crisp horizontal slits, slide to their wordmark seats, and snap open as three staggered Swiss strokes—stem descending from the notch ceiling, arm and leg kicking out 40 ms apart.', phases: ['01 Blink Slit', '02 Slide Apart', '03 Staggered k', '04 Open & Lock'], jumps: [0.10, 0.34, 0.66, 0.94] },
+        v1: { title: 'v1 Trapdoor (Baseline)', desc: 'Current Design/brand/mark.js behavior: linear eye geometry interpolation with the k scaling vertically from the baseline (y = +50) once progress passes 0.58.', phases: ['01 Parting', '02 Clearing', '03 Trapdoor Rise', '04 Settle'], jumps: [0.15, 0.45, 0.76, 0.96] },
+      };
+      const TONES = [
+        { id: 'ink', label: 'Ink', swatch: '#F4F3EE', colors: null, drift: 0 },
+        { id: 'attention', label: 'Amber', swatch: '#F2B25C', colors: ['#FFE08F', '#F5B04C', '#FF8B4A', '#F5B04C'], drift: -0.38 },
+        { id: 'failure', label: 'Red', swatch: '#FF6A6A', colors: ['#FFA48C', '#FF5A62', '#EE4468', '#FF5A62'], drift: 0.22 },
+      ];
+      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smooth = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+      const easeOutBack = (u, s = 1.35) => { u = clamp(u, 0, 1); const t = u - 1; return 1 + (s + 1) * t * t * t + s * t * t; };
+      const easeOutCubic = (u) => { u = clamp(u, 0, 1); return 1 - Math.pow(1 - u, 3); };
+      const easeInOutCubic = (u) => { u = clamp(u, 0, 1); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+      const bell = (u, a, b) => { if (u <= a || u >= b) return 0; const mid = (a + b) / 2; return u < mid ? smooth((u - a) / (mid - a)) : smooth((b - u) / (b - mid)); };
+      function el(tag, attrs = {}, parent) { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (parent) parent.appendChild(n); return n; }
+      function buildSolidK(x0, { s, A, T, B, p, a, q, a2, yU, yD }, e = 0) {
+        const top = T + e, bot = B - e, sl = x0 + e, sr = x0 + s - e;
+        const pl = x0 + p + e, pr = x0 + p + a - e, ql = x0 + q + e, qr = x0 + q + a2 - e;
+        const d1 = [sr - pl, yU - top], d2 = [sr - ql, yD - bot];
+        const bx = qr - pr, by = bot - top, det = d2[0] * d1[1] - d1[0] * d2[1];
+        let crotch;
+        if (Math.abs(det) < 1e-4) crotch = [sr + 2, (yU + yD) * 0.5];
+        else { const t = (d2[0] * by - bx * d2[1]) / det; crotch = [pr + t * d1[0], top + t * d1[1]]; }
+        const pts = [[sl, A + e], [sr, A + e], [sr, yU], [pl, top], [pr, top], crotch, [qr, bot], [ql, bot], [sr, yD], [sr, bot], [sl, bot]];
+        return 'M' + pts.map((pt) => pt[0].toFixed(2) + ' ' + pt[1].toFixed(2)).join('L') + 'Z';
+      }
+      const CANONICAL_K_PATH = buildSolidK(K_SPEC.x0, K_SPEC, K_STROKE / 2);
+      function capsulePath(cx, top, bot, w) {
+        const h = Math.max(2, bot - top), r = Math.min(w / 2, h / 2), x0 = cx - w / 2, x1 = cx + w / 2;
+        return [`M${(x0 + r).toFixed(2)} ${top.toFixed(2)}`,`H${(x1 - r).toFixed(2)}`,`A${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${x1.toFixed(2)} ${(top + r).toFixed(2)}`,`V${(bot - r).toFixed(2)}`,`A${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${(x1 - r).toFixed(2)} ${bot.toFixed(2)}`,`H${(x0 + r).toFixed(2)}`,`A${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${x0.toFixed(2)} ${(bot - r).toFixed(2)}`,`V${(top + r).toFixed(2)}`,`A${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${(x0 + r).toFixed(2)} ${top.toFixed(2)}Z`].join(' ');
+      }
+      function meniscusBridgePath(xL, xR, yCenter, halfH_L, halfH_R, waistHalfH, waistBias = 0.5) {
+        if (xR - xL < 0.5 || waistHalfH < 0.35) return '';
+        const wx = lerp(xL, xR, waistBias), spanL = wx - xL, spanR = xR - wx;
+        const yTopL = yCenter - halfH_L, yBotL = yCenter + halfH_L, yTopR = yCenter - halfH_R, yBotR = yCenter + halfH_R, yTopW = yCenter - waistHalfH, yBotW = yCenter + waistHalfH;
+        return [`M${xL.toFixed(2)} ${yTopL.toFixed(2)}`,`C${(xL + spanL * 0.42).toFixed(2)} ${yTopL.toFixed(2)} ${(wx - spanL * 0.42).toFixed(2)} ${yTopW.toFixed(2)} ${wx.toFixed(2)} ${yTopW.toFixed(2)}`,`C${(wx + spanR * 0.42).toFixed(2)} ${yTopW.toFixed(2)} ${(xR - spanR * 0.42).toFixed(2)} ${yTopR.toFixed(2)} ${xR.toFixed(2)} ${yTopR.toFixed(2)}`,`L${xR.toFixed(2)} ${yBotR.toFixed(2)}`,`C${(xR - spanR * 0.42).toFixed(2)} ${yBotR.toFixed(2)} ${(wx + spanR * 0.42).toFixed(2)} ${yBotW.toFixed(2)} ${wx.toFixed(2)} ${yBotW.toFixed(2)}`,`C${(wx - spanL * 0.42).toFixed(2)} ${yBotW.toFixed(2)} ${(xL + spanL * 0.42).toFixed(2)} ${yBotL.toFixed(2)} ${xL.toFixed(2)} ${yBotL.toFixed(2)}Z`].join(' ');
+      }
+      const xy = (p) => p[0].toFixed(2) + ' ' + p[1].toFixed(2);
+      const polygon = (pts) => pts.map((p, k) => (k ? 'L' : 'M') + xy(p)).join('') + 'Z';
+      const curve = (pts) => {
+        const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        const n = pts.length; let d = 'M' + xy(mid(pts[n - 1], pts[0]));
+        for (let k = 0; k < n; k++) d += 'Q' + xy(pts[k]) + ' ' + xy(mid(pts[k], pts[(k + 1) % n]));
+        return d + 'Z';
+      };
+      function buildEyePaths({ ratio, gap, tilt, gx, gy, open, hScale, wScale, dx = [0, 0], dy = [0, 0], optical = 'display' }) {
+        const micro = optical === 'micro', weight = micro ? 1.13 : 1, spread = gap / CLASSIC_GAP, R = UNIT * 0.95 * spread, rim = 0.97 * R;
+        const yaw = (gx * (micro ? 0.4 : 0.432)) / spread, pitch = (gy * (micro ? 0.416 : 0.464)) / spread;
+        const slideX = gx * (micro ? 0.06 : 0.068) * UNIT, slideY = gy * (micro ? 0.04 : 0.044) * UNIT;
+        const turning = Math.abs(yaw) > 1e-3 || Math.abs(pitch) > 1e-3;
+        const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const turn = (x, y) => {
+          if (!turning) return [x, y, 1];
+          const d = Math.hypot(x, y), k = d > rim ? rim / d : 1, qx = x * k, qy = y * k;
+          const z = Math.sqrt(Math.max(0, R * R - qx * qx - qy * qy));
+          const y1 = qy * cp + z * sp, z1 = -qy * sp + z * cp;
+          let x2 = qx * cyw + z1 * syw, z2 = -qx * syw + z1 * cyw, y2 = y1;
+          if (z2 < 0) { const m = Math.hypot(x2, y2) || 1; x2 *= R / m; y2 *= R / m; }
+          return [x + x2 - qx, y + y2 - qy, z2 / R];
+        };
+        const half = (gap * UNIT) / 2, result = { paths: ['', ''], centers: [[0, 0], [0, 0]], R };
+        for (let i = 0; i < 2; i++) {
+          const s = i ? 1 : -1, o = clamp(open[i], 0, 1.08);
+          let h = UNIT * hScale[i] * (0.07 + 0.93 * o), w = UNIT * ratio * wScale[i] * (1 + 0.16 * (1 - o));
+          if (h >= w) w = Math.min(h, w * weight); else h = Math.min(w, h * weight);
+          const hx = s * (half + dx[i] * UNIT), hy = dy[i] * UNIT, angle = (s * tilt * Math.PI) / 180, ca = Math.cos(angle), sa = Math.sin(angle), after = 0.1 * UNIT * hScale[i] * (1 - o);
+          const place = (p) => { const [tx, ty] = turn(hx + p[0] * ca - p[1] * sa, hy + p[0] * sa + p[1] * ca); return [tx + slideX, ty + slideY + after]; };
+          result.centers[i] = place([0, 0]);
+          const tall = h >= w, radius = (tall ? w : h) / 2, a = Math.abs(h - w) / 2;
+          const spine = a < 0.01 ? [[0, 0]] : [tall ? [0, -a] : [-a, 0], tall ? [0, a] : [a, 0]];
+          const points = clamp(Math.ceil(radius * 0.6) + 12, 20, 44), loops = [];
+          const addDisc = (sc) => { const pts = []; for (let k = 0; k < points; k++) { const th = (k / points) * TAU; pts.push(place([sc[0] + radius * Math.cos(th), sc[1] + radius * Math.sin(th)])); } loops.push(curve(pts)); };
+          addDisc(spine[0]);
+          if (spine.length > 1) {
+            addDisc(spine[1]);
+            const p = spine[0], q = spine[1], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+            const nx = (-(q[1] - p[1]) / len) * radius, ny = ((q[0] - p[0]) / len) * radius;
+            loops.push(polygon([[p[0] - nx, p[1] - ny], [q[0] - nx, q[1] - ny], [q[0] + nx, q[1] + ny], [p[0] + nx, p[1] + ny]].map(place)));
+          }
+          result.paths[i] = loops.join('');
+        }
+        return result;
+      }
+      function evaluateMorph(choreo, m, direction, pointer, blinkOpen) {
+        const t = clamp(m, 0, 1), reach = lerp(1, NAME_REACH, smooth(t));
+        let ratio = lerp(AGENT.ratio, NAME.ratio, smooth(t)), gap = lerp(AGENT.gap, NAME.gap, smooth(t)), tilt = lerp(AGENT.tilt, NAME.tilt, smooth(t));
+        let gx = pointer.x * reach, gy = pointer.y * reach, open = [blinkOpen, blinkOpen], hScale = [1, 1], wScale = [1, 1], dx = [0, 0], dy = [0, 0];
+        let bridgePaths = [], kPath = '', kOpacity = 0, kTransform = '', phaseIndex = 0;
+        if (choreo === 'mitosis') {
+          const gather = bell(t, 0.0, 0.22), partU = smooth((t - 0.12) / 0.44), overshoot = Math.sin(clamp((t - 0.34) / 0.34, 0, 1) * Math.PI) * 0.075;
+          gap = AGENT.gap - 0.18 * gather + (NAME.gap - AGENT.gap) * partU + overshoot;
+          ratio = AGENT.ratio + 0.05 * gather + (NAME.ratio - AGENT.ratio) * smooth((t - 0.26) / 0.56);
+          tilt = lerp(AGENT.tilt, NAME.tilt, easeOutBack((t - 0.40) / 0.48, 1.1));
+          const squash = gather * 0.07, pullStretch = bell(t, 0.16, 0.48) * 0.06;
+          hScale = [1 - squash - pullStretch * 0.4, 1 - squash - pullStretch * 0.4];
+          wScale = [1 + squash * 0.6 + pullStretch, 1 + squash * 0.6 + pullStretch];
+          if (direction >= 0 && t > 0.56 && t < 0.94) gx -= bell(t, 0.56, 0.94) * 0.14;
+          const settleBlink = bell(t, 0.86, 0.98);
+          if (settleBlink > 0.01) open = [Math.min(open[0], 1 - settleBlink * 0.84), Math.min(open[1], 1 - settleBlink * 0.84)];
+          const halfPx = (gap * UNIT) / 2, eyeW = ratio * UNIT * wScale[0], gazeShiftX = gx * 6.8, gazeShiftY = gy * 4.4;
+          const leftInner = -halfPx + eyeW * 0.5 - 6 + gazeShiftX, rightInner = halfPx - eyeW * 0.5 + 6 + gazeShiftX;
+          if (t > 0.05 && t < 0.52) {
+            const appear = smooth((t - 0.05) / 0.11), massShift = smooth((t - 0.14) / 0.30);
+            const stemCx = lerp(gazeShiftX * 0.4, -30, massShift), stemW = lerp(18, 28, massShift), stemHalf = stemW / 2, bridgeY = lerp(4 + gazeShiftY * 0.5, 4, massShift);
+            const leftWaist = lerp(24, 0, smooth((t - 0.22) / 0.22)) * appear, rightWaist = lerp(24, 0, smooth((t - 0.26) / 0.22)) * appear, rimH = lerp(34, 14, smooth((t - 0.20) / 0.28)) * appear;
+            if (leftWaist > 0.4) bridgePaths.push(meniscusBridgePath(leftInner, stemCx - stemHalf + 4, bridgeY, rimH, lerp(28, 38, massShift), leftWaist, 0.48));
+            if (rightWaist > 0.4) bridgePaths.push(meniscusBridgePath(stemCx + stemHalf - 4, rightInner, bridgeY, lerp(28, 38, massShift), rimH, rightWaist, 0.52));
+            if (t < 0.48) { const seedW = lerp(14, 28, massShift) * appear; if (seedW > 1) bridgePaths.push(capsulePath(stemCx, lerp(-24, -44, massShift), lerp(32, 48, massShift), seedW)); }
+          }
+          if (t >= 0.42) {
+            const stemRise = easeOutBack((t - 0.42) / 0.30, 1.25), armOpen = clamp(easeOutBack((t - 0.52) / 0.30, 1.05), 0, 1.08), legOpen = clamp(easeOutBack((t - 0.57) / 0.29, 1.05), 0, 1.08);
+            kPath = t > 0.995 ? CANONICAL_K_PATH : buildSolidK(K_SPEC.x0, { s: K_SPEC.s, A: lerp(-44, K_SPEC.A, stemRise), T: K_SPEC.T, B: lerp(48, K_SPEC.B, smooth((t - 0.42) / 0.16)), p: lerp(22, K_SPEC.p, armOpen), a: lerp(5, K_SPEC.a, armOpen), q: lerp(22, K_SPEC.q, legOpen), a2: lerp(5, K_SPEC.a2, legOpen), yU: K_SPEC.yU, yD: K_SPEC.yD }, K_STROKE / 2);
+            kOpacity = smooth((t - 0.42) / 0.07);
+          }
+          phaseIndex = t < 0.16 ? 0 : t < 0.48 ? 1 : t < 0.84 ? 2 : 3;
+        } else if (choreo === 'glance') {
+          const sweep = bell(t, 0.04, 0.62), recoil = bell(t, 0.56, 0.90);
+          gx += sweep * 0.82 - recoil * 0.22; gy -= sweep * 0.10;
+          gap = lerp(AGENT.gap, NAME.gap, easeInOutCubic(t)); ratio = lerp(AGENT.ratio, NAME.ratio, smooth((t - 0.18) / 0.62)); tilt = lerp(AGENT.tilt, NAME.tilt, smooth((t - 0.48) / 0.42));
+          if (t > 0.24) {
+            const wake = easeOutCubic((t - 0.24) / 0.36), limbs = clamp(easeOutBack((t - 0.46) / 0.36, 1.15), 0, 1.06);
+            kPath = t > 0.995 ? CANONICAL_K_PATH : buildSolidK(K_SPEC.x0, { s: K_SPEC.s, A: lerp(-50, K_SPEC.A, wake), T: K_SPEC.T, B: K_SPEC.B, p: lerp(22, K_SPEC.p, limbs), a: lerp(5, K_SPEC.a, limbs), q: lerp(22, K_SPEC.q, limbs), a2: lerp(5, K_SPEC.a2, limbs), yU: K_SPEC.yU, yD: K_SPEC.yD }, K_STROKE / 2);
+            kOpacity = smooth((t - 0.24) / 0.14); kTransform = `translate(${lerp(-24, 0, wake).toFixed(2)} 0)`;
+          }
+          phaseIndex = t < 0.24 ? 0 : t < 0.50 ? 1 : t < 0.84 ? 2 : 3;
+        } else if (choreo === 'kinetic') {
+          const slit = bell(t, 0.04, 0.52);
+          open = [Math.min(open[0], 1 - slit * 0.86), Math.min(open[1], 1 - slit * 0.86)];
+          gap = lerp(AGENT.gap, NAME.gap, easeInOutCubic((t - 0.12) / 0.46)); ratio = lerp(AGENT.ratio, NAME.ratio, smooth((t - 0.36) / 0.48)); tilt = lerp(AGENT.tilt, NAME.tilt, smooth((t - 0.52) / 0.36));
+          if (t > 0.40) {
+            const drop = easeOutBack((t - 0.40) / 0.34, 1.0), armU = clamp(easeOutBack((t - 0.50) / 0.30, 1.0), 0, 1.05), legU = clamp(easeOutBack((t - 0.58) / 0.28, 1.0), 0, 1.05);
+            kPath = t > 0.995 ? CANONICAL_K_PATH : buildSolidK(K_SPEC.x0, { s: K_SPEC.s, A: K_SPEC.A, T: K_SPEC.T, B: K_SPEC.B, p: lerp(22, K_SPEC.p, armU), a: lerp(5, K_SPEC.a, armU), q: lerp(22, K_SPEC.q, legU), a2: lerp(5, K_SPEC.a2, legU), yU: K_SPEC.yU, yD: K_SPEC.yD }, K_STROKE / 2);
+            kOpacity = smooth((t - 0.40) / 0.10); kTransform = `translate(0 ${lerp(-34, 0, drop).toFixed(2)})`;
+          }
+          phaseIndex = t < 0.22 ? 0 : t < 0.46 ? 1 : t < 0.82 ? 2 : 3;
+        } else {
+          ratio = lerp(AGENT.ratio, NAME.ratio, t); gap = Math.min(1.97, lerp(AGENT.gap, NAME.gap, t)); tilt = lerp(AGENT.tilt, NAME.tilt, t);
+          const rise = smooth((t - 0.58) / 0.42);
+          if (rise >= 0.004) { kPath = CANONICAL_K_PATH; kOpacity = smooth(rise * 2.5); kTransform = `translate(0 50) scale(${(0.92 + 0.08 * rise).toFixed(3)} ${Math.max(0.001, rise).toFixed(3)}) translate(0 -50)`; }
+          phaseIndex = t < 0.30 ? 0 : t < 0.58 ? 1 : t < 0.88 ? 2 : 3;
+        }
+        return { t, ratio, gap, tilt, reach, gx, gy, open, hScale, wScale, dx, dy, bridgePaths, kPath, kOpacity, kTransform, phaseIndex };
+      }
+      function createView(svgEl, { optical = 'display', hasXray = false, idPrefix = 'v' } = {}) {
+        let defs = svgEl.querySelector('defs'); if (!defs) defs = el('defs', {}, svgEl);
+        const gradId = `${idPrefix}-grad`, grad = el('linearGradient', { id: gradId, gradientUnits: 'userSpaceOnUse', x1: '-36', y1: '-130', x2: '36', y2: '130' }, defs);
+        const stops = [0, 0.33, 0.66, 1].map((off) => el('stop', { offset: String(off), 'stop-color': '#F4F3EE' }, grad));
+        const group = svgEl.querySelector('#hero-mark') || el('g', { fill: 'currentColor' }, svgEl);
+        const bridgeG = el('g', {}, group);
+        const kPathEl = el('path', { fill: 'currentColor', stroke: 'currentColor', 'stroke-width': K_STROKE, 'stroke-linejoin': 'round' }, group);
+        const eyeLeft = el('path', {}, group), eyeRight = el('path', {}, group);
+        let xray = null;
+        if (hasXray) {
+          const xg = svgEl.querySelector('#hero-xray');
+          el('line', { x1: -146, y1: -92, x2: 146, y2: -92, stroke: 'rgba(244,243,238,0.16)', 'stroke-dasharray': '3 3', 'stroke-width': 0.8 }, xg);
+          el('line', { x1: -146, y1: -50, x2: 146, y2: -50, stroke: 'rgba(244,243,238,0.12)', 'stroke-dasharray': '2 3', 'stroke-width': 0.7 }, xg);
+          el('line', { x1: -146, y1: 50, x2: 146, y2: 50, stroke: 'rgba(244,243,238,0.20)', 'stroke-width': 0.8 }, xg);
+          el('line', { x1: -30, y1: -102, x2: -30, y2: 60, stroke: 'rgba(242,178,92,0.25)', 'stroke-dasharray': '2 3', 'stroke-width': 0.8 }, xg);
+          const label = (x, y, txt) => { const t = el('text', { x, y, fill: 'rgba(244,243,238,0.38)', 'font-family': 'Geist Mono, monospace', 'font-size': '6.5' }, xg); t.textContent = txt; };
+          label(-142, -95, 'A = -92'); label(-142, -53, 'T = -50'); label(-142, 47, 'B = +50'); label(-26, -95, 'STEM CX -30');
+          const sphereCircle = el('circle', { cx: 0, cy: 0, r: 100, fill: 'none', stroke: 'rgba(244,243,238,0.12)', 'stroke-width': 0.8, 'stroke-dasharray': '4 4' }, xg);
+          const cLeft = el('circle', { cx: -55, cy: 0, r: 2.6, fill: '#F2B25C' }, xg), cRight = el('circle', { cx: 55, cy: 0, r: 2.6, fill: '#F2B25C' }, xg);
+          const gapLine = el('line', { x1: -55, y1: 0, x2: 55, y2: 0, stroke: 'rgba(242,178,92,0.45)', 'stroke-width': 0.9 }, xg);
+          xray = { xg, sphereCircle, cLeft, cRight, gapLine };
+        }
+        return { svgEl, optical, group, bridgeG, kPathEl, eyeLeft, eyeRight, gradId, stops, xray };
+      }
+      const state = {
+        choreo: 'mitosis', target: 0, m: 0, v: 0, direction: 1, scrubbing: false, slowMo: false, xray: false, toneIdx: 0,
+        pointer: { x: 0, y: 0, tx: 0, ty: 0, active: false },
+        blink: { open: 1, timer: 0, phase: 'idle', nextAt: 2.8, hold: 0.032 },
+        hello: { active: false, timers: [] },
+        reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      };
+      const views = [
+        createView(document.getElementById('hero-svg'), { optical: 'display', hasXray: true, idPrefix: 'hero' }),
+        createView(document.getElementById('svg-notch'), { optical: 'display', idPrefix: 'notch' }),
+        createView(document.getElementById('svg-56'), { optical: 'display', idPrefix: 's56' }),
+        createView(document.getElementById('svg-28'), { optical: 'display', idPrefix: 's28' }),
+        createView(document.getElementById('svg-16'), { optical: 'micro', idPrefix: 's16' }),
+        createView(document.getElementById('svg-paper'), { optical: 'display', idPrefix: 'paper' }),
+        createView(document.getElementById('svg-site'), { optical: 'display', idPrefix: 'site' }),
+      ];
+      const heroStage = document.getElementById('hero-stage'), scrubber = document.getElementById('scrubber'), scrubberFill = document.getElementById('scrubber-fill');
+      const statusDot = document.getElementById('status-dot'), statusText = document.getElementById('status-text'), helloCaption = document.getElementById('hello-caption');
+      const choreoNote = document.getElementById('choreo-note'), ctxNotch = document.getElementById('ctx-notch'), notchStateLabel = document.getElementById('notch-state-label');
+      const phaseChips = [...document.querySelectorAll('.phase-chip')], targetBtns = [...document.querySelectorAll('[data-target]')], choreoBtns = [...document.querySelectorAll('[data-choreo]')];
+      const telT = document.getElementById('tel-t'), telRatio = document.getElementById('tel-ratio'), telGap = document.getElementById('tel-gap'), telTilt = document.getElementById('tel-tilt'), telReach = document.getElementById('tel-reach');
+      function triggerBlink(holdMs = 35) { if (state.reduced) return; state.blink.phase = 'closing'; state.blink.hold = holdMs / 1000; state.blink.timer = 0; }
+      function stopHello() { state.hello.timers.forEach(clearTimeout); state.hello.timers = []; state.hello.active = false; helloCaption.dataset.visible = 'false'; }
+      function setTarget(nextTarget, { instant = false } = {}) { stopHello(); state.scrubbing = false; state.direction = nextTarget >= state.m ? 1 : -1; state.target = nextTarget; if (instant || state.reduced) { state.m = nextTarget; state.v = 0; } syncButtons(); }
+      function syncButtons() {
+        const isName = state.target > 0.5;
+        targetBtns.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.target === 'name') === isName)));
+        choreoBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.choreo === state.choreo)));
+        ctxNotch.dataset.expanded = String(state.m > 0.32 || state.target > 0.5);
+        notchStateLabel.textContent = (state.m > 0.5) ? 'Curtain · Wordmark' : 'Rest · Agent';
+      }
+      function setChoreo(name) {
+        state.choreo = name; const info = CHOREO_COPY[name];
+        choreoNote.innerHTML = `<p><strong>${info.title}:</strong> ${info.desc}</p>`;
+        phaseChips.forEach((chip, i) => { chip.textContent = info.phases[i]; chip.dataset.jump = String(info.jumps[i]); });
+        syncButtons();
+      }
+      function playHello() {
+        stopHello(); state.hello.active = true; state.scrubbing = false;
+        const speed = state.slowMo ? 2.4 : 1, at = (ms, fn) => state.hello.timers.push(setTimeout(fn, ms * speed));
+        state.target = 0; state.m = 0; state.v = 0; state.blink.open = 0.04; state.blink.phase = 'sleep'; state.pointer.tx = 0; state.pointer.ty = 0; syncButtons();
+        at(220, () => { state.blink.phase = 'opening'; state.blink.timer = 0; });
+        at(700, () => { state.pointer.tx = -0.72; state.pointer.ty = -0.14; });
+        at(1250, () => { state.pointer.tx = 0.68; state.pointer.ty = 0.08; triggerBlink(20); });
+        at(1800, () => { state.pointer.tx = 0; state.pointer.ty = 0; });
+        at(2150, () => { state.direction = 1; state.target = 1; syncButtons(); });
+        at(3050, () => { helloCaption.dataset.visible = 'true'; });
+        at(4600, () => { helloCaption.dataset.visible = 'false'; state.direction = -1; state.target = 0; syncButtons(); });
+        at(5600, () => { state.hello.active = false; });
+      }
+      heroStage.addEventListener('click', () => setTarget(state.target > 0.5 ? 0 : 1));
+      heroStage.addEventListener('pointermove', (e) => { const r = heroStage.getBoundingClientRect(); state.pointer.active = true; state.pointer.tx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1); state.pointer.ty = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1) * 0.7; });
+      heroStage.addEventListener('pointerleave', () => { state.pointer.active = false; if (!state.hello.active) { state.pointer.tx = 0; state.pointer.ty = 0; } });
+      targetBtns.forEach((b) => b.addEventListener('click', () => setTarget(b.dataset.target === 'name' ? 1 : 0)));
+      choreoBtns.forEach((b) => b.addEventListener('click', () => { setChoreo(b.dataset.choreo); setTarget(state.m > 0.5 ? 0 : 1); }));
+      document.getElementById('btn-hello').addEventListener('click', playHello);
+      const btnSlow = document.getElementById('btn-slow'); btnSlow.addEventListener('click', () => { state.slowMo = !state.slowMo; btnSlow.setAttribute('aria-pressed', String(state.slowMo)); });
+      const btnXray = document.getElementById('btn-xray'); btnXray.addEventListener('click', () => { state.xray = !state.xray; btnXray.setAttribute('aria-pressed', String(state.xray)); views[0].xray.xg.style.display = state.xray ? '' : 'none'; });
+      const btnTone = document.getElementById('btn-tone'), toneSwatch = document.getElementById('tone-swatch'), toneLabel = document.getElementById('tone-label');
+      btnTone.addEventListener('click', () => { state.toneIdx = (state.toneIdx + 1) % TONES.length; const tone = TONES[state.toneIdx]; toneSwatch.style.background = tone.swatch; toneLabel.textContent = tone.label; });
+      scrubber.addEventListener('input', () => { stopHello(); state.scrubbing = true; const next = Number(scrubber.value) / 1000; state.direction = next >= state.m ? 1 : -1; state.m = next; state.target = next; state.v = 0; syncButtons(); });
+      document.getElementById('scrub-agent').addEventListener('click', () => setTarget(0));
+      document.getElementById('scrub-name').addEventListener('click', () => setTarget(1));
+      phaseChips.forEach((chip) => chip.addEventListener('click', () => { stopHello(); state.scrubbing = true; const jump = Number(chip.dataset.jump); state.direction = jump >= state.m ? 1 : -1; state.m = jump; state.target = jump; state.v = 0; syncButtons(); }));
+      document.querySelectorAll('[data-ctx-toggle]').forEach((card) => card.addEventListener('click', () => setTarget(state.target > 0.5 ? 0 : 1)));
+      const ctxSite = document.getElementById('ctx-site');
+      ctxSite.addEventListener('pointermove', (e) => { const r = ctxSite.getBoundingClientRect(); state.pointer.tx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1); state.pointer.ty = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1) * 0.6; });
+      ctxSite.addEventListener('pointerleave', () => { state.pointer.tx = 0; state.pointer.ty = 0; });
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Space') { e.preventDefault(); playHello(); }
+        else if (e.key === 'm' || e.key === 'M') setTarget(state.target > 0.5 ? 0 : 1);
+        else if (e.key === 'x' || e.key === 'X') btnXray.click();
+        else if (e.key === 's' || e.key === 'S') btnSlow.click();
+      });
+      let lastTs = performance.now(), elapsed = 0, idleLookAt = 2.4;
+      function tick(now) {
+        const rawDt = Math.min(0.05, (now - lastTs) / 1000); lastTs = now;
+        const dt = rawDt * (state.slowMo ? 0.3 : 1); elapsed += dt;
+        if (!state.scrubbing) {
+          const diff = state.target - state.m;
+          if (Math.abs(diff) > 0.0005 || Math.abs(state.v) > 0.0005) {
+            const duration = state.choreo === 'v1' ? 0.72 : (state.direction > 0 ? 0.92 : 0.80);
+            const omega = 5.4 / duration, zeta = 0.96, acc = omega * omega * diff - 2 * zeta * omega * state.v;
+            state.v += acc * dt; state.m = clamp(state.m + state.v * dt, 0, 1);
+            if (Math.abs(state.target - state.m) < 0.001 && Math.abs(state.v) < 0.002) { state.m = state.target; state.v = 0; }
+          }
+        }
+        if (!state.pointer.active && !state.hello.active && !state.scrubbing && elapsed > idleLookAt) {
+          idleLookAt = elapsed + 2.2 + Math.random() * 2.6;
+          if (Math.random() < 0.45) { state.pointer.tx = 0; state.pointer.ty = 0; }
+          else { state.pointer.tx = (Math.random() * 2 - 1) * 0.75; state.pointer.ty = (Math.random() * 2 - 1) * 0.35; }
+        }
+        const lookLerp = 1 - Math.exp(-rawDt * 10);
+        state.pointer.x += (state.pointer.tx - state.pointer.x) * lookLerp;
+        state.pointer.y += (state.pointer.ty - state.pointer.y) * lookLerp;
+        if (state.blink.phase === 'idle') {
+          state.blink.open += (1 - state.blink.open) * (1 - Math.exp(-rawDt * 18));
+          if (!state.scrubbing && !state.hello.active && elapsed > state.blink.nextAt) { triggerBlink(32); state.blink.nextAt = elapsed + 3.2 + Math.random() * 3.8; }
+        } else if (state.blink.phase === 'closing') { state.blink.open -= rawDt * 13; if (state.blink.open <= 0.02) { state.blink.open = 0.02; state.blink.phase = 'hold'; state.blink.timer = 0; } }
+        else if (state.blink.phase === 'hold') { state.blink.timer += rawDt; if (state.blink.timer >= (state.blink.hold || 0.03)) state.blink.phase = 'opening'; }
+        else if (state.blink.phase === 'opening') { state.blink.open += rawDt * 10; if (state.blink.open >= 1) { state.blink.open = 1; state.blink.phase = 'idle'; } }
+        const frame = evaluateMorph(state.choreo, state.m, state.direction, state.pointer, state.blink.open);
+        const tone = TONES[state.toneIdx], isLit = tone.colors !== null, driftPhase = (elapsed * tone.drift) % 1;
+        for (const v of views) {
+          const isPaper = v.svgEl.id === 'svg-paper', fillVal = (isLit && !isPaper) ? `url(#${v.gradId})` : 'currentColor';
+          if (isLit && !isPaper) {
+            const shift = ((driftPhase % 1) + 1) % 1;
+            v.stops.forEach((st, idx) => { const cIdx = (idx + Math.floor(elapsed * Math.abs(tone.drift) * 2)) % tone.colors.length; st.setAttribute('offset', clamp((idx / 3) + (shift - 0.5) * 0.18, 0, 1).toFixed(3)); st.setAttribute('stop-color', tone.colors[cIdx]); });
+          }
+          const eyeGeo = buildEyePaths({ ratio: frame.ratio, gap: frame.gap, tilt: frame.tilt, gx: frame.gx, gy: frame.gy, open: frame.open, hScale: frame.hScale, wScale: frame.wScale, dx: frame.dx, dy: frame.dy, optical: v.optical });
+          v.eyeLeft.setAttribute('d', eyeGeo.paths[0]); v.eyeRight.setAttribute('d', eyeGeo.paths[1]); v.eyeLeft.setAttribute('fill', fillVal); v.eyeRight.setAttribute('fill', fillVal);
+          while (v.bridgeG.children.length < frame.bridgePaths.length) el('path', {}, v.bridgeG);
+          for (let i = 0; i < v.bridgeG.children.length; i++) {
+            const pNode = v.bridgeG.children[i];
+            if (i < frame.bridgePaths.length) { pNode.setAttribute('d', frame.bridgePaths[i]); pNode.setAttribute('fill', fillVal); }
+            else pNode.setAttribute('d', '');
+          }
+          if (frame.kOpacity > 0.004 && frame.kPath) {
+            v.kPathEl.setAttribute('d', frame.kPath); v.kPathEl.setAttribute('opacity', frame.kOpacity.toFixed(3)); v.kPathEl.setAttribute('fill', fillVal); v.kPathEl.setAttribute('stroke', fillVal);
+            if (frame.kTransform) v.kPathEl.setAttribute('transform', frame.kTransform); else v.kPathEl.removeAttribute('transform');
+            v.kPathEl.style.display = '';
+          } else v.kPathEl.style.display = 'none';
+          if (v.xray && state.xray) {
+            v.xray.sphereCircle.setAttribute('r', eyeGeo.R.toFixed(1));
+            v.xray.cLeft.setAttribute('cx', eyeGeo.centers[0][0].toFixed(1)); v.xray.cLeft.setAttribute('cy', eyeGeo.centers[0][1].toFixed(1));
+            v.xray.cRight.setAttribute('cx', eyeGeo.centers[1][0].toFixed(1)); v.xray.cRight.setAttribute('cy', eyeGeo.centers[1][1].toFixed(1));
+            v.xray.gapLine.setAttribute('x1', eyeGeo.centers[0][0].toFixed(1)); v.xray.gapLine.setAttribute('y1', eyeGeo.centers[0][1].toFixed(1));
+            v.xray.gapLine.setAttribute('x2', eyeGeo.centers[1][0].toFixed(1)); v.xray.gapLine.setAttribute('y2', eyeGeo.centers[1][1].toFixed(1));
+          }
+        }
+        if (!state.scrubbing) scrubber.value = String(Math.round(frame.t * 1000));
+        scrubberFill.style.width = (frame.t * 100).toFixed(2) + '%';
+        telT.textContent = frame.t.toFixed(2); telRatio.textContent = frame.ratio.toFixed(2); telGap.textContent = frame.gap.toFixed(2); telTilt.textContent = frame.tilt.toFixed(1) + '°'; telReach.textContent = frame.reach.toFixed(2);
+        const moving = Math.abs(state.v) > 0.02 || state.scrubbing;
+        statusDot.dataset.active = String(moving || frame.t > 0.5);
+        if (frame.t < 0.02) statusText.textContent = 'AGENT · LIVING EYES';
+        else if (frame.t > 0.98) statusText.textContent = 'WORDMARK · OKO';
+        else statusText.textContent = `MORPHING · ${CHOREO_COPY[state.choreo].phases[frame.phaseIndex].toUpperCase()}`;
+        phaseChips.forEach((chip, i) => { chip.dataset.active = String(frame.phaseIndex === i && frame.t > 0.01 && frame.t < 0.99); });
+        ctxNotch.dataset.expanded = String(frame.t > 0.30);
+        notchStateLabel.textContent = frame.t > 0.50 ? 'Curtain · Wordmark' : 'Rest · Agent';
+        requestAnimationFrame(tick);
+      }
+      setChoreo('mitosis'); syncButtons(); requestAnimationFrame(tick);
+      if (!state.reduced) setTimeout(() => { if (!state.scrubbing && !state.hello.active && state.target === 0) setTarget(1); }, 950);
+    })();
+  </script>
+</body>
+</html>

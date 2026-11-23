@@ -159,7 +159,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         XCTAssertFalse(setup.speech.isBusy)
     }
     func testTapAndHoldNarrateFreshAndSteeredAnswers() async throws {
-        for toggle in [true, false] {
+        for dropOneKey in [false, true] {
             for running in [false, true] {
                 let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
                 let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
@@ -169,15 +169,12 @@ final class SpeechCoordinatorTests: XCTestCase {
                 let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
                 app.testShortcutSample(flags: 0, at: 0)
                 app.testShortcutSample(flags: pair, at: 1)
+                app.testShortcutSample(flags: pair, at: 1.05)
                 let recording = try XCTUnwrap(voice.recordingID)
-                if toggle {
-                    app.testShortcutSample(flags: 0, at: 1.1)
-                    app.testShortcutSample(flags: pair, at: 2)
-                    app.testShortcutSample(flags: 0, at: 2.1)
-                } else {
-                    app.testShortcutSample(flags: pair, at: 1.3)
-                    app.testShortcutSample(flags: 0, at: 1.5)
+                if dropOneKey {
+                    app.testShortcutSample(flags: ModifierHotkeyLatch.command, at: 1.2)
                 }
+                app.testShortcutSample(flags: 0, at: 1.5)
                 deliverFinalTranscript("A spoken question", recordingID: recording, to: app)
                 if running {
                     await wait { worker.directions == ["A spoken question"] }
@@ -192,7 +189,7 @@ final class SpeechCoordinatorTests: XCTestCase {
                 worker.complete("A spoken answer.")
                 await wait { setup.provider.sessions.first?.finishCount == 1 }
                 let session = try XCTUnwrap(setup.provider.sessions.first,
-                    "Both tap and hold must narrate: toggle=\(toggle), steering=\(running)")
+                    "Hold must narrate even after single-key slip: dropOneKey=\(dropOneKey), steering=\(running)")
                 XCTAssertEqual(session.messages.map(\.text), ["A spoken answer."])
                 await session.emitAudio()
                 XCTAssertEqual(setup.players.first?.appended, 1)
@@ -211,6 +208,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
         app.testShortcutSample(flags: 0, at: 0)
         app.testShortcutSample(flags: pair, at: 1)
+        app.testShortcutSample(flags: pair, at: 1.05)
         app.testShortcutSample(flags: 0, at: 1.1)
         XCTAssertFalse(app.isRecordingHeld)
         XCTAssertEqual(voice.presses, 1); XCTAssertEqual(voice.releases, 0)
@@ -225,8 +223,8 @@ final class SpeechCoordinatorTests: XCTestCase {
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
         app.testShortcutSample(flags: 0, at: 0)
         app.testShortcutSample(flags: pair, at: 1)
+        app.testShortcutSample(flags: pair, at: 1.05)
         let old = try XCTUnwrap(voice.recordingID)
-        app.testShortcutSample(flags: 0, at: 1.1)
         app.reset()
         app.testVoiceTranscript("Obsolete input", recordingID: old)
         for _ in 0..<5 { await Task.yield() }
@@ -245,20 +243,20 @@ final class SpeechCoordinatorTests: XCTestCase {
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
         app.testShortcutSample(flags: 0, at: 0)
         app.testShortcutSample(flags: pair, at: 1)
+        app.testShortcutSample(flags: pair, at: 1.05)
         let recording = try XCTUnwrap(voice.recordingID)
         app.testShortcutSample(flags: ModifierHotkeyLatch.option, at: 1.1)
-        app.testShortcutSample(flags: pair, at: 1.2) // Partial release/repress is still one tap.
-        app.testShortcutSample(flags: pair, at: 1.6)
+        app.testShortcutSample(flags: ModifierHotkeyLatch.option, at: 1.6)
         XCTAssertTrue(app.isRecordingHeld); XCTAssertEqual(voice.releases, 0)
         XCTAssertEqual(voice.presses, 1); XCTAssertTrue(worker.directions.isEmpty)
         app.testShortcutSample(flags: 0, at: 1.7)
-        app.testShortcutSample(flags: pair, at: 2)
         XCTAssertFalse(app.isRecordingHeld); XCTAssertEqual(voice.releases, 1)
         app.testVoiceDisplay(.init(phase: .finalizing))
         app.testShortcutSample(flags: pair, at: 2.5)
+        app.testShortcutSample(flags: pair, at: 2.55)
         app.testShortcutSample(flags: 0, at: 2.6)
-        app.testShortcutSample(flags: pair, at: 3) // Finalization cannot be replaced by another tap.
-        app.testShortcutSample(flags: pair | CGEventFlags.maskShift.rawValue, at: 3.05)
+        app.testShortcutSample(flags: pair, at: 3) // Finalization cannot be replaced by another hold.
+        app.testShortcutSample(flags: pair, at: 3.05)
         app.testShortcutSample(flags: 0, at: 3.1)
         XCTAssertEqual(voice.presses, 1); XCTAssertEqual(voice.releases, 1)
         deliverFinalTranscript("New direction", recordingID: recording, to: app)
@@ -270,7 +268,7 @@ final class SpeechCoordinatorTests: XCTestCase {
     func testControlOptionStopsIdleAudioHeldToggleFinalizationAndPendingHandoff() async throws {
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
         let stop = CGEventFlags.maskControl.rawValue | ModifierHotkeyLatch.option
-        for mode in ["audio", "hold", "toggle", "finalizing", "handoff", "manual"] {
+        for mode in ["audio", "hold", "finalizing", "handoff", "manual"] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
             let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
             let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
@@ -289,9 +287,8 @@ final class SpeechCoordinatorTests: XCTestCase {
                     XCTAssertEqual(voice.cancellations, 0, "Talk gestures cannot cancel manual recording")
                 }
                 else { app.testShortcutSample(flags: pair, at: 1) }
+                if mode != "manual" { app.testShortcutSample(flags: pair, at: 1.05) }
                 recording = voice.recordingID
-                if mode == "toggle" { app.testShortcutSample(flags: 0, at: 1.1) }
-                if ["hold", "finalizing", "handoff"].contains(mode) { app.testShortcutSample(flags: pair, at: 1.3) }
                 if ["finalizing", "handoff"].contains(mode) {
                     app.testShortcutSample(flags: 0, at: 1.4)
                     app.testVoiceDisplay(.init(phase: .finalizing))
@@ -348,13 +345,16 @@ final class SpeechCoordinatorTests: XCTestCase {
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
         app.testShortcutSample(flags: 0, at: 0)
         app.testShortcutSample(flags: pair, at: 1)
+        app.testShortcutSample(flags: pair, at: 1.05)
         app.testVoiceDisplay(.init(phase: .failed))
         app.testShortcutSample(flags: 0, at: 1.1)
         XCTAssertFalse(app.isRecordingHeld); XCTAssertEqual(voice.releases, 0)
         app.testVoiceDisplay(.init(phase: .listening))
         app.testShortcutSample(flags: pair, at: 2)
-        app.testShortcutSample(flags: 0, at: 2.1)
+        app.testShortcutSample(flags: pair, at: 2.05)
         XCTAssertTrue(app.isRecordingHeld); XCTAssertEqual(voice.presses, 2)
+        app.testShortcutSample(flags: 0, at: 2.1)
+        XCTAssertFalse(app.isRecordingHeld); XCTAssertEqual(voice.releases, 1)
         app.stopAnswer(); await agent.shutdown()
     }
 
@@ -382,6 +382,7 @@ final class SpeechCoordinatorTests: XCTestCase {
             let pair = CGEventFlags.maskCommand.rawValue | CGEventFlags.maskAlternate.rawValue
             coordinator.testShortcutSample(flags: 0, at: 0)
             coordinator.testShortcutSample(flags: pair, at: 1)
+            coordinator.testShortcutSample(flags: pair, at: 1.05)
             XCTAssertFalse(setup.speech.isBusy)
             XCTAssertEqual(worker.stops, 0)
             if speaking {
@@ -392,15 +393,13 @@ final class SpeechCoordinatorTests: XCTestCase {
             }
             worker.emitLate()
             XCTAssertEqual(lateText, running ? ["Obsolete answer"] : [], "Agent work continues after speech cancellation")
-            coordinator.testShortcutSample(flags: 0, at: 1.08)
+            coordinator.testShortcutSample(flags: CGEventFlags.maskCommand.rawValue, at: 1.2)
             XCTAssertEqual(voice.presses, 1)
             XCTAssertEqual(voice.releases, 0)
             XCTAssertTrue(coordinator.isRecordingHeld)
-            coordinator.testShortcutSample(flags: pair, at: 2)
-            XCTAssertEqual(voice.releases, 1, "Second press sends immediately")
-            coordinator.testShortcutSample(flags: pair, at: 2.4)
-            coordinator.testShortcutSample(flags: 0, at: 2.5)
-            XCTAssertEqual(voice.presses, 1, "Holding/releasing the stop press cannot start a new capture")
+            coordinator.testShortcutSample(flags: 0, at: 2)
+            XCTAssertEqual(voice.releases, 1, "Releasing both keys sends immediately")
+            XCTAssertEqual(voice.presses, 1)
             XCTAssertEqual(voice.releases, 1)
             XCTAssertFalse(coordinator.isRecordingHeld)
             await agent.shutdown()
@@ -429,6 +428,7 @@ final class SpeechCoordinatorTests: XCTestCase {
 
         app.testVoiceDisplay(.init(phase: .listening))
         app.testShortcutSample(flags: pair, at: 2)
+        app.testShortcutSample(flags: pair, at: 2.05)
         XCTAssertFalse(setup.speech.isBusy)
         XCTAssertEqual(worker.stops, 0)
         app.testShortcutSample(flags: pair, at: 2.28)
@@ -534,6 +534,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
         app.testShortcutSample(flags: 0, at: 0)
         app.testShortcutSample(flags: pair, at: 1)
+        app.testShortcutSample(flags: pair, at: 1.05)
         app.testShortcutSample(flags: 0, at: 1.08)
         await wait { worker.started }
         worker.complete("The answer stays available as text.")

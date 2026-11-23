@@ -1,0 +1,23 @@
+{
+  "id": "07",
+  "title": "A formula",
+  "say": "What's the formula for compound interest?",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "words"
+  ],
+  "good_answer": "The formula A = P(1 + r/n)^(nt), then each term pointed at while it's explained: P, r, n and t.",
+  "point_at": [
+    "P",
+    "r",
+    "n",
+    "t"
+  ],
+  "used_in": [
+    "Q3",
+    "Q4",
+    "Q5"
+  ],
+  "how_often": null
+}

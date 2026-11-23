@@ -7,6 +7,27 @@ struct ParsedKeyCombo: Equatable, Sendable {
     let keyCode: CGKeyCode
     let flags: CGEventFlags
     let displayLabel: String
+
+    /// Individual ordered keycap glyphs (modifiers first, then compact key glyph) for on-screen keycaps.
+    var keycapGlyphs: [String] {
+        var glyphs: [String] = []
+        var modPrefixCount = 0
+        if flags.contains(.maskControl) { glyphs.append("⌃"); modPrefixCount += 1 }
+        if flags.contains(.maskAlternate) { glyphs.append("⌥"); modPrefixCount += 1 }
+        if flags.contains(.maskShift) { glyphs.append("⇧"); modPrefixCount += 1 }
+        if flags.contains(.maskCommand) { glyphs.append("⌘"); modPrefixCount += 1 }
+        let rawKey = String(displayLabel.dropFirst(min(modPrefixCount, displayLabel.count)))
+        let compactKey: String = switch rawKey {
+        case "Return": "⏎"
+        case "Tab": "⇥"
+        case "Delete": "⌫"
+        case "Esc": "⎋"
+        case "Space": "␣"
+        default: rawKey.isEmpty ? displayLabel : rawKey
+        }
+        glyphs.append(compactKey)
+        return glyphs
+    }
 }
 
 /// Deterministic parser for human-readable key combinations such as `"cmd+k"`,

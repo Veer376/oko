@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oko v2 — Living Obsidian: macOS App Icon, Dock & Menu Bar</title>
+  <meta name="v2-pillar" content="Eyes & Presence">
+  <meta name="v2-title" content="Living Obsidian — App Icon, Dock & Menu Bar">
+  <meta name="v2-summary" content="Machined obsidian glass with a directional chamfer rim, spherical living gaze in the Dock, optical micro-weight scaling down to 16 px, and an adaptive monochrome menu bar instrument.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ground: #060607; --surface: #0e0e10; --surface-2: #151518; --ink: #F4F3EE;
+      --ink-mute: rgba(244, 243, 238, 0.56); --ink-faint: rgba(244, 243, 238, 0.30);
+      --ink-hair: rgba(244, 243, 238, 0.10); --ink-wash: rgba(244, 243, 238, 0.06);
+      --attention: #F2B25C; --failure: #FF6A6A;
+      --radius-lg: 22px; --radius-md: 14px; --radius-sm: 9px;
+      --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    .studio-bar { position: sticky; top: 0; z-index: 60; backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%); background: rgba(6, 6, 7, 0.78); border-bottom: 1px solid var(--ink-hair); }
+    .studio-bar__inner { max-width: 1320px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand-id { display: flex; align-items: center; gap: 10px; }
+    .brand-id__mark { width: 24px; height: 16px; display: inline-flex; align-items: center; justify-content: center; }
+    .brand-id__title { font-weight: 500; letter-spacing: -0.015em; font-size: 14px; }
+    .brand-id__tag { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-mute); padding: 2px 7px; border-radius: 999px; border: 1px solid var(--ink-hair); }
+    .controls-cluster { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .seg-group { display: inline-flex; align-items: center; background: var(--ink-wash); border: 1px solid var(--ink-hair); border-radius: 10px; padding: 3px; gap: 2px; }
+    .seg-btn { appearance: none; border: 0; background: transparent; color: var(--ink-mute); font-family: var(--font-sans); font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 7px; cursor: pointer; transition: background 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .seg-btn:hover { color: var(--ink); background: rgba(244, 243, 238, 0.06); }
+    .seg-btn:active { transform: scale(0.95); }
+    .seg-btn[aria-pressed="true"] { background: var(--ink); color: #000; }
+    .state-pip { width: 6px; height: 9px; border-radius: 3px; background: currentColor; opacity: 0.7; transform: rotate(-6deg); }
+    .state-pip--amber { background: var(--attention); opacity: 1; }
+    .state-pip--red { background: var(--failure); opacity: 1; }
+    .toggle-pill { appearance: none; border: 1px solid var(--ink-hair); background: var(--ink-wash); color: var(--ink-mute); font-family: var(--font-mono); font-size: 11px; padding: 6px 10px; border-radius: 9px; cursor: pointer; transition: all 160ms var(--ease-out); display: inline-flex; align-items: center; gap: 6px; }
+    .toggle-pill:hover { color: var(--ink); border-color: rgba(244,243,238,0.22); }
+    .toggle-pill[aria-pressed="true"] { background: rgba(244, 243, 238, 0.14); color: var(--ink); border-color: rgba(244, 243, 238, 0.28); }
+    .page { max-width: 1320px; margin: 0 auto; padding: 28px 24px 80px; display: flex; flex-direction: column; gap: 44px; }
+    .hero-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .hero-header h1 { font-size: clamp(26px, 3.2vw, 38px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; }
+    .hero-header p { color: var(--ink-mute); max-width: 620px; margin-top: 8px; font-size: 14.5px; }
+    .wallpaper-picker { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .wp-chip { appearance: none; border: 1px solid var(--ink-hair); background: var(--surface); color: var(--ink-mute); border-radius: 999px; padding: 5px 11px 5px 6px; font-family: var(--font-sans); font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 160ms var(--ease-out); }
+    .wp-chip:hover { color: var(--ink); border-color: rgba(244,243,238,0.25); }
+    .wp-chip[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); background: var(--surface-2); }
+    .wp-swatch { width: 16px; height: 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; }
+    .desktop-stage { position: relative; border-radius: 24px; overflow: hidden; border: 1px solid var(--ink-hair); min-height: 600px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65); transition: background 420ms var(--ease-out); user-select: none; }
+    .desktop-stage[data-wp="sequoia"] { background: radial-gradient(ellipse 90% 60% at 22% 18%, rgba(74, 108, 168, 0.42), transparent 60%), radial-gradient(ellipse 70% 55% at 82% 76%, rgba(164, 92, 64, 0.32), transparent 62%), radial-gradient(ellipse 60% 50% at 50% 45%, rgba(36, 46, 72, 0.55), transparent 70%), linear-gradient(165deg, #0d1322 0%, #161d2f 42%, #1d1a24 72%, #0e0e14 100%); }
+    .desktop-stage[data-wp="sonoma"] { background: radial-gradient(ellipse 85% 65% at 75% 22%, rgba(255, 206, 152, 0.75), transparent 60%), radial-gradient(ellipse 75% 60% at 20% 80%, rgba(168, 200, 238, 0.68), transparent 62%), linear-gradient(145deg, #dce6f5 0%, #f1e6dc 48%, #f4d8c4 100%); }
+    .desktop-stage[data-wp="tahoe"] { background: radial-gradient(ellipse 90% 65% at 30% 25%, rgba(255, 255, 255, 0.9), transparent 65%), radial-gradient(ellipse 70% 60% at 80% 75%, rgba(154, 198, 236, 0.55), transparent 60%), linear-gradient(155deg, #e7eef6 0%, #d3e1ef 55%, #c5d7e9 100%); }
+    .desktop-stage[data-wp="obsidian"] { background: radial-gradient(ellipse 80% 55% at 50% 40%, rgba(255, 255, 255, 0.03), transparent 70%), linear-gradient(180deg, #030304 0%, #070709 55%, #020203 100%); }
+    .desktop-stage[data-wp="alabaster"] { background: radial-gradient(ellipse 70% 50% at 50% 35%, #FFFFFF, transparent 70%), linear-gradient(180deg, #F6F5F0 0%, #ECEAE2 100%); }
+    .desktop-stage[data-wp="chroma"] { background: radial-gradient(circle at 18% 28%, rgba(255, 124, 166, 0.72), transparent 46%), radial-gradient(circle at 82% 24%, rgba(108, 196, 255, 0.72), transparent 48%), radial-gradient(circle at 60% 80%, rgba(162, 131, 255, 0.68), transparent 50%), radial-gradient(circle at 26% 82%, rgba(255, 176, 122, 0.68), transparent 48%), linear-gradient(135deg, #1b1829 0%, #162233 100%); }
+    .macos-menubar { position: relative; z-index: 20; height: 30px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 500; backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); transition: background 280ms var(--ease-out), color 280ms var(--ease-out), border-color 280ms var(--ease-out); }
+    .desktop-stage[data-theme="dark"] .macos-menubar { background: rgba(16, 16, 20, 0.44); color: rgba(255, 255, 255, 0.94); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+    .desktop-stage[data-theme="light"] .macos-menubar { background: rgba(255, 255, 255, 0.56); color: rgba(12, 12, 14, 0.90); border-bottom: 1px solid rgba(0, 0, 0, 0.07); }
+    .menubar-left, .menubar-right { display: flex; align-items: center; gap: 14px; }
+    .menubar-item { opacity: 0.9; letter-spacing: -0.01em; }
+    .menubar-item--bold { font-weight: 600; opacity: 1; }
+    .menubar-notch { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 148px; height: 26px; background: #000; border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; transition: width 320ms var(--ease-out); }
+    .menubar-notch.is-active { width: 196px; }
+    .notch-cam { position: absolute; left: 50%; top: 9px; transform: translateX(-50%); width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #202a3d 0%, #090b10 70%); box-shadow: inset 0 0 1px rgba(255,255,255,0.2); }
+    .menubar-oko-btn { appearance: none; border: 0; background: transparent; color: inherit; height: 22px; padding: 0 7px; border-radius: 5px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; position: relative; transition: background 140ms var(--ease-out); }
+    .desktop-stage[data-theme="dark"] .menubar-oko-btn:hover, .desktop-stage[data-theme="dark"] .menubar-oko-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.16); }
+    .desktop-stage[data-theme="light"] .menubar-oko-btn:hover, .desktop-stage[data-theme="light"] .menubar-oko-btn[aria-expanded="true"] { background: rgba(0, 0, 0, 0.10); }
+    .menubar-wave { display: none; align-items: center; gap: 1.5px; height: 12px; }
+    .menubar-wave.is-visible { display: inline-flex; }
+    .menubar-wave span { width: 2px; height: 4px; border-radius: 2px; background: currentColor; transition: height 90ms linear; }
+    .menubar-popover { position: absolute; top: 38px; right: 124px; width: 272px; border-radius: 14px; padding: 12px; z-index: 35; backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); opacity: 0; transform: translateY(-6px) scale(0.97); pointer-events: none; transition: opacity 180ms var(--ease-out), transform 200ms var(--ease-out); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42); }
+    .menubar-popover.is-open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    .desktop-stage[data-theme="dark"] .menubar-popover { background: rgba(22, 22, 26, 0.84); border: 1px solid rgba(255, 255, 255, 0.14); color: #F4F3EE; }
+    .desktop-stage[data-theme="light"] .menubar-popover { background: rgba(248, 248, 246, 0.86); border: 1px solid rgba(0, 0, 0, 0.10); color: #111113; }
+    .popover-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid rgba(128, 128, 128, 0.2); }
+    .popover-status { display: flex; align-items: center; gap: 9px; }
+    .popover-status-title { font-size: 13px; font-weight: 600; }
+    .popover-status-sub { font-size: 11.5px; opacity: 0.62; }
+    .popover-kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 2px 6px; border-radius: 5px; background: rgba(128, 128, 128, 0.18); }
+    .popover-actions { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+    .popover-row { appearance: none; border: 0; background: transparent; color: inherit; font-family: var(--font-sans); font-size: 12.5px; padding: 6px 8px; border-radius: 7px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left; }
+    .popover-row:hover { background: rgba(128, 128, 128, 0.18); }
+    .popover-row span:last-child { opacity: 0.55; font-family: var(--font-mono); font-size: 11px; }
+    .stage-center { position: relative; flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 34px 36px 20px; gap: 24px; }
+    .hero-icon-wrap { grid-column: 2; display: flex; flex-direction: column; align-items: center; gap: 16px; perspective: 900px; }
+    .hero-icon-tilt { width: 248px; height: 248px; transform-style: preserve-3d; transition: transform 180ms var(--ease-out); cursor: pointer; position: relative; }
+    .hero-icon-tilt svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.42)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28)); }
+    .hero-caption-pill { display: inline-flex; align-items: center; gap: 10px; padding: 6px 13px; border-radius: 999px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.02em; transition: all 240ms var(--ease-out); }
+    .desktop-stage[data-theme="dark"] .hero-caption-pill { background: rgba(10, 10, 12, 0.58); border: 1px solid rgba(255, 255, 255, 0.12); color: rgba(244, 243, 238, 0.84); }
+    .desktop-stage[data-theme="light"] .hero-caption-pill { background: rgba(255, 255, 255, 0.66); border: 1px solid rgba(0, 0, 0, 0.09); color: rgba(14, 14, 16, 0.82); }
+    .stage-telemetry { grid-column: 3; justify-self: end; align-self: center; width: 244px; border-radius: 16px; padding: 14px 16px; backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); display: flex; flex-direction: column; gap: 10px; transition: all 260ms var(--ease-out); }
+    .desktop-stage[data-theme="dark"] .stage-telemetry { background: rgba(10, 10, 12, 0.56); border: 1px solid rgba(255, 255, 255, 0.11); color: #F4F3EE; }
+    .desktop-stage[data-theme="light"] .stage-telemetry { background: rgba(255, 255, 255, 0.64); border: 1px solid rgba(0, 0, 0, 0.09); color: #111113; }
+    .telemetry-head { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.09em; opacity: 0.6; display: flex; justify-content: space-between; }
+    .telemetry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; font-family: var(--font-mono); font-size: 11px; }
+    .telemetry-cell span { display: block; font-size: 9.5px; opacity: 0.55; text-transform: uppercase; letter-spacing: 0.05em; }
+    .telemetry-actions { display: flex; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(128, 128, 128, 0.2); }
+    .mini-btn { flex: 1; appearance: none; border: 1px solid rgba(128, 128, 128, 0.28); background: rgba(128, 128, 128, 0.12); color: inherit; font-family: var(--font-sans); font-size: 11.5px; font-weight: 500; padding: 5px 8px; border-radius: 7px; cursor: pointer; transition: transform 140ms var(--ease-out), background 140ms; }
+    .mini-btn:hover { background: rgba(128, 128, 128, 0.22); }
+    .mini-btn:active { transform: scale(0.95); }
+    .stage-appearance { grid-column: 1; justify-self: start; align-self: center; width: 232px; border-radius: 16px; padding: 14px 16px; backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); display: flex; flex-direction: column; gap: 10px; transition: all 260ms var(--ease-out); }
+    .desktop-stage[data-theme="dark"] .stage-appearance { background: rgba(10, 10, 12, 0.56); border: 1px solid rgba(255, 255, 255, 0.11); color: #F4F3EE; }
+    .desktop-stage[data-theme="light"] .stage-appearance { background: rgba(255, 255, 255, 0.64); border: 1px solid rgba(0, 0, 0, 0.09); color: #111113; }
+    .mode-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mode-btn { appearance: none; border: 1px solid rgba(128, 128, 128, 0.22); background: rgba(128, 128, 128, 0.08); color: inherit; font-family: var(--font-sans); font-size: 11.5px; font-weight: 500; padding: 7px 8px; border-radius: 8px; cursor: pointer; text-align: left; transition: all 150ms var(--ease-out); }
+    .mode-btn:hover { background: rgba(128, 128, 128, 0.18); }
+    .mode-btn[aria-pressed="true"] { background: var(--ink); color: #000; border-color: var(--ink); }
+    .desktop-stage[data-theme="light"] .mode-btn[aria-pressed="true"] { background: #111113; color: #F4F3EE; border-color: #111113; }
+    .tint-row { display: none; align-items: center; justify-content: space-between; gap: 6px; padding-top: 4px; }
+    .tint-row.is-visible { display: flex; }
+    .tint-dot { width: 22px; height: 22px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; transition: transform 140ms var(--ease-out), border-color 140ms; }
+    .tint-dot:hover { transform: scale(1.12); }
+    .tint-dot[aria-pressed="true"] { border-color: currentColor; transform: scale(1.1); }
+    .dock-zone { padding: 12px 20px 18px; display: flex; justify-content: center; position: relative; z-index: 15; }
+    .macos-dock { display: flex; align-items: flex-end; gap: 8px; padding: 8px 12px 10px; border-radius: 22px; backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); transition: background 280ms var(--ease-out), border-color 280ms var(--ease-out); }
+    .desktop-stage[data-theme="dark"] .macos-dock { background: rgba(24, 24, 28, 0.48); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+    .desktop-stage[data-theme="light"] .macos-dock { background: rgba(255, 255, 255, 0.44); border: 1px solid rgba(255, 255, 255, 0.62); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75); }
+    .dock-item { position: relative; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; cursor: pointer; transform-origin: center bottom; transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), margin 140ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .dock-item svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.26)); }
+    .dock-item::before { content: attr(data-label); position: absolute; top: -34px; left: 50%; transform: translateX(-50%) translateY(4px); padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 120ms, transform 120ms; background: rgba(20, 20, 24, 0.86); color: #F4F3EE; border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(12px); }
+    .dock-item:hover::before { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .dock-dot { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; }
+    .desktop-stage[data-theme="dark"] .dock-dot { background: rgba(255, 255, 255, 0.85); }
+    .desktop-stage[data-theme="light"] .dock-dot { background: rgba(15, 15, 18, 0.72); }
+    .dock-sep { width: 1px; height: 40px; margin: 0 4px 6px; background: rgba(128, 128, 128, 0.34); }
+    @keyframes dockBounce { 0%, 100% { transform: translateY(0) scale(var(--dock-scale, 1)); } 32% { transform: translateY(-22px) scale(var(--dock-scale, 1)); } 58% { transform: translateY(0) scale(var(--dock-scale, 1)); } 78% { transform: translateY(-10px) scale(var(--dock-scale, 1)); } }
+    .dock-item.is-bouncing { animation: dockBounce 760ms cubic-bezier(0.28, 0.84, 0.42, 1); }
+    .section { display: flex; flex-direction: column; gap: 18px; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .section-kicker { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.10em; color: var(--ink-mute); margin-bottom: 4px; }
+    .section-title { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+    .section-sub { color: var(--ink-mute); font-size: 13.5px; max-width: 640px; }
+    .ladder-split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .ladder-surface { border-radius: 18px; padding: 24px 22px 20px; display: flex; flex-direction: column; gap: 20px; border: 1px solid var(--ink-hair); }
+    .ladder-surface--dark { background: #050506; color: #F4F3EE; }
+    .ladder-surface--light { background: #F4F3EE; color: #0B0B0C; border-color: rgba(0, 0, 0, 0.08); }
+    .ladder-label { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.56; display: flex; justify-content: space-between; }
+    .ladder-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .size-specimen { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .size-specimen__px { font-family: var(--font-mono); font-size: 10.5px; opacity: 0.62; }
+    .size-specimen__badge { font-family: var(--font-mono); font-size: 9px; padding: 1px 5px; border-radius: 4px; background: rgba(128, 128, 128, 0.16); opacity: 0.8; }
+    .mb-matrix { display: grid; grid-template-columns: 1fr 1fr 280px; gap: 16px; }
+    .mb-strip-card { border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .mb-strip-card--dark { background: linear-gradient(180deg, #1b1b20 0%, #121216 100%); border: 1px solid rgba(255,255,255,0.1); color: #F4F3EE; }
+    .mb-strip-card--light { background: linear-gradient(180deg, #fafaf8 0%, #e9e8e3 100%); border: 1px solid rgba(0,0,0,0.08); color: #0B0B0C; }
+    .mb-states-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .mb-state-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 4px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; transition: background 150ms, border-color 150ms; }
+    .mb-state-cell:hover { background: rgba(128, 128, 128, 0.14); }
+    .mb-state-cell.is-active { background: rgba(128, 128, 128, 0.18); border-color: rgba(128, 128, 128, 0.36); }
+    .mb-state-cell span { font-family: var(--font-mono); font-size: 9.5px; opacity: 0.72; }
+    .loupe-card { background: var(--surface); border: 1px solid var(--ink-hair); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .loupe-viewport { height: 92px; border-radius: 10px; background-color: #09090b; background-image: linear-gradient(to right, rgba(244,243,238,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(244,243,238,0.06) 1px, transparent 1px); background-size: 12px 12px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--ink-hair); }
+    .context-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .ctx-card { background: var(--surface); border: 1px solid var(--ink-hair); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .ctx-title { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-mute); display: flex; justify-content: space-between; }
+    .cmdtab-hud { background: rgba(34, 34, 38, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 18px; padding: 16px 14px 12px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4); }
+    .cmdtab-slot { width: 68px; height: 68px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+    .cmdtab-slot--selected { background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); }
+    .spotlight-box { background: rgba(26, 26, 30, 0.92); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; overflow: hidden; }
+    .spotlight-input { padding: 11px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 15px; font-weight: 500; }
+    .spotlight-row { padding: 9px 12px; margin: 6px; border-radius: 8px; background: rgba(244, 243, 238, 0.12); display: flex; align-items: center; gap: 10px; }
+    .spotlight-row small { display: block; font-size: 11px; color: var(--ink-mute); }
+    .dmg-window { background: #000000; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; overflow: hidden; }
+    .dmg-bar { height: 26px; padding: 0 10px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: #0c0c0e; }
+    .traffic-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(244, 243, 238, 0.18); }
+    .dmg-body { padding: 26px 20px; display: flex; align-items: center; justify-content: center; gap: 24px; }
+    .dmg-arrow { color: var(--ink-faint); font-size: 18px; font-family: var(--font-mono); }
+    .xray-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+    .xray-stage { background: radial-gradient(circle at 50% 45%, #16161b 0%, #09090b 75%); border: 1px solid var(--ink-hair); border-radius: 18px; min-height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 20px; perspective: 1000px; overflow: hidden; }
+    .xray-stack { position: relative; width: 170px; height: 170px; margin: 44px 0 36px; transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-36deg); transition: transform 360ms var(--ease-out); }
+    .xray-layer { position: absolute; inset: 0; border-radius: 38px; transition: transform 320ms var(--ease-out), opacity 240ms; display: flex; align-items: center; justify-content: center; }
+    .xray-layer__tag { position: absolute; left: calc(100% + 18px); top: 50%; transform: translateY(-50%) rotateZ(36deg) rotateX(-56deg); font-family: var(--font-mono); font-size: 10px; color: var(--ink-mute); white-space: nowrap; opacity: 0; transition: opacity 220ms; pointer-events: none; }
+    .xray-stack.is-exploded .xray-layer__tag { opacity: 1; }
+    .xray-controls { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .xray-slider { flex: 1; accent-color: var(--ink); cursor: pointer; }
+    .spec-card { background: var(--surface); border: 1px solid var(--ink-hair); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+    .spec-list { display: flex; flex-direction: column; gap: 12px; }
+    .spec-item { display: grid; grid-template-columns: 112px 1fr; gap: 12px; font-size: 13px; padding-bottom: 11px; border-bottom: 1px solid var(--ink-hair); }
+    .spec-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .spec-item dt { font-family: var(--font-mono); font-size: 11px; color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.05em; padding-top: 2px; }
+    .spec-item dd { color: var(--ink); }
+    .export-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .primary-btn { appearance: none; border: 0; background: var(--ink); color: #000; font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; padding: 9px 14px; border-radius: 9px; cursor: pointer; transition: transform 140ms var(--ease-out), opacity 140ms; }
+    .primary-btn:hover { opacity: 0.92; }
+    .primary-btn:active { transform: scale(0.96); }
+    .secondary-btn { appearance: none; border: 1px solid var(--ink-hair); background: var(--ink-wash); color: var(--ink); font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; padding: 8px 14px; border-radius: 9px; cursor: pointer; transition: background 140ms, transform 140ms; }
+    .secondary-btn:hover { background: rgba(244, 243, 238, 0.12); }
+    .secondary-btn:active { transform: scale(0.96); }
+    .copy-feedback { font-family: var(--font-mono); font-size: 11px; color: var(--ink-mute); }
+    @media (max-width: 1040px) { .stage-center { grid-template-columns: 1fr; justify-items: center; } .stage-appearance, .stage-telemetry { grid-column: 1; justify-self: center; width: 100%; max-width: 420px; } .hero-icon-wrap { grid-column: 1; order: -1; } .ladder-split, .mb-matrix, .context-grid, .xray-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="studio-bar">
+    <div class="studio-bar__inner">
+      <div class="brand-id">
+        <span class="brand-id__mark" aria-hidden="true"><svg viewBox="0 0 36 22" width="22" height="14"><rect x="2.5" y="2" width="11.2" height="18" rx="5.6" fill="#F4F3EE"/><rect x="22.3" y="2" width="11.2" height="18" rx="5.6" fill="#F4F3EE"/></svg></span>
+        <span class="brand-id__title">Oko · Living Obsidian</span>
+        <span class="brand-id__tag">v2 Eyes &amp; Presence</span>
+      </div>
+      <div class="controls-cluster">
+        <div class="seg-group" role="group" aria-label="Oko live state" id="state-controls">
+          <button class="seg-btn" data-state="idle" aria-pressed="true"><span class="state-pip"></span>Idle</button>
+          <button class="seg-btn" data-state="listening" aria-pressed="false"><span class="state-pip"></span>Listening</button>
+          <button class="seg-btn" data-state="working" aria-pressed="false"><span class="state-pip"></span>Working</button>
+          <button class="seg-btn" data-state="attention" aria-pressed="false"><span class="state-pip state-pip--amber"></span>Needs You</button>
+          <button class="seg-btn" data-state="failure" aria-pressed="false"><span class="state-pip state-pip--red"></span>Failure</button>
+          <button class="seg-btn" data-state="asleep" aria-pressed="false"><span class="state-pip"></span>Asleep</button>
+        </div>
+        <button class="toggle-pill" id="btn-gaze" aria-pressed="true" title="Follow pointer across the desktop stage">Gaze: On</button>
+        <button class="toggle-pill" id="btn-motion" aria-pressed="false" title="Simulate macOS Reduce Motion">Reduce Motion</button>
+      </div>
+    </div>
+  </header>
+  <main class="page">
+    <section class="hero-header">
+      <div>
+        <h1>The notch, machined into an icon.</h1>
+        <p>Static in Finder. Alive in the Dock. Monochrome in the menu bar. One anodized obsidian chassis that holds its silhouette on pitch-black and alabaster wallpapers alike.</p>
+      </div>
+      <div class="wallpaper-picker" role="group" aria-label="macOS Wallpaper" id="wallpaper-picker">
+        <button class="wp-chip" data-wp="sequoia" data-theme="dark" aria-pressed="true"><span class="wp-swatch" style="background:linear-gradient(135deg,#1d2d4a,#7c4a3a)"></span>Sequoia Dusk</button>
+        <button class="wp-chip" data-wp="sonoma" data-theme="light" aria-pressed="false"><span class="wp-swatch" style="background:linear-gradient(135deg,#dce6f5,#f4d8c4)"></span>Sonoma Dawn</button>
+        <button class="wp-chip" data-wp="tahoe" data-theme="light" aria-pressed="false"><span class="wp-swatch" style="background:linear-gradient(135deg,#eef4fa,#b8d1e8)"></span>Tahoe Frost</button>
+        <button class="wp-chip" data-wp="obsidian" data-theme="dark" aria-pressed="false"><span class="wp-swatch" style="background:#050507"></span>Midnight Black</button>
+        <button class="wp-chip" data-wp="alabaster" data-theme="light" aria-pressed="false"><span class="wp-swatch" style="background:#F4F3EE"></span>Studio Paper</button>
+        <button class="wp-chip" data-wp="chroma" data-theme="dark" aria-pressed="false"><span class="wp-swatch" style="background:linear-gradient(135deg,#ff7ca6,#6cc4ff)"></span>Chroma Mesh</button>
+      </div>
+    </section>
+    <section class="desktop-stage" id="desktop-stage" data-wp="sequoia" data-theme="dark">
+      <div class="macos-menubar">
+        <div class="menubar-left">
+          <svg width="12" height="14" viewBox="0 0 14 17" fill="currentColor" aria-hidden="true"><path d="M11.6 9.1c0-1.9 1.5-2.8 1.6-2.9-.9-1.3-2.2-1.5-2.7-1.5-1.1-.1-2.2.7-2.8.7-.6 0-1.5-.7-2.5-.7-1.3 0-2.5.8-3.1 1.9-1.3 2.3-.3 5.7 1 7.6.6.9 1.4 2 2.4 1.9 1 0 1.3-.6 2.5-.6s1.5.6 2.5.6c1 0 1.7-.9 2.3-1.8.7-1.1 1-2.1 1-2.2-.1 0-2.2-.8-2.2-3zM9.7 3.3c.5-.6.9-1.5.8-2.3-.8 0-1.7.5-2.2 1.1-.5.5-.9 1.4-.8 2.3.9.1 1.7-.4 2.2-1.1z"/></svg>
+          <span class="menubar-item menubar-item--bold">Oko</span><span class="menubar-item">Conversation</span><span class="menubar-item">Voice</span><span class="menubar-item">Window</span>
+        </div>
+        <div class="menubar-notch" id="menubar-notch" title="MacBook Hardware Notch">
+          <span id="notch-eyes-slot" style="display:inline-flex;align-items:center;opacity:0;transition:opacity 240ms;"></span>
+          <span class="notch-cam"></span>
+          <span id="notch-fact-slot" style="font-family:var(--font-mono);font-size:9px;color:rgba(244,243,238,0.68);opacity:0;transition:opacity 240ms;"></span>
+        </div>
+        <div class="menubar-right">
+          <button class="menubar-oko-btn" id="menubar-oko-btn" aria-expanded="false" title="Click to open Oko menu bar popover">
+            <span id="menubar-icon-slot" style="display:inline-flex;align-items:center;"></span>
+            <span class="menubar-wave" id="menubar-wave"><span></span><span></span><span></span></span>
+          </button>
+          <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.85"><path d="M1.5 4.2a9.2 9.2 0 0 1 13 0M4.2 7a5.4 5.4 0 0 1 7.6 0M7 9.8a1.4 1.4 0 0 1 2 0"/></svg>
+          <svg width="20" height="11" viewBox="0 0 22 12" fill="none" opacity="0.85"><rect x="0.75" y="1.25" width="17.5" height="9.5" rx="2.5" stroke="currentColor" stroke-width="1.2"/><rect x="2.5" y="3" width="12.5" height="6" rx="1.2" fill="currentColor"/><path d="M19.8 4.2v3.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span class="menubar-item" id="menubar-clock">Sun 11:47 PM</span>
+        </div>
+      </div>
+      <div class="menubar-popover" id="menubar-popover" role="dialog" aria-label="Oko Menu Bar Popover">
+        <div class="popover-head">
+          <div class="popover-status">
+            <span id="popover-icon-slot" style="display:inline-flex;"></span>
+            <div><div class="popover-status-title" id="popover-state-label">Oko · Ready</div><div class="popover-status-sub" id="popover-state-sub">Listening shortcut ready</div></div>
+          </div>
+          <span class="popover-kbd">⌥ Space</span>
+        </div>
+        <div class="popover-actions">
+          <button class="popover-row" data-pop-state="listening"><span>Start Voice Capture</span><span>⌥ Space</span></button>
+          <button class="popover-row" data-pop-state="attention"><span>Simulate Access Request</span><span>Amber</span></button>
+          <button class="popover-row" data-pop-state="asleep"><span>Put Oko to Sleep</span><span>⌘ ⇧ S</span></button>
+          <button class="popover-row" data-pop-state="idle"><span>Wake to Idle</span><span>Esc</span></button>
+        </div>
+      </div>
+      <div class="stage-center">
+        <div class="stage-appearance">
+          <div class="telemetry-head"><span>macOS Appearance</span><span id="appearance-badge">DEFAULT</span></div>
+          <div class="mode-list" id="mode-list">
+            <button class="mode-btn" data-mode="obsidian" aria-pressed="true">Obsidian</button>
+            <button class="mode-btn" data-mode="dark" aria-pressed="false">Dark Rim</button>
+            <button class="mode-btn" data-mode="glass" aria-pressed="false">Clear Glass</button>
+            <button class="mode-btn" data-mode="tinted" aria-pressed="false">Tinted</button>
+          </div>
+          <div class="tint-row" id="tint-row" aria-label="Tint color">
+            <button class="tint-dot" data-tint="#A3B4C8" style="background:#A3B4C8" aria-pressed="true" title="Graphite Ice"></button>
+            <button class="tint-dot" data-tint="#F2B25C" style="background:#F2B25C" aria-pressed="false" title="Warm Amber"></button>
+            <button class="tint-dot" data-tint="#9EC7A8" style="background:#9EC7A8" aria-pressed="false" title="Muted Sage"></button>
+            <button class="tint-dot" data-tint="#B5A4F0" style="background:#B5A4F0" aria-pressed="false" title="Soft Violet"></button>
+            <button class="tint-dot" data-tint="#E89AA8" style="background:#E89AA8" aria-pressed="false" title="Dusty Rose"></button>
+          </div>
+          <p style="font-size:11.5px;opacity:0.68;line-height:1.4;" id="appearance-desc">Anodized black chassis with directional chamfer catchlight. Holds crisp contrast on dark and bright wallpapers.</p>
+        </div>
+        <div class="hero-icon-wrap">
+          <div class="hero-icon-tilt" id="hero-icon-tilt" title="Move pointer to steer gaze · Click to blink & bounce"><div id="hero-icon-slot" style="width:100%;height:100%;"></div></div>
+          <div class="hero-caption-pill"><span id="hero-state-pill">IDLE · 1024px MASTER</span><span style="opacity:0.35">•</span><span>Click icon to wake</span></div>
+        </div>
+        <div class="stage-telemetry">
+          <div class="telemetry-head"><span>Eye Rig Telemetry</span><span id="tel-fps">60 Hz</span></div>
+          <div class="telemetry-grid">
+            <div class="telemetry-cell"><span>Ratio</span><strong id="tel-ratio">0.62</strong></div>
+            <div class="telemetry-cell"><span>Gap</span><strong id="tel-gap">1.10 h</strong></div>
+            <div class="telemetry-cell"><span>Gaze Vector</span><strong id="tel-gaze">0.00, 0.00</strong></div>
+            <div class="telemetry-cell"><span>Sphere Curve</span><strong>80%</strong></div>
+          </div>
+          <div class="telemetry-actions">
+            <button class="mini-btn" id="btn-blink">Blink</button>
+            <button class="mini-btn" id="btn-bounce">Dock Bounce</button>
+          </div>
+        </div>
+      </div>
+      <div class="dock-zone">
+        <div class="macos-dock" id="macos-dock" role="toolbar" aria-label="macOS Dock Preview">
+          <div class="dock-item" data-label="Finder" data-neighbor="finder"><svg viewBox="0 0 1024 1024"><defs><linearGradient id="df1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58B4FF"/><stop offset="1" stop-color="#1E6DE8"/></linearGradient></defs><path d="M512 100C764 100 924 100 924 512S764 924 512 924 100 924 100 512 260 100 512 100Z" fill="url(#df1)"/><path d="M530 100C772 100 924 114 924 512S772 924 530 924H490C465 700 470 360 530 100Z" fill="#EDF4FF" opacity="0.92"/><rect x="336" y="348" width="46" height="104" rx="23" fill="#1B3C73"/><rect x="642" y="348" width="46" height="104" rx="23" fill="#1B3C73"/><path d="M326 626C410 704 614 704 698 626" fill="none" stroke="#1B3C73" stroke-width="38" stroke-linecap="round"/></svg><span class="dock-dot"></span></div>
+          <div class="dock-item" data-label="Safari" data-neighbor="safari"><svg viewBox="0 0 1024 1024"><defs><linearGradient id="ds1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E5E7EC"/></linearGradient><linearGradient id="ds2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4AB8FF"/><stop offset="1" stop-color="#1A6BF0"/></linearGradient></defs><path d="M512 100C764 100 924 100 924 512S764 924 512 924 100 924 100 512 260 100 512 100Z" fill="url(#ds1)"/><circle cx="512" cy="512" r="336" fill="url(#ds2)"/><polygon points="512,462 710,314 562,512" fill="#FF4B47"/><polygon points="512,562 314,710 462,512" fill="#FFFFFF"/></svg></div>
+          <div class="dock-item" data-label="Messages" data-neighbor="messages"><svg viewBox="0 0 1024 1024"><defs><linearGradient id="dm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#69EA7C"/><stop offset="1" stop-color="#22B842"/></linearGradient></defs><path d="M512 100C764 100 924 100 924 512S764 924 512 924 100 924 100 512 260 100 512 100Z" fill="url(#dm1)"/><ellipse cx="512" cy="496" rx="250" ry="205" fill="#FFFFFF"/><path d="M350 644L286 732L420 684Z" fill="#FFFFFF"/></svg><span class="dock-dot"></span></div>
+          <div class="dock-item" id="dock-oko" data-label="Oko (Live Tile)"><div id="dock-oko-slot" style="width:100%;height:100%;"></div><span class="dock-dot" id="dock-oko-dot"></span></div>
+          <div class="dock-item" data-label="Terminal" data-neighbor="terminal"><svg viewBox="0 0 1024 1024"><defs><linearGradient id="dt1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B3D42"/><stop offset="1" stop-color="#1C1D20"/></linearGradient></defs><path d="M512 100C764 100 924 100 924 512S764 924 512 924 100 924 100 512 260 100 512 100Z" fill="url(#dt1)"/><path d="M270 356L416 474L270 592" fill="none" stroke="#F4F3EE" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><line x1="464" y1="600" x2="640" y2="600" stroke="#F4F3EE" stroke-width="52" stroke-linecap="round"/></svg><span class="dock-dot"></span></div>
+          <div class="dock-item" data-label="Notes" data-neighbor="notes"><svg viewBox="0 0 1024 1024"><defs><linearGradient id="dn1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFDA55"/><stop offset="1" stop-color="#F2B324"/></linearGradient></defs><path d="M512 100C764 100 924 100 924 512S764 924 512 924 100 924 100 512 260 100 512 100Z" fill="#FAF8F2"/><path d="M100 320V240C100 112 248 100 512 100S924 112 924 240V320Z" fill="url(#dn1)"/><line x1="200" y1="456" x2="824" y2="456" stroke="#DFDDD4" stroke-width="18"/><line x1="200" y1="592" x2="824" y2="592" stroke="#DFDDD4" stroke-width="18"/><line x1="200" y1="728" x2="824" y2="728" stroke="#DFDDD4" stroke-width="18"/></svg></div>
+          <div class="dock-sep"></div>
+          <div class="dock-item" data-label="Trash" data-neighbor="trash"><svg viewBox="0 0 1024 1024"><defs><linearGradient id="dtr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7E8EC"/><stop offset="1" stop-color="#B5B8C2"/></linearGradient></defs><path d="M294 260H730L686 814C682 854 648 884 608 884H416C376 884 342 854 338 814Z" fill="url(#dtr)" stroke="#8B8F9B" stroke-width="18"/><ellipse cx="512" cy="260" rx="220" ry="44" fill="#D5D7DE" stroke="#8B8F9B" stroke-width="16"/></svg></div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">01 · Product-Size Contract</div>
+          <h2 class="section-title">Judged from 128 px down to 16 px at the same instant</h2>
+          <p class="section-sub">Below 32 px, the icon switches automatically to the micro optical master: eyes thicken by +20% and widen slightly so they never collapse into dim specks in Finder list view or browser tabs.</p>
+        </div>
+        <button class="toggle-pill" id="btn-micro-opt" aria-pressed="true">Micro Optical Weight: ON</button>
+      </div>
+      <div class="ladder-split">
+        <div class="ladder-surface ladder-surface--dark"><div class="ladder-label"><span>Dark Surface (#050506)</span><span>Anodized chamfer preserves edge</span></div><div class="ladder-row" id="ladder-dark"></div></div>
+        <div class="ladder-surface ladder-surface--light"><div class="ladder-label"><span>Light Surface (#F4F3EE)</span><span>Pure obsidian silhouette</span></div><div class="ladder-row" id="ladder-light"></div></div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">02 · Menu Bar Presence (NSStatusItem)</div>
+          <h2 class="section-title">18 pt monochrome template, tinted only when it needs you</h2>
+          <p class="section-sub">Matches macOS system iconography at rest. Drops template monochrome solely for honest signal light — amber for access/question, red for failure. Click any state below to inspect its pixel grid.</p>
+        </div>
+      </div>
+      <div class="mb-matrix">
+        <div class="mb-strip-card mb-strip-card--dark"><div class="ladder-label"><span>Dark Menu Bar</span><span>#F4F3EE template</span></div><div class="mb-states-grid" id="mb-grid-dark"></div></div>
+        <div class="mb-strip-card mb-strip-card--light"><div class="ladder-label"><span>Light Menu Bar</span><span>#0B0B0C template</span></div><div class="mb-states-grid" id="mb-grid-light"></div></div>
+        <div class="loupe-card">
+          <div class="ladder-label"><span>4× Retina Loupe</span><span id="loupe-state-name">IDLE</span></div>
+          <div class="loupe-viewport" id="loupe-viewport"></div>
+          <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--ink-mute);display:flex;justify-content:space-between;"><span>18 × 18 pt canvas</span><span>Pixel-snapped @2x</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">03 · System Surfaces</div>
+          <h2 class="section-title">In company across macOS</h2>
+          <p class="section-sub">Checked in the Application Switcher, Spotlight, and the minimalist DMG installer specified in SIGNATURE.md.</p>
+        </div>
+      </div>
+      <div class="context-grid">
+        <div class="ctx-card">
+          <div class="ctx-title"><span>⌘ Tab Switcher</span><span>64 px</span></div>
+          <div class="cmdtab-hud">
+            <div class="cmdtab-slot"><svg width="50" height="50" viewBox="0 0 1024 1024"><path d="M512 100C764 100 924 100 924 512S764 924 512 924 100 924 100 512 260 100 512 100Z" fill="#2A74E6"/><path d="M530 100C772 100 924 114 924 512S772 924 530 924H490C465 700 470 360 530 100Z" fill="#EDF4FF" opacity="0.9"/></svg></div>
+            <div class="cmdtab-slot cmdtab-slot--selected" id="ctx-cmdtab-slot"></div>
+            <div class="cmdtab-slot"><svg width="50" height="50" viewBox="0 0 1024 1024"><path d="M512 100C764 100 924 100 924 512S764 924 512 924 100 924 100 512 260 100 512 100Z" fill="#25272B"/><path d="M270 356L416 474L270 592" fill="none" stroke="#F4F3EE" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div style="text-align:center;font-size:12px;color:var(--ink-mute);">Oko</div>
+        </div>
+        <div class="ctx-card">
+          <div class="ctx-title"><span>Spotlight Result</span><span>32 px</span></div>
+          <div class="spotlight-box">
+            <div class="spotlight-input"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.55"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.2 3.2" stroke-linecap="round"/></svg><span>Oko</span></div>
+            <div class="spotlight-row"><span id="ctx-spotlight-slot" style="display:inline-flex;"></span><div><div style="font-size:13px;font-weight:500;">Oko</div><small>Application · /Applications/Oko.app</small></div></div>
+          </div>
+        </div>
+        <div class="ctx-card">
+          <div class="ctx-title"><span>DMG Installer</span><span>SIGNATURE.md §3</span></div>
+          <div class="dmg-window">
+            <div class="dmg-bar"><span class="traffic-dot"></span><span class="traffic-dot"></span><span class="traffic-dot"></span></div>
+            <div class="dmg-body">
+              <span id="ctx-dmg-slot" style="display:inline-flex;"></span><span class="dmg-arrow">→</span>
+              <svg width="64" height="64" viewBox="0 0 100 100" aria-label="Applications Folder"><defs><linearGradient id="fldr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#69BFFF"/><stop offset="1" stop-color="#2E86E8"/></linearGradient></defs><path d="M10 26a8 8 0 0 1 8-8h22l8 8h34a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V26Z" fill="url(#fldr)"/><path d="M10 34h80v44a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V34Z" fill="#77C6FF" opacity="0.28"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">04 · Material Architecture</div>
+          <h2 class="section-title">Five optical layers, zero decoration</h2>
+          <p class="section-sub">Drag the layer separator to inspect how the obsidian chassis, machined chamfer rim, recessed optical well, living eye plane, and sapphire catchlight stack together.</p>
+        </div>
+      </div>
+      <div class="xray-grid">
+        <div class="xray-stage">
+          <div class="xray-stack is-exploded" id="xray-stack">
+            <div class="xray-layer" data-z="0" style="background:rgba(0,0,0,0.75);box-shadow:0 24px 44px rgba(0,0,0,0.8);border:1px solid rgba(255,255,255,0.05);"><span class="xray-layer__tag">01 · Contact Shadow</span></div>
+            <div class="xray-layer" data-z="1" style="background:linear-gradient(180deg,#1B1B1D 0%,#040405 100%);border:1px solid rgba(255,255,255,0.12);"><span class="xray-layer__tag">02 · Obsidian Squircle</span></div>
+            <div class="xray-layer" data-z="2" style="background:radial-gradient(circle at 50% 44%,rgba(0,0,0,0.92),rgba(20,20,22,0.55));box-shadow:inset 0 2px 1px rgba(255,255,255,0.28), inset 0 -1px 1px rgba(255,255,255,0.06);"><span class="xray-layer__tag">03 · Chamfer &amp; Optical Well</span></div>
+            <div class="xray-layer" data-z="3" style="background:rgba(244,243,238,0.03);border:1px dashed rgba(244,243,238,0.16);"><svg width="94" height="58" viewBox="-120 -75 240 150"><rect x="-86" y="-50" width="62" height="100" rx="31" fill="#F4F3EE"/><rect x="24" y="-50" width="62" height="100" rx="31" fill="#F4F3EE"/></svg><span class="xray-layer__tag">04 · Subsurface Eye Plane</span></div>
+            <div class="xray-layer" data-z="4" style="background:linear-gradient(155deg,rgba(255,255,255,0.16) 0%,rgba(255,255,255,0.02) 42%,transparent 65%);border:1px solid rgba(255,255,255,0.24);"><span class="xray-layer__tag">05 · Sapphire Specular</span></div>
+          </div>
+          <div class="xray-controls">
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);">Assembled</span>
+            <input class="xray-slider" id="xray-slider" type="range" min="0" max="42" value="28" aria-label="Explode icon layers">
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);">Exploded</span>
+          </div>
+        </div>
+        <div class="spec-card">
+          <dl class="spec-list">
+            <div class="spec-item"><dt>Resolves v1</dt><dd>Unifies v1 Option A (pure Eyes on black) with a machined chamfer so dark Docks never swallow the edge, and reserves Option E’s glance for the live running Dock tile instead of freezing a crooked gaze in Finder.</dd></div>
+            <div class="spec-item"><dt>Squircle Grid</dt><dd>1024 × 1024 master canvas · 824 × 824 continuous superellipse body · 185 px equivalent curvature · 100 px optical margin.</dd></div>
+            <div class="spec-item"><dt>Micro Scaling</dt><dd>Automatic switch at ≤ 32 px: eye ratio steps from <code>0.62</code> → <code>0.74</code> (+20% optical weight) and inner chamfer simplifies to a crisp 1 px hairline.</dd></div>
+            <div class="spec-item"><dt>Signal Light</dt><dd>Never adds red notification badges. Attention rises as <code>#F2B25C</code> amber from below; failure sinks as <code>#FF6A6A</code> red from above through both eyes.</dd></div>
+          </dl>
+          <div class="export-row">
+            <button class="primary-btn" id="btn-copy-svg">Copy Master 1024px SVG</button>
+            <button class="secondary-btn" id="btn-copy-mb">Copy 18pt Menu Bar SVG</button>
+            <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const NS = 'http://www.w3.org/2000/svg';
+      const SQUIRCLE_D = 'M 512 100 C 754 100 842 100 883 141 C 924 182 924 270 924 512 C 924 754 924 842 883 883 C 842 924 754 924 512 924 C 270 924 182 924 141 883 C 100 842 100 754 100 512 C 100 270 100 182 141 141 C 182 100 270 100 512 100 Z';
+      const INNER_SQUIRCLE_D = 'M 512 114 C 746 114 831 114 871 153 C 910 193 910 278 910 512 C 910 746 910 831 871 871 C 831 910 746 910 512 910 C 278 910 193 910 153 871 C 114 831 114 746 114 512 C 114 278 114 193 153 153 C 193 114 278 114 512 114 Z';
+      const WELL_SQUIRCLE_D = 'M 512 152 C 722 152 798 152 835 189 C 872 226 872 302 872 512 C 872 722 872 798 835 835 C 798 872 722 872 512 872 C 302 872 226 872 189 835 C 152 798 152 722 152 512 C 152 302 152 226 189 189 C 226 152 302 152 512 152 Z';
+      const STATES = {
+        idle:      { label: 'Oko · Ready', sub: 'Quiet watch · tracks pointer in Dock', pill: 'IDLE', notchFact: '' },
+        listening: { label: 'Oko · Listening', sub: 'Capturing live voice input', pill: 'LISTENING', notchFact: 'LIVE' },
+        working:   { label: 'Oko · Working', sub: 'Running local tool sequence', pill: 'WORKING', notchFact: 'RUN' },
+        attention: { label: 'Oko · Needs You', sub: 'Waiting for explicit access decision', pill: 'NEEDS YOU', notchFact: 'ASK' },
+        failure:   { label: 'Oko · Interrupted', sub: 'Microphone capture failed · draft safe', pill: 'FAILURE', notchFact: 'ERR' },
+        asleep:    { label: 'Oko · Asleep', sub: 'Dormant · press ⌥ Space to wake', pill: 'ASLEEP', notchFact: '' },
+      };
+      const APPEARANCE_INFO = {
+        obsidian: { badge: 'DEFAULT', desc: 'Anodized black chassis with directional chamfer catchlight. Holds crisp contrast on dark and bright wallpapers.' },
+        dark:     { badge: 'DARK RIM', desc: 'Lifted titanium-graphite chamfer tuned for pitch-black Docks and Dark Mode Finder windows.' },
+        glass:    { badge: 'LIQUID GLASS', desc: 'Smoked translucent squircle that lets wallpaper light breathe through while keeping warm-white eyes razor sharp.' },
+        tinted:   { badge: 'TINTED', desc: 'Adaptive macOS monochrome tint mode. Eyes and chamfer harmonize with the user’s chosen desktop accent.' },
+      };
+      const app = {
+        state: 'idle', mode: 'obsidian', tint: '#A3B4C8', gazeEnabled: true,
+        reduceMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        microOpt: true, targetGaze: { x: 0, y: 0 }, gaze: { x: 0, y: 0 },
+        blink: 0, blinkPhase: 0, nextBlinkAt: performance.now() + 2600, popBoost: 0, voiceLevel: 0, t: 0,
+      };
+      function el(tag, attrs = {}, parent = null) { const node = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v)); if (parent) parent.appendChild(node); return node; }
+      let uidCounter = 0; const iconInstances = [], menuBarInstances = [];
+      function createAppIcon(container, px, opts = {}) {
+        const id = `oko${++uidCounter}`, isMicro = opts.forceMicro ?? (px <= 32), live = opts.live !== false;
+        const svg = el('svg', { viewBox: '0 0 1024 1024', width: px, height: px, 'aria-hidden': 'true' }), defs = el('defs', {}, svg);
+        const bodyGrad = el('linearGradient', { id: `${id}-body`, x1: '0.18', y1: '0', x2: '0.82', y2: '1' }, defs);
+        const bStop0 = el('stop', { offset: '0%', 'stop-color': '#202022' }, bodyGrad), bStop1 = el('stop', { offset: '48%', 'stop-color': '#09090B' }, bodyGrad), bStop2 = el('stop', { offset: '100%', 'stop-color': '#020203' }, bodyGrad);
+        const rimGrad = el('linearGradient', { id: `${id}-rim`, x1: '0.2', y1: '0', x2: '0.8', y2: '1' }, defs);
+        const rStop0 = el('stop', { offset: '0%', 'stop-color': 'rgba(255,255,255,0.34)' }, rimGrad), rStop1 = el('stop', { offset: '42%', 'stop-color': 'rgba(255,255,255,0.09)' }, rimGrad), rStop2 = el('stop', { offset: '100%', 'stop-color': 'rgba(255,255,255,0.04)' }, rimGrad);
+        const wellGrad = el('radialGradient', { id: `${id}-well`, cx: '50%', cy: '44%', r: '56%' }, defs);
+        const wStop0 = el('stop', { offset: '0%', 'stop-color': '#000000', 'stop-opacity': '0.96' }, wellGrad), wStop1 = el('stop', { offset: '100%', 'stop-color': '#141418', 'stop-opacity': '0.42' }, wellGrad);
+        const sheenGrad = el('linearGradient', { id: `${id}-sheen`, x1: '0.15', y1: '0', x2: '0.55', y2: '0.68' }, defs);
+        el('stop', { offset: '0%', 'stop-color': '#FFFFFF', 'stop-opacity': '0.14' }, sheenGrad); el('stop', { offset: '45%', 'stop-color': '#FFFFFF', 'stop-opacity': '0.02' }, sheenGrad); el('stop', { offset: '100%', 'stop-color': '#FFFFFF', 'stop-opacity': '0' }, sheenGrad);
+        const eyeGrad = el('linearGradient', { id: `${id}-eye`, x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+        const eStop0 = el('stop', { offset: '0%', 'stop-color': '#F4F3EE' }, eyeGrad), eStop1 = el('stop', { offset: '55%', 'stop-color': '#F4F3EE' }, eyeGrad), eStop2 = el('stop', { offset: '100%', 'stop-color': '#F4F3EE' }, eyeGrad);
+        const glowGrad = el('radialGradient', { id: `${id}-glow`, cx: '50%', cy: '52%', r: '42%' }, defs);
+        const gStop0 = el('stop', { offset: '0%', 'stop-color': '#F4F3EE', 'stop-opacity': '0.08' }, glowGrad); el('stop', { offset: '100%', 'stop-color': '#F4F3EE', 'stop-opacity': '0' }, glowGrad);
+        const clip = el('clipPath', { id: `${id}-clip` }, defs); el('path', { d: SQUIRCLE_D }, clip);
+        const bodyPath = el('path', { d: SQUIRCLE_D, fill: `url(#${id}-body)` }, svg), clipped = el('g', { 'clip-path': `url(#${id}-clip)` }, svg);
+        const wellPath = el('path', { d: WELL_SQUIRCLE_D, fill: `url(#${id}-well)`, stroke: 'rgba(255,255,255,0.045)', 'stroke-width': isMicro ? '0' : '4' }, clipped);
+        el('rect', { x: 100, y: 100, width: 824, height: 824, fill: `url(#${id}-glow)` }, clipped);
+        const eyeGroup = el('g', { transform: 'translate(512 512)' }, clipped);
+        const leftEye = el('rect', { fill: `url(#${id}-eye)` }, eyeGroup), rightEye = el('rect', { fill: `url(#${id}-eye)` }, eyeGroup);
+        const sheenPath = el('path', { d: SQUIRCLE_D, fill: `url(#${id}-sheen)`, opacity: isMicro ? '0.35' : '1' }, clipped);
+        const rimPath = el('path', { d: INNER_SQUIRCLE_D, fill: 'none', stroke: `url(#${id}-rim)`, 'stroke-width': isMicro ? '22' : '10' }, svg);
+        container.replaceChildren(svg);
+        const inst = { svg, px, isMicro, live, bStop0, bStop1, bStop2, rStop0, rStop1, rStop2, wStop0, wStop1, eStop0, eStop1, eStop2, gStop0, bodyPath, wellPath, sheenPath, rimPath, leftEye, rightEye, eyeGroup, fixedState: opts.fixedState || null, useMicroOpt: opts.useMicroOpt !== false };
+        iconInstances.push(inst); applyAppearanceToInstance(inst); return inst;
+      }
+      function applyAppearanceToInstance(inst) {
+        const m = app.mode;
+        if (m === 'obsidian') { inst.bodyPath.setAttribute('fill-opacity', '1'); inst.bStop0.setAttribute('stop-color', '#212124'); inst.bStop1.setAttribute('stop-color', '#09090B'); inst.bStop2.setAttribute('stop-color', '#020203'); inst.rStop0.setAttribute('stop-color', 'rgba(255,255,255,0.34)'); inst.rStop1.setAttribute('stop-color', 'rgba(255,255,255,0.10)'); inst.rStop2.setAttribute('stop-color', 'rgba(255,255,255,0.05)'); inst.wellPath.setAttribute('opacity', inst.isMicro ? '0' : '1'); }
+        else if (m === 'dark') { inst.bodyPath.setAttribute('fill-opacity', '1'); inst.bStop0.setAttribute('stop-color', '#2B2B30'); inst.bStop1.setAttribute('stop-color', '#111114'); inst.bStop2.setAttribute('stop-color', '#070709'); inst.rStop0.setAttribute('stop-color', 'rgba(255,255,255,0.50)'); inst.rStop1.setAttribute('stop-color', 'rgba(255,255,255,0.18)'); inst.rStop2.setAttribute('stop-color', 'rgba(255,255,255,0.10)'); inst.wellPath.setAttribute('opacity', inst.isMicro ? '0' : '0.85'); }
+        else if (m === 'glass') { inst.bodyPath.setAttribute('fill-opacity', '0.46'); inst.bStop0.setAttribute('stop-color', '#2A2C34'); inst.bStop1.setAttribute('stop-color', '#101218'); inst.bStop2.setAttribute('stop-color', '#08090D'); inst.rStop0.setAttribute('stop-color', 'rgba(255,255,255,0.62)'); inst.rStop1.setAttribute('stop-color', 'rgba(255,255,255,0.20)'); inst.rStop2.setAttribute('stop-color', 'rgba(255,255,255,0.14)'); inst.wellPath.setAttribute('opacity', '0.28'); }
+        else if (m === 'tinted') { inst.bodyPath.setAttribute('fill-opacity', '1'); inst.bStop0.setAttribute('stop-color', '#1B1C20'); inst.bStop1.setAttribute('stop-color', '#0C0D10'); inst.bStop2.setAttribute('stop-color', '#060608'); inst.rStop0.setAttribute('stop-color', app.tint); inst.rStop1.setAttribute('stop-color', 'rgba(255,255,255,0.14)'); inst.rStop2.setAttribute('stop-color', 'rgba(255,255,255,0.06)'); inst.wellPath.setAttribute('opacity', inst.isMicro ? '0' : '0.8'); }
+      }
+      function createMenuBarIcon(container, sizePx, fixedState = null, forceColor = null) {
+        const svg = el('svg', { viewBox: '0 0 36 24', width: sizePx, height: Math.round(sizePx * (24 / 36)), 'aria-hidden': 'true' });
+        const left = el('rect', { fill: forceColor || 'currentColor' }, svg), right = el('rect', { fill: forceColor || 'currentColor' }, svg);
+        container.replaceChildren(svg); const inst = { svg, left, right, fixedState, forceColor }; menuBarInstances.push(inst); return inst;
+      }
+      function computeEyePose(state, t, gx, gy, blinkAmt, voice, micro, reduceMotion) {
+        const rm = reduceMotion; let ratio = micro ? 0.74 : 0.62, gap = micro ? 1.18 : 1.10, hL = 100, hR = 100, wL = 100 * ratio, wR = 100 * ratio, yShift = 0, xShift = 0, opacity = 1, tiltL = 0, tiltR = 0;
+        const breath = rm ? 0 : Math.sin(t * 1.9) * 2.2;
+        if (state === 'idle') hL = hR = 100 + breath;
+        else if (state === 'listening') { const swell = rm ? 8 : voice * 26; wL = wR = (micro ? 78 : 74) + swell * 0.35; hL = hR = 78 + swell; yShift = rm ? -4 : -6 - swell * 0.12; }
+        else if (state === 'working') { const phase = rm ? 0 : Math.sin(t * 3.8); hL = 80 + phase * 10; hR = 80 - phase * 10; wL = wR = (micro ? 74 : 64); xShift = rm ? 8 : Math.sin(t * 2.1) * 14; yShift = rm ? -6 : -8 + Math.cos(t * 2.1) * 4; }
+        else if (state === 'attention') { const hop = rm ? 0 : Math.max(0, Math.sin(t * 4.2)) * 8; hL = 106; hR = 112; wL = wR = (micro ? 76 : 64); yShift = -hop; tiltL = -2; tiltR = 2; }
+        else if (state === 'failure') { hL = 72; hR = 84; wL = wR = (micro ? 76 : 64); yShift = 10; tiltL = 7; tiltR = -5; }
+        else if (state === 'asleep') { hL = hR = micro ? 18 : 13; wL = wR = micro ? 76 : 68; yShift = 14 + (rm ? 0 : Math.sin(t * 1.1) * 2); opacity = 0.56; }
+        const pop = rm ? 0 : app.popBoost; hL *= (1 + pop * 0.12); hR *= (1 + pop * 0.12);
+        if (!rm && (state === 'idle' || state === 'working') && blinkAmt > 0.01) { const lid = 1 - blinkAmt * 0.90; hL = Math.max(10, hL * lid); hR = Math.max(10, hR * lid); }
+        const reach = (state === 'asleep' || rm) ? 0 : (micro ? 0.52 : 1), effGx = gx * reach, effGy = gy * reach;
+        const dx = effGx * 26 + xShift, dy = effGy * 19 + yShift;
+        const thinL = effGx < 0 ? (1 - Math.abs(effGx) * 0.14) : (1 + Math.abs(effGx) * 0.05), thinR = effGx > 0 ? (1 - Math.abs(effGx) * 0.14) : (1 + Math.abs(effGx) * 0.05), flatY = effGy > 0 ? (1 - effGy * 0.13) : 1;
+        wL *= thinL; wR *= thinR; hL *= flatY; hR *= flatY;
+        const halfGap = (100 * gap) / 2;
+        return { lx: -halfGap + dx, rx: halfGap + dx, y: dy, wL, hL, wR, hR, tiltL, tiltR, opacity, ratio, gap };
+      }
+      function applyEyeColors(inst, state) {
+        const baseInk = app.mode === 'tinted' ? app.tint : '#F4F3EE';
+        if (state === 'attention') { inst.eStop0.setAttribute('stop-color', '#F4F3EE'); inst.eStop1.setAttribute('stop-color', '#F5CA87'); inst.eStop2.setAttribute('stop-color', '#F2B25C'); inst.gStop0.setAttribute('stop-color', '#F2B25C'); inst.gStop0.setAttribute('stop-opacity', '0.20'); }
+        else if (state === 'failure') { inst.eStop0.setAttribute('stop-color', '#FF6A6A'); inst.eStop1.setAttribute('stop-color', '#FF9C9C'); inst.eStop2.setAttribute('stop-color', '#F4F3EE'); inst.gStop0.setAttribute('stop-color', '#FF6A6A'); inst.gStop0.setAttribute('stop-opacity', '0.20'); }
+        else if (state === 'listening') { inst.eStop0.setAttribute('stop-color', baseInk); inst.eStop1.setAttribute('stop-color', baseInk); inst.eStop2.setAttribute('stop-color', baseInk); inst.gStop0.setAttribute('stop-color', baseInk); inst.gStop0.setAttribute('stop-opacity', String((0.08 + app.voiceLevel * 0.14).toFixed(3))); }
+        else { inst.eStop0.setAttribute('stop-color', baseInk); inst.eStop1.setAttribute('stop-color', baseInk); inst.eStop2.setAttribute('stop-color', baseInk); inst.gStop0.setAttribute('stop-color', baseInk); inst.gStop0.setAttribute('stop-opacity', state === 'asleep' ? '0.02' : '0.07'); }
+      }
+      function renderAppIcon(inst) {
+        const st = inst.fixedState || app.state, useMicro = inst.isMicro && app.microOpt && inst.useMicroOpt, scale = useMicro ? 3.55 : 3.05;
+        const p = computeEyePose(st, app.t, inst.live ? app.gaze.x : 0, inst.live ? app.gaze.y : 0, inst.live ? app.blink : 0, app.voiceLevel, useMicro, app.reduceMotion);
+        applyEyeColors(inst, st);
+        const setRect = (rect, cx, cy, w, h, tilt) => {
+          const sw = w * scale, sh = h * scale, r = Math.min(sw, sh) / 2;
+          rect.setAttribute('x', (cx * scale - sw / 2).toFixed(1)); rect.setAttribute('y', (cy * scale - sh / 2).toFixed(1));
+          rect.setAttribute('width', sw.toFixed(1)); rect.setAttribute('height', sh.toFixed(1)); rect.setAttribute('rx', r.toFixed(1)); rect.setAttribute('opacity', p.opacity.toFixed(2));
+          if (tilt) rect.setAttribute('transform', `rotate(${tilt} ${(cx * scale).toFixed(1)} ${(cy * scale).toFixed(1)})`); else rect.removeAttribute('transform');
+        };
+        setRect(inst.leftEye, p.lx, p.y, p.wL, p.hL, p.tiltL); setRect(inst.rightEye, p.rx, p.y, p.wR, p.hR, p.tiltR);
+      }
+      function renderMenuBarIcon(inst) {
+        const st = inst.fixedState || app.state, p = computeEyePose(st, app.t, 0, 0, inst.fixedState ? 0 : app.blink, app.voiceLevel, true, app.reduceMotion), scale = 0.165, cx0 = 18, cy0 = 12;
+        let fill = inst.forceColor || 'currentColor'; if (st === 'attention') fill = '#F2B25C'; if (st === 'failure') fill = '#FF6A6A';
+        const setRect = (rect, cx, cy, w, h) => {
+          const sw = w * scale, sh = h * scale, r = Math.min(sw, sh) / 2;
+          rect.setAttribute('x', (cx0 + cx * scale - sw / 2).toFixed(2)); rect.setAttribute('y', (cy0 + cy * scale - sh / 2).toFixed(2));
+          rect.setAttribute('width', sw.toFixed(2)); rect.setAttribute('height', sh.toFixed(2)); rect.setAttribute('rx', r.toFixed(2)); rect.setAttribute('fill', fill); rect.setAttribute('opacity', p.opacity.toFixed(2));
+        };
+        setRect(inst.left, p.lx, p.y, p.wL, p.hL); setRect(inst.right, p.rx, p.y, p.wR, p.hR);
+      }
+      createAppIcon(document.getElementById('hero-icon-slot'), 248, { live: true });
+      createAppIcon(document.getElementById('dock-oko-slot'), 56, { live: true });
+      createMenuBarIcon(document.getElementById('menubar-icon-slot'), 20);
+      createMenuBarIcon(document.getElementById('notch-eyes-slot'), 18, null, '#F4F3EE');
+      createMenuBarIcon(document.getElementById('popover-icon-slot'), 24);
+      createMenuBarIcon(document.getElementById('loupe-viewport'), 88);
+      createAppIcon(document.getElementById('ctx-cmdtab-slot'), 54, { live: true });
+      createAppIcon(document.getElementById('ctx-spotlight-slot'), 32, { live: false });
+      createAppIcon(document.getElementById('ctx-dmg-slot'), 64, { live: false });
+      const LADDER_SIZES = [{ px: 128, label: '128 px', tag: 'Master' }, { px: 64, label: '64 px', tag: 'Dock' }, { px: 48, label: '48 px', tag: 'Finder' }, { px: 32, label: '32 px', tag: 'Micro' }, { px: 24, label: '24 px', tag: 'Micro' }, { px: 16, label: '16 px', tag: 'Tab' }];
+      ['ladder-dark', 'ladder-light'].forEach((id) => {
+        const row = document.getElementById(id);
+        LADDER_SIZES.forEach(({ px, label, tag }) => {
+          const wrap = document.createElement('div'); wrap.className = 'size-specimen';
+          const slot = document.createElement('div'); slot.style.width = `${px}px`; slot.style.height = `${px}px`; createAppIcon(slot, px, { live: true });
+          const pxEl = document.createElement('span'); pxEl.className = 'size-specimen__px'; pxEl.textContent = label;
+          const bEl = document.createElement('span'); bEl.className = 'size-specimen__badge'; bEl.textContent = tag;
+          wrap.append(slot, pxEl, bEl); row.append(wrap);
+        });
+      });
+      const MB_STATES = [['idle', 'Idle'], ['listening', 'Listen'], ['working', 'Work'], ['attention', 'Ask'], ['failure', 'Fail'], ['asleep', 'Sleep']];
+      [['mb-grid-dark', '#F4F3EE'], ['mb-grid-light', '#0B0B0C']].forEach(([gridId, color]) => {
+        const grid = document.getElementById(gridId);
+        MB_STATES.forEach(([st, lbl]) => {
+          const cell = document.createElement('div'); cell.className = 'mb-state-cell' + (st === app.state ? ' is-active' : ''); cell.dataset.mbState = st;
+          const slot = document.createElement('div'); createMenuBarIcon(slot, 22, st, color);
+          const span = document.createElement('span'); span.textContent = lbl; cell.append(slot, span);
+          cell.addEventListener('click', () => setState(st)); grid.append(cell);
+        });
+      });
+      const notchEl = document.getElementById('menubar-notch'), notchEyes = document.getElementById('notch-eyes-slot'), notchFact = document.getElementById('notch-fact-slot'), mbWave = document.getElementById('menubar-wave'), mbWaveBars = mbWave.querySelectorAll('span');
+      function setState(next) {
+        if (!STATES[next]) return; app.state = next; app.popBoost = 1;
+        document.querySelectorAll('#state-controls .seg-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === next)));
+        document.querySelectorAll('.mb-state-cell').forEach((c) => c.classList.toggle('is-active', c.dataset.mbState === next));
+        const info = STATES[next];
+        document.getElementById('hero-state-pill').textContent = `${info.pill} · 1024px MASTER`;
+        document.getElementById('popover-state-label').textContent = info.label;
+        document.getElementById('popover-state-sub').textContent = info.sub;
+        document.getElementById('loupe-state-name').textContent = info.pill;
+        const showShoulders = next !== 'idle' && next !== 'asleep';
+        notchEl.classList.toggle('is-active', showShoulders); notchEyes.style.opacity = showShoulders ? '1' : '0'; notchFact.style.opacity = showShoulders ? '1' : '0'; notchFact.textContent = info.notchFact;
+        mbWave.classList.toggle('is-visible', next === 'listening'); document.getElementById('dock-oko-dot').style.opacity = next === 'asleep' ? '0.28' : '1';
+        if (next === 'attention' && !app.reduceMotion) triggerDockBounce();
+      }
+      document.getElementById('state-controls').addEventListener('click', (e) => { const btn = e.target.closest('.seg-btn'); if (btn) setState(btn.dataset.state); });
+      const stage = document.getElementById('desktop-stage');
+      document.getElementById('wallpaper-picker').addEventListener('click', (e) => { const btn = e.target.closest('.wp-chip'); if (!btn) return; stage.dataset.wp = btn.dataset.wp; stage.dataset.theme = btn.dataset.theme; document.querySelectorAll('#wallpaper-picker .wp-chip').forEach((b) => b.setAttribute('aria-pressed', String(b === btn))); });
+      const tintRow = document.getElementById('tint-row');
+      document.getElementById('mode-list').addEventListener('click', (e) => { const btn = e.target.closest('.mode-btn'); if (!btn) return; app.mode = btn.dataset.mode; document.querySelectorAll('#mode-list .mode-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn))); const meta = APPEARANCE_INFO[app.mode]; document.getElementById('appearance-badge').textContent = meta.badge; document.getElementById('appearance-desc').textContent = meta.desc; tintRow.classList.toggle('is-visible', app.mode === 'tinted'); iconInstances.forEach(applyAppearanceToInstance); });
+      tintRow.addEventListener('click', (e) => { const dot = e.target.closest('.tint-dot'); if (!dot) return; app.tint = dot.dataset.tint; tintRow.querySelectorAll('.tint-dot').forEach((d) => d.setAttribute('aria-pressed', String(d === dot))); iconInstances.forEach(applyAppearanceToInstance); });
+      document.getElementById('btn-gaze').addEventListener('click', (e) => { app.gazeEnabled = !app.gazeEnabled; e.currentTarget.setAttribute('aria-pressed', String(app.gazeEnabled)); e.currentTarget.textContent = app.gazeEnabled ? 'Gaze: On' : 'Gaze: Off'; if (!app.gazeEnabled) { app.targetGaze.x = 0; app.targetGaze.y = 0; } });
+      const btnMotion = document.getElementById('btn-motion'); btnMotion.setAttribute('aria-pressed', String(app.reduceMotion)); btnMotion.addEventListener('click', () => { app.reduceMotion = !app.reduceMotion; btnMotion.setAttribute('aria-pressed', String(app.reduceMotion)); });
+      document.getElementById('btn-micro-opt').addEventListener('click', (e) => { app.microOpt = !app.microOpt; e.currentTarget.setAttribute('aria-pressed', String(app.microOpt)); e.currentTarget.textContent = app.microOpt ? 'Micro Optical Weight: ON' : 'Micro Optical Weight: OFF'; });
+      const mbBtn = document.getElementById('menubar-oko-btn'), mbPop = document.getElementById('menubar-popover');
+      mbBtn.addEventListener('click', (e) => { e.stopPropagation(); const open = !mbPop.classList.contains('is-open'); mbPop.classList.toggle('is-open', open); mbBtn.setAttribute('aria-expanded', String(open)); });
+      mbPop.addEventListener('click', (e) => { const row = e.target.closest('[data-pop-state]'); if (row) { setState(row.dataset.popState); mbPop.classList.remove('is-open'); mbBtn.setAttribute('aria-expanded', 'false'); } });
+      document.addEventListener('click', (e) => { if (!mbPop.contains(e.target) && e.target !== mbBtn) { mbPop.classList.remove('is-open'); mbBtn.setAttribute('aria-expanded', 'false'); } });
+      function triggerBlink() { app.blinkPhase = 1; app.nextBlinkAt = performance.now() + 2800 + Math.random() * 3200; }
+      function triggerDockBounce() { const elDock = document.getElementById('dock-oko'); elDock.classList.remove('is-bouncing'); void elDock.offsetWidth; elDock.classList.add('is-bouncing'); }
+      document.getElementById('btn-blink').addEventListener('click', triggerBlink);
+      document.getElementById('btn-bounce').addEventListener('click', triggerDockBounce);
+      document.getElementById('dock-oko').addEventListener('click', () => { triggerDockBounce(); triggerBlink(); });
+      document.getElementById('hero-icon-tilt').addEventListener('click', () => { if (app.state === 'asleep') setState('idle'); else { triggerBlink(); app.popBoost = 1; } });
+      const heroTilt = document.getElementById('hero-icon-tilt');
+      stage.addEventListener('pointermove', (e) => {
+        if (!app.gazeEnabled) return;
+        const rect = stage.getBoundingClientRect(), nx = ((e.clientX - rect.left) / rect.width) * 2 - 1, ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        app.targetGaze.x = Math.max(-1, Math.min(1, nx * 1.15)); app.targetGaze.y = Math.max(-1, Math.min(1, ny * 1.15));
+        if (!app.reduceMotion) heroTilt.style.transform = `rotateX(${(-ny * 7).toFixed(2)}deg) rotateY(${(nx * 9).toFixed(2)}deg)`;
+      });
+      stage.addEventListener('pointerleave', () => { app.targetGaze.x = 0; app.targetGaze.y = 0; heroTilt.style.transform = 'rotateX(0deg) rotateY(0deg)'; });
+      const dock = document.getElementById('macos-dock'), dockItems = Array.from(dock.querySelectorAll('.dock-item'));
+      dock.addEventListener('pointermove', (e) => {
+        if (app.reduceMotion) return;
+        dockItems.forEach((item) => {
+          const r = item.getBoundingClientRect(), dist = Math.abs(e.clientX - (r.left + r.width / 2)), influence = Math.max(0, 1 - dist / 140), scale = 1 + Math.pow(influence, 1.6) * 0.42;
+          item.style.setProperty('--dock-scale', scale.toFixed(3)); item.style.transform = `scale(${scale.toFixed(3)}) translateY(${(-influence * 10).toFixed(1)}px)`; item.style.margin = `0 ${(influence * 7).toFixed(1)}px`;
+        });
+      });
+      dock.addEventListener('pointerleave', () => { dockItems.forEach((item) => { item.style.setProperty('--dock-scale', '1'); item.style.transform = 'scale(1) translateY(0px)'; item.style.margin = '0'; }); });
+      const xrayStack = document.getElementById('xray-stack'), xrayLayers = Array.from(xrayStack.querySelectorAll('.xray-layer')), xraySlider = document.getElementById('xray-slider');
+      function updateXray(val) { const gap = Number(val); xrayStack.classList.toggle('is-exploded', gap > 8); xrayStack.style.transform = `rotateX(${gap > 2 ? 56 : 0}deg) rotateZ(${gap > 2 ? -36 : 0}deg)`; xrayLayers.forEach((layer, idx) => { layer.style.transform = `translateZ(${(idx - 2) * gap}px)`; }); }
+      xraySlider.addEventListener('input', (e) => updateXray(e.target.value)); updateXray(xraySlider.value);
+      const copyFeedback = document.getElementById('copy-feedback');
+      function copyText(str, msg) { navigator.clipboard?.writeText(str).then(() => { copyFeedback.textContent = msg; setTimeout(() => { copyFeedback.textContent = ''; }, 2400); }).catch(() => { copyFeedback.textContent = 'Clipboard unavailable in this context'; }); }
+      document.getElementById('btn-copy-svg').addEventListener('click', () => { const s = document.querySelector('#hero-icon-slot svg'); if (s) copyText(new XMLSerializer().serializeToString(s), 'Copied 1024px SVG to clipboard'); });
+      document.getElementById('btn-copy-mb').addEventListener('click', () => { const s = document.querySelector('#menubar-icon-slot svg'); if (s) copyText(new XMLSerializer().serializeToString(s), 'Copied 18pt Menu Bar SVG'); });
+      const telGaze = document.getElementById('tel-gaze'); let lastNow = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now; app.t += dt;
+        const follow = app.reduceMotion ? 1 : 1 - Math.exp(-10 * dt);
+        app.gaze.x += (app.targetGaze.x - app.gaze.x) * follow; app.gaze.y += (app.targetGaze.y - app.gaze.y) * follow;
+        app.popBoost *= Math.exp(-9 * dt); if (app.popBoost < 0.002) app.popBoost = 0;
+        if (!app.reduceMotion && now >= app.nextBlinkAt && app.blinkPhase === 0) triggerBlink();
+        if (app.blinkPhase === 1) { app.blink += dt / 0.062; if (app.blink >= 1) { app.blink = 1; app.blinkPhase = 2; } }
+        else if (app.blinkPhase === 2) { app.blink -= dt / 0.135; if (app.blink <= 0) { app.blink = 0; app.blinkPhase = 0; } }
+        if (app.state === 'listening') {
+          const targetVoice = app.reduceMotion ? 0.45 : 0.25 + 0.55 * Math.abs(Math.sin(app.t * 5.2) * Math.cos(app.t * 2.3 + 0.7));
+          app.voiceLevel += (targetVoice - app.voiceLevel) * (1 - Math.exp(-14 * dt));
+          mbWaveBars[0].style.height = `${Math.round(3 + app.voiceLevel * 7)}px`; mbWaveBars[1].style.height = `${Math.round(4 + app.voiceLevel * 9)}px`; mbWaveBars[2].style.height = `${Math.round(3 + app.voiceLevel * 6)}px`;
+        } else app.voiceLevel *= Math.exp(-10 * dt);
+        for (const inst of iconInstances) renderAppIcon(inst);
+        for (const inst of menuBarInstances) renderMenuBarIcon(inst);
+        telGaze.textContent = `${app.gaze.x.toFixed(2)}, ${app.gaze.y.toFixed(2)}`;
+        requestAnimationFrame(tick);
+      }
+      function updateClock() { const d = new Date(), days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; let h = d.getHours(); const ampm = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; document.getElementById('menubar-clock').textContent = `${days[d.getDay()]} ${h}:${String(d.getMinutes()).padStart(2, '0')} ${ampm}`; }
+      updateClock(); setInterval(updateClock, 30000); requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="v2-pillar" content="Voice & Audio">
+  <meta name="v2-title" content="Distance-Scaled Hands-Free Voice HUD">
+  <meta name="v2-summary" content="Unfurls Oko's notch into a distance-adaptive smoked-glass stage with room-scale eyes, pause-to-send endpointing, word-synced spoken captions, and voice-only permission gates for keyboard-free sessions.">
+  <title>Oko v2 — Hands-Free / Lean-Back Voice HUD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ground: #000000; --ink: #F4F3EE; --ink-rgb: 244 243 238; --bad: #FF6A6A; --warn: #F2B25C;
+      --mute: rgb(var(--ink-rgb) / 0.56); --faint: rgb(var(--ink-rgb) / 0.30); --hair: rgb(var(--ink-rgb) / 0.10); --wash: rgb(var(--ink-rgb) / 0.08);
+      --notch-blur: 25px; --notch-depth: 0.55; --radius: 26px; --radius-card: 14px; --radius-control: 10px;
+      --font: 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1); --out: cubic-bezier(0.16, 1, 0.3, 1);
+      --hud-width: 680px; --eye-h: 46px; --caption-size: 29px; --caption-lh: 1.28; --utterance-size: 15.5px; --chip-size: 14px; --chip-pad-y: 9px; --chip-pad-x: 15px; --hud-pad-x: 32px; --hud-pad-b: 26px; --scrim-alpha: 0.38;
+    }
+    [data-distance="desk"] { --hud-width: 488px; --eye-h: 26px; --caption-size: 17px; --caption-lh: 1.44; --utterance-size: 13px; --chip-size: 12px; --chip-pad-y: 6px; --chip-pad-x: 11px; --hud-pad-x: 22px; --hud-pad-b: 18px; --scrim-alpha: 0.12; }
+    [data-distance="leanback"] { --hud-width: 680px; --eye-h: 46px; --caption-size: 29px; --caption-lh: 1.28; --utterance-size: 15.5px; --chip-size: 14px; --chip-pad-y: 9px; --chip-pad-x: 15px; --hud-pad-x: 32px; --hud-pad-b: 26px; --scrim-alpha: 0.38; }
+    [data-distance="room"] { --hud-width: 880px; --eye-h: 72px; --caption-size: 42px; --caption-lh: 1.18; --utterance-size: 20px; --chip-size: 17px; --chip-pad-y: 12px; --chip-pad-x: 20px; --hud-pad-x: 44px; --hud-pad-b: 34px; --scrim-alpha: 0.66; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0D0E11; color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; user-select: none; }
+    .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: radial-gradient(ellipse 90% 70% at 22% 18%, #252834 0%, transparent 62%), radial-gradient(ellipse 80% 70% at 82% 85%, #1F1E28 0%, transparent 58%), linear-gradient(160deg, #12141A 0%, #0B0C10 100%); transition: background 0.5s var(--out); }
+    .stage[data-wallpaper="light"] { background: radial-gradient(ellipse 90% 70% at 22% 18%, #F2EFE7 0%, transparent 65%), radial-gradient(ellipse 80% 70% at 80% 80%, #E3E0D6 0%, transparent 60%), linear-gradient(160deg, #EDEAE1 0%, #DFDCD2 100%); }
+    .room-scrim { position: absolute; inset: 0; background: rgb(0 0 0 / var(--scrim-alpha)); pointer-events: none; transition: background 0.55s var(--out), opacity 0.45s var(--out); z-index: 10; }
+    .stage[data-hud-mode="sleep"] .room-scrim { opacity: 0; }
+    .menubar { position: absolute; top: 0; left: 0; right: 0; height: 32px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 500; color: rgb(244 243 238 / 0.78); z-index: 5; pointer-events: none; }
+    .stage[data-wallpaper="light"] .menubar { color: rgb(11 11 12 / 0.72); }
+    .menubar__left, .menubar__right { display: flex; align-items: center; gap: 16px; }
+    .menubar__app { font-weight: 600; }
+    .desktop-windows { position: absolute; inset: 44px 36px 96px; display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 20px; pointer-events: none; z-index: 2; opacity: 0.92; transition: filter 0.55s var(--out), opacity 0.55s var(--out); }
+    [data-distance="room"] .desktop-windows { opacity: 0.65; }
+    .win { border-radius: 14px; border: 1px solid rgb(255 255 255 / 0.08); background: rgb(22 23 28 / 0.86); box-shadow: 0 24px 64px rgb(0 0 0 / 0.45); overflow: hidden; display: flex; flex-direction: column; }
+    .stage[data-wallpaper="light"] .win { background: rgb(251 250 247 / 0.92); border-color: rgb(11 11 12 / 0.08); box-shadow: 0 20px 56px rgb(0 0 0 / 0.12); color: #161618; }
+    .win__bar { height: 36px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgb(255 255 255 / 0.06); font-size: 12px; color: rgb(244 243 238 / 0.48); }
+    .stage[data-wallpaper="light"] .win__bar { border-bottom-color: rgb(11 11 12 / 0.06); color: rgb(11 11 12 / 0.48); }
+    .win__dots { display: flex; gap: 6px; margin-right: 6px; }
+    .win__dots span { width: 10px; height: 10px; border-radius: 50%; background: rgb(255 255 255 / 0.14); }
+    .stage[data-wallpaper="light"] .win__dots span { background: rgb(11 11 12 / 0.14); }
+    .win__body { padding: 18px 20px; font-family: var(--mono); font-size: 12px; line-height: 1.72; color: rgb(244 243 238 / 0.62); overflow: hidden; }
+    .stage[data-wallpaper="light"] .win__body { color: rgb(11 11 12 / 0.68); }
+    .code-dim { opacity: 0.42; } .code-hi { color: var(--ink); font-weight: 500; } .stage[data-wallpaper="light"] .code-hi { color: #0B0B0C; }
+    .code-accent { color: #9CC6FF; } .stage[data-wallpaper="light"] .code-accent { color: #2D5EA8; } .code-warn { color: var(--warn); }
+    .finder-list { display: flex; flex-direction: column; gap: 8px; font-family: var(--font); font-size: 12.5px; }
+    .finder-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 8px; background: rgb(255 255 255 / 0.03); transition: background 0.3s var(--out), transform 0.3s var(--out); }
+    .stage[data-wallpaper="light"] .finder-row { background: rgb(11 11 12 / 0.035); }
+    .finder-row.is-active { background: rgb(244 243 238 / 0.10); color: var(--ink); }
+    .stage[data-wallpaper="light"] .finder-row.is-active { background: rgb(11 11 12 / 0.09); color: #0B0B0C; }
+    .finder-meta { font-family: var(--mono); font-size: 11px; opacity: 0.5; }
+    .hud-anchor { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; flex-direction: column; align-items: center; max-width: calc(100vw - 32px); }
+    .hud { position: relative; width: var(--hud-width); max-width: calc(100vw - 32px); border-radius: 0 0 var(--radius) var(--radius); overflow: hidden; transition: width 0.52s var(--spring), border-radius 0.42s var(--spring), box-shadow 0.5s var(--out); box-shadow: 0 32px 90px rgb(0 0 0 / 0.62), 0 6px 24px rgb(0 0 0 / 0.42); }
+    .hud[data-mode="sleep"] { width: 248px; border-radius: 0 0 18px 18px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.45); }
+    .hud__glass { position: absolute; inset: 0; -webkit-backdrop-filter: blur(var(--notch-blur)); backdrop-filter: blur(var(--notch-blur)); background: linear-gradient(180deg, #000000 0px, #000000 32px, rgb(0 0 0 / 0.88) 72px, rgb(0 0 0 / 0.68) 62%, rgb(0 0 0 / 0.55) 100%); pointer-events: none; transition: background 0.4s var(--out); }
+    .hud[data-mode="sleep"] .hud__glass { background: #000000; }
+    [data-distance="room"] .hud__glass { background: linear-gradient(180deg, #000000 0px, #000000 40px, rgb(0 0 0 / 0.90) 88px, rgb(0 0 0 / 0.72) 66%, rgb(0 0 0 / 0.58) 100%); }
+    .hud__inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+    .hud__band { width: 100%; min-height: 36px; padding: 8px 18px 0; display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); transition: opacity 0.3s var(--out); }
+    .hud[data-mode="sleep"] .hud__band { padding: 0 14px; min-height: 34px; }
+    .band__pill { display: inline-flex; align-items: center; gap: 7px; }
+    .band__eye-dot { width: 5px; height: 8px; border-radius: 99px; background: var(--faint); transform: rotate(-8deg); transition: background 0.3s var(--out), transform 0.3s var(--out); }
+    .band__eye-dot[data-tone="live"] { background: var(--ink); }
+    .band__eye-dot[data-tone="warn"] { background: var(--warn); }
+    .band__eye-dot[data-tone="bad"] { background: var(--bad); }
+    .band__right { display: flex; align-items: center; gap: 12px; }
+    .hud[data-mode="sleep"] .band__hide-sleep { display: none; }
+    .hud__eyes-stage { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; padding: 14px var(--hud-pad-x) 8px; cursor: pointer; transition: padding 0.45s var(--spring); }
+    .hud[data-mode="sleep"] .hud__eyes-stage { padding: 2px 14px 10px; }
+    #oko-eyes { display: block; height: var(--eye-h); width: auto; transition: height 0.48s var(--spring); }
+    .hud[data-mode="sleep"] #oko-eyes { height: 16px; }
+    .horizon-wrap { width: 100%; padding: 6px var(--hud-pad-x) 0; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: opacity 0.32s var(--out), max-height 0.4s var(--spring); max-height: 44px; overflow: hidden; }
+    .hud[data-mode="sleep"] .horizon-wrap { max-height: 0; opacity: 0; padding-top: 0; }
+    #acoustic-horizon { width: 100%; height: 22px; display: block; }
+    .hud__stage { width: 100%; padding: 10px var(--hud-pad-x) var(--hud-pad-b); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; transition: padding 0.45s var(--spring), opacity 0.35s var(--out), max-height 0.5s var(--spring); max-height: 520px; overflow: hidden; }
+    .hud[data-mode="sleep"] .hud__stage { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; gap: 0; }
+    .context-whisper { max-width: 92%; font-size: var(--utterance-size); line-height: 1.38; color: var(--mute); font-weight: 400; transition: font-size 0.42s var(--spring), opacity 0.3s var(--out); min-height: 0; }
+    .context-whisper:empty { display: none; }
+    .teleprompter { width: 100%; font-size: var(--caption-size); line-height: var(--caption-lh); font-weight: 500; letter-spacing: -0.02em; color: var(--ink); transition: font-size 0.45s var(--spring); text-wrap: balance; }
+    .teleprompter .w { display: inline; transition: color 0.18s var(--out), opacity 0.18s var(--out); }
+    .teleprompter .w.is-live-in { animation: wordIn 0.32s var(--out) backwards; }
+    .teleprompter .w.is-tentative { color: var(--mute); }
+    .teleprompter .w.is-spoken { color: var(--ink); }
+    .teleprompter .w.is-current { color: #FFFFFF; }
+    .teleprompter .w.is-upcoming { color: var(--faint); }
+    @keyframes wordIn { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: blur(0); } }
+    .tool-ticker { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; background: var(--wash); font-size: calc(var(--utterance-size) * 0.92); color: var(--ink); animation: riseIn 0.35s var(--out); }
+    .tool-ticker__icon { width: 16px; height: 16px; display: grid; place-items: center; color: var(--ink); flex: none; }
+    .tool-ticker__target { font-family: var(--mono); font-size: 0.88em; color: var(--mute); max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gate-card { width: 100%; padding: 16px 20px; border-radius: var(--radius-card); background: rgb(242 178 92 / 0.08); border: 1px solid rgb(242 178 92 / 0.24); display: flex; flex-direction: column; align-items: center; gap: 10px; animation: riseIn 0.35s var(--out); }
+    .gate-card__kicker { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--warn); }
+    .gate-card__cmd { font-family: var(--mono); font-size: calc(var(--utterance-size) * 0.96); color: var(--ink); padding: 6px 12px; border-radius: 8px; background: rgb(0 0 0 / 0.35); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gate-card__note { font-size: calc(var(--utterance-size) * 0.86); color: var(--mute); }
+    .fail-card { width: 100%; padding: 14px 20px; border-radius: var(--radius-card); background: rgb(255 106 106 / 0.08); border: 1px solid rgb(255 106 106 / 0.26); display: flex; flex-direction: column; align-items: center; gap: 6px; animation: riseIn 0.32s var(--out); }
+    .fail-card__kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bad); }
+    .fail-card__safe { font-size: calc(var(--utterance-size) * 0.9); color: var(--mute); }
+    .say-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 2px; }
+    .say-chip { appearance: none; border: 1px solid var(--hair); background: var(--wash); color: var(--ink); font-family: var(--font); font-size: var(--chip-size); font-weight: 500; padding: var(--chip-pad-y) var(--chip-pad-x); border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: background 0.16s var(--out), transform 0.28s var(--spring), border-color 0.16s var(--out); }
+    .say-chip:hover { background: rgb(var(--ink-rgb) / 0.14); border-color: rgb(var(--ink-rgb) / 0.22); }
+    .say-chip:active { transform: scale(0.94); }
+    .say-chip--primary { background: var(--ink); color: #000000; border-color: transparent; }
+    .say-chip--primary:hover { background: #FFFFFF; border-color: transparent; }
+    .say-chip--quiet { background: transparent; border-color: transparent; color: var(--mute); }
+    .say-chip--quiet:hover { background: var(--wash); color: var(--ink); }
+    .say-chip__quote { opacity: 0.45; font-family: var(--mono); font-size: 0.85em; }
+    .say-chip--primary .say-chip__quote { opacity: 0.48; }
+    .floor-bar { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; color: var(--faint); }
+    .floor-bar__track { width: 84px; height: 3px; border-radius: 99px; background: var(--hair); overflow: hidden; }
+    .floor-bar__fill { height: 100%; width: 100%; background: var(--ink); transform-origin: left center; transition: transform 0.1s linear; }
+    .voice-echo { position: fixed; top: 18px; right: 22px; z-index: 60; padding: 8px 14px; border-radius: 999px; background: rgb(0 0 0 / 0.78); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--hair); font-family: var(--mono); font-size: 11.5px; color: var(--ink); opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity 0.24s var(--out), transform 0.28s var(--spring); }
+    .voice-echo.is-visible { opacity: 1; transform: translateY(0); }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .dock { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: calc(100vw - 24px); }
+    .dock__row { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 5px; border-radius: 999px; background: rgb(20 20 24 / 0.82); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); border: 1px solid var(--hair); box-shadow: 0 14px 40px rgb(0 0 0 / 0.45); }
+    .dock__sep { width: 1px; height: 18px; background: var(--hair); margin: 0 4px; }
+    .dock__btn { appearance: none; border: 0; background: transparent; color: var(--mute); font-family: var(--font); font-size: 12px; font-weight: 500; height: 30px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: background 0.16s var(--out), color 0.16s var(--out), transform 0.25s var(--spring); white-space: nowrap; }
+    .dock__btn:hover { background: var(--wash); color: var(--ink); }
+    .dock__btn:active { transform: scale(0.94); }
+    .dock__btn[aria-pressed="true"], .dock__btn.is-active { background: var(--ink); color: #000000; }
+    .dock__btn--accent { background: rgb(var(--ink-rgb) / 0.14); color: var(--ink); }
+    .dock__btn--accent:hover { background: rgb(var(--ink-rgb) / 0.22); }
+    .dock__btn--mic-on { background: rgb(242 178 92 / 0.22); color: var(--warn); }
+    .dock__kbd { font-family: var(--mono); font-size: 10px; opacity: 0.55; padding: 1px 4px; border-radius: 4px; border: 1px solid currentColor; }
+    .dock__states { padding: 4px 6px; gap: 2px; }
+    .dock__states .dock__btn { height: 26px; padding: 0 10px; font-size: 11.5px; }
+    .thesis-drawer { position: fixed; top: 46px; right: 18px; width: 340px; max-width: calc(100vw - 36px); padding: 18px 20px; border-radius: 18px; background: rgb(14 14 18 / 0.90); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); border: 1px solid var(--hair); box-shadow: 0 24px 60px rgb(0 0 0 / 0.55); z-index: 55; display: none; flex-direction: column; gap: 12px; font-size: 12.5px; line-height: 1.5; color: var(--mute); }
+    .thesis-drawer.is-open { display: flex; animation: riseIn 0.24s var(--out); }
+    .thesis-drawer h3 { font-size: 14px; font-weight: 600; color: var(--ink); display: flex; align-items: center; justify-content: space-between; }
+    .thesis-drawer strong { color: var(--ink); font-weight: 500; }
+    .thesis-drawer ul { padding-left: 16px; display: flex; flex-direction: column; gap: 7px; }
+    .thesis-drawer code { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border-radius: 4px; background: var(--wash); color: var(--ink); }
+    [data-reduce-motion="true"] *, [data-reduce-motion="true"] *::before, [data-reduce-motion="true"] *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage" data-distance="leanback" data-wallpaper="dark" data-hud-mode="active" data-reduce-motion="false">
+    <header class="menubar">
+      <div class="menubar__left"><span class="menubar__app">Finder</span><span>File</span><span>Edit</span><span>View</span><span>Window</span></div>
+      <div class="menubar__right"><span id="menubar-voice-status">Oko · Hands-Free</span><span>Wi-Fi</span><span>94%</span><span id="menubar-clock">11:47 PM</span></div>
+    </header>
+    <div class="desktop-windows" aria-hidden="true">
+      <section class="win">
+        <div class="win__bar"><div class="win__dots"><span></span><span></span><span></span></div><span>Sources/Voice/Capture/MicrophoneCapture.swift — mac-voice-companion</span></div>
+        <div class="win__body">
+          <div><span class="code-dim">041</span>  <span class="code-accent">actor</span> <span class="code-hi">MicrophoneCapture</span> {</div>
+          <div><span class="code-dim">042</span>      <span class="code-accent">private let</span> engine = AVAudioEngine()</div>
+          <div><span class="code-dim">043</span>      <span class="code-accent">private var</span> endpointWindow: Duration = .milliseconds(1200)</div>
+          <div><span class="code-dim">044</span></div>
+          <div><span class="code-dim">045</span>      <span class="code-accent">func</span> <span class="code-hi">beginHandsFreeSession</span>(distance: AcousticProfile) <span class="code-accent">async throws</span> {</div>
+          <div><span class="code-dim">046</span>          <span class="code-accent">try await</span> recoverIfDeviceChanged()</div>
+          <div><span class="code-dim">047</span>          installBargeInMonitor(threshold: distance.bargeInDb)</div>
+          <div><span class="code-dim">048</span>          <span class="code-dim">// Voice stays live for 6s after playback completes</span></div>
+          <div><span class="code-dim">049</span>          floorHoldTask = Task { <span class="code-accent">try await</span> holdOpenFloor(.seconds(6)) }</div>
+          <div><span class="code-dim">050</span>      }</div>
+          <div><span class="code-dim">051</span></div>
+          <div><span class="code-dim">052</span>      <span class="code-accent">func</span> <span class="code-hi">handleRouteChange</span>(_ note: Notification) {</div>
+          <div><span class="code-dim">053</span>          <span class="code-warn">// Keep partial utterance intact during AirPods handoff</span></div>
+          <div><span class="code-dim">054</span>          logger.info("Audio route changed; preserving buffer")</div>
+          <div><span class="code-dim">055</span>      }</div>
+          <div><span class="code-dim">056</span>  }</div>
+        </div>
+      </section>
+      <section class="win">
+        <div class="win__bar"><div class="win__dots"><span></span><span></span><span></span></div><span>Downloads — 16 items</span></div>
+        <div class="win__body">
+          <div class="finder-list" id="finder-list">
+            <div class="finder-row" data-group="invoices"><span>Q4-AWS-Invoice.pdf</span><span class="finder-meta">412 KB</span></div>
+            <div class="finder-row" data-group="images"><span>Notch-Glass-Study.png</span><span class="finder-meta">2.4 MB</span></div>
+            <div class="finder-row" data-group="installers"><span>Ghostty-1.1.3.dmg</span><span class="finder-meta">38 MB</span></div>
+            <div class="finder-row" data-group="invoices"><span>Stripe-Payout-Nov.pdf</span><span class="finder-meta">188 KB</span></div>
+            <div class="finder-row" data-group="images"><span>Oko-Eyes-Parity.png</span><span class="finder-meta">1.9 MB</span></div>
+            <div class="finder-row" data-group="pending"><span>model-weights.crdownload</span><span class="finder-meta">In progress</span></div>
+            <div class="finder-row" data-group="invoices"><span>Linear-Receipt-2026.pdf</span><span class="finder-meta">94 KB</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="room-scrim"></div>
+    <div class="voice-echo" id="voice-echo"></div>
+    <main class="hud-anchor" aria-live="polite">
+      <section class="hud" id="hud" data-mode="active">
+        <div class="hud__glass"></div>
+        <div class="hud__inner">
+          <div class="hud__band">
+            <div class="band__pill"><span class="band__eye-dot" id="band-dot" data-tone="live"></span><span id="band-left">HANDS-FREE · ARMED</span></div>
+            <div class="band__right band__hide-sleep"><span id="band-distance">2.0M · LEAN-BACK</span><span id="band-mic">SIM VOICE</span></div>
+          </div>
+          <div class="hud__eyes-stage" id="eyes-stage" title="Click eyes to wake or barge in (Space)"><canvas id="oko-eyes" width="420" height="190"></canvas></div>
+          <div class="horizon-wrap"><canvas id="acoustic-horizon" width="1200" height="44"></canvas></div>
+          <div class="hud__stage" id="hud-stage">
+            <div class="context-whisper" id="context-whisper"></div>
+            <div class="teleprompter" id="teleprompter"></div>
+            <div id="stage-slot"></div>
+            <div class="say-chips" id="say-chips"></div>
+            <div class="floor-bar" id="floor-bar" hidden><span id="floor-label">FLOOR OPEN · SPEAK WITHOUT WAKE WORD</span><div class="floor-bar__track"><div class="floor-bar__fill" id="floor-fill"></div></div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <aside class="thesis-drawer" id="thesis-drawer">
+      <h3><span>v2 Thesis · Hands-Free HUD</span><button class="dock__btn" id="close-thesis" style="height:24px;padding:0 8px;">Esc</button></h3>
+      <p><strong>The notch unfurls to match your distance.</strong> Away from the keyboard, 13 pt chat history and hover controls disappear. Oko becomes a calm, high-contrast voice stage built strictly from <code>SIGNATURE.md</code>.</p>
+      <ul>
+        <li><strong>Distance-Scaled Aperture:</strong> Morphs cleanly across <code>0.8m Desk</code>, <code>2.0m Lean-Back</code>, and <code>3.5m Across Room</code> — scaling eye height (26→72 px), teleprompter type (17→42 px), and room scrim.</li>
+        <li><strong>Pause-to-Send Horizon:</strong> A single acoustic line shows live voice energy, then sweeps quietly over 1.2 s of silence so you always know whether Oko is still waiting or about to act.</li>
+        <li><strong>Word-Synced Teleprompter &amp; Barge-In:</strong> Spoken replies highlight word-by-word at room scale. Speaking (or pressing <code>Space</code>) ducks playback immediately with the twin-bar <code>interrupted</code> act — never red.</li>
+        <li><strong>Voice-Only Permission Gates:</strong> Amber light rises through both eyes and never times out into a yes. Say-it pills show exact spoken grants (<code>"Allow once"</code>, <code>"Not now"</code>) that collapse into a one-line receipt.</li>
+      </ul>
+    </aside>
+    <nav class="dock" aria-label="Prototype controls">
+      <div class="dock__row">
+        <button class="dock__btn dock__btn--accent" id="btn-barge"><span id="barge-label">Speak / Barge In</span><span class="dock__kbd">Space</span></button>
+        <div class="dock__sep"></div>
+        <button class="dock__btn" data-dist="desk" aria-pressed="false">0.8m Desk</button>
+        <button class="dock__btn" data-dist="leanback" aria-pressed="true">2.0m Lean-Back</button>
+        <button class="dock__btn" data-dist="room" aria-pressed="false">3.5m Room</button>
+        <div class="dock__sep"></div>
+        <button class="dock__btn" id="btn-play-turn">▶ Full Turn</button>
+        <button class="dock__btn" id="btn-play-gate">▶ Permission Gate</button>
+        <button class="dock__btn" id="btn-play-barge">▶ Barge-In Demo</button>
+        <div class="dock__sep"></div>
+        <button class="dock__btn" id="btn-mic" aria-pressed="false">Live Mic</button>
+        <button class="dock__btn" id="btn-wall" aria-pressed="false">Light Desktop</button>
+        <button class="dock__btn" id="btn-motion" aria-pressed="false">Reduce Motion</button>
+        <button class="dock__btn" id="btn-thesis" aria-pressed="false">Thesis</button>
+      </div>
+      <div class="dock__row dock__states">
+        <button class="dock__btn" data-state="sleep">Sleep</button>
+        <button class="dock__btn" data-state="idle">Armed</button>
+        <button class="dock__btn" data-state="listening">Listening</button>
+        <button class="dock__btn" data-state="endpointing">Pause-to-Send</button>
+        <button class="dock__btn" data-state="working">Working</button>
+        <button class="dock__btn" data-state="speaking">Speaking</button>
+        <button class="dock__btn" data-state="access">Access Gate</button>
+        <button class="dock__btn" data-state="doze">Doze 45s</button>
+        <button class="dock__btn" data-state="interrupted">Interrupted</button>
+        <button class="dock__btn" data-state="failed">Failed</button>
+      </div>
+    </nav>
+  </div>
+  <script>
+    (() => {
+      const INK = [244, 243, 238], hexRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)), lerp = (a, b, t) => a + (b - a) * t, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+      const TONES = { attention: { colors: ['#FFE08F', '#F5B04C', '#FF8B4A', '#F5B04C'].map(hexRgb), drift: -0.45 }, failure: { colors: ['#FFA48C', '#FF5A62', '#EE4468', '#FF5A62'].map(hexRgb), drift: 0.26 } };
+      class Spring { constructor(x, omega = 18, zeta = 0.72) { this.x = x; this.v = 0; this.target = x; this.omega = omega; this.zeta = zeta; } step(dt) { const w = this.omega; this.v += (-2 * this.zeta * w * this.v - w * w * (this.x - this.target)) * dt; this.x += this.v * dt; } }
+      const eyeCanvas = document.getElementById('oko-eyes'), ectx = eyeCanvas.getContext('2d');
+      const eyeRig = { state: 'speaking', tool: 'files', act: null, actClock: 0, clock: 0, blinkTimer: 2.8, blinkPhase: 0, gazeX: new Spring(0, 11, 0.8), gazeY: new Spring(0, 11, 0.8), leftW: new Spring(0.62, 18, 0.72), leftH: new Spring(1.0, 18, 0.72), rightW: new Spring(0.62, 18, 0.72), rightH: new Spring(1.0, 18, 0.72), leftY: new Spring(0, 18, 0.72), rightY: new Spring(0, 18, 0.72), gap: new Spring(1.10, 16, 0.75), lid: new Spring(0, 20, 0.85), smile: new Spring(0, 16, 0.72), pauseBar: new Spring(0, 24, 0.78), toneAmt: new Spring(0, 8, 0.9), toneKey: null, voiceLevel: 0, pointerX: 0, pointerY: 0, reduceMotion: false };
+      const triggerAct = (name) => { eyeRig.act = name; eyeRig.actClock = 0; };
+      function setEyeState(nextState, tool = 'files') {
+        eyeRig.state = nextState; eyeRig.tool = tool;
+        if (nextState === 'access' || nextState === 'doze') { eyeRig.toneKey = 'attention'; eyeRig.toneAmt.target = 1; }
+        else if (nextState === 'failed') { eyeRig.toneKey = 'failure'; eyeRig.toneAmt.target = 1; }
+        else eyeRig.toneAmt.target = 0;
+        if (!eyeRig.reduceMotion && nextState !== 'sleep' && nextState !== 'failed') { eyeRig.leftH.v += 2.2; eyeRig.rightH.v += 2.2; }
+      }
+      function sampleToneGradient(ctx, w, h, toneKey, amount, clock) {
+        if (!toneKey || amount <= 0.01) return `rgb(${INK[0]}, ${INK[1]}, ${INK[2]})`;
+        const tone = TONES[toneKey], grad = ctx.createLinearGradient(w * 0.35, 0, w * 0.65, h), shift = eyeRig.reduceMotion ? 0 : (clock * tone.drift) % 1, n = tone.colors.length;
+        for (let i = 0; i <= 4; i++) {
+          const stop = i / 4, phase = ((stop - shift) % 1 + 1) % 1, idx = phase * n, c0 = tone.colors[Math.floor(idx) % n], c1 = tone.colors[(Math.floor(idx) + 1) % n], frac = idx - Math.floor(idx);
+          grad.addColorStop(stop, `rgb(${Math.round(lerp(INK[0], lerp(c0[0], c1[0], frac), amount))}, ${Math.round(lerp(INK[1], lerp(c0[1], c1[1], frac), amount))}, ${Math.round(lerp(INK[2], lerp(c0[2], c1[2], frac), amount))})`);
+        }
+        return grad;
+      }
+      function drawRoundedEye(ctx, cx, cy, w, h, radius, lidAmt, smileAmt, isBar) {
+        ctx.save(); ctx.translate(cx, cy);
+        if (isBar > 0.5) { const bw = Math.max(10, w * 0.42), bh = Math.max(26, h * 0.96); ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, bw / 2); ctx.fill(); ctx.restore(); return; }
+        if (smileAmt > 0.25) { ctx.lineWidth = Math.max(12, w * 0.36); ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, h * 0.16, w * 0.52, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); ctx.restore(); return; }
+        const rx = Math.max(4, w / 2), ry = Math.max(3, h / 2), r = Math.min(radius, rx, ry);
+        ctx.beginPath(); ctx.roundRect(-rx, -ry, rx * 2, ry * 2, r); ctx.fill();
+        if (lidAmt > 0.02) { ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.rect(-rx - 4, -ry - 4, rx * 2 + 8, ry * 2 * clamp(lidAmt, 0, 0.86) + 4); ctx.fill(); }
+        ctx.restore();
+      }
+      function stepEyes(dt, simVoiceLevel) {
+        const rm = eyeRig.reduceMotion; eyeRig.clock += dt; const t = eyeRig.clock; eyeRig.voiceLevel = simVoiceLevel;
+        let lw = 0.62, lh = 1.0, rw = 0.62, rh = 1.0, ly = 0, ry = 0, gap = 1.10, gx = 0, gy = 0, lid = 0, smile = 0, bar = 0;
+        if (!rm && (eyeRig.state === 'idle' || eyeRig.state === 'endpointing')) {
+          eyeRig.blinkTimer -= dt; if (eyeRig.blinkTimer <= 0) { eyeRig.blinkPhase = 0.19; eyeRig.blinkTimer = 2.6 + Math.random() * 3.4; }
+          if (eyeRig.blinkPhase > 0) { eyeRig.blinkPhase = Math.max(0, eyeRig.blinkPhase - dt); const bp = eyeRig.blinkPhase / 0.19, closeAmt = bp > 0.55 ? (1 - bp) / 0.45 : bp / 0.55; lh *= lerp(1, 0.08, closeAmt); rh *= lerp(1, 0.08, closeAmt); }
+        }
+        const breath = rm ? 0 : Math.sin(t * 1.45) * 0.035;
+        switch (eyeRig.state) {
+          case 'sleep': lw = 0.72; rw = 0.72; lh = 0.11 + (rm ? 0 : Math.sin(t * 0.9) * 0.02); rh = lh; gy = 0.25; break;
+          case 'idle': lh += breath; rh += breath; gx = rm ? 0 : eyeRig.pointerX * 0.35 + Math.sin(t * 0.42) * 0.12; gy = rm ? 0 : eyeRig.pointerY * 0.22; break;
+          case 'listening': { const v = rm ? 0.35 : simVoiceLevel, round = 0.74 + v * 0.28; lw = round; rw = round; lh = round * 1.02; rh = round * 1.02; gap = 1.06 + v * 0.08; gy = rm ? 0 : (v < 0.12 ? Math.sin(t * 3.2) * 0.08 : -0.05); break; }
+          case 'endpointing': lw = 0.74; rw = 0.74; lh = 0.80 + breath; rh = 0.80 + breath; gy = -0.04; break;
+          case 'working': {
+            if (rm) { lw = 0.56; rw = 0.56; lh = 0.82; rh = 0.82; }
+            else if (eyeRig.tool === 'search') { lw = 0.68; lh = 0.14; rw = 0.82; rh = 0.82; gx = Math.sin(t * 2.1) * 0.45; gy = Math.cos(t * 1.4) * 0.22; }
+            else if (eyeRig.tool === 'terminal') { lw = 0.52; lh = 0.86; rw = 0.34; rh = (Math.sin(t * 6.5) > -0.15) ? 0.92 : 0.14; gx = 0.18; }
+            else if (eyeRig.tool === 'files') { lw = 0.54; rw = 0.54; lh = 0.88; rh = 0.88; gx = Math.sin(t * 3.2) * 0.42; gy = 0.14 + Math.cos(t * 6.4) * 0.08; }
+            else { lw = 0.58; rw = 0.58; lh = 0.94; rh = 0.94; gx = 0.36 + Math.sin(t * 1.1) * 0.14; gy = -0.32; }
+            break;
+          }
+          case 'speaking': { const vL = rm ? 0.25 : simVoiceLevel, vR = rm ? 0.25 : Math.max(0, Math.sin(t * 10.5 - 0.85) * 0.5 + 0.5) * simVoiceLevel; lw = 0.60 - vL * 0.06; rw = 0.60 - vR * 0.06; lh = 0.92 + vL * 0.30; rh = 0.92 + vR * 0.30; ly = -vL * 0.06; ry = -vR * 0.06; break; }
+          case 'access': gy = (rm ? 0 : Math.sin(t * 1.65)) > 0.25 ? 0.36 : -0.06; lw = 0.64; rw = 0.64; lh = 1.04 + breath; rh = 1.04 + breath; break;
+          case 'doze': { const cycle = rm ? 0.5 : (t % 5.2) / 5.2; if (cycle < 0.72) { lid = 0.38 + cycle * 0.45; gy = 0.15 + cycle * 0.32; lh = 0.86; rh = 0.86; } else if (cycle < 0.84) { lid = 0; gy = -0.14; lh = 1.15; rh = 1.15; } else { lid = 0.08; gx = Math.sin((cycle - 0.84) * 38) * 0.35; gy = 0.02; } break; }
+          case 'interrupted': bar = 1; lw = 0.45; rw = 0.45; lh = 0.95; rh = 0.95; break;
+          case 'failed': lw = 0.68; rw = 0.68; lh = 0.54; rh = 0.54; lid = 0.32; gy = 0.24; break;
+        }
+        if (eyeRig.act && !rm) {
+          eyeRig.actClock += dt;
+          if (eyeRig.act === 'done') { if (eyeRig.actClock < 0.95) { smile = 1; ly = -0.10; ry = -0.10; } else eyeRig.act = null; }
+          else if (eyeRig.act === 'allowed') { if (eyeRig.actClock < 0.75) gy = Math.sin(eyeRig.actClock * Math.PI * 5.2) * 0.28; else eyeRig.act = null; }
+          else if (eyeRig.act === 'interrupted') { if (eyeRig.actClock < 0.55) bar = 1; else eyeRig.act = null; }
+        }
+        eyeRig.leftW.target = lw; eyeRig.leftH.target = lh; eyeRig.rightW.target = rw; eyeRig.rightH.target = rh; eyeRig.leftY.target = ly; eyeRig.rightY.target = ry; eyeRig.gap.target = gap; eyeRig.gazeX.target = gx; eyeRig.gazeY.target = gy; eyeRig.lid.target = lid; eyeRig.smile.target = smile; eyeRig.pauseBar.target = bar;
+        [eyeRig.leftW, eyeRig.leftH, eyeRig.rightW, eyeRig.rightH, eyeRig.leftY, eyeRig.rightY, eyeRig.gap, eyeRig.gazeX, eyeRig.gazeY, eyeRig.lid, eyeRig.smile, eyeRig.pauseBar, eyeRig.toneAmt].forEach((s) => s.step(dt));
+        const W = eyeCanvas.width, H = eyeCanvas.height; ectx.clearRect(0, 0, W, H);
+        const unit = 86, gxPx = eyeRig.gazeX.x * 38, gyPx = eyeRig.gazeY.x * 26, halfGap = (eyeRig.gap.x * unit) / 2;
+        const fillStyle = sampleToneGradient(ectx, W, H, eyeRig.toneKey, eyeRig.toneAmt.x, t);
+        ectx.fillStyle = fillStyle; ectx.strokeStyle = fillStyle; ectx.globalAlpha = eyeRig.state === 'sleep' ? 0.42 : 1;
+        const lWpx = eyeRig.leftW.x * unit * (1 - Math.max(0, -eyeRig.gazeX.x) * 0.14), lHpx = eyeRig.leftH.x * unit * (1 - Math.max(0, eyeRig.gazeY.x) * 0.12);
+        const rWpx = eyeRig.rightW.x * unit * (1 - Math.max(0, eyeRig.gazeX.x) * 0.14), rHpx = eyeRig.rightH.x * unit * (1 - Math.max(0, eyeRig.gazeY.x) * 0.12);
+        drawRoundedEye(ectx, W / 2 - halfGap + gxPx, H / 2 + gyPx + eyeRig.leftY.x * unit, lWpx, lHpx, lWpx / 2, eyeRig.lid.x, eyeRig.smile.x, eyeRig.pauseBar.x);
+        drawRoundedEye(ectx, W / 2 + halfGap + gxPx, H / 2 + gyPx + eyeRig.rightY.x * unit, rWpx, rHpx, rWpx / 2, eyeRig.lid.x, eyeRig.smile.x, eyeRig.pauseBar.x);
+        ectx.globalAlpha = 1;
+      }
+      const hCanvas = document.getElementById('acoustic-horizon'), hctx = hCanvas.getContext('2d');
+      let endpointProgress = 0, playbackProgress = 0;
+      function drawHorizon(t, voiceLevel) {
+        const W = hCanvas.width, H = hCanvas.height, mid = H / 2; hctx.clearRect(0, 0, W, H);
+        hctx.strokeStyle = 'rgba(244, 243, 238, 0.12)'; hctx.lineWidth = 2; hctx.beginPath(); hctx.moveTo(0, mid); hctx.lineTo(W, mid); hctx.stroke();
+        const st = eyeRig.state, rm = eyeRig.reduceMotion;
+        if (st === 'listening') {
+          hctx.strokeStyle = 'rgba(244, 243, 238, 0.88)'; hctx.lineWidth = 3; hctx.beginPath(); const amp = rm ? 3 : (3 + voiceLevel * 15);
+          for (let x = 0; x <= W; x += 6) { const norm = x / W, y = mid + (rm ? 0 : Math.sin(norm * 18 - t * 9.5) * Math.cos(norm * 7 + t * 3.1) * amp * Math.sin(norm * Math.PI)); if (x === 0) hctx.moveTo(x, y); else hctx.lineTo(x, y); }
+          hctx.stroke();
+        } else if (st === 'endpointing') { const span = (W / 2) * clamp(endpointProgress, 0.04, 1); hctx.strokeStyle = 'rgba(244, 243, 238, 0.92)'; hctx.lineWidth = 3.5; hctx.lineCap = 'round'; hctx.beginPath(); hctx.moveTo(W / 2 - span, mid); hctx.lineTo(W / 2 + span, mid); hctx.stroke(); }
+        else if (st === 'working') { const cx = rm ? W / 2 : ((t * 0.48) % 1) * W, grad = hctx.createLinearGradient(cx - 180, 0, cx + 180, 0); grad.addColorStop(0, 'rgba(244, 243, 238, 0)'); grad.addColorStop(0.5, 'rgba(244, 243, 238, 0.75)'); grad.addColorStop(1, 'rgba(244, 243, 238, 0)'); hctx.strokeStyle = grad; hctx.lineWidth = 3; hctx.beginPath(); hctx.moveTo(0, mid); hctx.lineTo(W, mid); hctx.stroke(); }
+        else if (st === 'speaking') { hctx.strokeStyle = 'rgba(244, 243, 238, 0.90)'; hctx.lineWidth = 3.5; hctx.lineCap = 'round'; hctx.beginPath(); hctx.moveTo(0, mid); hctx.lineTo(W * clamp(playbackProgress, 0.02, 1), mid); hctx.stroke(); }
+        else if (st === 'access' || st === 'doze') { hctx.strokeStyle = `rgba(242, 178, 92, ${rm ? 0.65 : 0.45 + Math.sin(t * 2.4) * 0.25})`; hctx.lineWidth = 3; hctx.beginPath(); hctx.moveTo(W * 0.18, mid); hctx.lineTo(W * 0.82, mid); hctx.stroke(); }
+        else if (st === 'failed') { hctx.strokeStyle = 'rgba(255, 106, 106, 0.78)'; hctx.lineWidth = 3; hctx.beginPath(); hctx.moveTo(W * 0.22, mid); hctx.lineTo(W * 0.78, mid); hctx.stroke(); }
+      }
+      let liveMicActive = false, micAnalyser = null, micData = null, micStream = null;
+      const btnMic = document.getElementById('btn-mic'), bandMic = document.getElementById('band-mic');
+      async function toggleLiveMic() {
+        if (liveMicActive) { if (micStream) micStream.getTracks().forEach((tr) => tr.stop()); micStream = null; micAnalyser = null; liveMicActive = false; btnMic.setAttribute('aria-pressed', 'false'); btnMic.classList.remove('dock__btn--mic-on'); bandMic.textContent = 'SIM VOICE'; return; }
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true }); const ac = new (window.AudioContext || window.webkitAudioContext)(), src = ac.createMediaStreamSource(micStream);
+          micAnalyser = ac.createAnalyser(); micAnalyser.fftSize = 256; src.connect(micAnalyser); micData = new Uint8Array(micAnalyser.frequencyBinCount);
+          liveMicActive = true; btnMic.setAttribute('aria-pressed', 'true'); btnMic.classList.add('dock__btn--mic-on'); bandMic.textContent = 'LIVE MIC'; applyState('listening'); showEcho('Live microphone connected — speak to drive Oko’s eyes');
+        } catch (err) { showEcho('Mic unavailable here — continuing with simulated voice'); }
+      }
+      function readVoiceLevel(t) {
+        if (liveMicActive && micAnalyser && micData) { micAnalyser.getByteTimeDomainData(micData); let sum = 0; for (let i = 0; i < micData.length; i++) { const v = (micData[i] - 128) / 128; sum += v * v; } return clamp(Math.sqrt(sum / micData.length) * 5.2, 0, 1); }
+        if (eyeRig.state === 'listening') return clamp(0.28 + Math.sin(t * 7.2) * 0.24 + Math.sin(t * 15.3) * 0.22 + Math.cos(t * 3.1) * 0.14, 0.05, 0.95);
+        if (eyeRig.state === 'speaking') return clamp(0.32 + Math.sin(t * 10.5) * 0.28 + Math.sin(t * 19.1) * 0.18, 0.06, 0.92);
+        return 0;
+      }
+      const stageEl = document.getElementById('stage'), hudEl = document.getElementById('hud'), bandDot = document.getElementById('band-dot'), bandLeft = document.getElementById('band-left'), bandDistance = document.getElementById('band-distance');
+      const whisperEl = document.getElementById('context-whisper'), promptEl = document.getElementById('teleprompter'), slotEl = document.getElementById('stage-slot'), chipsEl = document.getElementById('say-chips'), floorBar = document.getElementById('floor-bar'), floorFill = document.getElementById('floor-fill'), voiceEcho = document.getElementById('voice-echo');
+      const finderRows = [...document.querySelectorAll('.finder-row')];
+      let activeTimers = [], activeIntervals = [], floorInterval = null;
+      function clearTimeline() { activeTimers.forEach(clearTimeout); activeIntervals.forEach(clearInterval); if (floorInterval) clearInterval(floorInterval); activeTimers = []; activeIntervals = []; floorInterval = null; floorBar.hidden = true; }
+      function showEcho(text) { voiceEcho.textContent = text; voiceEcho.classList.add('is-visible'); clearTimeout(voiceEcho._t); voiceEcho._t = setTimeout(() => voiceEcho.classList.remove('is-visible'), 2400); }
+      const ICONS = {
+        files: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2H4.5A1.5 1.5 0 0 0 3 3.5v9A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5V5.5L9.5 2Z"/><path d="M9.5 2v3.5H13"/><path d="M5.5 9h5M5.5 11.5h3.5"/></svg>`,
+        terminal: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5l3 3-3 3"/><path d="M8.5 11h4"/></svg>`,
+        search: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2L13.5 13.5"/></svg>`
+      };
+      function renderChips(list) {
+        chipsEl.innerHTML = '';
+        list.forEach((item) => {
+          const btn = document.createElement('button'); btn.className = 'say-chip' + (item.primary ? ' say-chip--primary' : '') + (item.quiet ? ' say-chip--quiet' : '');
+          btn.innerHTML = `<span class="say-chip__quote">“</span><span>${item.label}</span><span class="say-chip__quote">”</span>`;
+          btn.addEventListener('click', () => { showEcho(`Heard: “${item.label}”`); if (item.onSay) item.onSay(); }); chipsEl.appendChild(btn);
+        });
+      }
+      const highlightFinder = (group) => finderRows.forEach((r) => r.classList.toggle('is-active', !!group && r.dataset.group === group));
+      const markDockState = (state) => document.querySelectorAll('.dock__states .dock__btn').forEach((b) => b.classList.toggle('is-active', b.dataset.state === state));
+      function startFloorHold(seconds = 6) {
+        floorBar.hidden = false; const start = performance.now(); floorFill.style.transform = 'scaleX(1)';
+        floorInterval = setInterval(() => { const rem = clamp(1 - (performance.now() - start) / 1000 / seconds, 0, 1); floorFill.style.transform = `scaleX(${rem})`; if (rem <= 0) { clearInterval(floorInterval); floorBar.hidden = true; bandLeft.textContent = 'HANDS-FREE · ARMED'; } }, 50);
+      }
+      function animateSpokenReply(text, whisperText, onComplete) {
+        whisperEl.textContent = whisperText || ''; slotEl.innerHTML = '';
+        promptEl.innerHTML = text.split(' ').map((w, i) => `<span class="w is-upcoming" data-idx="${i}">${w} </span>`).join('');
+        const spans = [...promptEl.querySelectorAll('.w')]; let idx = 0; playbackProgress = 0;
+        renderChips([{ label: 'Stop', onSay: () => applyState('interrupted') }, { label: 'Repeat', quiet: true, onSay: () => applyState('speaking') }, { label: 'Show in Finder', quiet: true, onSay: () => { highlightFinder('invoices'); showEcho('Opened Downloads in Finder'); } }]);
+        const iv = setInterval(() => {
+          if (idx >= spans.length) { clearInterval(iv); playbackProgress = 1; triggerAct('done'); setEyeState('idle'); bandLeft.textContent = 'FLOOR OPEN · 6S'; startFloorHold(6); if (onComplete) onComplete(); return; }
+          spans.forEach((s, i) => { s.classList.remove('is-upcoming', 'is-current', 'is-spoken'); s.classList.add(i < idx ? 'is-spoken' : i === idx ? 'is-current' : 'is-upcoming'); });
+          playbackProgress = (idx + 1) / spans.length; idx++;
+        }, eyeRig.reduceMotion ? 40 : 175);
+        activeIntervals.push(iv);
+      }
+      function applyState(state, opts = {}) {
+        clearTimeline(); highlightFinder(null); markDockState(state);
+        const isSleep = state === 'sleep'; stageEl.dataset.hudMode = isSleep ? 'sleep' : 'active'; hudEl.dataset.mode = isSleep ? 'sleep' : 'active';
+        setEyeState(state, opts.tool || 'files'); slotEl.innerHTML = ''; chipsEl.innerHTML = '';
+        switch (state) {
+          case 'sleep': bandDot.dataset.tone = ''; bandLeft.textContent = 'HEY OKO · STANDBY'; whisperEl.textContent = ''; promptEl.textContent = ''; break;
+          case 'idle': bandDot.dataset.tone = 'live'; bandLeft.textContent = 'HANDS-FREE · ARMED'; whisperEl.textContent = 'Say “Hey Oko” or press Space from anywhere in the room.'; promptEl.textContent = 'Listening for your voice.'; renderChips([{ label: 'Clean up Downloads', primary: true, onSay: () => runFullTurnScenario() }, { label: 'Run auth tests', onSay: () => runGateScenario() }, { label: 'Go to sleep', quiet: true, onSay: () => applyState('sleep') }]); break;
+          case 'listening': {
+            bandDot.dataset.tone = 'live'; bandLeft.textContent = 'LISTENING · HANDS-FREE'; whisperEl.textContent = opts.whisper || 'Previous: “Grouped 14 downloads into three folders.”';
+            const phrase = opts.phrase || 'Sort the new files in Downloads and leave unfinished downloads alone', words = phrase.split(' '); promptEl.innerHTML = ''; let i = 0;
+            const iv = setInterval(() => {
+              if (i >= words.length) { clearInterval(iv); if (opts.autoEndpoint) activeTimers.push(setTimeout(() => applyState('endpointing', { phrase, onSent: opts.onSent }), 320)); return; }
+              const prev = promptEl.querySelector('.is-tentative'); if (prev) prev.classList.remove('is-tentative');
+              const sp = document.createElement('span'); sp.className = 'w is-live-in is-tentative'; sp.textContent = words[i++] + ' '; promptEl.appendChild(sp);
+            }, eyeRig.reduceMotion ? 30 : 155);
+            activeIntervals.push(iv); renderChips([{ label: 'Send now', primary: true, onSay: () => applyState('working') }, { label: 'Cancel', quiet: true, onSay: () => applyState('interrupted') }]); break;
+          }
+          case 'endpointing': {
+            bandDot.dataset.tone = 'live'; bandLeft.textContent = 'PAUSE DETECTED · SENDING IN 1.2S'; whisperEl.textContent = 'Keep talking to hold the floor.'; promptEl.textContent = opts.phrase || 'Sort the new files in Downloads and leave unfinished downloads alone.';
+            endpointProgress = 0; const start = performance.now();
+            const iv = setInterval(() => { endpointProgress = clamp((performance.now() - start) / 1200, 0, 1); if (endpointProgress >= 1) { clearInterval(iv); if (opts.onSent) opts.onSent(); else applyState('working'); } }, 30);
+            activeIntervals.push(iv); renderChips([{ label: 'Hold thought', onSay: () => applyState('listening', { phrase: 'Actually also check invoices from November' }) }, { label: 'Cancel', quiet: true, onSay: () => applyState('interrupted') }]); break;
+          }
+          case 'working': {
+            bandDot.dataset.tone = 'live'; whisperEl.textContent = opts.whisper || '“Sort the new files in Downloads and leave unfinished downloads alone.”'; promptEl.textContent = '';
+            const steps = opts.steps || [{ tool: 'search', icon: 'search', verb: 'Scanning', target: '~/Downloads (16 items)', group: 'invoices' }, { tool: 'files', icon: 'files', verb: 'Grouping', target: 'Images, Invoices, Installers', group: 'images' }, { tool: 'terminal', icon: 'terminal', verb: 'Verifying', target: '2 .crdownload files untouched', group: 'pending' }];
+            let sIdx = 0;
+            const showStep = () => { const s = steps[sIdx % steps.length]; setEyeState('working', s.tool); highlightFinder(s.group); bandLeft.textContent = `WORKING · STEP ${sIdx + 1} OF ${steps.length}`; slotEl.innerHTML = `<div class="tool-ticker"><span class="tool-ticker__icon">${ICONS[s.icon]}</span><span>${s.verb}</span><span class="tool-ticker__target">${s.target}</span></div>`; };
+            showStep(); const iv = setInterval(() => { sIdx++; if (sIdx >= steps.length) { clearInterval(iv); if (opts.onDone) opts.onDone(); return; } showStep(); }, 1350);
+            activeIntervals.push(iv); renderChips([{ label: 'Stop', onSay: () => applyState('interrupted') }]); break;
+          }
+          case 'speaking': bandDot.dataset.tone = 'live'; bandLeft.textContent = 'SPEAKING · SAY ANYTHING TO INTERRUPT'; animateSpokenReply(opts.reply || 'Sorted fourteen files in Downloads into Images, Invoices, and Installers. Left two unfinished downloads where they were.', opts.whisper || '“Sort the new files in Downloads and leave unfinished downloads alone.”', opts.onComplete); break;
+          case 'access': bandDot.dataset.tone = 'warn'; bandLeft.textContent = 'NEEDS YOU · WAITS UNTIL YOU ANSWER'; whisperEl.textContent = '“Clear the stale build cache and run the auth test suite.”'; promptEl.textContent = 'Allow Terminal to clear the build folder?'; slotEl.innerHTML = `<div class="gate-card"><div class="gate-card__kicker">ACCESS REQUEST · NEVER TIMES OUT INTO YES</div><div class="gate-card__cmd">rm -rf .build/DerivedData && swift test --filter AuthTests</div><div class="gate-card__note">Project sources and git history stay untouched.</div></div>`; renderChips([{ label: 'Allow once', primary: true, onSay: () => { triggerAct('allowed'); applyState('working', { whisper: 'Allowed once · Running auth test suite', steps: [{ tool: 'terminal', icon: 'terminal', verb: 'Running', target: 'swift test --filter AuthTests', group: null }], onDone: () => applyState('speaking', { whisper: 'Allowed once · Terminal', reply: 'Cleared DerivedData and ran eighteen auth tests. All eighteen passed in four seconds.' }) }); } }, { label: 'Always', onSay: () => { triggerAct('allowed'); showEcho('Granted for this project'); applyState('speaking', { whisper: 'Allowed always · Terminal', reply: 'Cleared DerivedData and ran eighteen auth tests. All eighteen passed.' }); } }, { label: 'Not now', quiet: true, onSay: () => applyState('speaking', { whisper: 'Declined · Build folder untouched', reply: 'Skipped clearing the build folder. Nothing was changed.' }) }]); break;
+          case 'doze': bandDot.dataset.tone = 'warn'; bandLeft.textContent = 'WAITING 45S · STILL NEEDS YOUR ANSWER'; whisperEl.textContent = 'Eyes doze beside amber after 45 seconds — speak to wake.'; promptEl.textContent = 'Allow Terminal to clear the build folder?'; slotEl.innerHTML = `<div class="gate-card"><div class="gate-card__kicker">STILL WAITING · WILL NOT AUTO-APPROVE</div><div class="gate-card__cmd">rm -rf .build/DerivedData && swift test --filter AuthTests</div></div>`; renderChips([{ label: 'Allow once', primary: true, onSay: () => applyState('access') }, { label: 'Not now', quiet: true, onSay: () => applyState('idle') }]); break;
+          case 'interrupted': bandDot.dataset.tone = 'live'; bandLeft.textContent = 'INTERRUPTED · LISTENING FOR NEW DIRECTION'; whisperEl.textContent = 'Stopped cleanly — never an error.'; promptEl.textContent = 'Stopped. What instead?'; triggerAct('interrupted'); renderChips([{ label: 'Just summarize invoices', primary: true, onSay: () => runBargeFollowup() }, { label: 'Never mind', quiet: true, onSay: () => applyState('idle') }]); break;
+          case 'failed': bandDot.dataset.tone = 'bad'; bandLeft.textContent = 'VOICE INPUT INTERRUPTED'; whisperEl.textContent = '“Send the Q4 summary to Priya.”'; promptEl.textContent = 'AirPods microphone disconnected mid-sentence.'; slotEl.innerHTML = `<div class="fail-card"><div class="fail-card__kicker">MIC ROUTE LOST · BUILT-IN MIC READY</div><div class="fail-card__safe">Your partial request is kept and nothing was sent.</div></div>`; renderChips([{ label: 'Retry with Mac mic', primary: true, onSay: () => applyState('listening', { phrase: 'Send the Q4 summary to Priya' }) }, { label: 'Dismiss', quiet: true, onSay: () => applyState('idle') }]); break;
+        }
+      }
+      const runFullTurnScenario = () => applyState('listening', { phrase: 'Sort the new files in Downloads and leave unfinished downloads alone', autoEndpoint: true, onSent: () => applyState('working', { onDone: () => applyState('speaking') }) });
+      const runGateScenario = () => applyState('listening', { whisper: 'Hands-free terminal check', phrase: 'Clear the stale build cache and run the auth test suite', autoEndpoint: true, onSent: () => applyState('access') });
+      const runBargeFollowup = () => applyState('listening', { whisper: 'New direction after barge-in', phrase: 'Just tell me the total of the November invoices', autoEndpoint: true, onSent: () => applyState('speaking', { whisper: '“Just tell me the total of the November invoices.”', reply: 'Three November invoices in Downloads total six hundred ninety-four dollars.' }) });
+      function runBargeDemo() {
+        applyState('speaking', { whisper: '“Read me the full changelog from this morning’s pull request.”', reply: 'Pull request four hundred twelve refactors microphone capture recovery, adds audio route change preservation, updates the notch smoked glass depth token, and migrates eleven integration tests.' });
+        activeTimers.push(setTimeout(() => { showEcho('Barge-in detected: “Wait — just the audio part”'); applyState('interrupted'); activeTimers.push(setTimeout(() => applyState('speaking', { whisper: '“Wait — just the audio part.”', reply: 'Microphone capture now keeps your partial recording when AirPods disconnect instead of dropping the turn.' }), 1150)); }, 1650));
+      }
+      const DIST_LABELS = { desk: '0.8M · DESK', leanback: '2.0M · LEAN-BACK', room: '3.5M · ACROSS ROOM' };
+      function setDistance(dist) { stageEl.dataset.distance = dist; bandDistance.textContent = DIST_LABELS[dist]; document.querySelectorAll('[data-dist]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dist === dist))); }
+      document.querySelectorAll('[data-dist]').forEach((btn) => btn.addEventListener('click', () => setDistance(btn.dataset.dist)));
+      document.querySelectorAll('.dock__states .dock__btn').forEach((btn) => btn.addEventListener('click', () => applyState(btn.dataset.state)));
+      document.getElementById('btn-play-turn').addEventListener('click', runFullTurnScenario);
+      document.getElementById('btn-play-gate').addEventListener('click', runGateScenario);
+      document.getElementById('btn-play-barge').addEventListener('click', runBargeDemo);
+      btnMic.addEventListener('click', toggleLiveMic);
+      function handleSpeakOrBarge() {
+        if (eyeRig.state === 'speaking' || eyeRig.state === 'working') { showEcho('Barge-in — playback ducked'); applyState('interrupted'); }
+        else if (eyeRig.state === 'sleep' || eyeRig.state === 'idle' || eyeRig.state === 'interrupted') { showEcho('Listening…'); applyState('listening', { autoEndpoint: true }); }
+        else if (eyeRig.state === 'listening') applyState('endpointing');
+        else applyState('idle');
+      }
+      document.getElementById('btn-barge').addEventListener('click', handleSpeakOrBarge);
+      document.getElementById('eyes-stage').addEventListener('click', handleSpeakOrBarge);
+      document.getElementById('btn-wall').addEventListener('click', (e) => { const next = stageEl.dataset.wallpaper === 'dark' ? 'light' : 'dark'; stageEl.dataset.wallpaper = next; e.currentTarget.setAttribute('aria-pressed', String(next === 'light')); });
+      document.getElementById('btn-motion').addEventListener('click', (e) => { eyeRig.reduceMotion = !eyeRig.reduceMotion; stageEl.dataset.reduceMotion = String(eyeRig.reduceMotion); e.currentTarget.setAttribute('aria-pressed', String(eyeRig.reduceMotion)); });
+      const thesisDrawer = document.getElementById('thesis-drawer'), btnThesis = document.getElementById('btn-thesis');
+      function toggleThesis(force) { const open = force !== undefined ? force : !thesisDrawer.classList.contains('is-open'); thesisDrawer.classList.toggle('is-open', open); btnThesis.setAttribute('aria-pressed', String(open)); }
+      btnThesis.addEventListener('click', () => toggleThesis()); document.getElementById('close-thesis').addEventListener('click', () => toggleThesis(false));
+      window.addEventListener('pointermove', (e) => { eyeRig.pointerX = clamp((e.clientX / window.innerWidth) * 2 - 1, -1, 1); eyeRig.pointerY = clamp((e.clientY / window.innerHeight) * 2 - 1, -1, 1); });
+      window.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); handleSpeakOrBarge(); } if (e.key === '1') setDistance('desk'); if (e.key === '2') setDistance('leanback'); if (e.key === '3') setDistance('room'); if (e.key === 'Escape') toggleThesis(false); if (e.key.toLowerCase() === 'm') toggleLiveMic(); });
+      const updateClock = () => document.getElementById('menubar-clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      updateClock(); setInterval(updateClock, 30000);
+      let lastTs = performance.now();
+      function frame(now) { const dt = Math.min(0.05, (now - lastTs) / 1000); lastTs = now; const level = readVoiceLevel(now / 1000); stepEyes(dt, level); drawHorizon(now / 1000, level); requestAnimationFrame(frame); }
+      setDistance('leanback'); runFullTurnScenario(); requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

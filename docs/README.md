@@ -15,6 +15,6 @@ App-owned files use `~/Library/Application Support/Oko/`, defined by [AppDirecto
 
 [Oko harness](oko-harness/benchmark/README.md) and [quick composer insertion](quick-composer-insert/README.md) are maintained independently. Their directory contents and existing entry paths are preserved. The [harness build plan](HARNESS_PLAN.md) remains at its stable location.
 
-[History](history/) contains completed briefs, old milestones, research, and dated investigations; it is not the current implementation contract. [Evaluation evidence](../evaluations/evidence/) retains captures, measurements, and reproduction scripts. Existing evaluation runs remain under [evaluations](../evaluations/).
+[History](history/) contains completed briefs, old milestones, research, and dated investigations; it is not the current implementation contract. [Evaluation evidence](../evaluations/evidence/) retains captures, measurements, and reproduction scripts. Existing evaluation runs remain under [evaluations](../evaluations/). [Evals](../evals/README.md) holds design evals that are run and reviewed by hand, starting with [visual formats](../evals/visual-formats/README.md).
 
 Current behavior belongs in the relevant subsystem guide; dated records belong in history. Raw evidence belongs with its evaluation, linked from a short report. Changes to file locations include their links, runners, and fixture paths.

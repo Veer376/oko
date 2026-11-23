@@ -1,0 +1,39 @@
+# Evals
+
+Experiments that give the model the same tasks in different ways and compare what comes back. Each one answers a design question with evidence before anything is built in Swift.
+
+[evaluations/](../evaluations/) is the archive of earlier benchmark runs and captured evidence, and stays as it is. New evals go here.
+
+| Eval | Question | Status |
+| --- | --- | --- |
+| [Visual formats](visual-formats/README.md) | What should the model write when Oko builds a visual while it talks? | Designed, not run |
+
+## Layout
+
+Each eval has its own folder:
+
+```text
+<eval>/
+  README.md   the question, what's compared, the order of runs, predictions and decisions
+  formats/    the prompt text for each way of asking, one file each
+  tasks/      what the user says, what the model is given, what a good answer looks like
+  screens/    the made-up screenshots the tasks are sent with
+  review/     one sheet per question: what to look at, and a table to fill in
+  runs/       one folder per run, kept as it was reviewed
+```
+
+## How a run works
+
+1. **Run.** Each task goes through Oko's harness and sign-in with one format's prompt. The answer is saved exactly as it came back, with the time each statement arrived. Nothing is scored automatically.
+2. **View.** Each answer is drawn the way Oko would show it, over its screen, and can be replayed at the pace it arrived.
+3. **Review.** You go through the question's sheet and fill in its table.
+4. **Decide.** The decision and its reason go into the eval's README and into the design doc the eval answers.
+
+## Rules
+
+- Everything compared in one run uses the same model, effort, tasks and day, with the order rotated.
+- Each format gets the same shared instructions and the same worked examples.
+- Data and screens are made up. Nothing uses real accounts, the live screen or personal files.
+- Predictions are written down before the run.
+- A reviewed run is never edited. A re-run gets a new folder.
+- The runner uses Oko's sign-in, so your Oko has to be quit while it runs.

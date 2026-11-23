@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="v2-pillar" content="Composer & Conversation">
+  <meta name="v2-title" content="Slash Command Palette — Spatial Drill-Down">
+  <meta name="v2-summary" content="A tactile, keyboard-first slash palette inside Oko's smoked-glass notch with spring-gliding selection, inline scope tokens, and multi-level drill-down across models, skills, live windows, files, and history.">
+  <title>Oko v2 — Slash Command Palette</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ground: #000000; --ink: #F4F3EE; --ink-rgb: 244 243 238; --failure: #FF6A6A; --attention: #F2B25C; --ok: #7FD88F; --accent-cool: #6CC4FF; --accent-violet: #A283FF;
+      --mute: rgb(var(--ink-rgb) / 0.56); --faint: rgb(var(--ink-rgb) / 0.30); --hair: rgb(var(--ink-rgb) / 0.10); --wash: rgb(var(--ink-rgb) / 0.08); --wash-strong: rgb(var(--ink-rgb) / 0.13);
+      --font: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1); --out: cubic-bezier(0.2, 0.8, 0.2, 1); --notch-blur: 25px; --notch-w: 488px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; background: #09090B; color: var(--ink); font: 13.5px/1.45 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    button, input { font: inherit; color: inherit; } button { border: 0; background: none; padding: 0; cursor: pointer; }
+    :focus-visible { outline: 1.5px solid rgb(var(--ink-rgb) / 0.8); outline-offset: 2px; border-radius: 6px; }
+    .studio { min-height: 100%; display: flex; flex-direction: column; padding: 16px 20px 28px; gap: 14px; max-width: 1180px; margin: 0 auto; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: baseline; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+    .brand .tag { font: 500 10.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgb(var(--ink-rgb) / 0.05); border: 1px solid var(--hair); gap: 2px; }
+    .seg button { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 500; color: var(--mute); transition: background 0.16s var(--out), color 0.16s var(--out); }
+    .seg button:hover { color: var(--ink); } .seg button[aria-pressed="true"] { background: rgb(var(--ink-rgb) / 0.14); color: var(--ink); }
+    .stage { position: relative; isolation: isolate; flex: 1; min-height: 660px; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px var(--hair), 0 32px 80px -24px rgb(0 0 0 / 0.8); background: #141322; }
+    .backdrop, .backdrop > * { position: absolute; inset: 0; pointer-events: none; }
+    .backdrop > * { opacity: 0; transition: opacity 0.45s var(--out); }
+    .stage[data-backdrop="colour"] .bg-colour, .stage[data-backdrop="dark"] .bg-dark, .stage[data-backdrop="light"] .bg-light { opacity: 1; }
+    .bg-colour { background: radial-gradient(38% 58% at 24% 22%, #FF8A4C 0%, transparent 72%), radial-gradient(32% 52% at 52% 10%, #F0478A 0%, transparent 72%), radial-gradient(40% 66% at 72% 34%, #7A5CFF 0%, transparent 70%), radial-gradient(44% 76% at 44% 94%, #1FA7E8 0%, transparent 72%), radial-gradient(28% 48% at 84% 82%, #23C8A0 0%, transparent 70%), #1B1830; }
+    .bg-dark { background: #141519; padding: 58px 0 0 10%; font: 12.5px/1.8 var(--mono); color: rgb(244 243 238 / 0.24); white-space: pre; overflow: hidden; }
+    .bg-dark .kw { color: rgb(224 108 159 / 0.52); } .bg-dark .fn { color: rgb(108 182 255 / 0.52); } .bg-dark .ty { color: rgb(229 192 123 / 0.52); } .bg-dark .st { color: rgb(127 216 143 / 0.48); }
+    .bg-light { background: #EAE7E0; display: grid; place-items: start center; padding-top: 56px; }
+    .bg-light .paper { width: min(640px, 78%); min-height: 620px; padding: 46px 56px; background: #FFFFFF; color: #1D1D1A; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 24px 60px -20px rgb(0 0 0 / 0.22); font-family: "Iowan Old Style", Georgia, serif; }
+    .bg-light .paper small { font: 500 10.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: #8A8880; }
+    .bg-light .paper h2 { margin: 14px 0 16px; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; }
+    .bg-light .paper p { margin: 0 0 14px; font-size: 15.5px; line-height: 1.65; color: #35342F; }
+    .menubar { position: absolute; inset: 0 0 auto; height: 32px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: rgb(255 255 255 / 0.82); background: rgb(0 0 0 / 0.18); backdrop-filter: blur(12px); z-index: 2; }
+    .stage[data-backdrop="light"] .menubar { color: rgb(0 0 0 / 0.72); background: rgb(255 255 255 / 0.45); }
+    .menubar .left, .menubar .right { display: flex; align-items: center; gap: 14px; } .menubar b { font-weight: 600; }
+    .oko-anchor { position: relative; z-index: 5; display: flex; justify-content: center; transition: padding 0.45s var(--spring); }
+    .stage[data-surface="panel"] .oko-anchor { padding-top: 52px; }
+    .isle { position: relative; width: min(var(--notch-w), calc(100% - 32px)); transition: width 0.4s var(--spring); }
+    .stage[data-surface="panel"] .isle { width: min(520px, calc(100% - 32px)); }
+    .isle::before, .isle::after { content: ""; position: absolute; top: 0; width: 10px; height: 10px; background: radial-gradient(circle at 0 100%, transparent 9.2px, #000 10px); transition: opacity 0.25s var(--out); pointer-events: none; }
+    .isle::before { left: -10px; } .isle::after { right: -10px; transform: scaleX(-1); }
+    .stage[data-surface="panel"] .isle::before, .stage[data-surface="panel"] .isle::after { opacity: 0; }
+    .shell { position: relative; border-radius: 0 0 24px 24px; overflow: hidden; color: var(--ink); background: linear-gradient(to bottom, #000000 0px, #000000 34px, rgb(0 0 0 / 0.88) 35px, rgb(0 0 0 / 0.74) 45%, rgb(0 0 0 / 0.62) 100%); backdrop-filter: blur(var(--notch-blur)) saturate(1.15); -webkit-backdrop-filter: blur(var(--notch-blur)) saturate(1.15); box-shadow: 0 1px 0 rgb(0 0 0 / 0.55), 0 8px 20px rgb(0 0 0 / 0.25), 0 28px 60px -16px rgb(0 0 0 / 0.62); transition: border-radius 0.4s var(--spring), box-shadow 0.4s var(--out); }
+    .stage[data-surface="panel"] .shell { border-radius: 22px; background: rgb(10 10 12 / 0.86); box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / 0.12), 0 26px 68px -18px rgb(0 0 0 / 0.75); }
+    .band { position: relative; height: 36px; padding: 0 14px 0 16px; display: flex; align-items: center; justify-content: space-between; background: #000000; z-index: 3; }
+    .stage[data-surface="panel"] .band { background: transparent; border-bottom: 1px solid var(--hair); height: 40px; }
+    .band-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .eyes-btn { display: inline-flex; align-items: center; justify-content: center; height: 26px; padding: 0 6px; border-radius: 8px; transition: background 0.16s var(--out), transform 0.2s var(--spring); }
+    .eyes-btn:hover { background: var(--wash); } .eyes-btn:active { transform: scale(0.92); }
+    .eyes { --eye-x: 0px; --eye-y: 0px; --eye-scale-y: 1; display: flex; align-items: center; gap: 5px; transform: translate(var(--eye-x), var(--eye-y)); transition: transform 0.28s var(--spring); }
+    .eye { width: 6.5px; height: 11px; border-radius: 999px; background: var(--ink); transform: skewX(-10deg) scaleY(var(--eye-scale-y)); transition: background 0.25s var(--out), transform 0.14s var(--out); }
+    .eyes.is-blink .eye { transform: skewX(-10deg) scaleY(0.12); } .eyes.is-attention .eye { background: var(--attention); } .eyes.is-confirm .eye { background: var(--ok); }
+    .band-context { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--mute); min-width: 0; }
+    .band-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: rgb(var(--ink-rgb) / 0.07); font: 500 11px/1.4 var(--mono); color: rgb(var(--ink-rgb) / 0.78); white-space: nowrap; transition: background 0.18s var(--out), color 0.18s var(--out); }
+    .band-pill:hover { background: rgb(var(--ink-rgb) / 0.13); color: var(--ink); }
+    .band-pill .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ok); }
+    .band-right { display: flex; align-items: center; gap: 6px; }
+    .receipt { font-size: 11.5px; color: var(--ok); background: rgb(127 216 143 / 0.12); padding: 2px 8px; border-radius: 999px; opacity: 0; transform: translateX(8px); transition: opacity 0.22s var(--out), transform 0.28s var(--spring); pointer-events: none; white-space: nowrap; max-width: 230px; overflow: hidden; text-overflow: ellipsis; }
+    .receipt.is-show { opacity: 1; transform: translateX(0); } .receipt.is-warn { color: var(--attention); background: rgb(242 178 92 / 0.14); }
+    .body-viewport { position: relative; overflow: hidden; transition: height 0.34s var(--spring); }
+    .thread { padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 10px; max-height: 310px; overflow-y: auto; scrollbar-width: none; }
+    .thread[hidden] { display: none; }
+    .thread-meta { display: flex; align-items: center; justify-content: space-between; font: 500 10.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); padding: 0 2px; }
+    .bubble-user { align-self: flex-end; max-width: 84%; padding: 8px 12px; border-radius: 15px 15px 5px 15px; background: var(--wash-strong); font-size: 13px; line-height: 1.42; }
+    .bubble-ai { align-self: flex-start; max-width: 92%; padding: 2px 4px; font-size: 13.5px; line-height: 1.5; color: rgb(var(--ink-rgb) / 0.92); }
+    .bubble-ai code { font: 12px var(--mono); background: var(--wash); padding: 1px 5px; border-radius: 5px; }
+    .thread-tip { margin-top: 4px; padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--hair); font-size: 12px; color: var(--mute); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .thread-tip kbd { font: 500 11px var(--mono); padding: 2px 6px; border-radius: 5px; background: var(--wash-strong); color: var(--ink); }
+    .palette { display: flex; flex-direction: column; animation: palette-in 0.24s var(--spring); }
+    .palette[hidden] { display: none; }
+    @keyframes palette-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .palette-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 6px; border-bottom: 1px solid var(--hair); min-height: 38px; }
+    .cat-tabs { display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+    .cat-tab { position: relative; padding: 4px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 500; color: var(--mute); white-space: nowrap; transition: color 0.16s var(--out), background 0.16s var(--out); }
+    .cat-tab:hover { color: var(--ink); background: rgb(var(--ink-rgb) / 0.05); }
+    .cat-tab[aria-selected="true"] { color: var(--ink); background: rgb(var(--ink-rgb) / 0.12); }
+    .cat-tab .count { margin-left: 4px; font: 10px var(--mono); color: var(--faint); }
+    .cat-tab[aria-selected="true"] .count { color: var(--mute); }
+    .crumb-bar { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; }
+    .crumb-back { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 7px 0 5px; border-radius: 7px; background: rgb(var(--ink-rgb) / 0.07); font-size: 11.5px; font-weight: 500; color: var(--ink); transition: background 0.15s var(--out), transform 0.2s var(--spring); }
+    .crumb-back:hover { background: rgb(var(--ink-rgb) / 0.14); } .crumb-back:active { transform: scale(0.93); }
+    .crumb-path { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--mute); min-width: 0; overflow: hidden; }
+    .crumb-path .sep { color: var(--faint); } .crumb-path .current { color: var(--ink); font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .crumb-sub { margin-left: auto; font: 10.5px var(--mono); color: var(--faint); white-space: nowrap; }
+    .list-stage { position: relative; overflow: hidden; }
+    .list-scroll { position: relative; max-height: 288px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 6px 8px 8px; }
+    .list-scroll::-webkit-scrollbar { display: none; }
+    .list-stage.anim-push .list-inner { animation: push-in 0.26s var(--spring); }
+    .list-stage.anim-pop .list-inner { animation: pop-in 0.26s var(--spring); }
+    @keyframes push-in { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes pop-in { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: translateX(0); } }
+    .list-inner { position: relative; display: flex; flex-direction: column; gap: 1px; }
+    .active-pill { position: absolute; left: 0; right: 0; top: 0; height: 38px; border-radius: 10px; background: rgb(var(--ink-rgb) / 0.10); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.08); pointer-events: none; opacity: 0; transform: translateY(0); transition: transform 0.2s var(--spring), height 0.2s var(--spring), opacity 0.14s var(--out); z-index: 0; }
+    .active-pill.is-visible { opacity: 1; }
+    .section-label { padding: 8px 10px 4px; font: 500 10px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); user-select: none; }
+    .section-label:first-of-type { padding-top: 3px; }
+    .row { position: relative; z-index: 1; width: 100%; min-height: 38px; padding: 6px 10px; border-radius: 10px; display: flex; align-items: center; gap: 10px; text-align: left; color: rgb(var(--ink-rgb) / 0.84); transition: color 0.12s var(--out), transform 0.14s var(--spring); }
+    .row[aria-selected="true"] { color: var(--ink); } .row:active { transform: scale(0.985); } .row[disabled] { opacity: 0.36; cursor: default; }
+    .row-icon { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: rgb(var(--ink-rgb) / 0.05); color: rgb(var(--ink-rgb) / 0.72); transition: background 0.16s var(--out), color 0.16s var(--out), transform 0.22s var(--spring); }
+    .row[aria-selected="true"] .row-icon { background: rgb(var(--ink-rgb) / 0.12); color: var(--ink); transform: scale(1.04); }
+    .row-icon.is-active-dot { color: var(--ok); background: rgb(127 216 143 / 0.12); }
+    .row-icon.is-skill { color: var(--attention); background: rgb(242 178 92 / 0.11); }
+    .row-icon.is-context { color: var(--accent-cool); background: rgb(108 196 255 / 0.11); }
+    .row-icon.is-model { color: var(--accent-violet); background: rgb(162 131 255 / 0.12); }
+    .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .row-title-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .row-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-title mark { background: none; color: #FFFFFF; font-weight: 600; text-decoration: underline; text-decoration-color: rgb(var(--ink-rgb) / 0.45); text-underline-offset: 2px; }
+    .row-sub { font-size: 11.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-right { flex: none; display: flex; align-items: center; gap: 7px; margin-left: 6px; }
+    .row-meta { font: 11px var(--mono); color: var(--faint); white-space: nowrap; }
+    .row[aria-selected="true"] .row-meta { color: var(--mute); }
+    .row-badge { padding: 2px 6px; border-radius: 6px; font: 500 10.5px/1.2 var(--mono); background: rgb(var(--ink-rgb) / 0.08); color: rgb(var(--ink-rgb) / 0.78); }
+    .row-badge.is-live { background: rgb(127 216 143 / 0.14); color: var(--ok); }
+    .row-badge.is-warn { background: rgb(242 178 92 / 0.15); color: var(--attention); }
+    .row-check { width: 14px; height: 14px; color: var(--ok); display: grid; place-items: center; }
+    .row-chevron { width: 14px; height: 14px; color: var(--faint); display: grid; place-items: center; transition: transform 0.2s var(--spring), color 0.15s var(--out); }
+    .row[aria-selected="true"] .row-chevron { color: var(--ink); transform: translateX(2px); }
+    .empty-state { padding: 26px 14px; text-align: center; color: var(--mute); font-size: 12.5px; }
+    .empty-state code { font: 11.5px var(--mono); color: var(--ink); background: var(--wash); padding: 2px 6px; border-radius: 5px; }
+    .preview-strip { margin: 0 8px 6px; padding: 9px 11px; border-radius: 11px; background: rgb(var(--ink-rgb) / 0.055); border: 1px solid var(--hair); display: flex; flex-direction: column; gap: 4px; animation: palette-in 0.2s var(--spring); }
+    .preview-strip[hidden] { display: none; }
+    .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 500 10.5px/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); }
+    .preview-body { font-size: 12px; line-height: 1.45; color: rgb(var(--ink-rgb) / 0.8); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .preview-metrics { display: flex; align-items: center; gap: 10px; font: 11px var(--mono); color: var(--mute); }
+    .hint-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 12px 6px; border-top: 1px solid var(--hair); font-size: 11px; color: var(--faint); user-select: none; }
+    .hint-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hint { display: inline-flex; align-items: center; gap: 4px; transition: color 0.14s var(--out); }
+    .hint kbd { font: 500 10px/1 var(--mono); padding: 2px 5px; border-radius: 4px; background: rgb(var(--ink-rgb) / 0.08); color: rgb(var(--ink-rgb) / 0.72); transition: background 0.12s var(--out), color 0.12s var(--out), transform 0.12s var(--spring); }
+    .hint.is-lit { color: var(--ink); } .hint.is-lit kbd { background: var(--ink); color: var(--ground); transform: scale(1.08); }
+    .composer { margin: 4px 8px 8px; padding: 6px; border-radius: 14px; background: rgb(var(--ink-rgb) / 0.075); border: 1px solid rgb(var(--ink-rgb) / 0.10); display: flex; flex-direction: column; gap: 5px; transition: border-color 0.18s var(--out), background 0.18s var(--out); }
+    .composer:focus-within { border-color: rgb(var(--ink-rgb) / 0.24); background: rgb(var(--ink-rgb) / 0.09); }
+    .staged { display: flex; flex-wrap: wrap; gap: 5px; padding: 2px 4px 0; } .staged:empty { display: none; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 6px 0 8px; border-radius: 8px; background: rgb(var(--ink-rgb) / 0.09); border: 1px solid rgb(var(--ink-rgb) / 0.09); font-size: 11.5px; color: var(--ink); animation: pill-in 0.24s var(--spring); }
+    @keyframes pill-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    .pill.is-skill { border-color: rgb(242 178 92 / 0.35); background: rgb(242 178 92 / 0.12); color: #F9D49B; }
+    .pill.is-context { border-color: rgb(108 196 255 / 0.35); background: rgb(108 196 255 / 0.11); color: #BCE3FF; }
+    .pill-x { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; color: var(--mute); transition: background 0.14s var(--out), color 0.14s var(--out); }
+    .pill-x:hover { background: rgb(var(--ink-rgb) / 0.14); color: var(--ink); }
+    .compose-row { display: flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 2px 0 4px; }
+    .slash-trigger { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font: 600 13px var(--mono); color: var(--mute); background: rgb(var(--ink-rgb) / 0.05); transition: background 0.16s var(--out), color 0.16s var(--out), transform 0.2s var(--spring); }
+    .slash-trigger:hover { background: rgb(var(--ink-rgb) / 0.12); color: var(--ink); }
+    .slash-trigger[aria-expanded="true"] { background: var(--ink); color: var(--ground); }
+    .scope-chip { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 7px; background: rgb(162 131 255 / 0.22); border: 1px solid rgb(162 131 255 / 0.38); font: 500 12px var(--mono); color: #DDD1FF; animation: pill-in 0.2s var(--spring); }
+    .scope-chip[hidden] { display: none; }
+    .compose-input { flex: 1; min-width: 0; height: 30px; border: 0; outline: 0; background: none; font-size: 13.5px; color: var(--ink); }
+    .compose-input::placeholder { color: var(--faint); }
+    .send-btn { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--ink); color: var(--ground); transition: transform 0.22s var(--spring), opacity 0.16s var(--out), box-shadow 0.2s var(--out); }
+    .send-btn:hover:not(:disabled) { box-shadow: 0 0 0 3px rgb(var(--ink-rgb) / 0.16); } .send-btn:active:not(:disabled) { transform: scale(0.9); } .send-btn:disabled { opacity: 0.22; cursor: default; }
+    .launcher { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 6px; padding: 5px 7px; border-radius: 999px; background: rgb(10 10 12 / 0.78); border: 1px solid rgb(var(--ink-rgb) / 0.12); backdrop-filter: blur(16px); max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none; }
+    .launcher-label { font: 500 10px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); padding: 0 6px; white-space: nowrap; }
+    .launcher button { padding: 5px 10px; border-radius: 999px; font: 500 11.5px/1 var(--mono); color: rgb(var(--ink-rgb) / 0.8); background: rgb(var(--ink-rgb) / 0.06); white-space: nowrap; transition: background 0.16s var(--out), color 0.16s var(--out), transform 0.2s var(--spring); }
+    .launcher button:hover { background: rgb(var(--ink-rgb) / 0.15); color: var(--ink); } .launcher button:active { transform: scale(0.95); }
+    .ico { width: 15px; height: 15px; display: block; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+</head>
+<body>
+  <div class="studio">
+    <header class="topbar">
+      <div class="brand"><h1>Oko v2 · Slash Command Palette</h1><span class="tag">Composer &amp; Conversation · 31</span></div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Surface"><button type="button" data-surface-btn="notch" aria-pressed="true">Notch</button><button type="button" data-surface-btn="panel" aria-pressed="false">Panel</button></div>
+        <div class="seg" role="group" aria-label="Desktop scene"><button type="button" data-backdrop-btn="colour" aria-pressed="true">Aurora</button><button type="button" data-backdrop-btn="dark" aria-pressed="false">Dark IDE</button><button type="button" data-backdrop-btn="light" aria-pressed="false">Light Page</button></div>
+      </div>
+    </header>
+    <main class="stage" id="stage" data-surface="notch" data-backdrop="colour">
+      <div class="backdrop" aria-hidden="true">
+        <div class="bg-colour"></div>
+        <div class="bg-dark"><span class="kw">struct</span> <span class="ty">IslandSlashMenu</span>: <span class="ty">View</span> {
+    <span class="kw">@ObservedObject var</span> menu: <span class="ty">SlashCommandMenu</span>
+    <span class="kw">@ObservedObject var</span> composer: <span class="ty">ComposerModel</span>
+    <span class="kw">@State private var</span> hoverGate = <span class="ty">IslandPointerHoverGate</span>()
+
+    <span class="kw">var</span> body: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">SpatialPaletteHost</span>(depth: menu.depth) { frame <span class="kw">in</span>
+            <span class="fn">SpringHighlightList</span>(frame.rows, selection: $menu.index)
+        }
+        .<span class="fn">accessibilityIdentifier</span>(<span class="st">"island.commands.v2"</span>)
+    }
+}</div>
+        <div class="bg-light"><article class="paper"><small>Oko Design Notes · November 2026</small><h2>A palette that stays out of the way until a single keystroke summons depth.</h2><p>The smoked-glass notch opens directly over whatever you are reading or writing. Typing a slash turns the thread into a spatial command deck without breaking focus or reaching for the mouse.</p><p>Arrow keys glide a spring-weighted selection pill across grouped actions, while Right Arrow or Return pushes into models, live windows, workspace files, skills, and conversation history.</p></article></div>
+      </div>
+      <div class="menubar" aria-hidden="true"><div class="left"><b></b><b>Xcode</b><span>File</span><span>Edit</span><span>View</span><span>Product</span></div><div class="right"><span>Wi-Fi</span><span>94%</span><span>Sun 11:47 PM</span></div></div>
+      <div class="oko-anchor">
+        <div class="isle">
+          <section class="shell" aria-label="Oko Composer">
+            <div class="band">
+              <div class="band-left">
+                <button type="button" class="eyes-btn" id="eyesBtn" title="Toggle slash palette (/)"><span class="eyes" id="eyes"><span class="eye"></span><span class="eye"></span></span></button>
+                <div class="band-context"><button type="button" class="band-pill" id="modelBadge" title="Jump to /model"><span class="dot"></span><span id="modelBadgeText">GPT-5.4 Codex · High</span></button></div>
+              </div>
+              <div class="band-right"><span class="receipt" id="receipt" role="status" aria-live="polite"></span></div>
+            </div>
+            <div class="body-viewport" id="bodyViewport">
+              <div class="thread" id="threadView" hidden>
+                <div class="thread-meta"><span id="threadTitle">SlashCommandMenu hover gate &amp; IME</span><span id="threadTime">4 min ago</span></div>
+                <div class="bubble-user" id="threadUser">Can we make the slash menu drill into /model and /context without losing the draft?</div>
+                <div class="bubble-ai" id="threadAi">Keep the composer token as a scoped pill while pushing a child frame onto the palette stack. <code>←</code> or <code>Backspace</code> pops back cleanly and restores your prior row index.</div>
+                <div class="thread-tip"><span>Press <kbd>/</kbd> anywhere or click the slash key to open the palette.</span><button type="button" class="band-pill" id="reopenBtn">Open /</button></div>
+              </div>
+              <div class="palette" id="paletteView">
+                <div class="palette-header" id="paletteHeader"></div>
+                <div class="list-stage" id="listStage"><div class="list-scroll" id="listScroll" role="listbox" aria-label="Slash commands"><div class="list-inner" id="listInner"><div class="active-pill" id="activePill"></div></div></div></div>
+                <div class="preview-strip" id="previewStrip" hidden></div>
+                <div class="hint-bar" id="hintBar"><div class="hint-group" id="hintLeft"></div><div class="hint-group" id="hintRight"></div></div>
+              </div>
+            </div>
+            <div class="composer">
+              <div class="staged" id="stagedBar" aria-label="Attached context and skills"></div>
+              <div class="compose-row">
+                <button type="button" class="slash-trigger" id="slashTrigger" aria-expanded="true" title="Toggle slash commands">/</button>
+                <span class="scope-chip" id="scopeChip" hidden></span>
+                <input type="text" id="composeInput" class="compose-input" value="/" placeholder="Ask Oko or type / for commands…" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="listScroll" />
+                <button type="button" class="send-btn" id="sendBtn" title="Send (Enter)" disabled><svg class="ico" viewBox="0 0 16 16"><path d="M8 12.5V3.5M4.2 7.2 8 3.5l3.8 3.7"/></svg></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="launcher" role="toolbar" aria-label="Try flows">
+        <span class="launcher-label">Try</span>
+        <button type="button" data-demo="root">/</button><button type="button" data-demo="model">/model →</button><button type="button" data-demo="context">/context →</button>
+        <button type="button" data-demo="files">/files →</button><button type="button" data-demo="skills">/skills →</button><button type="button" data-demo="history">/history →</button><button type="button" data-demo="fuzzy">/sw (fuzzy)</button>
+      </div>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const ICONS = {
+        model: '<svg class="ico" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="2"/><path d="M6.5 1.8V4M9.5 1.8V4M6.5 12v2.2M9.5 12v2.2M1.8 6.5H4M1.8 9.5H4M12 6.5h2.2M12 9.5h2.2"/></svg>',
+        thinking: '<svg class="ico" viewBox="0 0 16 16"><path d="M8 2.2a4.3 4.3 0 0 0-2.6 7.7c.5.4.8 1 .8 1.6h3.6c0-.6.3-1.2.8-1.6A4.3 4.3 0 0 0 8 2.2Z"/><path d="M6.5 13.6h3"/></svg>',
+        skill: '<svg class="ico" viewBox="0 0 16 16"><path d="M8 2.2 9.4 6l3.8 1.4-3.8 1.4L8 12.6 6.6 8.8 2.8 7.4 6.6 6Z"/><path d="M12.6 2.6v1.8M11.7 3.5h1.8"/></svg>',
+        window: '<svg class="ico" viewBox="0 0 16 16"><rect x="2.2" y="3" width="11.6" height="10" rx="2.2"/><path d="M2.2 6h11.6"/></svg>',
+        file: '<svg class="ico" viewBox="0 0 16 16"><path d="M4.2 2.2h5l3 3v8.6a1 1 0 0 1-1 1H4.2a1 1 0 0 1-1-1V3.2a1 1 0 0 1 1-1Z"/><path d="M9 2.4v3h3M5.6 8.6h4.8M5.6 11.2h3.2"/></svg>',
+        history: '<svg class="ico" viewBox="0 0 16 16"><path d="M3.2 8a4.8 4.8 0 1 1 1.4 3.4"/><path d="M3.2 5.2V8H6M8 5.2V8l2 1.2"/></svg>',
+        screenshot: '<svg class="ico" viewBox="0 0 16 16"><path d="M2.5 5.2V3.8a1.3 1.3 0 0 1 1.3-1.3h1.4M10.8 2.5h1.4a1.3 1.3 0 0 1 1.3 1.3v1.4M13.5 10.8v1.4a1.3 1.3 0 0 1-1.3 1.3h-1.4M5.2 13.5H3.8a1.3 1.3 0 0 1-1.3-1.3v-1.4"/><circle cx="8" cy="8" r="2.2"/></svg>',
+        compose: '<svg class="ico" viewBox="0 0 16 16"><path d="M11.6 2.6a1.5 1.5 0 0 1 2.1 2.1L7.3 11l-2.8.7.7-2.8Z"/><path d="M3 13.5h10"/></svg>',
+        copy: '<svg class="ico" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="7.8" height="7.8" rx="1.6"/><path d="M10.5 5.5V4a1.4 1.4 0 0 0-1.4-1.4H4A1.4 1.4 0 0 0 2.6 4v5.1A1.4 1.4 0 0 0 4 10.5h1.5"/></svg>',
+        speak: '<svg class="ico" viewBox="0 0 16 16"><path d="M3 6.4h2.4l3.2-2.6v8.4L5.4 9.6H3a.8.8 0 0 1-.8-.8V7.2A.8.8 0 0 1 3 6.4Z"/><path d="M11.2 5.8a3.2 3.2 0 0 1 0 4.4M12.9 4.2a5.4 5.4 0 0 1 0 7.6"/></svg>',
+        settings: '<svg class="ico" viewBox="0 0 16 16"><path d="M2.5 5h11M2.5 11h11"/><circle cx="6" cy="5" r="1.6" fill="#000"/><circle cx="10.2" cy="11" r="1.6" fill="#000"/></svg>',
+        refresh: '<svg class="ico" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.4-3.5L13 6"/><path d="M13 2.8V6H9.8"/></svg>',
+        chevron: '<svg class="ico" viewBox="0 0 16 16"><path d="M6.2 4.2 10 8l-3.8 3.8"/></svg>',
+        back: '<svg class="ico" viewBox="0 0 16 16"><path d="M9.8 4.2 6 8l3.8 3.8"/></svg>',
+        check: '<svg class="ico" viewBox="0 0 16 16"><path d="M3.5 8.3 6.5 11.2 12.6 4.8"/></svg>',
+        close: '<svg class="ico" viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>',
+        image: '<svg class="ico" viewBox="0 0 16 16"><rect x="2.2" y="3" width="11.6" height="10" rx="2"/><circle cx="5.7" cy="6.2" r="1"/><path d="M3 11.5 6.4 8.2l2.3 2.2 1.8-1.7 2.5 2.8"/></svg>'
+      };
+      const MODELS = [
+        { id: 'codex-5.4', name: 'GPT-5.4 Codex', provider: 'OpenAI', speed: 'Fast', badge: 'Default', context: '256k ctx', desc: 'Tuned for Swift/macOS tool execution and low-latency voice turns.', efforts: ['Low', 'Medium', 'High', 'Max'] },
+        { id: 'claude-4.5-sonnet', name: 'Claude 4.5 Sonnet', provider: 'Anthropic', speed: 'Balanced', badge: 'Writing', context: '200k ctx', desc: 'Nuanced architecture reasoning and crisp prose summaries.', efforts: ['Low', 'Medium', 'High'] },
+        { id: 'gemini-3.1-pro', name: 'Gemini 3.1 Pro', provider: 'Google', speed: 'Fast', badge: 'Multimodal', context: '1M ctx', desc: 'Native screen understanding, screenshots, and long repo context.', efforts: ['Minimal', 'Medium', 'High'] },
+        { id: 'o4-mini', name: 'o4-mini', provider: 'OpenAI', speed: 'Ultra-fast', badge: 'Voice', context: '128k ctx', desc: 'Snappy voice-first companion turns with compact reasoning.', efforts: ['Low', 'Medium', 'High'] },
+        { id: 'qwen-32b-local', name: 'Qwen 32B Local', provider: 'MLX · On-Device', speed: 'Private', badge: 'Offline', context: '32k ctx', desc: 'Zero-network local inference on Apple Silicon.', efforts: ['Minimal', 'Low'] }
+      ];
+      const THINKING_LEVELS = [
+        { id: 'Minimal', title: 'Minimal', desc: 'Instant response, no extended reasoning chain', meta: '~0.4s TTFT' },
+        { id: 'Low', title: 'Low', desc: 'Quick sanity checks for voice & simple commands', meta: '~0.9s TTFT' },
+        { id: 'Medium', title: 'Medium', desc: 'Balanced depth for daily coding and triage', meta: '~1.8s TTFT' },
+        { id: 'High', title: 'High', desc: 'Deep multi-file tracing and architecture edits', meta: '~3.4s TTFT' },
+        { id: 'Max', title: 'Max', desc: 'Exhaustive verification for tricky bugs & parity', meta: '~6.0s TTFT' }
+      ];
+      const SKILLS = [
+        { id: 'structure', name: 'structure', desc: 'Enforce Oko module boundaries, single ownership & Swift conventions', tag: 'Project', trigger: '/structure' },
+        { id: 'codex-agent', name: 'codex-agent', desc: 'Delegate scoped code edits and build verification to Codex', tag: 'Agent', trigger: '/codex-agent' },
+        { id: 'playwright', name: 'playwright', desc: 'Drive headless Chromium to inspect DOM, layout & interactive states', tag: 'Browser', trigger: '/playwright' },
+        { id: 'elevenlabs-tts', name: 'elevenlabs-tts', desc: 'Synthesize low-latency spoken replies with voice profile', tag: 'Voice', trigger: '/elevenlabs-tts' },
+        { id: 'memory', name: 'memory', desc: 'Read or update durable notes in project MEMORY.md', tag: 'Context', trigger: '/memory' },
+        { id: 'reverse-engineer', name: 'reverse-engineer-anything', desc: 'Trace binaries, private frameworks, and runtime IPC flows', tag: 'System', trigger: '/reverse-engineer' }
+      ];
+      const WINDOWS = [
+        { id: 'xcode', app: 'Xcode', active: true, count: '3 tabs', summary: 'mac-voice-companion · SlashCommandMenu.swift', children: [{ id: 'xcode-slash', title: 'SlashCommandMenu.swift', sub: 'Sources/Presentation/Composer · Line 42', meta: 'Active tab' }, { id: 'xcode-island', title: 'IslandController.swift', sub: 'Packages/Island/Sources/IslandUI', meta: 'Modified' }, { id: 'xcode-tests', title: 'SignatureEyesParityTests.swift', sub: 'Tests/IslandUITests · 112 passed', meta: 'Test log' }] },
+        { id: 'safari', app: 'Safari', active: false, count: '2 tabs', summary: 'Oko Design Lab — Notch Glass Study', children: [{ id: 'safari-glass', title: 'Notch Material Study (glass.html)', sub: 'localhost:4173/Design/notch/glass.html', meta: 'Front tab' }, { id: 'safari-hig', title: 'Apple HIG — Keyboard Navigation', sub: 'developer.apple.com/design', meta: 'Background' }] },
+        { id: 'terminal', app: 'Ghostty', active: false, count: '2 panes', summary: 'swift test · scripts/test-integration.sh', children: [{ id: 'term-test', title: 'scripts/test-integration.sh', sub: '112 tests, 0 failures · Release build OK', meta: 'Idle' }, { id: 'term-git', title: 'git status — feature/v2-palette', sub: '3 modified files, 1 untracked', meta: 'Shell' }] },
+        { id: 'figma', app: 'Figma', active: false, count: '1 frame', summary: 'Oko v2 · Composer & Conversation Explorations', children: [{ id: 'figma-slash', title: '31 / Slash Command Palette', sub: 'Page: Composer v2 · 488×392 frame', meta: 'Selected' }] }
+      ];
+      const FILES = [
+        { id: 'f-slash', name: 'SlashCommandMenu.swift', path: 'Sources/Presentation/Composer/', size: '6.8 KB', modified: '2m ago', snippet: 'Selection belongs to the editor surface; catalog, token edits and effects are shared by the panel and notch.' },
+        { id: 'f-composer', name: 'SidePanelNativeComposer.swift', path: 'Sources/Presentation/Composer/', size: '11.4 KB', modified: '18m ago', snippet: 'Interpret a slash token at the caret, never slashes embedded in URLs or paths.' },
+        { id: 'f-sig', name: 'SIGNATURE.md', path: 'Design/', size: '14.2 KB', modified: '2h ago', snippet: 'Geist for everything read, Geist Mono for machine facts. The eyes are the only character on the page.' },
+        { id: 'f-tokens', name: 'tokens.json', path: 'Design/', size: '2.1 KB', modified: 'Yesterday', snippet: 'signature.notch.blur: 25px, signature.notch.depth: 0.55, ink: #F4F3EE, attention: #F2B25C' },
+        { id: 'f-memory', name: 'MEMORY.md', path: './', size: '4.6 KB', modified: 'Nov 20', snippet: 'AppCoordinator owns hidden/compact/expanded presentation and the eight-second idle deadline.' }
+      ];
+      const CHATS = [
+        { id: 'slash-hover', title: 'SlashCommandMenu hover gate & IME', time: '4 min ago', turns: 8, model: 'GPT-5.4 Codex', user: 'Can we make the slash menu drill into /model and /context without losing the draft?', ai: 'Keep the composer token as a scoped pill while pushing a child frame onto the palette stack. <code>←</code> or <code>Backspace</code> pops back cleanly and restores your prior row index.' },
+        { id: 'notch-glass', title: 'Notch smoked-glass blur parity', time: '38 min ago', turns: 12, model: 'Claude 4.5 Sonnet', user: 'Why does NSVisualEffectView look darker than the 25px web blur study?', ai: 'macOS HUD dark material applies its own luminance clamp on top of the 55% bottom tint. Keep inner surfaces as pure ink-wash tints and never stack a second blur.' },
+        { id: 'mic-interrupt', title: 'AVAudioEngine interruption recovery', time: '2 hours ago', turns: 6, model: 'GPT-5.4 Codex', user: 'Three microphoneInterrupted events fired when switching AirPods mid-sentence.', ai: 'Observe <code>AVAudioEngineConfigurationChange</code>, tear down the tap cleanly, and re-arm capture if the route returns within 1.5s without marking the turn as a terminal failure.' },
+        { id: 'tts-latency', title: 'ElevenLabs TTS streaming buffer', time: 'Yesterday', turns: 9, model: 'o4-mini', user: 'Measure first-audio byte time when speaking the last answer via /speak.', ai: 'Chunked PCM playback starts at 210ms p50 when opening the WebSocket on the first sentence boundary instead of waiting for full turn completion.' },
+        { id: 'icon-audit', title: 'Signature icon 16px stroke audit', time: 'Nov 19', turns: 5, model: 'Gemini 3.1 Pro', user: 'Check that Copy, Search, and Skill icons share exact 1.5px rounded geometry.', ai: 'All 12 signature icons pass <code>generate-signature-icons.py --check</code>. Copy lifts its rear sheet 1.2px up-left on hover and swaps to a checkmark for 1.5s on write.' }
+      ];
+      const state = { paletteOpen: true, category: 'all', stack: [], rootIndex: 0, activeModel: 'codex-5.4', activeThinking: 'High', activeChatId: 'slash-hover', staged: [{ id: 'ctx-xcode-slash', kind: 'context', label: 'SlashCommandMenu.swift', detail: 'Xcode' }], lastPointer: null, pointerArmed: false, animDir: null, receiptTimer: null };
+      const $ = (id) => document.getElementById(id);
+      const stage = $('stage'), eyes = $('eyes'), modelBadge = $('modelBadge'), modelBadgeText = $('modelBadgeText'), receipt = $('receipt');
+      const threadView = $('threadView'), paletteView = $('paletteView'), paletteHeader = $('paletteHeader'), listStage = $('listStage'), listScroll = $('listScroll'), listInner = $('listInner'), activePill = $('activePill'), previewStrip = $('previewStrip'), hintLeft = $('hintLeft'), hintRight = $('hintRight');
+      const stagedBar = $('stagedBar'), slashTrigger = $('slashTrigger'), scopeChip = $('scopeChip'), composeInput = $('composeInput'), sendBtn = $('sendBtn');
+      function getModelObj(id = state.activeModel) { return MODELS.find((m) => m.id === id) || MODELS[0]; }
+      function getCurrentQuery() { const raw = composeInput.value; if (state.stack.length > 0) return raw.trim(); return raw.startsWith('/') ? raw.slice(1).trim() : ''; }
+      function fuzzyScore(text, query) {
+        if (!query) return { score: 1, indices: [] };
+        const t = text.toLowerCase(), q = query.toLowerCase(), idx = t.indexOf(q);
+        if (idx !== -1) { const indices = []; for (let i = 0; i < q.length; i++) indices.push(idx + i); return { score: 100 - idx * 2 + (idx === 0 ? 40 : 0), indices }; }
+        let qi = 0; const indices = [];
+        for (let ti = 0; ti < t.length && qi < q.length; ti++) { if (t[ti] === q[qi]) { indices.push(ti); qi++; } }
+        return qi === q.length ? { score: Math.max(10, 60 - (indices[indices.length - 1] - indices[0])), indices } : null;
+      }
+      function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+      function highlightText(text, indices) {
+        if (!indices || !indices.length) return escapeHtml(text);
+        const set = new Set(indices); let out = '', open = false;
+        for (let i = 0; i < text.length; i++) { const ch = escapeHtml(text[i]); if (set.has(i) && !open) { out += '<mark>'; open = true; } if (!set.has(i) && open) { out += '</mark>'; open = false; } out += ch; }
+        if (open) out += '</mark>'; return out;
+      }
+      function showReceipt(text, tone = 'ok') {
+        clearTimeout(state.receiptTimer); receipt.textContent = text; receipt.className = 'receipt is-show' + (tone === 'warn' ? ' is-warn' : '');
+        eyes.classList.remove('is-attention', 'is-confirm'); eyes.classList.add(tone === 'warn' ? 'is-attention' : 'is-confirm');
+        state.receiptTimer = setTimeout(() => { receipt.classList.remove('is-show'); eyes.classList.remove('is-attention', 'is-confirm'); }, 2200);
+      }
+      function flashHint(keyName) { const el = document.querySelector(`.hint[data-key="${keyName}"]`); if (!el) return; el.classList.add('is-lit'); setTimeout(() => el.classList.remove('is-lit'), 180); }
+      function nudgeEyes(x, y) { eyes.style.setProperty('--eye-x', `${x}px`); eyes.style.setProperty('--eye-y', `${y}px`); }
+      setInterval(() => { if (Math.random() > 0.45) { eyes.classList.add('is-blink'); setTimeout(() => eyes.classList.remove('is-blink'), 130); } }, 4200);
+      function buildRootItems(query) {
+        const currentModel = getModelObj();
+        const items = [
+          { id: 'cmd-model', section: 'Switch & Configure', cat: 'model', icon: 'model', iconTone: 'is-model', title: 'Model', sub: 'Switch LLM & reasoning effort', meta: `${currentModel.name} · ${state.activeThinking}`, drill: 'model', keywords: 'model llm gpt claude gemini codex qwen' },
+          { id: 'cmd-thinking', section: 'Switch & Configure', cat: 'model', icon: 'thinking', iconTone: 'is-model', title: 'Thinking effort', sub: 'Tune reasoning budget for next turn', meta: state.activeThinking, drill: 'thinking', keywords: 'thinking reasoning effort budget' },
+          { id: 'cmd-context', section: 'Attach & Sense', cat: 'context', icon: 'window', iconTone: 'is-context', title: 'Window context', sub: 'Inspect live macOS apps & tabs', meta: `${WINDOWS.length} apps`, drill: 'context', keywords: 'context window app xcode safari terminal figma' },
+          { id: 'cmd-files', section: 'Attach & Sense', cat: 'files', icon: 'file', iconTone: '', title: 'Attach file', sub: 'Recent workspace files or Finder', meta: `${FILES.length} recent`, drill: 'files', keywords: 'file attach code swift markdown' },
+          { id: 'cmd-screenshot', section: 'Attach & Sense', cat: 'context', icon: 'screenshot', iconTone: 'is-context', title: 'Capture screenshot', sub: 'Snap frontmost display to draft', meta: '/screenshot', action: () => stageItem({ id: `shot-${Date.now()}`, kind: 'file', label: 'Screen-23.47.png', detail: 'Display 1' }, 'Captured screenshot') },
+          { id: 'cmd-skills', section: 'Skills & History', cat: 'skills', icon: 'skill', iconTone: 'is-skill', title: 'Skills', sub: 'Stage reusable workflows & tools', meta: `${SKILLS.length} available`, drill: 'skills', keywords: 'skills workflow tools' },
+          { id: 'cmd-history', section: 'Skills & History', cat: 'history', icon: 'history', iconTone: '', title: 'History', sub: 'Jump back into recent threads', meta: `${CHATS.length} threads`, drill: 'history', keywords: 'history chats conversations recent' },
+          { id: 'cmd-new', section: 'Conversation', cat: 'all', icon: 'compose', iconTone: '', title: 'New conversation', sub: 'Start a fresh thread in the notch', meta: '/new', action: () => { startNewThread(); closePalette(); } },
+          { id: 'cmd-copy', section: 'Conversation', cat: 'all', icon: 'copy', iconTone: '', title: 'Copy last answer', sub: 'Write assistant reply to clipboard', meta: '/copy', action: () => { showReceipt('Copied last answer'); closePalette(); } },
+          { id: 'cmd-speak', section: 'Conversation', cat: 'all', icon: 'speak', iconTone: '', title: 'Speak last answer', sub: 'Read reply aloud via ElevenLabs', meta: '/speak', action: () => { showReceipt('Speaking last answer…'); closePalette(); } },
+          { id: 'cmd-settings', section: 'Conversation', cat: 'all', icon: 'settings', iconTone: '', title: 'Settings', sub: 'Voice, permissions, and diagnostics', meta: '/settings', action: () => { showReceipt('Opened Settings'); closePalette(); } }
+        ];
+        let deepMatches = [];
+        if (query.length > 0) {
+          SKILLS.forEach((s) => deepMatches.push({ id: `direct-skill-${s.id}`, section: 'Matching Skills', cat: 'skills', icon: 'skill', iconTone: 'is-skill', title: s.name, sub: s.desc, meta: s.tag, keywords: `${s.name} ${s.desc} ${s.tag}`, action: () => stageItem({ id: `skill-${s.id}`, kind: 'skill', label: s.name, detail: 'Skill' }, `Staged skill · ${s.name}`) }));
+          FILES.forEach((f) => deepMatches.push({ id: `direct-file-${f.id}`, section: 'Matching Files', cat: 'files', icon: 'file', iconTone: '', title: f.name, sub: f.path, meta: f.size, keywords: `${f.name} ${f.path}`, preview: { kind: 'File preview', title: f.path + f.name, body: f.snippet, metrics: [f.size, `Edited ${f.modified}`] }, action: () => stageItem({ id: `file-${f.id}`, kind: 'file', label: f.name, detail: f.size }, `Attached ${f.name}`) }));
+          MODELS.forEach((m) => deepMatches.push({ id: `direct-model-${m.id}`, section: 'Matching Models', cat: 'model', icon: 'model', iconTone: 'is-model', title: m.name, sub: m.desc, meta: m.provider, selected: state.activeModel === m.id, drillPayload: { kind: 'model-effort', model: m }, keywords: `${m.name} ${m.provider} ${m.badge}`, action: () => selectModel(m.id) }));
+        }
+        let pool = items;
+        if (state.category !== 'all') {
+          if (state.category === 'skills') pool = SKILLS.map((s) => ({ id: `cat-skill-${s.id}`, section: 'Skills', cat: 'skills', icon: 'skill', iconTone: 'is-skill', title: s.name, sub: s.desc, meta: s.tag, keywords: `${s.name} ${s.desc}`, selected: state.staged.some((x) => x.id === `skill-${s.id}`), action: () => stageItem({ id: `skill-${s.id}`, kind: 'skill', label: s.name, detail: 'Skill' }, `Staged skill · ${s.name}`) }));
+          else if (state.category === 'model') pool = buildModelItems();
+          else if (state.category === 'context') pool = buildContextItems();
+          else if (state.category === 'files') pool = buildFileItems();
+          else if (state.category === 'history') pool = buildHistoryItems();
+        } else if (query.length > 0) pool = [...items, ...deepMatches];
+        if (!query) return pool;
+        return pool.map((item) => { const tHit = fuzzyScore(item.title, query), kHit = fuzzyScore(`${item.title} ${item.sub || ''} ${item.keywords || ''}`, query); if (!tHit && !kHit) return null; return { ...item, _score: (tHit ? tHit.score + 50 : 0) + (kHit ? kHit.score : 0), _indices: tHit ? tHit.indices : [] }; }).filter(Boolean).sort((a, b) => b._score - a._score);
+      }
+      function buildModelItems() { return MODELS.map((m) => ({ id: `m-${m.id}`, section: m.provider === 'MLX · On-Device' ? 'Local · Apple Silicon' : 'Cloud Models', icon: 'model', iconTone: 'is-model', title: m.name, sub: m.desc, badge: m.badge, meta: m.context, selected: state.activeModel === m.id, drillPayload: { kind: 'model-effort', model: m }, preview: { kind: `${m.provider} · ${m.speed}`, title: m.name, body: m.desc, metrics: [m.context, `Efforts: ${m.efforts.join(' / ')}`, '→ to pick effort'] }, action: () => selectModel(m.id) })); }
+      function buildThinkingItems(modelObj = getModelObj()) { return THINKING_LEVELS.filter((t) => modelObj.efforts.includes(t.id)).map((t) => ({ id: `t-${t.id}`, section: `Reasoning Effort · ${modelObj.name}`, icon: 'thinking', iconTone: 'is-model', title: t.title, sub: t.desc, meta: t.meta, selected: state.activeModel === modelObj.id && state.activeThinking === t.id, action: () => { state.activeModel = modelObj.id; state.activeThinking = t.id; updateModelBadge(); showReceipt(`${modelObj.name} · ${t.title}`); closePalette(); } })); }
+      function buildContextItems() { return WINDOWS.map((w) => ({ id: `w-${w.id}`, section: w.active ? 'Frontmost App' : 'Open Windows', icon: 'window', iconTone: w.active ? 'is-active-dot' : 'is-context', title: w.app, sub: w.summary, badge: w.active ? 'Active' : null, badgeTone: w.active ? 'is-live' : '', meta: w.count, drillPayload: { kind: 'window-tabs', win: w }, action: () => stageItem({ id: `ctx-${w.id}`, kind: 'context', label: `${w.app} · ${w.children[0].title}`, detail: w.app }, `Added ${w.app} context`) })); }
+      function buildWindowTabsItems(win) { return win.children.map((tab) => ({ id: `tab-${tab.id}`, section: `${win.app} Windows & Tabs`, icon: 'window', iconTone: 'is-context', title: tab.title, sub: tab.sub, meta: tab.meta, selected: state.staged.some((s) => s.id === `ctx-${tab.id}`), action: () => stageItem({ id: `ctx-${tab.id}`, kind: 'context', label: tab.title, detail: win.app }, `Added ${win.app} · ${tab.title}`) })); }
+      function buildFileItems() {
+        const rows = FILES.map((f) => ({ id: `file-${f.id}`, section: 'Recent Workspace Files', icon: 'file', iconTone: '', title: f.name, sub: f.path, meta: f.modified, selected: state.staged.some((s) => s.id === `file-${f.id}`), preview: { kind: 'File snippet', title: f.path + f.name, body: f.snippet, metrics: [f.size, `Modified ${f.modified}`] }, action: () => stageItem({ id: `file-${f.id}`, kind: 'file', label: f.name, detail: f.size }, `Attached ${f.name}`) }));
+        rows.push({ id: 'file-shot', section: 'Capture & Browse', icon: 'screenshot', iconTone: 'is-context', title: 'Capture screenshot', sub: 'Attach current screen region', meta: '⌘⇧4', action: () => stageItem({ id: `shot-${Date.now()}`, kind: 'file', label: 'Screenshot-23.47.png', detail: 'PNG' }, 'Captured screenshot') }, { id: 'file-finder', section: 'Capture & Browse', icon: 'image', iconTone: '', title: 'Browse Finder…', sub: 'Open native macOS file picker', meta: 'NSOpenPanel', action: () => stageItem({ id: `finder-${Date.now()}`, kind: 'file', label: 'architecture-diagram.pdf', detail: '1.2 MB' }, 'Attached from Finder') });
+        return rows;
+      }
+      function buildSkillItems() {
+        const rows = SKILLS.map((s) => ({ id: `sk-${s.id}`, section: 'Enabled Skills', icon: 'skill', iconTone: 'is-skill', title: s.name, sub: s.desc, badge: s.tag, selected: state.staged.some((x) => x.id === `skill-${s.id}`), preview: { kind: `Skill · ${s.tag}`, title: s.trigger, body: s.desc, metrics: ['Enter to toggle in draft'] }, action: () => stageItem({ id: `skill-${s.id}`, kind: 'skill', label: s.name, detail: 'Skill' }, `Staged skill · ${s.name}`) }));
+        rows.push({ id: 'sk-refresh', section: 'Manage', icon: 'refresh', iconTone: '', title: 'Refresh skills', sub: 'Rescan ~/.agents/skills and project skills', meta: '/refresh', action: () => { showReceipt('Reloaded 6 skills'); } });
+        return rows;
+      }
+      function buildHistoryItems() { return CHATS.map((c) => ({ id: `chat-${c.id}`, section: 'Recent Conversations', icon: 'history', iconTone: '', title: c.title, sub: c.user, meta: c.time, selected: state.activeChatId === c.id, preview: { kind: `${c.model} · ${c.turns} turns`, title: c.time, body: c.ai.replace(/<[^>]+>/g, ''), metrics: [`Last prompt: “${c.user.slice(0, 44)}…”`] }, action: () => { state.activeChatId = c.id; renderThread(); showReceipt(`Resumed “${c.title.slice(0, 24)}…”`); closePalette(); } })); }
+      function getActiveItems() {
+        const query = getCurrentQuery(); if (state.stack.length === 0) return buildRootItems(query);
+        const top = state.stack[state.stack.length - 1]; let raw = [];
+        if (top.kind === 'model') raw = buildModelItems(); else if (top.kind === 'thinking') raw = buildThinkingItems(); else if (top.kind === 'model-effort') raw = buildThinkingItems(top.payload.model);
+        else if (top.kind === 'context') raw = buildContextItems(); else if (top.kind === 'window-tabs') raw = buildWindowTabsItems(top.payload.win); else if (top.kind === 'files') raw = buildFileItems();
+        else if (top.kind === 'skills') raw = buildSkillItems(); else if (top.kind === 'history') raw = buildHistoryItems();
+        if (!query) return raw;
+        return raw.map((item) => { const tHit = fuzzyScore(item.title, query), sHit = fuzzyScore(`${item.title} ${item.sub || ''}`, query); if (!tHit && !sHit) return null; return { ...item, _score: (tHit ? tHit.score + 50 : 0) + (sHit ? sHit.score : 0), _indices: tHit ? tHit.indices : [] }; }).filter(Boolean).sort((a, b) => b._score - a._score);
+      }
+      function selectModel(modelId) { const m = getModelObj(modelId); state.activeModel = m.id; if (!m.efforts.includes(state.activeThinking)) state.activeThinking = m.efforts[m.efforts.length - 1]; updateModelBadge(); showReceipt(`Switched to ${m.name} · ${state.activeThinking}`); closePalette(); }
+      function updateModelBadge() { const m = getModelObj(); modelBadgeText.textContent = `${m.name} · ${state.activeThinking}`; }
+      function stageItem(item, message) { const existing = state.staged.findIndex((x) => x.id === item.id); if (existing !== -1) { state.staged.splice(existing, 1); showReceipt(`Removed ${item.label}`, 'warn'); } else { state.staged.push(item); showReceipt(message || `Added ${item.label}`); } renderStaged(); closePalette(); }
+      function startNewThread() { $('threadTitle').textContent = 'New conversation'; $('threadTime').textContent = 'Just now'; $('threadUser').textContent = 'Ready for your next prompt.'; $('threadAi').innerHTML = 'Type a message or press <code>/</code> to attach context, switch models, or stage a skill.'; showReceipt('Started new conversation'); }
+      function renderThread() { const chat = CHATS.find((c) => c.id === state.activeChatId) || CHATS[0]; $('threadTitle').textContent = chat.title; $('threadTime').textContent = chat.time; $('threadUser').textContent = chat.user; $('threadAi').innerHTML = chat.ai; }
+      function pushLevel(frame) { state.stack.push({ ...frame, parentIndex: getSelectedIndex(), selectedIndex: 0 }); state.animDir = 'push'; composeInput.value = ''; armPointerGate(); nudgeEyes(2.2, 0.5); setTimeout(() => nudgeEyes(0, 0), 260); render(); composeInput.focus(); }
+      function popLevel() { if (state.stack.length === 0) { closePalette(); return; } const popped = state.stack.pop(); state.animDir = 'pop'; if (state.stack.length === 0) { state.rootIndex = popped.parentIndex || 0; composeInput.value = '/'; } else { state.stack[state.stack.length - 1].selectedIndex = popped.parentIndex || 0; composeInput.value = ''; } armPointerGate(); nudgeEyes(-2.2, 0); setTimeout(() => nudgeEyes(0, 0), 240); render(); composeInput.focus(); }
+      function openPalette(prefill = '/') { state.paletteOpen = true; state.stack = []; state.category = 'all'; state.rootIndex = 0; state.animDir = null; composeInput.value = prefill; armPointerGate(); render(); composeInput.focus(); composeInput.setSelectionRange(composeInput.value.length, composeInput.value.length); }
+      function closePalette() { state.paletteOpen = false; state.stack = []; state.animDir = null; if (composeInput.value.startsWith('/')) composeInput.value = ''; nudgeEyes(0, 0); render(); composeInput.focus(); }
+      function getSelectedIndex() { return state.stack.length === 0 ? state.rootIndex : state.stack[state.stack.length - 1].selectedIndex; }
+      function setSelectedIndex(val) { if (state.stack.length === 0) state.rootIndex = val; else state.stack[state.stack.length - 1].selectedIndex = val; }
+      function armPointerGate() { state.pointerArmed = true; state.lastPointer = null; }
+      function renderStaged() {
+        stagedBar.innerHTML = '';
+        state.staged.forEach((item) => {
+          const el = document.createElement('span'); el.className = `pill ${item.kind === 'skill' ? 'is-skill' : item.kind === 'context' ? 'is-context' : ''}`;
+          el.innerHTML = `${ICONS[item.kind === 'skill' ? 'skill' : item.kind === 'context' ? 'window' : 'file']}<span>${escapeHtml(item.label)}</span><button type="button" class="pill-x" aria-label="Remove ${escapeHtml(item.label)}">${ICONS.close}</button>`;
+          el.querySelector('.pill-x').addEventListener('click', () => { state.staged = state.staged.filter((x) => x.id !== item.id); renderStaged(); if (state.paletteOpen) render(); });
+          stagedBar.appendChild(el);
+        });
+      }
+      function renderHeader() {
+        paletteHeader.innerHTML = '';
+        if (state.stack.length === 0) {
+          const tabs = document.createElement('div'); tabs.className = 'cat-tabs'; tabs.setAttribute('role', 'tablist');
+          [{ id: 'all', label: 'All' }, { id: 'model', label: 'Model', count: MODELS.length }, { id: 'skills', label: 'Skills', count: SKILLS.length }, { id: 'context', label: 'Context', count: WINDOWS.length }, { id: 'files', label: 'Files', count: FILES.length }, { id: 'history', label: 'History', count: CHATS.length }].forEach((d) => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'cat-tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(state.category === d.id));
+            b.innerHTML = d.count ? `${d.label}<span class="count">${d.count}</span>` : d.label;
+            b.addEventListener('click', () => { state.category = d.id; state.rootIndex = 0; armPointerGate(); render(); composeInput.focus(); }); tabs.appendChild(b);
+          });
+          paletteHeader.appendChild(tabs);
+        } else {
+          const bar = document.createElement('div'); bar.className = 'crumb-bar';
+          const back = document.createElement('button'); back.type = 'button'; back.className = 'crumb-back'; back.innerHTML = `${ICONS.back}<span>Back</span>`; back.addEventListener('click', popLevel); bar.appendChild(back);
+          const path = document.createElement('div'); path.className = 'crumb-path'; let html = '<span>/</span>';
+          state.stack.forEach((f, i) => { html += `<span class="${i === state.stack.length - 1 ? 'current' : ''}">${escapeHtml(f.title)}</span>`; if (i !== state.stack.length - 1) html += '<span class="sep">›</span>'; });
+          path.innerHTML = html; bar.appendChild(path);
+          const sub = document.createElement('span'); sub.className = 'crumb-sub'; sub.textContent = `Level ${state.stack.length + 1}`; bar.appendChild(sub); paletteHeader.appendChild(bar);
+        }
+      }
+      function renderScopeChip() {
+        if (state.paletteOpen && state.stack.length > 0) { const top = state.stack[state.stack.length - 1]; scopeChip.textContent = top.scope; scopeChip.hidden = false; composeInput.placeholder = `Filter ${top.title.toLowerCase()}…`; }
+        else { scopeChip.hidden = true; composeInput.placeholder = 'Ask Oko or type / for commands…'; }
+      }
+      function renderPreview(item) {
+        if (!item || !item.preview) { previewStrip.hidden = true; return; }
+        const p = item.preview; previewStrip.hidden = false;
+        previewStrip.innerHTML = `<div class="preview-head"><span>${escapeHtml(p.kind)}</span><span>${escapeHtml(p.title)}</span></div><div class="preview-body">${escapeHtml(p.body)}</div>${p.metrics ? `<div class="preview-metrics">${p.metrics.map((m) => `<span>${escapeHtml(m)}</span>`).join('<span>·</span>')}</div>` : ''}`;
+      }
+      function renderHints(activeItem) {
+        const canDrill = activeItem && (activeItem.drill || activeItem.drillPayload), inSub = state.stack.length > 0;
+        hintLeft.innerHTML = `<span class="hint" data-key="nav"><kbd>↑↓</kbd> move</span>${canDrill ? '<span class="hint" data-key="right"><kbd>→</kbd> drill in</span>' : ''}<span class="hint" data-key="enter"><kbd>↵</kbd> ${canDrill && !activeItem.action ? 'open' : 'select'}</span>${inSub ? '<span class="hint" data-key="left"><kbd>←</kbd> back</span>' : '<span class="hint" data-key="tab"><kbd>tab</kbd> category</span>'}`;
+        hintRight.innerHTML = `<span class="hint" data-key="esc"><kbd>esc</kbd> ${inSub ? 'pop' : 'close'}</span>`;
+      }
+      function positionActivePill() {
+        const selectedEl = listInner.querySelector('.row[aria-selected="true"]'); if (!selectedEl) { activePill.classList.remove('is-visible'); return; }
+        activePill.style.transform = `translateY(${selectedEl.offsetTop}px)`; activePill.style.height = `${selectedEl.offsetHeight}px`; activePill.classList.add('is-visible');
+        const top = selectedEl.offsetTop, bottom = top + selectedEl.offsetHeight, viewTop = listScroll.scrollTop, viewBottom = viewTop + listScroll.clientHeight;
+        if (top < viewTop + 12) listScroll.scrollTop = Math.max(0, top - 12); else if (bottom > viewBottom - 12) listScroll.scrollTop = bottom - listScroll.clientHeight + 12;
+        const ratio = listInner.offsetHeight ? (top / listInner.offsetHeight) - 0.5 : 0; nudgeEyes(state.stack.length > 0 ? 1.2 : 0, Math.max(-1.6, Math.min(1.8, ratio * 3.2)));
+      }
+      function render() {
+        slashTrigger.setAttribute('aria-expanded', String(state.paletteOpen)); paletteView.hidden = !state.paletteOpen; threadView.hidden = state.paletteOpen; renderScopeChip();
+        sendBtn.disabled = !(composeInput.value.trim().length > 0 && !state.paletteOpen); if (!state.paletteOpen) return;
+        renderHeader(); const items = getActiveItems(); let idx = getSelectedIndex();
+        if (items.length === 0) idx = 0; else if (idx >= items.length) idx = items.length - 1; else if (idx < 0) idx = 0; setSelectedIndex(idx);
+        listStage.classList.remove('anim-push', 'anim-pop');
+        if (state.animDir) { void listStage.offsetWidth; listStage.classList.add(state.animDir === 'push' ? 'anim-push' : 'anim-pop'); state.animDir = null; }
+        Array.from(listInner.children).forEach((ch) => { if (ch !== activePill) ch.remove(); });
+        if (items.length === 0) { const empty = document.createElement('div'); empty.className = 'empty-state'; empty.innerHTML = `No matches for <code>${escapeHtml(getCurrentQuery())}</code> · press <code>Esc</code> to reset`; listInner.appendChild(empty); activePill.classList.remove('is-visible'); renderPreview(null); renderHints(null); return; }
+        let lastSection = null;
+        items.forEach((item, i) => {
+          if (item.section && item.section !== lastSection) { lastSection = item.section; const sec = document.createElement('div'); sec.className = 'section-label'; sec.textContent = item.section; listInner.appendChild(sec); }
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'row'; btn.setAttribute('role', 'option'); btn.setAttribute('aria-selected', String(i === idx)); btn.dataset.index = String(i);
+          const hasDrill = Boolean(item.drill || item.drillPayload);
+          btn.innerHTML = `<span class="row-icon ${item.iconTone || ''}">${ICONS[item.icon] || ICONS.skill}</span><span class="row-main"><span class="row-title-line"><span class="row-title">${highlightText(item.title, item._indices)}</span>${item.badge ? `<span class="row-badge ${item.badgeTone || ''}">${escapeHtml(item.badge)}</span>` : ''}</span>${item.sub ? `<span class="row-sub">${escapeHtml(item.sub)}</span>` : ''}</span><span class="row-right">${item.selected ? `<span class="row-check" aria-label="Active">${ICONS.check}</span>` : ''}${item.meta ? `<span class="row-meta">${escapeHtml(item.meta)}</span>` : ''}${hasDrill ? `<span class="row-chevron">${ICONS.chevron}</span>` : ''}</span>`;
+          btn.addEventListener('mousemove', (ev) => {
+            if (state.pointerArmed) { if (!state.lastPointer) { state.lastPointer = { x: ev.clientX, y: ev.clientY }; return; } if (Math.hypot(ev.clientX - state.lastPointer.x, ev.clientY - state.lastPointer.y) < 4) return; state.pointerArmed = false; }
+            if (getSelectedIndex() !== i) { setSelectedIndex(i); updateSelectionOnly(items); }
+          });
+          btn.addEventListener('click', () => executeItem(item, false)); listInner.appendChild(btn);
+        });
+        renderPreview(items[idx]); renderHints(items[idx]); requestAnimationFrame(positionActivePill);
+      }
+      function updateSelectionOnly(items) { const idx = getSelectedIndex(); listInner.querySelectorAll('.row').forEach((r) => r.setAttribute('aria-selected', String(Number(r.dataset.index) === idx))); renderPreview(items[idx]); renderHints(items[idx]); positionActivePill(); }
+      function drillInto(item) {
+        const map = { model: { kind: 'model', title: 'Model', scope: '/model' }, thinking: { kind: 'thinking', title: 'Thinking', scope: '/thinking' }, context: { kind: 'context', title: 'Context', scope: '/context' }, files: { kind: 'files', title: 'Files', scope: '/files' }, skills: { kind: 'skills', title: 'Skills', scope: '/skills' }, history: { kind: 'history', title: 'History', scope: '/history' } };
+        if (item.drill && map[item.drill]) { pushLevel(map[item.drill]); return true; }
+        if (item.drillPayload?.kind === 'model-effort') { const m = item.drillPayload.model; pushLevel({ kind: 'model-effort', title: m.name, scope: `/model ${m.name}`, payload: { model: m } }); return true; }
+        if (item.drillPayload?.kind === 'window-tabs') { const w = item.drillPayload.win; pushLevel({ kind: 'window-tabs', title: w.app, scope: `/context ${w.app}`, payload: { win: w } }); return true; }
+        return false;
+      }
+      function executeItem(item, preferDrill = false) { if (!item) return; if ((preferDrill && (item.drill || item.drillPayload)) || (item.drill && !item.action)) { drillInto(item); return; } if (item.action) item.action(); }
+      const CAT_ORDER = ['all', 'model', 'skills', 'context', 'files', 'history'];
+      composeInput.addEventListener('input', () => {
+        const val = composeInput.value;
+        if (state.stack.length === 0) {
+          if (val.startsWith('/')) {
+            const lower = val.toLowerCase();
+            for (const [prefix, kind, title, scope] of [['/model ', 'model', 'Model', '/model'], ['/thinking ', 'thinking', 'Thinking', '/thinking'], ['/context ', 'context', 'Context', '/context'], ['/files ', 'files', 'Files', '/files'], ['/file ', 'files', 'Files', '/files'], ['/skills ', 'skills', 'Skills', '/skills'], ['/history ', 'history', 'History', '/history']]) {
+              if (lower.startsWith(prefix)) { const rest = val.slice(prefix.length); state.paletteOpen = true; pushLevel({ kind, title, scope }); composeInput.value = rest; render(); return; }
+            }
+            if (!state.paletteOpen) state.paletteOpen = true; state.rootIndex = 0; armPointerGate(); render();
+          } else { if (state.paletteOpen) state.paletteOpen = false; render(); }
+        } else { setSelectedIndex(0); armPointerGate(); render(); }
+      });
+      composeInput.addEventListener('keydown', (e) => {
+        if (!state.paletteOpen) {
+          if (e.key === 'Enter' && composeInput.value.trim()) { e.preventDefault(); const text = composeInput.value.trim(); $('threadUser').textContent = text; $('threadAi').innerHTML = `Received with <code>${escapeHtml(getModelObj().name)} · ${escapeHtml(state.activeThinking)}</code>${state.staged.length ? ` and ${state.staged.length} staged item${state.staged.length > 1 ? 's' : ''}` : ''}.`; composeInput.value = ''; showReceipt('Sent turn'); render(); }
+          return;
+        }
+        const items = getActiveItems(), idx = getSelectedIndex();
+        if (e.key === 'ArrowDown' || (e.ctrlKey && e.key.toLowerCase() === 'n')) { e.preventDefault(); flashHint('nav'); if (!items.length) return; setSelectedIndex((idx + 1) % items.length); armPointerGate(); updateSelectionOnly(items); }
+        else if (e.key === 'ArrowUp' || (e.ctrlKey && e.key.toLowerCase() === 'p')) { e.preventDefault(); flashHint('nav'); if (!items.length) return; setSelectedIndex((idx - 1 + items.length) % items.length); armPointerGate(); updateSelectionOnly(items); }
+        else if (e.key === 'ArrowRight') { if (composeInput.selectionStart === composeInput.value.length && items[idx] && (items[idx].drill || items[idx].drillPayload)) { e.preventDefault(); flashHint('right'); drillInto(items[idx]); } }
+        else if (e.key === 'ArrowLeft') { if (composeInput.selectionStart === 0 && state.stack.length > 0) { e.preventDefault(); flashHint('left'); popLevel(); } }
+        else if (e.key === 'Backspace') { if (state.stack.length > 0 && composeInput.value === '') { e.preventDefault(); flashHint('left'); popLevel(); } }
+        else if (e.key === 'Tab') { e.preventDefault(); if (state.stack.length === 0) { flashHint('tab'); state.category = CAT_ORDER[(CAT_ORDER.indexOf(state.category) + (e.shiftKey ? -1 : 1) + CAT_ORDER.length) % CAT_ORDER.length]; state.rootIndex = 0; armPointerGate(); render(); } else if (items[idx] && (items[idx].drill || items[idx].drillPayload)) { flashHint('right'); drillInto(items[idx]); } }
+        else if (e.key === 'Enter') { e.preventDefault(); flashHint('enter'); executeItem(items[idx], false); }
+        else if (e.key === 'Escape') { e.preventDefault(); flashHint('esc'); if (state.stack.length > 0) popLevel(); else closePalette(); }
+      });
+      document.addEventListener('keydown', (e) => { if (document.activeElement !== composeInput && e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); openPalette('/'); } });
+      slashTrigger.addEventListener('click', () => { if (state.paletteOpen) closePalette(); else openPalette('/'); });
+      $('eyesBtn').addEventListener('click', () => { if (state.paletteOpen) closePalette(); else openPalette('/'); });
+      $('reopenBtn').addEventListener('click', () => openPalette('/'));
+      modelBadge.addEventListener('click', () => { openPalette('/'); pushLevel({ kind: 'model', title: 'Model', scope: '/model' }); });
+      sendBtn.addEventListener('click', () => composeInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })));
+      document.querySelectorAll('[data-surface-btn]').forEach((btn) => btn.addEventListener('click', () => { stage.dataset.surface = btn.dataset.surfaceBtn; document.querySelectorAll('[data-surface-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn))); setTimeout(positionActivePill, 220); }));
+      document.querySelectorAll('[data-backdrop-btn]').forEach((btn) => btn.addEventListener('click', () => { stage.dataset.backdrop = btn.dataset.backdropBtn; document.querySelectorAll('[data-backdrop-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn))); }));
+      document.querySelectorAll('[data-demo]').forEach((btn) => btn.addEventListener('click', () => {
+        const d = btn.dataset.demo; if (d === 'root') openPalette('/'); else if (d === 'fuzzy') openPalette('/sw');
+        else { openPalette('/'); const map = { model: { kind: 'model', title: 'Model', scope: '/model' }, context: { kind: 'context', title: 'Context', scope: '/context' }, files: { kind: 'files', title: 'Files', scope: '/files' }, skills: { kind: 'skills', title: 'Skills', scope: '/skills' }, history: { kind: 'history', title: 'History', scope: '/history' } }; if (map[d]) pushLevel(map[d]); }
+      }));
+      renderStaged(); renderThread(); updateModelBadge(); render(); composeInput.focus(); composeInput.setSelectionRange(1, 1);
+    })();
+  </script>
+</body>
+</html>

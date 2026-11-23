@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="v2-pillar" content="Voice & Audio" />
+  <meta name="v2-title" content="Acoustic Quietude — Adaptive Ducking & Spatial Micro-Sound" />
+  <meta name="v2-summary" content="Oko treats macOS audio as a physical room: adaptive Core Audio ducking steps background media back with psychoacoustic shelving while ultra-short, spatially positioned Web Audio micro-sounds lock frame-for-frame to the notch eyes." />
+  <title>Oko v2 · Audio Ducking &amp; Spatial Micro-Sound</title>
+  <style>
+    :root {
+      --ground: #000000; --surface: #070708; --ink: #F4F3EE; --ink-rgb: 244 243 238; --bad: #FF6A6A; --bad-rgb: 255 106 106; --warn: #F2B25C; --warn-rgb: 242 178 92;
+      --mute: rgb(var(--ink-rgb) / 0.56); --faint: rgb(var(--ink-rgb) / 0.30); --hair: rgb(var(--ink-rgb) / 0.10); --wash: rgb(var(--ink-rgb) / 0.08); --wash-strong: rgb(var(--ink-rgb) / 0.14);
+      --radius: 22px; --radius-card: 12px; --radius-control: 9px; --notch-blur: 25px;
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      --font-mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { background: none; border: 1px solid var(--hair); border-radius: var(--radius-control); padding: 7px 12px; font-size: 12.5px; font-weight: 500; cursor: pointer; transition: background 140ms ease, border-color 140ms ease, transform 110ms cubic-bezier(0.2, 0.8, 0.2, 1), color 140ms ease; display: inline-flex; align-items: center; gap: 6px; user-select: none; }
+    button:hover { background: var(--wash); border-color: rgb(var(--ink-rgb) / 0.22); }
+    button:active { transform: scale(0.95); }
+    button:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+    button.solid { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+    button.solid:hover { background: rgb(var(--ink-rgb) / 0.90); box-shadow: 0 0 0 4px rgb(var(--ink-rgb) / 0.12); }
+    button.active { background: var(--wash-strong); border-color: rgb(var(--ink-rgb) / 0.36); }
+    button.warn-btn { border-color: rgb(var(--warn-rgb) / 0.35); color: var(--warn); }
+    button.warn-btn:hover { background: rgb(var(--warn-rgb) / 0.10); border-color: rgb(var(--warn-rgb) / 0.55); }
+    button.bad-btn { border-color: rgb(var(--bad-rgb) / 0.35); color: var(--bad); }
+    button.bad-btn:hover { background: rgb(var(--bad-rgb) / 0.10); border-color: rgb(var(--bad-rgb) / 0.55); }
+    .bezel-bar { position: sticky; top: 0; z-index: 40; height: 52px; background: linear-gradient(180deg, rgba(16, 16, 18, 0.92) 0%, rgba(10, 10, 11, 0.78) 100%); backdrop-filter: blur(var(--notch-blur)); -webkit-backdrop-filter: blur(var(--notch-blur)); border-bottom: 1px solid var(--hair); display: flex; align-items: flex-start; justify-content: space-between; padding: 0 24px; }
+    .bezel-meta { height: 100%; display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--mute); }
+    .bezel-meta strong { color: var(--ink); font-weight: 500; letter-spacing: -0.01em; }
+    .notch-shell { position: relative; margin-top: 0; height: 36px; min-width: 196px; background: #000000; border-radius: 0 0 14px 14px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 14px; transition: min-width 280ms cubic-bezier(0.22, 1, 0.36, 1), padding 280ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65); }
+    .notch-shell.cue { min-width: 312px; padding: 0 18px; }
+    .notch-shell.live { min-width: 248px; }
+    .notch-left, .notch-right { display: flex; align-items: center; gap: 8px; min-width: 44px; }
+    .notch-right { justify-content: flex-end; font-size: 11.5px; font-family: var(--font-mono); color: var(--mute); white-space: nowrap; }
+    .notch-camera { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 38% 38%, #1d2433 0%, #07090d 65%, #000 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); flex-shrink: 0; }
+    .notch-status-text { font-family: var(--font-sans); font-size: 12px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
+    .notch-status-text.warn { color: var(--warn); }
+    .notch-status-text.bad { color: var(--bad); }
+    .notch-meter { display: flex; align-items: center; gap: 2px; height: 14px; }
+    .notch-meter span { width: 2px; height: 3px; border-radius: 2px; background: var(--ink); opacity: 0.72; transition: height 65ms linear; }
+    .bezel-controls { height: 100%; display: flex; align-items: center; gap: 8px; }
+    .pill-dot { width: 6px; height: 10px; border-radius: 4px; transform: rotate(3deg); border: 1.25px solid var(--faint); display: inline-block; transition: background 150ms ease, border-color 150ms ease; }
+    .pill-dot.on { background: var(--ink); border-color: var(--ink); }
+    .pill-dot.warn { background: var(--warn); border-color: var(--warn); }
+    .pill-dot.bad { background: var(--bad); border-color: var(--bad); }
+    .page { max-width: 1180px; margin: 0 auto; padding: 36px 24px 96px; display: flex; flex-direction: column; gap: 44px; }
+    .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: stretch; }
+    @media (max-width: 920px) { .hero { grid-template-columns: 1fr; } }
+    .hero-copy { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; padding: 6px 0; }
+    .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); display: flex; align-items: center; gap: 10px; }
+    .eyebrow .sep { color: var(--faint); }
+    h1 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.12; margin-top: 8px; }
+    .thesis { color: var(--mute); font-size: 15px; line-height: 1.58; max-width: 56ch; margin-top: 12px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .bed-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--hair); }
+    .bed-label { font-family: var(--font-mono); font-size: 11px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
+    .stage-card { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden; }
+    .stage-header { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--mute); }
+    .hero-eyes-wrap { display: flex; align-items: center; justify-content: center; height: 118px; background: #000000; border-radius: 14px; border: 1px solid var(--hair); position: relative; }
+    .hero-eyes-caption { position: absolute; bottom: 10px; left: 14px; right: 14px; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: var(--faint); pointer-events: none; }
+    .scope-wrap { position: relative; height: 124px; background: #000000; border-radius: 12px; border: 1px solid var(--hair); overflow: hidden; }
+    .scope-wrap canvas { width: 100%; height: 100%; display: block; }
+    .scope-overlay { position: absolute; top: 8px; left: 12px; right: 12px; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: var(--mute); pointer-events: none; }
+    .scope-legend { display: flex; gap: 12px; }
+    .scope-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 8px; height: 2px; display: inline-block; }
+    .section { display: flex; flex-direction: column; gap: 18px; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--hair); padding-bottom: 12px; }
+    .section-head h2 { font-size: 18px; font-weight: 500; letter-spacing: -0.02em; }
+    .section-head p { color: var(--mute); font-size: 13px; margin-top: 2px; }
+    .section-num { font-family: var(--font-mono); font-size: 11px; color: var(--faint); margin-right: 8px; }
+    .coord-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+    @media (max-width: 920px) { .coord-grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius-card); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .panel-title { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); display: flex; justify-content: space-between; align-items: center; }
+    .lease-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .telemetry-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .telemetry-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box { background: #000000; border: 1px solid var(--hair); border-radius: 9px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+    .stat-label { font-family: var(--font-mono); font-size: 10px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-val { font-family: var(--font-mono); font-size: 15px; font-weight: 500; color: var(--ink); }
+    .stat-val.warn { color: var(--warn); }
+    .stat-val.bad { color: var(--bad); }
+    .leases-list { display: flex; flex-direction: column; gap: 6px; min-height: 68px; }
+    .lease-row { display: flex; align-items: center; justify-content: space-between; background: #000000; border: 1px solid var(--hair); border-radius: 8px; padding: 7px 11px; font-family: var(--font-mono); font-size: 11.5px; }
+    .lease-row .tag { padding: 2px 7px; border-radius: 5px; background: var(--wash); color: var(--ink); font-size: 10.5px; }
+    .lease-empty { font-size: 12px; color: var(--faint); padding: 14px; text-align: center; border: 1px dashed var(--hair); border-radius: 8px; }
+    .diag-log { background: #000000; border: 1px solid var(--hair); border-radius: 9px; padding: 10px 12px; height: 196px; overflow-y: auto; font-family: var(--font-mono); font-size: 11px; line-height: 1.55; display: flex; flex-direction: column; gap: 4px; }
+    .diag-entry { display: flex; gap: 10px; color: var(--mute); }
+    .diag-time { color: var(--faint); flex-shrink: 0; }
+    .diag-ev { color: var(--ink); }
+    .diag-ev.warn { color: var(--warn); }
+    .diag-ev.bad { color: var(--bad); }
+    .filter-tabs { display: flex; gap: 6px; }
+    .sound-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 980px) { .sound-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 620px) { .sound-grid { grid-template-columns: 1fr; } }
+    .sound-card { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius-card); padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: background 150ms ease, border-color 150ms ease, transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1); position: relative; text-align: left; }
+    .sound-card:hover { background: rgb(var(--ink-rgb) / 0.045); border-color: rgb(var(--ink-rgb) / 0.22); }
+    .sound-card:active { transform: scale(0.98); }
+    .sound-card.playing { border-color: rgb(var(--ink-rgb) / 0.55); background: rgb(var(--ink-rgb) / 0.08); }
+    .sound-card.playing.tone-warn { border-color: rgb(var(--warn-rgb) / 0.7); background: rgb(var(--warn-rgb) / 0.08); }
+    .sound-card.playing.tone-bad { border-color: rgb(var(--bad-rgb) / 0.7); background: rgb(var(--bad-rgb) / 0.08); }
+    .sound-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sound-id { font-family: var(--font-mono); font-size: 11px; color: var(--mute); }
+    .sound-key { font-family: var(--font-mono); font-size: 10px; color: var(--faint); border: 1px solid var(--hair); border-radius: 5px; padding: 1px 6px; }
+    .sound-title { font-size: 14.5px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
+    .sound-desc { font-size: 12.5px; color: var(--mute); line-height: 1.45; }
+    .sound-wave { height: 30px; width: 100%; background: #000000; border-radius: 7px; border: 1px solid rgb(var(--ink-rgb) / 0.06); display: flex; align-items: center; padding: 0 8px; }
+    .sound-wave svg { width: 100%; height: 22px; }
+    .sound-specs { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--font-mono); font-size: 10.5px; color: var(--faint); }
+    .dual-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+    @media (max-width: 920px) { .dual-grid { grid-template-columns: 1fr; } }
+    .desktop-stage { position: relative; height: 310px; background: radial-gradient(circle at 50% 0%, rgba(244, 243, 238, 0.06) 0%, #020203 65%); border: 1px solid var(--hair); border-radius: 14px; overflow: hidden; cursor: crosshair; user-select: none; }
+    .desktop-notch-mini { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 112px; height: 22px; background: #000000; border-radius: 0 0 9px 9px; border: 1px solid var(--hair); border-top: none; display: flex; align-items: center; justify-content: center; z-index: 4; }
+    .desktop-win { position: absolute; background: rgba(244, 243, 238, 0.03); border: 1px solid rgb(var(--ink-rgb) / 0.09); border-radius: 10px; padding: 10px 12px; pointer-events: none; transition: border-color 180ms ease, background 180ms ease; }
+    .desktop-win.lit { border-color: rgb(var(--ink-rgb) / 0.32); background: rgba(244, 243, 238, 0.07); }
+    .desktop-win .win-title { font-family: var(--font-mono); font-size: 10px; color: var(--mute); margin-bottom: 6px; }
+    .desktop-win .win-lines { display: flex; flex-direction: column; gap: 4px; }
+    .desktop-win .win-lines span { height: 4px; border-radius: 2px; background: rgb(var(--ink-rgb) / 0.10); display: block; }
+    .spatial-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .spatial-readout { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--mute); }
+    .slider-list { display: flex; flex-direction: column; gap: 14px; }
+    .slider-row { display: flex; flex-direction: column; gap: 6px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; }
+    .slider-head span:first-child { color: var(--ink); }
+    .slider-head .val { font-family: var(--font-mono); font-size: 11.5px; color: var(--mute); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: var(--hair); border-radius: 4px; outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); cursor: pointer; transition: transform 120ms ease; }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    .principles-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 780px) { .principles-row { grid-template-columns: 1fr; } }
+    .principle { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius-card); padding: 16px; }
+    .principle h3 { font-size: 13.5px; font-weight: 500; margin-bottom: 6px; }
+    .principle p { font-size: 12.5px; color: var(--mute); line-height: 1.5; }
+    .footer-note { border-top: 1px solid var(--hair); padding-top: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-family: var(--font-mono); font-size: 11px; color: var(--faint); }
+  </style>
+</head>
+<body>
+  <header class="bezel-bar">
+    <div class="bezel-meta"><strong>Oko</strong><span>Voice &amp; Audio · v2</span></div>
+    <div class="notch-shell" id="notchShell" aria-live="polite">
+      <div class="notch-left"><canvas id="notchEyes" width="76" height="32" style="width:38px;height:16px;"></canvas></div>
+      <div class="notch-camera" aria-hidden="true"></div>
+      <div class="notch-right" id="notchRight">
+        <div class="notch-meter" id="notchMeter" style="display:none;"><span></span><span></span><span></span><span></span><span></span></div>
+        <span id="notchStatusText" class="notch-status-text"></span>
+      </div>
+    </div>
+    <div class="bezel-controls">
+      <button id="btnQuietMode" title="Trim non-essential micro-sounds"><span class="pill-dot" id="dotQuiet"></span> Quiet Mode</button>
+      <button id="btnReduceMotion" title="Preserve state readability without bounce or blinks"><span class="pill-dot" id="dotMotion"></span> Reduce Motion</button>
+    </div>
+  </header>
+  <main class="page">
+    <section class="hero">
+      <div class="hero-copy">
+        <div>
+          <div class="eyebrow"><span>Oko Design Study 21</span><span class="sep">/</span><span>AudioDuckingCoordinator + Web Audio</span></div>
+          <h1>Acoustic Quietude</h1>
+          <p class="thesis">In v1, audio ducking is silent plumbing. In v2, Oko treats macOS audio as a physical room: when a recording or playback lease is acquired, background media steps back through a psychoacoustic gain and low-pass shelf while 35–140 ms synthesized micro-sounds lock frame-for-frame to the notch eyes.</p>
+        </div>
+        <div class="hero-actions"><button class="solid" id="btnRunTurn">Play Full Voice Turn</button><button id="btnStopAll">Silence All</button></div>
+        <div class="bed-strip">
+          <span class="bed-label">Simulated Mac Audio Bed</span>
+          <button class="bed-btn active" data-bed="off">Off</button>
+          <button class="bed-btn" data-bed="rhodes">Lo-Fi Rhodes</button>
+          <button class="bed-btn" data-bed="podcast">Spoken Voice</button>
+          <button class="bed-btn" data-bed="rain">Soft Rain</button>
+        </div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-header"><span>SIGNATURE EYES · RATIO 0.43 · GAP 0.92 · TILT 3°</span><span id="heroPhaseLabel">IDLE · 0.0 dB</span></div>
+        <div class="hero-eyes-wrap">
+          <canvas id="heroEyes" width="320" height="160" style="width:160px;height:80px;"></canvas>
+          <div class="hero-eyes-caption"><span id="eyeStateName">state: idle</span><span id="eyeSoundName">last cue: —</span></div>
+        </div>
+        <div class="scope-wrap">
+          <canvas id="scopeCanvas" width="900" height="248"></canvas>
+          <div class="scope-overlay">
+            <div class="scope-legend">
+              <span><i class="swatch" style="background:rgb(244 243 238 / 0.35);"></i>Mac Audio Bed</span>
+              <span><i class="swatch" style="background:#F4F3EE;"></i>Ducking Envelope</span>
+              <span><i class="swatch" style="background:#F2B25C;"></i>Micro-Sound Impulse</span>
+            </div>
+            <span id="scopeReadout">0.0 dB · 18.0 kHz</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <div><h2><span class="section-num">01</span>AudioDuckingCoordinator · Lease &amp; Generation Rig</h2><p>Live interactive model of <code>Sources/Voice/AudioDuckingCoordinator.swift</code> with cross-lease bridging, HAL failure suspension, and cleanup locks.</p></div>
+        <div style="display:flex;gap:8px;align-items:center;"><button id="btnToggleEnabled" class="active"><span class="pill-dot on" id="dotEnabled"></span>Ducking Enabled</button><button id="btnShelfToggle" class="active"><span class="pill-dot on" id="dotShelf"></span>Room Shelf LPF</button></div>
+      </div>
+      <div class="coord-grid">
+        <div class="panel">
+          <div class="panel-title"><span>Lease &amp; Runtime Controls</span><span id="bridgeBadge" style="color:var(--faint);">no active bridge</span></div>
+          <div class="lease-actions">
+            <button id="btnAcqRec">+ Acquire .recording</button>
+            <button id="btnAcqPlay">+ Acquire .playback</button>
+            <button id="btnRelAll">Release All Leases</button>
+            <button class="warn-btn" id="btnSimFail">Inject nativeFailure</button>
+            <button class="bad-btn" id="btnSimCleanup">Inject cleanupFailed</button>
+            <button id="btnResetCoord">Reset Runtime</button>
+          </div>
+          <div class="telemetry-grid">
+            <div class="stat-box"><span class="stat-label">Generation</span><span class="stat-val" id="statGen">0</span></div>
+            <div class="stat-box"><span class="stat-label">Runtime</span><span class="stat-val" id="statRuntime">idle</span></div>
+            <div class="stat-box"><span class="stat-label">Bed Gain</span><span class="stat-val" id="statGain">0.0 dB</span></div>
+            <div class="stat-box"><span class="stat-label">Room LPF</span><span class="stat-val" id="statLpf">18.0 kHz</span></div>
+          </div>
+          <div class="panel-title" style="margin-top:4px;"><span>Active Leases ([UUID: DuckingOwnership.Token])</span><span id="leaseCount">0 active</span></div>
+          <div class="leases-list" id="leasesList"><div class="lease-empty">No active leases. Turn on a Mac Audio Bed above, then acquire a recording or playback lease.</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><span>Diagnostics Stream (subsystem: .ducking)</span><button id="btnClearLog" style="padding:3px 8px;font-size:11px;">Clear</button></div>
+          <div class="diag-log" id="diagLog"></div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <div><h2><span class="section-num">02</span>Synthesized Micro-Sound Palette</h2><p>Twelve zero-asset Web Audio earcons shaped for quiet, alive, sharp feedback. Click any card or press keys <code>1–9, 0, -, =</code>.</p></div>
+        <div class="filter-tabs">
+          <button class="filter-btn active" data-cat="all">All (12)</button>
+          <button class="filter-btn" data-cat="state">States (5)</button>
+          <button class="filter-btn" data-cat="act">Acts (5)</button>
+          <button class="filter-btn" data-cat="signal">Signals (2)</button>
+        </div>
+      </div>
+      <div class="sound-grid" id="soundGrid"></div>
+    </section>
+    <section class="section">
+      <div class="section-head"><div><h2><span class="section-num">03</span>Notch-to-Screen Spatial Projection &amp; Acoustic Tuner</h2><p>Click or drag across the desktop to project insertion and pointer cues from the notch toward the target window.</p></div></div>
+      <div class="dual-grid">
+        <div class="panel">
+          <div class="panel-title"><span>Spatial Soundstage · Click Anywhere to Project</span><span id="spatialTargetLabel">center · pan 0.00</span></div>
+          <div class="desktop-stage" id="desktopStage">
+            <div class="desktop-notch-mini"><canvas id="miniNotchEyes" width="44" height="18" style="width:22px;height:9px;"></canvas></div>
+            <div class="desktop-win" id="winNotes" style="left:24px;top:52px;width:30%;height:190px;"><div class="win-title">Notes · Draft</div><div class="win-lines"><span style="width:78%"></span><span style="width:92%"></span><span style="width:64%"></span><span style="width:85%"></span></div></div>
+            <div class="desktop-win" id="winTerminal" style="left:36%;top:72px;width:28%;height:175px;"><div class="win-title">Terminal · zsh</div><div class="win-lines"><span style="width:62%"></span><span style="width:88%"></span><span style="width:45%"></span></div></div>
+            <div class="desktop-win" id="winBrowser" style="right:24px;top:48px;width:30%;height:205px;"><div class="win-title">Safari · Docs</div><div class="win-lines"><span style="width:90%"></span><span style="width:72%"></span><span style="width:84%"></span><span style="width:55%"></span></div></div>
+            <canvas class="spatial-canvas" id="spatialCanvas" width="700" height="310"></canvas>
+          </div>
+          <div class="spatial-readout"><span>Horizontal pan maps ±0.58 across display width</span><span id="spatialDistReadout">distance: 0.00 · brightness: 100%</span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><span>Psychoacoustic Envelope &amp; Timbre Tuner</span><button id="btnResetTune" style="padding:3px 8px;font-size:11px;">Defaults</button></div>
+          <div class="slider-list">
+            <div class="slider-row"><div class="slider-head"><span>Recording Duck Depth</span><span class="val" id="valRecDepth">−14 dB</span></div><input type="range" id="slRecDepth" min="-28" max="-6" step="1" value="-14" /></div>
+            <div class="slider-row"><div class="slider-head"><span>Playback Duck Depth</span><span class="val" id="valPlayDepth">−18 dB</span></div><input type="range" id="slPlayDepth" min="-32" max="-8" step="1" value="-18" /></div>
+            <div class="slider-row"><div class="slider-head"><span>Duck Attack / Release</span><span class="val" id="valAttackRel">140 ms / 650 ms</span></div><input type="range" id="slAttack" min="40" max="360" step="10" value="140" /></div>
+            <div class="slider-row"><div class="slider-head"><span>Room Shelf Cutoff (when ducked)</span><span class="val" id="valShelfFreq">2400 Hz</span></div><input type="range" id="slShelfFreq" min="800" max="12000" step="100" value="2400" /></div>
+            <div class="slider-row"><div class="slider-head"><span>Micro-Sound Trim</span><span class="val" id="valCueTrim">−8 dB</span></div><input type="range" id="slCueTrim" min="-24" max="0" step="1" value="-8" /></div>
+            <div class="slider-row"><div class="slider-head"><span>Timbre Character (Felt ↔ Glass)</span><span class="val" id="valWarmth">55% Glass</span></div><input type="range" id="slWarmth" min="0" max="100" step="1" value="55" /></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="principles-row">
+        <div class="principle"><h3>Step Back, Never Mute</h3><p>Hard volume drops feel abrupt. Combining a −14 dB gain dip with a 2.4 kHz low-pass shelf pushes background media gently behind Oko's voice, then glides back over 650 ms once all leases release.</p></div>
+        <div class="principle"><h3>Cross-Lease Continuity</h3><p>Because <code>AudioDuckingCoordinator</code> tracks independent UUID leases for <code>.recording</code> and <code>.playback</code>, overlapping handoffs bridge directly from −14 dB to −18 dB without pumping room audio between turns.</p></div>
+        <div class="principle"><h3>First-Frame Acoustic Truth</h3><p>Listening and failure cues fire on frame zero with zero pre-delay, matching the eye rig contract. Signals never scold: amber asks with a warm ascending third; red lands softly in the low register.</p></div>
+      </div>
+    </section>
+    <footer class="footer-note"><span>Oko · Design/v2/21-audio-ducking-and-spatial-sound.html</span><span>Pure Web Audio synthesis · Zero external dependencies</span></footer>
+  </main>
+  <script>
+    (() => {
+      const state = {
+        ctx: null, bedGain: null, bedFilter: null, bedAnalyser: null, cueGain: null, bedMode: 'off', bedNodes: [], bedTimer: null,
+        recDepthDb: -14, playDepthDb: -18, attackMs: 140, releaseMs: 650, shelfEnabled: true, shelfFreq: 2400, cueTrimDb: -8, warmth: 0.55, quietMode: false, reduceMotion: false,
+        currentGainDb: 0, targetGainDb: 0, currentLpfHz: 18000, targetLpfHz: 18000, envHistory: new Array(180).fill(0), bedHistory: new Array(180).fill(0), impulseMarkers: [],
+        coord: { enabled: true, generation: 0, leases: new Map(), runtime: 'idle', awaitingNewLease: false, warning: null },
+        eyes: { mode: 'idle', tone: 'ink', gazeX: 0, gazeY: 0, targetGazeX: 0, targetGazeY: 0, pop: 0, act: null, actStart: 0, blinkNext: performance.now() + 2800, blinkStart: 0, voiceLevel: 0 },
+        ripples: []
+      };
+      const dbToGain = (db) => Math.pow(10, db / 20);
+      const clampPan = (p) => Math.max(-0.85, Math.min(0.85, p));
+      function ensureAudio() {
+        if (state.ctx) { if (state.ctx.state === 'suspended') state.ctx.resume(); return state.ctx; }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext, ctx = new AudioCtx(); state.ctx = ctx;
+        state.bedFilter = ctx.createBiquadFilter(); state.bedFilter.type = 'lowpass'; state.bedFilter.frequency.value = 18000; state.bedFilter.Q.value = 0.65;
+        state.bedGain = ctx.createGain(); state.bedGain.gain.value = 1.0;
+        state.bedAnalyser = ctx.createAnalyser(); state.bedAnalyser.fftSize = 256;
+        state.bedFilter.connect(state.bedGain); state.bedGain.connect(state.bedAnalyser); state.bedAnalyser.connect(ctx.destination);
+        state.cueGain = ctx.createGain(); state.cueGain.gain.value = dbToGain(state.cueTrimDb); state.cueGain.connect(ctx.destination);
+        applyDuckingEnvelope(true); return ctx;
+      }
+      function applyDuckingEnvelope(immediate = false) {
+        const c = state.coord; let targetDb = 0, targetLpf = 18000;
+        if (c.enabled && c.runtime === 'running' && c.leases.size > 0) {
+          const reasons = Array.from(c.leases.values()).map(l => l.reason);
+          targetDb = reasons.includes('playback') ? state.playDepthDb : (reasons.includes('recording') ? state.recDepthDb : 0);
+          targetLpf = state.shelfEnabled ? state.shelfFreq : 18000;
+        }
+        state.targetGainDb = targetDb; state.targetLpfHz = targetLpf;
+        if (!state.ctx || !state.bedGain || !state.bedFilter) return;
+        const now = state.ctx.currentTime, tau = immediate ? 0.01 : (targetDb < state.currentGainDb ? state.attackMs / 1000 : state.releaseMs / 1000);
+        state.bedGain.gain.cancelScheduledValues(now); state.bedGain.gain.setTargetAtTime(dbToGain(targetDb), now, tau * 0.35);
+        state.bedFilter.frequency.cancelScheduledValues(now); state.bedFilter.frequency.setTargetAtTime(targetLpf, now, tau * 0.35);
+      }
+      function stopBed() {
+        if (state.bedTimer) { clearInterval(state.bedTimer); state.bedTimer = null; }
+        state.bedNodes.forEach(n => { try { n.stop && n.stop(); } catch (_) {} try { n.disconnect && n.disconnect(); } catch (_) {} });
+        state.bedNodes = [];
+      }
+      function startBed(mode) {
+        stopBed(); state.bedMode = mode;
+        document.querySelectorAll('.bed-btn').forEach(b => b.classList.toggle('active', b.dataset.bed === mode));
+        if (mode === 'off') return;
+        const ctx = ensureAudio();
+        if (mode === 'rhodes') {
+          const chords = [[293.66, 349.23, 440, 523.25, 659.25], [246.94, 329.63, 392, 440, 587.33], [261.63, 329.63, 392, 493.88, 587.33], [220, 277.18, 349.23, 392, 523.25]];
+          let step = 0;
+          const playChord = () => {
+            if (state.bedMode !== 'rhodes') return;
+            const now = ctx.currentTime, freqs = chords[step++ % chords.length];
+            freqs.forEach((f, idx) => {
+              const osc = ctx.createOscillator(), tine = ctx.createOscillator(), g = ctx.createGain(), tg = ctx.createGain();
+              osc.type = 'sine'; tine.type = 'triangle'; osc.frequency.value = f; tine.frequency.value = f * 2;
+              g.gain.setValueAtTime(0.0001, now + idx * 0.03); g.gain.linearRampToValueAtTime(0.048, now + idx * 0.03 + 0.06); g.gain.exponentialRampToValueAtTime(0.001, now + 2.35);
+              tg.gain.setValueAtTime(0.012, now + idx * 0.03); tg.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.03 + 0.35);
+              osc.connect(g); tine.connect(tg); tg.connect(g); g.connect(state.bedFilter);
+              osc.start(now + idx * 0.03); tine.start(now + idx * 0.03); osc.stop(now + 2.45); tine.stop(now + 0.5);
+            });
+          };
+          playChord(); state.bedTimer = setInterval(playChord, 2200);
+        } else if (mode === 'podcast') {
+          const playSyllable = () => {
+            if (state.bedMode !== 'podcast') return;
+            const now = ctx.currentTime, baseF = 115 + Math.random() * 48, dur = 0.14 + Math.random() * 0.16;
+            const osc = ctx.createOscillator(), f1 = ctx.createBiquadFilter(), g = ctx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(baseF, now); osc.frequency.linearRampToValueAtTime(baseF * (0.9 + Math.random() * 0.22), now + dur);
+            f1.type = 'bandpass'; f1.frequency.value = 500 + Math.random() * 900; f1.Q.value = 3.2;
+            g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.11, now + 0.025); g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+            osc.connect(f1); f1.connect(g); g.connect(state.bedFilter); osc.start(now); osc.stop(now + dur + 0.02);
+          };
+          playSyllable(); state.bedTimer = setInterval(() => { if (Math.random() > 0.24) playSyllable(); }, 230);
+        } else if (mode === 'rain') {
+          const bufSize = ctx.sampleRate * 3, buffer = ctx.createBuffer(2, bufSize, ctx.sampleRate);
+          for (let ch = 0; ch < 2; ch++) { const data = buffer.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0; for (let i = 0; i < bufSize; i++) { const w = Math.random() * 2 - 1; b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.950 * b2 + w * 0.048; data[i] = (b0 + b1 + b2 + w * 0.015) * 0.32; } }
+          const src = ctx.createBufferSource(); src.buffer = buffer; src.loop = true; const g = ctx.createGain(); g.gain.value = 0.35;
+          src.connect(g); g.connect(state.bedFilter); src.start(); state.bedNodes.push(src, g);
+        }
+      }
+      function playTone(ctx, dest, panVal, start, dur, type, f0, f1, peak, attack = 0.005) {
+        const osc = ctx.createOscillator(), g = ctx.createGain(), panner = ctx.createStereoPanner();
+        osc.type = type; osc.frequency.setValueAtTime(f0, start); if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), start + dur);
+        panner.pan.setValueAtTime(clampPan(panVal), start); g.gain.setValueAtTime(0.0001, start); g.gain.linearRampToValueAtTime(peak, start + attack); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        osc.connect(g); g.connect(panner); panner.connect(dest); osc.start(start); osc.stop(start + dur + 0.02);
+      }
+      function playFilteredNoise(ctx, dest, panVal, start, dur, freq, q, peak) {
+        const len = Math.max(128, Math.floor(ctx.sampleRate * dur)), buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+        const src = ctx.createBufferSource(); src.buffer = buf; const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq; flt.Q.value = q;
+        const g = ctx.createGain(); g.gain.value = peak; const panner = ctx.createStereoPanner(); panner.pan.value = clampPan(panVal);
+        src.connect(flt); flt.connect(g); g.connect(panner); panner.connect(dest); src.start(start);
+      }
+      const SOUNDS = [
+        { id: 'mic.open', key: '1', cat: 'state', title: 'Mic Opening', desc: '48 ms air-aperture click into a rising fifth whisper. Fires on frame zero as the eyes open round.', dur: '48 ms', peak: '−14 dBFS', freq: '440→660 Hz', pan: '0.00', topo: 'Sine + Air', eyeMode: 'listening', tone: 'ink', essential: true, wave: 'M2 11 L12 11 L16 3 L24 19 L34 6 L46 15 L62 9 L82 11 L120 11', synth(ctx, dest, pan, w) { const now = ctx.currentTime; playFilteredNoise(ctx, dest, pan, now, 0.018, 2200 + w * 2600, 2.2, 0.14); playTone(ctx, dest, pan, now, 0.065, 'sine', 440, 660, 0.18, 0.004); playTone(ctx, dest, pan, now + 0.012, 0.055, 'triangle', 880, 1320, 0.04 * (0.4 + w), 0.004); } },
+        { id: 'listen.lock', key: '2', cat: 'state', title: 'Listening Pulse', desc: 'Subtle velvet onset tick acknowledging voice capture without interrupting speech.', dur: '34 ms', peak: '−19 dBFS', freq: '310 Hz', pan: '0.00', topo: 'Damped Sine', eyeMode: 'listening', tone: 'ink', essential: false, wave: 'M2 11 L20 11 Q28 2 36 11 Q44 18 52 11 L120 11', synth(ctx, dest, pan, w) { const now = ctx.currentTime; playTone(ctx, dest, pan, now, 0.036, 'sine', 310, 340, 0.16, 0.003); playTone(ctx, dest, pan, now, 0.025, 'sine', 620, 680, 0.03 * w, 0.002); } },
+        { id: 'transcribe.hop', key: '3', cat: 'state', title: 'Transcribing Hop', desc: 'Alternating stereo micro-taps (−0.18 / +0.18) synced to the two hopping dots.', dur: '82 ms', peak: '−18 dBFS', freq: '587 / 659 Hz', pan: '±0.18', topo: 'Dual Wood', eyeMode: 'transcribing', tone: 'ink', essential: false, wave: 'M2 11 L16 11 L22 4 L28 16 L34 11 L56 11 L62 4 L68 16 L74 11 L120 11', synth(ctx, dest, pan, w) { const now = ctx.currentTime; playTone(ctx, dest, clampPan(pan - 0.18), now, 0.032, 'sine', 587, 560, 0.13, 0.002); playTone(ctx, dest, clampPan(pan + 0.18), now + 0.055, 0.036, 'sine', 659, 630, 0.14, 0.002); if (w > 0.3) playTone(ctx, dest, clampPan(pan + 0.18), now + 0.055, 0.024, 'triangle', 1318, 1260, 0.03 * w, 0.002); } },
+        { id: 'work.tick', key: '4', cat: 'state', title: 'Working Tool Shift', desc: 'Restrained mechanical escapement tick marking a tool transition (Terminal, Search, Files).', dur: '28 ms', peak: '−20 dBFS', freq: '1.8 kHz', pan: '+0.12', topo: 'BP Noise + Ping', eyeMode: 'working', tone: 'ink', essential: false, wave: 'M2 11 L26 11 L29 2 L32 20 L36 8 L42 12 L120 11', synth(ctx, dest, pan, w) { const now = ctx.currentTime; playFilteredNoise(ctx, dest, clampPan(pan + 0.12), now, 0.012, 2600 + w * 2200, 4.5, 0.15); playTone(ctx, dest, clampPan(pan + 0.12), now, 0.028, 'sine', 1650 + w * 400, 1480, 0.08, 0.001); } },
+        { id: 'speak.onset', key: '5', cat: 'state', title: 'Speaking Onset', desc: 'Warm glass breath opening the playback lane right before the first spoken syllable.', dur: '95 ms', peak: '−16 dBFS', freq: '392→523 Hz', pan: '0.00', topo: 'Harmonic Swell', eyeMode: 'speaking', tone: 'ink', essential: false, wave: 'M2 11 Q24 11 38 4 T70 11 Q88 15 118 11', synth(ctx, dest, pan, w) { const now = ctx.currentTime; playTone(ctx, dest, pan, now, 0.11, 'sine', 392, 523.25, 0.14, 0.018); playTone(ctx, dest, pan, now + 0.01, 0.09, 'sine', 784, 1046.5, 0.045 * (0.3 + w), 0.02); } },
+        { id: 'act.wake', key: '6', cat: 'act', title: 'Wake · Hello Moment', desc: 'Delicate three-note bloom (D4–A4–E5) paired with the double-blink hello act.', dur: '240 ms', peak: '−14 dBFS', freq: '293·440·659 Hz', pan: '±0.14', topo: 'Open Fifth Chord', eyeMode: 'idle', act: 'wake', tone: 'ink', essential: true, wave: 'M2 11 L10 11 Q26 2 42 15 T78 5 T116 11', synth(ctx, dest, pan, w) { const now = ctx.currentTime; playTone(ctx, dest, clampPan(pan - 0.14), now, 0.24, 'sine', 293.66, 293.66, 0.15, 0.014); playTone(ctx, dest, pan, now + 0.045, 0.22, 'sine', 440, 440, 0.14, 0.014); playTone(ctx, dest, clampPan(pan + 0.14), now + 0.095, 0.24, 'sine', 659.25, 659.25, 0.12 * (0.5 + w * 0.6), 0.016); } },
+        { id: 'act.done', key: '7', cat: 'act', title: 'Done · Turn Complete', desc: 'Ascending warm fifth (C5→G5) with a 110 ms tail, locked to the crouch-jump-smile act.', dur: '135 ms', peak: '−14 dBFS', freq: '523→784 Hz', pan: '0.00', topo: 'Chime Pair', eyeMode: 'idle', act: 'done', tone: 'ink', essential: true, wave: 'M2 11 L12 11 L20 3 L32 18 L48 4 L64 15 L86 9 L118 11', synth(ctx, dest, pan, w) { const now = ctx.currentTime; playTone(ctx, dest, clampPan(pan - 0.06), now, 0.09, 'sine', 523.25, 523.25, 0.16, 0.004); playTone(ctx, dest, clampPan(pan + 0.06), now + 0.048, 0.15, 'sine', 783.99, 783.99, 0.18, 0.005); playTone(ctx, dest, clampPan(pan + 0.06), now + 0.048, 0.11, 'triangle', 1567.98, 1567.98, 0.04 * w, 0.004); } },
+        { id: 'act.interrupted', key: '8', cat: 'act', title: 'Interrupted · Stop', desc: 'Neutral damped wood stop. Never red, never scolding; paired with two still pause bars.', dur: '42 ms', peak: '−16 dBFS', freq: '330→220 Hz', pan: '0.00', topo: 'Damped Drop', eyeMode: 'stopping', act: 'interrupted', tone: 'ink', essential: true, wave: 'M2 11 L18 11 L24 4 L30 18 L36 11 L118 11', synth(ctx, dest, pan, w) { const now = ctx.currentTime; playTone(ctx, dest, pan, now, 0.045, 'sine', 330, 210, 0.19, 0.002); playFilteredNoise(ctx, dest, pan, now, 0.015, 900 + w * 600, 1.8, 0.09); } },
+        { id: 'act.insert', key: '9', cat: 'act', title: 'Look Down · Inserted', desc: 'Crisp downward glide and tactile paper-land thud as the eyes lean over the notch edge.', dur: '76 ms', peak: '−15 dBFS', freq: '740→290 Hz', pan: 'Spatial', topo: 'Glide + Thud', eyeMode: 'idle', act: 'insert', tone: 'ink', essential: true, wave: 'M2 11 L14 11 L22 3 L38 17 L50 7 L64 13 L118 11', synth(ctx, dest, pan, w) { const now = ctx.currentTime; playTone(ctx, dest, pan, now, 0.055, 'sine', 740, 290, 0.15, 0.003); playTone(ctx, dest, pan, now + 0.036, 0.048, 'triangle', 165, 95, 0.14, 0.002); playFilteredNoise(ctx, dest, pan, now + 0.034, 0.016, 1500 + w * 1400, 1.6, 0.08); } },
+        { id: 'act.found', key: '0', cat: 'act', title: 'Found It · Match', desc: 'One bright, wide harmonic bell overtone for search hits and resolved references.', dur: '110 ms', peak: '−15 dBFS', freq: '880 + 1760 Hz', pan: '0.00', topo: 'Bell Harmonic', eyeMode: 'idle', act: 'found', tone: 'ink', essential: false, wave: 'M2 11 L18 11 L24 2 L32 20 L44 5 L58 15 L78 9 L118 11', synth(ctx, dest, pan, w) { const now = ctx.currentTime; playTone(ctx, dest, pan, now, 0.13, 'sine', 880, 880, 0.14, 0.003); playTone(ctx, dest, pan, now, 0.09, 'sine', 1760, 1760, 0.06 * (0.4 + w), 0.002); } },
+        { id: 'signal.attention', key: '-', cat: 'signal', title: 'Attention · Amber', desc: 'Polite ascending major third (F4→A4) for Access, Question, or ducking suspension.', dur: '165 ms', peak: '−14 dBFS', freq: '349→440 Hz', pan: '0.00', topo: 'Warm Interval', eyeMode: 'question', tone: 'warn', essential: true, wave: 'M2 11 L14 11 Q26 3 38 16 T66 5 T98 11 L118 11', synth(ctx, dest, pan, w) { const now = ctx.currentTime; playTone(ctx, dest, pan, now, 0.10, 'sine', 349.23, 349.23, 0.17, 0.008); playTone(ctx, dest, pan, now + 0.075, 0.14, 'sine', 440, 440, 0.18, 0.008); playTone(ctx, dest, pan, now + 0.075, 0.09, 'triangle', 880, 880, 0.04 * (0.3 + w), 0.006); } },
+        { id: 'signal.failure', key: '=', cat: 'signal', title: 'Failure · Red', desc: 'Honest, low-stress damped minor descent (E3→C3). Truthful without buzzer fatigue.', dur: '185 ms', peak: '−13 dBFS', freq: '165→131 Hz', pan: '0.00', topo: 'Low Damped', eyeMode: 'failing', tone: 'bad', essential: true, wave: 'M2 11 L12 11 Q28 19 44 5 Q62 18 82 9 L118 11', synth(ctx, dest, pan, w) { const now = ctx.currentTime; playTone(ctx, dest, pan, now, 0.11, 'triangle', 164.81, 158, 0.22, 0.006); playTone(ctx, dest, pan, now + 0.085, 0.16, 'triangle', 130.81, 124, 0.24, 0.006); playTone(ctx, dest, pan, now + 0.085, 0.10, 'sine', 261.63, 248, 0.06 * w, 0.005); } }
+      ];
+      function triggerSound(soundId, opts = {}) {
+        const s = SOUNDS.find(x => x.id === soundId); if (!s) return;
+        const pan = opts.pan ?? 0, playAudio = (opts.force ?? false) || !state.quietMode || s.essential;
+        if (playAudio) { const ctx = ensureAudio(); s.synth(ctx, state.cueGain, pan, state.warmth); state.impulseMarkers.push({ age: 0, tone: s.tone, label: s.id }); }
+        setEyeState(s.eyeMode, s.tone, s.act || null);
+        document.getElementById('eyeSoundName').textContent = `last cue: ${s.id}${!playAudio ? ' (muted · quiet)' : ''}`;
+        const card = document.querySelector(`.sound-card[data-id="${s.id}"]`); if (card) { card.classList.add('playing'); setTimeout(() => card.classList.remove('playing'), 340); }
+      }
+      const shortUuid = () => 'xxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16)).toUpperCase();
+      function trace(event, cause = null, level = 'ink') {
+        const log = document.getElementById('diagLog'), now = new Date(), ts = now.toTimeString().slice(0, 8) + '.' + String(now.getMilliseconds()).padStart(3, '0');
+        const el = document.createElement('div'); el.className = 'diag-entry';
+        el.innerHTML = `<span class="diag-time">${ts}</span><span class="diag-ev ${level}">audioDucking_${event}</span><span>gen=${state.coord.generation} leases=${state.coord.leases.size}${cause ? ` cause=${cause}` : ''}</span>`;
+        log.prepend(el); while (log.children.length > 40) log.removeChild(log.lastChild);
+      }
+      function coordAcquire(reason) {
+        ensureAudio(); const c = state.coord;
+        if (c.runtime === 'cleanupFailed') { trace('blocked', 'cleanupFailedRetainedOwner', 'bad'); triggerSound('signal.failure', { force: true }); updateCoordUI(); return; }
+        const id = shortUuid(), hadLeases = c.leases.size > 0;
+        c.awaitingNewLease = false; c.warning = null; c.leases.set(id, { reason, acquiredAt: performance.now() }); trace('leaseAcquired', reason);
+        if (c.enabled && c.runtime !== 'running') { c.generation += 1; c.runtime = 'running'; trace('runtimeStarting', 'nativeTapReady'); }
+        applyDuckingEnvelope();
+        if (reason === 'recording') { triggerSound('mic.open', { force: false }); setNotchCue('live', 'Listening', 'ink', true); }
+        else { triggerSound('speak.onset', { force: false }); setNotchCue('live', hadLeases ? 'Bridged · Speaking' : 'Speaking', 'ink', true); }
+        updateCoordUI();
+      }
+      function coordRelease(id) {
+        const c = state.coord; if (!c.leases.has(id)) return;
+        const old = c.leases.get(id); c.leases.delete(id); trace('leaseReleased', old.reason);
+        if (c.leases.size === 0 && c.runtime === 'running') { c.runtime = 'idle'; setEyeState('idle', 'ink', null); setNotchCue('rest', '', 'ink', false); }
+        else if (c.leases.size > 0) setEyeState(Array.from(c.leases.values())[0].reason === 'recording' ? 'listening' : 'speaking', 'ink', null);
+        applyDuckingEnvelope(); updateCoordUI();
+      }
+      function coordReleaseAll() {
+        const c = state.coord; if (c.leases.size === 0) return; c.leases.clear(); trace('leaseReleased', 'allLeasesCleared');
+        if (c.runtime === 'running') c.runtime = 'idle'; applyDuckingEnvelope(); setEyeState('idle', 'ink', 'done'); setNotchCue('rest', '', 'ink', false); updateCoordUI();
+      }
+      function coordSimulateFailure() {
+        const c = state.coord; c.awaitingNewLease = true; c.generation += 1; c.runtime = 'suspended'; c.warning = 'Couldn’t lower other audio. HAL route changed.';
+        trace('suspended', 'nativeFailure', 'warn'); applyDuckingEnvelope(); triggerSound('signal.attention', { force: true }); setNotchCue('cue', 'Couldn’t lower other audio', 'warn', false); updateCoordUI();
+      }
+      function coordSimulateCleanupFailure() {
+        const c = state.coord; c.generation += 1; c.enabled = false; c.runtime = 'cleanupFailed'; c.warning = 'Other-audio cleanup failed. Restart Oko before retrying.';
+        trace('retired', 'cleanupFailed', 'bad'); applyDuckingEnvelope(); triggerSound('signal.failure', { force: true }); setNotchCue('cue', 'Cleanup failed', 'bad', false); updateCoordUI();
+      }
+      function coordReset() {
+        const c = state.coord; c.leases.clear(); c.enabled = true; c.awaitingNewLease = false; c.runtime = 'idle'; c.warning = null; c.generation += 1;
+        trace('retired', 'resourcesReleased'); applyDuckingEnvelope(); setEyeState('idle', 'ink', 'wake'); setNotchCue('rest', '', 'ink', false); updateCoordUI();
+      }
+      function updateCoordUI() {
+        const c = state.coord; document.getElementById('statGen').textContent = String(c.generation);
+        const rtEl = document.getElementById('statRuntime'); rtEl.textContent = c.runtime; rtEl.className = 'stat-val' + (c.runtime === 'suspended' ? ' warn' : c.runtime === 'cleanupFailed' ? ' bad' : '');
+        document.getElementById('btnToggleEnabled').classList.toggle('active', c.enabled); document.getElementById('dotEnabled').className = 'pill-dot' + (c.enabled ? ' on' : '');
+        const reasons = Array.from(c.leases.values()).map(l => l.reason), hasBridge = reasons.includes('recording') && reasons.includes('playback');
+        const bridgeEl = document.getElementById('bridgeBadge'); bridgeEl.textContent = hasBridge ? 'cross-lease bridge active' : (c.leases.size ? `${c.leases.size} lease holding duck` : 'no active bridge'); bridgeEl.style.color = hasBridge ? 'var(--ink)' : 'var(--faint)';
+        document.getElementById('leaseCount').textContent = `${c.leases.size} active`;
+        const list = document.getElementById('leasesList');
+        if (c.leases.size === 0) list.innerHTML = c.warning ? `<div class="lease-empty" style="color:${c.runtime === 'cleanupFailed' ? 'var(--bad)' : 'var(--warn)'};border-color:currentColor;">${c.warning}</div>` : `<div class="lease-empty">No active leases. Turn on a Mac Audio Bed above, then acquire a recording or playback lease.</div>`;
+        else {
+          list.innerHTML = '';
+          c.leases.forEach((val, id) => {
+            const row = document.createElement('div'); row.className = 'lease-row';
+            row.innerHTML = `<span>UUID ${id}</span><div style="display:flex;align-items:center;gap:8px;"><span class="tag">.${val.reason}</span><button style="padding:2px 8px;font-size:11px;" data-rel="${id}">Release</button></div>`;
+            row.querySelector('button').addEventListener('click', () => coordRelease(id)); list.appendChild(row);
+          });
+        }
+      }
+      function setNotchCue(mode, text, tone = 'ink', showMeter = false) {
+        const shell = document.getElementById('notchShell'), label = document.getElementById('notchStatusText'), meter = document.getElementById('notchMeter');
+        shell.classList.remove('cue', 'live'); if (mode === 'cue') shell.classList.add('cue'); if (mode === 'live') shell.classList.add('live');
+        label.textContent = text; label.className = 'notch-status-text' + (tone === 'warn' ? ' warn' : tone === 'bad' ? ' bad' : ''); meter.style.display = showMeter ? 'flex' : 'none';
+      }
+      function setEyeState(mode, tone = 'ink', act = null) {
+        const e = state.eyes; e.mode = mode; e.tone = tone; e.pop = state.reduceMotion ? 0 : 1.0;
+        if (act && !state.reduceMotion) { e.act = act; e.actStart = performance.now(); } else if (!act) e.act = null;
+        document.getElementById('eyeStateName').textContent = `state: ${mode}${act ? ' + ' + act : ''}`;
+      }
+      function drawEyePair(canvas, now, compact = false) {
+        const ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height; ctx.clearRect(0, 0, W, H);
+        const e = state.eyes, t = now * 0.001, rm = state.reduceMotion, eyeH = H * (compact ? 0.56 : 0.48), baseW = eyeH * (compact ? 0.50 : 0.43), gap = eyeH * 0.92;
+        const cx = W / 2 + e.gazeX * (compact ? 5 : 18), cy = H / 2 + e.gazeY * (compact ? 3 : 11), breath = rm ? 1 : 1 + Math.sin(t * 2.1) * 0.025, popScale = 1 + e.pop * 0.14;
+        let blinkAmt = 0;
+        if (!rm && e.mode === 'idle' && !e.act) { if (now > e.blinkNext) { e.blinkStart = now; e.blinkNext = now + 2600 + Math.random() * 3400; } const dt = now - e.blinkStart; if (dt >= 0 && dt < 165) blinkAmt = dt < 65 ? dt / 65 : 1 - (dt - 65) / 100; }
+        let actDy = 0, actScaleY = 1, smileAmt = 0;
+        if (e.act && !rm) {
+          const adt = (now - e.actStart) / 1000;
+          if (e.act === 'done') { if (adt < 0.75) { actDy = adt < 0.16 ? 6 * (adt / 0.16) : -12 * Math.sin(((adt - 0.16) / 0.59) * Math.PI); smileAmt = adt > 0.18 ? Math.sin(((adt - 0.18) / 0.57) * Math.PI) : 0; } else e.act = null; }
+          else if (e.act === 'insert') { if (adt < 0.85) { actDy = 14 * Math.sin((adt / 0.85) * Math.PI); actScaleY = 1 - 0.25 * Math.sin((adt / 0.85) * Math.PI); } else e.act = null; }
+          else if (e.act === 'found') { if (adt < 0.55) actScaleY = 1 + 0.24 * Math.sin((adt / 0.55) * Math.PI); else e.act = null; }
+          else if (e.act === 'wake') { if (adt < 0.7) actScaleY = Math.min(1, adt / 0.25); else e.act = null; }
+          else if (e.act === 'interrupted' && adt > 0.7) e.act = null;
+        }
+        let fill = '#F4F3EE';
+        if (e.tone === 'warn') { const grad = ctx.createLinearGradient(0, cy + eyeH * 0.6, 0, cy - eyeH * 0.6); grad.addColorStop(0, '#F2B25C'); grad.addColorStop(0.75, '#F2B25C'); grad.addColorStop(1, '#F4F3EE'); fill = grad; }
+        else if (e.tone === 'bad') { const grad = ctx.createLinearGradient(0, cy - eyeH * 0.6, 0, cy + eyeH * 0.6); grad.addColorStop(0, '#FF6A6A'); grad.addColorStop(0.78, '#FF6A6A'); grad.addColorStop(1, '#F4F3EE'); fill = grad; }
+        ctx.fillStyle = fill;
+        [-1, 1].forEach((side, idx) => {
+          ctx.save();
+          let x = cx + side * (gap * 0.5), y = cy + actDy, w = baseW * popScale * (1 - side * e.gazeX * 0.14), h = eyeH * breath * popScale * actScaleY, tilt = side * (3 * Math.PI / 180);
+          if (e.mode === 'listening') { const pulse = rm ? 0.12 : (0.14 + Math.sin(t * 9 + idx) * 0.08 + state.eyes.voiceLevel * 0.25); w = eyeH * (0.64 + pulse * 0.35); h = eyeH * (0.68 + pulse * 0.38); }
+          else if (e.mode === 'transcribing') { w = eyeH * 0.44; h = eyeH * 0.44; y -= rm ? 0 : Math.max(0, Math.sin(t * 10 - idx * Math.PI)) * (compact ? 4 : 11); }
+          else if (e.mode === 'working') { if (idx === 0) { w = eyeH * 0.50; h = eyeH * 0.62; tilt = -0.18; } else { w = eyeH * 0.24; h = eyeH * (rm ? 0.72 : (0.55 + Math.abs(Math.sin(t * 6)) * 0.35)); } }
+          else if (e.mode === 'speaking') { const syll = rm ? 0.12 : Math.abs(Math.sin(t * 11 - idx * 0.7)) * 0.28; h = eyeH * (0.86 + syll); w = baseW * (1.08 - syll * 0.18); }
+          else if (e.mode === 'question') { tilt = (side * 0.05) + (rm ? 0.06 : Math.sin(t * 1.4) * 0.09); if (idx === 1) { w *= 1.18; h *= 1.14; } }
+          else if (e.mode === 'stopping') { w = eyeH * 0.26; h = eyeH * 0.82; tilt = 0; }
+          else if (e.mode === 'failing') { h = eyeH * 0.34; w = eyeH * 0.62; tilt = side * -0.24; y += compact ? 2 : 6; }
+          if (blinkAmt > 0) h = Math.max(compact ? 2 : 4, h * (1 - blinkAmt * 0.92));
+          ctx.translate(x, y); ctx.rotate(tilt);
+          if (smileAmt > 0.15) { ctx.beginPath(); ctx.lineWidth = Math.max(2.2, w * 0.42); ctx.lineCap = 'round'; ctx.strokeStyle = fill; ctx.arc(0, h * 0.15, w * 0.68, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); }
+          else { ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, Math.min(w, h) * 0.5); ctx.fill(); }
+          ctx.restore();
+        });
+      }
+      const notchEyesCanvas = document.getElementById('notchEyes'), heroEyesCanvas = document.getElementById('heroEyes'), miniNotchEyesCanvas = document.getElementById('miniNotchEyes');
+      const scopeCanvas = document.getElementById('scopeCanvas'), spatialCanvas = document.getElementById('spatialCanvas'), meterBars = document.querySelectorAll('#notchMeter span');
+      function drawScope() {
+        const ctx = scopeCanvas.getContext('2d'), W = scopeCanvas.width, H = scopeCanvas.height; ctx.clearRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(244, 243, 238, 0.07)'; ctx.lineWidth = 1;
+        [0.18, 0.50, 0.82].forEach(frac => { ctx.beginPath(); ctx.moveTo(0, H * frac); ctx.lineTo(W, H * frac); ctx.stroke(); });
+        let rms = 0;
+        if (state.bedAnalyser && state.bedMode !== 'off') { const arr = new Uint8Array(state.bedAnalyser.fftSize); state.bedAnalyser.getByteTimeDomainData(arr); let sum = 0; for (let i = 0; i < arr.length; i++) { const v = (arr[i] - 128) / 128; sum += v * v; } rms = Math.min(1, Math.sqrt(sum / arr.length) * 4.5); }
+        state.bedHistory.push(rms); if (state.bedHistory.length > 180) state.bedHistory.shift();
+        const rate = state.targetGainDb < state.currentGainDb ? 0.18 : 0.07;
+        state.currentGainDb += (state.targetGainDb - state.currentGainDb) * rate; state.currentLpfHz += (state.targetLpfHz - state.currentLpfHz) * rate;
+        state.envHistory.push(state.currentGainDb); if (state.envHistory.length > 180) state.envHistory.shift();
+        const stepX = W / (state.bedHistory.length - 1);
+        ctx.fillStyle = 'rgba(244, 243, 238, 0.22)';
+        for (let i = 0; i < state.bedHistory.length; i++) { const barH = state.bedHistory[i] * H * 0.62; if (barH > 0.5) ctx.fillRect(i * stepX, H - barH - 8, Math.max(2, stepX - 1.5), barH); }
+        ctx.beginPath(); ctx.strokeStyle = '#F4F3EE'; ctx.lineWidth = 2.2;
+        for (let i = 0; i < state.envHistory.length; i++) { const y = H * 0.18 + Math.max(0, Math.min(1, -state.envHistory[i] / 32)) * H * 0.72; if (i === 0) ctx.moveTo(0, y); else ctx.lineTo(i * stepX, y); }
+        ctx.stroke();
+        state.impulseMarkers = state.impulseMarkers.filter(m => m.age < 180);
+        state.impulseMarkers.forEach(m => { m.age += 1; const x = W - m.age * stepX; ctx.strokeStyle = m.tone === 'bad' ? '#FF6A6A' : '#F2B25C'; ctx.globalAlpha = Math.max(0.15, 1 - m.age / 180); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, 26); ctx.lineTo(x, H - 10); ctx.stroke(); ctx.globalAlpha = 1; });
+        const dbStr = state.currentGainDb.toFixed(1) + ' dB', lpfStr = (state.currentLpfHz / 1000).toFixed(1) + ' kHz';
+        document.getElementById('statGain').textContent = dbStr; document.getElementById('statLpf').textContent = lpfStr;
+        document.getElementById('scopeReadout').textContent = `${dbStr} · ${lpfStr}`; document.getElementById('heroPhaseLabel').textContent = `${state.eyes.mode.toUpperCase()} · ${dbStr}`;
+      }
+      function drawSpatialRipples() {
+        const ctx = spatialCanvas.getContext('2d'), W = spatialCanvas.width, H = spatialCanvas.height; ctx.clearRect(0, 0, W, H);
+        state.ripples = state.ripples.filter(r => r.life < 1);
+        state.ripples.forEach(r => {
+          r.life += 0.024; const alpha = (1 - r.life) * 0.65;
+          ctx.strokeStyle = `rgba(244, 243, 238, ${alpha * 0.45})`; ctx.lineWidth = 1.25; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(W / 2, 14); ctx.lineTo(r.x, r.y); ctx.stroke(); ctx.setLineDash([]);
+          ctx.strokeStyle = `rgba(244, 243, 238, ${alpha})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(r.x, r.y, 6 + r.life * 44, 0, Math.PI * 2); ctx.stroke();
+        });
+      }
+      function tick(now) {
+        state.eyes.gazeX += (state.eyes.targetGazeX - state.eyes.gazeX) * 0.12; state.eyes.gazeY += (state.eyes.targetGazeY - state.eyes.gazeY) * 0.12; state.eyes.pop *= 0.84;
+        if (state.eyes.mode === 'listening' || state.eyes.mode === 'speaking') { state.eyes.voiceLevel = 0.35 + Math.abs(Math.sin(now * 0.008)) * 0.65; meterBars.forEach((b, i) => b.style.height = `${(3 + Math.abs(Math.sin(now * 0.011 + i * 1.1)) * 10).toFixed(1)}px`); }
+        else state.eyes.voiceLevel *= 0.85;
+        drawEyePair(notchEyesCanvas, now, true); drawEyePair(heroEyesCanvas, now, false); drawEyePair(miniNotchEyesCanvas, now, true); drawScope(); drawSpatialRipples(); requestAnimationFrame(tick);
+      }
+      function renderSoundCards(filter = 'all') {
+        const grid = document.getElementById('soundGrid'); grid.innerHTML = '';
+        SOUNDS.filter(s => filter === 'all' || s.cat === filter).forEach(s => {
+          const card = document.createElement('button'); card.className = `sound-card tone-${s.tone}`; card.dataset.id = s.id;
+          const strokeColor = s.tone === 'warn' ? '#F2B25C' : s.tone === 'bad' ? '#FF6A6A' : '#F4F3EE';
+          card.innerHTML = `<div class="sound-top"><span class="sound-id">${s.id}</span><span class="sound-key">${s.key}</span></div><div class="sound-title">${s.title}</div><div class="sound-desc">${s.desc}</div><div class="sound-wave"><svg viewBox="0 0 120 22" preserveAspectRatio="none"><path d="${s.wave}" fill="none" stroke="${strokeColor}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" /></svg></div><div class="sound-specs"><span>${s.dur}</span><span>·</span><span>${s.freq}</span><span>·</span><span>${s.topo}</span></div>`;
+          card.addEventListener('click', () => triggerSound(s.id, { force: true })); grid.appendChild(card);
+        });
+      }
+      let turnTimeouts = [];
+      function clearTurn() { turnTimeouts.forEach(clearTimeout); turnTimeouts = []; }
+      function runFullVoiceTurn() {
+        clearTurn(); ensureAudio(); if (state.bedMode === 'off') startBed('rhodes'); if (state.coord.runtime === 'cleanupFailed') coordReset();
+        let recId = null, playId = null; const step = (ms, fn) => turnTimeouts.push(setTimeout(fn, ms));
+        step(150, () => { coordAcquire('recording'); recId = Array.from(state.coord.leases.keys()).pop(); });
+        step(1700, () => { triggerSound('transcribe.hop', { force: false }); setNotchCue('live', 'Transcribing', 'ink', false); });
+        step(2550, () => { triggerSound('work.tick', { force: false }); setNotchCue('live', 'Terminal', 'ink', false); });
+        step(3650, () => { coordAcquire('playback'); playId = Array.from(state.coord.leases.keys()).pop(); });
+        step(3950, () => { if (recId) coordRelease(recId); });
+        step(5550, () => { state.eyes.targetGazeX = -0.6; state.eyes.targetGazeY = 0.45; state.ripples.push({ x: 145, y: 145, life: 0 }); triggerSound('act.insert', { pan: -0.45, force: false }); setNotchCue('cue', 'Inserted · Notes', 'ink', false); });
+        step(6650, () => { state.eyes.targetGazeX = 0; state.eyes.targetGazeY = 0; if (playId) coordRelease(playId); triggerSound('act.done', { force: false }); setNotchCue('rest', '', 'ink', false); });
+      }
+      document.getElementById('btnRunTurn').addEventListener('click', runFullVoiceTurn);
+      document.getElementById('btnStopAll').addEventListener('click', () => { clearTurn(); stopBed(); state.bedMode = 'off'; document.querySelectorAll('.bed-btn').forEach(b => b.classList.toggle('active', b.dataset.bed === 'off')); coordReleaseAll(); });
+      document.querySelectorAll('.bed-btn').forEach(btn => btn.addEventListener('click', () => startBed(btn.dataset.bed)));
+      document.getElementById('btnQuietMode').addEventListener('click', () => { state.quietMode = !state.quietMode; document.getElementById('btnQuietMode').classList.toggle('active', state.quietMode); document.getElementById('dotQuiet').classList.toggle('on', state.quietMode); });
+      document.getElementById('btnReduceMotion').addEventListener('click', () => { state.reduceMotion = !state.reduceMotion; document.getElementById('btnReduceMotion').classList.toggle('active', state.reduceMotion); document.getElementById('dotMotion').classList.toggle('on', state.reduceMotion); });
+      document.getElementById('btnAcqRec').addEventListener('click', () => coordAcquire('recording'));
+      document.getElementById('btnAcqPlay').addEventListener('click', () => coordAcquire('playback'));
+      document.getElementById('btnRelAll').addEventListener('click', coordReleaseAll);
+      document.getElementById('btnSimFail').addEventListener('click', coordSimulateFailure);
+      document.getElementById('btnSimCleanup').addEventListener('click', coordSimulateCleanupFailure);
+      document.getElementById('btnResetCoord').addEventListener('click', coordReset);
+      document.getElementById('btnClearLog').addEventListener('click', () => document.getElementById('diagLog').innerHTML = '');
+      document.getElementById('btnToggleEnabled').addEventListener('click', () => { state.coord.enabled = !state.coord.enabled; trace('enableRequested', state.coord.enabled ? 'enable' : 'disable'); if (!state.coord.enabled && state.coord.runtime === 'running') state.coord.runtime = 'idle'; else if (state.coord.enabled && state.coord.leases.size > 0) { state.coord.generation += 1; state.coord.runtime = 'running'; } applyDuckingEnvelope(); updateCoordUI(); });
+      document.getElementById('btnShelfToggle').addEventListener('click', () => { state.shelfEnabled = !state.shelfEnabled; document.getElementById('btnShelfToggle').classList.toggle('active', state.shelfEnabled); document.getElementById('dotShelf').classList.toggle('on', state.shelfEnabled); applyDuckingEnvelope(); });
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderSoundCards(btn.dataset.cat); }));
+      const desktopStage = document.getElementById('desktopStage'), wins = [{ el: document.getElementById('winNotes'), name: 'Notes' }, { el: document.getElementById('winTerminal'), name: 'Terminal' }, { el: document.getElementById('winBrowser'), name: 'Safari' }];
+      desktopStage.addEventListener('pointerdown', (ev) => {
+        const rect = desktopStage.getBoundingClientRect(), nx = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width)), ny = Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height)), pan = (nx - 0.5) * 1.16, dist = Math.hypot(nx - 0.5, ny);
+        state.eyes.targetGazeX = (nx - 0.5) * 1.6; state.eyes.targetGazeY = (ny - 0.35) * 1.2;
+        let targetWin = 'Desktop'; wins.forEach(w => { const wr = w.el.getBoundingClientRect(), hit = ev.clientX >= wr.left && ev.clientX <= wr.right && ev.clientY >= wr.top && ev.clientY <= wr.bottom; w.el.classList.toggle('lit', hit); if (hit) targetWin = w.name; });
+        state.ripples.push({ x: nx * spatialCanvas.width, y: ny * spatialCanvas.height, life: 0 });
+        document.getElementById('spatialTargetLabel').textContent = `${targetWin} · pan ${pan >= 0 ? '+' : ''}${pan.toFixed(2)}`;
+        document.getElementById('spatialDistReadout').textContent = `distance: ${dist.toFixed(2)} · brightness: ${Math.round((1 - dist * 0.35) * 100)}%`;
+        triggerSound('act.insert', { pan, force: true }); setNotchCue('cue', `Inserted · ${targetWin}`, 'ink', false);
+      });
+      desktopStage.addEventListener('pointermove', ev => { const rect = desktopStage.getBoundingClientRect(); state.eyes.targetGazeX = ((ev.clientX - rect.left) / rect.width - 0.5) * 1.4; state.eyes.targetGazeY = ((ev.clientY - rect.top) / rect.height - 0.35) * 1.0; });
+      desktopStage.addEventListener('pointerleave', () => { state.eyes.targetGazeX = 0; state.eyes.targetGazeY = 0; wins.forEach(w => w.el.classList.remove('lit')); });
+      function bindSliders() {
+        const slRec = document.getElementById('slRecDepth'), slPlay = document.getElementById('slPlayDepth'), slAtk = document.getElementById('slAttack'), slShelf = document.getElementById('slShelfFreq'), slTrim = document.getElementById('slCueTrim'), slWarm = document.getElementById('slWarmth');
+        const sync = () => {
+          state.recDepthDb = Number(slRec.value); state.playDepthDb = Number(slPlay.value); state.attackMs = Number(slAtk.value); state.releaseMs = Math.round(state.attackMs * 4.6); state.shelfFreq = Number(slShelf.value); state.cueTrimDb = Number(slTrim.value); state.warmth = Number(slWarm.value) / 100;
+          document.getElementById('valRecDepth').textContent = `${state.recDepthDb} dB`; document.getElementById('valPlayDepth').textContent = `${state.playDepthDb} dB`; document.getElementById('valAttackRel').textContent = `${state.attackMs} ms / ${state.releaseMs} ms`;
+          document.getElementById('valShelfFreq').textContent = `${state.shelfFreq} Hz`; document.getElementById('valCueTrim').textContent = `${state.cueTrimDb} dB`; document.getElementById('valWarmth').textContent = `${Math.round(state.warmth * 100)}% Glass`;
+          if (state.cueGain && state.ctx) state.cueGain.gain.setTargetAtTime(dbToGain(state.cueTrimDb), state.ctx.currentTime, 0.02);
+          applyDuckingEnvelope();
+        };
+        [slRec, slPlay, slAtk, slShelf, slTrim, slWarm].forEach(el => el.addEventListener('input', sync));
+        document.getElementById('btnResetTune').addEventListener('click', () => { slRec.value = -14; slPlay.value = -18; slAtk.value = 140; slShelf.value = 2400; slTrim.value = -8; slWarm.value = 55; sync(); });
+        sync();
+      }
+      window.addEventListener('keydown', ev => { if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA') return; const match = SOUNDS.find(s => s.key === ev.key); if (match) { ev.preventDefault(); triggerSound(match.id, { force: true }); } });
+      renderSoundCards('all'); bindSliders(); trace('initialized', 'alwaysOnPolicy'); updateCoordUI(); requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

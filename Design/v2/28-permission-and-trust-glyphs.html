@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-motion="full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="v2-pillar" content="Icons & Micro-Motion" />
+  <meta name="v2-title" content="Permission, Lock &amp; Trust Glyphs" />
+  <meta name="v2-summary" content="A 12-glyph mechanical trust language on Oko's 16 px grid that communicates scope, grant duration, amber waits, and verification at a glance." />
+  <title>Oko v2 — Permission, Lock &amp; Trust Glyphs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ground: #000000; --surface: #0a0a0b; --surface-2: #111113; --ink: #F4F3EE;
+      --ink-mute: rgba(244, 243, 238, 0.56); --ink-faint: rgba(244, 243, 238, 0.30); --ink-hair: rgba(244, 243, 238, 0.10);
+      --ink-wash: rgba(244, 243, 238, 0.08); --ink-wash-strong: rgba(244, 243, 238, 0.13);
+      --amber: #F2B25C; --amber-soft: rgba(242, 178, 92, 0.16); --amber-hair: rgba(242, 178, 92, 0.34);
+      --red: #FF6A6A; --red-soft: rgba(255, 106, 106, 0.14); --red-hair: rgba(255, 106, 106, 0.34);
+      --spring: cubic-bezier(0.22, 1.28, 0.36, 1); --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      --radius-card: 14px; --radius-ctrl: 9px;
+    }
+    [data-theme="light"] {
+      --ground: #FBFAF7; --surface: #F3F2EC; --surface-2: #EAE8E0; --ink: #0B0B0C;
+      --ink-mute: rgba(11, 11, 12, 0.58); --ink-faint: rgba(11, 11, 12, 0.34); --ink-hair: rgba(11, 11, 12, 0.11);
+      --ink-wash: rgba(11, 11, 12, 0.06); --ink-wash-strong: rgba(11, 11, 12, 0.11);
+      --amber: #C97D16; --amber-soft: rgba(201, 125, 22, 0.12); --amber-hair: rgba(201, 125, 22, 0.34);
+      --red: #D93838; --red-soft: rgba(217, 56, 56, 0.11); --red-hair: rgba(217, 56, 56, 0.32);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; transition: background 0.28s var(--out), color 0.28s var(--out); }
+    .page { max-width: 1240px; margin: 0 auto; padding: 28px 24px 80px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; padding-bottom: 24px; border-bottom: 1px solid var(--ink-hair); margin-bottom: 28px; }
+    .brand-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 8px; }
+    .sig-pill { display: inline-block; width: 5px; height: 10px; border-radius: 99px; background: var(--ink); transform: rotate(7deg); }
+    .sig-pill--amber { background: var(--amber); } .sig-pill--red { background: var(--red); }
+    h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; }
+    .thesis { margin: 8px 0 0; max-width: 640px; color: var(--ink-mute); font-size: 13.5px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .seg { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--ink-wash); border: 1px solid var(--ink-hair); gap: 2px; }
+    .seg button { appearance: none; border: 0; background: transparent; color: var(--ink-mute); font-family: var(--font-sans); font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 8px; cursor: pointer; transition: background 0.18s var(--out), color 0.18s var(--out), transform 0.16s var(--spring); }
+    .seg button:hover { color: var(--ink); } .seg button:active { transform: scale(0.94); } .seg button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 36px 0 14px; }
+    .section-label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); margin: 0; }
+    .section-note { font-size: 12px; color: var(--ink-faint); margin: 0; }
+    .i { display: block; flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.42s var(--spring), color 0.25s var(--out); }
+    .i .a { fill: currentColor; stroke: none; transform-box: fill-box; transform-origin: center; transition: transform 0.42s var(--spring), opacity 0.25s var(--out), fill 0.25s var(--out); }
+    .i .a.l { fill: none; stroke: currentColor; stroke-width: 1.5; } .i .a.thin { fill: none; stroke: currentColor; stroke-width: 1.25; } .i .dim { opacity: 0.42; }
+    .i .amber-fill { fill: var(--amber); stroke: none; } .i .amber-stroke { stroke: var(--amber); } .i .red-fill { fill: var(--red); stroke: none; } .i .red-stroke { stroke: var(--red); }
+    .glyph-host:hover .i[data-g="lock-sealed"] .bolt { transform: rotate(14deg); } .glyph-host:hover .i[data-g="lock-sealed"] .shackle { transform: translateY(-0.35px); }
+    .glyph-host:hover .i[data-g="grant-once"] .shackle { transform: translateY(-0.9px) rotate(-6deg); } .glyph-host:hover .i[data-g="grant-once"] .bolt { transform: rotate(45deg) scale(1.06); } .glyph-host:hover .i[data-g="grant-once"] .arc { opacity: 0.95; }
+    .glyph-host:hover .i[data-g="grant-always"] .bolt-top { transform: translateX(1.3px); } .glyph-host:hover .i[data-g="grant-always"] .bolt-bot { transform: translateX(-1.3px); } .glyph-host:hover .i[data-g="grant-always"] .pin { transform: scale(1.25); }
+    .glyph-host:hover .i[data-g="grant-declined"] .slash { transform: rotate(-10deg) translate(0.5px, -0.4px); } .glyph-host:hover .i[data-g="grant-declined"] .shackle { transform: translateY(-0.6px); }
+    .glyph-host:hover .i[data-g="wait-amber"] .shackle { transform: translateY(-1.2px); } .glyph-host:hover .i[data-g="wait-amber"] .bolt { transform: scaleY(1.18); }
+    .glyph-host:hover .i[data-g="wait-doze"] .shackle { transform: translateY(0.8px) rotate(-4deg); } .glyph-host:hover .i[data-g="wait-doze"] .lid { transform: translateY(0.7px); }
+    .glyph-host:hover .i[data-g="wait-queue"] .rear-plate { transform: translate(1.3px, -1.3px); opacity: 0.92; } .glyph-host:hover .i[data-g="wait-queue"] .bolt { transform: translateY(-0.6px); }
+    .glyph-host:hover .i[data-g="scope-read"] .pupil { transform: translateX(1.1px) scaleY(1.14); } .glyph-host:hover .i[data-g="scope-write"] .pin { transform: translateY(1.35px); } .glyph-host:hover .i[data-g="scope-write"] .teeth { transform: translateX(0.9px); }
+    .glyph-host:hover .i[data-g="scope-sandbox"] .c-tl { transform: translate(0.7px, 0.7px); } .glyph-host:hover .i[data-g="scope-sandbox"] .c-tr { transform: translate(-0.7px, 0.7px); } .glyph-host:hover .i[data-g="scope-sandbox"] .c-br { transform: translate(-0.7px, -0.7px); } .glyph-host:hover .i[data-g="scope-sandbox"] .c-bl { transform: translate(0.7px, -0.7px); } .glyph-host:hover .i[data-g="scope-sandbox"] .core { transform: scale(1.12); }
+    .glyph-host:hover .i[data-g="verify-seal"] .check-mark { transform: scale(1.12); } .glyph-host:hover .i[data-g="verify-seal"] .sheen { animation: seal-sheen 0.72s var(--out) 1; }
+    .glyph-host:hover .i[data-g="trust-fault"] .half-l { transform: translateX(-0.7px) rotate(-3deg); } .glyph-host:hover .i[data-g="trust-fault"] .half-r { transform: translateX(0.7px) rotate(3deg); } .glyph-host:hover .i[data-g="trust-fault"] .fault-bar { transform: scaleY(1.15); }
+    .i.is-live[data-g="lock-sealed"] .bolt { animation: bolt-test 3.4s var(--out) infinite; } .i.is-live[data-g="grant-once"] .bolt { animation: once-breathe 2.6s ease-in-out infinite; } .i.is-live[data-g="grant-once"] .shackle { animation: once-spring 2.6s ease-in-out infinite; }
+    .i.is-live[data-g="grant-always"] .bolt-top { animation: deadbolt-top 3.6s var(--out) infinite; } .i.is-live[data-g="grant-always"] .bolt-bot { animation: deadbolt-bot 3.6s var(--out) infinite; } .i.is-live[data-g="grant-declined"] .slash { animation: quiet-step 3.2s ease-in-out infinite; }
+    .i.is-live[data-g="wait-amber"] .shackle { animation: amber-knock 2.4s var(--out) infinite; } .i.is-live[data-g="wait-amber"] .bolt { animation: amber-pulse 2.4s ease-in-out infinite; }
+    .i.is-live[data-g="wait-doze"] .shackle { animation: doze-nod 4.8s ease-in-out infinite; } .i.is-live[data-g="wait-doze"] .bolt { animation: doze-dim 4.8s ease-in-out infinite; }
+    .i.is-live[data-g="wait-queue"] .rear-plate { animation: queue-fan 2.8s var(--out) infinite; } .i.is-live[data-g="wait-queue"] .bolt { animation: amber-pulse 2.8s ease-in-out infinite; }
+    .i.is-live[data-g="scope-read"] .pupil { animation: read-scan 3.2s ease-in-out infinite; } .i.is-live[data-g="scope-write"] .pin { animation: write-actuate 2.2s var(--out) infinite; }
+    .i.is-live[data-g="scope-sandbox"] .core { animation: sandbox-pulse 2.8s ease-in-out infinite; } .i.is-live[data-g="scope-sandbox"] .c-tl { animation: hug-tl 2.8s ease-in-out infinite; } .i.is-live[data-g="scope-sandbox"] .c-tr { animation: hug-tr 2.8s ease-in-out infinite; } .i.is-live[data-g="scope-sandbox"] .c-br { animation: hug-br 2.8s ease-in-out infinite; } .i.is-live[data-g="scope-sandbox"] .c-bl { animation: hug-bl 2.8s ease-in-out infinite; }
+    .i.is-live[data-g="verify-seal"] .sheen { animation: seal-sheen-loop 4.0s var(--out) infinite; } .i.is-live[data-g="trust-fault"] .half-l { animation: fault-l 2.8s var(--out) infinite; } .i.is-live[data-g="trust-fault"] .half-r { animation: fault-r 2.8s var(--out) infinite; } .i.is-live[data-g="trust-fault"] .fault-bar { animation: fault-pulse 2.8s ease-in-out infinite; }
+    @keyframes bolt-test { 0%, 72%, 100% { transform: rotate(0deg); } 78% { transform: rotate(16deg); } 84% { transform: rotate(-6deg); } 90% { transform: rotate(4deg); } }
+    @keyframes once-breathe { 0%, 100% { transform: rotate(35deg) scale(1); opacity: 0.9; } 50% { transform: rotate(35deg) scale(1.08); opacity: 1; } }
+    @keyframes once-spring { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-0.55px); } }
+    @keyframes deadbolt-top { 0%, 60%, 100% { transform: translateX(0); } 72%, 86% { transform: translateX(1.1px); } }
+    @keyframes deadbolt-bot { 0%, 60%, 100% { transform: translateX(0); } 72%, 86% { transform: translateX(-1.1px); } }
+    @keyframes quiet-step { 0%, 100% { opacity: 0.65; } 50% { opacity: 0.95; } }
+    @keyframes amber-knock { 0%, 58%, 100% { transform: translateY(0); } 66% { transform: translateY(-1.45px); } 73% { transform: translateY(0.2px); } 80% { transform: translateY(-0.7px); } 88% { transform: translateY(0); } }
+    @keyframes amber-pulse { 0%, 100% { transform: scaleY(0.92); opacity: 0.82; } 50% { transform: scaleY(1.12); opacity: 1; } }
+    @keyframes doze-nod { 0%, 16% { transform: translateY(0) rotate(0deg); } 52%, 72% { transform: translateY(1.15px) rotate(-5deg); } 78% { transform: translateY(-0.45px) rotate(1.5deg); } 88%, 100% { transform: translateY(0) rotate(0deg); } }
+    @keyframes doze-dim { 0%, 16% { opacity: 0.9; transform: scaleY(1); } 52%, 72% { opacity: 0.48; transform: scaleY(0.72); } 78% { opacity: 1; transform: scaleY(1.08); } 100% { opacity: 0.9; transform: scaleY(1); } }
+    @keyframes queue-fan { 0%, 55%, 100% { transform: translate(0, 0); opacity: 0.52; } 72%, 84% { transform: translate(1.2px, -1.2px); opacity: 0.95; } }
+    @keyframes read-scan { 0%, 100% { transform: translateX(0); } 28% { transform: translateX(1.3px); } 62% { transform: translateX(-1.3px); } }
+    @keyframes write-actuate { 0%, 45%, 100% { transform: translateY(0); } 58% { transform: translateY(1.4px); } 68% { transform: translateY(1.4px); } 80% { transform: translateY(0); } }
+    @keyframes sandbox-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    @keyframes hug-tl { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(0.55px, 0.55px); } }
+    @keyframes hug-tr { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-0.55px, 0.55px); } }
+    @keyframes hug-br { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-0.55px, -0.55px); } }
+    @keyframes hug-bl { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(0.55px, -0.55px); } }
+    @keyframes seal-sheen { 0% { transform: translateX(-10px); opacity: 0; } 30% { opacity: 0.85; } 75% { opacity: 0.7; } 100% { transform: translateX(11px); opacity: 0; } }
+    @keyframes seal-sheen-loop { 0%, 62% { transform: translateX(-10px); opacity: 0; } 72% { opacity: 0.85; } 88% { opacity: 0.6; } 96%, 100% { transform: translateX(11px); opacity: 0; } }
+    @keyframes fault-l { 0%, 68%, 100% { transform: translateX(0); } 74% { transform: translateX(-0.9px) rotate(-4deg); } 82% { transform: translateX(-0.35px) rotate(-1deg); } }
+    @keyframes fault-r { 0%, 68%, 100% { transform: translateX(0); } 74% { transform: translateX(0.9px) rotate(4deg); } 82% { transform: translateX(0.35px) rotate(1deg); } }
+    @keyframes fault-pulse { 0%, 68%, 100% { opacity: 0.9; } 74% { opacity: 1; transform: scaleY(1.16); } }
+    [data-motion="reduce"] .i, [data-motion="reduce"] .i *, [data-motion="reduce"] .oko-eye, [data-motion="reduce"] .oko-eye * { animation: none !important; transition: none !important; }
+    @media (prefers-reduced-motion: reduce) { .i, .i * { animation: none !important; transition: none !important; } }
+    .stage { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 18px; align-items: stretch; }
+    @media (max-width: 960px) { .stage { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--ink-hair); border-radius: 18px; padding: 20px; position: relative; overflow: hidden; }
+    .inspector-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .inspector-title { display: flex; align-items: center; gap: 10px; }
+    .inspector-title h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+    .badge { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; background: var(--ink-wash); color: var(--ink-mute); border: 1px solid var(--ink-hair); }
+    .badge--amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-hair); }
+    .badge--red { background: var(--red-soft); color: var(--red); border-color: var(--red-hair); }
+    .inspector-grid { display: grid; grid-template-columns: 184px 1fr; gap: 20px; align-items: center; }
+    @media (max-width: 600px) { .inspector-grid { grid-template-columns: 1fr; } }
+    .loupe { width: 184px; height: 184px; border-radius: 16px; background: var(--ground); border: 1px solid var(--ink-hair); display: grid; place-items: center; position: relative; cursor: pointer; user-select: none; }
+    .loupe-grid { position: absolute; inset: 12px; background-image: linear-gradient(to right, var(--ink-hair) 1px, transparent 1px), linear-gradient(to bottom, var(--ink-hair) 1px, transparent 1px); background-size: 10px 10px; opacity: 0.7; pointer-events: none; border: 1px solid var(--ink-hair); transition: opacity 0.2s var(--out); }
+    .loupe.no-grid .loupe-grid { opacity: 0; } .loupe .i { width: 160px; height: 160px; position: relative; z-index: 2; }
+    .loupe-tag { position: absolute; bottom: 8px; right: 10px; font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-faint); z-index: 3; }
+    .scale-strip { display: flex; flex-direction: column; gap: 14px; }
+    .inspector-desc { margin: 0; font-size: 13px; color: var(--ink-mute); }
+    .scale-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; padding: 12px 14px; border-radius: 12px; background: var(--ground); border: 1px solid var(--ink-hair); }
+    .scale-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .scale-item span { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); }
+    .scale-64 .i { width: 64px; height: 64px; } .scale-32 .i { width: 32px; height: 32px; } .scale-16 .i { width: 16px; height: 16px; }
+    .inline-check { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 8px; background: var(--ink-wash); font-size: 12px; color: var(--ink); margin-left: auto; }
+    .inline-check .i { width: 16px; height: 16px; }
+    .meta-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .fact-box { padding: 9px 11px; border-radius: 10px; background: var(--ink-wash); border: 1px solid var(--ink-hair); }
+    .fact-box dt { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 2px; }
+    .fact-box dd { margin: 0; font-size: 12px; color: var(--ink); }
+    .notch-stage { background: radial-gradient(120% 80% at 50% 0%, rgba(242, 178, 92, 0.08), transparent 55%), linear-gradient(180deg, #1b1d22 0%, #121316 100%); border: 1px solid var(--ink-hair); border-radius: 18px; padding: 0 18px 18px; display: flex; flex-direction: column; justify-content: space-between; color: #F4F3EE; position: relative; min-height: 360px; }
+    .mac-menubar { display: flex; align-items: center; justify-content: space-between; height: 28px; font-size: 11px; color: rgba(244, 243, 238, 0.62); padding: 0 4px; user-select: none; }
+    .notch-shell { width: 100%; max-width: 396px; margin: -28px auto 14px; border-radius: 0 0 22px 22px; background: linear-gradient(180deg, #000000 0px, #000000 34px, rgba(0, 0, 0, 0.82) 48px, rgba(0, 0, 0, 0.62) 100%); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); box-shadow: 0 24px 52px rgba(0, 0, 0, 0.55); overflow: hidden; }
+    .notch-band { height: 36px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; background: #000000; }
+    .notch-shoulder { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: rgba(244, 243, 238, 0.72); min-width: 110px; }
+    .notch-shoulder--right { justify-content: flex-end; font-family: var(--font-mono); font-size: 10.5px; color: rgba(244, 243, 238, 0.48); }
+    .notch-shoulder .i { width: 15px; height: 15px; }
+    .oko-eyes { display: flex; align-items: center; gap: 7px; height: 18px; }
+    .oko-eye { width: 6.5px; height: 14px; border-radius: 99px; background: #F4F3EE; transition: transform 0.35s var(--spring), height 0.35s var(--out), background 0.45s var(--out), opacity 0.35s var(--out); }
+    .oko-eye--l { transform: rotate(-3deg); } .oko-eye--r { transform: rotate(3deg); }
+    .notch-shell[data-tone="amber"] .oko-eye { background: linear-gradient(180deg, #F4F3EE 12%, #F2B25C 85%); animation: eye-look-down 2.8s ease-in-out infinite; }
+    .notch-shell[data-tone="doze"] .oko-eye { height: 5px; background: linear-gradient(180deg, rgba(244,243,238,0.45) 0%, #F2B25C 100%); animation: eye-doze 4.8s ease-in-out infinite; }
+    .notch-shell[data-tone="red"] .oko-eye { height: 9px; background: linear-gradient(180deg, #FF6A6A 15%, #F4F3EE 95%); transform: scaleY(0.75); }
+    .notch-shell[data-tone="calm"] .oko-eye { animation: eye-blink 4.6s ease-in-out infinite; }
+    @keyframes eye-look-down { 0%, 55%, 100% { transform: translateY(0) scaleY(1); } 68%, 82% { transform: translateY(2.2px) scaleY(0.86); } }
+    @keyframes eye-doze { 0%, 15% { height: 7px; transform: translateY(0); } 50%, 72% { height: 3.5px; transform: translateY(2.5px); opacity: 0.72; } 78% { height: 13px; transform: translateY(-0.5px); opacity: 1; } 100% { height: 7px; transform: translateY(0); } }
+    @keyframes eye-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.12); } }
+    .notch-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .ask-head { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #F4F3EE; }
+    .ask-head .i { width: 16px; height: 16px; }
+    .ask-head .pending-tag { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: #F2B25C; background: rgba(242, 178, 92, 0.14); padding: 2px 6px; border-radius: 5px; }
+    .ask-detail { margin: 0; font-size: 12px; color: rgba(244, 243, 238, 0.62); line-height: 1.45; }
+    .ask-scope-bar { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 9px; background: rgba(244, 243, 238, 0.06); border: 1px solid rgba(244, 243, 238, 0.08); font-family: var(--font-mono); font-size: 11px; color: rgba(244, 243, 238, 0.78); }
+    .ask-scope-bar .i { width: 15px; height: 15px; color: rgba(244, 243, 238, 0.85); } .ask-scope-bar code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ask-actions { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .nbtn { appearance: none; border: 1px solid transparent; border-radius: 9px; padding: 6px 11px; font-family: var(--font-sans); font-size: 12px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 0.16s var(--out), transform 0.16s var(--spring), border-color 0.16s var(--out); }
+    .nbtn:active { transform: scale(0.94); } .nbtn .i { width: 14px; height: 14px; }
+    .nbtn--quiet { margin-right: auto; background: transparent; color: rgba(244, 243, 238, 0.56); padding-left: 6px; }
+    .nbtn--quiet:hover { color: #F4F3EE; background: rgba(244, 243, 238, 0.08); }
+    .nbtn--ghost { background: rgba(244, 243, 238, 0.08); color: #F4F3EE; border-color: rgba(244, 243, 238, 0.12); }
+    .nbtn--ghost:hover { background: rgba(244, 243, 238, 0.15); }
+    .nbtn--solid { background: #F4F3EE; color: #000000; } .nbtn--solid:hover { box-shadow: 0 0 0 3px rgba(244, 243, 238, 0.22); }
+    .ask-hint { margin: 0; min-height: 16px; font-size: 11px; color: rgba(244, 243, 238, 0.45); }
+    .receipt-line { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; background: rgba(244, 243, 238, 0.06); font-size: 12px; color: rgba(244, 243, 238, 0.86); }
+    .receipt-line .i { width: 16px; height: 16px; }
+    .receipt-line .reset-link { margin-left: auto; background: none; border: 0; color: rgba(244, 243, 238, 0.52); font-family: var(--font-mono); font-size: 10.5px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+    .receipt-line .reset-link:hover { color: #F4F3EE; }
+    .wait-scrubber { background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(244, 243, 238, 0.10); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+    .wait-scrubber-head { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: rgba(244, 243, 238, 0.65); }
+    .wait-scrubber input[type="range"] { width: 100%; accent-color: #F2B25C; cursor: pointer; }
+    .wait-scrubber-foot { display: flex; justify-content: space-between; font-size: 11px; color: rgba(244, 243, 238, 0.45); }
+    .families { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 860px) { .families { grid-template-columns: 1fr; } }
+    .family-box { background: var(--surface); border: 1px solid var(--ink-hair); border-radius: 16px; padding: 16px; }
+    .family-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+    .family-head h3 { margin: 0; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .family-head span { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.08em; }
+    .glyph-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 520px) { .glyph-row { grid-template-columns: 1fr !important; } }
+    .glyph-card { appearance: none; text-align: left; background: var(--ground); border: 1px solid var(--ink-hair); border-radius: 12px; padding: 14px 12px 12px; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.2s var(--out), background 0.2s var(--out), transform 0.16s var(--spring); }
+    .glyph-card:hover { border-color: var(--ink-faint); background: var(--surface-2); } .glyph-card:active { transform: scale(0.97); }
+    .glyph-card[aria-selected="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+    .glyph-card[data-tone="amber"][aria-selected="true"] { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+    .glyph-card[data-tone="red"][aria-selected="true"] { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
+    .glyph-preview { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+    .glyph-preview .i-lg { width: 30px; height: 30px; } .glyph-preview .i-sm { width: 16px; height: 16px; opacity: 0.72; }
+    .glyph-name { font-size: 12.5px; font-weight: 500; line-height: 1.25; } .glyph-sub { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); }
+    .grammar-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+    @media (max-width: 860px) { .grammar-grid { grid-template-columns: 1fr; } }
+    .row-list { display: flex; flex-direction: column; gap: 6px; }
+    .trust-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; background: var(--ground); border: 1px solid var(--ink-hair); font-size: 12.5px; cursor: pointer; transition: background 0.16s var(--out), border-color 0.16s var(--out); }
+    .trust-row:hover { background: var(--surface-2); border-color: var(--ink-faint); } .trust-row .i { width: 16px; height: 16px; }
+    .trust-row .pair { display: inline-flex; align-items: center; gap: 6px; padding: 4px 7px; border-radius: 7px; background: var(--ink-wash); }
+    .trust-row .pair-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-faint); }
+    .trust-row .row-title { font-weight: 500; } .trust-row .row-path { font-family: var(--font-mono); font-size: 11px; color: var(--ink-mute); margin-left: auto; }
+    .trust-row .row-state { font-family: var(--font-mono); font-size: 10px; padding: 2px 6px; border-radius: 5px; background: var(--ink-wash); color: var(--ink-mute); }
+    .trust-row .row-state--amber { background: var(--amber-soft); color: var(--amber); } .trust-row .row-state--red { background: var(--red-soft); color: var(--red); }
+    .code-box { background: var(--ground); border: 1px solid var(--ink-hair); border-radius: 12px; padding: 12px 14px; font-family: var(--font-mono); font-size: 11px; line-height: 1.55; color: var(--ink-mute); overflow-x: auto; white-space: pre-wrap; word-break: break-word; max-height: 230px; }
+    .code-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .copy-btn { appearance: none; border: 1px solid var(--ink-hair); background: var(--ink-wash); color: var(--ink); font-family: var(--font-mono); font-size: 10.5px; padding: 4px 9px; border-radius: 7px; cursor: pointer; transition: background 0.16s var(--out), transform 0.14s var(--spring); }
+    .copy-btn:hover { background: var(--ink-wash-strong); } .copy-btn:active { transform: scale(0.94); }
+    .tone-amber { color: var(--amber) !important; } .tone-red { color: var(--red) !important; } .tone-mute { color: var(--ink-mute) !important; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <div class="brand-eyebrow"><span class="sig-pill"></span><span class="sig-pill sig-pill--amber"></span><span>Oko v2 · Icons &amp; Micro-Motion</span></div>
+        <h1>Permission, Lock &amp; Trust Glyphs</h1>
+        <p class="thesis">Twelve 16 px mechanical glyphs on Oko's 1.5 px stroke grid. Acting bolts, shackles, apertures, and seals separate <strong>scope</strong>, <strong>grant duration</strong>, <strong>amber waits</strong>, and <strong>verification</strong> without a wall of prose.</p>
+      </div>
+      <div class="controls" role="toolbar" aria-label="Study controls">
+        <div class="seg" role="group" aria-label="Animation mode"><button type="button" id="btn-mode-hover" aria-pressed="false">Hover</button><button type="button" id="btn-mode-live" aria-pressed="true">Live</button></div>
+        <div class="seg" role="group" aria-label="Surface theme"><button type="button" id="btn-theme-dark" aria-pressed="true">Dark</button><button type="button" id="btn-theme-light" aria-pressed="false">Light</button></div>
+        <div class="seg" role="group" aria-label="Motion preference"><button type="button" id="btn-motion-full" aria-pressed="true">Spring</button><button type="button" id="btn-motion-reduce" aria-pressed="false">Reduce Motion</button></div>
+      </div>
+    </header>
+    <section class="stage" aria-label="Multi-scale inspector and notch simulator">
+      <div class="panel">
+        <div class="inspector-top">
+          <div class="inspector-title"><h2 id="insp-name">Amber Gate</h2><span class="badge badge--amber" id="insp-family">Amber Wait</span></div>
+          <button type="button" class="copy-btn" id="btn-grid-toggle">Grid: On</button>
+        </div>
+        <div class="inspector-grid">
+          <div class="loupe glyph-host" id="insp-loupe" title="Hover to test mechanical pose"><div class="loupe-grid"></div><div id="insp-hero"></div><span class="loupe-tag">16×16 · 1.5px</span></div>
+          <div class="scale-strip">
+            <p class="inspector-desc" id="insp-desc"></p>
+            <div class="scale-row glyph-host" id="insp-scales">
+              <div class="scale-item scale-64"><div id="insp-64"></div><span>64 px</span></div>
+              <div class="scale-item scale-32"><div id="insp-32"></div><span>32 px</span></div>
+              <div class="scale-item scale-16"><div id="insp-16"></div><span>16 px</span></div>
+              <div class="inline-check"><div id="insp-inline"></div><span id="insp-inline-label">Awaiting approval</span></div>
+            </div>
+            <dl class="meta-facts">
+              <div class="fact-box"><dt>Acting Part</dt><dd id="insp-part"></dd></div>
+              <div class="fact-box"><dt>Signal Rule</dt><dd id="insp-rule"></dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="notch-stage" aria-label="True-size MacBook notch permission simulator">
+        <div class="mac-menubar"><span>Finder &nbsp; File &nbsp; Edit &nbsp; View</span><span>Sun 23:47</span></div>
+        <div class="notch-shell" id="notch-shell" data-tone="amber">
+          <div class="notch-band">
+            <div class="notch-shoulder glyph-host" id="notch-left"></div>
+            <div class="oko-eyes" aria-hidden="true"><span class="oko-eye oko-eye--l"></span><span class="oko-eye oko-eye--r"></span></div>
+            <div class="notch-shoulder notch-shoulder--right" id="notch-right">00:08</div>
+          </div>
+          <div class="notch-body" id="notch-body"></div>
+        </div>
+        <div class="wait-scrubber">
+          <div class="wait-scrubber-head"><span>AMBER WAIT CLOCK (NEVER AUTO-APPROVES)</span><span id="wait-readout">8s · Active Wait</span></div>
+          <input type="range" id="wait-slider" min="0" max="60" value="8" aria-label="Elapsed unanswered wait seconds" />
+          <div class="wait-scrubber-foot"><span>0s · Jumps for you</span><span>45s · Eyes &amp; latch doze, still amber</span><span>60s+ · Still paused</span></div>
+        </div>
+      </div>
+    </section>
+    <div class="section-head"><h2 class="section-label">The 12-Glyph Mechanical Language</h2><p class="section-note">Click any glyph to inspect at 160 / 64 / 32 / 16 px and preview inside the notch.</p></div>
+    <section class="families" id="families-root" aria-label="Glyph families"></section>
+    <div class="section-head"><h2 class="section-label">16 px Product Grammar &amp; Native Port Spec</h2><p class="section-note">Pair one scope glyph with one grant or trust glyph in notch rows and Settings → Access.</p></div>
+    <section class="grammar-grid">
+      <div class="panel"><div class="row-list" id="grammar-rows"></div></div>
+      <div class="panel"><div class="code-head"><span class="section-label" id="spec-title">SVG &amp; Motion Token · wait-amber</span><button type="button" class="copy-btn" id="btn-copy-spec">Copy SVG</button></div><pre class="code-box" id="spec-code"></pre></div>
+    </section>
+  </div>
+  <script>
+    const GLYPHS = [
+      { id: 'lock-sealed', family: 'Lock & Grant Duration', familyKey: 'duration', name: 'Sealed Lock', short: 'Gated · Closed', tone: 'ink', inlineLabel: 'Access gated', part: 'Vertical eye-pill bolt rattles 14° without yielding', rule: 'Default ink. Unlocks only on explicit human grant.', desc: 'The resting baseline. A closed shackle over a rounded body with a centered vertical Oko pill bolt. Hovering tests the bolt—it resists with a crisp mechanical rattle.', notchState: 'locked', svg: `<path class="a l shackle" d="M5.5 7.25V5.5a2.5 2.5 0 0 1 5 0v1.75"/><rect x="3.5" y="7.25" width="9" height="6.25" rx="2.1"/><rect class="a bolt" data-anchor="8 10.35" x="7.05" y="8.7" width="1.9" height="3.3" rx="0.95"/>` },
+      { id: 'grant-once', family: 'Lock & Grant Duration', familyKey: 'duration', name: 'This Chat Latch', short: 'Ephemeral · Session', tone: 'ink', inlineLabel: 'Allowed for this chat', part: 'Lifted spring shackle + 35° tilted session bolt', rule: 'Narrowest grant (solid primary button). Clears when Oko quits.', desc: 'Visibly lighter than a permanent grant: the shackle springs open on one leg while the tilted Oko pill sits at 35° above a subtle session horizon arc.', notchState: 'once', svg: `<path class="a l shackle" d="M5.5 7.25V5.1a2.5 2.5 0 0 1 4.9-.65"/><rect x="3.5" y="7.25" width="9" height="6" rx="2"/><rect class="a bolt" data-anchor="8 10.25" x="7.05" y="8.65" width="1.9" height="3.2" rx="0.95" transform="rotate(35 8 10.25)"/><path class="a thin dim arc" d="M5.4 14.95h5.2"/>` },
+      { id: 'grant-always', family: 'Lock & Grant Duration', familyKey: 'duration', name: 'Always Deadbolt', short: 'Persistent · Saved', tone: 'ink', inlineLabel: 'Always allowed', part: 'Opposing horizontal twin deadbolts + corner pin', rule: 'Secondary grant. Heavier silhouette; removable in Settings → Access.', desc: 'Two opposing horizontal pills lock firmly inside a full frame, anchored by a corner pin. Instantly distinguishable from the tilted ephemeral latch at 16 px.', notchState: 'always', svg: `<rect x="2.75" y="3.25" width="10.5" height="9.5" rx="2.4"/><rect class="a bolt-top" data-anchor="7.4 6.4" x="4.9" y="5.5" width="4.6" height="1.8" rx="0.9"/><rect class="a bolt-bot" data-anchor="8.6 9.6" x="6.5" y="8.7" width="4.6" height="1.8" rx="0.9"/><circle class="a pin" data-anchor="11.1 5.4" cx="11.1" cy="5.4" r="0.85"/>` },
+      { id: 'grant-declined', family: 'Lock & Grant Duration', familyKey: 'duration', name: 'Not Now Skip', short: 'Declined · Quiet', tone: 'mute', inlineLabel: 'Not allowed', part: 'Diagonal step-aside bar over muted open frame', rule: 'Never red. An explicit refusal or interruption stays calm muted ink.', desc: 'Honors Oko’s core calm contract: declining an access request is a routine choice, never an error. The shackle stays unlatched and a quiet diagonal bar steps aside.', notchState: 'declined', svg: `<path class="a l shackle dim" d="M5.5 7.25V5.5a2.5 2.5 0 0 1 5 0v1.75"/><rect class="dim" x="3.5" y="7.25" width="9" height="6" rx="2"/><path class="a l slash" data-anchor="8 8" d="M3.2 12.8 12.8 3.2"/>` },
+      { id: 'wait-amber', family: 'Amber Waits & Attention', familyKey: 'amber', name: 'Amber Gate', short: 'Paused · Needs you', tone: 'amber', inlineLabel: 'Waiting for your answer', part: 'Hovering shackle knocks once per beat; amber bolt breathes', rule: 'Amber (#F2B25C) holds indefinitely. Never times out into a yes.', desc: 'The primary attention glyph. The shackle floats 1 px above the body and gives a polite mechanical knock while the warm amber bolt holds steady.', notchState: 'wait', svg: `<path class="a l shackle" d="M5.5 6.45V5.1a2.5 2.5 0 0 1 5 0v1.35"/><rect x="3.5" y="7.6" width="9" height="5.8" rx="2"/><rect class="a bolt amber-fill" data-anchor="8 10.5" x="7.05" y="8.85" width="1.9" height="3.3" rx="0.95"/>` },
+      { id: 'wait-doze', family: 'Amber Waits & Attention', familyKey: 'amber', name: '45s Doze Gate', short: 'Unanswered 45s+', tone: 'amber', inlineLabel: 'Still waiting (45s+)', part: 'Heavy shackle nods down on 4.8s cycle, then jolts awake', rule: 'Matches Oko’s dozing eyes after 45 s. Still amber, still paused.', desc: 'When a request sits unanswered past 45 seconds, the gate stops knocking and settles into a heavy-lidded nod—quietly signaling patience without ever auto-approving.', notchState: 'doze', svg: `<path class="a l shackle" d="M5.5 7.1V5.6a2.5 2.5 0 0 1 5 0v1.5"/><rect x="3.5" y="7.5" width="9" height="5.8" rx="2"/><path class="a thin lid" d="M5.6 9.4h4.8"/><rect class="a bolt amber-fill" data-anchor="8 11.1" x="7.05" y="10.2" width="1.9" height="1.8" rx="0.9"/>` },
+      { id: 'wait-queue', family: 'Amber Waits & Attention', familyKey: 'amber', name: 'Pending Stack', short: 'N Requests Queued', tone: 'amber', inlineLabel: '2 requests pending', part: 'Rear plate fans up-right 1.2 px on hover or beat', rule: 'Borrows Oko’s copy rear-cap offset to show stacked approvals.', desc: 'When multiple tools pause behind a single permission gate, a rear plate peeks behind the amber lock body—fanning out to reveal queued decisions without cluttering the notch.', notchState: 'queue', svg: `<path class="a l rear-plate dim" d="M6.3 3.1h5.3a1.9 1.9 0 0 1 1.9 1.9v5.1"/><rect x="2.75" y="5.6" width="8.2" height="7.6" rx="2"/><rect class="a bolt amber-fill" data-anchor="6.85 9.4" x="5.9" y="7.75" width="1.9" height="3.3" rx="0.95"/>` },
+      { id: 'scope-read', family: 'Capability & Scope', familyKey: 'scope', name: 'Read Aperture', short: 'Observe · No Mutation', tone: 'ink', inlineLabel: 'Read-only scope', part: 'Oko eye-pill pupil scans horizontally inside shield frame', rule: 'Separates passive reading/inspection from write or shell execution.', desc: 'A rounded observation window holding a single vertical Oko eye-pill. Communicates that Oko can inspect a file or window without altering anything on disk.', notchState: 'read', svg: `<path d="M2.25 8c1.5-3.1 3.7-4.5 5.75-4.5S12.25 4.9 13.75 8c-1.5 3.1-3.7 4.5-5.75 4.5S3.75 11.1 2.25 8z"/><rect class="a pupil" data-anchor="8 8" x="7.05" y="6.1" width="1.9" height="3.8" rx="0.95"/>` },
+      { id: 'scope-write', family: 'Capability & Scope', familyKey: 'scope', name: 'Write Keyway', short: 'Modify · Execute', tone: 'ink', inlineLabel: 'Write & execute scope', part: 'Actuator pin drops into notched keyway channel', rule: 'Visibly mechanical; alerts the user that state or files will change.', desc: 'Distinct from the soft Read Aperture: a chamfered plate with a recessed keyway and an active actuator pin that plunges when committing changes.', notchState: 'write', svg: `<rect x="2.75" y="2.75" width="10.5" height="10.5" rx="2.4"/><path class="dim" d="M5.6 10.5h4.8"/><rect class="a pin" data-anchor="8 6.8" x="7.05" y="4.9" width="1.9" height="3.8" rx="0.95"/><path class="a l teeth" d="M5.4 6.8h1.1M9.5 6.8h1.1"/>` },
+      { id: 'scope-sandbox', family: 'Capability & Scope', familyKey: 'scope', name: 'Local Sandbox', short: 'On-Device · Contained', tone: 'ink', inlineLabel: 'Contained on this Mac', part: 'Four corner brackets hug inward around the centered core', rule: 'Borrows Oko’s screenshot corner geometry to express strict boundary.', desc: 'Four crisp containment brackets frame an immovable centered Oko pill. Communicates local-only execution with zero external network egress.', notchState: 'sandbox', svg: `<path class="a l c-tl" d="M5.3 2.75h-1a1.55 1.55 0 0 0-1.55 1.55v1"/><path class="a l c-tr" d="M10.7 2.75h1a1.55 1.55 0 0 1 1.55 1.55v1"/><path class="a l c-br" d="M13.25 10.7v1a1.55 1.55 0 0 1-1.55 1.55h-1"/><path class="a l c-bl" d="M5.3 13.25h-1a1.55 1.55 0 0 1-1.55-1.55v-1"/><rect class="a core" data-anchor="8 8" x="7.05" y="5.9" width="1.9" height="4.2" rx="0.95"/>` },
+      { id: 'verify-seal', family: 'Verification & Integrity', familyKey: 'verify', name: 'Verified Receipt', short: 'Signed · Confirmed', tone: 'ink', inlineLabel: 'Verified grant receipt', part: 'Diagonal glass sheen sweeps across sealed shield + check', rule: 'Shown only for explicit, active grants—never for expired or failed ones.', desc: 'Combines a quiet shield outline with a crisp checkmark and Oko’s signature diagonal light reflection. Turns a one-line decision receipt into a trustworthy stamp.', notchState: 'verified', svg: `<defs><clipPath id="seal-clip-__UID__"><path d="M8 2.25 12.75 4v3.8c0 3.05-2.05 5.15-4.75 6.05-2.7-.9-4.75-3-4.75-6.05V4L8 2.25z"/></clipPath></defs><path d="M8 2.25 12.75 4v3.8c0 3.05-2.05 5.15-4.75 6.05-2.7-.9-4.75-3-4.75-6.05V4L8 2.25z"/><g clip-path="url(#seal-clip-__UID__)"><rect class="sheen" x="6.5" y="0" width="2.8" height="16" fill="currentColor" opacity="0" stroke="none" transform="rotate(24 8 8)"/></g><path class="a l check-mark" data-anchor="8 8" d="M5.75 8.15 7.35 9.75 10.5 6.45"/>` },
+      { id: 'trust-fault', family: 'Verification & Integrity', familyKey: 'verify', name: 'Integrity Fault', short: 'Blocked · Failed', tone: 'red', inlineLabel: 'Blocked by policy', part: 'Split lock shell flinches outward around stark red bar', rule: 'One red signal (#FF6A6A) reserved strictly for real failures or policy blocks.', desc: 'Never used for "Not now" or user stops. The lock shell fractures cleanly down the middle around a single red vertical signal—immediately legible even at 16 px.', notchState: 'fault', svg: `<path class="a l half-l" d="M6.4 13.25H4.9a1.4 1.4 0 0 1-1.4-1.4V8.5a1.4 1.4 0 0 1 1.4-1.4h1.5M5.5 7.1V5.6a2.4 2.4 0 0 1 1.5-2.2"/><path class="a l half-r" d="M9.6 13.25h1.5a1.4 1.4 0 0 0 1.4-1.4V8.5a1.4 1.4 0 0 0-1.4-1.4H9.6M10.5 7.1V5.6a2.4 2.4 0 0 0-1.5-2.2"/><rect class="a fault-bar red-fill" data-anchor="8 9.2" x="7.05" y="5.6" width="1.9" height="5.2" rx="0.95"/><circle class="a red-fill" cx="8" cy="12.5" r="0.95"/>` }
+    ];
+    const GRAMMAR_EXAMPLES = [
+      { scope: 'scope-read', status: 'wait-amber', title: 'Read calendar & inbox context', path: 'Calendar.app · next 7 days', stateLabel: 'Waiting · 12s', stateTone: 'amber' },
+      { scope: 'scope-write', status: 'grant-once', title: 'Edit Swift source files', path: '~/Projects/mac-voice-companion', stateLabel: 'This chat', stateTone: 'ink' },
+      { scope: 'scope-sandbox', status: 'grant-always', title: 'Transcribe microphone locally', path: 'WhisperKit · On-device', stateLabel: 'Always', stateTone: 'ink' },
+      { scope: 'scope-write', status: 'grant-declined', title: 'Send outbound email via Mail', path: 'Skipped by user', stateLabel: 'Not now', stateTone: 'ink' },
+      { scope: 'scope-read', status: 'verify-seal', title: 'Signed diagnostic bundle export', path: 'SHA-256 verified', stateLabel: 'Verified', stateTone: 'ink' },
+      { scope: 'scope-write', status: 'trust-fault', title: 'Keychain secret access denied', path: 'Blocked · Policy guard', stateLabel: 'Blocked', stateTone: 'red' }
+    ];
+    let uidCounter = 0;
+    function renderIcon(id, opts = {}) {
+      const g = GLYPHS.find(x => x.id === id) || GLYPHS[0], live = opts.live ?? state.live;
+      const cls = ['i', live ? 'is-live' : '', opts.extraClass || ''].filter(Boolean).join(' ');
+      const toneCls = g.tone === 'amber' ? 'tone-amber' : g.tone === 'red' ? 'tone-red' : g.tone === 'mute' ? 'tone-mute' : '';
+      return `<svg class="${cls} ${toneCls}" data-g="${g.id}" viewBox="0 0 16 16" width="${opts.size || 16}" height="${opts.size || 16}" aria-hidden="true">${g.svg.replaceAll('__UID__', String(++uidCounter))}</svg>`;
+    }
+    const state = { selectedId: 'wait-amber', live: true, theme: 'dark', reduceMotion: false, showGrid: true, waitSeconds: 8, notchDecision: null };
+    function renderFamilies() {
+      const root = document.getElementById('families-root');
+      const groups = [{ key: 'duration', title: 'Lock & Grant Duration', tag: '4 glyphs', cols: 2 }, { key: 'amber', title: 'Amber Waits & Attention', tag: '3 glyphs', cols: 3 }, { key: 'scope', title: 'Capability & Scope', tag: '3 glyphs', cols: 3 }, { key: 'verify', title: 'Verification & Integrity', tag: '2 glyphs', cols: 2 }];
+      root.innerHTML = groups.map(grp => `<div class="family-box"><div class="family-head"><h3>${grp.title}</h3><span>${grp.tag}</span></div><div class="glyph-row" style="grid-template-columns: repeat(${grp.cols}, minmax(0, 1fr));">${GLYPHS.filter(g => g.familyKey === grp.key).map(g => `<button type="button" class="glyph-card glyph-host" data-select="${g.id}" data-tone="${g.tone}" aria-selected="${g.id === state.selectedId}"><div class="glyph-preview">${renderIcon(g.id, { extraClass: 'i-lg', size: 30 })}${renderIcon(g.id, { extraClass: 'i-sm', size: 16 })}</div><div><div class="glyph-name">${g.name}</div><div class="glyph-sub">${g.short}</div></div></button>`).join('')}</div></div>`).join('');
+      root.querySelectorAll('[data-select]').forEach(btn => btn.addEventListener('click', () => { state.selectedId = btn.dataset.select; syncFromSelectedGlyph(); renderAll(); }));
+    }
+    function syncFromSelectedGlyph() {
+      const g = GLYPHS.find(x => x.id === state.selectedId); if (!g) return;
+      if (g.id === 'wait-doze') { state.waitSeconds = 52; state.notchDecision = null; }
+      else if (g.id === 'wait-amber' || g.id === 'wait-queue') { state.waitSeconds = 8; state.notchDecision = null; }
+      else if (g.id === 'grant-once') state.notchDecision = 'once';
+      else if (g.id === 'grant-always') state.notchDecision = 'always';
+      else if (g.id === 'grant-declined') state.notchDecision = 'declined';
+      else if (g.id === 'trust-fault') state.notchDecision = 'fault';
+      else if (g.id === 'verify-seal') state.notchDecision = 'verified';
+      else state.notchDecision = null;
+      document.getElementById('wait-slider').value = String(state.waitSeconds);
+    }
+    function renderInspector() {
+      const g = GLYPHS.find(x => x.id === state.selectedId) || GLYPHS[0];
+      document.getElementById('insp-name').textContent = g.name;
+      const famBadge = document.getElementById('insp-family'); famBadge.textContent = g.family; famBadge.className = 'badge' + (g.tone === 'amber' ? ' badge--amber' : g.tone === 'red' ? ' badge--red' : '');
+      document.getElementById('insp-desc').textContent = g.desc; document.getElementById('insp-part').textContent = g.part; document.getElementById('insp-rule').textContent = g.rule; document.getElementById('insp-inline-label').textContent = g.inlineLabel;
+      document.getElementById('insp-hero').innerHTML = renderIcon(g.id, { size: 160 }); document.getElementById('insp-64').innerHTML = renderIcon(g.id, { size: 64 });
+      document.getElementById('insp-32').innerHTML = renderIcon(g.id, { size: 32 }); document.getElementById('insp-16').innerHTML = renderIcon(g.id, { size: 16 }); document.getElementById('insp-inline').innerHTML = renderIcon(g.id, { size: 16 });
+      document.getElementById('insp-loupe').classList.toggle('no-grid', !state.showGrid);
+      document.getElementById('spec-title').textContent = `SVG & Motion Token · ${g.id}`;
+      document.getElementById('spec-code').textContent = `// Design/icons/icons.js — 16×16 grid, 1.5 px rounded stroke\n${g.id.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}: \`\n  ${g.svg.trim().replaceAll('__UID__', '1')}\n\`,\n\n// Signal contract: ${g.rule}\n// Acting part: ${g.part}`;
+    }
+    function renderNotch() {
+      const shell = document.getElementById('notch-shell'), left = document.getElementById('notch-left'), right = document.getElementById('notch-right'), body = document.getElementById('notch-body'), readout = document.getElementById('wait-readout');
+      const sec = state.waitSeconds, isDoze = sec >= 45, mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
+      readout.textContent = isDoze ? `${sec}s · Dozing (Still Amber)` : `${sec}s · Active Wait`;
+      const selected = GLYPHS.find(x => x.id === state.selectedId), scopeGlyph = selected && selected.familyKey === 'scope' ? selected.id : 'scope-write', isQueued = state.selectedId === 'wait-queue';
+      if (state.notchDecision === null) {
+        const waitGlyph = isDoze ? 'wait-doze' : (isQueued ? 'wait-queue' : 'wait-amber');
+        shell.dataset.tone = isDoze ? 'doze' : 'amber';
+        left.innerHTML = `${renderIcon(waitGlyph, { size: 15, live: true })}<span>${isDoze ? 'Still waiting' : 'Access requested'}</span>`; right.textContent = `${mm}:${ss}`;
+        body.innerHTML = `<div class="ask-head">${renderIcon(waitGlyph, { size: 16, live: true })}<span>Allow Oko to edit <strong>mac-voice-companion</strong>?</span>${isQueued ? '<span class="pending-tag">2 pending</span>' : ''}</div><p class="ask-detail">${isDoze ? 'Paused for ' + sec + 's. Oko never times out into a yes—choose a scope when ready.' : 'Oko wants to run a local build and write updated Swift icon paths.'}</p><div class="ask-scope-bar">${renderIcon(scopeGlyph, { size: 15, live: state.live })}<code>${scopeGlyph === 'scope-read' ? 'READ · Design/icons/icon-motion.json' : scopeGlyph === 'scope-sandbox' ? 'LOCAL · No network egress' : 'WRITE · Packages/Island/SignatureIcon.swift'}</code></div><div class="ask-actions"><button type="button" class="nbtn nbtn--quiet glyph-host" data-act="declined" data-hint="Skips this step. Never red; Oko tells you what it could not do.">${renderIcon('grant-declined', { size: 14, live: false })} Not now</button><button type="button" class="nbtn nbtn--ghost glyph-host" data-act="always" data-hint="Saved for future chats. Remove any time in Settings → Access.">${renderIcon('grant-always', { size: 14, live: false })} Always</button><button type="button" class="nbtn nbtn--solid glyph-host" data-act="once" data-hint="Narrowest grant. Lasts only until Oko quits.">${renderIcon('grant-once', { size: 14, live: false })} This chat</button></div><p class="ask-hint" id="notch-hint">&nbsp;</p>`;
+        const hintEl = document.getElementById('notch-hint');
+        body.querySelectorAll('[data-act]').forEach(btn => {
+          btn.addEventListener('pointerenter', () => { hintEl.textContent = btn.dataset.hint; }); btn.addEventListener('focus', () => { hintEl.textContent = btn.dataset.hint; });
+          btn.addEventListener('pointerleave', () => { hintEl.innerHTML = '&nbsp;'; }); btn.addEventListener('blur', () => { hintEl.innerHTML = '&nbsp;'; });
+          btn.addEventListener('click', () => { state.notchDecision = btn.dataset.act; state.selectedId = btn.dataset.act === 'once' ? 'grant-once' : btn.dataset.act === 'always' ? 'grant-always' : 'grant-declined'; renderAll(); });
+        });
+      } else {
+        const map = {
+          once: { tone: 'calm', icon: 'grant-once', receiptIcon: 'verify-seal', left: 'Allowed · This chat', text: 'Allowed for this chat — clears when Oko quits.', tag: 'SESSION' },
+          always: { tone: 'calm', icon: 'grant-always', receiptIcon: 'verify-seal', left: 'Always allowed', text: 'Always allowed — saved in Settings → Access.', tag: 'SAVED' },
+          declined: { tone: 'calm', icon: 'grant-declined', receiptIcon: 'grant-declined', left: 'Not allowed', text: 'Not allowed — step skipped quietly without error.', tag: 'SKIPPED' },
+          verified: { tone: 'calm', icon: 'verify-seal', receiptIcon: 'verify-seal', left: 'Verified receipt', text: 'Execution signed and matched approved scope.', tag: 'VERIFIED' },
+          fault: { tone: 'red', icon: 'trust-fault', receiptIcon: 'trust-fault', left: 'Blocked by policy', text: 'Keychain read blocked — your secrets remain untouched.', tag: 'BLOCKED' }
+        }[state.notchDecision];
+        shell.dataset.tone = map.tone; left.innerHTML = `${renderIcon(map.icon, { size: 15, live: state.live })}<span>${map.left}</span>`; right.textContent = map.tag;
+        body.innerHTML = `<div class="receipt-line glyph-host">${renderIcon(map.receiptIcon, { size: 16, live: true })}<span>${map.text}</span><button type="button" class="reset-link" id="btn-notch-reset">Replay ask</button></div>`;
+        document.getElementById('btn-notch-reset').addEventListener('click', () => { state.notchDecision = null; state.waitSeconds = 8; state.selectedId = 'wait-amber'; document.getElementById('wait-slider').value = '8'; renderAll(); });
+      }
+    }
+    function renderGrammar() {
+      const root = document.getElementById('grammar-rows');
+      root.innerHTML = GRAMMAR_EXAMPLES.map(row => `<div class="trust-row glyph-host" data-inspect="${row.status}"><span class="pair">${renderIcon(row.scope, { size: 16, live: state.live })}<span class="pair-sep"></span>${renderIcon(row.status, { size: 16, live: state.live })}</span><span class="row-title">${row.title}</span><span class="row-path">${row.path}</span><span class="row-state ${row.stateTone === 'amber' ? 'row-state--amber' : row.stateTone === 'red' ? 'row-state--red' : ''}">${row.stateLabel}</span></div>`).join('');
+      root.querySelectorAll('[data-inspect]').forEach(el => el.addEventListener('click', () => { state.selectedId = el.dataset.inspect; syncFromSelectedGlyph(); renderAll(); }));
+    }
+    function renderAll() { renderFamilies(); renderInspector(); renderNotch(); renderGrammar(); }
+    document.getElementById('btn-mode-hover').addEventListener('click', () => { state.live = false; document.getElementById('btn-mode-hover').setAttribute('aria-pressed', 'true'); document.getElementById('btn-mode-live').setAttribute('aria-pressed', 'false'); renderAll(); });
+    document.getElementById('btn-mode-live').addEventListener('click', () => { state.live = true; document.getElementById('btn-mode-hover').setAttribute('aria-pressed', 'false'); document.getElementById('btn-mode-live').setAttribute('aria-pressed', 'true'); renderAll(); });
+    document.getElementById('btn-theme-dark').addEventListener('click', () => { document.documentElement.dataset.theme = 'dark'; document.getElementById('btn-theme-dark').setAttribute('aria-pressed', 'true'); document.getElementById('btn-theme-light').setAttribute('aria-pressed', 'false'); });
+    document.getElementById('btn-theme-light').addEventListener('click', () => { document.documentElement.dataset.theme = 'light'; document.getElementById('btn-theme-dark').setAttribute('aria-pressed', 'false'); document.getElementById('btn-theme-light').setAttribute('aria-pressed', 'true'); });
+    document.getElementById('btn-motion-full').addEventListener('click', () => { document.documentElement.dataset.motion = 'full'; document.getElementById('btn-motion-full').setAttribute('aria-pressed', 'true'); document.getElementById('btn-motion-reduce').setAttribute('aria-pressed', 'false'); });
+    document.getElementById('btn-motion-reduce').addEventListener('click', () => { document.documentElement.dataset.motion = 'reduce'; document.getElementById('btn-motion-full').setAttribute('aria-pressed', 'false'); document.getElementById('btn-motion-reduce').setAttribute('aria-pressed', 'true'); });
+    document.getElementById('btn-grid-toggle').addEventListener('click', (e) => { state.showGrid = !state.showGrid; e.currentTarget.textContent = state.showGrid ? 'Grid: On' : 'Grid: Off'; document.getElementById('insp-loupe').classList.toggle('no-grid', !state.showGrid); });
+    document.getElementById('wait-slider').addEventListener('input', (e) => {
+      state.waitSeconds = Number(e.target.value); state.notchDecision = null;
+      if (state.waitSeconds >= 45 && state.selectedId !== 'wait-doze') { state.selectedId = 'wait-doze'; renderAll(); }
+      else if (state.waitSeconds < 45 && state.selectedId === 'wait-doze') { state.selectedId = 'wait-amber'; renderAll(); }
+      else renderNotch();
+    });
+    document.getElementById('btn-copy-spec').addEventListener('click', async (e) => { const btn = e.currentTarget; try { await navigator.clipboard.writeText(document.getElementById('spec-code').textContent); btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy SVG'; }, 1500); } catch { btn.textContent = 'Copy failed'; setTimeout(() => { btn.textContent = 'Copy SVG'; }, 1500); } });
+    renderAll();
+  </script>
+</body>
+</html>

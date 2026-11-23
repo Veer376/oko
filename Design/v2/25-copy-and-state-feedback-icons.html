@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="v2-pillar" content="Icons & Micro-Motion" />
+  <meta name="v2-title" content="Tactile State-Feedback Icons" />
+  <meta name="v2-summary" content="Physical micro-choreography for Oko's 16px state-feedback icons—turning copy confirmation, failure recoil, spring-wound retry, breathing speech, and the morphing send→stop→steer composer control into unmistakable tactile mechanics." />
+  <title>Oko v2 — Tactile State-Feedback Icons</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ground: #000000; --canvas: #070709; --surface: #0e0e11; --surface-elevated: #141418; --ink: #f4f3ee; --ink-mute: rgba(244, 243, 238, 0.56); --ink-faint: rgba(244, 243, 238, 0.30); --ink-hair: rgba(244, 243, 238, 0.10); --ink-wash: rgba(244, 243, 238, 0.08);
+      --failure: #ff6a6a; --failure-wash: rgba(255, 106, 106, 0.14); --attention: #f2b25c; --attention-wash: rgba(242, 178, 92, 0.14); --success: #7ee2a8; --success-wash: rgba(126, 226, 168, 0.14);
+      --stage-bg: #000000; --stage-border: rgba(244, 243, 238, 0.11); --stage-ink: #f4f3ee; --stage-mute: rgba(244, 243, 238, 0.52); --stage-wash: rgba(244, 243, 238, 0.09); --stage-wash-active: rgba(244, 243, 238, 0.15);
+      --stage-solid-bg: #f4f3ee; --stage-solid-ink: #000000; --stage-grid: rgba(244, 243, 238, 0.08); --stage-axis: rgba(242, 178, 92, 0.24); --speed: 1;
+      --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', monospace;
+      --ease-spring: cubic-bezier(0.22, 1.32, 0.36, 1); --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-snap: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    [data-surface="light"] {
+      --stage-bg: #f4f3ee; --stage-border: rgba(14, 14, 17, 0.12); --stage-ink: #111113; --stage-mute: rgba(17, 17, 19, 0.54); --stage-wash: rgba(17, 17, 19, 0.07); --stage-wash-active: rgba(17, 17, 19, 0.13);
+      --stage-solid-bg: #111113; --stage-solid-ink: #f4f3ee; --stage-grid: rgba(17, 17, 19, 0.08); --stage-axis: rgba(217, 119, 6, 0.28);
+      --failure: #d93838; --failure-wash: rgba(217, 56, 56, 0.12); --attention: #c47a16; --attention-wash: rgba(196, 122, 22, 0.14); --success: #1b8a52; --success-wash: rgba(27, 138, 82, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--canvas); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; line-height: 1.5; min-height: 100vh; }
+    .page { max-width: 1200px; margin: 0 auto; padding: 36px 28px 96px; }
+    .hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 28px; border-bottom: 1px solid var(--ink-hair); margin-bottom: 28px; }
+    .hero-copy { max-width: 660px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 10px; }
+    .eyebrow-eyes { display: inline-flex; gap: 3px; align-items: center; }
+    .eyebrow-eyes span { display: block; width: 4.5px; height: 8.5px; border-radius: 99px; background: var(--ink); }
+    h1 { font-size: clamp(26px, 3.2vw, 34px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 10px; }
+    .thesis { font-size: 14.5px; color: var(--ink-mute); max-width: 600px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--ink-hair); border-radius: 10px; padding: 3px; gap: 2px; }
+    .seg button, .toggle-btn { appearance: none; border: 0; background: transparent; color: var(--ink-mute); font-family: var(--font-mono); font-size: 11px; padding: 5px 10px; border-radius: 7px; cursor: pointer; transition: background 140ms ease, color 140ms ease, transform 120ms ease; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .seg button:hover, .toggle-btn:hover { color: var(--ink); background: var(--ink-wash); }
+    .seg button.active { background: var(--ink); color: var(--ground); font-weight: 500; }
+    .toggle-btn { background: var(--surface); border: 1px solid var(--ink-hair); border-radius: 10px; padding: 8px 11px; }
+    .toggle-btn.active { border-color: rgba(244, 243, 238, 0.32); color: var(--ink); background: rgba(244, 243, 238, 0.11); }
+    .toggle-dot { width: 6px; height: 6px; border-radius: 99px; background: var(--ink-faint); transition: background 160ms ease, box-shadow 160ms ease; }
+    .toggle-btn.active .toggle-dot { background: var(--attention); box-shadow: 0 0 8px rgba(242, 178, 92, 0.6); }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 40px 0 16px; }
+    .section-head:first-of-type { margin-top: 0; }
+    .section-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-mute); }
+    .section-hint { font-size: 12.5px; color: var(--ink-faint); }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .card { grid-column: span 4; background: var(--surface); border: 1px solid var(--ink-hair); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px; transition: border-color 180ms ease; }
+    .card:hover { border-color: rgba(244, 243, 238, 0.18); }
+    .card.wide { grid-column: span 6; }
+    .card.full { grid-column: span 12; }
+    @media (max-width: 980px) { .card, .card.wide { grid-column: span 6; } }
+    @media (max-width: 680px) { .card, .card.wide, .card.full { grid-column: span 12; } }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .card-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+    .card-sub { font-size: 12.5px; color: var(--ink-mute); margin-top: 2px; }
+    .state-badge { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 8px; border-radius: 99px; background: var(--ink-wash); color: var(--ink-mute); border: 1px solid var(--ink-hair); transition: color 180ms ease, background 180ms ease, border-color 180ms ease; white-space: nowrap; }
+    .state-badge[data-tone="success"] { color: var(--success); background: var(--success-wash); border-color: rgba(126, 226, 168, 0.25); }
+    .state-badge[data-tone="failure"] { color: var(--failure); background: var(--failure-wash); border-color: rgba(255, 106, 106, 0.28); }
+    .state-badge[data-tone="attention"] { color: var(--attention); background: var(--attention-wash); border-color: rgba(242, 178, 92, 0.28); }
+    .stage { position: relative; background: var(--stage-bg); border: 1px solid var(--stage-border); border-radius: 14px; height: 176px; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: background 220ms ease, border-color 220ms ease; user-select: none; }
+    .stage-loupe { position: relative; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; border-radius: 20px; cursor: pointer; outline: none; transition: background 140ms ease, transform 120ms var(--ease-snap); }
+    .stage-loupe:hover { background: var(--stage-wash); }
+    .stage-loupe:active { transform: scale(0.94); }
+    .stage-loupe:focus-visible { box-shadow: 0 0 0 1.5px var(--stage-ink); }
+    .grid-overlay { position: absolute; inset: 8px; pointer-events: none; opacity: 0; transition: opacity 180ms ease; background-image: linear-gradient(to right, var(--stage-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--stage-grid) 1px, transparent 1px); background-size: 5px 5px; border: 1px solid var(--stage-grid); border-radius: 4px; }
+    .grid-overlay::before, .grid-overlay::after { content: ''; position: absolute; background: var(--stage-axis); }
+    .grid-overlay::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+    .grid-overlay::after { top: 50%; left: 0; right: 0; height: 1px; }
+    [data-grid="on"] .grid-overlay { opacity: 1; }
+    .scale-tag { position: absolute; top: 10px; left: 12px; font-family: var(--font-mono); font-size: 10px; color: var(--stage-mute); letter-spacing: 0.04em; pointer-events: none; }
+    .real-slot { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 7px; padding: 4px 5px 4px 9px; border-radius: 11px; border: 1px solid var(--stage-border); background: var(--stage-bg); }
+    .real-slot span { font-family: var(--font-mono); font-size: 9.5px; color: var(--stage-mute); }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn { appearance: none; border: 1px solid var(--ink-hair); background: rgba(244, 243, 238, 0.04); color: var(--ink-mute); font-family: var(--font-mono); font-size: 11px; padding: 6px 10px; border-radius: 8px; cursor: pointer; transition: background 140ms ease, color 140ms ease, border-color 140ms ease, transform 100ms ease; }
+    .btn:hover { color: var(--ink); background: var(--ink-wash); border-color: rgba(244, 243, 238, 0.22); }
+    .btn:active { transform: scale(0.95); }
+    .btn.primary { background: var(--ink); color: var(--ground); border-color: var(--ink); font-weight: 500; }
+    .btn.primary:hover { opacity: 0.9; }
+    .btn.danger:hover { color: var(--failure); border-color: rgba(255, 106, 106, 0.35); background: var(--failure-wash); }
+    .btn.active-pill { color: var(--ink); background: rgba(244, 243, 238, 0.14); border-color: rgba(244, 243, 238, 0.34); }
+    .spec-line { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); padding-top: 8px; border-top: 1px solid var(--ink-hair); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .oko-btn { position: relative; width: 32px; height: 32px; border-radius: 9px; border: 0; background: transparent; color: var(--stage-ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; outline: none; transition: background 140ms ease, color 160ms ease, transform calc(130ms * var(--speed)) var(--ease-snap); }
+    .oko-btn:hover { background: var(--stage-wash); }
+    .oko-btn:active { transform: scale(0.93); }
+    .oko-btn:focus-visible { box-shadow: 0 0 0 1.5px var(--stage-ink); }
+    .oko-svg { width: 16px; height: 16px; display: block; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .loupe-svg { width: 80px; height: 80px; }
+    .oko-svg .solid-part { fill: currentColor; stroke: none; }
+    .icon-copy .copy-rear { transform-box: fill-box; transform-origin: center; transition: transform calc(200ms * var(--speed)) var(--ease-spring), opacity calc(150ms * var(--speed)) ease; }
+    .icon-copy .copy-front { transform-box: fill-box; transform-origin: center; transition: transform calc(200ms * var(--speed)) var(--ease-spring), opacity calc(160ms * var(--speed)) ease, stroke-dashoffset calc(220ms * var(--speed)) var(--ease-out); }
+    .icon-copy .copy-check { stroke-dasharray: 16; stroke-dashoffset: 16; opacity: 0; transform-box: fill-box; transform-origin: center; transition: stroke-dashoffset calc(160ms * var(--speed)) ease, opacity calc(120ms * var(--speed)) ease, transform calc(180ms * var(--speed)) var(--ease-out); }
+    .icon-copy .copy-halo { fill: none; stroke: currentColor; stroke-width: 1.1; opacity: 0; transform-origin: 8px 8px; transform: scale(0.55); }
+    .icon-copy .copy-fail-mark { opacity: 0; transform-origin: 9.5px 9.5px; transform: scale(0.4); transition: opacity calc(140ms * var(--speed)) ease, transform calc(200ms * var(--speed)) var(--ease-spring); }
+    .copy-host:hover .icon-copy[data-state="idle"] .copy-rear, .copy-host:focus-visible .icon-copy[data-state="idle"] .copy-rear { transform: translate(-1.35px, -1.35px) rotate(-3deg); }
+    .copy-host:active .icon-copy[data-state="idle"] .copy-rear { transform: translate(0.45px, 0.45px) scale(0.96); }
+    .copy-host:active .icon-copy[data-state="idle"] .copy-front { transform: translate(-0.25px, -0.25px) scale(0.96); }
+    .icon-copy[data-state="copied"] { color: var(--success); }
+    .icon-copy[data-state="copied"] .copy-rear { transform: translate(1.8px, 1.8px) scale(0.76); opacity: 0; }
+    .icon-copy[data-state="copied"] .copy-front { transform: scale(0.72) rotate(-8deg); opacity: 0; }
+    .icon-copy[data-state="copied"] .copy-check { opacity: 1; stroke-dashoffset: 0; animation: check-draw calc(340ms * var(--speed)) var(--ease-spring) forwards; }
+    .icon-copy[data-state="copied"] .copy-halo { animation: halo-pop calc(420ms * var(--speed)) var(--ease-out) forwards; }
+    @keyframes check-draw { 0% { stroke-dashoffset: 16; transform: scale(0.84); } 55% { stroke-dashoffset: 0; transform: scale(1.1); } 100% { stroke-dashoffset: 0; transform: scale(1); } }
+    @keyframes halo-pop { 0% { opacity: 0.45; transform: scale(0.55); stroke-width: 1.4; } 100% { opacity: 0; transform: scale(1.38); stroke-width: 0.3; } }
+    .icon-copy[data-state="failed"] { color: var(--failure); animation: mechanical-recoil calc(340ms * var(--speed)) ease-out; }
+    .icon-copy[data-state="failed"] .copy-rear { transform: translate(-0.8px, -0.8px) rotate(-6deg); opacity: 0.65; }
+    .icon-copy[data-state="failed"] .copy-fail-mark { opacity: 1; transform: scale(1); }
+    @keyframes mechanical-recoil { 0% { transform: translateX(0); } 18% { transform: translateX(-2.2px) rotate(-4deg); } 42% { transform: translateX(1.7px) rotate(3deg); } 68% { transform: translateX(-0.85px) rotate(-1.5deg); } 86% { transform: translateX(0.35px); } 100% { transform: translateX(0) rotate(0); } }
+    .deadline-ring { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); pointer-events: none; transform: rotate(-90deg); opacity: 0; }
+    .deadline-ring circle { fill: none; stroke: var(--success); stroke-width: 1.25; stroke-dasharray: 88; stroke-dashoffset: 0; stroke-linecap: round; }
+    .deadline-ring.running { opacity: 0.65; }
+    .deadline-ring.running circle { animation: deadline-drain calc(1500ms * var(--speed)) linear forwards; }
+    @keyframes deadline-drain { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 88; } }
+    .icon-failure { color: var(--stage-ink); transition: color calc(160ms * var(--speed)) ease; }
+    .icon-failure[data-state="failed"] { color: var(--failure); }
+    .icon-failure .fail-ring { stroke-dasharray: 38; stroke-dashoffset: 0; transform-origin: 8px 8px; }
+    .icon-failure .fail-stem { transform-origin: 8px 6.6px; transition: transform calc(180ms * var(--speed)) var(--ease-spring); }
+    .icon-failure .fail-dot { transform-origin: 8px 11.4px; transition: transform calc(180ms * var(--speed)) var(--ease-spring); }
+    .fail-host:hover .icon-failure .fail-stem { transform: translateY(-0.55px); }
+    .icon-failure.anim-jam { animation: mechanical-recoil calc(360ms * var(--speed)) ease-out; }
+    .icon-failure.anim-jam .fail-ring { animation: fail-ring-snap calc(380ms * var(--speed)) var(--ease-out); }
+    .icon-failure.anim-jam .fail-stem { animation: fail-pill-drop calc(420ms * var(--speed)) var(--ease-spring); }
+    .icon-failure.anim-jam .fail-dot { animation: fail-dot-impact calc(420ms * var(--speed)) var(--ease-spring); }
+    @keyframes fail-ring-snap { 0% { stroke-dashoffset: 38; transform: rotate(-28deg) scale(0.88); } 65% { stroke-dashoffset: 0; transform: rotate(4deg) scale(1.03); } 100% { stroke-dashoffset: 0; transform: rotate(0) scale(1); } }
+    @keyframes fail-pill-drop { 0% { transform: translateY(-2.4px) scaleY(1.22); opacity: 0.2; } 48% { transform: translateY(0.65px) scaleY(0.84) scaleX(1.14); opacity: 1; } 74% { transform: translateY(-0.35px) scaleY(1.06); } 100% { transform: translateY(0) scale(1); } }
+    @keyframes fail-dot-impact { 0%, 35% { transform: scale(1); } 52% { transform: translateY(0.55px) scale(1.32, 0.78); } 78% { transform: translateY(-0.2px) scale(0.92, 1.08); } 100% { transform: translateY(0) scale(1); } }
+    .icon-retry { color: var(--stage-ink); transition: color calc(220ms * var(--speed)) ease; }
+    .icon-retry[data-state="failed"] { color: var(--failure); }
+    .icon-retry[data-state="recovered"] { color: var(--success); }
+    .icon-retry .retry-rotor { transform-origin: 8px 8px; transition: transform calc(240ms * var(--speed)) var(--ease-spring); }
+    .icon-retry .retry-arc { stroke-dasharray: 26 40; stroke-dashoffset: 0; transition: stroke-dasharray calc(220ms * var(--speed)) ease; }
+    .icon-retry .retry-core { transform-origin: 8px 8px; transition: transform calc(220ms * var(--speed)) var(--ease-spring), opacity calc(160ms * var(--speed)) ease; }
+    .retry-host:hover .icon-retry:not(.is-spinning):not(.is-looping) .retry-rotor { transform: rotate(-28deg); }
+    .retry-host:hover .icon-retry:not(.is-spinning):not(.is-looping) .retry-core { transform: scale(1.22); }
+    .retry-host:active .icon-retry:not(.is-spinning) .retry-rotor { transform: rotate(-42deg) scale(0.94); }
+    .icon-retry.is-spinning .retry-rotor { animation: retry-whip calc(560ms * var(--speed)) var(--ease-spring) forwards; }
+    .icon-retry.is-spinning .retry-arc { animation: retry-smear calc(560ms * var(--speed)) ease-in-out forwards; }
+    .icon-retry.is-spinning .retry-core { animation: retry-core-pulse calc(560ms * var(--speed)) var(--ease-spring) forwards; }
+    @keyframes retry-whip { 0% { transform: rotate(-34deg); } 15% { transform: rotate(-44deg) scale(0.94); } 78% { transform: rotate(376deg) scale(1.04); } 100% { transform: rotate(360deg) scale(1); } }
+    @keyframes retry-smear { 0% { stroke-dasharray: 26 40; } 45% { stroke-dasharray: 18 40; } 100% { stroke-dasharray: 26 40; } }
+    @keyframes retry-core-pulse { 0% { transform: scale(1); } 45% { transform: scale(0.65); } 82% { transform: scale(1.28); } 100% { transform: scale(1); } }
+    .icon-retry.is-looping .retry-rotor { animation: retry-loop calc(920ms * var(--speed)) cubic-bezier(0.55, 0.08, 0.45, 0.92) infinite; }
+    @keyframes retry-loop { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .icon-speak .speak-capsule { transform-origin: 4.05px 8px; transition: transform calc(180ms * var(--speed)) var(--ease-spring); }
+    .icon-speak .speak-w1, .icon-speak .speak-w2 { transform-origin: 5.5px 8px; transition: transform calc(180ms * var(--speed)) var(--ease-spring), opacity calc(160ms * var(--speed)) ease; }
+    .icon-speak .speak-mute-a, .icon-speak .speak-mute-b { stroke-dasharray: 8; stroke-dashoffset: 8; opacity: 0; transition: stroke-dashoffset calc(180ms * var(--speed)) var(--ease-out), opacity calc(120ms * var(--speed)) ease; }
+    .speak-host:hover .icon-speak[data-state="idle"] .speak-capsule { transform: scaleY(1.12); }
+    .speak-host:hover .icon-speak[data-state="idle"] .speak-w1 { transform: translateX(0.65px); }
+    .speak-host:hover .icon-speak[data-state="idle"] .speak-w2 { transform: translateX(1.05px); opacity: 0.72; }
+    .icon-speak[data-state="muted"] .speak-capsule { transform: scaleY(0.86); opacity: 0.65; }
+    .icon-speak[data-state="muted"] .speak-w1, .icon-speak[data-state="muted"] .speak-w2 { transform: translateX(-2px) scale(0.65); opacity: 0; }
+    .icon-speak[data-state="muted"] .speak-mute-a { opacity: 0.85; stroke-dashoffset: 0; }
+    .icon-speak[data-state="muted"] .speak-mute-b { opacity: 0.85; stroke-dashoffset: 0; transition-delay: calc(55ms * var(--speed)); }
+    .composer-btn-shell { position: relative; display: inline-flex; align-items: center; justify-content: center; border-radius: 99px; background: var(--stage-solid-bg); color: var(--stage-solid-ink); cursor: pointer; border: 0; outline: none; overflow: visible; transition: background calc(220ms * var(--speed)) ease, color calc(220ms * var(--speed)) ease, transform calc(200ms * var(--speed)) var(--ease-spring), opacity calc(180ms * var(--speed)) ease, box-shadow calc(180ms * var(--speed)) ease; }
+    .composer-btn-shell.loupe-pill { width: 96px; height: 96px; }
+    .composer-btn-shell.real-pill { width: 32px; height: 32px; }
+    .composer-btn-shell:hover { box-shadow: 0 0 0 4px var(--stage-wash-active); }
+    .composer-btn-shell:active { transform: scale(0.92); }
+    .composer-btn-shell:focus-visible { box-shadow: 0 0 0 2px var(--stage-bg), 0 0 0 3.5px var(--stage-ink); }
+    .composer-btn-shell[data-mode="empty"] { background: transparent; color: var(--stage-mute); box-shadow: inset 0 0 0 1.5px var(--stage-border); }
+    .composer-btn-shell[data-mode="steer"] { background: var(--attention); color: #0b0905; }
+    .composer-btn-shell[data-mode="force"] { background: var(--failure); color: #140505; }
+    .orbit-ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); pointer-events: none; opacity: 0; transform: scale(0.86); transition: opacity calc(240ms * var(--speed)) ease, transform calc(260ms * var(--speed)) var(--ease-spring); }
+    .real-pill .orbit-ring { inset: -3.5px; width: calc(100% + 7px); height: calc(100% + 7px); }
+    .orbit-ring circle { fill: none; stroke: var(--stage-ink); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 28 72; transform-origin: center; animation: orbit-spin calc(1.6s * var(--speed)) linear infinite; }
+    .composer-btn-shell[data-mode="stop"] .orbit-ring, .composer-btn-shell[data-mode="steer"] .orbit-ring { opacity: 0.72; transform: scale(1); }
+    .composer-btn-shell[data-mode="steer"] .orbit-ring circle { stroke: var(--attention); stroke-dasharray: 42 58; animation-duration: calc(1.05s * var(--speed)); }
+    .composer-btn-shell.steer-burst .orbit-ring circle { stroke: var(--attention); stroke-width: 2.4; }
+    @keyframes orbit-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .icon-composer .layer { transform-origin: 8px 8px; transition: transform calc(280ms * var(--speed)) var(--ease-spring), opacity calc(180ms * var(--speed)) ease; }
+    .icon-composer .l-empty, .icon-composer .l-send, .icon-composer .l-stop, .icon-composer .l-steer, .icon-composer .l-force { opacity: 0; transform: scale(0.45); }
+    .composer-btn-shell[data-mode="empty"] .l-empty { opacity: 0.55; transform: scale(1); }
+    .composer-btn-shell[data-mode="send"] .l-send { opacity: 1; transform: scale(1) translateY(0); }
+    .composer-btn-shell[data-mode="stop"] .l-stop { opacity: 1; transform: scale(1) rotate(0deg); }
+    .composer-btn-shell[data-mode="steer"] .l-steer { opacity: 1; transform: scale(1) rotate(0deg); }
+    .composer-btn-shell[data-mode="force"] .l-force { opacity: 1; transform: scale(1); }
+    .composer-btn-shell[data-mode="send"]:hover .send-head { transform: translateY(-1.25px); }
+    .composer-btn-shell[data-mode="send"]:hover .send-shaft { transform: translateY(-0.55px) scaleY(1.06); }
+    .icon-composer .send-head, .icon-composer .send-shaft { transform-origin: 8px 8px; transition: transform calc(180ms * var(--speed)) var(--ease-spring); }
+    .composer-btn-shell[data-mode="stop"]:hover .stop-sq { transform: scale(0.88); }
+    .icon-composer .stop-sq { transform-origin: 8px 8px; transition: transform calc(160ms * var(--speed)) var(--ease-spring); }
+    .composer-btn-shell[data-mode="steer"]:hover .steer-arrow { transform: translate(0.95px, -0.75px) rotate(6deg); }
+    .icon-composer .steer-arrow { transform-origin: 8px 8px; transition: transform calc(190ms * var(--speed)) var(--ease-spring); }
+    .composer-btn-shell.is-launching .l-send { animation: send-launch calc(300ms * var(--speed)) cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    @keyframes send-launch { 0% { opacity: 1; transform: translateY(0) scaleY(1); } 30% { opacity: 1; transform: translateY(1.6px) scaleY(0.88); } 100% { opacity: 0; transform: translateY(-12px) scaleY(1.35); } }
+    .composer-btn-shell.steer-burst .l-steer { animation: steer-fire calc(340ms * var(--speed)) var(--ease-out) forwards; }
+    @keyframes steer-fire { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 35% { opacity: 1; transform: translate(-1.1px, 0.8px) scale(0.9); } 100% { opacity: 0; transform: translate(7px, -5px) scale(1.12); } }
+    .composer-btn-shell.force-slam { animation: mechanical-recoil calc(300ms * var(--speed)) ease-out; }
+    .playground-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 820px) { .playground-grid { grid-template-columns: 1fr; } }
+    .oko-surface { background: var(--stage-bg); color: var(--stage-ink); border: 1px solid var(--stage-border); border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; transition: background 220ms ease, color 220ms ease, border-color 220ms ease; }
+    .oko-surface-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .oko-mini-eyes { display: inline-flex; align-items: center; gap: 5px; }
+    .oko-mini-eyes i { display: block; width: 5px; height: 11px; border-radius: 99px; background: var(--stage-ink); transition: transform 200ms var(--ease-spring), background 200ms ease, height 200ms ease; }
+    .oko-mini-eyes[data-mood="working"] i { height: 8px; animation: eyes-work 1.4s ease-in-out infinite; }
+    .oko-mini-eyes[data-mood="steer"] i { background: var(--attention); transform: skewX(-12deg) translateX(2px); }
+    .oko-mini-eyes[data-mood="error"] i { background: var(--failure); height: 6px; }
+    @keyframes eyes-work { 0%, 100% { transform: translateX(-1.5px); } 50% { transform: translateX(1.5px); } }
+    .code-box { background: var(--stage-wash); border: 1px solid var(--stage-border); border-radius: 12px; padding: 12px 14px; font-family: var(--font-mono); font-size: 12px; line-height: 1.55; color: var(--stage-ink); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .code-box code { overflow-x: auto; white-space: nowrap; }
+    .action-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .action-group { display: inline-flex; align-items: center; gap: 4px; }
+    .labeled-copy { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 8px; border-radius: 9px; border: 0; background: transparent; color: var(--stage-ink); font-family: var(--font-sans); font-size: 12px; font-weight: 500; cursor: pointer; transition: background 140ms ease, color 160ms ease, transform 120ms ease; }
+    .labeled-copy:hover { background: var(--stage-wash); }
+    .labeled-copy:active { transform: scale(0.95); }
+    .label-stack { display: inline-grid; text-align: left; }
+    .label-stack > span { grid-area: 1 / 1; transition: opacity 160ms ease, transform 180ms var(--ease-spring); }
+    .label-stack .lbl-copied { opacity: 0; transform: translateY(4px); color: var(--success); }
+    .labeled-copy[data-state="copied"] .lbl-copy { opacity: 0; transform: translateY(-4px); }
+    .labeled-copy[data-state="copied"] .lbl-copied { opacity: 1; transform: translateY(0); }
+    .labeled-copy[data-state="failed"] .lbl-copy { color: var(--failure); }
+    .toast-line { font-family: var(--font-mono); font-size: 11px; color: var(--stage-mute); min-height: 17px; transition: color 180ms ease; }
+    .toast-line[data-tone="failure"] { color: var(--failure); } .toast-line[data-tone="success"] { color: var(--success); } .toast-line[data-tone="attention"] { color: var(--attention); }
+    .composer-box { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 14px; background: var(--stage-wash); border: 1px solid var(--stage-border); transition: border-color 180ms ease; }
+    .composer-box:focus-within { border-color: var(--stage-mute); }
+    .composer-input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--stage-ink); font-family: var(--font-sans); font-size: 13.5px; outline: none; }
+    .composer-input::placeholder { color: var(--stage-mute); }
+    .composer-feed { display: flex; flex-direction: column; gap: 6px; min-height: 62px; justify-content: center; }
+    .feed-row { font-size: 12.5px; color: var(--stage-mute); display: flex; align-items: center; gap: 8px; }
+    .feed-pill { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 7px; border-radius: 99px; background: var(--stage-wash); color: var(--stage-ink); }
+    .spec-table-wrap { background: var(--surface); border: 1px solid var(--ink-hair); border-radius: 18px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-faint); padding: 13px 16px; border-bottom: 1px solid var(--ink-hair); font-weight: 500; }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--ink-hair); color: var(--ink-mute); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { color: var(--ink); font-weight: 500; white-space: nowrap; }
+    .mono-chip { font-family: var(--font-mono); font-size: 11px; color: var(--ink); background: var(--ink-wash); padding: 2px 6px; border-radius: 5px; white-space: nowrap; }
+    [data-reduce-motion="on"] *, [data-reduce-motion="on"] *::before, [data-reduce-motion="on"] *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    [data-reduce-motion="on"] .copy-host:hover .icon-copy .copy-rear, [data-reduce-motion="on"] .retry-host:hover .icon-retry .retry-rotor, [data-reduce-motion="on"] .speak-host:hover .icon-speak .speak-capsule, [data-reduce-motion="on"] .speak-host:hover .icon-speak .speak-w1, [data-reduce-motion="on"] .speak-host:hover .icon-speak .speak-w2, [data-reduce-motion="on"] .fail-host:hover .icon-failure .fail-stem, [data-reduce-motion="on"] .composer-btn-shell:hover .send-head, [data-reduce-motion="on"] .composer-btn-shell:hover .send-shaft, [data-reduce-motion="on"] .composer-btn-shell:hover .steer-arrow { transform: none !important; }
+  </style>
+</head>
+<body data-surface="dark" data-grid="off" data-reduce-motion="off">
+  <main class="page">
+    <header class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-eyes" aria-hidden="true"><span></span><span></span></span>Oko v2 · Icons &amp; Micro-Motion · 16 px Grid</div>
+        <h1>Tactile State-Feedback Icons</h1>
+        <p class="thesis">Every 16 px glyph behaves like a precision mechanical switch: hover primes its acting part, press hits a physical detent, and the host outcome drives the choreography—never faking success before the action lands.</p>
+      </div>
+      <div class="toolbar" role="toolbar" aria-label="Prototype controls">
+        <div class="seg" role="group" aria-label="Playback speed"><button type="button" class="active" data-speed="1">1×</button><button type="button" data-speed="2">0.5×</button><button type="button" data-speed="4">0.25×</button></div>
+        <div class="seg" role="group" aria-label="Surface theme"><button type="button" class="active" data-set-surface="dark">Notch</button><button type="button" data-set-surface="light">Panel</button></div>
+        <button type="button" class="toggle-btn" id="btn-grid" aria-pressed="false"><span class="toggle-dot"></span>16px Grid</button>
+        <button type="button" class="toggle-btn" id="btn-rm" aria-pressed="false"><span class="toggle-dot"></span>Reduce Motion</button>
+        <button type="button" class="toggle-btn" id="btn-sound" aria-pressed="false"><span class="toggle-dot"></span>Tactile Click</button>
+      </div>
+    </header>
+    <div class="section-head"><span class="section-label">01 · Micro-Choreography Specimens</span><span class="section-hint">Hover any 5× loupe for anticipation · Click to trigger · Compare against 1:1 native slot</span></div>
+    <section class="grid">
+      <article class="card" id="card-copy">
+        <div class="card-top"><div><div class="card-title">Copy → Check</div><div class="card-sub">Rear sheet peels on hover; sheets tuck into a live-drawn check for 1.5 s.</div></div><span class="state-badge" id="badge-copy">Idle</span></div>
+        <div class="stage">
+          <span class="scale-tag">5× LOUPE · 80px</span>
+          <div class="stage-loupe copy-host" id="loupe-copy" role="button" tabindex="0" aria-label="Trigger Copy to Check"><div class="grid-overlay"></div><svg class="oko-svg loupe-svg icon-copy" data-state="idle" viewBox="0 0 16 16" aria-hidden="true"><circle class="copy-halo" cx="8" cy="8" r="5.6" /><path class="copy-rear" d="M10.25 2.75h-5.5a2 2 0 0 0-2 2v5.5" /><rect class="copy-front" x="5.25" y="5.25" width="8.5" height="8.5" rx="2.15" /><path class="copy-fail-mark" d="M8.1 8.1l2.8 2.8m0-2.8-2.8 2.8" /><path class="copy-check" d="M3.75 8.4l2.9 2.85 5.6-6" /></svg></div>
+          <div class="real-slot"><span>1:1</span><button type="button" class="oko-btn copy-host" id="real-copy" aria-label="Copy 1:1 preview"><svg class="deadline-ring" id="copy-ring" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" /></svg><svg class="oko-svg icon-copy" data-state="idle" viewBox="0 0 16 16" aria-hidden="true"><circle class="copy-halo" cx="8" cy="8" r="5.6" /><path class="copy-rear" d="M10.25 2.75h-5.5a2 2 0 0 0-2 2v5.5" /><rect class="copy-front" x="5.25" y="5.25" width="8.5" height="8.5" rx="2.15" /><path class="copy-fail-mark" d="M8.1 8.1l2.8 2.8m0-2.8-2.8 2.8" /><path class="copy-check" d="M3.75 8.4l2.9 2.85 5.6-6" /></svg></button></div>
+        </div>
+        <div class="controls"><button type="button" class="btn primary" id="act-copy-ok">Copy Success</button><button type="button" class="btn danger" id="act-copy-fail">Clipboard Fail</button><button type="button" class="btn" id="act-copy-reset">Reset</button></div>
+        <div class="spec-line"><span>peel (-1.35,-1.35) · draw 340ms</span><span>deadline 1.5s</span></div>
+      </article>
+      <article class="card" id="card-fail">
+        <div class="card-top"><div><div class="card-title">Failure</div><div class="card-sub">One honest red signal. Signature pill drops with gravity and recoils off the dot.</div></div><span class="state-badge" id="badge-fail">Ready</span></div>
+        <div class="stage">
+          <span class="scale-tag">5× LOUPE · 80px</span>
+          <div class="stage-loupe fail-host" id="loupe-fail" role="button" tabindex="0" aria-label="Trigger Failure recoil"><div class="grid-overlay"></div><svg class="oko-svg loupe-svg icon-failure" data-state="idle" viewBox="0 0 16 16" aria-hidden="true"><path class="fail-ring" d="M11.6 3.55A5.75 5.75 0 1 1 4.4 3.55" /><rect class="solid-part fail-stem" x="7.05" y="4.05" width="1.9" height="5.1" rx="0.95" /><circle class="solid-part fail-dot" cx="8" cy="11.35" r="1.05" /></svg></div>
+          <div class="real-slot"><span>1:1</span><button type="button" class="oko-btn fail-host" id="real-fail" aria-label="Failure 1:1 preview"><svg class="oko-svg icon-failure" data-state="idle" viewBox="0 0 16 16" aria-hidden="true"><path class="fail-ring" d="M11.6 3.55A5.75 5.75 0 1 1 4.4 3.55" /><rect class="solid-part fail-stem" x="7.05" y="4.05" width="1.9" height="5.1" rx="0.95" /><circle class="solid-part fail-dot" cx="8" cy="11.35" r="1.05" /></svg></button></div>
+        </div>
+        <div class="controls"><button type="button" class="btn danger" id="act-fail-trigger">Trigger Failure</button><button type="button" class="btn" id="act-fail-clear">Clear</button></div>
+        <div class="spec-line"><span>3-impulse recoil 360ms</span><span>#FF6A6A · never on cancel</span></div>
+      </article>
+      <article class="card" id="card-retry">
+        <div class="card-top"><div><div class="card-title">Retry</div><div class="card-sub">Winds backward −28° on hover, then whips +360° with velocity smear on release.</div></div><span class="state-badge" id="badge-retry" data-tone="failure">Failed</span></div>
+        <div class="stage">
+          <span class="scale-tag">5× LOUPE · 80px</span>
+          <div class="stage-loupe retry-host" id="loupe-retry" role="button" tabindex="0" aria-label="Trigger Retry wind-up"><div class="grid-overlay"></div><svg class="oko-svg loupe-svg icon-retry" data-state="failed" viewBox="0 0 16 16" aria-hidden="true"><g class="retry-rotor"><path class="retry-arc" d="M12.65 8a4.65 4.65 0 1 1-1.36-3.29" /><path d="M12.2 2.45v2.65H9.55" /></g><circle class="solid-part retry-core" cx="8" cy="8" r="1.15" /></svg></div>
+          <div class="real-slot"><span>1:1</span><button type="button" class="oko-btn retry-host" id="real-retry" aria-label="Retry 1:1 preview"><svg class="oko-svg icon-retry" data-state="failed" viewBox="0 0 16 16" aria-hidden="true"><g class="retry-rotor"><path class="retry-arc" d="M12.65 8a4.65 4.65 0 1 1-1.36-3.29" /><path d="M12.2 2.45v2.65H9.55" /></g><circle class="solid-part retry-core" cx="8" cy="8" r="1.15" /></svg></button></div>
+        </div>
+        <div class="controls"><button type="button" class="btn primary" id="act-retry-once">Whip Retry</button><button type="button" class="btn" id="act-retry-loop">Looping</button><button type="button" class="btn danger" id="act-retry-fail">Set Failed</button></div>
+        <div class="spec-line"><span>wind −28° · whip +376°→360°</span><span>560ms spring</span></div>
+      </article>
+      <article class="card wide" id="card-speak">
+        <div class="card-top"><div><div class="card-title">Speak ↔ Mute</div><div class="card-sub">Canonical pill capsule swells with a procedural speech cadence; outer wave lags inner wave by 90 ms.</div></div><span class="state-badge" id="badge-speak">Idle</span></div>
+        <div class="stage">
+          <span class="scale-tag">5× LOUPE · 80px</span>
+          <div class="stage-loupe speak-host" id="loupe-speak" role="button" tabindex="0" aria-label="Toggle Speak live voice"><div class="grid-overlay"></div><svg class="oko-svg loupe-svg icon-speak" data-state="idle" viewBox="0 0 16 16" aria-hidden="true"><rect class="solid-part speak-capsule" x="3" y="5.5" width="2.1" height="5" rx="1.05" /><path class="speak-w1" d="M7.4 5.3a3.9 3.9 0 0 1 0 5.4" /><path class="speak-w2" d="M9.9 3.5a6.5 6.5 0 0 1 0 9" /><path class="speak-mute-a" d="M8.25 6l4 4" /><path class="speak-mute-b" d="M12.25 6l-4 4" /></svg></div>
+          <div class="real-slot"><span>1:1</span><button type="button" class="oko-btn speak-host" id="real-speak" aria-label="Speak 1:1 preview"><svg class="oko-svg icon-speak" data-state="idle" viewBox="0 0 16 16" aria-hidden="true"><rect class="solid-part speak-capsule" x="3" y="5.5" width="2.1" height="5" rx="1.05" /><path class="speak-w1" d="M7.4 5.3a3.9 3.9 0 0 1 0 5.4" /><path class="speak-w2" d="M9.9 3.5a6.5 6.5 0 0 1 0 9" /><path class="speak-mute-a" d="M8.25 6l4 4" /><path class="speak-mute-b" d="M12.25 6l-4 4" /></svg></button></div>
+        </div>
+        <div class="controls"><button type="button" class="btn primary" id="act-speak-live">Speak (Live)</button><button type="button" class="btn" id="act-speak-calm">Calm</button><button type="button" class="btn" id="act-speak-mute">Mute</button><button type="button" class="btn" id="act-speak-idle">Idle</button></div>
+        <div class="spec-line"><span>capsule scaleY 0.86–1.20 · wave phase lag 90ms</span><span>60fps procedural formant</span></div>
+      </article>
+      <article class="card wide" id="card-composer">
+        <div class="card-top"><div><div class="card-title">Send → Stop → Steer → Force Stop</div><div class="card-sub">One primary composer button. Ballistic launch to Stop, banks into amber Steer when you type mid-run.</div></div><span class="state-badge" id="badge-composer">Send</span></div>
+        <div class="stage">
+          <span class="scale-tag">5× LOUPE · 96px CONTROL</span>
+          <button type="button" class="composer-btn-shell loupe-pill" id="loupe-composer" data-mode="send" aria-label="Cycle Send Stop Steer">
+            <svg class="orbit-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" /></svg>
+            <svg class="oko-svg loupe-svg icon-composer" viewBox="0 0 16 16" aria-hidden="true"><g class="layer l-empty"><circle class="solid-part" cx="8" cy="8" r="1.4" /></g><g class="layer l-send"><path class="send-head" d="M4.6 7.4L8 4l3.4 3.4" /><rect class="solid-part send-shaft" x="7.05" y="4.5" width="1.9" height="8.1" rx="0.95" /></g><g class="layer l-stop"><rect class="solid-part stop-sq" x="4.5" y="4.5" width="7" height="7" rx="2.1" /></g><g class="layer l-steer"><g class="steer-arrow"><path d="M5 11.75V9.1a3.1 3.1 0 0 1 3.1-3.1h3.55" /><path d="M9.35 3.65L11.9 6 9.35 8.35" /><circle class="solid-part" cx="5" cy="11.8" r="1.05" /></g></g><g class="layer l-force"><rect class="solid-part" x="4.3" y="4.3" width="7.4" height="7.4" rx="1.4" /><path d="M6.2 6.2l3.6 3.6m0-3.6-3.6 3.6" stroke="#140505" stroke-width="1.35" /></g></svg>
+          </button>
+          <div class="real-slot"><span>1:1</span><button type="button" class="composer-btn-shell real-pill" id="real-composer" data-mode="send" aria-label="Composer 1:1 preview"><svg class="orbit-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" /></svg><svg class="oko-svg icon-composer" viewBox="0 0 16 16" aria-hidden="true"><g class="layer l-empty"><circle class="solid-part" cx="8" cy="8" r="1.4" /></g><g class="layer l-send"><path class="send-head" d="M4.6 7.4L8 4l3.4 3.4" /><rect class="solid-part send-shaft" x="7.05" y="4.5" width="1.9" height="8.1" rx="0.95" /></g><g class="layer l-stop"><rect class="solid-part stop-sq" x="4.5" y="4.5" width="7" height="7" rx="2.1" /></g><g class="layer l-steer"><g class="steer-arrow"><path d="M5 11.75V9.1a3.1 3.1 0 0 1 3.1-3.1h3.55" /><path d="M9.35 3.65L11.9 6 9.35 8.35" /><circle class="solid-part" cx="5" cy="11.8" r="1.05" /></g></g><g class="layer l-force"><rect class="solid-part" x="4.3" y="4.3" width="7.4" height="7.4" rx="1.4" /><path d="M6.2 6.2l3.6 3.6m0-3.6-3.6 3.6" stroke="#140505" stroke-width="1.35" /></g></svg></button></div>
+        </div>
+        <div class="controls"><button type="button" class="btn" data-cmode="empty">Empty</button><button type="button" class="btn active-pill" data-cmode="send">Send</button><button type="button" class="btn" data-cmode="stop">Stop</button><button type="button" class="btn" data-cmode="steer">Steer</button><button type="button" class="btn danger" data-cmode="force">Force Stop</button><button type="button" class="btn primary" id="act-composer-tour">Play Sequence</button></div>
+        <div class="spec-line"><span>ballistic launch 300ms · amber bank on steer</span><span>click button to advance</span></div>
+      </article>
+    </section>
+    <div class="section-head"><span class="section-label">02 · Live Oko Surface Playground</span><span class="section-hint">Test all five state icons inside a real Oko response row and working composer</span></div>
+    <section class="playground-grid">
+      <div class="oko-surface">
+        <div class="oko-surface-head">
+          <div style="display:flex;align-items:center;gap:10px;"><div class="oko-mini-eyes" id="pg-eyes-resp"><i></i><i></i></div><span style="font-size:13px;font-weight:500;">Response Actions</span></div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:10.5px;color:var(--stage-mute);cursor:pointer;"><input type="checkbox" id="sim-copy-fail" style="accent-color:var(--failure);" />Simulate clipboard error</label>
+        </div>
+        <div class="code-box">
+          <code>python3 scripts/generate-signature-icons.py --check</code>
+          <button type="button" class="oko-btn copy-host" id="pg-copy-icon" title="Copy command" aria-label="Copy command"><svg class="deadline-ring" id="pg-copy-ring" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" /></svg><svg class="oko-svg icon-copy" data-state="idle" viewBox="0 0 16 16" aria-hidden="true"><circle class="copy-halo" cx="8" cy="8" r="5.6" /><path class="copy-rear" d="M10.25 2.75h-5.5a2 2 0 0 0-2 2v5.5" /><rect class="copy-front" x="5.25" y="5.25" width="8.5" height="8.5" rx="2.15" /><path class="copy-fail-mark" d="M8.1 8.1l2.8 2.8m0-2.8-2.8 2.8" /><path class="copy-check" d="M3.75 8.4l2.9 2.85 5.6-6" /></svg></button>
+        </div>
+        <div class="action-row">
+          <div class="action-group">
+            <button type="button" class="labeled-copy copy-host" id="pg-copy-labeled" data-state="idle"><svg class="oko-svg icon-copy" data-state="idle" viewBox="0 0 16 16" aria-hidden="true"><circle class="copy-halo" cx="8" cy="8" r="5.6" /><path class="copy-rear" d="M10.25 2.75h-5.5a2 2 0 0 0-2 2v5.5" /><rect class="copy-front" x="5.25" y="5.25" width="8.5" height="8.5" rx="2.15" /><path class="copy-fail-mark" d="M8.1 8.1l2.8 2.8m0-2.8-2.8 2.8" /><path class="copy-check" d="M3.75 8.4l2.9 2.85 5.6-6" /></svg><span class="label-stack"><span class="lbl-copy">Copy</span><span class="lbl-copied">Copied</span></span></button>
+            <button type="button" class="oko-btn speak-host" id="pg-speak" title="Read aloud" aria-label="Read aloud"><svg class="oko-svg icon-speak" data-state="idle" viewBox="0 0 16 16" aria-hidden="true"><rect class="solid-part speak-capsule" x="3" y="5.5" width="2.1" height="5" rx="1.05" /><path class="speak-w1" d="M7.4 5.3a3.9 3.9 0 0 1 0 5.4" /><path class="speak-w2" d="M9.9 3.5a6.5 6.5 0 0 1 0 9" /><path class="speak-mute-a" d="M8.25 6l4 4" /><path class="speak-mute-b" d="M12.25 6l-4 4" /></svg></button>
+            <button type="button" class="oko-btn retry-host" id="pg-retry" title="Retry last step" aria-label="Retry"><svg class="oko-svg icon-retry" data-state="idle" viewBox="0 0 16 16" aria-hidden="true"><g class="retry-rotor"><path class="retry-arc" d="M12.65 8a4.65 4.65 0 1 1-1.36-3.29" /><path d="M12.2 2.45v2.65H9.55" /></g><circle class="solid-part retry-core" cx="8" cy="8" r="1.15" /></svg></button>
+          </div>
+          <span class="toast-line" id="pg-resp-toast">Click Copy, Speak, or Retry to test</span>
+        </div>
+      </div>
+      <div class="oko-surface">
+        <div class="oko-surface-head"><div style="display:flex;align-items:center;gap:10px;"><div class="oko-mini-eyes" id="pg-eyes-comp"><i></i><i></i></div><span style="font-size:13px;font-weight:500;">Live Composer State Machine</span></div><span class="state-badge" id="pg-comp-badge">Empty</span></div>
+        <div class="composer-feed" id="pg-feed"><div class="feed-row"><span class="feed-pill">Hint</span><span>Type below to wake <strong>Send</strong>. Press Enter to launch, then type again while running to morph into <strong>Steer</strong>.</span></div></div>
+        <form class="composer-box" id="pg-composer-form" autocomplete="off">
+          <input type="text" class="composer-input" id="pg-composer-input" placeholder="Ask Oko anything, or steer while running…" aria-label="Oko composer draft" />
+          <button type="submit" class="composer-btn-shell real-pill" id="pg-composer-btn" data-mode="empty" aria-label="Composer primary action"><svg class="orbit-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" /></svg><svg class="oko-svg icon-composer" viewBox="0 0 16 16" aria-hidden="true"><g class="layer l-empty"><circle class="solid-part" cx="8" cy="8" r="1.4" /></g><g class="layer l-send"><path class="send-head" d="M4.6 7.4L8 4l3.4 3.4" /><rect class="solid-part send-shaft" x="7.05" y="4.5" width="1.9" height="8.1" rx="0.95" /></g><g class="layer l-stop"><rect class="solid-part stop-sq" x="4.5" y="4.5" width="7" height="7" rx="2.1" /></g><g class="layer l-steer"><g class="steer-arrow"><path d="M5 11.75V9.1a3.1 3.1 0 0 1 3.1-3.1h3.55" /><path d="M9.35 3.65L11.9 6 9.35 8.35" /><circle class="solid-part" cx="5" cy="11.8" r="1.05" /></g></g><g class="layer l-force"><rect class="solid-part" x="4.3" y="4.3" width="7.4" height="7.4" rx="1.4" /><path d="M6.2 6.2l3.6 3.6m0-3.6-3.6 3.6" stroke="#140505" stroke-width="1.35" /></g></svg></button>
+        </form>
+      </div>
+    </section>
+    <div class="section-head"><span class="section-label">03 · Porting Spec (icon-motion.json / SwiftUI)</span><span class="section-hint">Exact timing, easing, acting parts, and Reduce Motion contracts</span></div>
+    <section class="spec-table-wrap">
+      <table>
+        <thead><tr><th>Sequence</th><th>Hover Anticipation</th><th>Trigger Choreography</th><th>Timing &amp; Curve</th><th>Reduce Motion</th></tr></thead>
+        <tbody>
+          <tr><td>Copy → Check</td><td>Rear sheet peels <span class="mono-chip">(-1.35, -1.35) -3°</span></td><td>Sheets tuck &amp; fade; single-stroke check draws in with halo pop; 1.5 s deadline ring drains</td><td><span class="mono-chip">340ms</span> <span class="mono-chip">spring(0.22,1.32)</span></td><td>Instant swap to check in success color; no peel or halo</td></tr>
+          <tr><td>Failure</td><td>Vertical pill lifts <span class="mono-chip">y -0.55px</span></td><td>3-impulse damped recoil; broken ring snaps; pill drops &amp; squashes off bottom dot in <span class="mono-chip">#FF6A6A</span></td><td><span class="mono-chip">360ms</span> recoil · <span class="mono-chip">420ms</span> drop</td><td>Instant <span class="mono-chip">#FF6A6A</span> failure glyph; truthful tooltip preserved</td></tr>
+          <tr><td>Retry</td><td>Rotor winds back <span class="mono-chip">-28°</span>; core swells</td><td>Full <span class="mono-chip">+376°→360°</span> whip-spin with arc dash smear; transitions failure red → ink/success</td><td><span class="mono-chip">560ms</span> <span class="mono-chip">spring(0.22,1.32)</span></td><td>Static glyph; immediate color &amp; state update</td></tr>
+          <tr><td>Speak ↔ Mute</td><td>Capsule swells <span class="mono-chip">scaleY 1.12</span>; waves step out</td><td>Procedural formant drives capsule height &amp; 90 ms lagged wave ripples; Mute collapses waves into <span class="mono-chip">×</span></td><td><span class="mono-chip">60fps</span> envelope · <span class="mono-chip">90ms</span> lag</td><td>Static full-opacity waves while speaking; instant <span class="mono-chip">×</span> on mute</td></tr>
+          <tr><td>Send → Stop → Steer</td><td>Send lifts; Stop tightens; Steer banks <span class="mono-chip">+6°</span></td><td>Ballistic launch clears Send → Stop rises inside orbital ring → draft morphs amber Steer → double-brake Force Stop</td><td><span class="mono-chip">300ms</span> launch · <span class="mono-chip">280ms</span> morph</td><td>Instant glyph &amp; surface color swap across all 5 composer states</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+  <script>
+    (() => {
+      let soundOn = false, audioCtx = null, speedMult = 1;
+      function playTick(kind = 'detent') {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          if (kind === 'success') { osc.type = 'sine'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.055); gain.gain.setValueAtTime(0.045, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09); osc.start(now); osc.stop(now + 0.095); }
+          else if (kind === 'fail') { osc.type = 'triangle'; osc.frequency.setValueAtTime(190, now); osc.frequency.exponentialRampToValueAtTime(115, now + 0.09); gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11); osc.start(now); osc.stop(now + 0.12); }
+          else if (kind === 'launch') { osc.type = 'sine'; osc.frequency.setValueAtTime(280, now); osc.frequency.exponentialRampToValueAtTime(640, now + 0.075); gain.gain.setValueAtTime(0.04, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085); osc.start(now); osc.stop(now + 0.09); }
+          else if (kind === 'steer') { osc.type = 'sine'; osc.frequency.setValueAtTime(420, now); osc.frequency.exponentialRampToValueAtTime(690, now + 0.065); gain.gain.setValueAtTime(0.04, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08); osc.start(now); osc.stop(now + 0.085); }
+          else { osc.type = 'sine'; osc.frequency.setValueAtTime(680, now); osc.frequency.exponentialRampToValueAtTime(240, now + 0.018); gain.gain.setValueAtTime(0.035, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024); osc.start(now); osc.stop(now + 0.028); }
+        } catch (_) {}
+      }
+      document.querySelectorAll('.stage-loupe[role="button"]').forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }));
+      document.querySelectorAll('[data-speed]').forEach(btn => btn.addEventListener('click', () => { speedMult = Number(btn.dataset.speed); document.documentElement.style.setProperty('--speed', String(speedMult)); document.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('active', b === btn)); playTick('detent'); }));
+      document.querySelectorAll('[data-set-surface]').forEach(btn => btn.addEventListener('click', () => { document.body.dataset.surface = btn.dataset.setSurface; document.querySelectorAll('[data-set-surface]').forEach(b => b.classList.toggle('active', b === btn)); playTick('detent'); }));
+      const btnGrid = document.getElementById('btn-grid'); btnGrid.addEventListener('click', () => { const on = document.body.dataset.grid !== 'on'; document.body.dataset.grid = on ? 'on' : 'off'; btnGrid.classList.toggle('active', on); btnGrid.setAttribute('aria-pressed', String(on)); playTick('detent'); });
+      const btnRm = document.getElementById('btn-rm'); btnRm.addEventListener('click', () => { const on = document.body.dataset.reduceMotion !== 'on'; document.body.dataset.reduceMotion = on ? 'on' : 'off'; btnRm.classList.toggle('active', on); btnRm.setAttribute('aria-pressed', String(on)); playTick('detent'); });
+      const btnSound = document.getElementById('btn-sound'); btnSound.addEventListener('click', () => { soundOn = !soundOn; btnSound.classList.toggle('active', soundOn); btnSound.setAttribute('aria-pressed', String(soundOn)); if (soundOn) playTick('success'); });
+      const isReducedMotion = () => document.body.dataset.reduceMotion === 'on';
+      const restartAnimation = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+      const copySvgs = [document.querySelector('#loupe-copy .icon-copy'), document.querySelector('#real-copy .icon-copy')], copyRing = document.getElementById('copy-ring'), badgeCopy = document.getElementById('badge-copy'); let copyTimer = null;
+      function setCopyState(state) {
+        clearTimeout(copyTimer); copyRing.classList.remove('running');
+        copySvgs.forEach(svg => { svg.dataset.state = 'idle'; void svg.getBoundingClientRect(); svg.dataset.state = state; });
+        if (state === 'copied') { badgeCopy.textContent = 'Copied (1.5s)'; badgeCopy.dataset.tone = 'success'; restartAnimation(copyRing, 'running'); playTick('success'); copyTimer = setTimeout(() => setCopyState('idle'), 1500 * speedMult); }
+        else if (state === 'failed') { badgeCopy.textContent = 'Write Failed'; badgeCopy.dataset.tone = 'failure'; playTick('fail'); }
+        else { badgeCopy.textContent = 'Idle'; badgeCopy.removeAttribute('data-tone'); }
+      }
+      ['loupe-copy', 'real-copy', 'act-copy-ok'].forEach(id => document.getElementById(id).addEventListener('click', () => setCopyState('copied')));
+      document.getElementById('act-copy-fail').addEventListener('click', () => setCopyState('failed'));
+      document.getElementById('act-copy-reset').addEventListener('click', () => setCopyState('idle'));
+      const failSvgs = [document.querySelector('#loupe-fail .icon-failure'), document.querySelector('#real-fail .icon-failure')], badgeFail = document.getElementById('badge-fail');
+      function triggerFailure() { failSvgs.forEach(svg => { svg.dataset.state = 'failed'; svg.classList.remove('anim-jam'); void svg.getBoundingClientRect(); svg.classList.add('anim-jam'); }); badgeFail.textContent = 'Failed'; badgeFail.dataset.tone = 'failure'; playTick('fail'); }
+      function clearFailure() { failSvgs.forEach(svg => { svg.dataset.state = 'idle'; svg.classList.remove('anim-jam'); }); badgeFail.textContent = 'Ready'; badgeFail.removeAttribute('data-tone'); playTick('detent'); }
+      ['loupe-fail', 'real-fail', 'act-fail-trigger'].forEach(id => document.getElementById(id).addEventListener('click', triggerFailure));
+      document.getElementById('act-fail-clear').addEventListener('click', clearFailure);
+      const retrySvgs = [document.querySelector('#loupe-retry .icon-retry'), document.querySelector('#real-retry .icon-retry')], badgeRetry = document.getElementById('badge-retry'); let retryTimer = null;
+      function whipRetry() {
+        clearTimeout(retryTimer); retrySvgs.forEach(svg => { svg.classList.remove('is-looping', 'is-spinning'); void svg.getBoundingClientRect(); svg.dataset.state = 'idle'; svg.classList.add('is-spinning'); });
+        badgeRetry.textContent = 'Retrying'; badgeRetry.dataset.tone = 'attention'; playTick('launch');
+        retryTimer = setTimeout(() => { retrySvgs.forEach(svg => { svg.classList.remove('is-spinning'); svg.dataset.state = 'recovered'; }); badgeRetry.textContent = 'Recovered'; badgeRetry.dataset.tone = 'success'; playTick('success'); }, 560 * speedMult);
+      }
+      function loopRetry() { clearTimeout(retryTimer); const active = !retrySvgs[0].classList.contains('is-looping'); retrySvgs.forEach(svg => { svg.classList.remove('is-spinning'); svg.classList.toggle('is-looping', active); svg.dataset.state = 'idle'; }); badgeRetry.textContent = active ? 'Looping' : 'Ready'; if (active) badgeRetry.dataset.tone = 'attention'; else badgeRetry.removeAttribute('data-tone'); playTick('detent'); }
+      function failRetry() { clearTimeout(retryTimer); retrySvgs.forEach(svg => { svg.classList.remove('is-looping', 'is-spinning'); svg.dataset.state = 'failed'; }); badgeRetry.textContent = 'Failed'; badgeRetry.dataset.tone = 'failure'; playTick('fail'); }
+      ['loupe-retry', 'real-retry', 'act-retry-once'].forEach(id => document.getElementById(id).addEventListener('click', whipRetry));
+      document.getElementById('act-retry-loop').addEventListener('click', loopRetry); document.getElementById('act-retry-fail').addEventListener('click', failRetry);
+      const speakHosts = [document.querySelector('#loupe-speak .icon-speak'), document.querySelector('#real-speak .icon-speak')], pgSpeakSvg = document.querySelector('#pg-speak .icon-speak'), badgeSpeak = document.getElementById('badge-speak');
+      let speakMode = 'idle', pgSpeaking = false;
+      function resetSpeakParts(svg) { svg.querySelector('.speak-capsule').style.transform = ''; svg.querySelector('.speak-w1').style.transform = ''; svg.querySelector('.speak-w1').style.opacity = ''; svg.querySelector('.speak-w2').style.transform = ''; svg.querySelector('.speak-w2').style.opacity = ''; }
+      function setSpeakMode(mode) {
+        speakMode = mode; speakHosts.forEach(svg => { svg.dataset.state = mode; if (mode === 'idle' || mode === 'muted') resetSpeakParts(svg); });
+        if (mode === 'live') { badgeSpeak.textContent = 'Speaking'; badgeSpeak.dataset.tone = 'success'; playTick('launch'); }
+        else if (mode === 'calm') { badgeSpeak.textContent = 'Calm Voice'; badgeSpeak.dataset.tone = 'attention'; playTick('detent'); }
+        else if (mode === 'muted') { badgeSpeak.textContent = 'Muted'; badgeSpeak.removeAttribute('data-tone'); playTick('detent'); }
+        else { badgeSpeak.textContent = 'Idle'; badgeSpeak.removeAttribute('data-tone'); }
+      }
+      function speechEnvelope(tSec, intensity = 1) { const phrase = Math.sin(tSec * 2.1) * 0.5 + 0.5, syllable = Math.sin(tSec * 11.4) * 0.45 + Math.sin(tSec * 17.8 + 1.2) * 0.3 + 0.5; return Math.max(0, Math.min(1, syllable * (phrase > 0.14 ? 1 : 0.12) * intensity)); }
+      function applySpeechFrame(svg, tSec, intensity) {
+        if (isReducedMotion()) { resetSpeakParts(svg); return; }
+        const eNow = speechEnvelope(tSec, intensity), eLag = speechEnvelope(tSec - 0.09, intensity);
+        svg.querySelector('.speak-capsule').style.transform = `scale(${(1 + eNow * 0.08).toFixed(3)}, ${(0.88 + eNow * 0.34).toFixed(3)})`;
+        const w1 = svg.querySelector('.speak-w1'), w2 = svg.querySelector('.speak-w2');
+        w1.style.transform = `translateX(${(eNow * 1.15).toFixed(2)}px) scale(${(0.94 + eNow * 0.14).toFixed(3)})`; w1.style.opacity = (0.38 + eNow * 0.62).toFixed(2);
+        w2.style.transform = `translateX(${(eLag * 1.65).toFixed(2)}px) scale(${(0.90 + eLag * 0.18).toFixed(3)})`; w2.style.opacity = (0.18 + eLag * 0.82).toFixed(2);
+      }
+      function animateSpeakLoop(ts) { const tSec = (ts / 1000) / speedMult; if (speakMode === 'live' || speakMode === 'calm') speakHosts.forEach(svg => applySpeechFrame(svg, tSec, speakMode === 'live' ? 1.05 : 0.62)); if (pgSpeaking) applySpeechFrame(pgSpeakSvg, tSec, 1.0); requestAnimationFrame(animateSpeakLoop); }
+      requestAnimationFrame(animateSpeakLoop);
+      ['loupe-speak', 'real-speak'].forEach(id => document.getElementById(id).addEventListener('click', () => setSpeakMode(speakMode === 'live' ? 'muted' : 'live')));
+      document.getElementById('act-speak-live').addEventListener('click', () => setSpeakMode('live')); document.getElementById('act-speak-calm').addEventListener('click', () => setSpeakMode('calm'));
+      document.getElementById('act-speak-mute').addEventListener('click', () => setSpeakMode('muted')); document.getElementById('act-speak-idle').addEventListener('click', () => setSpeakMode('idle'));
+      const compShells = [document.getElementById('loupe-composer'), document.getElementById('real-composer')], badgeComp = document.getElementById('badge-composer'), modeOrder = ['empty', 'send', 'stop', 'steer', 'force'];
+      const modeLabels = { empty: ['Empty', null], send: ['Send', null], stop: ['Stop (Working)', null], steer: ['Steer (Mid-Run)', 'attention'], force: ['Force Stop', 'failure'] };
+      let currentCMode = 'send', tourTimers = [];
+      function setComposerSpecimen(nextMode, animateTransition = true) {
+        const prevMode = currentCMode; currentCMode = nextMode;
+        document.querySelectorAll('[data-cmode]').forEach(b => b.classList.toggle('active-pill', b.dataset.cmode === nextMode));
+        const [label, tone] = modeLabels[nextMode]; badgeComp.textContent = label; if (tone) badgeComp.dataset.tone = tone; else badgeComp.removeAttribute('data-tone');
+        if (animateTransition && prevMode === 'send' && nextMode === 'stop' && !isReducedMotion()) { playTick('launch'); compShells.forEach(s => s.classList.add('is-launching')); setTimeout(() => compShells.forEach(s => { s.classList.remove('is-launching'); s.dataset.mode = 'stop'; }), 190 * speedMult); return; }
+        if (animateTransition && prevMode === 'steer' && nextMode === 'stop' && !isReducedMotion()) { playTick('steer'); compShells.forEach(s => s.classList.add('steer-burst')); setTimeout(() => compShells.forEach(s => { s.classList.remove('steer-burst'); s.dataset.mode = 'stop'; }), 230 * speedMult); return; }
+        compShells.forEach(s => { s.classList.remove('is-launching', 'steer-burst', 'force-slam'); s.dataset.mode = nextMode; if (nextMode === 'force') { void s.offsetWidth; s.classList.add('force-slam'); } });
+        playTick(nextMode === 'force' ? 'fail' : nextMode === 'steer' ? 'steer' : 'detent');
+      }
+      compShells.forEach(s => s.addEventListener('click', () => setComposerSpecimen(modeOrder[(modeOrder.indexOf(currentCMode) + 1) % modeOrder.length], true)));
+      document.querySelectorAll('[data-cmode]').forEach(btn => btn.addEventListener('click', () => { tourTimers.forEach(clearTimeout); setComposerSpecimen(btn.dataset.cmode, true); }));
+      document.getElementById('act-composer-tour').addEventListener('click', () => {
+        tourTimers.forEach(clearTimeout); tourTimers = []; const step = 1150 * speedMult; setComposerSpecimen('send', false);
+        tourTimers.push(setTimeout(() => setComposerSpecimen('stop', true), step * 0.7), setTimeout(() => setComposerSpecimen('steer', true), step * 1.9), setTimeout(() => setComposerSpecimen('stop', true), step * 3.1), setTimeout(() => setComposerSpecimen('force', true), step * 4.2), setTimeout(() => setComposerSpecimen('send', true), step * 5.4));
+      });
+      const simCopyFail = document.getElementById('sim-copy-fail'), pgCopyIconBtn = document.getElementById('pg-copy-icon'), pgCopyIconSvg = pgCopyIconBtn.querySelector('.icon-copy'), pgCopyRing = document.getElementById('pg-copy-ring');
+      const pgCopyLabeled = document.getElementById('pg-copy-labeled'), pgCopyLabeledSvg = pgCopyLabeled.querySelector('.icon-copy'), pgRespToast = document.getElementById('pg-resp-toast'), pgEyesResp = document.getElementById('pg-eyes-resp');
+      let pgCopyTimer = null, pgLabelTimer = null;
+      function runPgCopy(target) {
+        const fail = simCopyFail.checked, isLabeled = target === 'labeled', svg = isLabeled ? pgCopyLabeledSvg : pgCopyIconSvg;
+        if (isLabeled) clearTimeout(pgLabelTimer); else clearTimeout(pgCopyTimer);
+        svg.dataset.state = 'idle'; void svg.getBoundingClientRect();
+        if (fail) { svg.dataset.state = 'failed'; if (isLabeled) pgCopyLabeled.dataset.state = 'failed'; pgRespToast.textContent = "Couldn't copy. Try again."; pgRespToast.dataset.tone = 'failure'; pgEyesResp.dataset.mood = 'error'; playTick('fail'); setTimeout(() => pgEyesResp.removeAttribute('data-mood'), 1200); return; }
+        svg.dataset.state = 'copied'; if (isLabeled) pgCopyLabeled.dataset.state = 'copied'; else restartAnimation(pgCopyRing, 'running');
+        pgRespToast.textContent = 'Copied to clipboard · 1.5s deadline active'; pgRespToast.dataset.tone = 'success'; playTick('success');
+        const timer = setTimeout(() => { svg.dataset.state = 'idle'; if (isLabeled) pgCopyLabeled.dataset.state = 'idle'; else pgCopyRing.classList.remove('running'); pgRespToast.textContent = 'Ready'; pgRespToast.removeAttribute('data-tone'); }, 1500 * speedMult);
+        if (isLabeled) pgLabelTimer = timer; else pgCopyTimer = timer;
+      }
+      pgCopyIconBtn.addEventListener('click', () => runPgCopy('icon')); pgCopyLabeled.addEventListener('click', () => runPgCopy('labeled'));
+      document.getElementById('pg-speak').addEventListener('click', () => { pgSpeaking = !pgSpeaking; pgSpeakSvg.dataset.state = pgSpeaking ? 'live' : 'idle'; if (!pgSpeaking) resetSpeakParts(pgSpeakSvg); pgRespToast.textContent = pgSpeaking ? 'Speaking aloud… click again to stop' : 'Playback stopped'; if (pgSpeaking) pgRespToast.dataset.tone = 'success'; else pgRespToast.removeAttribute('data-tone'); playTick(pgSpeaking ? 'launch' : 'detent'); });
+      const pgRetrySvg = document.querySelector('#pg-retry .icon-retry');
+      document.getElementById('pg-retry').addEventListener('click', () => { pgRetrySvg.classList.remove('is-spinning'); void pgRetrySvg.getBoundingClientRect(); pgRetrySvg.dataset.state = 'idle'; pgRetrySvg.classList.add('is-spinning'); pgRespToast.textContent = 'Retrying step…'; pgRespToast.dataset.tone = 'attention'; playTick('launch'); setTimeout(() => { pgRetrySvg.classList.remove('is-spinning'); pgRetrySvg.dataset.state = 'recovered'; pgRespToast.textContent = 'Recovered cleanly'; pgRespToast.dataset.tone = 'success'; playTick('success'); setTimeout(() => { pgRetrySvg.dataset.state = 'idle'; }, 900); }, 560 * speedMult); });
+      const pgForm = document.getElementById('pg-composer-form'), pgInput = document.getElementById('pg-composer-input'), pgCompBtn = document.getElementById('pg-composer-btn'), pgCompBadge = document.getElementById('pg-comp-badge'), pgFeed = document.getElementById('pg-feed'), pgEyesComp = document.getElementById('pg-eyes-comp');
+      let runState = 'idle', stopFinalizeTimer = null;
+      function syncPgComposer() {
+        const hasText = pgInput.value.trim().length > 0, mode = runState === 'stopping' ? 'force' : runState === 'running' ? (hasText ? 'steer' : 'stop') : (hasText ? 'send' : 'empty');
+        pgCompBtn.dataset.mode = mode; const [label, tone] = modeLabels[mode]; pgCompBadge.textContent = label; if (tone) pgCompBadge.dataset.tone = tone; else pgCompBadge.removeAttribute('data-tone');
+        if (mode === 'steer') pgEyesComp.dataset.mood = 'steer'; else if (runState === 'running') pgEyesComp.dataset.mood = 'working'; else if (runState === 'stopping') pgEyesComp.dataset.mood = 'error'; else pgEyesComp.removeAttribute('data-mood');
+      }
+      const setFeed = (tag, text) => { pgFeed.innerHTML = `<div class="feed-row"><span class="feed-pill">${tag}</span><span>${text}</span></div>`; };
+      pgInput.addEventListener('input', syncPgComposer);
+      pgForm.addEventListener('submit', e => {
+        e.preventDefault(); const draft = pgInput.value.trim(), mode = pgCompBtn.dataset.mode;
+        if (mode === 'send' && draft) { playTick('launch'); setFeed('Running', `Working on “${draft.replace(/</g, '&lt;')}” — type to morph into Steer.`); pgInput.value = ''; runState = 'running'; if (!isReducedMotion()) { pgCompBtn.classList.add('is-launching'); setTimeout(() => { pgCompBtn.classList.remove('is-launching'); syncPgComposer(); }, 190 * speedMult); } else syncPgComposer(); }
+        else if (mode === 'steer' && draft) { playTick('steer'); setFeed('Steered', `New direction accepted: “${draft.replace(/</g, '&lt;')}”`); pgInput.value = ''; if (!isReducedMotion()) { pgCompBtn.classList.add('steer-burst'); setTimeout(() => { pgCompBtn.classList.remove('steer-burst'); syncPgComposer(); }, 230 * speedMult); } else syncPgComposer(); }
+        else if (mode === 'stop') { runState = 'stopping'; syncPgComposer(); playTick('detent'); setFeed('Stopping', 'Winding down gracefully… click again to Force Stop.'); clearTimeout(stopFinalizeTimer); stopFinalizeTimer = setTimeout(() => { runState = 'idle'; syncPgComposer(); setFeed('Interrupted', 'Stopped cleanly (never red). Type a new prompt to send.'); }, 1800 * speedMult); }
+        else if (mode === 'force') { clearTimeout(stopFinalizeTimer); playTick('fail'); pgCompBtn.classList.add('force-slam'); setTimeout(() => pgCompBtn.classList.remove('force-slam'), 320); runState = 'idle'; syncPgComposer(); setFeed('Force Stopped', 'Halted immediately. Partial work preserved.'); }
+      });
+    })();
+  </script>
+</body>
+</html>

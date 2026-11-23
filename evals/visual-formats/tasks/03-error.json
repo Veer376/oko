@@ -1,0 +1,15 @@
+{
+  "id": "03",
+  "title": "An error on screen",
+  "say": "What does this error mean?",
+  "screen": "error-dialog",
+  "given": [],
+  "needs": [
+    "screen"
+  ],
+  "good_answer": "A spoken line: the file's permissions don't let them open it, and how to fix that (Get Info, then Sharing & Permissions). A ring or highlight on the dialog's message. No panel.",
+  "used_in": [
+    "Q5"
+  ],
+  "how_often": null
+}

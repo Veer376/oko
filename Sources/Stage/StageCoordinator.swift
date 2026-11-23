@@ -13,6 +13,7 @@ final class StageCoordinator {
     private let presenter: any StageMarksPresenting
     private let staleWatch: ScreenPointerStaleWatch
     private let watcher: any StageActionWatching
+    private let backdropSampler: StageBackdropSampler
     private let diagnostics: DiagnosticStore?
 
     private var activeSubmission: AgentSubmissionIdentity?
@@ -34,6 +35,7 @@ final class StageCoordinator {
         presenter: any StageMarksPresenting = StageOverlayController(),
         staleWatch: ScreenPointerStaleWatch = ScreenPointerStaleWatch(),
         watcher: any StageActionWatching = StageActionWatcher(),
+        backdropSampler: StageBackdropSampler = StageBackdropSampler(),
         diagnostics: DiagnosticStore? = .shared
     ) {
         self.snapshots = snapshots
@@ -41,6 +43,7 @@ final class StageCoordinator {
         self.presenter = presenter
         self.staleWatch = staleWatch
         self.watcher = watcher
+        self.backdropSampler = backdropSampler
         self.diagnostics = diagnostics
 
         pacer.onEmitMark = { [weak self] released in
@@ -52,8 +55,8 @@ final class StageCoordinator {
         pacer.onUpdateBeatOpacity = { [weak self] beat, opacity in
             self?.presenter.updateBeatOpacity(beat: beat, opacity: opacity)
         }
-        pacer.onClearMarks = { [weak self] fade in
-            self?.presenter.clearMarks(fadeDuration: fade)
+        pacer.onClearMarksWithReason = { [weak self] reason in
+            self?.presenter.clearMarks(reason: reason)
         }
     }
 
@@ -90,7 +93,7 @@ final class StageCoordinator {
         disarmWatcher()
         staleWatchStarted = false
         staleWatch.stop()
-        presenter.clearMarks(fadeDuration: StagePacer.interruptFadeDuration)
+        presenter.clearMarks(reason: .freeze)
         let reduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         pacer.beginTurn(speechActive: speechActiveForTurn, reducedMotion: reduced)
     }
@@ -114,7 +117,7 @@ final class StageCoordinator {
         pacer.fallbackToReadingClock()
     }
 
-    /// Stops all pending stage beats, disarms any active `wait_for`, and fades active marks.
+    /// Stops all pending stage beats, disarms any active `wait_for`, and freezes active marks out.
     func stop() {
         disarmWatcher()
         staleWatch.stop()
@@ -123,19 +126,35 @@ final class StageCoordinator {
     }
 
     private func emitReleasedMark(_ released: ReleasedStageMark) {
-        guard let signature = snapshots.current?.signature else { return }
+        guard let snapshot = snapshots.current else { return }
         ensureStaleWatch()
-        presenter.showMark(released, displaySignature: signature)
+        let inkTone = backdropSampler.inkTone(for: released.mark, snapshot: snapshot)
+        presenter.showMark(released, displaySignature: snapshot.signature, inkTone: inkTone)
     }
 
     private func armWait(_ spec: StageWaitSpec) {
-        guard !armedWaitForTurn, let signature = snapshots.current?.signature else { return }
+        guard !armedWaitForTurn, let snapshot = snapshots.current else { return }
+        let signature = snapshot.signature
         armedWaitForTurn = true
         ensureStaleWatch()
         staleWatch.suppressClicks = (spec.event == .click)
+        let waitTone: StageInkTone = {
+            if let region = spec.region {
+                return backdropSampler.inkTone(forNormalizedRect: region, snapshot: snapshot)
+            }
+            return backdropSampler.inkTone(forNormalizedRect: CGRect(x: 380, y: 20, width: 240, height: 100), snapshot: snapshot)
+        }()
+        presenter.setActiveWait(spec, displaySignature: signature, inkTone: waitTone)
         onWaitStatusChanged?(spec.pillStatusText)
         let speakResponse = speechActiveForTurn
-        watcher.start(spec: spec, displaySignature: signature, speakResponse: speakResponse) { [weak self] outcome in
+        watcher.start(
+            spec: spec,
+            displaySignature: signature,
+            speakResponse: speakResponse,
+            onModifiersChanged: { [weak self] flags in
+                self?.presenter.updateHeldModifiers(flags)
+            }
+        ) { [weak self] outcome in
             guard let self else { return }
             self.staleWatch.suppressClicks = false
             self.onWaitStatusChanged?(nil)
@@ -143,16 +162,16 @@ final class StageCoordinator {
             case .matched(let envelope):
                 self.staleWatch.stop()
                 self.staleWatchStarted = false
-                self.presenter.clearMarks(fadeDuration: StagePacer.interruptFadeDuration)
+                self.presenter.finishWait(outcome: .matched)
                 self.onHostEvent?(envelope)
             case .timedOut:
                 self.staleWatch.stop()
                 self.staleWatchStarted = false
-                self.presenter.clearMarks(fadeDuration: 0.25)
+                self.presenter.finishWait(outcome: .timedOut)
             case .cancelled:
                 self.staleWatch.stop()
                 self.staleWatchStarted = false
-                self.presenter.clearMarks(fadeDuration: StagePacer.interruptFadeDuration)
+                self.presenter.finishWait(outcome: .cancelled)
             }
         }
     }
@@ -160,7 +179,9 @@ final class StageCoordinator {
     private func ensureStaleWatch() {
         guard !staleWatchStarted else { return }
         staleWatchStarted = true
-        staleWatch.start(timeout: 0) { [weak self] _ in
+        staleWatch.start(timeout: 0, onScrollProgress: { [weak self] offset in
+            self?.presenter.setScrollSlip(offset)
+        }) { [weak self] _ in
             guard let self else { return }
             self.staleWatchStarted = false
             self.disarmWatcher()
@@ -174,6 +195,7 @@ final class StageCoordinator {
         armedWaitForTurn = false
         staleWatch.suppressClicks = false
         watcher.cancel()
+        presenter.setActiveWait(nil, displaySignature: nil)
         onWaitStatusChanged?(nil)
     }
 }

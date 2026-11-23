@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" data-oko-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="v2-pillar" content="Notch & Surfaces">
+  <meta name="v2-title" content="Refractive Obsidian — Optical Meniscus & Adaptive Glass Shell">
+  <meta name="v2-summary" content="A physically modeled notch shell that melts from the pitch-black hardware bezel into an adaptive, edge-refractive smoked crystal meniscus responsive to live desktop luminance, pointer light, and voice state.">
+  <title>Oko v2 · 08 · Notch Shell, Glass &amp; Materiality</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <style>
+    :root {
+      --ground: #050506; --panel: #0C0C0E; --ink: #F4F3EE; --ink-rgb: 244 243 238;
+      --mute: rgba(244, 243, 238, 0.56); --faint: rgba(244, 243, 238, 0.30); --hair: rgba(244, 243, 238, 0.10); --wash: rgba(244, 243, 238, 0.06);
+      --amber: #F2B25C; --red: #FF6A6A; --warm: #FFB07A; --rose: #FF7CA6; --violet: #A283FF; --cool: #6CC4FF;
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      --font-mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+      --blur: 30; --refract: 0.85; --depth: 0.58; --rim: 0.90; --glow: 0.85; --grain: 0.07;
+      --px: 50%; --py: 35%; --ambient-r: 120; --ambient-g: 130; --ambient-b: 180; --adaptive-depth: 0.58;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--ground); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    body { min-height: 100vh; background: radial-gradient(1200px 600px at 50% -120px, rgba(255, 255, 255, 0.045), transparent 70%), var(--ground); }
+    .topbar { max-width: 1240px; margin: 0 auto; padding: 20px 28px 14px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--hair); }
+    .topbar-left { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+    .pill-id { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); padding: 3px 8px; border-radius: 999px; border: 1px solid var(--hair); background: var(--wash); }
+    .topbar h1 { margin: 0; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+    .topbar-sub { font-size: 13px; color: var(--mute); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .kbd-hint { font-family: var(--font-mono); font-size: 11px; color: var(--faint); display: flex; align-items: center; gap: 6px; }
+    .kbd-hint kbd { font-family: inherit; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--hair); color: var(--mute); background: rgba(255,255,255,0.03); }
+    main { max-width: 1240px; margin: 0 auto; padding: 24px 28px 80px; }
+    .lede-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 18px; flex-wrap: wrap; }
+    .lede { margin: 0; max-width: 68ch; font-size: 14px; line-height: 1.55; color: var(--mute); }
+    .lede strong { color: var(--ink); font-weight: 500; }
+    .telemetry { display: flex; align-items: center; gap: 14px; padding: 7px 12px; border-radius: 12px; border: 1px solid var(--hair); background: rgba(255, 255, 255, 0.025); font-family: var(--font-mono); font-size: 11px; color: var(--mute); white-space: nowrap; }
+    .tel-item { display: flex; align-items: center; gap: 6px; }
+    .tel-val { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .tel-swatch { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); background: rgb(var(--ambient-r) var(--ambient-g) var(--ambient-b)); transition: background 0.35s ease; }
+    .tel-bar { width: 44px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.10); overflow: hidden; }
+    .tel-bar > i { display: block; height: 100%; width: 50%; background: var(--ink); border-radius: 2px; transition: width 0.25s ease; }
+    .display-frame { position: relative; padding: 10px 10px 14px; border-radius: 24px; background: linear-gradient(180deg, #161618 0%, #0C0C0D 100%); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.11), 0 34px 90px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+    .screen { position: relative; height: 600px; border-radius: 16px; overflow: hidden; background: #0A0A0C; user-select: none; cursor: grab; isolation: isolate; }
+    .screen:active { cursor: grabbing; }
+    .bezel-seam { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: #000; z-index: 40; pointer-events: none; }
+    .menubar { position: absolute; top: 0; left: 0; right: 0; height: 34px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 500; letter-spacing: -0.005em; z-index: 15; pointer-events: none; color: rgba(255, 255, 255, 0.90); background: linear-gradient(to bottom, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.08)); transition: color 0.35s ease, background 0.35s ease; }
+    .screen[data-scene="light"] .menubar { color: rgba(15, 15, 18, 0.88); background: linear-gradient(to bottom, rgba(250, 249, 245, 0.82), rgba(250, 249, 245, 0.45)); }
+    .menubar-left, .menubar-right { display: flex; align-items: center; gap: 15px; }
+    .menubar b { font-weight: 600; }
+    .menubar-icon { width: 14px; height: 14px; opacity: 0.85; }
+    .scene-viewport { position: absolute; inset: 0; overflow: hidden; }
+    .plane { position: absolute; inset: -140px -220px; will-change: transform; transform: translate3d(var(--pan-x, 0px), var(--pan-y, 0px), 0); }
+    .scene-layer { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 0.45s var(--ease-out); }
+    .screen[data-scene="colour"] .scene--colour, .screen[data-scene="light"] .scene--light, .screen[data-scene="dark"] .scene--dark, .screen[data-scene="canvas"] .scene--canvas { opacity: 1; }
+    .scene--colour { background: radial-gradient(640px 460px at 28% 36%, #FF6B4A 0%, transparent 62%), radial-gradient(620px 520px at 72% 32%, #4B6BFF 0%, transparent 64%), radial-gradient(560px 440px at 54% 72%, #E84393 0%, transparent 62%), radial-gradient(500px 400px at 22% 78%, #00C9A7 0%, transparent 60%), radial-gradient(480px 380px at 80% 76%, #FFC75F 0%, transparent 58%), linear-gradient(135deg, #0D1021 0%, #19122B 50%, #0C1A24 100%); }
+    .colour-ribbons { position: absolute; inset: 120px 180px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-content: center; }
+    .colour-card { height: 220px; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.24); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25); color: #FFF; }
+    .colour-card--bright { background: linear-gradient(145deg, rgba(255, 210, 120, 0.85), rgba(255, 108, 130, 0.88)); color: #1A0E12; }
+    .colour-card--cyan { background: linear-gradient(145deg, rgba(84, 214, 255, 0.85), rgba(98, 106, 255, 0.88)); color: #081226; }
+    .colour-card small { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.78; }
+    .colour-card h3 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+    .colour-stripes { display: flex; gap: 8px; }
+    .colour-stripes span { height: 10px; flex: 1; border-radius: 99px; background: currentColor; opacity: 0.35; }
+    .scene--light { background: #F6F5F0; display: grid; place-items: center; }
+    .editorial-window { width: 820px; background: #FFFFFF; border-radius: 16px; border: 1px solid rgba(15, 15, 18, 0.08); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.08); padding: 52px 72px 64px; color: #141416; }
+    .editorial-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #7A7974; padding-bottom: 16px; border-bottom: 1px solid #ECEAE3; margin-bottom: 28px; }
+    .editorial-window h2 { margin: 0 0 18px; font-family: var(--font-serif); font-size: 46px; font-weight: 400; letter-spacing: -0.025em; line-height: 1.06; color: #0E0E10; }
+    .editorial-cols { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: start; }
+    .editorial-window p { margin: 0 0 16px; font-family: var(--font-serif); font-size: 17.5px; line-height: 1.62; color: #2B2A28; }
+    .editorial-photo { height: 230px; border-radius: 10px; background: linear-gradient(180deg, #98BEE8 0%, #D9E6F2 42%, #F0D2B8 58%, #3A4D5C 60%, #1F2A33 100%); position: relative; overflow: hidden; }
+    .editorial-photo::after { content: "Fig 08 — Saddle ridge at 06:14"; position: absolute; bottom: 10px; left: 12px; font-family: var(--font-mono); font-size: 10.5px; color: rgba(255,255,255,0.82); }
+    .scene--dark { background: #0F1117; display: grid; place-items: center; }
+    .ide-window { width: 920px; height: 560px; border-radius: 14px; background: #141720; border: 1px solid rgba(255,255,255,0.08); display: grid; grid-template-columns: 200px 1fr; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+    .ide-sidebar { background: #10121A; border-right: 1px solid rgba(255,255,255,0.06); padding: 44px 16px 16px; font-family: var(--font-mono); font-size: 12px; color: rgba(244,243,238,0.45); display: flex; flex-direction: column; gap: 8px; }
+    .ide-sidebar .active { color: #F4F3EE; background: rgba(108, 196, 255, 0.12); padding: 5px 8px; border-radius: 6px; margin: 0 -8px; }
+    .ide-code { padding: 46px 28px 24px; font-family: var(--font-mono); font-size: 13px; line-height: 1.78; color: #D5D9E6; white-space: pre; overflow: hidden; }
+    .ide-code .kw { color: #FF7CA6; } .ide-code .ty { color: #6CC4FF; } .ide-code .fn { color: #A283FF; } .ide-code .num { color: #FFB07A; } .ide-code .cm { color: #636B83; font-style: italic; }
+    .scene--canvas { background-color: #1B1C20; background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px); background-size: 24px 24px; display: grid; place-items: center; }
+    .canvas-board { width: 980px; height: 540px; position: relative; }
+    .artboard { position: absolute; border-radius: 16px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+    .artboard--1 { left: 60px; top: 50px; width: 290px; height: 220px; background: #FFFDF8; color: #121214; }
+    .artboard--2 { left: 380px; top: 30px; width: 320px; height: 260px; background: linear-gradient(155deg, #2563EB 0%, #7C3AED 55%, #EC4899 100%); color: #FFF; }
+    .artboard--3 { left: 730px; top: 70px; width: 220px; height: 280px; background: #121318; border: 1px solid rgba(255,255,255,0.12); color: #F4F3EE; }
+    .artboard--4 { left: 220px; top: 310px; width: 460px; height: 170px; background: linear-gradient(90deg, #FFB07A 0%, #FF7CA6 34%, #A283FF 68%, #6CC4FF 100%); color: #0D0D10; }
+    .artboard-tag { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.65; margin-bottom: 10px; }
+    .artboard h4 { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    .artboard-bars { display: grid; gap: 8px; }
+    .artboard-bars i { display: block; height: 10px; border-radius: 99px; background: currentColor; opacity: 0.16; }
+    .stage-hint { position: absolute; bottom: 14px; right: 16px; z-index: 25; padding: 5px 10px; border-radius: 999px; background: rgba(8, 8, 10, 0.56); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.12); font-family: var(--font-mono); font-size: 11px; color: rgba(244, 243, 238, 0.78); pointer-events: none; transition: opacity 0.3s ease; }
+    .notch-anchor { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; justify-content: center; pointer-events: auto; }
+    .ear { position: absolute; top: 0; width: 16px; height: 16px; pointer-events: none; z-index: 35; transition: opacity 0.35s var(--ease-out); }
+    .ear--left { left: -15.5px; } .ear--right { right: -15.5px; transform: scaleX(-1); } .ear path { fill: #000000; }
+    .shell { position: relative; width: 456px; height: 432px; border-radius: 0 0 26px 26px; overflow: hidden; display: flex; flex-direction: column; color: var(--ink); transition: width 420ms var(--ease-spring), height 420ms var(--ease-spring), border-radius 420ms var(--ease-spring), box-shadow 420ms var(--ease-out); box-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.62), 0 6px 18px -4px rgba(0, 0, 0, 0.36); }
+    .screen[data-geometry="rest"] .shell { width: 184px; height: 34px; border-radius: 0 0 11px 11px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
+    .screen[data-geometry="live"] .shell { width: 264px; height: 34px; border-radius: 0 0 12px 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44); }
+    .screen[data-geometry="cue"] .shell { width: 404px; height: 38px; border-radius: 0 0 14px 14px; box-shadow: 0 14px 36px -6px rgba(0, 0, 0, 0.52); }
+    .screen[data-geometry="expanded"] .shell { width: 456px; height: 434px; border-radius: 0 0 26px 26px; }
+    .m { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; transition: opacity 0.35s var(--ease-out), background 0.35s var(--ease-out); }
+    .m-backdrop { z-index: 1; background: rgba(0, 0, 0, 0.01); }
+    .m-refract { z-index: 2; opacity: 0; background: rgba(255, 255, 255, 0.01); padding: 18px; box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.06); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+    .m-scrim { z-index: 3; background: #000; }
+    .m-subsurface { z-index: 4; opacity: 0; mix-blend-mode: screen; }
+    .m-grain { z-index: 5; opacity: 0; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.85 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); -webkit-mask-image: linear-gradient(to bottom, transparent 32px, #000 110px); mask-image: linear-gradient(to bottom, transparent 32px, #000 110px); }
+    .m-fresnel { z-index: 6; opacity: 0; padding: 1px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+    .m-caustic-lip { z-index: 7; opacity: 0; inset: auto 10% 0 10%; height: 1.5px; border-radius: 99px; }
+    .m-specular-sweep { z-index: 6; opacity: 0; -webkit-mask-image: linear-gradient(to bottom, transparent 32px, #000 120px); mask-image: linear-gradient(to bottom, transparent 32px, #000 120px); }
+    .screen[data-material="solid"] .m-scrim { background: #000; -webkit-mask-image: none; mask-image: none; }
+    .screen[data-material="solid"] .m-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .screen[data-material="solid"] .msg-human, .screen[data-material="solid"] .composer { background: #1A1A18; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05); }
+    .screen[data-material="v1-glass"] .m-backdrop { -webkit-backdrop-filter: blur(25px) saturate(1.6) brightness(0.84) contrast(0.92); backdrop-filter: blur(25px) saturate(1.6) brightness(0.84) contrast(0.92); }
+    .screen[data-material="v1-glass"] .m-scrim { background: #000; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 36px, rgba(0,0,0,0.85) 24%, rgba(0,0,0,0.69) 48%, rgba(0,0,0,0.59) 74%, rgba(0,0,0,0.55) 100%); mask-image: linear-gradient(to bottom, #000 0, #000 36px, rgba(0,0,0,0.85) 24%, rgba(0,0,0,0.69) 48%, rgba(0,0,0,0.59) 74%, rgba(0,0,0,0.55) 100%); }
+    .screen[data-material="v1-glass"] .msg-human, .screen[data-material="v1-glass"] .composer { background: rgba(255,255,255,0.085); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.045), inset 0 1px 0 rgba(255,255,255,0.09); }
+    .screen[data-material="obsidian"] .m-backdrop { -webkit-backdrop-filter: blur(calc(var(--blur) * 1px)) saturate(1.75) brightness(0.88) contrast(0.96); backdrop-filter: blur(calc(var(--blur) * 1px)) saturate(1.75) brightness(0.88) contrast(0.96); }
+    .screen[data-material="obsidian"] .m-refract { opacity: var(--refract); -webkit-backdrop-filter: blur(calc(var(--blur) * 0.22px)) saturate(2.25) brightness(1.18) contrast(1.08); backdrop-filter: blur(calc(var(--blur) * 0.22px)) saturate(2.25) brightness(1.18) contrast(1.08); filter: url(#optical-lens); }
+    .screen[data-material="obsidian"] .m-scrim { --d: var(--adaptive-depth); background: linear-gradient(180deg, #000000 0px, #000000 34px, rgb(calc(var(--ambient-r) * 0.05) calc(var(--ambient-g) * 0.05) calc(var(--ambient-b) * 0.06) / calc(var(--d) + (1 - var(--d)) * 0.62)) 24%, rgb(calc(var(--ambient-r) * 0.06) calc(var(--ambient-g) * 0.06) calc(var(--ambient-b) * 0.07) / calc(var(--d) + (1 - var(--d)) * 0.24)) 52%, rgb(calc(var(--ambient-r) * 0.08) calc(var(--ambient-g) * 0.08) calc(var(--ambient-b) * 0.09) / var(--d)) 100%); -webkit-mask-image: none; mask-image: none; }
+    .screen[data-material="obsidian"] .m-subsurface { opacity: var(--glow); background: radial-gradient(65% 42% at var(--px) 104%, rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.16), transparent 72%), radial-gradient(50% 34% at 50% 36px, rgba(255, 255, 255, 0.045), transparent 70%); }
+    .screen[data-material="obsidian"] .m-grain { opacity: var(--grain); }
+    .screen[data-material="obsidian"] .m-fresnel { opacity: var(--rim); background: radial-gradient(280px 220px at var(--px) var(--py), rgba(255, 255, 255, 0.42), transparent 70%), linear-gradient(to bottom, transparent 30px, rgba(255, 255, 255, 0.09) 92px, rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.24) 76%, rgba(255, 255, 255, 0.34) 100%); }
+    .screen[data-material="obsidian"] .m-caustic-lip { opacity: calc(var(--rim) * 0.9); background: linear-gradient(90deg, transparent 0%, rgba(255, 176, 122, 0.28) 26%, rgba(255, 255, 255, 0.72) 50%, rgba(108, 196, 255, 0.28) 74%, transparent 100%); filter: blur(0.4px); }
+    .screen[data-material="obsidian"] .m-specular-sweep { opacity: calc(var(--rim) * 0.75); background: radial-gradient(360px 260px at var(--px) var(--py), rgba(255, 255, 255, 0.055), transparent 68%), linear-gradient(122deg, rgba(255, 255, 255, 0.055) 0%, transparent 32%); }
+    .screen[data-material="obsidian"] .msg-human { background: rgba(255, 255, 255, 0.075); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.13); }
+    .screen[data-material="obsidian"] .composer { background: rgba(255, 255, 255, 0.095); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 18px rgba(0, 0, 0, 0.18); }
+    .screen[data-material="crystal"] .m-backdrop { -webkit-backdrop-filter: blur(calc(var(--blur) * 0.72px)) saturate(2.05) brightness(0.96) contrast(0.95); backdrop-filter: blur(calc(var(--blur) * 0.72px)) saturate(2.05) brightness(0.96) contrast(0.95); }
+    .screen[data-material="crystal"] .m-refract { opacity: calc(var(--refract) * 1.15); -webkit-backdrop-filter: blur(calc(var(--blur) * 0.16px)) saturate(2.5) brightness(1.26) contrast(1.12); backdrop-filter: blur(calc(var(--blur) * 0.16px)) saturate(2.5) brightness(1.26) contrast(1.12); filter: url(#optical-lens); }
+    .screen[data-material="crystal"] .m-scrim { --d: calc(var(--adaptive-depth) * 0.76); background: linear-gradient(180deg, #000000 0px, #000000 34px, rgb(12 13 18 / calc(var(--d) + (1 - var(--d)) * 0.45)) 22%, rgb(14 15 20 / var(--d)) 100%); }
+    .screen[data-material="crystal"] .m-subsurface { opacity: calc(var(--glow) * 1.1); background: radial-gradient(75% 48% at var(--px) 102%, rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.24), transparent 72%); }
+    .screen[data-material="crystal"] .m-grain { opacity: calc(var(--grain) * 1.25); }
+    .screen[data-material="crystal"] .m-fresnel { opacity: calc(var(--rim) * 1.2); background: radial-gradient(280px 240px at var(--px) var(--py), rgba(255, 255, 255, 0.60), transparent 70%), linear-gradient(to bottom, transparent 30px, rgba(255, 255, 255, 0.18) 84px, rgba(255, 255, 255, 0.48) 100%); }
+    .screen[data-material="crystal"] .m-caustic-lip { opacity: calc(var(--rim) * 1.1); background: linear-gradient(90deg, transparent 0%, rgba(255, 176, 122, 0.48) 22%, rgba(255, 255, 255, 0.92) 50%, rgba(108, 196, 255, 0.48) 78%, transparent 100%); }
+    .screen[data-material="crystal"] .m-specular-sweep { opacity: calc(var(--rim) * 0.95); background: radial-gradient(360px 240px at var(--px) var(--py), rgba(255, 255, 255, 0.09), transparent 68%), linear-gradient(120deg, rgba(255, 255, 255, 0.10) 0%, transparent 38%); }
+    .screen[data-material="crystal"] .msg-human, .screen[data-material="crystal"] .composer { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+    .m-state-light { z-index: 5; opacity: 0; mix-blend-mode: screen; transition: opacity 0.45s var(--ease-out); }
+    .screen:not([data-material="solid"])[data-phase="listening"] .m-state-light { opacity: calc(var(--glow) * 0.95); background: radial-gradient(70% 34% at 50% 106%, rgba(244, 243, 238, 0.24), transparent 72%), radial-gradient(45% 24% at 50% 12%, rgba(244, 243, 238, 0.10), transparent 70%); animation: voice-breathe 2.2s ease-in-out infinite; }
+    .screen:not([data-material="solid"])[data-phase="working"] .m-state-light { opacity: calc(var(--glow) * 0.9); background: conic-gradient(from var(--prism-angle, 0deg) at 50% 105%, transparent 0deg, rgba(255, 176, 122, 0.22) 60deg, rgba(255, 124, 166, 0.20) 120deg, rgba(162, 131, 255, 0.24) 190deg, rgba(108, 196, 255, 0.22) 250deg, transparent 320deg); -webkit-mask-image: radial-gradient(95% 48% at 50% 105%, #000 0%, transparent 72%); mask-image: radial-gradient(95% 48% at 50% 105%, #000 0%, transparent 72%); }
+    .screen:not([data-material="solid"])[data-phase="attention"] .m-state-light { opacity: calc(var(--glow) * 0.95); background: radial-gradient(65% 38% at 50% 18%, rgba(242, 178, 92, 0.24), transparent 72%), radial-gradient(75% 26% at 50% 106%, rgba(242, 178, 92, 0.22), transparent 75%); }
+    .screen:not([data-material="solid"])[data-phase="failure"] .m-state-light { opacity: calc(var(--glow) * 0.95); background: radial-gradient(65% 38% at 50% 16%, rgba(255, 106, 106, 0.26), transparent 72%), radial-gradient(70% 24% at 50% 106%, rgba(255, 106, 106, 0.18), transparent 75%); }
+    @keyframes voice-breathe { 0%, 100% { transform: scaleY(0.92); opacity: calc(var(--glow) * 0.65); } 50% { transform: scaleY(1.12); opacity: calc(var(--glow) * 1.05); } }
+    .shell-band { position: relative; z-index: 12; height: 36px; min-height: 36px; padding: 0 14px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+    .band-left { display: flex; align-items: center; gap: 8px; }
+    .band-center { display: flex; align-items: center; justify-content: center; }
+    .band-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+    .oko-eyes { width: 28px; height: 22px; overflow: visible; transition: transform 0.35s var(--ease-spring), opacity 0.25s ease; }
+    .screen[data-geometry="rest"] .oko-eyes { opacity: 0; transform: scale(0.7); }
+    .shoulder-signal { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: rgba(244, 243, 238, 0.86); white-space: nowrap; opacity: 0; transform: translateX(6px); transition: opacity 0.28s ease, transform 0.32s var(--ease-out); }
+    .screen[data-geometry="live"] .shoulder-signal--live, .screen[data-geometry="cue"] .shoulder-signal--cue { opacity: 1; transform: translateX(0); }
+    .shoulder-signal--live, .shoulder-signal--cue { position: absolute; right: 14px; }
+    .eq-bars { display: flex; align-items: center; gap: 2.5px; height: 14px; }
+    .eq-bars i { display: block; width: 2.2px; height: 5px; border-radius: 99px; background: var(--ink); animation: eq-bounce 1.1s ease-in-out infinite; }
+    .eq-bars i:nth-child(2) { animation-delay: 0.18s; height: 11px; } .eq-bars i:nth-child(3) { animation-delay: 0.36s; height: 7px; } .eq-bars i:nth-child(4) { animation-delay: 0.12s; height: 9px; }
+    @keyframes eq-bounce { 0%, 100% { transform: scaleY(0.45); opacity: 0.55; } 50% { transform: scaleY(1.25); opacity: 1; } }
+    .cue-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+    .screen[data-phase="attention"] .cue-dot { background: var(--amber); } .screen[data-phase="failure"] .cue-dot { background: var(--red); }
+    .shell-body { position: relative; z-index: 12; flex: 1; display: flex; flex-direction: column; min-height: 0; opacity: 1; transition: opacity 0.24s ease; }
+    .screen:not([data-geometry="expanded"]) .shell-body { opacity: 0; pointer-events: none; }
+    .thread { flex: 1; overflow-y: auto; padding: 12px 20px 22px; display: flex; flex-direction: column; gap: 13px; font-size: 13.5px; line-height: 1.54; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.26); scrollbar-width: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 20px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 20px), transparent 100%); }
+    .thread::-webkit-scrollbar { display: none; } .thread p { margin: 0; }
+    .msg-human { align-self: flex-end; max-width: 82%; padding: 8px 13px; border-radius: 14px 14px 4px 14px; color: var(--ink); font-size: 13.5px; }
+    .msg-oko { color: rgba(244, 243, 238, 0.93); max-width: 96%; } .msg-oko + .msg-human { margin-top: 8px; }
+    .msg-quote { padding-left: 11px; border-left: 2px solid rgba(244, 243, 238, 0.28); color: rgba(244, 243, 238, 0.82); }
+    .shell-foot { position: relative; z-index: 12; padding: 4px 16px 16px; }
+    .composer { height: 38px; border-radius: 17px; padding: 0 5px 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: background 0.25s ease; }
+    .composer input { flex: 1; background: none; border: 0; outline: none; color: var(--ink); font: inherit; font-size: 13px; }
+    .composer input::placeholder { color: rgba(244, 243, 238, 0.44); }
+    .send-btn { width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.13); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background 0.2s ease, transform 0.15s ease; }
+    .send-btn:hover { background: rgba(255, 255, 255, 0.22); } .send-btn:active { transform: scale(0.92); }
+    .xray-drawer { display: none; margin-top: 18px; padding: 24px; border-radius: 18px; border: 1px solid var(--hair); background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); grid-template-columns: 320px 1fr; gap: 28px; align-items: center; }
+    .xray-drawer.open { display: grid; }
+    .iso-stage { height: 250px; display: grid; place-items: center; perspective: 900px; }
+    .iso-stack { position: relative; width: 190px; height: 150px; transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-36deg); }
+    .iso-layer { position: absolute; inset: 0; border-radius: 4px 4px 20px 20px; border: 1px solid rgba(244, 243, 238, 0.22); transition: transform 0.35s var(--ease-spring), border-color 0.25s ease, box-shadow 0.25s ease; cursor: pointer; }
+    .iso-layer[data-idx="0"] { transform: translateZ(-55px); background: rgba(108, 196, 255, 0.14); }
+    .iso-layer[data-idx="1"] { transform: translateZ(-33px); background: rgba(162, 131, 255, 0.14); border-style: dashed; }
+    .iso-layer[data-idx="2"] { transform: translateZ(-11px); background: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.62) 100%); }
+    .iso-layer[data-idx="3"] { transform: translateZ(11px); background: radial-gradient(circle at 50% 90%, rgba(242, 178, 92, 0.34), transparent 72%); }
+    .iso-layer[data-idx="4"] { transform: translateZ(33px); background: rgba(255, 255, 255, 0.05); }
+    .iso-layer[data-idx="5"] { transform: translateZ(55px); background: linear-gradient(135deg, rgba(255,255,255,0.22), transparent 50%); box-shadow: inset 0 -1px 0 rgba(255,255,255,0.65); }
+    .iso-layer.active { border-color: var(--ink); box-shadow: 0 0 24px rgba(244, 243, 238, 0.24); }
+    .xray-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .xray-card { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--hair); background: rgba(255, 255, 255, 0.02); cursor: pointer; transition: border-color 0.2s ease, background 0.2s ease; }
+    .xray-card:hover, .xray-card.active { border-color: rgba(244, 243, 238, 0.34); background: rgba(255, 255, 255, 0.055); }
+    .xray-card header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .xray-card strong { font-size: 12.5px; font-weight: 500; color: var(--ink); }
+    .xray-card span { font-family: var(--font-mono); font-size: 10.5px; color: var(--faint); }
+    .xray-card p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--mute); }
+    .deck { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; }
+    .ctrl-group { display: grid; gap: 7px; }
+    .ctrl-label { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--faint); }
+    .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--wash); border: 1px solid var(--hair); }
+    .seg button, .action-btn { font: inherit; font-size: 12.5px; font-weight: 500; padding: 6px 12px; border: 0; border-radius: 999px; background: none; color: var(--mute); cursor: pointer; transition: background 0.18s var(--ease-out), color 0.18s var(--ease-out), transform 0.14s ease; white-space: nowrap; }
+    .seg button:hover, .action-btn:hover { color: var(--ink); } .seg button:active, .action-btn:active { transform: scale(0.95); }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: #050506; }
+    .action-btn { background: var(--wash); border: 1px solid var(--hair); color: var(--ink); }
+    .action-btn[aria-pressed="true"] { background: var(--ink); color: #050506; border-color: transparent; }
+    .knobs { margin-top: 16px; padding: 18px 20px; border-radius: 16px; border: 1px solid var(--hair); background: rgba(255, 255, 255, 0.02); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: 16px 22px; align-items: end; transition: opacity 0.25s ease; }
+    .knobs[data-disabled] { opacity: 0.35; pointer-events: none; }
+    .knob { display: grid; grid-template-columns: 1fr auto; gap: 8px 6px; font-size: 12px; color: var(--mute); }
+    .knob output { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .knob input[type="range"] { grid-column: 1 / -1; width: 100%; height: 16px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+    .knob input[type="range"]::-webkit-slider-runnable-track { height: 2px; border-radius: 2px; background: rgba(244, 243, 238, 0.16); }
+    .knob input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 16px; margin-top: -7px; border-radius: 4px; background: var(--ink); }
+    .knob-actions { display: flex; gap: 8px; }
+    .principles { margin-top: 34px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 28px; }
+    .principle { padding-top: 12px; border-top: 1px solid var(--hair); }
+    .principle h3 { margin: 0 0 6px; font-size: 13.5px; font-weight: 500; color: var(--ink); }
+    .principle p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--mute); }
+    @media (max-width: 980px) { .knobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .xray-drawer { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .principles { grid-template-columns: 1fr; } .screen { height: 520px; } .screen[data-geometry="expanded"] .shell { width: calc(100vw - 56px); } .kbd-hint { display: none; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="optical-lens" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="1" seed="7" result="lensField"/>
+        <feDisplacementMap in="SourceGraphic" in2="lensField" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+  <header class="topbar">
+    <div class="topbar-left"><span class="pill-id">v2 · 08</span><h1>Refractive Obsidian</h1><span class="topbar-sub">Notch shell, optical meniscus &amp; adaptive materiality</span></div>
+    <div class="topbar-right"><span class="kbd-hint"><kbd>1</kbd>–<kbd>4</kbd> Shell <kbd>Space</kbd> Voice <kbd>I</kbd> X-Ray</span><button type="button" class="action-btn" id="copySpecTop">Copy Metal Spec</button></div>
+  </header>
+  <main>
+    <div class="lede-row">
+      <p class="lede"><strong>Hardware black at the bezel, living optical crystal below it.</strong> Instead of a flat frosted rectangle, the v2 shell flows out of the MacBook Pro notch through concave meniscus ears, bends live desktop light along its curved bevel, adapts its absorption depth to background luminance in real time, and carries agent states as internal subsurface light.</p>
+      <div class="telemetry" aria-label="Live optical sensor readout">
+        <div class="tel-item"><span>Scene Luma</span><div class="tel-bar"><i id="telLumaBar"></i></div><span class="tel-val" id="telLuma">0.48</span></div>
+        <div class="tel-item"><span>Absorption</span><span class="tel-val" id="telAbsorb">58%</span></div>
+        <div class="tel-item"><i class="tel-swatch" id="telSwatch"></i><span class="tel-val" id="telHue">Prism</span></div>
+      </div>
+    </div>
+    <div class="display-frame">
+      <div class="screen" id="screen" data-scene="colour" data-material="obsidian" data-geometry="expanded" data-phase="idle" data-drift="true">
+        <div class="bezel-seam"></div>
+        <div class="menubar" aria-hidden="true">
+          <div class="menubar-left">
+            <svg class="menubar-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M11.6 8.3c0-1.6 1.3-2.4 1.4-2.5-.8-1.1-2-1.3-2.4-1.3-1-.1-2 .6-2.5.6-.5 0-1.3-.6-2.1-.6-1.1 0-2.1.6-2.7 1.6-1.1 2-.3 4.9.8 6.5.5.8 1.2 1.6 2 1.6.8 0 1.1-.5 2.1-.5s1.2.5 2.1.5c.9 0 1.4-.8 2-1.6.6-.9.9-1.8.9-1.8 0 0-1.6-.6-1.6-2.5zM9.8 3.2c.4-.5.8-1.3.7-2-.7 0-1.5.5-2 1-.4.5-.8 1.2-.7 2 .8.1 1.5-.4 2-1z"/></svg>
+            <b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Window</span>
+          </div>
+          <div class="menubar-right"><span>Wi-Fi</span><span>100%</span><span>Sun 9:41</span></div>
+        </div>
+        <div class="scene-viewport" aria-hidden="true">
+          <div class="plane" id="plane">
+            <div class="scene-layer scene--colour">
+              <div class="colour-ribbons">
+                <div class="colour-card colour-card--bright"><small>Display P3 · 600 nits</small><h3>Chromatic Caustics</h3><div class="colour-stripes"><span></span><span></span><span></span></div></div>
+                <div class="colour-card"><small>Optical Meniscus</small><h3>Refractive Bevel Edge</h3><div class="colour-stripes"><span></span><span></span><span></span></div></div>
+                <div class="colour-card colour-card--cyan"><small>Adaptive Scrim</small><h3>Calm Over Motion</h3><div class="colour-stripes"><span></span><span></span><span></span></div></div>
+              </div>
+            </div>
+            <div class="scene-layer scene--light">
+              <article class="editorial-window">
+                <div class="editorial-meta"><span>Field Notes · Issue 08</span><span>Alpine Ridge Survey · 2,410 m</span></div>
+                <h2>Light on the ridge.</h2>
+                <div class="editorial-cols">
+                  <div>
+                    <p>At the edge of the trail the light arrived as a narrow band. Within minutes the river below had taken the colour of the sky, and the stone underfoot was still cold.</p>
+                    <p>Looking back from the saddle we could trace our route by the change in the grass. From there the valley opens west, and the lower slopes keep their blue long after the high ground has caught the sun.</p>
+                    <p>We ate standing up. Nobody wanted to be the first to say it was time to go down.</p>
+                  </div>
+                  <div class="editorial-photo"></div>
+                </div>
+              </article>
+            </div>
+            <div class="scene-layer scene--dark">
+              <div class="ide-window">
+                <div class="ide-sidebar"><span>Sources / Shell</span><span class="active">OpticalMeniscus.metal</span><span>NotchSurfaceView.swift</span><span>LuminanceSampler.swift</span><span>SubsurfaceLight.swift</span></div>
+                <div class="ide-code" id="ideCode"></div>
+              </div>
+            </div>
+            <div class="scene-layer scene--canvas">
+              <div class="canvas-board">
+                <div class="artboard artboard--1"><div class="artboard-tag">Frame 01 · Paper</div><h4>High-Contrast Text</h4><div class="artboard-bars"><i></i><i style="width:78%"></i><i style="width:92%"></i><i style="width:60%"></i></div></div>
+                <div class="artboard artboard--2"><div class="artboard-tag">Frame 02 · Spectrum</div><h4>Refraction Stress Test</h4><div class="artboard-bars"><i></i><i style="width:84%"></i><i style="width:64%"></i></div></div>
+                <div class="artboard artboard--3"><div class="artboard-tag">Frame 03 · Night</div><h4>Obsidian Depth</h4><div class="artboard-bars"><i></i><i style="width:70%"></i><i style="width:86%"></i></div></div>
+                <div class="artboard artboard--4"><div class="artboard-tag">Frame 04 · Oko Prism Ramp</div><h4>Warm · Rose · Violet · Cool</h4></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="notch-anchor" id="notchAnchor">
+          <svg class="ear ear--left" viewBox="0 0 16 16" aria-hidden="true"><path d="M16 0 L16 16 C16 6.5 9.5 0 0 0 Z"/></svg>
+          <svg class="ear ear--right" viewBox="0 0 16 16" aria-hidden="true"><path d="M16 0 L16 16 C16 6.5 9.5 0 0 0 Z"/></svg>
+          <div class="shell" id="shell" role="region" aria-label="Oko Notch Shell">
+            <i class="m m-backdrop" data-layer="0"></i><i class="m m-refract" data-layer="1"></i><i class="m m-scrim" data-layer="2"></i>
+            <i class="m m-subsurface" data-layer="3"></i><i class="m m-state-light" data-layer="3"></i><i class="m m-grain" data-layer="4"></i>
+            <i class="m m-specular-sweep" data-layer="5"></i><i class="m m-fresnel" data-layer="5"></i><i class="m m-caustic-lip" data-layer="5"></i>
+            <div class="shell-band">
+              <div class="band-left">
+                <svg class="oko-eyes" id="okoEyes" viewBox="-42 -28 84 56" aria-hidden="true">
+                  <g id="eyesGroup"><rect id="eyeL" x="-26" y="-15" width="18.6" height="30" rx="9.3" fill="#F4F3EE"/><rect id="eyeR" x="7.4" y="-15" width="18.6" height="30" rx="9.3" fill="#F4F3EE"/></g>
+                </svg>
+              </div>
+              <div class="band-center"></div>
+              <div class="band-right">
+                <div class="shoulder-signal shoulder-signal--live"><div class="eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+                <div class="shoulder-signal shoulder-signal--cue"><span id="cueText">Listening…</span><i class="cue-dot"></i></div>
+              </div>
+            </div>
+            <div class="shell-body">
+              <div class="thread" id="thread" tabindex="0">
+                <p class="msg-human">Summarise this page for me.</p>
+                <p class="msg-oko">It is a short field note about a morning walk to a mountain saddle. The writer watches the light arrive, first as a thin band, then across the river and valley.</p>
+                <p class="msg-oko">Small physical details carry it: cold stone, the colour of the grass, and lower slopes keeping their blue after sunrise.</p>
+                <p class="msg-human">Which line would you quote?</p>
+                <p class="msg-oko msg-quote">“Nobody wanted to be the first to say it was time to go down.”</p>
+                <p class="msg-oko">It is the only line about the people, and it carries the whole mood of the walk.</p>
+              </div>
+              <div class="shell-foot">
+                <form class="composer" id="composerForm">
+                  <input type="text" id="composerInput" placeholder="Ask, or type / for commands" autocomplete="off">
+                  <button type="submit" class="send-btn" aria-label="Send"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="stage-hint" id="stageHint">Drag desktop to scrub under glass · Move pointer for Fresnel light</div>
+      </div>
+    </div>
+    <section class="xray-drawer" id="xrayDrawer" aria-label="Optical layer stack inspector">
+      <div class="iso-stage">
+        <div class="iso-stack" id="isoStack">
+          <div class="iso-layer" data-idx="0"></div><div class="iso-layer" data-idx="1"></div><div class="iso-layer" data-idx="2"></div>
+          <div class="iso-layer" data-idx="3"></div><div class="iso-layer" data-idx="4"></div><div class="iso-layer" data-idx="5"></div>
+        </div>
+      </div>
+      <div class="xray-list" id="xrayList">
+        <div class="xray-card active" data-idx="0"><header><strong>01 · Deep Gaussian Backdrop</strong><span>Metal blur 30px</span></header><p>Single-pass backdrop blur with mild saturation lift. Child bubbles and composer never re-blur, eliminating smear.</p></div>
+        <div class="xray-card" data-idx="1"><header><strong>02 · Refractive Edge Meniscus</strong><span>18px bevel lens</span></header><p>Perimeter-only optical displacement bends live desktop lines as they enter the curved crystal lip.</p></div>
+        <div class="xray-card" data-idx="2"><header><strong>03 · Hardware Seal &amp; Adaptive Scrim</strong><span>0–34px #000 → Luma</span></header><p>Pitch-black at the camera housing, easing into a live luminance-tracked absorption curve for guaranteed ink contrast.</p></div>
+        <div class="xray-card" data-idx="3"><header><strong>04 · Internal Subsurface Light</strong><span>Screen blend</span></header><p>Ambient desktop chromaticity and agent phase cues (voice breath, prism work, amber access) scatter softly inside the volume.</p></div>
+        <div class="xray-card" data-idx="4"><header><strong>05 · Micro-Frost Tooth</strong><span>Fractal 0.88</span></header><p>Whisper-fine overlay grain breaks 8-bit gradient banding and anchors the crystal with physical tactility.</p></div>
+        <div class="xray-card" data-idx="5"><header><strong>06 · Pointer Fresnel &amp; Caustic Lip</strong><span>1px grazing rim</span></header><p>Grazing specular light tracks pointer coordinates along the lower bevel, absent where the notch fuses to the bezel.</p></div>
+      </div>
+    </section>
+    <section class="deck" aria-label="Materiality controls">
+      <div class="ctrl-group"><span class="ctrl-label">Material</span><div class="seg" id="ctrlMaterial"><button type="button" data-val="solid" aria-pressed="false">v1 · Solid</button><button type="button" data-val="v1-glass" aria-pressed="false">v1 · Smoked</button><button type="button" data-val="obsidian" aria-pressed="true">v2 · Obsidian</button><button type="button" data-val="crystal" aria-pressed="false">v2 · Crystal</button></div></div>
+      <div class="ctrl-group"><span class="ctrl-label">Shell Geometry</span><div class="seg" id="ctrlGeometry"><button type="button" data-val="rest" aria-pressed="false">Rest</button><button type="button" data-val="live" aria-pressed="false">Live</button><button type="button" data-val="cue" aria-pressed="false">Cue</button><button type="button" data-val="expanded" aria-pressed="true">Expanded</button></div></div>
+      <div class="ctrl-group"><span class="ctrl-label">Agent Phase (Subsurface)</span><div class="seg" id="ctrlPhase"><button type="button" data-val="idle" aria-pressed="true">Idle</button><button type="button" data-val="listening" aria-pressed="false">Listening</button><button type="button" data-val="working" aria-pressed="false">Working</button><button type="button" data-val="attention" aria-pressed="false">Attention</button><button type="button" data-val="failure" aria-pressed="false">Failure</button></div></div>
+      <div class="ctrl-group"><span class="ctrl-label">Live Desktop</span><div class="seg" id="ctrlScene"><button type="button" data-val="colour" aria-pressed="true">Colour</button><button type="button" data-val="light" aria-pressed="false">Light Page</button><button type="button" data-val="dark" aria-pressed="false">Dark IDE</button><button type="button" data-val="canvas" aria-pressed="false">Canvas</button></div></div>
+      <div class="ctrl-group"><span class="ctrl-label">Lab</span><div style="display:flex;gap:8px;"><button type="button" class="action-btn" id="btnDrift" aria-pressed="true">Drift</button><button type="button" class="action-btn" id="btnXray" aria-pressed="false">X-Ray Stack</button></div></div>
+    </section>
+    <section class="knobs" id="knobs" aria-label="Optical parameters">
+      <label class="knob"><span>Optical Blur</span><output id="outBlur">30 px</output><input type="range" id="inBlur" min="0" max="60" step="1" value="30"></label>
+      <label class="knob"><span>Edge Refraction</span><output id="outRefract">0.85×</output><input type="range" id="inRefract" min="0" max="1.5" step="0.05" value="0.85"></label>
+      <label class="knob"><span>Base Absorption</span><output id="outDepth">58%</output><input type="range" id="inDepth" min="0.35" max="0.92" step="0.01" value="0.58"></label>
+      <label class="knob"><span>Fresnel Rim</span><output id="outRim">0.90×</output><input type="range" id="inRim" min="0" max="1.6" step="0.05" value="0.90"></label>
+      <label class="knob"><span>Subsurface Glow</span><output id="outGlow">0.85×</output><input type="range" id="inGlow" min="0" max="1.5" step="0.05" value="0.85"></label>
+      <div class="knob-actions"><button type="button" class="action-btn" id="btnReset">Reset</button></div>
+    </section>
+    <section class="principles" aria-label="v2 Materiality Principles">
+      <div class="principle"><h3>Meniscus, not rectangle</h3><p>Concave top ear fillets fuse the glass directly to the hardware bezel. The first 34 px stay pitch-black so the camera housing disappears, before easing seamlessly into translucent crystal.</p></div>
+      <div class="principle"><h3>Refraction only at the bevel</h3><p>The reading interior stays calm under a single 30 px blur. Only the outer 18 px curved rim bends live desktop light—giving unmistakable optical mass without ever fighting typography.</p></div>
+      <div class="principle"><h3>Adaptive luminance calm</h3><p>Fixed tint breaks on pure white paper or black IDEs. Sampling live background luminance dynamically deepens absorption over daylight pages and opens clarity over dark editors.</p></div>
+      <div class="principle"><h3>Light lives inside the glass</h3><p>Voice amplitude, working prism sweeps, and amber access cues scatter internally through the crystal cavity rather than painting neon outlines—keeping Oko an instrument, never chrome.</p></div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const screen = $('screen'), shell = $('shell'), plane = $('plane'), knobsEl = $('knobs'), xrayDrawer = $('xrayDrawer');
+      $('ideCode').innerHTML = [
+        '<span class="cm">// OpticalMeniscus.metal — Oko v2 Notch Shell Shader</span>',
+        '<span class="kw">fragment half4</span> <span class="fn">refractiveObsidian</span>(VertexOut in [[stage_in]],',
+        '                                   texture2d&lt;<span class="ty">half</span>&gt; desktop [[texture(<span class="num">0</span>)]],',
+        '                                   <span class="kw">constant</span> <span class="ty">NotchUniforms</span> &amp;u [[buffer(<span class="num">0</span>)]]) {',
+        '    <span class="ty">float</span> sd = <span class="fn">meniscusSDF</span>(in.uv, u.cornerRadius, u.earFillet);',
+        '    <span class="ty">float</span> bevel = <span class="fn">smoothstep</span>(<span class="num">-18.0</span>, <span class="num">0.0</span>, sd);',
+        '    <span class="ty">float2</span> normal = <span class="fn">normalize</span>(<span class="fn">gradSDF</span>(in.uv));',
+        '',
+        '    <span class="cm">// Bend live desktop samples strictly along the curved crystal lip</span>',
+        '    <span class="ty">float2</span> refractUV = in.uv - normal * bevel * u.iorStrength;',
+        '    <span class="ty">half3</span> bg = <span class="fn">sampleGaussian</span>(desktop, refractUV, u.blurRadius);',
+        '',
+        '    <span class="cm">// Hardware bezel seal (0..34pt) easing into luma-adaptive absorption</span>',
+        '    <span class="ty">float</span> seal = <span class="fn">smoothstep</span>(<span class="num">34.0</span>, <span class="num">118.0</span>, in.pixelY);',
+        '    <span class="ty">float</span> absorb = <span class="fn">mix</span>(<span class="num">1.0</span>, <span class="fn">clamp</span>(u.baseDepth + u.sceneLuma * <span class="num">0.24</span>, <span class="num">0.46</span>, <span class="num">0.84</span>), seal);',
+        '    <span class="ty">half3</span> crystal = <span class="fn">mix</span>(bg, u.ambientTint * <span class="num">0.08h</span>, absorb);',
+        '',
+        '    <span class="cm">// Pointer Fresnel + internal subsurface state light</span>',
+        '    <span class="ty">half3</span> rim = <span class="fn">fresnelGrazing</span>(in.uv, u.pointerPos, bevel) * u.rimGain;',
+        '    <span class="kw">return half4</span>(crystal + u.subsurfaceLight + rim, <span class="num">1.0h</span>);',
+        '}'
+      ].join('\n');
+      const SCENES = { colour: { baseLuma: 0.48, rgb: [185, 118, 210], hueLabel: 'Prism' }, light: { baseLuma: 0.91, rgb: [242, 238, 226], hueLabel: 'Daylight' }, dark: { baseLuma: 0.14, rgb: [98, 138, 214], hueLabel: 'Cobalt' }, canvas: { baseLuma: 0.56, rgb: [164, 132, 238], hueLabel: 'Studio' } };
+      const CUE_LABELS = { idle: 'Ready', listening: 'Listening…', working: 'Reading screen…', attention: 'Allow screen access?', failure: 'Microphone unavailable' };
+      const state = { material: 'obsidian', geometry: 'expanded', phase: 'idle', scene: 'colour', drift: true, xray: false, blur: 30, refract: 0.85, depth: 0.58, rim: 0.90, glow: 0.85, panX: 0, panY: 0, dragging: false, dragStartX: 0, dragStartY: 0, dragOriginX: 0, dragOriginY: 0, pointerX: 0.5, pointerY: 0.35 };
+      function updateOpticalTelemetry(t = 0) {
+        const profile = SCENES[state.scene], spatialWave = Math.sin(state.panX * 0.015 + t * 0.6) * 0.07 + Math.cos(state.panY * 0.02) * 0.04;
+        const luma = Math.max(0.06, Math.min(0.98, profile.baseLuma + spatialWave)), adaptiveDelta = (luma - 0.45) * 0.30;
+        const effectiveDepth = state.material === 'v1-glass' ? 0.55 : state.material === 'solid' ? 1.0 : Math.max(0.42, Math.min(0.86, state.depth + adaptiveDelta));
+        screen.style.setProperty('--adaptive-depth', effectiveDepth.toFixed(3));
+        screen.style.setProperty('--ambient-r', Math.round(profile.rgb[0])); screen.style.setProperty('--ambient-g', Math.round(profile.rgb[1])); screen.style.setProperty('--ambient-b', Math.round(profile.rgb[2]));
+        $('telLuma').textContent = luma.toFixed(2); $('telLumaBar').style.width = `${Math.round(luma * 100)}%`; $('telAbsorb').textContent = `${Math.round(effectiveDepth * 100)}%`; $('telHue').textContent = profile.hueLabel; $('telSwatch').style.background = `rgb(${profile.rgb[0]}, ${profile.rgb[1]}, ${profile.rgb[2]})`;
+      }
+      function syncKnobs() {
+        screen.style.setProperty('--blur', state.blur); screen.style.setProperty('--refract', state.refract); screen.style.setProperty('--depth', state.depth); screen.style.setProperty('--rim', state.rim); screen.style.setProperty('--glow', state.glow);
+        $('outBlur').textContent = `${state.blur} px`; $('outRefract').textContent = `${state.refract.toFixed(2)}×`; $('outDepth').textContent = `${Math.round(state.depth * 100)}%`; $('outRim').textContent = `${state.rim.toFixed(2)}×`; $('outGlow').textContent = `${state.glow.toFixed(2)}×`;
+        $('inBlur').value = state.blur; $('inRefract').value = state.refract; $('inDepth').value = state.depth; $('inRim').value = state.rim; $('inGlow').value = state.glow;
+        knobsEl.toggleAttribute('data-disabled', state.material === 'solid' || state.material === 'v1-glass');
+        updateOpticalTelemetry();
+      }
+      function bindSegmented(id, key, onChange) {
+        const group = $(id);
+        group.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => {
+          const val = btn.dataset.val; state[key] = val; screen.dataset[key] = val;
+          group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          if (onChange) onChange(val);
+        }));
+      }
+      bindSegmented('ctrlMaterial', 'material', () => syncKnobs());
+      bindSegmented('ctrlGeometry', 'geometry');
+      bindSegmented('ctrlPhase', 'phase', (val) => { $('cueText').textContent = CUE_LABELS[val] || 'Ready'; });
+      bindSegmented('ctrlScene', 'scene', () => updateOpticalTelemetry());
+      $('btnDrift').addEventListener('click', (e) => { state.drift = !state.drift; e.currentTarget.setAttribute('aria-pressed', String(state.drift)); });
+      function setXray(open) { state.xray = open; $('btnXray').setAttribute('aria-pressed', String(open)); xrayDrawer.classList.toggle('open', open); }
+      $('btnXray').addEventListener('click', () => setXray(!state.xray));
+      const isoLayers = [...document.querySelectorAll('.iso-layer')], xrayCards = [...document.querySelectorAll('.xray-card')];
+      function focusXrayLayer(idx) { isoLayers.forEach((l) => l.classList.toggle('active', l.dataset.idx === String(idx))); xrayCards.forEach((c) => c.classList.toggle('active', c.dataset.idx === String(idx))); }
+      isoLayers.forEach((l) => l.addEventListener('mouseenter', () => focusXrayLayer(l.dataset.idx)));
+      xrayCards.forEach((c) => c.addEventListener('mouseenter', () => focusXrayLayer(c.dataset.idx)));
+      $('inBlur').addEventListener('input', (e) => { state.blur = Number(e.target.value); syncKnobs(); });
+      $('inRefract').addEventListener('input', (e) => { state.refract = Number(e.target.value); syncKnobs(); });
+      $('inDepth').addEventListener('input', (e) => { state.depth = Number(e.target.value); syncKnobs(); });
+      $('inRim').addEventListener('input', (e) => { state.rim = Number(e.target.value); syncKnobs(); });
+      $('inGlow').addEventListener('input', (e) => { state.glow = Number(e.target.value); syncKnobs(); });
+      $('btnReset').addEventListener('click', () => { Object.assign(state, { blur: 30, refract: 0.85, depth: 0.58, rim: 0.90, glow: 0.85 }); syncKnobs(); });
+      $('copySpecTop').addEventListener('click', async (e) => {
+        const btn = e.currentTarget, spec = { material: state.material, hardwareSealPt: 34, earFilletPt: 16, backdropBlurPx: state.blur, bevelRefractScale: state.refract, baseAbsorption: state.depth, fresnelRimGain: state.rim, subsurfaceGain: state.glow };
+        try { await navigator.clipboard.writeText(JSON.stringify(spec, null, 2)); btn.textContent = 'Copied Spec'; } catch { btn.textContent = 'Spec Ready'; }
+        setTimeout(() => { btn.textContent = 'Copy Metal Spec'; }, 1600);
+      });
+      screen.addEventListener('pointerdown', (e) => { if (e.target.closest('.shell')) return; state.dragging = true; state.dragStartX = e.clientX; state.dragStartY = e.clientY; state.dragOriginX = state.panX; state.dragOriginY = state.panY; screen.setPointerCapture(e.pointerId); });
+      screen.addEventListener('pointermove', (e) => {
+        const rect = screen.getBoundingClientRect(); state.pointerX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)); state.pointerY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        const sRect = shell.getBoundingClientRect(), lx = ((e.clientX - sRect.left) / Math.max(1, sRect.width)) * 100, ly = ((e.clientY - sRect.top) / Math.max(1, sRect.height)) * 100;
+        screen.style.setProperty('--px', `${Math.max(-20, Math.min(120, lx)).toFixed(1)}%`); screen.style.setProperty('--py', `${Math.max(-10, Math.min(120, ly)).toFixed(1)}%`);
+        if (state.dragging) { state.panX = Math.max(-160, Math.min(160, state.dragOriginX + (e.clientX - state.dragStartX))); state.panY = Math.max(-90, Math.min(90, state.dragOriginY + (e.clientY - state.dragStartY))); }
+      });
+      screen.addEventListener('pointerup', () => { state.dragging = false; });
+      $('composerForm').addEventListener('submit', (e) => {
+        e.preventDefault(); const input = $('composerInput'), val = input.value.trim(); if (!val) return;
+        const thread = $('thread'), pUser = document.createElement('p'); pUser.className = 'msg-human'; pUser.textContent = val; thread.appendChild(pUser); input.value = ''; thread.scrollTop = thread.scrollHeight;
+        setTimeout(() => { const pOko = document.createElement('p'); pOko.className = 'msg-oko'; pOko.textContent = val.startsWith('/') ? `Command ${val.split(' ')[0]} is ready in this shell.` : 'The optical scrim adapted to the surface behind this window—notice how the bottom meniscus holds contrast without dulling the colour.'; thread.appendChild(pOko); thread.scrollTop = thread.scrollHeight; }, 380);
+      });
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement === $('composerInput')) return;
+        const geomMap = { '1': 'rest', '2': 'live', '3': 'cue', '4': 'expanded' };
+        if (geomMap[e.key]) { const b = document.querySelector(`#ctrlGeometry button[data-val="${geomMap[e.key]}"]`); if (b) b.click(); }
+        else if (e.code === 'Space') { e.preventDefault(); const b = document.querySelector(`#ctrlPhase button[data-val="${state.phase === 'listening' ? 'idle' : 'listening'}"]`); if (b) b.click(); }
+        else if (e.key.toLowerCase() === 'i') setXray(!state.xray);
+        else if (e.key.toLowerCase() === 'd') $('btnDrift').click();
+      });
+      const eyeL = $('eyeL'), eyeR = $('eyeR'), eyesGroup = $('eyesGroup'); let blinkTimer = 3.2, blinkProgress = 0, lastTime = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now; const t = now / 1000;
+        if (state.drift && !state.dragging) { plane.style.setProperty('--pan-x', `${(state.panX + Math.sin(t * 0.34) * 72 + Math.cos(t * 0.19) * 24).toFixed(1)}px`); plane.style.setProperty('--pan-y', `${(state.panY + Math.cos(t * 0.27) * 34).toFixed(1)}px`); }
+        else { plane.style.setProperty('--pan-x', `${state.panX.toFixed(1)}px`); plane.style.setProperty('--pan-y', `${state.panY.toFixed(1)}px`); }
+        if (state.phase === 'working') screen.style.setProperty('--prism-angle', `${(t * 54) % 360}deg`);
+        if (Math.floor(now / 70) !== Math.floor((now - dt * 1000) / 70)) updateOpticalTelemetry(t);
+        blinkTimer -= dt; if (blinkTimer <= 0 && state.phase === 'idle') { blinkProgress = 1; blinkTimer = 2.6 + Math.random() * 3.6; }
+        if (blinkProgress > 0) blinkProgress = Math.max(0, blinkProgress - dt * 6.5);
+        const blinkScaleY = blinkProgress > 0 ? Math.max(0.08, 1 - Math.sin(blinkProgress * Math.PI) * 0.94) : 1;
+        const lookX = (state.pointerX - 0.5) * 7, lookY = (state.pointerY - 0.35) * 4.5;
+        let fill = '#F4F3EE', hL = 30, hR = 30, wL = 18.6, wR = 18.6, rxL = 9.3, rxR = 9.3, gx = lookX, gy = lookY;
+        if (state.phase === 'listening') { const pulse = 1 + Math.sin(t * 7.2) * 0.14; wL = wR = 21 * pulse; hL = hR = 21 * pulse; rxL = rxR = 11; gy = lookY + Math.sin(t * 3.2) * 1.6; }
+        else if (state.phase === 'working') { gx = Math.sin(t * 2.1) * 5; gy = -4 + Math.cos(t * 2.1) * 2; hL = 26; hR = 26; }
+        else if (state.phase === 'attention') { fill = '#F2B25C'; hL = 32; hR = 24; gy = Math.sin(t * 3.4) * 2.5; }
+        else if (state.phase === 'failure') { fill = '#FF6A6A'; hL = 10; hR = 10; wL = 20; wR = 20; rxL = rxR = 5; gy = 3; }
+        hL *= blinkScaleY; hR *= blinkScaleY;
+        eyeL.setAttribute('x', (-16.7 - wL / 2).toFixed(2)); eyeL.setAttribute('y', (-hL / 2).toFixed(2)); eyeL.setAttribute('width', wL.toFixed(2)); eyeL.setAttribute('height', hL.toFixed(2)); eyeL.setAttribute('rx', Math.min(rxL, hL / 2).toFixed(2)); eyeL.setAttribute('fill', fill);
+        eyeR.setAttribute('x', (16.7 - wR / 2).toFixed(2)); eyeR.setAttribute('y', (-hR / 2).toFixed(2)); eyeR.setAttribute('width', wR.toFixed(2)); eyeR.setAttribute('height', hR.toFixed(2)); eyeR.setAttribute('rx', Math.min(rxR, hR / 2).toFixed(2)); eyeR.setAttribute('fill', fill);
+        eyesGroup.setAttribute('transform', `translate(${gx.toFixed(2)}, ${gy.toFixed(2)})`);
+        requestAnimationFrame(tick);
+      }
+      syncKnobs(); requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

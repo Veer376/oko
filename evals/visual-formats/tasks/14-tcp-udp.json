@@ -1,0 +1,17 @@
+{
+  "id": "14",
+  "title": "Either kind",
+  "say": "What's the difference between TCP and UDP?",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "words",
+    "connections"
+  ],
+  "good_answer": "A comparison (delivery, order, speed, typical uses) or a small diagram. Either is fine.",
+  "used_in": [
+    "Q3",
+    "Q5"
+  ],
+  "how_often": null
+}

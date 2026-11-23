@@ -1,0 +1,30 @@
+{
+  "id": "11",
+  "title": "Two series",
+  "say": "How have India's and China's populations changed since 1975?",
+  "screen": "desktop",
+  "given": [
+    "Population, billions:",
+    "1975: India 0.62, China 0.92",
+    "1985: India 0.78, China 1.07",
+    "1995: India 0.96, China 1.21",
+    "2005: India 1.15, China 1.31",
+    "2015: India 1.32, China 1.40",
+    "2020: India 1.40, China 1.42",
+    "2023: India 1.43, China 1.42",
+    "2025: India 1.46, China 1.41"
+  ],
+  "needs": [
+    "numbers"
+  ],
+  "good_answer": "A chart with two lines, with the point where India passes China (2023) marked.",
+  "point_at": [
+    "2023"
+  ],
+  "used_in": [
+    "Q3",
+    "Q4",
+    "Q5"
+  ],
+  "how_often": null
+}

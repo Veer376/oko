@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="v2-pillar" content="Icons & Micro-Motion">
+  <meta name="v2-title" content="Aperture Pills & Live Hover Loupes">
+  <meta name="v2-summary" content="Compact 26–30px attachment pills with acting-part micro-icons that bloom into cursor-safe, live-inspectable hover loupes for screenshots, code snippets, images, and files.">
+  <title>Aperture Pills &amp; Live Hover Loupes — Oko v2</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --ground: #000000; --surface: #0b0b0d; --surface-elev: #121215; --loupe-bg: rgba(18, 18, 21, 0.94);
+      --ink: #F4F3EE; --ink-rgb: 244 243 238; --mute: rgb(var(--ink-rgb) / 0.56); --faint: rgb(var(--ink-rgb) / 0.30);
+      --hair: rgb(var(--ink-rgb) / 0.10); --hair-strong: rgb(var(--ink-rgb) / 0.18); --wash: rgb(var(--ink-rgb) / 0.08); --wash-strong: rgb(var(--ink-rgb) / 0.13);
+      --warn: #F2B25C; --bad: #FF6A6A; --live: #7CE3A0;
+      --code-kw: #E5A97C; --code-ty: #9CC7F5; --code-str: #A5D6A7; --code-cm: rgb(var(--ink-rgb) / 0.38);
+      --radius-island: 22px; --radius-loupe: 14px; --radius-composer: 17px; --radius-pill: 9px; --pill-h: 26px;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1); --spring-pop: cubic-bezier(0.2, 0.85, 0.25, 1.08);
+      --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Geist", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+    [data-density="panel"] { --pill-h: 30px; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; background: radial-gradient(1100px 560px at 50% -120px, rgb(var(--ink-rgb) / 0.055), transparent 65%), var(--ground); color: var(--ink); font: 14px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    .page { width: min(980px, 100%); margin: 0 auto; padding: 44px 24px 88px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--mute); font: 500 10.5px/1 var(--mono); letter-spacing: 0.09em; text-transform: uppercase; }
+    .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); opacity: 0.7; }
+    .controls-bar { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px; border-radius: 11px; background: rgb(var(--ink-rgb) / 0.04); border: 1px solid var(--hair); }
+    .seg-group { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px; }
+    .seg-group + .seg-group { border-left: 1px solid var(--hair); padding-left: 8px; }
+    .seg-label { color: var(--faint); font: 500 10px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
+    .seg-btn { height: 24px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--mute); font: 500 11px/1 var(--sans); cursor: pointer; transition: background 140ms ease, color 140ms ease; }
+    .seg-btn:hover { color: var(--ink); background: rgb(var(--ink-rgb) / 0.06); }
+    .seg-btn[aria-pressed="true"] { background: rgb(var(--ink-rgb) / 0.13); color: var(--ink); }
+    .hero { max-width: 640px; margin-bottom: 36px; }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 38px); line-height: 1.08; letter-spacing: -0.038em; font-weight: 500; }
+    .hero p { margin: 0; color: var(--mute); font-size: 14.5px; line-height: 1.55; }
+    .stage-wrap { position: relative; border-radius: 24px; border: 1px solid var(--hair); background: radial-gradient(640px 260px at 50% 0%, rgb(var(--ink-rgb) / 0.06), transparent 70%), linear-gradient(180deg, #09090b 0%, #050506 100%); padding: 0 20px 36px; margin-bottom: 44px; overflow: visible; }
+    .macos-menubar { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 4px; font: 500 11px/1 var(--sans); color: rgb(var(--ink-rgb) / 0.42); user-select: none; }
+    .menubar-side { display: flex; align-items: center; gap: 14px; }
+    .notch-shell { position: relative; width: min(492px, 100%); margin: -6px auto 0; padding: 16px 22px 18px; border-radius: 0 0 var(--radius-island) var(--radius-island); background: #000000; border: 1px solid rgb(var(--ink-rgb) / 0.13); border-top: 0; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.05) inset; transition: border-color 180ms ease, box-shadow 220ms ease; }
+    .notch-shell.is-drop-target { border-color: rgb(var(--ink-rgb) / 0.48); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 0 1px rgb(var(--ink-rgb) / 0.25), 0 0 36px rgb(var(--ink-rgb) / 0.12); }
+    .notch-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .oko-eyes { display: inline-flex; align-items: center; gap: 6px; height: 18px; padding: 0 2px; }
+    .oko-eye { width: 7px; height: 11px; border-radius: 99px; background: var(--ink); transform: translate(var(--gx, 0px), var(--gy, 0px)) scaleY(var(--blink, 1)); transition: transform 240ms var(--spring), background 200ms ease; }
+    .notch-status { font: 400 11px/1 var(--mono); color: var(--faint); letter-spacing: 0.02em; }
+    .thread-excerpt { margin-bottom: 18px; font-size: 13.5px; line-height: 1.5; }
+    .msg-user { color: var(--mute); margin-bottom: 10px; }
+    .msg-oko { color: rgb(var(--ink-rgb) / 0.88); }
+    .composer-wrap { position: relative; border-radius: var(--radius-composer); background: rgb(var(--ink-rgb) / 0.055); border: 1px solid rgb(var(--ink-rgb) / 0.08); padding: 10px 10px 8px; transition: background 160ms ease, border-color 160ms ease; }
+    .composer-wrap:hover { background: rgb(var(--ink-rgb) / 0.07); }
+    .composer-wrap.is-drop-target { background: rgb(var(--ink-rgb) / 0.10); border-color: rgb(var(--ink-rgb) / 0.34); }
+    .drop-banner { display: none; align-items: center; justify-content: center; gap: 8px; padding: 6px 10px; margin-bottom: 8px; border-radius: 9px; border: 1px dashed rgb(var(--ink-rgb) / 0.3); background: rgb(var(--ink-rgb) / 0.05); color: var(--ink); font: 500 11.5px/1 var(--mono); }
+    .composer-wrap.is-drop-target .drop-banner { display: flex; }
+    .pill-tray { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; min-height: var(--pill-h); }
+    .pill-tray:empty { display: none; margin-bottom: 0; }
+    .composer-row { display: flex; align-items: center; gap: 8px; }
+    .composer-input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--ink); font: 400 13px/1.4 var(--sans); padding: 4px 4px; }
+    .composer-input::placeholder { color: var(--faint); }
+    .send-btn { flex: none; width: 28px; height: 28px; border-radius: 9px; border: 0; background: var(--ink); color: #000; display: grid; place-items: center; cursor: pointer; transition: transform 160ms var(--spring), opacity 140ms ease; }
+    .send-btn:hover { transform: scale(1.05); }
+    .send-btn:active { transform: scale(0.94); }
+    .undo-toast { position: absolute; right: 12px; bottom: -36px; display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 99px; background: #141417; border: 1px solid var(--hair-strong); color: var(--mute); font: 400 11px/1 var(--sans); opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity 180ms ease, transform 200ms var(--spring); }
+    .undo-toast.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .undo-toast button { border: 0; background: rgb(var(--ink-rgb) / 0.12); color: var(--ink); font: 500 10.5px/1 var(--mono); padding: 4px 7px; border-radius: 99px; cursor: pointer; }
+    .undo-toast button:hover { background: rgb(var(--ink-rgb) / 0.22); }
+    .stage-actions { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 34px; }
+    .ghost-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--hair); background: rgb(var(--ink-rgb) / 0.03); color: var(--mute); font: 500 11.5px/1 var(--sans); cursor: pointer; transition: color 140ms ease, background 140ms ease, border-color 140ms ease, transform 140ms var(--spring); }
+    .ghost-btn:hover { color: var(--ink); background: rgb(var(--ink-rgb) / 0.08); border-color: var(--hair-strong); }
+    .ghost-btn:active { transform: scale(0.97); }
+    .stage-hint { width: 100%; text-align: center; margin-top: 8px; color: var(--faint); font: 400 11px/1.4 var(--mono); }
+    .v2-pill { --pill-hover: 0; --accent: var(--ink); position: relative; display: inline-flex; align-items: center; height: var(--pill-h); max-width: 248px; min-width: 0; border-radius: var(--radius-pill); background: rgb(var(--ink-rgb) / 0.055); border: 1px solid rgb(var(--ink-rgb) / 0.09); color: var(--mute); transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 240ms var(--spring), box-shadow 220ms ease; animation: pill-enter 260ms var(--spring-pop) both; }
+    @keyframes pill-enter { from { opacity: 0; transform: translateY(5px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .v2-pill.is-removing { opacity: 0; transform: scale(0.86); transition: opacity 150ms ease, transform 170ms var(--spring); pointer-events: none; }
+    .v2-pill:hover, .v2-pill:focus-within, .v2-pill[data-pose="hover"], .v2-pill[data-pose="pinned"], .v2-pill.is-loupe-open { --pill-hover: 1; background: rgb(var(--ink-rgb) / 0.105); border-color: rgb(var(--ink-rgb) / 0.22); color: var(--ink); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38); }
+    .v2-pill.is-loupe-open, .v2-pill[data-pose="pinned"] { border-color: rgb(var(--ink-rgb) / 0.34); background: rgb(var(--ink-rgb) / 0.13); }
+    .v2-pill[data-kind="screenshot"] { --accent: var(--live); }
+    .v2-pill[data-kind="code"] { --accent: var(--code-ty); }
+    .v2-pill[data-kind="image"] { --accent: var(--warn); }
+    .v2-pill[data-kind="file"] { --accent: var(--ink); }
+    .v2-pill__preview { display: inline-flex; align-items: center; gap: 6px; height: 100%; min-width: 0; padding: 0 5px 0 6px; border: 0; border-radius: calc(var(--radius-pill) - 1px) 4px 4px calc(var(--radius-pill) - 1px); background: none; color: inherit; font: 450 11.5px/1 var(--sans); cursor: pointer; text-align: left; }
+    .v2-pill__preview:focus-visible, .v2-pill__remove:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 1px; }
+    .v2-pill__glyph { position: relative; flex: none; width: 16px; height: 16px; display: grid; place-items: center; color: inherit; }
+    .v2-pill__thumb { width: 16px; height: 16px; border-radius: 4px; overflow: hidden; border: 1px solid rgb(var(--ink-rgb) / 0.18); display: block; position: relative; transition: transform 260ms var(--spring), border-color 180ms ease; }
+    .v2-pill:hover .v2-pill__thumb, .v2-pill[data-pose="hover"] .v2-pill__thumb, .v2-pill[data-pose="pinned"] .v2-pill__thumb, .v2-pill.is-loupe-open .v2-pill__thumb { transform: scale(1.1); border-color: rgb(var(--ink-rgb) / 0.42); }
+    .v2-pill__thumb img, .v2-pill__thumb svg { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .v2-pill__live-dot { position: absolute; top: -2px; right: -2px; width: 5px; height: 5px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 1.5px #0c0c0e; }
+    .v2-pill__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -0.01em; }
+    .v2-pill__meta { flex: none; font: 400 10px/1 var(--mono); color: var(--faint); padding: 2px 4px; border-radius: 4px; background: rgb(var(--ink-rgb) / 0.05); transition: color 160ms ease, background 160ms ease; }
+    .v2-pill:hover .v2-pill__meta, .v2-pill[data-pose="hover"] .v2-pill__meta, .v2-pill[data-pose="pinned"] .v2-pill__meta, .v2-pill.is-loupe-open .v2-pill__meta { color: rgb(var(--ink-rgb) / 0.78); background: rgb(var(--ink-rgb) / 0.09); }
+    .v2-pill__remove { flex: none; width: 22px; height: calc(var(--pill-h) - 2px); display: grid; place-items: center; border: 0; border-radius: 4px calc(var(--radius-pill) - 1px) calc(var(--radius-pill) - 1px) 4px; background: none; color: rgb(var(--ink-rgb) / 0.36); cursor: pointer; transition: color 140ms ease, background 140ms ease; }
+    .v2-pill:hover .v2-pill__remove, .v2-pill[data-pose="hover"] .v2-pill__remove, .v2-pill[data-pose="pinned"] .v2-pill__remove, .v2-pill.is-loupe-open .v2-pill__remove { color: rgb(var(--ink-rgb) / 0.56); }
+    .v2-pill__remove:hover { color: var(--ink) !important; background: rgb(var(--ink-rgb) / 0.11); }
+    .v2-pill__remove svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 180ms var(--spring); }
+    .v2-pill__remove:hover svg { transform: rotate(90deg) scale(1.06); }
+    .v2-pill__remove:active svg { transform: rotate(90deg) scale(0.9); }
+    .oko-ic { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+    .oko-ic .part { transform-box: view-box; transform-origin: 8px 8px; transition: transform 320ms var(--spring), opacity 220ms ease; }
+    .oko-ic[data-kind="file"] .line-1 { transform-origin: 5.2px 7.6px; transform: scaleX(calc(1 - var(--pill-hover, 0) * 0.24)); }
+    .oko-ic[data-kind="file"] .line-2 { transform-origin: 5.2px 10.4px; transform: scaleX(calc(1 + var(--pill-hover, 0) * 0.28)); }
+    .oko-ic[data-kind="file"] .fold { transform-origin: 10.5px 4.5px; transform: translate(calc(var(--pill-hover, 0) * 0.45px), calc(var(--pill-hover, 0) * -0.45px)); }
+    .oko-ic[data-kind="image"] .sun { fill: currentColor; stroke: none; transform: translateY(calc(var(--pill-hover, 0) * -1.3px)) scale(calc(1 + var(--pill-hover, 0) * 0.14)); }
+    .oko-ic[data-kind="image"] .ridge { transform: translateY(calc(var(--pill-hover, 0) * 0.45px)); }
+    .oko-ic[data-kind="code"] .brace-l { transform: translateX(calc(var(--pill-hover, 0) * -1.15px)); }
+    .oko-ic[data-kind="code"] .brace-r { transform: translateX(calc(var(--pill-hover, 0) * 1.15px)); }
+    .oko-ic[data-kind="code"] .slash { transform: rotate(calc(var(--pill-hover, 0) * -10deg)) scaleY(calc(1 + var(--pill-hover, 0) * 0.08)); }
+    .oko-ic[data-kind="screenshot"] .c-tl { transform: translate(calc(var(--pill-hover, 0) * 0.85px), calc(var(--pill-hover, 0) * 0.85px)); }
+    .oko-ic[data-kind="screenshot"] .c-tr { transform: translate(calc(var(--pill-hover, 0) * -0.85px), calc(var(--pill-hover, 0) * 0.85px)); }
+    .oko-ic[data-kind="screenshot"] .c-br { transform: translate(calc(var(--pill-hover, 0) * -0.85px), calc(var(--pill-hover, 0) * -0.85px)); }
+    .oko-ic[data-kind="screenshot"] .c-bl { transform: translate(calc(var(--pill-hover, 0) * 0.85px), calc(var(--pill-hover, 0) * -0.85px)); }
+    .oko-ic[data-kind="screenshot"] .core { fill: currentColor; stroke: none; transform: scaleY(calc(1 - var(--pill-hover, 0) * 0.28)); }
+    .loupe { position: fixed; z-index: 60; width: 348px; max-width: calc(100vw - 24px); border-radius: var(--radius-loupe); background: var(--loupe-bg); backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%); border: 1px solid rgb(var(--ink-rgb) / 0.16); box-shadow: 0 26px 70px rgba(0, 0, 0, 0.78), 0 1px 0 rgb(var(--ink-rgb) / 0.10) inset; color: var(--ink); opacity: 0; pointer-events: none; transform-origin: var(--origin-x, 50%) bottom; transform: translate3d(0, 8px, 0) scale(0.95); transition: opacity 170ms ease, transform 240ms var(--spring); }
+    .loupe.is-flipped { transform-origin: var(--origin-x, 50%) top; transform: translate3d(0, -8px, 0) scale(0.95); }
+    .loupe.is-open { opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0) scale(1); }
+    .loupe::after { content: ""; position: absolute; left: 0; right: 0; bottom: -18px; height: 18px; }
+    .loupe.is-flipped::after { top: -18px; bottom: auto; }
+    .loupe-caret { position: absolute; bottom: -5px; left: var(--caret-x, 50%); width: 10px; height: 10px; margin-left: -5px; background: #141417; border-right: 1px solid rgb(var(--ink-rgb) / 0.16); border-bottom: 1px solid rgb(var(--ink-rgb) / 0.16); transform: rotate(45deg); pointer-events: none; }
+    .loupe.is-flipped .loupe-caret { top: -5px; bottom: auto; transform: rotate(225deg); }
+    .loupe-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 8px; border-bottom: 1px solid var(--hair); }
+    .loupe-title-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .loupe-badge { flex: none; padding: 2px 6px; border-radius: 5px; font: 500 9.5px/1.2 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; background: rgb(var(--ink-rgb) / 0.09); color: rgb(var(--ink-rgb) / 0.78); }
+    .loupe-badge[data-kind="screenshot"] { color: var(--live); background: rgba(124, 227, 160, 0.12); }
+    .loupe-badge[data-kind="code"] { color: var(--code-ty); background: rgba(156, 199, 245, 0.12); }
+    .loupe-badge[data-kind="image"] { color: var(--warn); background: rgba(242, 178, 92, 0.12); }
+    .loupe-title { font: 500 12px/1.2 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .loupe-pin-state { flex: none; font: 400 10px/1 var(--mono); color: var(--faint); }
+    .loupe-body { padding: 10px 12px; }
+    .shot-stage { position: relative; border-radius: 9px; overflow: hidden; border: 1px solid var(--hair); background: #090a0d; aspect-ratio: 16 / 10; cursor: crosshair; user-select: none; }
+    .shot-stage svg { width: 100%; height: 100%; display: block; }
+    .shot-flash { position: absolute; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; }
+    .shot-flash.flashing { animation: shutter 340ms ease-out; }
+    @keyframes shutter { 0% { opacity: 0.75; } 100% { opacity: 0; } }
+    .shot-lens { position: absolute; width: 84px; height: 84px; border-radius: 50%; border: 1.5px solid rgb(var(--ink-rgb) / 0.75); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.6) inset; overflow: hidden; pointer-events: none; opacity: 0; transform: translate(-50%, -50%) scale(0.85); transition: opacity 120ms ease, transform 160ms var(--spring); background: #0a0b0e; }
+    .shot-stage.magnifying .shot-lens { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .shot-lens-inner { position: absolute; width: 324px; height: 202px; transform-origin: 0 0; }
+    .shot-coords { position: absolute; left: 7px; bottom: 7px; padding: 3px 6px; border-radius: 5px; background: rgba(0, 0, 0, 0.72); border: 1px solid rgb(var(--ink-rgb) / 0.14); font: 500 9.5px/1 var(--mono); color: rgb(var(--ink-rgb) / 0.76); pointer-events: none; }
+    .code-box { border-radius: 9px; border: 1px solid var(--hair); background: #08080a; overflow: auto; max-height: 186px; font: 400 11px/1.62 var(--mono); padding: 8px 0; }
+    .code-line { display: flex; gap: 10px; padding: 0 10px; white-space: pre; transition: background 100ms ease; }
+    .code-line:hover { background: rgb(var(--ink-rgb) / 0.06); }
+    .code-ln { flex: none; width: 20px; text-align: right; color: rgb(var(--ink-rgb) / 0.24); user-select: none; }
+    .code-txt { color: rgb(var(--ink-rgb) / 0.88); }
+    .kw { color: var(--code-kw); } .ty { color: var(--code-ty); } .str { color: var(--code-str); } .cm { color: var(--code-cm); }
+    .img-stage { position: relative; border-radius: 9px; overflow: hidden; border: 1px solid var(--hair); background: #070709; aspect-ratio: 16 / 10; }
+    .img-stage img, .img-stage svg { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform 280ms var(--spring); }
+    .img-stage.zoomed img, .img-stage.zoomed svg { transform: scale(1.65); }
+    .img-grid-overlay { position: absolute; inset: 0; background-image: linear-gradient(to right, rgb(var(--ink-rgb) / 0.14) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--ink-rgb) / 0.14) 1px, transparent 1px); background-size: 33.33% 33.33%; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
+    .img-stage.show-grid .img-grid-overlay { opacity: 1; }
+    .img-overlay-pills { position: absolute; right: 7px; top: 7px; display: flex; gap: 4px; }
+    .mini-chip { height: 20px; padding: 0 7px; border-radius: 5px; border: 1px solid rgb(var(--ink-rgb) / 0.18); background: rgba(0, 0, 0, 0.7); color: rgb(var(--ink-rgb) / 0.78); font: 500 9.5px/1 var(--mono); cursor: pointer; }
+    .mini-chip[aria-pressed="true"] { background: var(--ink); color: #000; border-color: var(--ink); }
+    .file-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+    .file-tab { flex: 1; height: 24px; border: 1px solid var(--hair); border-radius: 6px; background: rgb(var(--ink-rgb) / 0.03); color: var(--mute); font: 500 10.5px/1 var(--mono); cursor: pointer; transition: background 140ms ease, color 140ms ease, border-color 140ms ease; }
+    .file-tab:hover { color: var(--ink); background: rgb(var(--ink-rgb) / 0.08); }
+    .file-tab[aria-selected="true"] { color: var(--ink); background: rgb(var(--ink-rgb) / 0.13); border-color: rgb(var(--ink-rgb) / 0.28); }
+    .file-excerpt { border-radius: 9px; border: 1px solid var(--hair); background: #08080a; padding: 10px 11px; min-height: 112px; font-size: 12px; line-height: 1.55; color: rgb(var(--ink-rgb) / 0.84); }
+    .file-excerpt strong { display: block; margin-bottom: 4px; font-weight: 500; color: var(--ink); font-size: 12.5px; }
+    .loupe-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px 10px; border-top: 1px solid var(--hair); }
+    .loupe-meta { font: 400 10.5px/1.2 var(--mono); color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .loupe-actions { display: flex; align-items: center; gap: 5px; flex: none; }
+    .loupe-btn { height: 24px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--hair); background: rgb(var(--ink-rgb) / 0.05); color: rgb(var(--ink-rgb) / 0.84); font: 500 11px/1 var(--sans); cursor: pointer; transition: background 140ms ease, color 140ms ease, border-color 140ms ease; }
+    .loupe-btn:hover { background: rgb(var(--ink-rgb) / 0.14); color: var(--ink); border-color: var(--hair-strong); }
+    .loupe-btn--danger:hover { background: rgba(255, 106, 106, 0.16); color: var(--bad); border-color: rgba(255, 106, 106, 0.35); }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 48px 0 18px; flex-wrap: wrap; }
+    .section-head h2 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -0.025em; }
+    .section-head p { margin: 4px 0 0; color: var(--mute); font-size: 13px; }
+    .scrubber-control { display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--hair); background: rgb(var(--ink-rgb) / 0.04); font: 500 11px/1 var(--mono); color: var(--mute); }
+    .scrubber-control input[type="range"] { width: 120px; accent-color: var(--ink); cursor: pointer; }
+    .anatomy-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 820px) { .anatomy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .anatomy-grid { grid-template-columns: 1fr; } }
+    .anatomy-card { border-radius: 14px; border: 1px solid var(--hair); background: var(--surface); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .anatomy-stage { height: 92px; border-radius: 10px; background: radial-gradient(circle at 50% 50%, rgb(var(--ink-rgb) / 0.06), transparent 70%), #050506; border: 1px solid rgb(var(--ink-rgb) / 0.07); display: grid; place-items: center; position: relative; overflow: hidden; }
+    .anatomy-stage::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(to right, rgb(var(--ink-rgb) / 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--ink-rgb) / 0.045) 1px, transparent 1px); background-size: 16px 16px; pointer-events: none; }
+    .anatomy-stage .oko-ic { width: 56px; height: 56px; position: relative; z-index: 1; }
+    .anatomy-card h3 { margin: 0; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; }
+    .anatomy-card h3 span { font: 400 10px/1 var(--mono); color: var(--faint); }
+    .anatomy-card p { margin: 0; font-size: 12px; line-height: 1.48; color: var(--mute); }
+    .matrix-card { margin-top: 20px; border-radius: 14px; border: 1px solid var(--hair); background: var(--surface); overflow-x: auto; }
+    .matrix-table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    .matrix-table th { text-align: left; padding: 12px 16px; font: 500 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--faint); border-bottom: 1px solid var(--hair); }
+    .matrix-table td { padding: 13px 16px; border-bottom: 1px solid rgb(var(--ink-rgb) / 0.05); vertical-align: middle; }
+    .matrix-table tr:last-child td { border-bottom: 0; }
+    .matrix-kind { font: 500 12px/1 var(--sans); color: var(--mute); }
+    .spec-strip { margin-top: 36px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 720px) { .spec-strip { grid-template-columns: 1fr; } }
+    .spec-box { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--hair); background: rgb(var(--ink-rgb) / 0.025); }
+    .spec-box h4 { margin: 0 0 6px; font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.07em; color: rgb(var(--ink-rgb) / 0.74); }
+    .spec-box p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--mute); }
+    .spec-box code { font: 400 11px/1 var(--mono); color: var(--ink); background: rgb(var(--ink-rgb) / 0.07); padding: 1px 4px; border-radius: 4px; }
+    [data-reduce-motion="true"] *, [data-reduce-motion="true"] *::before, [data-reduce-motion="true"] *::after { animation: none !important; transition: none !important; }
+    [data-reduce-motion="true"] .oko-ic .part, [data-reduce-motion="true"] .v2-pill__thumb, [data-reduce-motion="true"] .v2-pill__remove svg { transform: none !important; }
+    @media (prefers-reduced-motion: reduce) { .oko-ic .part, .v2-pill, .loupe, .oko-eye { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body data-density="notch" data-reduce-motion="false">
+  <div class="page">
+    <header class="topbar">
+      <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span>Oko v2 · Icons &amp; Micro-Motion · 26</span></div>
+      <div class="controls-bar" role="toolbar" aria-label="Prototype tuning controls">
+        <div class="seg-group">
+          <span class="seg-label">Dwell</span>
+          <button type="button" class="seg-btn" data-dwell="0" aria-pressed="false">0ms</button>
+          <button type="button" class="seg-btn" data-dwell="140" aria-pressed="true">140ms</button>
+          <button type="button" class="seg-btn" data-dwell="280" aria-pressed="false">280ms</button>
+        </div>
+        <div class="seg-group">
+          <span class="seg-label">Surface</span>
+          <button type="button" class="seg-btn" data-density-btn="notch" aria-pressed="true">Notch 26</button>
+          <button type="button" class="seg-btn" data-density-btn="panel" aria-pressed="false">Panel 30</button>
+        </div>
+        <div class="seg-group">
+          <button type="button" class="seg-btn" id="motion-toggle" aria-pressed="false">Reduce Motion</button>
+        </div>
+      </div>
+    </header>
+    <section class="hero">
+      <h1>Aperture pills, with live hover loupes.</h1>
+      <p>Every attachment starts as a calm, weightless capsule with sibling preview and remove targets. Hover to wake the icon’s acting parts and bloom a cursor-safe optical loupe—magnify screenshots, inspect code lines, scrub document sections, or check image framing without leaving the composer.</p>
+    </section>
+    <section class="stage-wrap" aria-label="Interactive Oko Expanded Notch">
+      <div class="macos-menubar" aria-hidden="true">
+        <div class="menubar-side"><span></span><span>Xcode</span><span>File</span><span>Edit</span><span>View</span></div>
+        <div class="menubar-side"><span>100%</span><span>Sun 11:47 PM</span></div>
+      </div>
+      <div class="notch-shell" id="notch-shell">
+        <div class="notch-header">
+          <div class="oko-eyes" id="oko-eyes" aria-hidden="true"><span class="oko-eye"></span><span class="oko-eye"></span></div>
+          <span class="notch-status" id="notch-status">4 attached · hover any pill</span>
+        </div>
+        <div class="thread-excerpt">
+          <div class="msg-user">Compare the pill hover feel in SwiftUI with the v2 notch spec and check if the screenshot capture looks sharp.</div>
+          <div class="msg-oko">Ready when you are. Hover any attachment below to inspect it live, or drop a file straight onto the composer.</div>
+        </div>
+        <div class="composer-wrap" id="composer-wrap">
+          <div class="drop-banner" aria-hidden="true">Drop file or image to attach</div>
+          <div class="pill-tray" id="pill-tray" role="list" aria-label="Draft attachments"></div>
+          <div class="composer-row">
+            <input class="composer-input" type="text" placeholder="Ask Oko or type / for commands…" aria-label="Message Oko">
+            <button type="button" class="send-btn" id="send-demo" aria-label="Send">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5V3.5M4 7.5L8 3.5l4 4"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="undo-toast" id="undo-toast" role="status" aria-live="polite">
+          <span id="undo-label">Removed</span>
+          <button type="button" id="undo-btn">Undo</button>
+        </div>
+      </div>
+      <div class="stage-actions">
+        <button type="button" class="ghost-btn" data-add="screenshot">+ Screenshot</button>
+        <button type="button" class="ghost-btn" data-add="code">+ Code snippet</button>
+        <button type="button" class="ghost-btn" data-add="image">+ Image</button>
+        <button type="button" class="ghost-btn" data-add="file">+ Document</button>
+        <button type="button" class="ghost-btn" id="reset-pills">Reset tray</button>
+      </div>
+      <p class="stage-hint">Hover to peek · Click pill to pin loupe · Drag any real image or text file from Finder onto the notch</p>
+    </section>
+    <div class="section-head">
+      <div><h2>Acting-part micro-icons</h2><p>Each glyph stays optically still at rest and articulates along a single physical axis when engaged.</p></div>
+      <label class="scrubber-control"><span>Hover Pose</span><input type="range" id="pose-scrubber" min="0" max="1" step="0.01" value="0.68" aria-label="Scrub micro-icon hover pose"><span id="pose-val">0.68</span></label>
+    </div>
+    <section class="anatomy-grid" id="anatomy-grid" aria-label="Micro-icon anatomy"></section>
+    <div class="section-head"><div><h2>Pill state matrix</h2><p>Consistent height, sibling preview/remove targets, and clear focus rings across every attachment type.</p></div></div>
+    <div class="matrix-card">
+      <table class="matrix-table">
+        <thead><tr><th>Type</th><th>Rest (try hovering)</th><th>Hover / Focus</th><th>Loupe Pinned</th></tr></thead>
+        <tbody id="matrix-body"></tbody>
+      </table>
+    </div>
+    <section class="spec-strip" aria-label="Implementation notes">
+      <div class="spec-box"><h4>Hover Bridge &amp; Dwell</h4><p>Loupe opens after <code>140ms</code> hover dwell (instant on keyboard focus) and closes after <code>220ms</code> exit grace, matching Oko’s notch expansion contract so pointer travel into the loupe never flickers.</p></div>
+      <div class="spec-box"><h4>SwiftUI Porting Target</h4><p>Extends <code>ConversationAttachmentPill</code> in place: keeps sibling preview and remove <code>Button</code> targets, adds an optional 16pt aperture thumb, and attaches a popover/NSPanel loupe with <code>.spring(response: 0.28, dampingFraction: 0.82)</code>.</p></div>
+      <div class="spec-box"><h4>Truthful &amp; Reversible</h4><p>Screenshots carry live capture age and one-click Retake. Removing any pill collapses it out with an immediate Undo affordance. Reduce Motion disables all icon travel and springs while keeping every preview instant.</p></div>
+    </section>
+  </div>
+  <div class="loupe" id="loupe" role="dialog" aria-modal="false" aria-hidden="true">
+    <div class="loupe-head">
+      <div class="loupe-title-wrap"><span class="loupe-badge" id="loupe-badge"></span><span class="loupe-title" id="loupe-title"></span></div>
+      <span class="loupe-pin-state" id="loupe-pin-state">Hover</span>
+    </div>
+    <div class="loupe-body" id="loupe-body"></div>
+    <div class="loupe-foot"><span class="loupe-meta" id="loupe-meta"></span><div class="loupe-actions" id="loupe-actions"></div></div>
+    <div class="loupe-caret" id="loupe-caret" aria-hidden="true"></div>
+  </div>
+  <script>
+    function iconMarkup(kind) {
+      if (kind === 'file') return `<svg class="oko-ic" data-kind="file" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.25h5.25L12.5 5.5v8.25a.75.75 0 0 1-.75.75H4a.75.75 0 0 1-.75-.75V3A.75.75 0 0 1 4 2.25Z"/><path class="part fold" d="M9.25 2.25V5.5h3.25"/><line class="part line-1" x1="5.2" y1="8.1" x2="10.4" y2="8.1"/><line class="part line-2" x1="5.2" y1="10.8" x2="8.8" y2="10.8"/></svg>`;
+      if (kind === 'image') return `<svg class="oko-ic" data-kind="image" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.25" y="2.75" width="11.5" height="10.5" rx="2"/><circle class="part sun" cx="5.7" cy="6.1" r="1.15"/><path class="part ridge" d="M3 11.4l3.1-3.1a.9.9 0 0 1 1.27 0l1.93 1.93 1.5-1.5a.9.9 0 0 1 1.27 0L13.5 10.2"/></svg>`;
+      if (kind === 'code') return `<svg class="oko-ic" data-kind="code" viewBox="0 0 16 16" aria-hidden="true"><path class="part brace-l" d="M5.4 4.5L2.4 8l3 3.5"/><path class="part brace-r" d="M10.6 4.5l3 3.5-3 3.5"/><line class="part slash" x1="9.1" y1="3.8" x2="6.9" y2="12.2"/></svg>`;
+      return `<svg class="oko-ic" data-kind="screenshot" viewBox="0 0 16 16" aria-hidden="true"><path class="part c-tl" d="M2.5 5.4V3.5a1 1 0 0 1 1-1h1.9"/><path class="part c-tr" d="M10.6 2.5h1.9a1 1 0 0 1 1 1v1.9"/><path class="part c-br" d="M13.5 10.6v1.9a1 1 0 0 1-1 1h-1.9"/><path class="part c-bl" d="M5.4 13.5H3.5a1 1 0 0 1-1-1v-1.9"/><rect class="part core" x="6.5" y="5.6" width="3" height="4.8" rx="1.5"/></svg>`;
+    }
+    const CLOSE_SVG = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 4l6 6M10 4l-6 6"/></svg>`;
+    function mockScreenshotSVG(variant = 0) {
+      const accent = variant === 0 ? '#7CE3A0' : '#F2B25C';
+      const title = variant === 0 ? 'ConversationAttachmentPill.swift — Xcode' : 'Oko Notch Preview — Simulator';
+      return `<svg viewBox="0 0 324 202" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bg${variant}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#111319"/><stop offset="100%" stop-color="#07080a"/></linearGradient></defs><rect width="324" height="202" fill="url(#bg${variant})"/><rect x="0" y="0" width="324" height="24" fill="#181a20"/><circle cx="14" cy="12" r="3.5" fill="#FF6A6A" opacity="0.8"/><circle cx="26" cy="12" r="3.5" fill="#F2B25C" opacity="0.8"/><circle cx="38" cy="12" r="3.5" fill="#7CE3A0" opacity="0.8"/><text x="162" y="15" text-anchor="middle" fill="#F4F3EE" fill-opacity="0.55" font-family="Geist Mono, monospace" font-size="8.5">${title}</text><rect x="0" y="24" width="68" height="178" fill="#0d0f14"/><line x1="68" y1="24" x2="68" y2="202" stroke="#F4F3EE" stroke-opacity="0.08"/><rect x="10" y="36" width="44" height="6" rx="3" fill="#F4F3EE" fill-opacity="0.16"/><rect x="10" y="49" width="36" height="5" rx="2.5" fill="#F4F3EE" fill-opacity="0.09"/><rect x="10" y="61" width="48" height="5" rx="2.5" fill="${accent}" fill-opacity="0.35"/><rect x="10" y="73" width="32" height="5" rx="2.5" fill="#F4F3EE" fill-opacity="0.09"/><rect x="10" y="85" width="40" height="5" rx="2.5" fill="#F4F3EE" fill-opacity="0.09"/><text x="82" y="44" fill="#E5A97C" font-family="Geist Mono, monospace" font-size="8">struct</text><text x="116" y="44" fill="#9CC7F5" font-family="Geist Mono, monospace" font-size="8">ConversationAttachmentPill</text><text x="82" y="59" fill="#F4F3EE" fill-opacity="0.4" font-family="Geist Mono, monospace" font-size="7.5">  @State private var hovering = false</text><text x="82" y="73" fill="#F4F3EE" fill-opacity="0.7" font-family="Geist Mono, monospace" font-size="7.5">  HStack(spacing: 5) {</text><text x="82" y="87" fill="#A5D6A7" font-family="Geist Mono, monospace" font-size="7.5">    SignatureIcon(icon, engaged: hovering)</text><text x="82" y="101" fill="#F4F3EE" fill-opacity="0.7" font-family="Geist Mono, monospace" font-size="7.5">    Text(title).lineLimit(1)</text><rect x="82" y="120" width="226" height="66" rx="12" fill="#000" stroke="#F4F3EE" stroke-opacity="0.14"/><rect x="96" y="132" width="5" height="8" rx="2.5" fill="#F4F3EE"/><rect x="105" y="132" width="5" height="8" rx="2.5" fill="#F4F3EE"/><rect x="96" y="152" width="62" height="18" rx="6" fill="#F4F3EE" fill-opacity="0.11" stroke="${accent}" stroke-opacity="0.55"/><rect x="164" y="152" width="54" height="18" rx="6" fill="#F4F3EE" fill-opacity="0.08"/><rect x="224" y="152" width="44" height="18" rx="6" fill="#F4F3EE" fill-opacity="0.08"/></svg>`;
+    }
+    function mockImageSVG(variant = 0) {
+      const glow = variant === 0 ? '#F2B25C' : '#9CC7F5';
+      return `<svg viewBox="0 0 324 202" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g${variant}" cx="50%" cy="38%" r="58%"><stop offset="0%" stop-color="${glow}" stop-opacity="0.34"/><stop offset="55%" stop-color="${glow}" stop-opacity="0.06"/><stop offset="100%" stop-color="#050507" stop-opacity="1"/></radialGradient></defs><rect width="324" height="202" fill="#060608"/><rect width="324" height="202" fill="url(#g${variant})"/><rect x="46" y="28" width="232" height="146" rx="24" fill="#000" fill-opacity="0.72" stroke="#F4F3EE" stroke-opacity="0.16"/><rect x="74" y="54" width="176" height="94" rx="16" fill="#101014" stroke="#F4F3EE" stroke-opacity="0.12"/><rect x="142" y="84" width="13" height="24" rx="6.5" fill="#F4F3EE"/><rect x="169" y="84" width="13" height="24" rx="6.5" fill="#F4F3EE"/><text x="162" y="132" text-anchor="middle" fill="#F4F3EE" fill-opacity="0.46" font-family="Geist Mono, monospace" font-size="8.5" letter-spacing="1.4">OPTICAL ELEVATION · 22PT</text></svg>`;
+    }
+    const INITIAL_ITEMS = [
+      { id: 'shot-1', kind: 'screenshot', name: 'Xcode · MainWindow', badge: 'Live', meta: '1440×900 · Display 1', capturedAt: Date.now() - 12000, variant: 0, svg: mockScreenshotSVG(0) },
+      { id: 'code-1', kind: 'code', name: 'ConversationAttachmentPill.swift', badge: 'L14–38', meta: 'Swift · 25 lines · ~180 tok', rawCode: `struct ConversationAttachmentPill: View {\n  let title: String\n  let icon: SignatureIcon.Name\n  @State private var hovering = false\n\n  var body: some View {\n    HStack(spacing: 1) {\n      Button { onPreview?() } label: {\n        SignatureIcon(icon, engaged: hovering)\n        Text(title).lineLimit(1)\n      }\n    }\n  }\n}`, lines: [
+        [14, '<span class="kw">struct</span> <span class="ty">ConversationAttachmentPill</span>: <span class="ty">View</span> {'],
+        [15, '  <span class="kw">let</span> title: <span class="ty">String</span>'],
+        [16, '  <span class="kw">let</span> icon: <span class="ty">SignatureIcon.Name</span>'],
+        [17, '  <span class="kw">@State private var</span> hovering = <span class="kw">false</span>'],
+        [18, ''],
+        [19, '  <span class="kw">var</span> body: <span class="kw">some</span> <span class="ty">View</span> {'],
+        [20, '    <span class="ty">HStack</span>(spacing: 1) { <span class="cm">// sibling targets</span>'],
+        [21, '      <span class="ty">Button</span> { onPreview?() } label: {'],
+        [22, '        <span class="ty">SignatureIcon</span>(icon, engaged: hovering)'],
+        [23, '        <span class="ty">Text</span>(title).lineLimit(1)'],
+        [24, '      }'],
+        [25, '    }']
+      ] },
+      { id: 'img-1', kind: 'image', name: 'notch-elevation-v2.png', badge: '2400×1600', meta: 'PNG · Display P3 · 1.4 MB', variant: 0, svg: mockImageSVG(0) },
+      { id: 'file-1', kind: 'file', name: 'NOTCH_PANEL.md', badge: '3 §', meta: 'Markdown · 14.2 KB · ~920 tok', sections: [
+        { label: '§1 Dwell', heading: 'Hover dwell & exit grace', body: 'Expansion opens after a 150 ms hover dwell and releases after 220 ms of exit grace. Attachment loupes inherit the same cadence so pointer motion never feels twitchy.' },
+        { label: '§2 Layout', heading: '448 pt steady column', body: 'Attachment pills wrap horizontally with 6 pt spacing directly above the growing composer. Adding or removing a pill animates in place without jolting the thread above.' },
+        { label: '§3 Motion', heading: 'Reduce Motion parity', body: 'When Reduce Motion is enabled, acting-part icon travel and spring overshoot are disabled; pills and hover loupes remain immediately legible and responsive.' }
+      ] }
+    ];
+    const EXTRA_TEMPLATES = {
+      screenshot: () => ({ id: 'shot-' + Math.random().toString(36).slice(2, 6), kind: 'screenshot', name: 'Simulator · Notch v2', badge: 'Live', meta: '1280×800 · Retina 2×', capturedAt: Date.now(), variant: 1, svg: mockScreenshotSVG(1) }),
+      code: () => ({ id: 'code-' + Math.random().toString(36).slice(2, 6), kind: 'code', name: 'SidePanelPillLayout.swift', badge: 'L88–112', meta: 'Swift · 24 lines · ~165 tok', rawCode: `struct SidePanelPillLayout: Layout {\n  var spacing: CGFloat = 6\n  func placeSubviews(in bounds: CGRect, ...) {\n    // Wraps pills horizontally across rows\n  }\n}`, lines: [
+        [88, '<span class="kw">struct</span> <span class="ty">SidePanelPillLayout</span>: <span class="ty">Layout</span> {'],
+        [89, '  <span class="kw">var</span> spacing: <span class="ty">CGFloat</span> = 6'],
+        [90, '  <span class="cm">// Flow layout wrapping pills across rows</span>'],
+        [91, '  <span class="kw">func</span> sizeThatFits(proposal: <span class="ty">ProposedViewSize</span>) {'],
+        [92, '    <span class="kw">let</span> maxWidth = proposal.width ?? .infinity'],
+        [93, '    <span class="kw">for</span> view <span class="kw">in</span> subviews { ... }'],
+        [94, '  }']
+      ] }),
+      image: () => ({ id: 'img-' + Math.random().toString(36).slice(2, 6), kind: 'image', name: 'eye-aperture-study.png', badge: '1920×1200', meta: 'PNG · sRGB · 840 KB', variant: 1, svg: mockImageSVG(1) }),
+      file: () => ({ id: 'file-' + Math.random().toString(36).slice(2, 6), kind: 'file', name: 'SIGNATURE.md', badge: '2 §', meta: 'Markdown · 9.8 KB · ~640 tok', sections: [
+        { label: '§1 Voice', heading: 'Calm, truthful instrument', body: 'Say what happened; name the thing as the person sees it. No exclamation marks, emoji, or hype. Every visual cue reflects real owner state.' },
+        { label: '§2 Radii', heading: 'Optical corner hierarchy', body: 'Island and panel 22 pt, floating loupes 14 pt, cards 12 pt, attachment pills 9 pt, composer 17 pt. Every nested corner steps inward cleanly.' }
+      ] })
+    };
+    let items = structuredClone(INITIAL_ITEMS), dwellMs = 140;
+    const EXIT_GRACE_MS = 220;
+    let activeLoupeId = null, pinnedLoupeId = null, activeAnchorEl = null, openTimer = null, closeTimer = null, lastRemoved = null, undoTimer = null;
+    const trayEl = document.getElementById('pill-tray'), statusEl = document.getElementById('notch-status'), loupeEl = document.getElementById('loupe');
+    const loupeBadge = document.getElementById('loupe-badge'), loupeTitle = document.getElementById('loupe-title'), loupePinState = document.getElementById('loupe-pin-state');
+    const loupeBody = document.getElementById('loupe-body'), loupeMeta = document.getElementById('loupe-meta'), loupeActions = document.getElementById('loupe-actions');
+    const eyesEl = document.getElementById('oko-eyes'), undoToast = document.getElementById('undo-toast'), undoLabel = document.getElementById('undo-label');
+    function formatAge(ts) { const sec = Math.max(0, Math.round((Date.now() - ts) / 1000)); if (sec < 3) return 'Just now'; if (sec < 60) return `${sec}s ago`; return `${Math.floor(sec / 60)}m ago`; }
+    function lookAtAnchor(anchorEl) {
+      if (!anchorEl || document.body.dataset.reduceMotion === 'true') { eyesEl.style.setProperty('--gx', '0px'); eyesEl.style.setProperty('--gy', '0px'); return; }
+      const eRect = eyesEl.getBoundingClientRect(), aRect = anchorEl.getBoundingClientRect();
+      const dx = Math.max(-1, Math.min(1, (aRect.left + aRect.width / 2 - eRect.left) / 260));
+      const dy = Math.max(-1, Math.min(1, (aRect.top - eRect.top) / 180));
+      eyesEl.style.setProperty('--gx', `${(dx * 2.4).toFixed(1)}px`); eyesEl.style.setProperty('--gy', `${(dy * 2.1).toFixed(1)}px`);
+    }
+    function buildPill(item, { interactive = true, pose = null } = {}) {
+      const pill = document.createElement('span'); pill.className = 'v2-pill'; pill.dataset.id = item.id; pill.dataset.kind = item.kind;
+      if (pose) pill.dataset.pose = pose; if (interactive) pill.setAttribute('role', 'listitem');
+      const previewBtn = document.createElement('button'); previewBtn.type = 'button'; previewBtn.className = 'v2-pill__preview'; previewBtn.setAttribute('aria-label', `Preview ${item.name}`);
+      const glyph = document.createElement('span'); glyph.className = 'v2-pill__glyph';
+      if (item.kind === 'image' || item.kind === 'screenshot') {
+        const thumb = document.createElement('span'); thumb.className = 'v2-pill__thumb'; thumb.innerHTML = item.dataUrl ? `<img src="${item.dataUrl}" alt="">` : item.svg; glyph.append(thumb);
+        if (item.kind === 'screenshot') { const dot = document.createElement('span'); dot.className = 'v2-pill__live-dot'; glyph.append(dot); }
+      } else { glyph.innerHTML = iconMarkup(item.kind); }
+      const nameSpan = document.createElement('span'); nameSpan.className = 'v2-pill__name'; nameSpan.textContent = item.name;
+      const metaSpan = document.createElement('span'); metaSpan.className = 'v2-pill__meta'; metaSpan.textContent = item.badge;
+      previewBtn.append(glyph, nameSpan, metaSpan);
+      const removeBtn = document.createElement('button'); removeBtn.type = 'button'; removeBtn.className = 'v2-pill__remove';
+      removeBtn.setAttribute('aria-label', `Remove ${item.name}`); removeBtn.title = `Remove ${item.name}`; removeBtn.innerHTML = CLOSE_SVG;
+      if (interactive) {
+        previewBtn.addEventListener('pointerenter', () => scheduleOpen(item.id, pill));
+        previewBtn.addEventListener('focus', () => openLoupe(item.id, pill, false));
+        pill.addEventListener('pointerleave', () => scheduleClose());
+        previewBtn.addEventListener('click', (e) => { e.stopPropagation(); if (pinnedLoupeId === item.id) closeLoupe(true); else openLoupe(item.id, pill, true); });
+        removeBtn.addEventListener('click', (e) => { e.stopPropagation(); removeItem(item.id, pill); });
+      } else { previewBtn.tabIndex = -1; removeBtn.tabIndex = -1; }
+      pill.append(previewBtn, removeBtn); return pill;
+    }
+    function renderTray() {
+      trayEl.replaceChildren();
+      items.forEach(item => { const pill = buildPill(item, { interactive: true }); if (activeLoupeId === item.id) pill.classList.add('is-loupe-open'); trayEl.append(pill); });
+      statusEl.textContent = items.length === 0 ? 'No attachments · drop a file or add one below' : `${items.length} attached · hover any pill`;
+    }
+    function removeItem(id, pillEl) {
+      const idx = items.findIndex(x => x.id === id); if (idx === -1) return;
+      const removed = items[idx]; if (activeLoupeId === id) closeLoupe(true);
+      if (pillEl) pillEl.classList.add('is-removing');
+      const delay = document.body.dataset.reduceMotion === 'true' ? 0 : 150;
+      setTimeout(() => {
+        items = items.filter(x => x.id !== id); renderTray();
+        lastRemoved = { item: removed, idx }; undoLabel.textContent = `Removed ${removed.name}`; undoToast.classList.add('visible');
+        clearTimeout(undoTimer); undoTimer = setTimeout(() => undoToast.classList.remove('visible'), 5200);
+      }, delay);
+    }
+    document.getElementById('undo-btn').addEventListener('click', () => {
+      if (!lastRemoved) return; items.splice(Math.min(lastRemoved.idx, items.length), 0, lastRemoved.item); lastRemoved = null; undoToast.classList.remove('visible'); renderTray();
+    });
+    function scheduleOpen(id, pillEl) {
+      clearTimeout(closeTimer); if (pinnedLoupeId && pinnedLoupeId !== id) return;
+      if (activeLoupeId === id) { positionLoupe(pillEl); return; }
+      clearTimeout(openTimer); openTimer = setTimeout(() => openLoupe(id, pillEl, false), dwellMs);
+    }
+    function scheduleClose() { clearTimeout(openTimer); if (pinnedLoupeId) return; clearTimeout(closeTimer); closeTimer = setTimeout(() => closeLoupe(false), EXIT_GRACE_MS); }
+    function positionLoupe(anchorEl) {
+      const rect = anchorEl.getBoundingClientRect(), loupeW = Math.min(348, window.innerWidth - 24), centerX = rect.left + rect.width / 2;
+      let left = Math.max(12, Math.min(window.innerWidth - loupeW - 12, centerX - loupeW / 2));
+      const caretX = Math.max(20, Math.min(loupeW - 20, centerX - left));
+      loupeEl.style.left = `${left}px`; loupeEl.style.setProperty('--caret-x', `${caretX}px`); loupeEl.style.setProperty('--origin-x', `${caretX}px`);
+      const loupeH = loupeEl.offsetHeight || 240; let top = rect.top - loupeH - 12; const flipped = top < 12;
+      if (flipped) top = rect.bottom + 12; loupeEl.classList.toggle('is-flipped', flipped); loupeEl.style.top = `${top}px`;
+    }
+    function openLoupe(id, anchorEl, pin) {
+      const item = items.find(x => x.id === id); if (!item) return;
+      clearTimeout(openTimer); clearTimeout(closeTimer); activeLoupeId = id; activeAnchorEl = anchorEl; if (pin) pinnedLoupeId = id;
+      document.querySelectorAll('.v2-pill.is-loupe-open').forEach(el => el.classList.remove('is-loupe-open'));
+      anchorEl.classList.add('is-loupe-open'); lookAtAnchor(anchorEl);
+      loupeBadge.textContent = item.kind; loupeBadge.dataset.kind = item.kind; loupeTitle.textContent = item.name;
+      loupePinState.textContent = pinnedLoupeId === id ? 'Pinned · Esc' : 'Live Peek';
+      loupeMeta.textContent = item.kind === 'screenshot' ? `${item.meta} · ${formatAge(item.capturedAt)}` : item.meta;
+      renderLoupeBody(item); renderLoupeActions(item, anchorEl);
+      loupeEl.setAttribute('aria-hidden', 'false'); positionLoupe(anchorEl); loupeEl.classList.add('is-open');
+    }
+    function closeLoupe(force) {
+      if (!force && pinnedLoupeId) return; clearTimeout(openTimer); clearTimeout(closeTimer);
+      activeLoupeId = null; pinnedLoupeId = null; activeAnchorEl = null; loupeEl.classList.remove('is-open'); loupeEl.setAttribute('aria-hidden', 'true');
+      document.querySelectorAll('.v2-pill.is-loupe-open').forEach(el => el.classList.remove('is-loupe-open')); lookAtAnchor(null);
+    }
+    loupeEl.addEventListener('pointerenter', () => clearTimeout(closeTimer));
+    loupeEl.addEventListener('pointerleave', () => scheduleClose());
+    document.addEventListener('click', (e) => { if (pinnedLoupeId && !loupeEl.contains(e.target) && !e.target.closest('.v2-pill')) closeLoupe(true); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && activeLoupeId) closeLoupe(true); });
+    window.addEventListener('scroll', () => { if (activeAnchorEl && activeLoupeId) positionLoupe(activeAnchorEl); }, { passive: true });
+    window.addEventListener('resize', () => { if (activeAnchorEl && activeLoupeId) positionLoupe(activeAnchorEl); });
+    function renderLoupeBody(item) {
+      loupeBody.replaceChildren();
+      if (item.kind === 'screenshot') {
+        const stage = document.createElement('div'); stage.className = 'shot-stage';
+        stage.innerHTML = `${item.svg}<div class="shot-lens"><div class="shot-lens-inner">${item.svg}</div></div><div class="shot-coords">Move cursor to inspect 2.2×</div><div class="shot-flash"></div>`;
+        const lens = stage.querySelector('.shot-lens'), inner = stage.querySelector('.shot-lens-inner'), coords = stage.querySelector('.shot-coords'), zoom = 2.2;
+        stage.addEventListener('pointermove', (e) => {
+          const r = stage.getBoundingClientRect(), x = Math.max(0, Math.min(r.width, e.clientX - r.left)), y = Math.max(0, Math.min(r.height, e.clientY - r.top));
+          stage.classList.add('magnifying'); lens.style.left = `${x}px`; lens.style.top = `${y}px`;
+          inner.style.transform = `translate(${42 - (x / r.width) * 324 * zoom}px, ${42 - (y / r.height) * 202 * zoom}px) scale(${zoom})`;
+          coords.textContent = `${Math.round((x / r.width) * 1440)}, ${Math.round((y / r.height) * 900)} px · 2.2×`;
+        });
+        stage.addEventListener('pointerleave', () => { stage.classList.remove('magnifying'); coords.textContent = 'Move cursor to inspect 2.2×'; });
+        loupeBody.append(stage); return;
+      }
+      if (item.kind === 'code') {
+        const box = document.createElement('div'); box.className = 'code-box';
+        item.lines.forEach(([num, html]) => { const row = document.createElement('div'); row.className = 'code-line'; row.innerHTML = `<span class="code-ln">${num}</span><span class="code-txt">${html}</span>`; box.append(row); });
+        loupeBody.append(box); return;
+      }
+      if (item.kind === 'image') {
+        const stage = document.createElement('div'); stage.className = 'img-stage';
+        stage.innerHTML = `${item.dataUrl ? `<img src="${item.dataUrl}" alt="${item.name}">` : item.svg}<div class="img-grid-overlay"></div><div class="img-overlay-pills"><button type="button" class="mini-chip" data-img-grid aria-pressed="false">Grid</button><button type="button" class="mini-chip" data-img-zoom aria-pressed="false">1.6×</button></div>`;
+        const gridBtn = stage.querySelector('[data-img-grid]'), zoomBtn = stage.querySelector('[data-img-zoom]');
+        gridBtn.addEventListener('click', () => { const next = gridBtn.getAttribute('aria-pressed') !== 'true'; gridBtn.setAttribute('aria-pressed', String(next)); stage.classList.toggle('show-grid', next); });
+        zoomBtn.addEventListener('click', () => { const next = zoomBtn.getAttribute('aria-pressed') !== 'true'; zoomBtn.setAttribute('aria-pressed', String(next)); stage.classList.toggle('zoomed', next); });
+        loupeBody.append(stage); return;
+      }
+      const tabs = document.createElement('div'); tabs.className = 'file-tabs'; tabs.setAttribute('role', 'tablist');
+      const excerpt = document.createElement('div'); excerpt.className = 'file-excerpt';
+      const sections = item.sections || [{ label: 'Preview', heading: item.name, body: item.rawText || 'Empty text file.' }];
+      function selectSection(idx) { const s = sections[idx]; tabs.querySelectorAll('.file-tab').forEach((b, i) => b.setAttribute('aria-selected', String(i === idx))); excerpt.innerHTML = `<strong>${s.heading}</strong>${s.body}`; }
+      sections.forEach((s, i) => {
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'file-tab'; btn.setAttribute('role', 'tab'); btn.textContent = s.label;
+        btn.addEventListener('pointerenter', () => selectSection(i)); btn.addEventListener('click', () => selectSection(i)); tabs.append(btn);
+      });
+      selectSection(0); loupeBody.append(tabs, excerpt);
+    }
+    function renderLoupeActions(item, anchorEl) {
+      loupeActions.replaceChildren();
+      if (item.kind === 'screenshot') {
+        const retake = document.createElement('button'); retake.type = 'button'; retake.className = 'loupe-btn'; retake.textContent = 'Retake';
+        retake.addEventListener('click', () => {
+          item.capturedAt = Date.now(); loupeMeta.textContent = `${item.meta} · Just now`;
+          const flash = loupeBody.querySelector('.shot-flash'); if (flash) { flash.classList.remove('flashing'); void flash.offsetWidth; flash.classList.add('flashing'); }
+          retake.textContent = 'Captured'; setTimeout(() => { retake.textContent = 'Retake'; }, 1100);
+        });
+        loupeActions.append(retake);
+      }
+      if (item.kind === 'code') {
+        const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'loupe-btn'; copy.textContent = 'Copy';
+        copy.addEventListener('click', () => { navigator.clipboard?.writeText(item.rawCode || '').catch(() => {}); copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy'; }, 1200); });
+        loupeActions.append(copy);
+      }
+      const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'loupe-btn loupe-btn--danger'; rm.textContent = 'Remove';
+      rm.addEventListener('click', () => removeItem(item.id, anchorEl)); loupeActions.append(rm);
+    }
+    const notchShell = document.getElementById('notch-shell'), composerWrap = document.getElementById('composer-wrap'); let dragDepth = 0;
+    ['dragenter', 'dragover'].forEach(ev => { notchShell.addEventListener(ev, (e) => { e.preventDefault(); if (ev === 'dragenter') dragDepth++; notchShell.classList.add('is-drop-target'); composerWrap.classList.add('is-drop-target'); }); });
+    ['dragleave', 'drop'].forEach(ev => { notchShell.addEventListener(ev, (e) => { e.preventDefault(); dragDepth = ev === 'drop' ? 0 : Math.max(0, dragDepth - 1); if (dragDepth === 0) { notchShell.classList.remove('is-drop-target'); composerWrap.classList.remove('is-drop-target'); } }); });
+    notchShell.addEventListener('drop', (e) => {
+      const files = [...(e.dataTransfer?.files || [])];
+      files.forEach(file => {
+        const id = 'drop-' + Math.random().toString(36).slice(2, 6), kb = Math.max(1, Math.round(file.size / 1024));
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader(); reader.onload = () => { items.push({ id, kind: 'image', name: file.name, badge: `${kb} KB`, meta: `${file.type.replace('image/', '').toUpperCase()} · ${kb} KB`, dataUrl: reader.result }); renderTray(); }; reader.readAsDataURL(file);
+        } else {
+          const reader = new FileReader(); reader.onload = () => {
+            const text = String(reader.result || '').slice(0, 600), isCode = /\.(swift|ts|tsx|js|py|rs|css|html|json)$/i.test(file.name);
+            if (isCode) { const rawLines = text.split(/\r?\n/).slice(0, 12); items.push({ id, kind: 'code', name: file.name, badge: `L1–${rawLines.length}`, meta: `Dropped code · ${kb} KB`, rawCode: text, lines: rawLines.map((l, i) => [i + 1, l.replace(/</g, '&lt;')]) }); }
+            else { items.push({ id, kind: 'file', name: file.name, badge: `${kb} KB`, meta: `Dropped file · ${kb} KB`, sections: [{ label: 'Excerpt', heading: file.name, body: text.replace(/</g, '&lt;') || '(Binary or empty file)' }] }); }
+            renderTray();
+          }; reader.readAsText(file);
+        }
+      });
+    });
+    document.querySelectorAll('[data-add]').forEach(btn => { btn.addEventListener('click', () => { items.push(EXTRA_TEMPLATES[btn.dataset.add]()); renderTray(); }); });
+    document.getElementById('reset-pills').addEventListener('click', () => { closeLoupe(true); items = structuredClone(INITIAL_ITEMS); renderTray(); });
+    document.querySelectorAll('[data-dwell]').forEach(btn => { btn.addEventListener('click', () => { dwellMs = Number(btn.dataset.dwell); document.querySelectorAll('[data-dwell]').forEach(b => b.setAttribute('aria-pressed', String(b === btn))); }); });
+    document.querySelectorAll('[data-density-btn]').forEach(btn => { btn.addEventListener('click', () => { document.body.dataset.density = btn.dataset.densityBtn; document.querySelectorAll('[data-density-btn]').forEach(b => b.setAttribute('aria-pressed', String(b === btn))); }); });
+    document.getElementById('motion-toggle').addEventListener('click', (e) => { const next = document.body.dataset.reduceMotion !== 'true'; document.body.dataset.reduceMotion = String(next); e.currentTarget.setAttribute('aria-pressed', String(next)); });
+    const ANATOMY_SPECS = [
+      { kind: 'screenshot', title: 'Screenshot', axis: 'Reticle + Shutter', desc: 'Four corner brackets pull inward by 0.85px while the center aperture blinks gently.' },
+      { kind: 'code', title: 'Code Snippet', axis: 'Parting Braces', desc: 'Angle brackets open ±1.15px apart as the center slash tilts alive into focus.' },
+      { kind: 'image', title: 'Image', axis: 'Rising Light', desc: 'The frame stays anchored while the point of light lifts 1.3px and the horizon settles.' },
+      { kind: 'file', title: 'File / Doc', axis: 'Reading Sweep', desc: 'First line draws in while the second reaches outward, reading the page at a glance.' }
+    ];
+    const anatomyGrid = document.getElementById('anatomy-grid');
+    ANATOMY_SPECS.forEach(spec => {
+      const card = document.createElement('article'); card.className = 'anatomy-card';
+      card.innerHTML = `<div class="anatomy-stage" style="--pill-hover: 0.68">${iconMarkup(spec.kind)}</div><h3>${spec.title} <span>${spec.axis}</span></h3><p>${spec.desc}</p>`;
+      anatomyGrid.append(card);
+    });
+    const scrubber = document.getElementById('pose-scrubber'), poseVal = document.getElementById('pose-val');
+    scrubber.addEventListener('input', () => { const v = Number(scrubber.value).toFixed(2); poseVal.textContent = v; document.querySelectorAll('.anatomy-stage').forEach(el => el.style.setProperty('--pill-hover', v)); });
+    const matrixBody = document.getElementById('matrix-body');
+    INITIAL_ITEMS.forEach(item => {
+      const tr = document.createElement('tr');
+      const tdKind = document.createElement('td'); tdKind.className = 'matrix-kind'; tdKind.textContent = item.kind[0].toUpperCase() + item.kind.slice(1);
+      const tdRest = document.createElement('td'); tdRest.append(buildPill(item, { interactive: false }));
+      const tdHover = document.createElement('td'); tdHover.append(buildPill(item, { interactive: false, pose: 'hover' }));
+      const tdPinned = document.createElement('td'); tdPinned.append(buildPill(item, { interactive: false, pose: 'pinned' }));
+      tr.append(tdKind, tdRest, tdHover, tdPinned); matrixBody.append(tr);
+    });
+    setInterval(() => { if (document.body.dataset.reduceMotion === 'true') return; eyesEl.style.setProperty('--blink', '0.12'); setTimeout(() => eyesEl.style.setProperty('--blink', '1'), 110); }, 4600);
+    renderTray();
+  </script>
+</body>
+</html>

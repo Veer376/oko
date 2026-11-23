@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="v2-pillar" content="Voice & Audio" />
+  <meta name="v2-title" content="Silence, Latency & Thinking Rhythm" />
+  <meta name="v2-summary" content="Replace monotonous spinners and dead air with a five-zone temporal choreography where Oko's eyes, notch shoulders, and optional acoustic room-tone shift organically from conversational stillness to legible deep reasoning." />
+  <title>Oko v2 — Silence, Latency &amp; Thinking Rhythm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ground: #F4F3EE; --surface: #ECEAE3; --surface-elevated: #FAF9F6; --ink: #141413; --ink-secondary: #585752; --ink-faint: #8C8A82; --hair: rgba(20, 20, 19, 0.09); --hair-strong: rgba(20, 20, 19, 0.16);
+      --notch-bg: #000000; --notch-ink: #F4F3EE; --notch-mute: rgba(244, 243, 238, 0.56); --notch-faint: rgba(244, 243, 238, 0.30); --notch-hair: rgba(244, 243, 238, 0.11); --notch-wash: rgba(244, 243, 238, 0.08);
+      --amber: #F2B25C; --red: #FF6A6A; --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; --font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
+      --radius-lg: 22px; --radius-md: 14px; --radius-sm: 9px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+    button { font-family: inherit; font-size: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+    .desktop-stage { position: relative; background: radial-gradient(1200px 520px at 50% -80px, rgba(255, 255, 255, 0.72), transparent 70%), linear-gradient(180deg, #E7E4DC 0%, #EFECE5 52%, var(--ground) 100%); border-bottom: 1px solid var(--hair); padding-bottom: 44px; overflow: hidden; }
+    .menubar { height: 36px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: rgba(20, 20, 19, 0.68); user-select: none; position: relative; z-index: 2; }
+    .menubar-left, .menubar-right { display: flex; align-items: center; gap: 14px; }
+    .menubar-app { font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+    .menubar-pill { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: rgba(20, 20, 19, 0.06); color: var(--ink-secondary); }
+    .notch-anchor { position: relative; display: flex; justify-content: center; margin-top: -36px; z-index: 20; pointer-events: none; }
+    .notch-shell { pointer-events: auto; position: relative; display: flex; flex-direction: column; align-items: center; border-radius: 0 0 22px 22px; overflow: hidden; transition: width 460ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 460ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 18px 46px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.14); will-change: width; }
+    .notch-shell[data-size="bare"] { width: 206px; }
+    .notch-shell[data-size="shoulder"] { width: 392px; }
+    .notch-shell[data-size="expanded"] { width: 472px; }
+    .notch-band { width: 100%; height: 38px; background: var(--notch-bg); display: grid; grid-template-columns: 1fr 126px 1fr; align-items: center; padding: 0 14px; position: relative; z-index: 2; }
+    .notch-camera { justify-self: center; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #232A38 0%, #090A0D 68%, #000 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+    .notch-left { display: flex; align-items: center; gap: 8px; justify-self: start; min-width: 0; }
+    .notch-eyes-wrap { width: 44px; height: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .notch-right { display: flex; align-items: center; justify-content: flex-end; gap: 7px; min-width: 0; opacity: 0; transform: translateX(-4px); transition: opacity 280ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .notch-shell[data-size="shoulder"] .notch-right, .notch-shell[data-size="expanded"] .notch-right { opacity: 1; transform: translateX(0); }
+    .shoulder-status { font-size: 12px; font-weight: 450; color: var(--notch-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; transition: color 240ms ease, opacity 240ms ease; }
+    .shoulder-status.muted { color: var(--notch-mute); }
+    .shoulder-status.amber { color: var(--amber); }
+    .shoulder-timer { font-family: var(--font-mono); font-size: 10.5px; color: var(--notch-faint); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .breath-line { position: absolute; left: 16px; right: 16px; bottom: 0; height: 1.5px; border-radius: 2px; overflow: hidden; opacity: 0; transition: opacity 360ms ease; }
+    .breath-line.visible { opacity: 1; }
+    .breath-line-fill { width: 100%; height: 100%; background: linear-gradient(90deg, transparent 0%, rgba(244, 243, 238, 0.45) 50%, transparent 100%); transform-origin: center; transform: scaleX(0.25); opacity: 0.4; }
+    .breath-line.amber .breath-line-fill { background: linear-gradient(90deg, transparent 0%, rgba(242, 178, 92, 0.72) 50%, transparent 100%); }
+    .notch-drawer { width: 100%; max-height: 0; opacity: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.78) 44%, rgba(0, 0, 0, 0.62) 100%); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); transition: max-height 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease; overflow: hidden; color: var(--notch-ink); }
+    .notch-shell[data-size="expanded"] .notch-drawer { max-height: 300px; opacity: 1; }
+    .drawer-inner { padding: 12px 18px 16px; display: flex; flex-direction: column; gap: 11px; }
+    .drawer-prompt { font-size: 13px; color: var(--notch-mute); display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--notch-hair); }
+    .drawer-prompt-text { color: var(--notch-ink); font-weight: 450; }
+    .drawer-zone-badge { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--notch-faint); flex-shrink: 0; }
+    .thought-beats { display: flex; flex-direction: column; gap: 7px; min-height: 54px; }
+    .thought-beat { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--notch-mute); opacity: 0; transform: translateY(4px); animation: beatArrive 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .thought-beat.current { color: var(--notch-ink); }
+    .thought-beat.done { color: rgba(244, 243, 238, 0.42); }
+    .thought-beat.warn { color: var(--amber); }
+    @keyframes beatArrive { to { opacity: 1; transform: translateY(0); } }
+    .beat-pip { width: 6px; height: 10px; border-radius: 3px; border: 1.25px solid rgba(244, 243, 238, 0.36); flex-shrink: 0; transition: background 280ms ease, border-color 280ms ease, transform 280ms ease; }
+    .thought-beat.current .beat-pip { background: var(--notch-ink); border-color: var(--notch-ink); }
+    .thought-beat.done .beat-pip { background: rgba(244, 243, 238, 0.25); border-color: transparent; transform: scaleY(0.65); }
+    .thought-beat.warn .beat-pip { background: var(--amber); border-color: var(--amber); }
+    .beat-time { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; color: var(--notch-faint); font-variant-numeric: tabular-nums; }
+    .drawer-answer { font-size: 13.5px; line-height: 1.48; color: var(--notch-ink); background: rgba(244, 243, 238, 0.06); border-radius: 11px; padding: 10px 12px; display: none; animation: beatArrive 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .drawer-answer.visible { display: block; }
+    .drawer-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 2px; }
+    .drawer-hint { font-size: 11.5px; color: var(--notch-faint); }
+    .drawer-btn-row { display: flex; gap: 6px; }
+    .notch-btn { font-size: 11.5px; font-weight: 500; padding: 5px 10px; border-radius: 8px; background: rgba(244, 243, 238, 0.10); color: var(--notch-ink); transition: background 150ms ease, transform 120ms ease; }
+    .notch-btn:hover { background: rgba(244, 243, 238, 0.18); }
+    .notch-btn:active { transform: scale(0.95); }
+    .notch-btn.amber { background: rgba(242, 178, 92, 0.18); color: var(--amber); }
+    .stage-workspace { max-width: 1080px; margin: 44px auto 0; padding: 0 28px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: stretch; }
+    .card { background: var(--surface-elevated); border: 1px solid var(--hair); border-radius: var(--radius-lg); padding: 22px 24px; }
+    .specimen-card { background: #0B0B0A; color: var(--notch-ink); border-color: rgba(20, 20, 19, 0.25); display: flex; flex-direction: column; justify-content: space-between; min-height: 296px; position: relative; overflow: hidden; }
+    .specimen-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .mono-label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-faint); }
+    .specimen-card .mono-label { color: var(--notch-faint); }
+    .ab-toggle { display: inline-flex; background: rgba(244, 243, 238, 0.08); border-radius: 999px; padding: 3px; gap: 2px; }
+    .ab-toggle button { font-size: 11.5px; font-weight: 500; padding: 4px 11px; border-radius: 999px; color: var(--notch-mute); transition: background 180ms ease, color 180ms ease; }
+    .ab-toggle button.active { background: var(--notch-ink); color: #000; }
+    .specimen-center { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 0 8px; gap: 14px; }
+    .big-eyes-canvas { width: 240px; height: 112px; display: block; }
+    .rhythm-wave-canvas { width: 100%; height: 44px; display: block; opacity: 0.9; }
+    .specimen-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding-top: 12px; border-top: 1px solid var(--notch-hair); }
+    .meta-cell-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--notch-faint); margin-bottom: 2px; }
+    .meta-cell-val { font-family: var(--font-mono); font-size: 12.5px; color: var(--notch-ink); font-variant-numeric: tabular-nums; }
+    .control-card { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .control-header h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; margin-top: 5px; }
+    .control-header p { font-size: 13px; color: var(--ink-secondary); margin-top: 6px; line-height: 1.48; }
+    .scenario-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .scenario-btn { text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hair); background: var(--ground); transition: border-color 160ms ease, background 160ms ease, transform 120ms ease; }
+    .scenario-btn:hover { border-color: var(--hair-strong); background: #E8E6DE; }
+    .scenario-btn:active { transform: scale(0.985); }
+    .scenario-btn.active { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+    .scenario-btn-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+    .scenario-name { font-size: 12.5px; font-weight: 550; letter-spacing: -0.01em; }
+    .scenario-dur { font-family: var(--font-mono); font-size: 10.5px; opacity: 0.62; }
+    .scenario-sub { font-size: 11.5px; opacity: 0.68; margin-top: 2px; }
+    .action-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-primary { background: var(--ink); color: var(--ground); padding: 9px 14px; border-radius: 11px; font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; transition: opacity 150ms ease, transform 120ms ease; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary.recording { background: #242320; box-shadow: 0 0 0 3px rgba(20, 20, 19, 0.16); }
+    .btn-secondary { background: var(--ground); border: 1px solid var(--hair-strong); color: var(--ink); padding: 8px 12px; border-radius: 11px; font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; transition: background 150ms ease, transform 120ms ease; }
+    .btn-secondary:hover { background: #E5E3DB; }
+    .btn-secondary:active { transform: scale(0.97); }
+    .btn-secondary.on { background: rgba(20, 20, 19, 0.09); border-color: var(--ink); }
+    .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ground); opacity: 0.65; }
+    .btn-primary.recording .rec-dot { background: var(--amber); opacity: 1; animation: pulseDot 1s ease-in-out infinite; }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.55; } }
+    .main-wrap { max-width: 1080px; margin: 0 auto; padding: 36px 28px 80px; display: flex; flex-direction: column; gap: 36px; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .section-head h2 { font-size: 16.5px; font-weight: 600; letter-spacing: -0.02em; margin-top: 3px; }
+    .section-desc { font-size: 13px; color: var(--ink-secondary); max-width: 520px; }
+    .timeline-card { padding: 22px 24px 24px; }
+    .scrubber-row { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .scrubber-time { font-family: var(--font-mono); font-size: 13px; font-weight: 500; min-width: 60px; font-variant-numeric: tabular-nums; }
+    .scrubber-input { flex: 1; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: var(--surface); outline: none; cursor: pointer; }
+    .scrubber-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); border: 2.5px solid var(--surface-elevated); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28); cursor: grab; }
+    .zones-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .zone-tile { text-align: left; padding: 14px 14px 15px; border-radius: 14px; border: 1px solid var(--hair); background: var(--ground); display: flex; flex-direction: column; gap: 6px; transition: border-color 180ms ease, background 180ms ease, transform 140ms ease; position: relative; }
+    .zone-tile:hover { border-color: var(--hair-strong); background: #E9E7DF; }
+    .zone-tile.active { background: #141413; color: var(--notch-ink); border-color: #141413; transform: translateY(-2px); }
+    .zone-tile.active .zone-window, .zone-tile.active .zone-body { color: var(--notch-mute); }
+    .zone-tile.active.amber-zone { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(242, 178, 92, 0.35); }
+    .zone-window { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); }
+    .zone-title { font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em; }
+    .zone-body { font-size: 12px; line-height: 1.44; color: var(--ink-secondary); }
+    .zone-cue { margin-top: auto; padding-top: 8px; font-family: var(--font-mono); font-size: 10px; opacity: 0.72; border-top: 1px solid rgba(128, 128, 120, 0.2); }
+    .two-col { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; }
+    .sound-list { display: flex; flex-direction: column; gap: 8px; }
+    .sound-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px; border-radius: 12px; background: var(--ground); border: 1px solid var(--hair); transition: border-color 150ms ease, background 150ms ease; }
+    .sound-row:hover { border-color: var(--hair-strong); }
+    .sound-row.firing { border-color: var(--ink); background: #E7E5DD; }
+    .sound-info { min-width: 0; }
+    .sound-name { font-size: 13px; font-weight: 550; display: flex; align-items: center; gap: 8px; }
+    .sound-tag { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); background: rgba(20, 20, 19, 0.06); padding: 1px 6px; border-radius: 5px; }
+    .sound-desc { font-size: 12px; color: var(--ink-secondary); margin-top: 2px; }
+    .audition-btn { font-family: var(--font-mono); font-size: 11px; padding: 6px 11px; border-radius: 8px; background: var(--surface-elevated); border: 1px solid var(--hair-strong); flex-shrink: 0; transition: background 140ms ease, transform 110ms ease; }
+    .audition-btn:hover { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+    .audition-btn:active { transform: scale(0.95); }
+    .lab-controls { display: flex; flex-direction: column; gap: 15px; }
+    .slider-row { display: flex; flex-direction: column; gap: 6px; }
+    .slider-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; }
+    .slider-val { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-secondary); }
+    .slider-hint { font-size: 11.5px; color: var(--ink-faint); }
+    input[type="range"].tune-range { width: 100%; -webkit-appearance: none; appearance: none; height: 5px; border-radius: 999px; background: var(--surface); cursor: pointer; }
+    input[type="range"].tune-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); cursor: grab; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--hair); font-size: 12.5px; }
+    .principles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .principle-card { background: var(--surface-elevated); border: 1px solid var(--hair); border-radius: 16px; padding: 18px 20px; }
+    .principle-card h3 { font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 5px; }
+    .principle-card p { font-size: 12.5px; color: var(--ink-secondary); line-height: 1.5; }
+    @media (max-width: 920px) { .stage-workspace, .two-col { grid-template-columns: 1fr; } .zones-grid { grid-template-columns: 1fr 1fr; } .principles-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <section class="desktop-stage">
+    <header class="menubar">
+      <div class="menubar-left"><span class="menubar-app">Oko</span><span>Voice &amp; Audio</span><span class="menubar-pill">v2 prototype</span></div>
+      <div class="menubar-right"><span id="menubarAudioState">Audio muted</span><span id="menubarClock">11:47 PM</span></div>
+    </header>
+    <div class="notch-anchor">
+      <div class="notch-shell" id="notchShell" data-size="shoulder" role="region" aria-label="Oko Notch Preview">
+        <div class="notch-band">
+          <div class="notch-left"><div class="notch-eyes-wrap"><canvas id="notchEyesCanvas" width="88" height="44" style="width:44px;height:22px;"></canvas></div></div>
+          <div class="notch-camera" aria-hidden="true"></div>
+          <div class="notch-right"><span class="shoulder-status" id="shoulderStatus">Ready</span><span class="shoulder-timer" id="shoulderTimer"></span></div>
+          <div class="breath-line" id="breathLine"><div class="breath-line-fill" id="breathLineFill"></div></div>
+        </div>
+        <div class="notch-drawer" id="notchDrawer">
+          <div class="drawer-inner">
+            <div class="drawer-prompt"><span class="drawer-prompt-text" id="drawerPrompt">"Compare our Q3 retention cohort with last spring"</span><span class="drawer-zone-badge" id="drawerZoneBadge">Zone 0 · Stillness</span></div>
+            <div class="thought-beats" id="thoughtBeats"></div>
+            <div class="drawer-answer" id="drawerAnswer"></div>
+            <div class="drawer-actions">
+              <span class="drawer-hint" id="drawerHint">Hold Space to speak · Esc to interrupt</span>
+              <div class="drawer-btn-row" id="drawerBtnRow"><button class="notch-btn" id="btnDrawerInterrupt">Interrupt</button><button class="notch-btn amber" id="btnDrawerRetry" style="display:none;">Retry now</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-workspace">
+      <div class="card specimen-card">
+        <div class="specimen-top">
+          <span class="mono-label" id="specimenModeLabel">v2 · Breath &amp; Latency Choreography</span>
+          <div class="ab-toggle" role="tablist" aria-label="Compare v1 vs v2"><button id="modeV2" class="active" role="tab" aria-selected="true">v2 Breath</button><button id="modeV1" role="tab" aria-selected="false">v1 Spinner</button></div>
+        </div>
+        <div class="specimen-center"><canvas id="bigEyesCanvas" class="big-eyes-canvas" width="480" height="224"></canvas><canvas id="waveCanvas" class="rhythm-wave-canvas" width="900" height="88"></canvas></div>
+        <div class="specimen-meta">
+          <div><div class="meta-cell-label">Temporal Zone</div><div class="meta-cell-val" id="metaZone">Idle</div></div>
+          <div><div class="meta-cell-label">Elapsed Wait</div><div class="meta-cell-val" id="metaElapsed">0.00 s</div></div>
+          <div><div class="meta-cell-label">Breath / Blink</div><div class="meta-cell-val" id="metaCadence">14 bpm</div></div>
+          <div><div class="meta-cell-label">Acoustic Bed</div><div class="meta-cell-val" id="metaAudio">Silent</div></div>
+        </div>
+      </div>
+      <div class="card control-card">
+        <div class="control-header">
+          <span class="mono-label">Interactive Turn Simulator</span>
+          <h1>Waiting should feel like presence, not a stalled clock.</h1>
+          <p>Test how Oko breathes across four real latency profiles, hold <strong>Space</strong> to speak and release into silence, or flip to <strong>v1 Spinner</strong> to feel the contrast.</p>
+        </div>
+        <div class="scenario-grid" id="scenarioGrid">
+          <button class="scenario-btn" data-scenario="snappy"><div class="scenario-btn-top"><span class="scenario-name">Snappy Turn</span><span class="scenario-dur">0.65 s</span></div><div class="scenario-sub">Grace silence → inhale → reply</div></button>
+          <button class="scenario-btn" data-scenario="tool"><div class="scenario-btn-top"><span class="scenario-name">Tool &amp; Lookup</span><span class="scenario-dur">4.4 s</span></div><div class="scenario-sub">Active cadence + reading gaze</div></button>
+          <button class="scenario-btn active" data-scenario="deep"><div class="scenario-btn-top"><span class="scenario-name">Deep Reasoning</span><span class="scenario-dur">14.5 s</span></div><div class="scenario-sub">Metronomic beats + room-tone</div></button>
+          <button class="scenario-btn" data-scenario="stalled"><div class="scenario-btn-top"><span class="scenario-name">Slow / Stalled</span><span class="scenario-dur">24.0 s</span></div><div class="scenario-sub">Honest deceleration + amber nudge</div></button>
+        </div>
+        <div class="action-bar">
+          <button class="btn-primary" id="btnPlayTurn"><span id="playIcon">▶</span><span id="playLabel">Play Deep Reasoning</span></button>
+          <button class="btn-primary" id="btnHoldSpeak" title="Press and hold (or hold Spacebar)"><span class="rec-dot"></span><span>Hold to Speak</span></button>
+          <button class="btn-secondary" id="btnAudioToggle" aria-pressed="false"><span>♪</span><span id="audioToggleText">Sound Off</span></button>
+          <button class="btn-secondary" id="btnInterrupt">Interrupt</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <main class="main-wrap">
+    <section>
+      <div class="section-head">
+        <div><span class="mono-label">Temporal Choreography</span><h2>Five zones of silence and thought</h2></div>
+        <p class="section-desc">Scrub across elapsed latency or click any zone to inspect how Oko's eyes, shoulders, drawer, and acoustic presence evolve without jarring jumps.</p>
+      </div>
+      <div class="card timeline-card">
+        <div class="scrubber-row"><span class="scrubber-time" id="scrubTime">0.00 s</span><input class="scrubber-input" id="timelineScrubber" type="range" min="0" max="24" step="0.05" value="0" aria-label="Scrub elapsed wait time in seconds" /><span class="mono-label" id="scrubZoneLabel">Idle</span></div>
+        <div class="zones-grid" id="zonesGrid">
+          <button class="zone-tile" data-zone="0" data-jump="0.18"><span class="zone-window">0 – 350 ms</span><span class="zone-title">0. Grace Silence</span><span class="zone-body">Do nothing visually. Mirrors natural human turn-taking so fast replies feel effortless, never twitchy.</span><span class="zone-cue">Audio: pure silence</span></button>
+          <button class="zone-tile" data-zone="1" data-jump="0.72"><span class="zone-window">350 ms – 1.2 s</span><span class="zone-title">1. The Inhale</span><span class="zone-body">Eyes gather softly upward on a single spring; bare notch holds poise. Confirms receipt without words.</span><span class="zone-cue">Audio: felt latch + airy inhale</span></button>
+          <button class="zone-tile" data-zone="2" data-jump="2.6"><span class="zone-window">1.2 – 4.5 s</span><span class="zone-title">2. Active Cadence</span><span class="zone-body">Shoulders open cleanly with a two-word present verb and a slow breath hairline. No orbiting dots.</span><span class="zone-cue">Audio: soft beat on tool start</span></button>
+          <button class="zone-tile" data-zone="3" data-jump="8.5"><span class="zone-window">4.5 – 15 s</span><span class="zone-title">3. Deep Contemplation</span><span class="zone-body">Blink rate drops to 9/min. Thoughts land on a calm 2.4 s visual metronome instead of frantic token jitter.</span><span class="zone-cue">Audio: 108 Hz warm room-tone</span></button>
+          <button class="zone-tile amber-zone" data-zone="4" data-jump="19.5"><span class="zone-window">15 s +</span><span class="zone-title">4. Truthful Patience</span><span class="zone-body">Motion decelerates honestly; gaze levels; elapsed time appears in Geist Mono with a calm amber retry path.</span><span class="zone-cue">Audio: gentle fifth sigh</span></button>
+        </div>
+      </div>
+    </section>
+    <section class="two-col">
+      <div class="card">
+        <div class="section-head" style="margin-bottom:12px;"><div><span class="mono-label">Synthesized Web Audio Engine</span><h2>Acoustic micro-cues &amp; room-tone</h2></div></div>
+        <p class="section-desc" style="margin-bottom:14px;">Voice companions are often used eyes-free. Every sound below is synthesized live in your browser with soft organic envelopes—designed to be felt peripherally and never compete with speech.</p>
+        <div class="sound-list">
+          <div class="sound-row" id="soundRow-latch"><div class="sound-info"><div class="sound-name">Endpoint Latch <span class="sound-tag">350 ms</span></div><div class="sound-desc">Damped low-wood tap confirming your sentence landed cleanly.</div></div><button class="audition-btn" data-sound="latch">Audition</button></div>
+          <div class="sound-row" id="soundRow-inhale"><div class="sound-info"><div class="sound-name">Conversational Inhale <span class="sound-tag">500 ms</span></div><div class="sound-desc">Filtered pink-noise breath swell (180 ms) as Oko gathers a reply.</div></div><button class="audition-btn" data-sound="inhale">Audition</button></div>
+          <div class="sound-row" id="soundRow-beat"><div class="sound-info"><div class="sound-name">Thought Milestone Beat <span class="sound-tag">on phase change</span></div><div class="sound-desc">Warm pentatonic marimba harmonic—plays only when real progress lands.</div></div><button class="audition-btn" data-sound="beat">Audition</button></div>
+          <div class="sound-row" id="soundRow-roomtone"><div class="sound-info"><div class="sound-name">Deep Room-Tone Bed <span class="sound-tag">&gt; 4.5 s</span></div><div class="sound-desc">Ultra-quiet 108 Hz / 162 Hz breathing harmonic that ducks instantly on speech.</div></div><button class="audition-btn" data-sound="roomtone">Audition 2s</button></div>
+          <div class="sound-row" id="soundRow-sigh"><div class="sound-info"><div class="sound-name">Honest Slow Sigh <span class="sound-tag">15 s stall</span></div><div class="sound-desc">Soft descending fifth signaling delay truthfully without alarm-bell red.</div></div><button class="audition-btn" data-sound="sigh">Audition</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-head" style="margin-bottom:12px;"><div><span class="mono-label">Cadence Lab</span><h2>Tune the rhythm physics</h2></div></div>
+        <p class="section-desc" style="margin-bottom:16px;">Adjust timing thresholds live. Changes immediately govern both the Notch above and the Acoustic Synthesizer.</p>
+        <div class="lab-controls">
+          <div class="slider-row"><div class="slider-top"><span>Grace Silence Window</span><span class="slider-val" id="valGrace">350 ms</span></div><input type="range" class="tune-range" id="tuneGrace" min="150" max="600" step="25" value="350" /><span class="slider-hint">Delay before showing any thinking cue after user finishes speaking.</span></div>
+          <div class="slider-row"><div class="slider-top"><span>Deep Contemplation Tempo</span><span class="slider-val" id="valBpm">12 bpm</span></div><input type="range" class="tune-range" id="tuneBpm" min="8" max="20" step="1" value="12" /><span class="slider-hint">Respiratory rhythm driving eye lift, hairline pulse, and room-tone LFO.</span></div>
+          <div class="slider-row"><div class="slider-top"><span>Thought Beat Metronome</span><span class="slider-val" id="valMetronome">2.4 s</span></div><input type="range" class="tune-range" id="tuneMetronome" min="1.4" max="3.8" step="0.2" value="2.4" /><span class="slider-hint">Minimum cadence between semantic milestones so reasoning feels poised.</span></div>
+          <div class="slider-row"><div class="slider-top"><span>Acoustic Presence Level</span><span class="slider-val" id="valVol">65%</span></div><input type="range" class="tune-range" id="tuneVol" min="10" max="100" step="5" value="65" /></div>
+          <div class="toggle-row"><div><div style="font-weight:500;">Reduce Motion</div><div class="slider-hint">Replaces gaze sway with still opacity breath</div></div><button class="btn-secondary" id="btnReduceMotion" aria-pressed="false">Off</button></div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="section-head"><div><span class="mono-label">Design Contract</span><h2>Why this rhythm feels calm</h2></div></div>
+      <div class="principles-grid">
+        <div class="principle-card"><h3>Silence is a first-class state</h3><p>Showing a spinner 40 ms after a user finishes talking feels anxious and mechanical. Holding 350 ms of composed stillness matches human turn-taking and eliminates micro-flicker on fast replies.</p></div>
+        <div class="principle-card"><h3>Progress is semantic, not kinetic</h3><p>Orbiting dots lie—they spin at the exact same speed whether Oko is reading three files or stuck on a dead socket. Decoupling breath tempo from milestone beats lets you sense real progress at a glance.</p></div>
+        <div class="principle-card"><h3>Truthful deceleration over false optimism</h3><p>When a request stalls past 15 seconds, Oko slows down instead of speeding up. Amber light rises gently with elapsed time and a one-click retry—reserving red strictly for confirmed failures.</p></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const config = { graceMs: 350, bpm: 12, metronomeSec: 2.4, volume: 0.65, reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches, mode: 'v2', audioEnabled: false };
+      const SCENARIOS = {
+        snappy: { name: 'Snappy Turn', prompt: '"What time is my flight tomorrow?"', duration: 0.65, speakDuration: 2.6, beats: [], shoulderAt: (t) => (t < 0.35 ? '' : 'Checking'), answer: 'United 412 departs SFO at 8:40 AM tomorrow from Terminal 3.', stalled: false },
+        tool: { name: 'Tool & Lookup', prompt: '"Summarize Maya\'s latest email about the launch"', duration: 4.4, speakDuration: 3.4, beats: [{ at: 1.25, text: 'Searching mail from Maya', tag: 'mail' }, { at: 2.85, text: 'Reading thread · 4 messages', tag: 'read' }], shoulderAt: (t) => (t < 1.2 ? '' : (t < 2.8 ? 'Searching mail' : 'Reading thread')), answer: 'Maya moved the beta cut to Thursday at 2 PM and asked if the onboarding voice clips are final.', stalled: false },
+        deep: { name: 'Deep Reasoning', prompt: '"Compare our Q3 retention cohort with last spring"', duration: 14.5, speakDuration: 4.0, beats: [{ index: 0, text: 'Opening Q3 & Spring cohort tables', tag: 'read' }, { index: 1, text: 'Aligning 30-day active definitions', tag: 'compare' }, { index: 2, text: 'Weighing onboarding drop-off vs. Week 3', tag: 'think' }, { index: 3, text: 'Distilling the two main drivers', tag: 'think' }], shoulderAt: (t) => (t < 1.2 ? '' : t < 4.5 ? 'Comparing cohorts' : t < 10.0 ? 'Thinking deeply' : 'Shaping answer'), answer: 'Q3 retention is up 6.4 points at Day 30—mostly from faster first-turn setup, while Week 3 churn stayed flat.', stalled: false },
+        stalled: { name: 'Slow / Stalled', prompt: '"Pull the latest production logs from eu-west"', duration: 24.0, speakDuration: 0, beats: [{ at: 1.3, text: 'Connecting to eu-west log stream', tag: 'search' }, { at: 5.0, text: 'Waiting on remote gateway response', tag: 'think' }, { at: 15.2, text: 'Response is taking longer than usual', tag: 'warn' }], shoulderAt: (t) => (t < 1.2 ? '' : t < 5.0 ? 'Connecting' : t < 15.0 ? 'Waiting on host' : 'Still waiting'), answer: '', stalled: true }
+      };
+      function getScenarioBeats(scenario) { return scenario.beats.map((b) => ({ ...b, at: typeof b.index === 'number' ? +(1.3 + b.index * config.metronomeSec).toFixed(2) : b.at })); }
+      const sim = { scenarioKey: 'deep', phase: 'idle', elapsed: 0, speakElapsed: 0, playing: false, holdingMic: false, voiceLevel: 0, firedBeats: new Set(), sighPlayed: false, latchPlayed: false, inhalePlayed: false };
+      function updateClock() { document.getElementById('menubarClock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+      updateClock(); setInterval(updateClock, 30000);
+      class AcousticEngine {
+        constructor() { this.ctx = null; this.master = null; this.roomNodes = null; this.roomActive = false; }
+        ensure() { if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = config.volume; this.master.connect(this.ctx.destination); } if (this.ctx.state === 'suspended') this.ctx.resume(); this.master.gain.setTargetAtTime(config.volume, this.ctx.currentTime, 0.04); }
+        flashRow(id) { const el = document.getElementById('soundRow-' + id); if (!el) return; el.classList.add('firing'); setTimeout(() => el.classList.remove('firing'), 420); }
+        playLatch(force = false) { if (!force && !config.audioEnabled) return; this.ensure(); this.flashRow('latch'); const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(195, now); osc.frequency.exponentialRampToValueAtTime(118, now + 0.065); gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(0.14, now + 0.008); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09); osc.connect(gain); gain.connect(this.master); osc.start(now); osc.stop(now + 0.1); }
+        playInhale(force = false) { if (!force && !config.audioEnabled) return; this.ensure(); this.flashRow('inhale'); const now = this.ctx.currentTime, dur = 0.24, bufSize = Math.floor(this.ctx.sampleRate * dur), buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate), data = buf.getChannelData(0); let b0 = 0, b1 = 0; for (let i = 0; i < bufSize; i++) { const w = Math.random() * 2 - 1; b0 = 0.96 * b0 + w * 0.04; b1 = 0.85 * b1 + w * 0.15; data[i] = (b0 + b1) * 0.5; } const src = this.ctx.createBufferSource(); src.buffer = buf; const filter = this.ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.setValueAtTime(620, now); filter.frequency.exponentialRampToValueAtTime(1180, now + dur); filter.Q.value = 1.8; const gain = this.ctx.createGain(); gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(0.13, now + dur * 0.62); gain.gain.exponentialRampToValueAtTime(0.0001, now + dur); src.connect(filter); filter.connect(gain); gain.connect(this.master); src.start(now); }
+        playBeat(stepIndex = 0, force = false) { if (!force && !config.audioEnabled) return; this.ensure(); this.flashRow('beat'); const notes = [329.63, 392.00, 440.00, 523.25], freq = notes[stepIndex % notes.length], now = this.ctx.currentTime, osc = this.ctx.createOscillator(), over = this.ctx.createOscillator(), gain = this.ctx.createGain(), overGain = this.ctx.createGain(); osc.type = 'sine'; over.type = 'triangle'; osc.frequency.setValueAtTime(freq, now); over.frequency.setValueAtTime(freq * 2, now); overGain.gain.value = 0.12; gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(0.095, now + 0.012); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34); osc.connect(gain); over.connect(overGain); overGain.connect(gain); gain.connect(this.master); osc.start(now); over.start(now); osc.stop(now + 0.36); over.stop(now + 0.36); }
+        playSigh(force = false) { if (!force && !config.audioEnabled) return; this.ensure(); this.flashRow('sigh'); const now = this.ctx.currentTime; [392.0, 261.63].forEach((freq, idx) => { const t0 = now + idx * 0.22, osc = this.ctx.createOscillator(), gain = this.ctx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t0); gain.gain.setValueAtTime(0.0001, t0); gain.gain.linearRampToValueAtTime(0.075, t0 + 0.04); gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55); osc.connect(gain); gain.connect(this.master); osc.start(t0); osc.stop(t0 + 0.6); }); }
+        startRoomTone(force = false) { if (!force && !config.audioEnabled) return; if (this.roomActive) return; this.ensure(); this.flashRow('roomtone'); const now = this.ctx.currentTime, osc1 = this.ctx.createOscillator(), osc2 = this.ctx.createOscillator(), lfo = this.ctx.createOscillator(), lfoGain = this.ctx.createGain(), filter = this.ctx.createBiquadFilter(), bedGain = this.ctx.createGain(); osc1.type = 'sine'; osc2.type = 'triangle'; osc1.frequency.value = 108; osc2.frequency.value = 162; filter.type = 'lowpass'; filter.frequency.value = 260; lfo.type = 'sine'; lfo.frequency.value = config.bpm / 60; lfoGain.gain.value = 0.018; bedGain.gain.setValueAtTime(0.0001, now); bedGain.gain.linearRampToValueAtTime(0.045, now + 0.9); lfo.connect(lfoGain); lfoGain.connect(bedGain.gain); osc1.connect(filter); osc2.connect(filter); filter.connect(bedGain); bedGain.connect(this.master); osc1.start(now); osc2.start(now); lfo.start(now); this.roomNodes = { osc1, osc2, lfo, bedGain }; this.roomActive = true; }
+        updateRoomTempo() { if (this.roomActive && this.roomNodes && this.ctx) this.roomNodes.lfo.frequency.setTargetAtTime(config.bpm / 60, this.ctx.currentTime, 0.15); }
+        stopRoomTone() { if (!this.roomActive || !this.roomNodes || !this.ctx) return; const now = this.ctx.currentTime, { osc1, osc2, lfo, bedGain } = this.roomNodes; bedGain.gain.cancelScheduledValues(now); bedGain.gain.setTargetAtTime(0.0001, now, 0.12); setTimeout(() => { try { osc1.stop(); osc2.stop(); lfo.stop(); } catch (_) {} }, 450); this.roomNodes = null; this.roomActive = false; }
+      }
+      const audio = new AcousticEngine();
+      function getZone(elapsedSec) { const grace = config.graceMs / 1000; if (elapsedSec < grace) return 0; if (elapsedSec < 1.2) return 1; if (elapsedSec < 4.5) return 2; if (elapsedSec < 15.0) return 3; return 4; }
+      const ZONE_NAMES = ['Zone 0 · Grace Silence', 'Zone 1 · The Inhale', 'Zone 2 · Active Cadence', 'Zone 3 · Deep Contemplation', 'Zone 4 · Truthful Patience'];
+      const eyeState = { gx: 0, gy: 0, targetGx: 0, targetGy: 0, blink: 0, nextBlink: 2.2, breathPhase: 0, v1Angle: 0, nodOffset: 0 };
+      function drawEyes(canvas, nowSec, scale = 1) {
+        const ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height; ctx.clearRect(0, 0, W, H);
+        const cx = W / 2, cy = H / 2, baseH = 54 * scale, baseW = baseH * 0.62, baseGap = baseW * 1.1;
+        const zone = sim.phase === 'waiting' ? getZone(sim.elapsed) : -1, isAmber = sim.phase === 'waiting' && zone === 4, breath = Math.sin(eyeState.breathPhase);
+        if (config.mode === 'v1' && sim.phase === 'waiting') {
+          const r = 16 * scale, orbitX = 24 * scale, a = eyeState.v1Angle;
+          for (let i = 0; i < 2; i++) { const ang = a + i * Math.PI; ctx.fillStyle = '#F4F3EE'; ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * orbitX, cy + Math.sin(ang) * (5 * scale), r * (0.92 + 0.08 * Math.sin(ang)), 0, Math.PI * 2); ctx.fill(); }
+          return;
+        }
+        let fillStyle = '#F4F3EE';
+        if (isAmber) { const grad = ctx.createLinearGradient(0, cy + baseH * 0.7, 0, cy - baseH * 0.7); grad.addColorStop(0, '#FF8B4A'); grad.addColorStop(0.5 + 0.14 * Math.sin(nowSec * 1.1), '#F5B04C'); grad.addColorStop(1, '#FFE08F'); fillStyle = grad; }
+        let hScale = 1.0, wScale = 1.0, lidClose = eyeState.blink, offsetY = eyeState.nodOffset * scale, asym = 0;
+        if (sim.phase === 'listening') { hScale = 1.04 + sim.voiceLevel * 0.18; wScale = 1.02 - sim.voiceLevel * 0.05; offsetY -= (3 + sim.voiceLevel * 5) * scale; }
+        else if (sim.phase === 'speaking') { const syl = 0.5 + 0.5 * Math.sin(nowSec * 16.5) * Math.sin(nowSec * 4.3); hScale = 0.96 + syl * 0.24; wScale = 1.02 - syl * 0.06; }
+        else if (sim.phase === 'waiting') {
+          if (zone === 1) { hScale = 1.06 + 0.03 * breath; wScale = 0.95; offsetY -= 4 * scale; }
+          else if (zone === 2) { hScale = 0.98 + 0.04 * breath; wScale = 1.02; asym = 0.06; }
+          else if (zone === 3) { hScale = 0.94 + 0.06 * breath; wScale = 0.96; asym = 0.13; lidClose = Math.max(lidClose, 0.08); }
+          else if (zone === 4) { hScale = 0.88 + 0.04 * breath; wScale = 1.04; lidClose = Math.max(lidClose, 0.18); offsetY += 3 * scale; }
+        } else hScale = 1.0 + 0.025 * breath;
+        const gx = config.reducedMotion ? 0 : eyeState.gx, gy = config.reducedMotion ? 0 : eyeState.gy;
+        [-1, 1].forEach((side) => {
+          const persp = 1 - side * gx * 0.16, asymFactor = side > 0 ? (1 - asym) : (1 + asym * 0.45);
+          const ew = baseW * wScale * persp * (0.94 + 0.06 * asymFactor), eh = Math.max(5 * scale, baseH * hScale * asymFactor * (1 - lidClose * 0.88));
+          ctx.save(); ctx.translate(cx + side * (baseGap * 0.5 + baseW * 0.48) + gx * (18 * scale), cy + gy * (14 * scale) + offsetY + (lidClose * 6 * scale));
+          if (!config.reducedMotion && sim.phase === 'waiting' && zone === 3) ctx.rotate(gx * 0.08);
+          ctx.fillStyle = fillStyle; ctx.beginPath(); ctx.roundRect(-ew / 2, -eh / 2, ew, eh, Math.min(ew, eh) * 0.48); ctx.fill(); ctx.restore();
+        });
+      }
+      function drawWave(nowSec) {
+        const canvas = document.getElementById('waveCanvas'), ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height, mid = H / 2, zone = sim.phase === 'waiting' ? getZone(sim.elapsed) : -1;
+        ctx.clearRect(0, 0, W, H); ctx.strokeStyle = 'rgba(244, 243, 238, 0.10)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(W, mid); ctx.stroke();
+        let amp = 4, freq = 0.008, speed = 1.4, color = 'rgba(244, 243, 238, 0.45)';
+        if (config.mode === 'v1' && sim.phase === 'waiting') { amp = 14; freq = 0.026; speed = 6.2; color = 'rgba(244, 243, 238, 0.42)'; }
+        else if (sim.phase === 'listening') { amp = 6 + sim.voiceLevel * 28; freq = 0.022; speed = 7.5; color = 'rgba(244, 243, 238, 0.85)'; }
+        else if (sim.phase === 'speaking') { amp = 18; freq = 0.024; speed = 8.0; color = 'rgba(244, 243, 238, 0.9)'; }
+        else if (sim.phase === 'waiting') {
+          if (zone === 0) { amp = 1.2; freq = 0.006; speed = 0.6; color = 'rgba(244, 243, 238, 0.22)'; }
+          else if (zone === 1) { amp = 8; freq = 0.011; speed = 2.0; color = 'rgba(244, 243, 238, 0.58)'; }
+          else if (zone === 2) { amp = 12; freq = 0.014; speed = 2.6; color = 'rgba(244, 243, 238, 0.72)'; }
+          else if (zone === 3) { amp = 15; freq = 0.009; speed = (config.bpm / 60) * Math.PI * 2; color = 'rgba(244, 243, 238, 0.66)'; }
+          else { amp = 7; freq = 0.007; speed = 0.9; color = 'rgba(242, 178, 92, 0.78)'; }
+        }
+        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+        for (let x = 0; x <= W; x += 4) { const env = Math.sin((x / W) * Math.PI), y = mid + Math.sin(x * freq - nowSec * speed) * amp * env + Math.sin(x * freq * 1.9 + nowSec * speed * 0.6) * (amp * 0.25) * env; if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        ctx.stroke();
+      }
+      const elNotch = document.getElementById('notchShell'), elShoulderStatus = document.getElementById('shoulderStatus'), elShoulderTimer = document.getElementById('shoulderTimer'), elBreathLine = document.getElementById('breathLine'), elBreathFill = document.getElementById('breathLineFill');
+      const elDrawerPrompt = document.getElementById('drawerPrompt'), elDrawerZone = document.getElementById('drawerZoneBadge'), elThoughtBeats = document.getElementById('thoughtBeats'), elDrawerAnswer = document.getElementById('drawerAnswer'), elBtnRetry = document.getElementById('btnDrawerRetry');
+      const elMetaZone = document.getElementById('metaZone'), elMetaElapsed = document.getElementById('metaElapsed'), elMetaCadence = document.getElementById('metaCadence'), elMetaAudio = document.getElementById('metaAudio'), elScrub = document.getElementById('timelineScrubber'), elScrubTime = document.getElementById('scrubTime'), elScrubZone = document.getElementById('scrubZoneLabel');
+      function renderThoughtBeats(elapsedSec, scenario) {
+        const visible = getScenarioBeats(scenario).filter((b) => elapsedSec >= b.at);
+        if (elThoughtBeats.childElementCount !== visible.length) {
+          elThoughtBeats.innerHTML = '';
+          visible.forEach((b, idx) => { const isLast = idx === visible.length - 1, row = document.createElement('div'); row.className = 'thought-beat ' + (b.tag === 'warn' ? 'warn' : (isLast && sim.phase === 'waiting' ? 'current' : 'done')); row.innerHTML = `<span class="beat-pip"></span><span>${b.text}</span><span class="beat-time">${b.at.toFixed(1)}s</span>`; elThoughtBeats.appendChild(row); });
+        } else if (visible.length > 0 && sim.phase === 'speaking') elThoughtBeats.querySelectorAll('.thought-beat.current').forEach((n) => { n.classList.remove('current'); n.classList.add('done'); });
+      }
+      function syncUI() {
+        const scenario = SCENARIOS[sim.scenarioKey]; elDrawerPrompt.textContent = scenario.prompt;
+        const activeZone = sim.phase === 'waiting' ? getZone(sim.elapsed) : -1;
+        document.querySelectorAll('.zone-tile').forEach((tile) => tile.classList.toggle('active', Number(tile.dataset.zone) === activeZone));
+        elScrub.value = Math.min(24, sim.elapsed); elScrubTime.textContent = sim.elapsed.toFixed(2) + ' s'; elMetaElapsed.textContent = sim.elapsed.toFixed(2) + ' s';
+        if (sim.phase === 'idle') { elNotch.dataset.size = 'bare'; elShoulderStatus.textContent = ''; elShoulderStatus.className = 'shoulder-status'; elShoulderTimer.textContent = ''; elBreathLine.className = 'breath-line'; elDrawerAnswer.classList.remove('visible'); elBtnRetry.style.display = 'none'; elMetaZone.textContent = 'Idle'; elScrubZone.textContent = 'Idle'; elMetaCadence.textContent = '14 bpm'; elMetaAudio.textContent = 'Silent'; return; }
+        if (sim.phase === 'listening') { elNotch.dataset.size = 'shoulder'; elShoulderStatus.textContent = 'Listening'; elShoulderStatus.className = 'shoulder-status'; elShoulderTimer.textContent = ''; elBreathLine.className = 'breath-line visible'; elMetaZone.textContent = 'Listening'; elScrubZone.textContent = 'User speaking'; elMetaCadence.textContent = 'Live mic'; elMetaAudio.textContent = 'Capturing'; return; }
+        if (sim.phase === 'interrupted') { elNotch.dataset.size = 'shoulder'; elShoulderStatus.textContent = 'Paused'; elShoulderStatus.className = 'shoulder-status muted'; elShoulderTimer.textContent = ''; elBreathLine.className = 'breath-line'; elMetaZone.textContent = 'Interrupted'; elScrubZone.textContent = 'Clean stop (never red)'; elMetaAudio.textContent = 'Ducked'; return; }
+        if (sim.phase === 'speaking') { elNotch.dataset.size = 'expanded'; elShoulderStatus.textContent = 'Answering'; elShoulderStatus.className = 'shoulder-status'; elShoulderTimer.textContent = ''; elBreathLine.className = 'breath-line'; elDrawerZone.textContent = 'Exhale · Speaking'; elDrawerAnswer.textContent = scenario.answer; elDrawerAnswer.classList.add('visible'); elBtnRetry.style.display = 'none'; renderThoughtBeats(sim.elapsed, scenario); elMetaZone.textContent = 'Speaking'; elScrubZone.textContent = 'Answering'; elMetaCadence.textContent = 'Voice'; elMetaAudio.textContent = 'Bed ducked'; return; }
+        const zone = activeZone; elMetaZone.textContent = config.mode === 'v1' ? 'v1 Spinner' : ZONE_NAMES[zone].replace(/^Zone \d · /, ''); elScrubZone.textContent = config.mode === 'v1' ? 'v1 Constant Loop' : ZONE_NAMES[zone]; elDrawerZone.textContent = config.mode === 'v1' ? 'v1 · Generic Loading' : ZONE_NAMES[zone]; elDrawerAnswer.classList.remove('visible');
+        if (config.mode === 'v1') { elNotch.dataset.size = 'shoulder'; elShoulderStatus.textContent = 'Thinking…'; elShoulderStatus.className = 'shoulder-status muted'; elShoulderTimer.textContent = ''; elBreathLine.className = 'breath-line'; elMetaCadence.textContent = '75 rpm loop'; elMetaAudio.textContent = 'Dead air'; return; }
+        if (zone === 0) { elNotch.dataset.size = 'bare'; elShoulderStatus.textContent = ''; elShoulderStatus.className = 'shoulder-status'; elShoulderTimer.textContent = ''; elBreathLine.className = 'breath-line'; elMetaCadence.textContent = 'Still (grace)'; elMetaAudio.textContent = 'Pure silence'; }
+        else if (zone === 1) { elNotch.dataset.size = 'bare'; elShoulderStatus.textContent = ''; elShoulderStatus.className = 'shoulder-status'; elShoulderTimer.textContent = ''; elBreathLine.className = 'breath-line visible'; elMetaCadence.textContent = 'Inhale lift'; elMetaAudio.textContent = config.audioEnabled ? 'Latch + breath' : 'Muted'; }
+        else if (zone === 2) { elNotch.dataset.size = scenario.beats.length > 0 ? 'expanded' : 'shoulder'; elShoulderStatus.textContent = scenario.shoulderAt(sim.elapsed) || 'Working'; elShoulderStatus.className = 'shoulder-status'; elShoulderTimer.textContent = ''; elBreathLine.className = 'breath-line visible'; elBtnRetry.style.display = 'none'; renderThoughtBeats(sim.elapsed, scenario); elMetaCadence.textContent = `${config.bpm + 2} bpm`; elMetaAudio.textContent = config.audioEnabled ? 'Milestone beats' : 'Muted'; }
+        else if (zone === 3) { elNotch.dataset.size = 'expanded'; elShoulderStatus.textContent = scenario.shoulderAt(sim.elapsed) || 'Thinking deeply'; elShoulderStatus.className = 'shoulder-status'; elShoulderTimer.textContent = ''; elBreathLine.className = 'breath-line visible'; elBtnRetry.style.display = 'none'; renderThoughtBeats(sim.elapsed, scenario); elMetaCadence.textContent = `${config.bpm} bpm · 9 blinks/m`; elMetaAudio.textContent = config.audioEnabled ? '108 Hz room-tone' : 'Muted'; }
+        else { elNotch.dataset.size = 'expanded'; elShoulderStatus.textContent = 'Still waiting'; elShoulderStatus.className = 'shoulder-status amber'; elShoulderTimer.textContent = `${Math.floor(sim.elapsed)}s`; elBreathLine.className = 'breath-line visible amber'; elBtnRetry.style.display = 'inline-block'; renderThoughtBeats(sim.elapsed, scenario); elMetaCadence.textContent = `${Math.max(6, Math.round(config.bpm * 0.6))} bpm (slowed)`; elMetaAudio.textContent = config.audioEnabled ? 'Slow sigh' : 'Muted'; }
+      }
+      function resetTurnState() { sim.elapsed = 0; sim.speakElapsed = 0; sim.firedBeats.clear(); sim.sighPlayed = false; sim.latchPlayed = false; sim.inhalePlayed = false; elThoughtBeats.innerHTML = ''; elDrawerAnswer.classList.remove('visible'); audio.stopRoomTone(); }
+      function startScenario(key) { sim.scenarioKey = key; document.querySelectorAll('.scenario-btn').forEach((b) => b.classList.toggle('active', b.dataset.scenario === key)); document.getElementById('playLabel').textContent = 'Play ' + SCENARIOS[key].name; resetTurnState(); sim.phase = 'waiting'; sim.playing = true; document.getElementById('playIcon').textContent = '❚❚'; syncUI(); }
+      function stopPlayback(newPhase = 'interrupted') { sim.playing = false; sim.phase = newPhase; audio.stopRoomTone(); document.getElementById('playIcon').textContent = '▶'; syncUI(); }
+      document.querySelectorAll('.scenario-btn').forEach((btn) => btn.addEventListener('click', () => startScenario(btn.dataset.scenario)));
+      document.getElementById('btnPlayTurn').addEventListener('click', () => { if (sim.playing) { sim.playing = false; audio.stopRoomTone(); document.getElementById('playIcon').textContent = '▶'; } else { if (sim.phase === 'idle' || sim.phase === 'speaking' || sim.phase === 'interrupted') startScenario(sim.scenarioKey); else { sim.playing = true; document.getElementById('playIcon').textContent = '❚❚'; } } });
+      const btnSpeak = document.getElementById('btnHoldSpeak');
+      function beginListening() { if (sim.holdingMic) return; sim.holdingMic = true; sim.playing = false; resetTurnState(); sim.phase = 'listening'; btnSpeak.classList.add('recording'); document.getElementById('playIcon').textContent = '▶'; syncUI(); }
+      function endListening() { if (!sim.holdingMic) return; sim.holdingMic = false; btnSpeak.classList.remove('recording'); startScenario(sim.scenarioKey); }
+      btnSpeak.addEventListener('pointerdown', (e) => { e.preventDefault(); beginListening(); }); window.addEventListener('pointerup', endListening);
+      window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); beginListening(); } else if (e.code === 'Escape') stopPlayback('interrupted'); });
+      window.addEventListener('keyup', (e) => { if (e.code === 'Space') { e.preventDefault(); endListening(); } });
+      document.getElementById('btnInterrupt').addEventListener('click', () => stopPlayback('interrupted'));
+      document.getElementById('btnDrawerInterrupt').addEventListener('click', () => stopPlayback('interrupted'));
+      elBtnRetry.addEventListener('click', () => startScenario('tool'));
+      const btnAudio = document.getElementById('btnAudioToggle');
+      btnAudio.addEventListener('click', () => { config.audioEnabled = !config.audioEnabled; btnAudio.classList.toggle('on', config.audioEnabled); btnAudio.setAttribute('aria-pressed', String(config.audioEnabled)); document.getElementById('audioToggleText').textContent = config.audioEnabled ? 'Sound On' : 'Sound Off'; document.getElementById('menubarAudioState').textContent = config.audioEnabled ? 'Acoustic cues on' : 'Audio muted'; if (config.audioEnabled) audio.playLatch(true); else audio.stopRoomTone(); syncUI(); });
+      const btnV2 = document.getElementById('modeV2'), btnV1 = document.getElementById('modeV1');
+      function setMode(m) { config.mode = m; btnV2.classList.toggle('active', m === 'v2'); btnV1.classList.toggle('active', m === 'v1'); btnV2.setAttribute('aria-selected', String(m === 'v2')); btnV1.setAttribute('aria-selected', String(m === 'v1')); document.getElementById('specimenModeLabel').textContent = m === 'v2' ? 'v2 · Breath & Latency Choreography' : 'v1 · Constant Orbiting Spinner'; if (m === 'v1') audio.stopRoomTone(); syncUI(); }
+      btnV2.addEventListener('click', () => setMode('v2')); btnV1.addEventListener('click', () => setMode('v1'));
+      elScrub.addEventListener('input', () => { sim.playing = false; document.getElementById('playIcon').textContent = '▶'; audio.stopRoomTone(); sim.phase = 'waiting'; sim.elapsed = parseFloat(elScrub.value); if (sim.elapsed >= 15 && sim.scenarioKey !== 'stalled') { sim.scenarioKey = 'stalled'; document.querySelectorAll('.scenario-btn').forEach((b) => b.classList.toggle('active', b.dataset.scenario === 'stalled')); } elThoughtBeats.innerHTML = ''; syncUI(); });
+      document.querySelectorAll('.zone-tile').forEach((tile) => tile.addEventListener('click', () => { const jump = parseFloat(tile.dataset.jump); sim.playing = false; document.getElementById('playIcon').textContent = '▶'; audio.stopRoomTone(); sim.phase = 'waiting'; sim.elapsed = jump; if (jump >= 15) sim.scenarioKey = 'stalled'; else if (jump >= 4.5) sim.scenarioKey = 'deep'; else if (jump >= 1.2) sim.scenarioKey = 'tool'; document.querySelectorAll('.scenario-btn').forEach((b) => b.classList.toggle('active', b.dataset.scenario === sim.scenarioKey)); elThoughtBeats.innerHTML = ''; syncUI(); }));
+      document.querySelectorAll('.audition-btn').forEach((btn) => btn.addEventListener('click', () => { const s = btn.dataset.sound; if (s === 'latch') audio.playLatch(true); if (s === 'inhale') audio.playInhale(true); if (s === 'beat') audio.playBeat(Math.floor(Math.random() * 4), true); if (s === 'sigh') audio.playSigh(true); if (s === 'roomtone') { audio.startRoomTone(true); setTimeout(() => { if (!sim.playing) audio.stopRoomTone(); }, 2100); } }));
+      document.getElementById('tuneGrace').addEventListener('input', (e) => { config.graceMs = Number(e.target.value); document.getElementById('valGrace').textContent = `${config.graceMs} ms`; syncUI(); });
+      document.getElementById('tuneBpm').addEventListener('input', (e) => { config.bpm = Number(e.target.value); document.getElementById('valBpm').textContent = `${config.bpm} bpm`; audio.updateRoomTempo(); syncUI(); });
+      document.getElementById('tuneMetronome').addEventListener('input', (e) => { config.metronomeSec = Number(e.target.value); document.getElementById('valMetronome').textContent = `${config.metronomeSec.toFixed(1)} s`; elThoughtBeats.innerHTML = ''; syncUI(); });
+      document.getElementById('tuneVol').addEventListener('input', (e) => { config.volume = Number(e.target.value) / 100; document.getElementById('valVol').textContent = `${e.target.value}%`; if (audio.master && audio.ctx) audio.master.gain.setTargetAtTime(config.volume, audio.ctx.currentTime, 0.05); });
+      const btnRM = document.getElementById('btnReduceMotion'); btnRM.addEventListener('click', () => { config.reducedMotion = !config.reducedMotion; btnRM.classList.toggle('on', config.reducedMotion); btnRM.setAttribute('aria-pressed', String(config.reducedMotion)); btnRM.textContent = config.reducedMotion ? 'On' : 'Off'; });
+      const notchCanvas = document.getElementById('notchEyesCanvas'), bigCanvas = document.getElementById('bigEyesCanvas');
+      let lastTs = performance.now();
+      function tick(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts; const nowSec = ts / 1000;
+        if (sim.phase === 'listening') sim.voiceLevel += (0.25 + 0.55 * Math.abs(Math.sin(nowSec * 5.2) * Math.cos(nowSec * 2.7)) - sim.voiceLevel) * Math.min(1, dt * 14);
+        else sim.voiceLevel *= Math.max(0, 1 - dt * 10);
+        if (sim.playing) {
+          const scenario = SCENARIOS[sim.scenarioKey];
+          if (sim.phase === 'waiting') {
+            sim.elapsed += dt; const zone = getZone(sim.elapsed);
+            if (config.mode === 'v2') {
+              if (sim.elapsed >= config.graceMs / 1000 && !sim.latchPlayed) { sim.latchPlayed = true; audio.playLatch(); }
+              if (sim.elapsed >= (config.graceMs / 1000) + 0.16 && !sim.inhalePlayed) { sim.inhalePlayed = true; audio.playInhale(); }
+              getScenarioBeats(scenario).forEach((b, idx) => { if (sim.elapsed >= b.at && !sim.firedBeats.has(idx)) { sim.firedBeats.add(idx); if (b.tag === 'warn') audio.playSigh(); else { audio.playBeat(idx); eyeState.nodOffset = 4.5; } } });
+              if (zone === 3) audio.startRoomTone();
+              else if (zone === 4) { audio.stopRoomTone(); if (!sim.sighPlayed) { sim.sighPlayed = true; audio.playSigh(); } }
+            }
+            if (sim.elapsed >= scenario.duration) { if (scenario.stalled) { sim.elapsed = scenario.duration; sim.playing = false; document.getElementById('playIcon').textContent = '▶'; } else { audio.stopRoomTone(); sim.phase = 'speaking'; sim.speakElapsed = 0; } }
+            syncUI();
+          } else if (sim.phase === 'speaking') { sim.speakElapsed += dt; if (sim.speakElapsed >= scenario.speakDuration) { sim.playing = false; document.getElementById('playIcon').textContent = '▶'; syncUI(); } }
+        }
+        const zone = sim.phase === 'waiting' ? getZone(sim.elapsed) : -1;
+        let tempoBpm = config.bpm; if (zone === 2) tempoBpm = config.bpm + 2; if (zone === 4) tempoBpm = Math.max(6, config.bpm * 0.6);
+        eyeState.breathPhase += dt * (tempoBpm / 60) * Math.PI * 2; eyeState.v1Angle += dt * Math.PI * 2.5; eyeState.nodOffset *= Math.max(0, 1 - dt * 9);
+        if (sim.phase === 'waiting' && config.mode === 'v2') {
+          if (zone === 0) { eyeState.targetGx = 0; eyeState.targetGy = 0; } else if (zone === 1) { eyeState.targetGx = 0; eyeState.targetGy = -0.35; }
+          else if (zone === 2) { eyeState.targetGx = Math.sin(nowSec * 1.15) * 0.45; eyeState.targetGy = -0.12; }
+          else if (zone === 3) { eyeState.targetGx = Math.sin(nowSec * 0.42) * 0.58; eyeState.targetGy = -0.58; }
+          else { eyeState.targetGx = 0; eyeState.targetGy = 0.08; }
+        } else if (sim.phase === 'listening') { eyeState.targetGx = 0; eyeState.targetGy = -0.08; }
+        else { eyeState.targetGx = Math.sin(nowSec * 0.35) * 0.12; eyeState.targetGy = 0; }
+        eyeState.gx += (eyeState.targetGx - eyeState.gx) * Math.min(1, dt * 6); eyeState.gy += (eyeState.targetGy - eyeState.gy) * Math.min(1, dt * 6);
+        eyeState.nextBlink -= dt; if (eyeState.nextBlink <= 0) { eyeState.blink = 1; eyeState.nextBlink = zone === 3 ? (5.2 + Math.random() * 3.0) : (2.8 + Math.random() * 2.4); }
+        if (eyeState.blink > 0) eyeState.blink = Math.max(0, eyeState.blink - dt * 7.5);
+        const bNorm = 0.5 + 0.5 * Math.sin(eyeState.breathPhase); elBreathFill.style.transform = `scaleX(${0.28 + bNorm * 0.58})`; elBreathFill.style.opacity = String(0.28 + bNorm * 0.55);
+        drawEyes(notchCanvas, nowSec, 0.34); drawEyes(bigCanvas, nowSec, 1.45); drawWave(nowSec);
+        requestAnimationFrame(tick);
+      }
+      sim.phase = 'waiting'; sim.elapsed = 6.9; syncUI(); requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

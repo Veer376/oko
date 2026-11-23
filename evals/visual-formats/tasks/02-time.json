@@ -1,0 +1,17 @@
+{
+  "id": "02",
+  "title": "Time somewhere else",
+  "say": "What time is it in Tokyo?",
+  "screen": "desktop",
+  "given": [
+    "Local time: Monday 23 November 2026, 3:40 pm in London."
+  ],
+  "needs": [
+    "none"
+  ],
+  "good_answer": "One spoken line: 12:40 am, already Tuesday. No visual.",
+  "used_in": [
+    "Q5"
+  ],
+  "how_often": null
+}

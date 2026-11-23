@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oko v2 — Model &amp; Thinking-Depth Picker</title>
+  <meta name="v2-pillar" content="Composer & Conversation">
+  <meta name="v2-title" content="Aperture Dial — Unified Model &amp; Thinking-Depth Picker">
+  <meta name="v2-summary" content="Unifies model selection and reasoning depth into one tactile detent instrument anchored to the composer, with direct-on-chip scrubbing, per-model depth memory, and live eye telemetry.">
+  <style>
+    :root {
+      --canvas: #000000; --surface: #0D0D0E; --surface-elevated: #141413; --popover-bg: rgba(13, 13, 14, 0.88); --composer-top: #161616; --composer-bottom: #0A0A0A;
+      --ink: #F4F3EE; --ink-56: rgba(244, 243, 238, 0.56); --ink-30: rgba(244, 243, 238, 0.30); --ink-14: rgba(244, 243, 238, 0.14); --ink-10: rgba(244, 243, 238, 0.10); --ink-08: rgba(244, 243, 238, 0.08); --ink-05: rgba(244, 243, 238, 0.05);
+      --secondary: #ABAAA7; --faint: #898885; --border: #272726; --line: #1A1A19; --tint: #141413; --control-fill: #222221; --control-tint: #8F8E89;
+      --warning: #F2B25C; --warning-soft: rgba(242, 178, 92, 0.14); --error: #FF6A6A; --error-soft: rgba(255, 106, 106, 0.14); --success: #71D69A; --success-soft: rgba(113, 214, 154, 0.14);
+      --on-solid: #000000; --shadow-popover: 0 22px 54px rgba(0, 0, 0, 0.72), 0 2px 10px rgba(0, 0, 0, 0.5); --shadow-panel: 0 30px 90px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--border);
+      --stage-grid: rgba(244, 243, 238, 0.035); --rail-track: rgba(244, 243, 238, 0.09); --rail-fill: #F4F3EE; --thumb-bg: #F4F3EE; --thumb-ink: #000000;
+      --radius-panel: 22px; --radius-popover: 16px; --radius-card: 12px; --radius-control: 9px;
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+      --ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1); --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --t-feedback: 160ms;
+    }
+    html[data-theme="light"] {
+      --canvas: #FBFAF7; --surface: #FFFFFF; --surface-elevated: #F2F1EC; --popover-bg: rgba(255, 255, 255, 0.92); --composer-top: #FFFFFF; --composer-bottom: #F4F3EE;
+      --ink: #0B0B0C; --ink-56: rgba(11, 11, 12, 0.56); --ink-30: rgba(11, 11, 12, 0.30); --ink-14: rgba(11, 11, 12, 0.14); --ink-10: rgba(11, 11, 12, 0.10); --ink-08: rgba(11, 11, 12, 0.08); --ink-05: rgba(11, 11, 12, 0.045);
+      --secondary: #5E5D59; --faint: #7A7974; --border: #DDDCD6; --line: #E9E8E2; --tint: #F2F1EC; --control-fill: #E8E7E1; --control-tint: #6E6D68;
+      --warning: #A3630C; --warning-soft: rgba(163, 99, 12, 0.11); --error: #BE3441; --error-soft: rgba(190, 52, 65, 0.11); --success: #247246; --success-soft: rgba(36, 114, 70, 0.11);
+      --on-solid: #FBFAF7; --shadow-popover: 0 20px 48px rgba(11, 11, 12, 0.14), 0 2px 8px rgba(11, 11, 12, 0.07); --shadow-panel: 0 24px 64px rgba(11, 11, 12, 0.10), 0 0 0 1px var(--border);
+      --stage-grid: rgba(11, 11, 12, 0.04); --rail-track: rgba(11, 11, 12, 0.10); --rail-fill: #0B0B0C; --thumb-bg: #0B0B0C; --thumb-ink: #FBFAF7;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100vh; background: var(--canvas); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; transition: background 240ms var(--ease-out), color 240ms var(--ease-out); }
+    body { background-image: radial-gradient(circle at 1px 1px, var(--stage-grid) 1px, transparent 0); background-size: 24px 24px; display: flex; flex-direction: column; }
+    :focus-visible { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+    .studio-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--canvas) 82%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); position: sticky; top: 0; z-index: 40; }
+    .studio-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .studio-pillar { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--secondary); padding: 3px 8px; border-radius: 6px; background: var(--tint); border: 1px solid var(--border); white-space: nowrap; }
+    .studio-title { font-size: 14px; font-weight: 550; letter-spacing: -0.015em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .studio-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .seg-group { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--tint); border: 1px solid var(--border); gap: 2px; }
+    .seg-btn { appearance: none; border: 0; background: transparent; color: var(--secondary); font-family: var(--font-sans); font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 7px; cursor: pointer; transition: background var(--t-feedback) ease, color var(--t-feedback) ease, transform var(--t-feedback) var(--ease-spring); white-space: nowrap; }
+    .seg-btn:hover { color: var(--ink); background: var(--ink-08); } .seg-btn:active { transform: scale(0.95); } .seg-btn.active { background: var(--ink); color: var(--on-solid); }
+    .icon-toggle { appearance: none; border: 1px solid var(--border); background: var(--tint); color: var(--secondary); height: 30px; padding: 0 10px; border-radius: 9px; font-family: var(--font-sans); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: background var(--t-feedback) ease, color var(--t-feedback) ease, transform var(--t-feedback) var(--ease-spring), border-color var(--t-feedback) ease; }
+    .icon-toggle:hover { background: var(--ink-08); color: var(--ink); } .icon-toggle:active { transform: scale(0.94); } .icon-toggle.active { color: var(--ink); border-color: var(--ink-30); }
+    .workspace { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; max-width: 1180px; width: 100%; margin: 0 auto; padding: 28px 24px 40px; align-items: start; }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+    .stage-column { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .stage-caption { width: 100%; max-width: 500px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--faint); padding: 0 4px; }
+    .kbd { font-family: var(--font-mono); font-size: 11px; color: var(--secondary); background: var(--tint); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; line-height: 1.4; }
+    .oko-panel { width: 100%; max-width: 500px; min-height: 620px; background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-panel); display: flex; flex-direction: column; position: relative; overflow: visible; transition: background 240ms var(--ease-out), box-shadow 240ms var(--ease-out); }
+    .panel-notch { background: #000000; color: #F4F3EE; border-radius: var(--radius-panel) var(--radius-panel) 0 0; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(244, 243, 238, 0.08); }
+    .notch-left { display: flex; align-items: center; gap: 12px; } .eyes-stage { width: 44px; height: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .notch-status { display: flex; flex-direction: column; gap: 1px; } .notch-status-primary { font-size: 13px; font-weight: 500; color: #F4F3EE; letter-spacing: -0.01em; } .notch-status-sub { font-size: 11px; font-family: var(--font-mono); color: rgba(244, 243, 238, 0.56); }
+    .notch-right { display: flex; align-items: center; gap: 8px; }
+    .notch-pill { font-size: 11px; font-family: var(--font-mono); color: rgba(244, 243, 238, 0.72); padding: 4px 9px; border-radius: 999px; background: rgba(244, 243, 238, 0.08); display: inline-flex; align-items: center; gap: 6px; }
+    .signal-pill { width: 5px; height: 11px; border-radius: 999px; transform: rotate(3deg); display: inline-block; flex-shrink: 0; transition: background 180ms ease, border-color 180ms ease, transform 200ms var(--ease-spring); }
+    .signal-pill.solid { background: var(--ink); } .signal-pill.outline { border: 1.5px solid var(--ink-30); background: transparent; } .signal-pill.amber { background: var(--warning); } .signal-pill.red { background: var(--error); } .signal-pill.green { background: var(--success); }
+    .thread { flex: 1; padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 16px; position: relative; min-height: 290px; }
+    .msg-user { align-self: flex-end; max-width: 82%; background: var(--tint); border: 1px solid var(--border); border-radius: 14px 14px 4px 14px; padding: 10px 14px; font-size: 13.5px; color: var(--ink); }
+    .msg-oko { align-self: flex-start; max-width: 92%; display: flex; flex-direction: column; gap: 6px; } .msg-oko p { margin: 0; font-size: 13.5px; color: var(--ink); line-height: 1.52; }
+    .msg-meta { font-family: var(--font-mono); font-size: 11px; color: var(--faint); display: flex; align-items: center; gap: 8px; }
+    .turn-toast { align-self: center; margin-top: auto; padding: 5px 11px; border-radius: 999px; background: var(--tint); border: 1px solid var(--border); font-size: 12px; color: var(--secondary); display: inline-flex; align-items: center; gap: 7px; opacity: 0; transform: translateY(6px); transition: opacity 220ms ease, transform 240ms var(--ease-spring); pointer-events: none; }
+    .turn-toast.visible { opacity: 1; transform: translateY(0); }
+    .composer-wrap { padding: 12px 16px 16px; position: relative; }
+    .composer-box { background: linear-gradient(180deg, var(--composer-top), var(--composer-bottom)); border: 1px solid var(--border); border-radius: 16px; padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 10px; transition: border-color 180ms ease; }
+    .composer-box:focus-within { border-color: var(--ink-30); }
+    .composer-input { width: 100%; border: 0; background: transparent; color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.45; resize: none; min-height: 36px; max-height: 96px; padding: 2px 4px; }
+    .composer-input::placeholder { color: var(--faint); } .composer-input:focus { outline: none; }
+    .composer-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .toolbar-left { display: flex; align-items: center; gap: 6px; min-width: 0; } .toolbar-right { display: flex; align-items: center; gap: 6px; }
+    .instrument-chip { display: inline-flex; align-items: center; height: 32px; border-radius: 10px; background: var(--tint); border: 1px solid var(--border); padding: 2px; gap: 1px; user-select: none; transition: border-color var(--t-feedback) ease, background var(--t-feedback) ease, box-shadow var(--t-feedback) ease; }
+    .instrument-chip:hover { border-color: var(--ink-30); } .instrument-chip.open { border-color: var(--ink-56); background: var(--surface-elevated); } .instrument-chip.locked { opacity: 0.68; } .instrument-chip.has-warning { border-color: color-mix(in srgb, var(--warning) 60%, var(--border)); }
+    .chip-model-btn { appearance: none; border: 0; background: transparent; color: var(--ink); height: 26px; padding: 0 9px; border-radius: 7px; font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: background var(--t-feedback) ease, transform var(--t-feedback) var(--ease-spring); white-space: nowrap; }
+    .chip-model-btn:hover { background: var(--ink-08); } .chip-model-btn:active { transform: scale(0.95); }
+    .chip-divider { width: 1px; height: 14px; background: var(--border); flex-shrink: 0; }
+    .chip-depth-scrub { appearance: none; border: 0; background: transparent; color: var(--secondary); height: 26px; padding: 0 8px 0 7px; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px; cursor: ew-resize; transition: background var(--t-feedback) ease, color var(--t-feedback) ease, transform var(--t-feedback) var(--ease-spring); position: relative; }
+    .chip-depth-scrub:hover { background: var(--ink-08); color: var(--ink); } .chip-depth-scrub.scrubbing { background: var(--ink-14); color: var(--ink); } .chip-depth-scrub.locked { cursor: not-allowed; }
+    .depth-bars { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 12px; }
+    .depth-bar { width: 2.5px; border-radius: 999px; transform: rotate(3deg); background: var(--ink-14); transition: background 160ms ease, height 220ms var(--ease-spring), transform 180ms var(--ease-spring); }
+    .depth-bar.lit { background: var(--ink); } .depth-bar.off-dot { width: 5px; height: 9px !important; background: transparent; border: 1.25px solid var(--ink-30); }
+    .chip-effort-label { font-size: 11.5px; font-weight: 500; font-family: var(--font-mono); letter-spacing: -0.02em; white-space: nowrap; }
+    .composer-icon-btn { appearance: none; border: 0; background: transparent; color: var(--secondary); width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background var(--t-feedback) ease, color var(--t-feedback) ease, transform var(--t-feedback) var(--ease-spring); }
+    .composer-icon-btn:hover { background: var(--ink-08); color: var(--ink); } .composer-icon-btn:active { transform: scale(0.92); }
+    .send-btn { appearance: none; border: 0; background: var(--ink); color: var(--on-solid); width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform var(--t-feedback) var(--ease-spring), opacity var(--t-feedback) ease, box-shadow var(--t-feedback) ease; }
+    .send-btn:hover { box-shadow: 0 0 0 3px var(--ink-14); } .send-btn:active { transform: scale(0.92); } .send-btn.muted { opacity: 0.28; pointer-events: none; }
+    .aperture-popover { position: absolute; left: 16px; right: 16px; bottom: calc(100% - 4px); background: var(--popover-bg); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid var(--border); border-radius: var(--radius-popover); box-shadow: var(--shadow-popover); overflow: hidden; z-index: 30; transform-origin: bottom left; opacity: 0; transform: translateY(10px) scale(0.975); pointer-events: none; transition: opacity 190ms var(--ease-out), transform 240ms var(--ease-spring); }
+    .aperture-popover.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    .pop-head { padding: 12px 14px 10px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pop-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; } .pop-title-stack { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .pop-active-model { font-size: 13px; font-weight: 560; letter-spacing: -0.015em; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+    .pop-telemetry { font-family: var(--font-mono); font-size: 11px; color: var(--secondary); display: flex; align-items: center; gap: 7px; } .pop-telemetry .sep { opacity: 0.35; }
+    .pop-head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .modality-tag { font-family: var(--font-mono); font-size: 10.5px; color: var(--secondary); background: var(--ink-05); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
+    .slash-filter-badge { display: none; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 11px; color: var(--ink); background: var(--ink-10); padding: 2px 7px; border-radius: 6px; } .slash-filter-badge.active { display: inline-flex; }
+    .pop-banner { display: none; padding: 8px 14px; font-size: 12px; line-height: 1.4; border-bottom: 1px solid var(--line); align-items: center; justify-content: space-between; gap: 10px; }
+    .pop-banner.visible { display: flex; } .pop-banner.amber { background: var(--warning-soft); color: var(--warning); } .pop-banner.neutral { background: var(--ink-05); color: var(--secondary); }
+    .pop-banner-left { display: flex; align-items: center; gap: 8px; }
+    .pop-banner-btn { appearance: none; border: 1px solid currentColor; background: transparent; color: inherit; font-family: var(--font-sans); font-size: 11.5px; font-weight: 500; padding: 3px 8px; border-radius: 6px; cursor: pointer; flex-shrink: 0; transition: background 140ms ease, transform 140ms var(--ease-spring); }
+    .pop-banner-btn:hover { background: var(--ink-08); } .pop-banner-btn:active { transform: scale(0.95); }
+    .depth-deck { padding: 13px 14px 14px; border-bottom: 1px solid var(--line); background: var(--ink-05); transition: opacity 180ms ease; } .depth-deck.locked { opacity: 0.52; pointer-events: none; }
+    .depth-deck-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+    .depth-deck-label { font-size: 11.5px; font-weight: 520; color: var(--secondary); display: flex; align-items: center; gap: 6px; }
+    .depth-memory-whisper { font-family: var(--font-mono); font-size: 10.5px; color: var(--faint); transition: opacity 200ms ease; }
+    .depth-deck-readout { font-size: 12.5px; font-weight: 560; color: var(--ink); font-family: var(--font-mono); letter-spacing: -0.02em; }
+    .detent-rail { position: relative; height: 44px; display: flex; align-items: center; cursor: pointer; user-select: none; touch-action: none; padding: 0 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); transition: border-color 160ms ease; }
+    .detent-rail:hover { border-color: var(--ink-30); } .detent-rail.dragging { cursor: grabbing; border-color: var(--ink-56); } .detent-rail.empty-efforts { justify-content: center; cursor: default; font-size: 12px; color: var(--faint); }
+    .rail-groove { position: absolute; left: 18px; right: 18px; height: 2px; background: var(--rail-track); border-radius: 999px; top: 17px; }
+    .rail-progress { position: absolute; left: 0; top: 0; bottom: 0; background: var(--rail-fill); border-radius: 999px; transition: width 220ms var(--ease-spring); } .detent-rail.dragging .rail-progress { transition: none; }
+    .rail-stops { position: relative; width: 100%; height: 100%; display: flex; align-items: flex-start; justify-content: space-between; padding: 0 8px; z-index: 2; }
+    .rail-stop { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 10px; min-width: 28px; cursor: pointer; }
+    .rail-tick { width: 5px; height: 14px; border-radius: 999px; transform: rotate(3deg); background: var(--surface); border: 1.5px solid var(--ink-30); transition: transform 200ms var(--ease-spring), background 160ms ease, border-color 160ms ease, height 200ms var(--ease-spring); }
+    .rail-stop.passed .rail-tick { background: var(--ink-56); border-color: var(--ink-56); }
+    .rail-stop.active .rail-tick { width: 7px; height: 17px; margin-top: -1.5px; background: var(--thumb-bg); border-color: var(--thumb-bg); box-shadow: 0 0 0 3px var(--ink-14); transform: rotate(3deg) scale(1.06); }
+    .rail-stop:hover:not(.active) .rail-tick { border-color: var(--ink); transform: rotate(3deg) scale(1.12); }
+    .rail-stop-label { margin-top: 5px; font-size: 10px; font-family: var(--font-mono); color: var(--faint); white-space: nowrap; transition: color 160ms ease; } .rail-stop.active .rail-stop-label { color: var(--ink); font-weight: 600; }
+    .rail-stop.policy-default::after { content: ""; position: absolute; top: 4px; width: 3px; height: 3px; border-radius: 999px; background: var(--faint); opacity: 0.7; }
+    .depth-footnote { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--faint); } .depth-desc { color: var(--secondary); }
+    .model-roster { padding: 6px; max-height: 256px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+    .model-row { appearance: none; border: 1px solid transparent; background: transparent; width: 100%; text-align: left; padding: 8px 10px; border-radius: 10px; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 10px; cursor: pointer; color: var(--ink); font-family: var(--font-sans); transition: background var(--t-feedback) ease, border-color var(--t-feedback) ease, transform var(--t-feedback) var(--ease-spring), opacity 160ms ease; }
+    .model-row:hover:not(.unavailable):not(.locked) { background: var(--ink-08); } .model-row.focused:not(.unavailable) { background: var(--ink-08); border-color: var(--ink-14); } .model-row.selected { background: var(--ink-10); }
+    .model-row:active:not(.unavailable):not(.locked) { transform: scale(0.985); } .model-row.unavailable, .model-row.locked { opacity: 0.56; cursor: not-allowed; }
+    .model-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .model-name-line { display: flex; align-items: center; gap: 6px; }
+    .model-name { font-size: 13px; font-weight: 520; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .model-sub { font-size: 11px; color: var(--faint); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .model-id-code { font-family: var(--font-mono); font-size: 10.5px; }
+    .model-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; } .model-saved-effort { font-family: var(--font-mono); font-size: 10.5px; color: var(--secondary); display: inline-flex; align-items: center; gap: 5px; } .unavailable-tag { font-family: var(--font-mono); font-size: 10.5px; color: var(--warning); }
+    .roster-shimmer { padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+    .shimmer-row { height: 40px; border-radius: 10px; background: linear-gradient(90deg, var(--ink-05) 25%, var(--ink-10) 50%, var(--ink-05) 75%); background-size: 200% 100%; animation: shimmer 1.1s infinite linear; }
+    @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    .pop-foot { padding: 8px 12px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--faint); }
+    .pop-foot-hints { display: flex; align-items: center; gap: 8px; }
+    .refresh-btn { appearance: none; border: 0; background: transparent; color: var(--secondary); font-family: var(--font-sans); font-size: 11.5px; font-weight: 500; padding: 4px 8px; border-radius: 7px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; transition: background var(--t-feedback) ease, color var(--t-feedback) ease, transform var(--t-feedback) var(--ease-spring); }
+    .refresh-btn:hover { background: var(--ink-08); color: var(--ink); } .refresh-btn:active { transform: scale(0.95); } .refresh-btn.spinning svg { animation: spin 700ms linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .inspector-column { display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .card-title { font-size: 11.5px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); display: flex; align-items: center; justify-content: space-between; }
+    .scenario-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .scenario-btn { appearance: none; border: 1px solid var(--border); background: var(--tint); color: var(--secondary); font-family: var(--font-sans); font-size: 12px; font-weight: 500; padding: 7px 10px; border-radius: 9px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: background var(--t-feedback) ease, color var(--t-feedback) ease, border-color var(--t-feedback) ease, transform var(--t-feedback) var(--ease-spring); }
+    .scenario-btn:hover { background: var(--ink-08); color: var(--ink); } .scenario-btn:active { transform: scale(0.96); } .scenario-btn.active { border-color: var(--ink-56); color: var(--ink); background: var(--ink-10); }
+    .state-table { display: flex; flex-direction: column; gap: 6px; font-family: var(--font-mono); font-size: 11.5px; }
+    .state-row { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); } .state-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .state-key { color: var(--faint); flex-shrink: 0; } .state-val { color: var(--ink); text-align: right; word-break: break-word; }
+    .gesture-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: var(--secondary); }
+    .gesture-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .gesture-list strong { color: var(--ink); font-weight: 530; }
+    .memory-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .memory-chip { font-family: var(--font-mono); font-size: 10.5px; color: var(--secondary); background: var(--tint); border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px; } .memory-chip b { color: var(--ink); font-weight: 550; }
+    .try-slash-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .slash-pill-btn { appearance: none; border: 1px solid var(--border); background: var(--tint); color: var(--secondary); font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; border-radius: 7px; cursor: pointer; transition: background var(--t-feedback) ease, color var(--t-feedback) ease, transform var(--t-feedback) var(--ease-spring); }
+    .slash-pill-btn:hover { background: var(--ink-08); color: var(--ink); } .slash-pill-btn:active { transform: scale(0.95); }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="studio-bar">
+    <div class="studio-brand"><span class="studio-pillar">Composer &amp; Conversation</span><span class="studio-title">Aperture Dial — Model &amp; Thinking-Depth Picker</span></div>
+    <div class="studio-controls">
+      <div class="seg-group" role="group" aria-label="Appearance"><button class="seg-btn active" id="btnThemeDark" type="button">Dark</button><button class="seg-btn" id="btnThemeLight" type="button">Light</button></div>
+      <button class="icon-toggle active" id="btnSoundToggle" type="button" aria-pressed="true" title="Toggle subtle detent audio click"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2h2.7l3.3-2.7v9L5.2 9.8H2.5a.8.8 0 0 1-.8-.8V7a.8.8 0 0 1 .8-.8Z"/><path id="soundWave" d="M11.5 5.4a3.6 3.6 0 0 1 0 5.2M13.4 3.8a6 6 0 0 1 0 8.4"/></svg><span>Detent click</span></button>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="stage-column" aria-label="Oko Composer Prototype">
+      <div class="stage-caption"><span>Product size · 500 px panel</span><span><span class="kbd">⌘M</span> toggle · <span class="kbd">←</span> <span class="kbd">→</span> depth · <span class="kbd">↑</span> <span class="kbd">↓</span> model</span></div>
+      <div class="oko-panel" id="okoPanel">
+        <div class="panel-notch">
+          <div class="notch-left">
+            <div class="eyes-stage" aria-hidden="true"><svg id="okoEyes" width="44" height="24" viewBox="0 0 44 24" fill="none"><defs><linearGradient id="eyeGrad" x1="0" y1="0" x2="0" y2="1"><stop id="gradTop" offset="0%" stop-color="#F4F3EE"/><stop id="gradMid" offset="55%" stop-color="#F4F3EE"/><stop id="gradBot" offset="100%" stop-color="#F4F3EE"/></linearGradient></defs><g id="eyeLeftGroup" transform="translate(14.5 12) rotate(-3)"><rect id="eyeLeft" x="-3.4" y="-7.6" width="6.8" height="15.2" rx="3.4" fill="url(#eyeGrad)"/></g><g id="eyeRightGroup" transform="translate(29.5 12) rotate(3)"><rect id="eyeRight" x="-3.4" y="-7.6" width="6.8" height="15.2" rx="3.4" fill="url(#eyeGrad)"/></g></svg></div>
+            <div class="notch-status"><span class="notch-status-primary" id="notchStatusPrimary">Ready</span><span class="notch-status-sub" id="notchStatusSub">gpt-6-luna · low</span></div>
+          </div>
+          <div class="notch-right"><span class="notch-pill" id="notchLatencyPill"><span class="signal-pill solid" style="background:#F4F3EE" id="notchSignal"></span><span id="notchLatencyText">~0.6s</span></span></div>
+        </div>
+        <div class="thread">
+          <div class="msg-user">Compare the audio-capture interruption path in MicrophoneCapture with how AppCoordinator resets idle state.</div>
+          <div class="msg-oko"><p>MicrophoneCapture ends capture on AVAudioEngineConfigurationChange without scheduling a retry. AppCoordinator holds the eight-second idle deadline and clears active presentation state once capture returns.</p><div class="msg-meta"><span id="lastTurnMeta">GPT-6 Luna · Low · 0.6s first token</span></div></div>
+          <div class="turn-toast" id="turnToast" role="status" aria-live="polite"><span class="signal-pill solid" id="toastPill"></span><span id="toastText">Saved Low for GPT-6 Luna</span></div>
+        </div>
+        <div class="composer-wrap">
+          <div class="aperture-popover open" id="aperturePopover" role="dialog" aria-label="Model and thinking depth">
+            <div class="pop-head">
+              <div class="pop-head-left"><div class="pop-title-stack"><div class="pop-active-model"><span id="popModelName">GPT-6 Luna</span><span class="slash-filter-badge" id="slashFilterBadge">/model</span></div><div class="pop-telemetry"><span id="popLatency">~0.6s first token</span><span class="sep">·</span><span id="popBudget">Quick pass</span></div></div></div>
+              <div class="pop-head-right" id="popModalities"><span class="modality-tag">Text</span><span class="modality-tag">Vision</span></div>
+            </div>
+            <div class="pop-banner" id="popBanner" role="status"><div class="pop-banner-left"><span class="signal-pill amber" id="bannerPill"></span><span id="bannerText"></span></div><button class="pop-banner-btn" id="bannerAction" type="button" style="display:none">Retry</button></div>
+            <div class="depth-deck" id="depthDeck">
+              <div class="depth-deck-header"><div class="depth-deck-label"><span>Thinking depth</span><span class="depth-memory-whisper" id="depthMemoryWhisper">· default policy</span></div><span class="depth-deck-readout" id="depthReadout">Low</span></div>
+              <div class="detent-rail" id="detentRail" tabindex="0" role="slider" aria-label="Thinking depth" aria-valuemin="0" aria-valuemax="5" aria-valuenow="2" aria-valuetext="Low"><div class="rail-groove"><div class="rail-progress" id="railProgress"></div></div><div class="rail-stops" id="railStops"></div></div>
+              <div class="depth-footnote"><span class="depth-desc" id="depthDesc">Fast voice-first turnaround with light verification.</span><span id="depthShortcutHint">Drag, scroll, or 1–5</span></div>
+            </div>
+            <div class="model-roster" id="modelRoster" role="listbox" aria-label="Models"></div>
+            <div class="pop-foot">
+              <div class="pop-foot-hints"><span id="footCount">5 available · depth remembered per model</span></div>
+              <button class="refresh-btn" id="btnRefreshCatalog" type="button" title="Refresh OpenAI model catalog (R)"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.7"/><path d="M13.5 2.8v2.6h-2.6"/></svg><span>Refresh</span></button>
+            </div>
+          </div>
+          <div class="composer-box">
+            <textarea class="composer-input" id="composerInput" rows="1" placeholder="Ask Oko, or type /model or /thinking…" aria-label="Composer message"></textarea>
+            <div class="composer-toolbar">
+              <div class="toolbar-left">
+                <div class="instrument-chip open" id="instrumentChip">
+                  <button class="chip-model-btn" id="chipModelBtn" type="button" aria-expanded="true" aria-controls="aperturePopover" title="Open model &amp; thinking picker (⌘M)"><span class="signal-pill solid" id="chipSignal"></span><span id="chipModelName">GPT-6 Luna</span></button>
+                  <span class="chip-divider" aria-hidden="true"></span>
+                  <button class="chip-depth-scrub" id="chipDepthScrub" type="button" title="Drag horizontally or scroll to scrub thinking depth; click to open"><span class="depth-bars" id="chipDepthBars" aria-hidden="true"></span><span class="chip-effort-label" id="chipEffortLabel">Low</span></button>
+                </div>
+              </div>
+              <div class="toolbar-right">
+                <button class="composer-icon-btn" type="button" id="btnAttach" title="Attach window context"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="3" width="11.6" height="10" rx="2"/><path d="M2.2 6h11.6"/></svg></button>
+                <button class="send-btn muted" type="button" id="btnSend" title="Send"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5V3.5"/><path d="M4.2 7.2 8 3.4l3.8 3.8"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <aside class="inspector-column" aria-label="Prototype controls and state">
+      <div class="card">
+        <div class="card-title"><span>Runtime Scenarios</span><span id="scenarioTag">ready</span></div>
+        <div class="scenario-grid">
+          <button class="scenario-btn active" data-scenario="ready" type="button"><span class="signal-pill solid"></span><span>Ready</span></button>
+          <button class="scenario-btn" data-scenario="working" type="button"><span class="signal-pill outline"></span><span>Turn active</span></button>
+          <button class="scenario-btn" data-scenario="refreshing" type="button"><span class="signal-pill outline"></span><span>Refreshing</span></button>
+          <button class="scenario-btn" data-scenario="error" type="button"><span class="signal-pill amber"></span><span>Catalog error</span></button>
+          <button class="scenario-btn" data-scenario="future" type="button"><span class="signal-pill solid"></span><span>Future effort</span></button>
+          <button class="scenario-btn" data-scenario="closed" type="button"><span class="signal-pill outline"></span><span>Chip scrub</span></button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Slash-Command Bridge</span><span>Live input</span></div>
+        <div class="try-slash-row">
+          <button class="slash-pill-btn" data-slash="/model " type="button">/model</button><button class="slash-pill-btn" data-slash="/model pro" type="button">/model pro</button>
+          <button class="slash-pill-btn" data-slash="/thinking " type="button">/thinking</button><button class="slash-pill-btn" data-slash="/thinking high" type="button">/thinking high</button>
+          <button class="slash-pill-btn" data-slash="" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Swift State Mirror</span><span>AppCoordinator</span></div>
+        <div class="state-table">
+          <div class="state-row"><span class="state-key">selectedOpenAIModel</span><span class="state-val" id="stModel">gpt-6-luna</span></div>
+          <div class="state-row"><span class="state-key">selectedReasoningEffort</span><span class="state-val" id="stEffort">.low ("Low")</span></div>
+          <div class="state-row"><span class="state-key">canSelectModel</span><span class="state-val" id="stCanSelect">true</span></div>
+          <div class="state-row"><span class="state-key">efforts.count</span><span class="state-val" id="stEffortsCount">5</span></div>
+          <div class="state-row"><span class="state-key">inputModalities</span><span class="state-val" id="stModalities">["text", "image"]</span></div>
+        </div>
+        <div class="card-title" style="margin-top:4px;"><span>Agent.reasoningEfforts</span><span>Per-model</span></div>
+        <div class="memory-chips" id="memoryChips"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Tactile Gestures</span><span>v2</span></div>
+        <ul class="gesture-list">
+          <li><span><strong>Scrub chip closed</strong> — drag or wheel depth gauge</span><span class="kbd">↔</span></li>
+          <li><span><strong>Detent rail</strong> — drag, click, wheel, or keys</span><span class="kbd">1–6</span></li>
+          <li><span><strong>Hover preview</strong> — see model's depth ticks first</span><span class="kbd">Hover</span></li>
+          <li><span><strong>Slash bridge</strong> — /model &amp; /thinking open here</span><span class="kbd">/</span></li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+  <script>
+    (() => {
+      const EFFORT_META = {
+        none: { title: "Off", short: "Off", latency: "~0.3s", budget: "Direct answer", desc: "No reasoning trace. Immediate voice response." },
+        minimal: { title: "Minimal", short: "Min", latency: "~0.4s", budget: "Light check", desc: "Brief sanity pass before speaking." },
+        low: { title: "Low", short: "Low", latency: "~0.6s", budget: "Quick pass", desc: "Oko's latency default. Crisp turnaround with light verification." },
+        medium: { title: "Medium", short: "Med", latency: "~1.9s", budget: "Balanced", desc: "Weighs context across open windows and files." },
+        high: { title: "High", short: "High", latency: "~5.4s", budget: "Deep synthesis", desc: "Thorough multi-step reasoning for code and architecture." },
+        xhigh: { title: "Extra High", short: "XHigh", latency: "~12s", budget: "Extended trace", desc: "Sustained verification across hard edge cases." },
+        max: { title: "Maximum", short: "Max", latency: "~22s", budget: "Full budget", desc: "Maximum reasoning depth before responding." },
+        ultra: { title: "Ultra", short: "Ultra", latency: "~38s", budget: "Unbounded depth", desc: "Catalog-advertised deep tier for exhaustive analysis." }
+      };
+      function effortInfo(raw) {
+        if (EFFORT_META[raw]) return EFFORT_META[raw];
+        const title = raw.replace(/[-_]/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+        return { title, short: title.slice(0, 6), latency: "~8.0s", budget: "Catalog tier", desc: `Catalog-advertised "${raw}" reasoning level preserved verbatim.` };
+      }
+      const BASE_MODELS = [
+        { id: "gpt-6-luna", name: "GPT-6 Luna", available: true, defaultEffort: "low", efforts: ["none", "minimal", "low", "medium", "high"], inputModalities: ["text", "image"], note: "Everyday voice & screen companion" },
+        { id: "gpt-6-pro", name: "GPT-6 Pro", available: true, defaultEffort: "medium", efforts: ["low", "medium", "high", "xhigh", "max"], inputModalities: ["text", "image"], note: "Long-horizon planning & codebase edits" },
+        { id: "o4-mini", name: "o4-mini", available: true, defaultEffort: "low", efforts: ["low", "medium", "high"], inputModalities: ["text", "image"], note: "Fast structured reasoning" },
+        { id: "o4-pro", name: "o4-pro", available: true, defaultEffort: "high", efforts: ["medium", "high", "xhigh", "ultra"], inputModalities: ["text"], note: "Text-only heavy verification" },
+        { id: "gpt-5-instant", name: "GPT-5 Instant", available: true, defaultEffort: null, efforts: [], inputModalities: ["text", "image"], note: "Fixed latency · no reasoning knob" },
+        { id: "gpt-5-legacy-preview", name: "GPT-5 Preview", available: false, defaultEffort: "low", efforts: ["low", "medium"], inputModalities: ["text"], note: "Not enabled on this account" }
+      ];
+      const state = { models: BASE_MODELS.map(m => ({ ...m })), selectedModelId: "gpt-6-luna", selectedEffort: "low", savedReasoning: { "gpt-6-luna": "low", "gpt-6-pro": "high", "o4-pro": "xhigh" }, popoverOpen: true, canSelectModel: true, loadingCatalog: false, catalogMessage: null, scenario: "ready", hoverModelId: null, focusedIndex: 0, slashMode: null, slashFilter: "", soundEnabled: true, memoryWhisper: "· default policy" };
+      let audioCtx = null;
+      function playDetentClick(intensity = 0.5) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; audioCtx = new Ctx(); }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.type = "triangle"; osc.frequency.setValueAtTime(680 + intensity * 420, now); osc.frequency.exponentialRampToValueAtTime(140, now + 0.018);
+          gain.gain.setValueAtTime(0.055, now); gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.02);
+          osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.022);
+        } catch (_) {}
+      }
+      const $ = (id) => document.getElementById(id);
+      const el = { okoPanel: $("okoPanel"), popover: $("aperturePopover"), chip: $("instrumentChip"), chipModelBtn: $("chipModelBtn"), chipModelName: $("chipModelName"), chipSignal: $("chipSignal"), chipDepthScrub: $("chipDepthScrub"), chipDepthBars: $("chipDepthBars"), chipEffortLabel: $("chipEffortLabel"), popModelName: $("popModelName"), popLatency: $("popLatency"), popBudget: $("popBudget"), popModalities: $("popModalities"), slashFilterBadge: $("slashFilterBadge"), popBanner: $("popBanner"), bannerPill: $("bannerPill"), bannerText: $("bannerText"), bannerAction: $("bannerAction"), depthDeck: $("depthDeck"), depthMemoryWhisper: $("depthMemoryWhisper"), depthReadout: $("depthReadout"), detentRail: $("detentRail"), railProgress: $("railProgress"), railStops: $("railStops"), depthDesc: $("depthDesc"), depthShortcutHint: $("depthShortcutHint"), modelRoster: $("modelRoster"), footCount: $("footCount"), btnRefresh: $("btnRefreshCatalog"), composerInput: $("composerInput"), btnSend: $("btnSend"), notchStatusPrimary: $("notchStatusPrimary"), notchStatusSub: $("notchStatusSub"), notchLatencyText: $("notchLatencyText"), notchSignal: $("notchSignal"), turnToast: $("turnToast"), toastPill: $("toastPill"), toastText: $("toastText"), stModel: $("stModel"), stEffort: $("stEffort"), stCanSelect: $("stCanSelect"), stEffortsCount: $("stEffortsCount"), stModalities: $("stModalities"), memoryChips: $("memoryChips"), scenarioTag: $("scenarioTag"), eyeLeft: $("eyeLeft"), eyeRight: $("eyeRight"), eyeLeftGroup: $("eyeLeftGroup"), eyeRightGroup: $("eyeRightGroup"), gradTop: $("gradTop"), gradMid: $("gradMid"), gradBot: $("gradBot") };
+      function getModel(id = state.selectedModelId) { return state.models.find(m => m.id === id) || state.models[0]; }
+      function preferredEffort(model, saved) { if (saved && model.efforts.includes(saved)) return { effort: saved, reason: "restored" }; if (model.efforts.includes("low")) return { effort: "low", reason: "policy" }; if (model.defaultEffort && model.efforts.includes(model.defaultEffort)) return { effort: model.defaultEffort, reason: "default" }; return { effort: model.efforts[0] || "none", reason: model.efforts.length ? "first" : "fixed" }; }
+      let toastTimer = null;
+      function showToast(text, tone = "solid") { el.toastText.textContent = text; el.toastPill.className = "signal-pill " + tone; el.turnToast.classList.add("visible"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.turnToast.classList.remove("visible"), 2200); }
+      function selectModel(id, fromSlash = false) {
+        if (!state.canSelectModel) { showToast("Model locked while Oko is working", "amber"); return; }
+        const model = state.models.find(m => m.id === id); if (!model || !model.available) { showToast(`${model ? model.name : id} is unavailable`, "amber"); return; }
+        const prevId = state.selectedModelId; state.selectedModelId = model.id; const { effort, reason } = preferredEffort(model, state.savedReasoning[model.id]);
+        state.selectedEffort = effort; if (model.efforts.length) state.savedReasoning[model.id] = effort; state.catalogMessage = null; state.hoverModelId = null;
+        if (reason === "restored" && prevId !== model.id) { state.memoryWhisper = `· restored ${effortInfo(effort).title}`; showToast(`${model.name} · restored ${effortInfo(effort).title}`); }
+        else if (reason === "policy") { state.memoryWhisper = "· default policy"; showToast(`${model.name} · ${effortInfo(effort).title}`); }
+        else if (reason === "fixed") { state.memoryWhisper = "· fixed model depth"; showToast(`${model.name} · model default`); }
+        else { state.memoryWhisper = "· model default"; showToast(`${model.name} · ${effortInfo(effort).title}`); }
+        playDetentClick(0.65); if (fromSlash) { el.composerInput.value = ""; state.slashMode = null; state.slashFilter = ""; setPopoverOpen(false); } render();
+      }
+      function selectEffort(effort, silent = false) {
+        if (!state.canSelectModel) { showToast("Thinking depth locked while Oko is working", "amber"); return; }
+        const model = getModel(); if (!model.efforts.includes(effort) || state.selectedEffort === effort) return;
+        state.selectedEffort = effort; state.savedReasoning[model.id] = effort; state.memoryWhisper = `· saved for ${model.name}`;
+        playDetentClick(model.efforts.length > 1 ? model.efforts.indexOf(effort) / (model.efforts.length - 1) : 0.5);
+        if (!silent) showToast(`${effortInfo(effort).title} thinking · ${model.name}`); render();
+      }
+      function setPopoverOpen(open) { state.popoverOpen = open; el.popover.classList.toggle("open", open); el.chip.classList.toggle("open", open); el.chipModelBtn.setAttribute("aria-expanded", String(open)); if (!open) state.hoverModelId = null; render(); }
+      function renderDepthBars(container, efforts, activeEffort) {
+        container.innerHTML = ""; if (!efforts.length || activeEffort === "none") { const bar = document.createElement("span"); bar.className = "depth-bar off-dot"; container.appendChild(bar); return; }
+        const activeIdx = Math.max(0, efforts.indexOf(activeEffort)), count = Math.min(efforts.length, 6);
+        for (let i = 0; i < count; i++) { const bar = document.createElement("span"); bar.className = "depth-bar" + (i <= activeIdx ? " lit" : ""); bar.style.height = (4 + Math.round(((i + 1) / count) * 8)) + "px"; container.appendChild(bar); }
+      }
+      function render() {
+        const activeModel = getModel(state.selectedModelId), previewModel = state.hoverModelId ? getModel(state.hoverModelId) : activeModel, isPreviewing = previewModel.id !== activeModel.id;
+        const previewEffort = isPreviewing ? preferredEffort(previewModel, state.savedReasoning[previewModel.id]).effort : state.selectedEffort, info = effortInfo(previewEffort), activeInfo = effortInfo(state.selectedEffort);
+        if (!state.canSelectModel) { el.notchStatusPrimary.textContent = "Working"; el.notchSignal.style.background = "#F4F3EE"; }
+        else if (state.catalogMessage) { el.notchStatusPrimary.textContent = "Catalog notice"; el.notchSignal.style.background = "#F2B25C"; }
+        else if (state.loadingCatalog) { el.notchStatusPrimary.textContent = "Refreshing models"; el.notchSignal.style.background = "rgba(244,243,238,0.45)"; }
+        else { el.notchStatusPrimary.textContent = "Ready"; el.notchSignal.style.background = "#F4F3EE"; }
+        el.notchStatusSub.textContent = `${activeModel.id} · ${activeModel.efforts.length ? state.selectedEffort : "default"}`;
+        el.notchLatencyText.textContent = activeModel.efforts.length ? activeInfo.latency : "~0.3s";
+        el.chipModelName.textContent = activeModel.name; el.chipEffortLabel.textContent = activeModel.efforts.length ? activeInfo.short : "Auto";
+        renderDepthBars(el.chipDepthBars, activeModel.efforts, state.selectedEffort);
+        el.chip.classList.toggle("locked", !state.canSelectModel); el.chip.classList.toggle("has-warning", Boolean(state.catalogMessage));
+        el.chipDepthScrub.classList.toggle("locked", !state.canSelectModel || !activeModel.efforts.length);
+        el.chipSignal.className = "signal-pill " + (state.catalogMessage ? "amber" : (state.canSelectModel ? "solid" : "outline"));
+        renderHeaderAndRailOnly();
+        if (state.slashMode) { el.slashFilterBadge.textContent = "/" + state.slashMode + (state.slashFilter ? " " + state.slashFilter : ""); el.slashFilterBadge.classList.add("active"); } else el.slashFilterBadge.classList.remove("active");
+        if (state.catalogMessage) { el.popBanner.className = "pop-banner visible amber"; el.bannerPill.className = "signal-pill amber"; el.bannerText.textContent = state.catalogMessage; el.bannerAction.style.display = "inline-block"; }
+        else if (!state.canSelectModel) { el.popBanner.className = "pop-banner visible neutral"; el.bannerPill.className = "signal-pill outline"; el.bannerText.textContent = "Locked while a turn is running. Available once Oko finishes."; el.bannerAction.style.display = "none"; }
+        else el.popBanner.className = "pop-banner";
+        el.depthDeck.classList.toggle("locked", !state.canSelectModel); el.btnRefresh.classList.toggle("spinning", state.loadingCatalog);
+        if (state.loadingCatalog) { el.modelRoster.innerHTML = `<div class="roster-shimmer"><div class="shimmer-row"></div><div class="shimmer-row"></div><div class="shimmer-row"></div></div>`; el.footCount.textContent = "Refreshing OpenAI catalog…"; }
+        else {
+          const filtered = state.models.filter(m => state.slashMode === "model" && state.slashFilter ? (m.name.toLowerCase().includes(state.slashFilter.toLowerCase()) || m.id.toLowerCase().includes(state.slashFilter.toLowerCase())) : true);
+          el.modelRoster.innerHTML = "";
+          if (!filtered.length) el.modelRoster.innerHTML = `<div style="padding:14px 12px;font-size:12px;color:var(--faint);">No matching models for "${state.slashFilter}".</div>`;
+          else filtered.forEach((m, idx) => {
+            const isSelected = m.id === state.selectedModelId, saved = preferredEffort(m, state.savedReasoning[m.id]).effort, row = document.createElement("button");
+            row.type = "button"; row.role = "option"; row.setAttribute("aria-selected", String(isSelected));
+            row.className = "model-row" + (isSelected ? " selected" : "") + (!m.available ? " unavailable" : "") + (!state.canSelectModel ? " locked" : "") + (idx === state.focusedIndex ? " focused" : "");
+            row.innerHTML = `<span class="signal-pill ${!m.available ? "amber" : (isSelected ? "solid" : "outline")}"></span><span class="model-info"><span class="model-name-line"><span class="model-name">${m.name}</span></span><span class="model-sub"><span class="model-id-code">${m.id}</span><span>·</span><span>${m.note}</span></span></span><span class="model-right">${!m.available ? `<span class="unavailable-tag">Unavailable</span>` : `<span class="model-saved-effort"><span class="depth-bars" data-mini-bars="${m.id}"></span><span>${m.efforts.length ? effortInfo(saved).short : "Auto"}</span></span>`}</span>`;
+            const miniHolder = row.querySelector(`[data-mini-bars="${m.id}"]`); if (miniHolder) renderDepthBars(miniHolder, m.efforts, saved);
+            row.addEventListener("mouseenter", () => { if (!m.available) return; state.hoverModelId = m.id; state.focusedIndex = idx; renderHeaderAndRailOnly(); });
+            row.addEventListener("mouseleave", () => { if (state.hoverModelId === m.id) { state.hoverModelId = null; renderHeaderAndRailOnly(); } });
+            row.addEventListener("click", () => selectModel(m.id, state.slashMode === "model")); el.modelRoster.appendChild(row);
+          });
+          el.footCount.textContent = `${state.models.filter(m => m.available).length} available · depth remembered per model`;
+        }
+        el.stModel.textContent = activeModel.id; el.stEffort.textContent = activeModel.efforts.length ? `.${state.selectedEffort} ("${activeInfo.title}")` : "model default";
+        el.stCanSelect.textContent = String(state.canSelectModel); el.stEffortsCount.textContent = String(activeModel.efforts.length); el.stModalities.textContent = JSON.stringify(activeModel.inputModalities); el.scenarioTag.textContent = state.scenario;
+        el.memoryChips.innerHTML = Object.entries(state.savedReasoning).map(([k, v]) => `<span class="memory-chip">${k}: <b>${v}</b></span>`).join("");
+      }
+      function renderHeaderAndRailOnly() {
+        const activeModel = getModel(state.selectedModelId), previewModel = state.hoverModelId ? getModel(state.hoverModelId) : activeModel, isPreviewing = previewModel.id !== activeModel.id;
+        const previewEffort = isPreviewing ? preferredEffort(previewModel, state.savedReasoning[previewModel.id]).effort : state.selectedEffort, info = effortInfo(previewEffort);
+        el.popModelName.textContent = previewModel.name + (isPreviewing ? " (preview)" : ""); el.popLatency.textContent = (previewModel.efforts.length ? info.latency : "~0.3s") + " first token"; el.popBudget.textContent = previewModel.efforts.length ? info.budget : "Model default";
+        el.popModalities.innerHTML = previewModel.inputModalities.map(m => `<span class="modality-tag">${m === "image" ? "Vision" : m.charAt(0).toUpperCase() + m.slice(1)}</span>`).join("");
+        const efforts = previewModel.efforts; el.depthMemoryWhisper.textContent = isPreviewing ? (state.savedReasoning[previewModel.id] ? `· saved ${info.title}` : "· would default") : state.memoryWhisper;
+        el.depthReadout.textContent = efforts.length ? info.title : "Model default"; el.depthDesc.textContent = efforts.length ? info.desc : "This model manages reasoning internally with no manual depth levels.";
+        if (!efforts.length) { el.detentRail.classList.add("empty-efforts"); el.railStops.innerHTML = ""; el.detentRail.querySelector(".rail-groove").style.display = "none"; if (!el.detentRail.querySelector(".empty-msg")) { const span = document.createElement("span"); span.className = "empty-msg"; span.textContent = "No manual thinking levels advertised"; el.detentRail.appendChild(span); } el.depthShortcutHint.textContent = "Fixed depth"; }
+        else {
+          el.detentRail.classList.remove("empty-efforts"); const oldMsg = el.detentRail.querySelector(".empty-msg"); if (oldMsg) oldMsg.remove(); el.detentRail.querySelector(".rail-groove").style.display = "block";
+          const activeIdx = Math.max(0, efforts.indexOf(previewEffort)), pct = efforts.length > 1 ? (activeIdx / (efforts.length - 1)) * 100 : 100;
+          el.railProgress.style.width = pct + "%"; el.detentRail.setAttribute("aria-valuemax", String(efforts.length - 1)); el.detentRail.setAttribute("aria-valuenow", String(activeIdx)); el.detentRail.setAttribute("aria-valuetext", info.title); el.depthShortcutHint.textContent = `Drag, scroll, or 1–${efforts.length}`;
+          el.railStops.innerHTML = "";
+          efforts.forEach((eff, idx) => {
+            const stop = document.createElement("div"), matchesSlash = state.slashMode === "thinking" && state.slashFilter && (eff.toLowerCase().includes(state.slashFilter) || effortInfo(eff).title.toLowerCase().includes(state.slashFilter));
+            stop.className = "rail-stop" + (idx === activeIdx ? " active" : "") + (idx < activeIdx ? " passed" : "") + (eff === "low" ? " policy-default" : "");
+            stop.innerHTML = `<span class="rail-tick"></span><span class="rail-stop-label" style="${matchesSlash ? "color:var(--ink);text-decoration:underline" : ""}">${effortInfo(eff).short}</span>`;
+            stop.addEventListener("click", (e) => { e.stopPropagation(); if (!isPreviewing) selectEffort(eff); }); el.railStops.appendChild(stop);
+          });
+        }
+      }
+      function pickEffortFromPointer(clientX) { const model = getModel(); if (!model.efforts.length || !state.canSelectModel) return; const rect = el.detentRail.getBoundingClientRect(), t = Math.max(0, Math.min(1, (clientX - (rect.left + 18)) / (rect.width - 36))); selectEffort(model.efforts[Math.round(t * (model.efforts.length - 1))], true); }
+      let railDragging = false;
+      el.detentRail.addEventListener("pointerdown", (e) => { if (!state.canSelectModel || !getModel().efforts.length) return; railDragging = true; el.detentRail.classList.add("dragging"); el.detentRail.setPointerCapture(e.pointerId); pickEffortFromPointer(e.clientX); });
+      el.detentRail.addEventListener("pointermove", (e) => { if (railDragging) pickEffortFromPointer(e.clientX); });
+      el.detentRail.addEventListener("pointerup", () => { if (!railDragging) return; railDragging = false; el.detentRail.classList.remove("dragging"); });
+      let wheelAccum = 0;
+      function handleDepthWheel(e) { const model = getModel(); if (!state.canSelectModel || !model.efforts.length) return; e.preventDefault(); wheelAccum += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : -e.deltaY; if (Math.abs(wheelAccum) >= 24) { const step = wheelAccum > 0 ? 1 : -1; wheelAccum = 0; const idx = model.efforts.indexOf(state.selectedEffort); selectEffort(model.efforts[Math.max(0, Math.min(model.efforts.length - 1, idx + step))]); } }
+      el.detentRail.addEventListener("wheel", handleDepthWheel, { passive: false }); el.chipDepthScrub.addEventListener("wheel", handleDepthWheel, { passive: false });
+      let chipDragStartX = 0, chipDragStartIdx = 0, chipMoved = false;
+      el.chipDepthScrub.addEventListener("pointerdown", (e) => { const model = getModel(); if (!state.canSelectModel || !model.efforts.length) return; chipDragStartX = e.clientX; chipDragStartIdx = Math.max(0, model.efforts.indexOf(state.selectedEffort)); chipMoved = false; el.chipDepthScrub.setPointerCapture(e.pointerId); el.chipDepthScrub.classList.add("scrubbing"); });
+      el.chipDepthScrub.addEventListener("pointermove", (e) => { if (!el.chipDepthScrub.classList.contains("scrubbing")) return; const dx = e.clientX - chipDragStartX; if (Math.abs(dx) > 6) chipMoved = true; if (!chipMoved) return; const model = getModel(); selectEffort(model.efforts[Math.max(0, Math.min(model.efforts.length - 1, chipDragStartIdx + Math.round(dx / 22)))]); });
+      el.chipDepthScrub.addEventListener("pointerup", () => { const wasScrubbing = el.chipDepthScrub.classList.contains("scrubbing"); el.chipDepthScrub.classList.remove("scrubbing"); if (wasScrubbing && !chipMoved) setPopoverOpen(!state.popoverOpen); });
+      el.chipModelBtn.addEventListener("click", () => setPopoverOpen(!state.popoverOpen));
+      el.composerInput.addEventListener("input", () => { const val = el.composerInput.value; el.btnSend.classList.toggle("muted", !val.trim()); const match = val.match(/(?:^|\s)\/(model|thinking)(?:[ \t]+([^\n/]*))?$/i); if (match) { state.slashMode = match[1].toLowerCase(); state.slashFilter = (match[2] || "").trim().toLowerCase(); if (!state.popoverOpen) setPopoverOpen(true); else render(); } else if (state.slashMode) { state.slashMode = null; state.slashFilter = ""; render(); } });
+      el.btnSend.addEventListener("click", () => { if (!el.composerInput.value.trim()) return; const model = getModel(); showToast(`Sent with ${model.name} · ${model.efforts.length ? effortInfo(state.selectedEffort).title : "Auto"}`); el.composerInput.value = ""; el.btnSend.classList.add("muted"); state.slashMode = null; state.slashFilter = ""; setPopoverOpen(false); });
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "m") { e.preventDefault(); setPopoverOpen(!state.popoverOpen); return; }
+        if (!state.popoverOpen) return; const inTextarea = document.activeElement === el.composerInput;
+        if (e.key === "Escape") { e.preventDefault(); setPopoverOpen(false); return; }
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") { if (inTextarea && !state.slashMode) return; e.preventDefault(); const model = getModel(); if (!model.efforts.length) return; const idx = model.efforts.indexOf(state.selectedEffort); selectEffort(model.efforts[Math.max(0, Math.min(model.efforts.length - 1, idx + (e.key === "ArrowRight" ? 1 : -1)))]); return; }
+        if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); state.focusedIndex = (state.focusedIndex + (e.key === "ArrowDown" ? 1 : -1) + state.models.length) % state.models.length; render(); return; }
+        if (e.key === "Enter" && !e.shiftKey && (!inTextarea || state.slashMode)) { e.preventDefault(); const target = state.models[state.focusedIndex]; if (target?.available) selectModel(target.id, Boolean(state.slashMode)); return; }
+        if (!inTextarea && /^[1-6]$/.test(e.key)) { const model = getModel(), idx = Number(e.key) - 1; if (idx < model.efforts.length) selectEffort(model.efforts[idx]); return; }
+        if (!inTextarea && e.key.toLowerCase() === "r") { e.preventDefault(); triggerRefresh(); }
+      });
+      function triggerRefresh() { if (state.loadingCatalog) return; state.loadingCatalog = true; state.catalogMessage = null; render(); setTimeout(() => { state.loadingCatalog = false; showToast("Model catalog up to date"); render(); }, 900); }
+      el.btnRefresh.addEventListener("click", triggerRefresh); el.bannerAction.addEventListener("click", triggerRefresh);
+      document.querySelectorAll(".scenario-btn").forEach(btn => btn.addEventListener("click", () => {
+        const sc = btn.dataset.scenario; state.scenario = sc; document.querySelectorAll(".scenario-btn").forEach(b => b.classList.toggle("active", b === btn));
+        state.models = BASE_MODELS.map(m => ({ ...m })); state.canSelectModel = true; state.loadingCatalog = false; state.catalogMessage = null;
+        if (sc === "ready") setPopoverOpen(true);
+        else if (sc === "working") { state.canSelectModel = false; setPopoverOpen(true); }
+        else if (sc === "refreshing") { setPopoverOpen(true); triggerRefresh(); return; }
+        else if (sc === "error") { state.catalogMessage = "Could not refresh OpenAI models. Using last known catalog."; setPopoverOpen(true); }
+        else if (sc === "future") { state.models.unshift({ id: "gpt-7-atlas", name: "GPT-7 Atlas", available: true, defaultEffort: "medium", efforts: ["minimal", "medium", "deep-verify", "ultra"], inputModalities: ["text", "image"], note: "Advertises custom future effort string" }); state.selectedModelId = "gpt-7-atlas"; state.selectedEffort = "deep-verify"; state.savedReasoning["gpt-7-atlas"] = "deep-verify"; state.memoryWhisper = "· unknown tier preserved"; setPopoverOpen(true); }
+        else if (sc === "closed") { setPopoverOpen(false); showToast("Drag or scroll the depth bars on the chip"); }
+        render();
+      }));
+      document.querySelectorAll(".slash-pill-btn").forEach(btn => btn.addEventListener("click", () => { el.composerInput.value = btn.dataset.slash; el.composerInput.focus(); el.composerInput.dispatchEvent(new Event("input")); }));
+      const btnDark = $("btnThemeDark"), btnLight = $("btnThemeLight");
+      btnDark.addEventListener("click", () => { document.documentElement.dataset.theme = "dark"; btnDark.classList.add("active"); btnLight.classList.remove("active"); });
+      btnLight.addEventListener("click", () => { document.documentElement.dataset.theme = "light"; btnLight.classList.add("active"); btnDark.classList.remove("active"); });
+      const btnSound = $("btnSoundToggle"), soundWave = $("soundWave");
+      btnSound.addEventListener("click", () => { state.soundEnabled = !state.soundEnabled; btnSound.classList.toggle("active", state.soundEnabled); btnSound.setAttribute("aria-pressed", String(state.soundEnabled)); soundWave.style.opacity = state.soundEnabled ? "1" : "0.2"; if (state.soundEnabled) playDetentClick(0.5); });
+      let pointerX = 0, pointerY = 0, gazeX = 0, gazeY = 0, nextBlinkAt = performance.now() + 3200, blinkPhase = 0;
+      window.addEventListener("pointermove", (e) => { const rect = el.okoPanel.getBoundingClientRect(); pointerX = Math.max(-1, Math.min(1, (e.clientX - (rect.left + 42)) / 260)); pointerY = Math.max(-1, Math.min(1, (e.clientY - (rect.top + 26)) / 260)); });
+      function animateEyes(now) {
+        const model = getModel(state.hoverModelId || state.selectedModelId), eff = state.hoverModelId ? preferredEffort(model, state.savedReasoning[model.id]).effort : state.selectedEffort;
+        const depthNorm = model.efforts.length > 1 ? Math.max(0, model.efforts.indexOf(eff)) / (model.efforts.length - 1) : 0.25;
+        const targetX = !state.canSelectModel ? Math.sin(now * 0.0028) * 2.4 : pointerX * 2.2 + (depthNorm > 0.6 ? 1.4 * depthNorm : 0);
+        const targetY = !state.canSelectModel ? -1.6 + Math.cos(now * 0.0022) * 0.7 : pointerY * 1.4 - (depthNorm > 0.6 ? 1.5 * depthNorm : 0);
+        gazeX += (targetX - gazeX) * 0.12; gazeY += (targetY - gazeY) * 0.12;
+        if (now > nextBlinkAt && blinkPhase === 0) blinkPhase = 1;
+        let blinkScale = 1; if (blinkPhase > 0) { blinkPhase += 0.14; blinkScale = Math.abs(Math.cos(Math.min(Math.PI, blinkPhase))); if (blinkPhase >= Math.PI) { blinkPhase = 0; nextBlinkAt = now + 2600 + Math.random() * 3600; } }
+        const h = Math.max(2.2, 15.2 * (1 + Math.sin(now * 0.0018) * 0.035) * (1 - depthNorm * 0.24) * blinkScale), w = 6.8 + depthNorm * 0.6;
+        el.eyeLeft.setAttribute("height", h.toFixed(2)); el.eyeLeft.setAttribute("y", (-h / 2).toFixed(2)); el.eyeLeft.setAttribute("width", w.toFixed(2)); el.eyeLeft.setAttribute("x", (-w / 2).toFixed(2));
+        el.eyeRight.setAttribute("height", h.toFixed(2)); el.eyeRight.setAttribute("y", (-h / 2).toFixed(2)); el.eyeRight.setAttribute("width", w.toFixed(2)); el.eyeRight.setAttribute("x", (-w / 2).toFixed(2));
+        el.eyeLeftGroup.setAttribute("transform", `translate(${(14.5 + gazeX).toFixed(2)} ${(12 + gazeY).toFixed(2)}) rotate(-3)`); el.eyeRightGroup.setAttribute("transform", `translate(${(29.5 + gazeX).toFixed(2)} ${(12 + gazeY).toFixed(2)}) rotate(3)`);
+        el.gradMid.setAttribute("stop-color", state.catalogMessage ? "#F4D5A3" : "#F4F3EE"); el.gradBot.setAttribute("stop-color", state.catalogMessage ? "#F2B25C" : "#F4F3EE");
+        requestAnimationFrame(animateEyes);
+      }
+      render(); requestAnimationFrame(animateEyes);
+    })();
+  </script>
+</body>
+</html>

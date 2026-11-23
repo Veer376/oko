@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oko v2 — Event Burst Cues &amp; Compact Shoulder Notifications</title>
+  <meta name="v2-pillar" content="Notch & Surfaces">
+  <meta name="v2-title" content="Kinetic Event Burst Cues & Compact Shoulder Notifications">
+  <meta name="v2-summary" content="Event bursts evolve into content-fit shoulder breaths with cross-camera eye choreography, an optical underside TTL hairline, hover-to-hold smoked-glass micro-trays, and seamless tool-stream interruption.">
+  <style>
+    :root {
+      --ground: #000000; --ink: #F4F3EE; --ink-rgb: 244 243 238; --bad: #FF6A6A; --warn: #F2B25C; --warn-rgb: 242 178 92; --bad-rgb: 255 106 106;
+      --mute: rgb(var(--ink-rgb) / 0.56); --faint: rgb(var(--ink-rgb) / 0.30); --hair: rgb(var(--ink-rgb) / 0.10); --wash: rgb(var(--ink-rgb) / 0.08); --wash-hi: rgb(var(--ink-rgb) / 0.14);
+      --notch-blur: 25px; --notch-depth: 0.55; --radius: 22px; --radius-card: 12px; --radius-control: 9px; --radius-compact: 10px;
+      --ui: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      --mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+      --spring: cubic-bezier(0.22, 1.24, 0.36, 1); --spring-soft: cubic-bezier(0.22, 1.08, 0.36, 1); --out: cubic-bezier(0.16, 1, 0.3, 1); --in-out: cubic-bezier(0.45, 0, 0.25, 1); --dur-scale: 1;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #09090B; color: var(--ink); font-family: var(--ui); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    button:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+    .page { max-width: 1180px; margin: 0 auto; padding: 36px 24px 88px; display: flex; flex-direction: column; gap: 32px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--hair); }
+    .header__eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); margin-bottom: 8px; }
+    .header__eyebrow .dot { width: 6px; height: 10px; border-radius: 99px; background: var(--ink); transform: rotate(10deg); display: inline-block; }
+    .header h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; }
+    .header__thesis { margin: 0; max-width: 680px; font-size: 14px; color: var(--mute); }
+    .header__controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .seg { display: inline-flex; padding: 3px; border-radius: 10px; background: rgb(var(--ink-rgb) / 0.05); border: 1px solid var(--hair); gap: 2px; }
+    .seg button { padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 500; color: var(--mute); transition: color 0.16s var(--out), background 0.16s var(--out); }
+    .seg button:hover { color: var(--ink); } .seg button[aria-pressed="true"] { background: rgb(var(--ink-rgb) / 0.13); color: var(--ink); }
+    .toggle-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 10px; border: 1px solid var(--hair); background: rgb(var(--ink-rgb) / 0.05); font-size: 12px; font-weight: 500; color: var(--mute); transition: color 0.16s var(--out), background 0.16s var(--out), border-color 0.16s var(--out); }
+    .toggle-pill:hover { color: var(--ink); background: var(--wash); }
+    .toggle-pill[aria-pressed="true"] { color: var(--ink); border-color: rgb(var(--ink-rgb) / 0.28); background: rgb(var(--ink-rgb) / 0.12); }
+    .toggle-pill .pip { width: 6px; height: 10px; border-radius: 99px; border: 1.5px solid currentColor; transform: rotate(10deg); transition: background 0.16s var(--out); }
+    .toggle-pill[aria-pressed="true"] .pip { background: currentColor; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+    .stage-wrap { display: flex; flex-direction: column; gap: 12px; }
+    .desktop { position: relative; height: 452px; border-radius: 16px; border: 1px solid rgb(var(--ink-rgb) / 0.12); overflow: hidden; user-select: none; transition: background 0.4s var(--out); container-type: inline-size; }
+    .desktop[data-bg="dark"] { background: radial-gradient(95% 85% at 18% 0%, #2a2836 0%, transparent 62%), radial-gradient(80% 75% at 88% 12%, #1c2430 0%, transparent 58%), radial-gradient(70% 60% at 50% 100%, #1d1a21 0%, transparent 70%), #111114; }
+    .desktop[data-bg="light"] { background: radial-gradient(90% 80% at 15% 5%, #eceae4 0%, transparent 65%), radial-gradient(85% 80% at 85% 15%, #dfe5ec 0%, transparent 60%), #e5e4df; }
+    .desktop[data-bg="editorial"] { background: radial-gradient(75% 70% at 22% 18%, #3c2b23 0%, transparent 60%), radial-gradient(80% 70% at 78% 20%, #1e2d3b 0%, transparent 58%), radial-gradient(90% 80% at 50% 90%, #2b2135 0%, transparent 65%), #131216; }
+    .menubar { height: 32px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 500; letter-spacing: -0.005em; color: rgb(var(--ink-rgb) / 0.72); background: rgb(0 0 0 / 0.22); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); transition: color 0.3s var(--out), background 0.3s var(--out); }
+    .desktop[data-bg="light"] .menubar { color: rgb(18 18 22 / 0.78); background: rgb(255 255 255 / 0.45); }
+    .menubar__left, .menubar__right { display: flex; align-items: center; gap: 14px; } .menubar b { font-weight: 650; }
+    .notch-anchor { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; align-items: center; }
+    .island { --notch-w: 158px; --wing-l: 0px; --wing-r: 0px; --r-bottom: var(--radius-compact); --recoil-y: 0px; --shape-dur: calc(0.46s * var(--dur-scale)); position: relative; transform: translateY(var(--recoil-y)); transition: transform calc(0.28s * var(--dur-scale)) var(--spring); }
+    .island::before, .island::after { content: ""; position: absolute; top: 0; width: 8px; height: 8px; pointer-events: none; background: radial-gradient(circle at 0 100%, transparent 7.2px, #000 7.7px); z-index: 3; }
+    .island::before { left: -7.5px; } .island::after { right: -7.5px; transform: scaleX(-1); }
+    .island__shell { position: relative; width: calc(var(--notch-w) + var(--wing-l) + var(--wing-r)); background: #000000; border-radius: 0 0 var(--r-bottom) var(--r-bottom); overflow: hidden; transition: width var(--shape-dur) var(--spring-soft), border-radius calc(0.32s * var(--dur-scale)) var(--out), box-shadow calc(0.32s * var(--dur-scale)) var(--out); box-shadow: 0 1px 0 rgb(255 255 255 / 0.03); }
+    .island[data-active="true"] .island__shell { box-shadow: 0 10px 28px rgb(0 0 0 / 0.36); }
+    .island[data-peek="true"] .island__shell { --r-bottom: 16px; box-shadow: 0 20px 48px rgb(0 0 0 / 0.48); }
+    .island.is-recoil { --recoil-y: 2px; }
+    .island__band { position: relative; height: 32px; display: grid; grid-template-columns: var(--wing-l) var(--notch-w) var(--wing-r); align-items: center; background: #000000; transition: grid-template-columns var(--shape-dur) var(--spring-soft); }
+    .island__left { height: 32px; display: flex; align-items: center; justify-content: flex-start; padding-left: 10px; overflow: hidden; opacity: 0; transform: translateX(8px) scale(0.88); transition: opacity calc(0.24s * var(--dur-scale)) var(--out), transform calc(0.36s * var(--dur-scale)) var(--spring); }
+    .island[data-active="true"] .island__left { opacity: 1; transform: translateX(0) scale(1); }
+    .island__camera { height: 32px; display: grid; place-items: center; }
+    .camera-lens { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #1f2b3a 0%, #0b0e13 48%, #040406 100%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); }
+    .island__right { position: relative; height: 32px; display: flex; align-items: center; justify-content: flex-end; padding-right: 11px; padding-left: 4px; overflow: hidden; }
+    .cue-row { display: flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 12px; font-weight: 540; letter-spacing: -0.01em; color: var(--ink); opacity: 0; transform: translateX(-8px); transition: opacity calc(0.22s * var(--dur-scale)) var(--out), transform calc(0.34s * var(--dur-scale)) var(--spring); }
+    .island[data-active="true"] .cue-row { opacity: 1; transform: translateX(0); }
+    .cue-row.is-swapping { opacity: 0; transform: translateY(-4px) scale(0.96); transition: opacity 0.11s ease-in, transform 0.11s ease-in; }
+    .cue-row.is-pulse .cue-icon { animation: icon-renew calc(0.34s * var(--dur-scale)) var(--spring); }
+    @keyframes icon-renew { 0% { transform: scale(1); } 40% { transform: scale(1.24); } 100% { transform: scale(1); } }
+    .cue-label { position: relative; display: inline-flex; align-items: center; gap: 5px; overflow: hidden; }
+    .cue-row[data-cue="done"] .cue-label::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 20%, rgb(255 255 255 / 0.55) 50%, transparent 80%); transform: translateX(-120%); animation: done-sweep calc(0.72s * var(--dur-scale)) var(--out) calc(0.14s * var(--dur-scale)) forwards; pointer-events: none; }
+    @keyframes done-sweep { to { transform: translateX(130%); } }
+    .cue-meta { font: 500 10.5px var(--mono); color: var(--mute); letter-spacing: 0.01em; }
+    .cue-row[data-tone="warn"] .cue-label { color: var(--warn); } .cue-row[data-tone="warn"] .cue-meta { color: rgb(var(--warn-rgb) / 0.72); } .cue-row[data-tone="bad"] .cue-label { color: var(--bad); }
+    .cue-queue { font: 600 9.5px var(--mono); padding: 1px 4px; border-radius: 5px; background: rgb(var(--ink-rgb) / 0.14); color: var(--ink); line-height: 1.3; display: none; }
+    .cue-queue.is-visible { display: inline-flex; animation: pop-in calc(0.24s * var(--dur-scale)) var(--spring); }
+    @keyframes pop-in { from { opacity: 0; transform: scale(0.6); } }
+    .cue-icon { width: 20px; height: 20px; flex: none; display: grid; place-items: center; position: relative; }
+    .cue-icon svg { width: 16px; height: 16px; overflow: visible; }
+    .anim-drop { animation: drop-land calc(0.52s * var(--dur-scale)) var(--spring) both; }
+    @keyframes drop-land { 0% { opacity: 0; transform: translateY(-6px) scale(0.85); } 60% { opacity: 1; transform: translateY(1.8px) scale(1.03); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .anim-check-path { stroke-dasharray: 22; stroke-dashoffset: 22; animation: draw-check calc(0.38s * var(--dur-scale)) var(--out) calc(0.1s * var(--dur-scale)) forwards; }
+    @keyframes draw-check { to { stroke-dashoffset: 0; } }
+    .anim-ring-path { stroke-dasharray: 44; stroke-dashoffset: 44; animation: draw-ring calc(0.5s * var(--dur-scale)) var(--out) forwards; }
+    @keyframes draw-ring { to { stroke-dashoffset: 0; } }
+    .anim-warn-pulse { animation: warn-breathe calc(1.4s * var(--dur-scale)) ease-in-out infinite; }
+    @keyframes warn-breathe { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.92); } }
+    .anim-tool-sweep { transform-origin: 8px 8px; animation: tool-sweep calc(1.6s * var(--dur-scale)) ease-in-out infinite; }
+    @keyframes tool-sweep { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 35% { transform: translate(1.4px, -1.2px) rotate(12deg); } 70% { transform: translate(-1.2px, 1px) rotate(-8deg); } }
+    .anim-tool-spin { transform-origin: 8px 8px; animation: tool-spin calc(2.2s * var(--dur-scale)) linear infinite; }
+    @keyframes tool-spin { to { transform: rotate(360deg); } }
+    .anim-tool-blink { animation: tool-blink calc(0.9s * var(--dur-scale)) steps(2, end) infinite; }
+    @keyframes tool-blink { 0% { opacity: 1; } 50% { opacity: 0.2; } }
+    .ttl-track { position: absolute; left: 0; right: 0; bottom: 0; height: 1.75px; pointer-events: none; opacity: 0; transition: opacity calc(0.2s * var(--dur-scale)) var(--out); z-index: 4; }
+    .island[data-active="true"] .ttl-track { opacity: 1; } .island[data-peek="true"] .ttl-track { opacity: 0.3; }
+    .ttl-fill { position: absolute; right: 10px; bottom: 0; height: 1.75px; border-radius: 99px; transform-origin: left center; background: rgb(var(--ink-rgb) / 0.42); transition: background 0.2s ease, opacity 0.2s ease; }
+    .island[data-tone="warn"] .ttl-fill { background: rgb(var(--warn-rgb) / 0.85); box-shadow: 0 0 8px rgb(var(--warn-rgb) / 0.5); }
+    .island[data-held="true"] .ttl-fill { background: rgb(var(--ink-rgb) / 0.88); } .island[data-tone="warn"][data-held="true"] .ttl-fill { background: var(--warn); }
+    .ttl-comet { position: absolute; bottom: 0; height: 1.75px; width: 44px; border-radius: 99px; background: linear-gradient(90deg, transparent, rgb(var(--ink-rgb) / 0.72), transparent); opacity: 0; pointer-events: none; }
+    .island[data-cue="tool"][data-active="true"] .ttl-comet { opacity: 1; animation: comet-glide calc(1.55s * var(--dur-scale)) var(--in-out) infinite; }
+    @keyframes comet-glide { 0% { left: 54%; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { left: 96%; opacity: 0; } }
+    .sublip { display: grid; grid-template-rows: 0fr; transition: grid-template-rows calc(0.32s * var(--dur-scale)) var(--spring-soft); background: linear-gradient(180deg, rgb(0 0 0 / 0.94) 0%, rgb(0 0 0 / 0.62) 100%); backdrop-filter: blur(var(--notch-blur)); -webkit-backdrop-filter: blur(var(--notch-blur)); }
+    .island[data-peek="true"] .sublip { grid-template-rows: 1fr; } .sublip__inner { overflow: hidden; }
+    .sublip__content { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 10px 8px 12px; border-top: 1px solid rgb(var(--ink-rgb) / 0.08); font-size: 11.5px; color: var(--mute); white-space: nowrap; }
+    .sublip__text { overflow: hidden; text-overflow: ellipsis; min-width: 0; } .sublip__text strong { color: var(--ink); font-weight: 550; }
+    .sublip__actions { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+    .micro-btn { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 550; color: var(--ink); background: rgb(var(--ink-rgb) / 0.10); transition: background 0.14s var(--out), transform 0.2s var(--spring); }
+    .micro-btn:hover { background: rgb(var(--ink-rgb) / 0.20); } .micro-btn:active { transform: scale(0.93); }
+    .micro-btn--primary { background: var(--ink); color: #000; } .micro-btn--primary:hover { background: #fff; }
+    .micro-btn--warn { background: rgb(var(--warn-rgb) / 0.20); color: var(--warn); } .micro-btn--warn:hover { background: rgb(var(--warn-rgb) / 0.30); }
+    .hover-hint { margin-top: 7px; font: 500 10.5px var(--mono); letter-spacing: 0.04em; color: rgb(var(--ink-rgb) / 0.48); background: rgb(0 0 0 / 0.42); backdrop-filter: blur(10px); padding: 3px 8px; border-radius: 99px; opacity: 0; transform: translateY(-4px); transition: opacity 0.25s var(--out), transform 0.25s var(--out); pointer-events: none; }
+    .desktop[data-bg="light"] .hover-hint { color: rgb(20 20 24 / 0.65); background: rgb(255 255 255 / 0.65); }
+    .notch-anchor[data-hint="true"] .hover-hint { opacity: 1; transform: translateY(0); }
+    .app-window { position: absolute; top: 96px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 48px)); height: 320px; border-radius: 13px; background: rgb(22 22 26 / 0.86); border: 1px solid rgb(var(--ink-rgb) / 0.10); box-shadow: 0 24px 60px rgb(0 0 0 / 0.42); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); display: flex; flex-direction: column; overflow: hidden; transition: background 0.35s var(--out), border-color 0.35s var(--out), color 0.35s var(--out); }
+    .desktop[data-bg="light"] .app-window { background: rgb(252 251 248 / 0.90); border-color: rgb(0 0 0 / 0.10); color: #16161a; box-shadow: 0 22px 54px rgb(0 0 0 / 0.14); }
+    .app-window__bar { height: 36px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgb(var(--ink-rgb) / 0.08); }
+    .desktop[data-bg="light"] .app-window__bar { border-bottom-color: rgb(0 0 0 / 0.08); }
+    .traffic { display: flex; gap: 7px; } .traffic i { width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--ink-rgb) / 0.14); }
+    .desktop[data-bg="light"] .traffic i { background: rgb(0 0 0 / 0.14); }
+    .app-window__title { font-size: 12px; font-weight: 550; color: var(--mute); display: flex; align-items: center; gap: 6px; }
+    .desktop[data-bg="light"] .app-window__title { color: rgb(22 22 26 / 0.56); }
+    .app-window__copy { font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 6px; color: var(--mute); background: rgb(var(--ink-rgb) / 0.06); transition: background 0.15s, color 0.15s; }
+    .app-window__copy:hover { background: rgb(var(--ink-rgb) / 0.14); color: var(--ink); }
+    .desktop[data-bg="light"] .app-window__copy { color: rgb(22 22 26 / 0.65); background: rgb(0 0 0 / 0.06); }
+    .desktop[data-bg="light"] .app-window__copy:hover { background: rgb(0 0 0 / 0.12); color: #000; }
+    .app-window__body { padding: 18px 22px; flex: 1; overflow-y: auto; font-size: 13.5px; line-height: 1.62; color: rgb(var(--ink-rgb) / 0.84); }
+    .desktop[data-bg="light"] .app-window__body { color: rgb(22 22 26 / 0.85); }
+    .app-window__body h4 { margin: 0 0 8px; font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+    .app-window__body p { margin: 0 0 10px; }
+    .inserted-line { display: inline; padding: 1px 4px; margin: 0 -2px; border-radius: 5px; background: rgb(var(--ink-rgb) / 0.16); animation: insert-glow calc(1.8s * var(--dur-scale)) var(--out) forwards; }
+    .desktop[data-bg="light"] .inserted-line { background: rgb(242 178 92 / 0.28); }
+    @keyframes insert-glow { 0% { opacity: 0; background: rgb(var(--ink-rgb) / 0.28); } 20% { opacity: 1; background: rgb(var(--ink-rgb) / 0.20); } 100% { opacity: 1; background: transparent; } }
+    .caret { display: inline-block; width: 1.5px; height: 14px; vertical-align: -2px; background: var(--warn); margin-left: 2px; animation: caret-blink 1.1s steps(2, end) infinite; }
+    @keyframes caret-blink { 50% { opacity: 0; } }
+    .deck { display: flex; flex-direction: column; gap: 14px; }
+    .card { border-radius: 14px; border: 1px solid var(--hair); background: rgb(var(--ink-rgb) / 0.025); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .card__head { display: flex; align-items: center; justify-content: space-between; font: 500 11px var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--mute); }
+    .cue-buttons { display: flex; flex-direction: column; gap: 6px; }
+    .cue-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 10px; border: 1px solid transparent; background: rgb(var(--ink-rgb) / 0.04); text-align: left; transition: background 0.16s var(--out), border-color 0.16s var(--out), transform 0.2s var(--spring); }
+    .cue-btn:hover { background: rgb(var(--ink-rgb) / 0.09); } .cue-btn:active { transform: scale(0.975); }
+    .cue-btn[data-current="true"] { border-color: rgb(var(--ink-rgb) / 0.25); background: rgb(var(--ink-rgb) / 0.11); }
+    .cue-btn[data-tone="warn"][data-current="true"] { border-color: rgb(var(--warn-rgb) / 0.45); background: rgb(var(--warn-rgb) / 0.10); }
+    .cue-btn__left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .cue-btn__title { font-size: 13px; font-weight: 560; display: block; line-height: 1.2; }
+    .cue-btn__sub { font-size: 11.5px; color: var(--mute); display: block; }
+    .kbd { font: 500 10.5px var(--mono); color: var(--faint); padding: 2px 6px; border-radius: 5px; border: 1px solid var(--hair); background: rgb(0 0 0 / 0.35); flex: none; }
+    .variants { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 2px; }
+    .chip { font-size: 11.5px; padding: 4px 9px; border-radius: 99px; border: 1px solid var(--hair); color: var(--mute); background: rgb(var(--ink-rgb) / 0.03); transition: background 0.15s, color 0.15s, border-color 0.15s; }
+    .chip:hover { color: var(--ink); background: var(--wash); }
+    .chip[aria-pressed="true"] { color: var(--ink); background: rgb(var(--ink-rgb) / 0.14); border-color: rgb(var(--ink-rgb) / 0.28); }
+    .seq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .seq-btn { padding: 8px 10px; border-radius: 9px; background: rgb(var(--ink-rgb) / 0.06); border: 1px solid var(--hair); font-size: 12px; font-weight: 540; color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.15s, transform 0.2s var(--spring); }
+    .seq-btn:hover { background: rgb(var(--ink-rgb) / 0.12); } .seq-btn:active { transform: scale(0.96); }
+    .seq-btn--wide { grid-column: 1 / -1; background: var(--ink); color: #000; border-color: transparent; } .seq-btn--wide:hover { background: #fff; }
+    .telemetry { font: 400 11px/1.45 var(--mono); color: var(--mute); display: flex; flex-direction: column; gap: 4px; max-height: 112px; overflow-y: auto; scrollbar-width: none; }
+    .telemetry__row { display: flex; gap: 8px; align-items: baseline; } .telemetry__t { color: var(--faint); flex: none; }
+    .telemetry__msg { color: rgb(var(--ink-rgb) / 0.78); } .telemetry__msg b { color: var(--ink); font-weight: 600; } .telemetry__msg .is-warn { color: var(--warn); }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+    .section-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.015em; } .section-head p { margin: 0; font-size: 12.5px; color: var(--mute); }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .spec-card { border-radius: 14px; border: 1px solid var(--hair); background: rgb(var(--ink-rgb) / 0.025); overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: border-color 0.18s var(--out), background 0.18s var(--out), transform 0.25s var(--spring); }
+    .spec-card:hover { border-color: rgb(var(--ink-rgb) / 0.24); background: rgb(var(--ink-rgb) / 0.045); transform: translateY(-2px); }
+    .spec-card__stage { position: relative; height: 76px; background: radial-gradient(80% 120% at 50% 0%, #26252f 0%, #141418 75%); border-bottom: 1px solid var(--hair); display: flex; justify-content: center; align-items: flex-start; }
+    .spec-notch { position: relative; height: 32px; background: #000; border-radius: 0 0 10px 10px; display: grid; grid-template-columns: 46px 112px auto; align-items: center; padding: 0; box-shadow: 0 8px 20px rgb(0 0 0 / 0.4); }
+    .spec-notch::before, .spec-notch::after { content: ""; position: absolute; top: 0; width: 7px; height: 7px; background: radial-gradient(circle at 0 100%, transparent 6.3px, #000 6.8px); }
+    .spec-notch::before { left: -6.5px; } .spec-notch::after { right: -6.5px; transform: scaleX(-1); }
+    .spec-notch__l { padding-left: 10px; display: flex; align-items: center; } .spec-notch__cam { display: grid; place-items: center; }
+    .spec-notch__r { padding: 0 11px 0 6px; display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 540; white-space: nowrap; }
+    .spec-notch__ttl { position: absolute; right: 10px; bottom: 0; height: 1.75px; width: 48%; border-radius: 99px; background: rgb(var(--ink-rgb) / 0.42); }
+    .spec-notch[data-tone="warn"] .spec-notch__r { color: var(--warn); } .spec-notch[data-tone="warn"] .spec-notch__ttl { background: rgb(var(--warn-rgb) / 0.85); width: 68%; }
+    .spec-notch[data-cue="tool"] .spec-notch__ttl { background: linear-gradient(90deg, transparent, rgb(var(--ink-rgb) / 0.72), transparent); width: 36px; right: 18px; }
+    .spec-card__meta { padding: 13px 15px 14px; display: flex; flex-direction: column; gap: 4px; }
+    .spec-card__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .spec-card__name { font-size: 13.5px; font-weight: 600; }
+    .spec-card__ttl-tag { font: 500 10.5px var(--mono); color: var(--mute); padding: 2px 6px; border-radius: 5px; background: rgb(var(--ink-rgb) / 0.06); }
+    .spec-card__desc { margin: 0; font-size: 12.5px; color: var(--mute); line-height: 1.45; }
+    .delta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .delta-item { padding: 14px; border-radius: 12px; border: 1px solid var(--hair); background: rgb(var(--ink-rgb) / 0.02); }
+    .delta-item__k { font: 500 10.5px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); margin-bottom: 6px; }
+    .delta-item h3 { margin: 0 0 5px; font-size: 13.5px; font-weight: 600; } .delta-item p { margin: 0; font-size: 12px; color: var(--mute); line-height: 1.48; }
+    body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.08s !important; }
+    body.reduce-motion .island.is-recoil { --recoil-y: 0px; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div>
+        <div class="header__eyebrow"><span class="dot" aria-hidden="true"></span><span>Oko v2 · Notch &amp; Surfaces · Prototype 11</span></div>
+        <h1>Event Burst Cues &amp; Compact Shoulder Notifications</h1>
+        <p class="header__thesis">Content-fit shoulder breaths with cross-camera eye choreography, an optical underside TTL hairline, hover-to-hold smoked-glass micro-trays, and non-destructive tool-stream interruption.</p>
+      </div>
+      <div class="header__controls">
+        <div class="seg" role="group" aria-label="Motion speed"><button type="button" data-speed="1" aria-pressed="true">1× Live</button><button type="button" data-speed="2.8" aria-pressed="false">0.35× Slow-Mo</button></div>
+        <div class="seg" role="group" aria-label="Shoulder density"><button type="button" data-density="micro" aria-pressed="false">Micro</button><button type="button" data-density="standard" aria-pressed="true">Standard</button><button type="button" data-density="rich" aria-pressed="false">Rich</button></div>
+        <div class="seg" role="group" aria-label="Desktop wallpaper"><button type="button" data-bg="dark" aria-pressed="true">Dark</button><button type="button" data-bg="light" aria-pressed="false">Light</button><button type="button" data-bg="editorial" aria-pressed="false">Warm</button></div>
+        <button type="button" class="toggle-pill" id="reduceMotionBtn" aria-pressed="false"><span class="pip" aria-hidden="true"></span><span>Reduce Motion</span></button>
+      </div>
+    </header>
+    <section class="workspace" aria-label="Interactive notch prototype">
+      <div class="stage-wrap">
+        <div class="desktop" id="desktop" data-bg="dark">
+          <div class="menubar" aria-hidden="true"><div class="menubar__left"><b>Notes</b><span>File</span><span>Edit</span><span>Format</span><span>View</span></div><div class="menubar__right"><span id="clockText">11:47 PM</span></div></div>
+          <div class="notch-anchor" id="notchAnchor" data-hint="false">
+            <div class="island" id="island" data-active="false" data-peek="false" data-held="false" data-tone="neutral" data-cue="">
+              <div class="island__shell">
+                <div class="island__band">
+                  <div class="island__left">
+                    <svg id="liveEyes" width="28" height="16" viewBox="-150 -90 300 180" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="liveWarnGrad" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0%" stop-color="#FFE08F"/><stop offset="50%" stop-color="#F5B04C"/><stop offset="100%" stop-color="#FF8B4A"/></linearGradient>
+                        <linearGradient id="liveBadGrad" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0%" stop-color="#FFA48C"/><stop offset="52%" stop-color="#FF5A62"/><stop offset="100%" stop-color="#EE4468"/></linearGradient>
+                      </defs>
+                      <path id="eyeL" fill="#F4F3EE"/><path id="eyeR" fill="#F4F3EE"/>
+                    </svg>
+                  </div>
+                  <div class="island__camera" aria-hidden="true"><div class="camera-lens"></div></div>
+                  <div class="island__right">
+                    <div class="cue-row" id="cueRow" data-tone="neutral" data-cue="">
+                      <span class="cue-queue" id="cueQueue"></span><span class="cue-label" id="cueLabel"></span><span class="cue-meta" id="cueMeta"></span><span class="cue-icon" id="cueIcon" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div class="ttl-track" aria-hidden="true"><div class="ttl-fill" id="ttlFill"></div><div class="ttl-comet" id="ttlComet"></div></div>
+                </div>
+                <div class="sublip" id="sublip"><div class="sublip__inner"><div class="sublip__content" id="sublipContent"></div></div></div>
+              </div>
+            </div>
+            <div class="hover-hint" id="hoverHint">Hover notch to freeze TTL &amp; peek actions</div>
+          </div>
+          <div class="app-window" aria-label="Simulated Notes window">
+            <div class="app-window__bar"><div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div><div class="app-window__title"><span>Launch Memo — Notes</span></div><button type="button" class="app-window__copy" id="notesCopyBtn">Copy Note</button></div>
+            <div class="app-window__body" id="notesBody">
+              <h4>Oko v2 Shoulder Release Notes</h4>
+              <p>Compact notifications should never steal focus from the document below. When voice dictation inserts text into the active cursor, the notch breathes open just wide enough to confirm the target and then gets out of the way.</p>
+              <p id="notesDynamic">Press <strong>1</strong> to insert a drafted sentence right here.<span class="caret"></span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="deck" aria-label="Cue trigger console">
+        <div class="card">
+          <div class="card__head"><span>Fire Event Cue</span><span>Keys 1–5 · Esc</span></div>
+          <div class="cue-buttons" id="cueButtons">
+            <button type="button" class="cue-btn" data-trigger="inserted"><span class="cue-btn__left"><span class="cue-icon" data-static-icon="inserted"></span><span><span class="cue-btn__title">Inserted</span><span class="cue-btn__sub">Eyes glance down · 1.5px landing recoil</span></span></span><span class="kbd">1</span></button>
+            <button type="button" class="cue-btn" data-trigger="copied"><span class="cue-btn__left"><span class="cue-icon" data-static-icon="copied"></span><span><span class="cue-btn__title">Copied</span><span class="cue-btn__sub">Cap-lift → check draw · renews on repeat</span></span></span><span class="kbd">2</span></button>
+            <button type="button" class="cue-btn" data-trigger="done"><span class="cue-btn__left"><span class="cue-icon" data-static-icon="done"></span><span><span class="cue-btn__title">Done</span><span class="cue-btn__sub">Happy arc blink · single ink-light sweep</span></span></span><span class="kbd">3</span></button>
+            <button type="button" class="cue-btn" data-trigger="warning" data-tone="warn"><span class="cue-btn__left"><span class="cue-icon" data-static-icon="warning"></span><span><span class="cue-btn__title">Warning</span><span class="cue-btn__sub">Rising amber eye light · 4.5s attention hold</span></span></span><span class="kbd">4</span></button>
+            <button type="button" class="cue-btn" data-trigger="tool"><span class="cue-btn__left"><span class="cue-icon" data-static-icon="tool"></span><span><span class="cue-btn__title">Tool Running</span><span class="cue-btn__sub">Persistent live stream · comet hairline</span></span></span><span class="kbd">5</span></button>
+          </div>
+          <div class="variants" id="variantRow" aria-label="Cue variants"></div>
+        </div>
+        <div class="card">
+          <div class="card__head"><span>Choreography &amp; Stress Tests</span><span>Space</span></div>
+          <div class="seq-grid">
+            <button type="button" class="seq-btn seq-btn--wide" id="playTurnBtn">▶ Play Full Voice Turn</button>
+            <button type="button" class="seq-btn" id="interruptToolBtn">⚡ Interrupt Tool</button>
+            <button type="button" class="seq-btn" id="rapidStackBtn">✦ Rapid Stack</button>
+            <button type="button" class="seq-btn" id="clearNotchBtn" style="grid-column: 1 / -1; color: var(--mute);">Dismiss / Rest (Esc)</button>
+          </div>
+        </div>
+        <div class="card"><div class="card__head"><span>State Machine Telemetry</span><span id="stateBadge">REST</span></div><div class="telemetry" id="telemetry" aria-live="polite"></div></div>
+      </aside>
+    </section>
+    <section aria-label="All five v2 event burst specimens">
+      <div class="section-head"><h2>1:1 Shoulder Specimen Gallery</h2><p>Click any specimen to fire it live on the desktop stage above.</p></div>
+      <div class="gallery" id="specimenGallery"></div>
+    </section>
+    <section aria-label="v2 design upgrades">
+      <div class="section-head"><h2>What Changed from v1</h2><p>Five structural upgrades over fixed-width 2-second shoulder banners.</p></div>
+      <div class="delta-grid">
+        <div class="delta-item"><div class="delta-item__k">01 · Geometry</div><h3>Asymmetric Content-Fit Wings</h3><p>The left shoulder holds a tight 48px eye cradle while the right shoulder expands to the exact measured width of its cue—eliminating dead black space.</p></div>
+        <div class="delta-item"><div class="delta-item__k">02 · Affordance</div><h3>Optical Underside TTL Hairline</h3><p>A 1.75px luminous edge quietly drains toward the camera so you always sense how long a cue will linger—turning into a gliding comet for live tools.</p></div>
+        <div class="delta-item"><div class="delta-item__k">03 · Agency</div><h3>Hover-to-Hold Micro-Tray</h3><p>Hovering freezes the TTL and drops a 34px smoked-glass sub-lip with one-tap recovery (Undo, Copy, Retry, Stop) without opening the full conversation.</p></div>
+        <div class="delta-item"><div class="delta-item__k">04 · Continuity</div><h3>Non-Destructive Tool Interrupts</h3><p>Transient bursts (Copied, Inserted) ride over an active Tool Running stream and smoothly hand the shoulder back once they exhale.</p></div>
+        <div class="delta-item"><div class="delta-item__k">05 · Choreography</div><h3>Cross-Camera Eye Dialogue</h3><p>Eyes glance down on Inserted, blink-tilt on Copied, arc-smile on Done, glow with rising amber light on Warning, and scan right during Tool Running.</p></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const ICONS = {
+        inserted_notes: () => `<svg class="anim-drop" viewBox="0 0 16 16" fill="none"><rect x="2.25" y="1.75" width="11.5" height="12.5" rx="2.6" fill="#2A261B" stroke="#F2B25C" stroke-width="1.2"/><path d="M2.5 5h11" stroke="#F2B25C" stroke-width="1.2"/><path d="M5 8h6M5 10.6h4.2" stroke="#F4F3EE" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+        inserted_slack: () => `<svg class="anim-drop" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="3" fill="#241B29" stroke="#C59BFF" stroke-width="1.2"/><path d="M6.2 5v6M9.8 5v6M5 6.8h6M5 9.6h6" stroke="#F4F3EE" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+        inserted_arrow: () => `<svg class="anim-drop" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v8.2M4.8 7.8L8 11l3.2-3.2" stroke="#F4F3EE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 13.5h9" stroke="#F4F3EE" stroke-opacity="0.45" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+        copied: () => `<svg viewBox="0 0 16 16" fill="none"><rect x="2.5" y="4.5" width="7.5" height="9" rx="2" stroke="#F4F3EE" stroke-opacity="0.32" stroke-width="1.3"/><path class="anim-check-path" d="M4.2 8.4l2.5 2.5 5.3-5.6" stroke="#F4F3EE" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        done: () => `<svg viewBox="0 0 16 16" fill="none"><circle class="anim-ring-path" cx="8" cy="8" r="6" stroke="#F4F3EE" stroke-opacity="0.34" stroke-width="1.35" transform="rotate(-90 8 8)"/><path class="anim-check-path" d="M5.2 8.2l1.9 1.9 3.8-4.1" stroke="#F4F3EE" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        warning: () => `<svg class="anim-warn-pulse" viewBox="0 0 16 16" fill="none"><path d="M7.15 2.9a1 1 0 0 1 1.7 0l5.2 9a1 1 0 0 1-.85 1.5H2.8a1 1 0 0 1-.85-1.5l5.2-9Z" stroke="#F2B25C" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 6.2v3.2" stroke="#F2B25C" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.4" r="0.85" fill="#F2B25C"/></svg>`,
+        tool_search: () => `<svg viewBox="0 0 16 16" fill="none"><g class="anim-tool-sweep"><circle cx="7.2" cy="7.2" r="4.2" stroke="#F4F3EE" stroke-width="1.45"/><path d="M10.4 10.4l2.8 2.8" stroke="#F4F3EE" stroke-width="1.55" stroke-linecap="round"/></g></svg>`,
+        tool_code: () => `<svg viewBox="0 0 16 16" fill="none"><path d="M5.2 4.5L2.2 8l3 3.5M10.8 4.5l3 3.5-3 3.5" stroke="#F4F3EE" stroke-opacity="0.6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path class="anim-tool-blink" d="M8.8 3.6l-1.6 8.8" stroke="#F4F3EE" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+        tool_run: () => `<svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#F4F3EE" stroke-opacity="0.22" stroke-width="1.4"/><path class="anim-tool-spin" d="M8 2.5A5.5 5.5 0 0 1 13.5 8" stroke="#F4F3EE" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      };
+      const CUES = {
+        inserted: { key: 'inserted', name: 'Inserted', tone: 'neutral', ttl: 2400, eyeMode: 'look-down', recoil: true, specDesc: 'Eyes glance down toward the active cursor while a 1.5px landing recoil confirms text arrived. Hover reveals Undo & Copy.', variants: [{ id: 'notes', label: 'Inserted', rich: 'Notes', icon: 'inserted_notes', sublip: '<strong>Inserted into Notes</strong> · 18 words', actions: ['undo', 'copy'], noteText: 'Asymmetric shoulders let the notch breathe open only as wide as the confirmation needs.' }, { id: 'slack', label: 'Inserted', rich: 'Slack', icon: 'inserted_slack', sublip: '<strong>Inserted into #design-v2</strong> · 12 words', actions: ['undo', 'copy'], noteText: 'Shipped the v2 shoulder cue study—ready for review in #design-v2.' }, { id: 'fallback', label: 'Inserted', rich: 'Cursor', icon: 'inserted_arrow', sublip: '<strong>Inserted at active cursor</strong> · fallback glyph', actions: ['undo', 'copy'], noteText: 'Fallback downward arrow keeps insertion truthful when an app icon is unavailable.' }] },
+        copied: { key: 'copied', name: 'Copied', tone: 'neutral', ttl: 1850, eyeMode: 'copied', recoil: false, specDesc: 'Snappy 1.85s confirmation where the Copy silhouette resolves into a drawn-in check. Repeated copies renew TTL in-place.', variants: [{ id: 'text', label: 'Copied', rich: '184 ch', icon: 'copied', sublip: '<strong>Clipboard</strong> · “Asymmetric shoulders let the notch…”', actions: ['insert', 'dismiss'] }, { id: 'code', label: 'Copied', rich: 'Swift', icon: 'copied', sublip: '<strong>Clipboard</strong> · IslandShoulderCue.swift (14 lines)', actions: ['dismiss'] }] },
+        done: { key: 'done', name: 'Done', tone: 'neutral', ttl: 2300, eyeMode: 'done', recoil: false, specDesc: 'Calm exhale after a completed turn: upward crescent arc blink, a single ink-light sweep across the label, and a closing ring.', variants: [{ id: 'brief', label: 'Done', rich: '3.8s', icon: 'done', sublip: '<strong>Answer ready</strong> · Summarized 4 files in Design/notch/', actions: ['copy', 'dismiss'] }, { id: 'ready', label: 'Answer ready', rich: '⌘.', icon: 'done', sublip: '<strong>Reply saved</strong> · Hover or press ⌘. to expand', actions: ['copy', 'dismiss'] }] },
+        warning: { key: 'warning', name: 'Warning', tone: 'warn', ttl: 4500, eyeMode: 'warning', recoil: false, specDesc: 'True Oko amber light rises behind the eyes while the right shoulder holds for 4.5s with direct Copy & Retry recovery.', variants: [{ id: 'insert_check', label: 'Check insertion', rich: 'Unverified', icon: 'warning', sublip: '<strong style="color:#F2B25C">Target window lost focus</strong> · draft preserved', actions: ['copy', 'retry'] }, { id: 'mic', label: 'Mic muted', rich: 'Input', icon: 'warning', sublip: '<strong style="color:#F2B25C">AirPods mic unavailable</strong> · fallback to MacBook mic?', actions: ['retry', 'dismiss'] }, { id: 'offline', label: 'Offline', rich: 'Queued', icon: 'warning', sublip: '<strong style="color:#F2B25C">Connection dropped</strong> · turn queued locally', actions: ['retry', 'dismiss'] }] },
+        tool: { key: 'tool', name: 'Tool Running', tone: 'neutral', ttl: 0, eyeMode: 'tool', recoil: false, specDesc: 'Persistent live shoulder with scanning eyes, animated tool mark, mono elapsed ticker, and an indeterminate underside comet.', variants: [{ id: 'search', label: 'Searching docs', rich: 'live', icon: 'tool_search', sublip: '<strong>Searching</strong> · Design/notch/bursts.js (step 2/4)', actions: ['stop'] }, { id: 'code', label: 'Reading island.js', rich: 'live', icon: 'tool_code', sublip: '<strong>Inspecting</strong> · shoulder width &amp; spring timings', actions: ['stop'] }, { id: 'tests', label: 'Running tests', rich: 'live', icon: 'tool_run', sublip: '<strong>xcodebuild</strong> · SignatureEyesParityTests (14/14)', actions: ['stop'] }] },
+      };
+      function capsulePath(cx, cy, w, h, slantDeg, arcCurve = 0) {
+        if (arcCurve > 0.12) {
+          const rx = w * 0.62, lift = arcCurve * 34, strokeH = Math.max(14, h * (1 - arcCurve * 0.58)), x0 = cx - rx, x1 = cx + rx, yBase = cy + 6, yMid = cy - lift;
+          return `M ${x0.toFixed(1)} ${yBase.toFixed(1)} Q ${cx.toFixed(1)} ${(yMid - strokeH * 0.55).toFixed(1)} ${x1.toFixed(1)} ${yBase.toFixed(1)} Q ${cx.toFixed(1)} ${(yMid + strokeH * 0.45).toFixed(1)} ${x0.toFixed(1)} ${yBase.toFixed(1)} Z`;
+        }
+        const r = Math.min(w, h) * 0.49, x = cx - w / 2, y = cy - h / 2, skew = Math.tan((slantDeg * Math.PI) / 180) * 0.16;
+        const pts = [[x + r, y], [x + w - r, y], [x + w, y + r], [x + w, y + h - r], [x + w - r, y + h], [x + r, y + h], [x, y + h - r], [x, y + r]].map(([px, py]) => [px - (py - cy) * skew, py]);
+        return `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)} L ${pts[1][0].toFixed(1)} ${pts[1][1].toFixed(1)} Q ${(x + w - (y - cy) * skew).toFixed(1)} ${y.toFixed(1)} ${pts[2][0].toFixed(1)} ${pts[2][1].toFixed(1)} L ${pts[3][0].toFixed(1)} ${pts[3][1].toFixed(1)} Q ${(x + w - (y + h - cy) * skew).toFixed(1)} ${(y + h).toFixed(1)} ${pts[4][0].toFixed(1)} ${pts[4][1].toFixed(1)} L ${pts[5][0].toFixed(1)} ${pts[5][1].toFixed(1)} Q ${(x - (y + h - cy) * skew).toFixed(1)} ${(y + h).toFixed(1)} ${pts[6][0].toFixed(1)} ${pts[6][1].toFixed(1)} L ${pts[7][0].toFixed(1)} ${pts[7][1].toFixed(1)} Q ${(x - (y - cy) * skew).toFixed(1)} ${y.toFixed(1)} ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)} Z`;
+      }
+      class EyeRig {
+        constructor(elL, elR, gradEl) { this.elL = elL; this.elR = elR; this.gradEl = gradEl; this.mode = 'idle'; this.modeAge = 0; this.t = 0; this.blinkTimer = 2.6; this.state = { gx: 0, gy: 0, h: 100, w: 62, arc: 0 }; }
+        setMode(mode) { this.mode = mode; this.modeAge = 0; }
+        step(dt, reducedMotion) {
+          this.t += dt; this.modeAge += dt; let tx = 0, ty = 0, th = 100, tw = 62, tarc = 0, fill = '#F4F3EE';
+          if (this.mode === 'look-down') { const hold = this.modeAge < 0.95; tx = hold ? 18 : 0; ty = hold ? 26 : 0; th = hold ? 86 : 100; tw = hold ? 65 : 62; }
+          else if (this.mode === 'copied') { const blink = this.modeAge > 0.06 && this.modeAge < 0.22; tx = this.modeAge < 0.7 ? 14 : 0; ty = blink ? 4 : -4; th = blink ? 22 : 100; tw = blink ? 68 : 62; }
+          else if (this.mode === 'done') { const smiling = this.modeAge > 0.05 && this.modeAge < 0.72; tarc = smiling ? 1 : 0; ty = smiling ? -6 : 0; th = smiling ? 92 : 100; }
+          else if (this.mode === 'warning') { fill = 'url(#liveWarnGrad)'; tx = 12; ty = -4; th = 108; tw = 66; if (this.gradEl && !reducedMotion) { const drift = Math.sin(this.t * 2.1) * 0.22; this.gradEl.setAttribute('y1', (0.1 + drift).toFixed(2)); this.gradEl.setAttribute('y2', (1.0 + drift).toFixed(2)); } }
+          else if (this.mode === 'tool') { tx = 22 + (reducedMotion ? 0 : Math.sin(this.t * 2.8) * 9); ty = reducedMotion ? 0 : Math.cos(this.t * 1.9) * 4; th = 84; tw = 64; }
+          else { this.blinkTimer -= dt; if (this.blinkTimer <= 0) this.blinkTimer = 3.2 + Math.random() * 2.4; if (!reducedMotion && this.blinkTimer < 0.13) th = 16; }
+          const k = reducedMotion ? 1 : Math.min(1, dt * 15);
+          this.state.gx += (tx - this.state.gx) * k; this.state.gy += (ty - this.state.gy) * k; this.state.h += (th - this.state.h) * k; this.state.w += (tw - this.state.w) * k; this.state.arc += (tarc - this.state.arc) * k;
+          this.elL.setAttribute('d', capsulePath(-58 + this.state.gx, this.state.gy, this.state.w, this.state.h, 14, this.state.arc));
+          this.elR.setAttribute('d', capsulePath(58 + this.state.gx, this.state.gy, this.state.w, this.state.h, 14, this.state.arc));
+          this.elL.setAttribute('fill', fill); this.elR.setAttribute('fill', fill);
+        }
+      }
+      const dom = { desktop: document.getElementById('desktop'), notchAnchor: document.getElementById('notchAnchor'), island: document.getElementById('island'), cueRow: document.getElementById('cueRow'), cueQueue: document.getElementById('cueQueue'), cueLabel: document.getElementById('cueLabel'), cueMeta: document.getElementById('cueMeta'), cueIcon: document.getElementById('cueIcon'), ttlFill: document.getElementById('ttlFill'), sublipContent: document.getElementById('sublipContent'), variantRow: document.getElementById('variantRow'), telemetry: document.getElementById('telemetry'), stateBadge: document.getElementById('stateBadge'), notesDynamic: document.getElementById('notesDynamic'), notesCopyBtn: document.getElementById('notesCopyBtn'), specimenGallery: document.getElementById('specimenGallery') };
+      const liveEyes = new EyeRig(document.getElementById('eyeL'), document.getElementById('eyeR'), document.getElementById('liveWarnGrad'));
+      const state = { speedScale: 1, density: 'standard', reduceMotion: false, activeCue: null, backgroundTool: null, queue: [], hovered: false, selectedKey: 'inserted', variantByCue: { inserted: 0, copied: 0, done: 0, warning: 0, tool: 0 }, lastInsertedSnapshot: null, seqTimers: [], startEpoch: performance.now() };
+      function logEvent(html) { const sec = ((performance.now() - state.startEpoch) / 1000).toFixed(1).padStart(5, ' '), row = document.createElement('div'); row.className = 'telemetry__row'; row.innerHTML = `<span class="telemetry__t">${sec}s</span><span class="telemetry__msg">${html}</span>`; dom.telemetry.prepend(row); while (dom.telemetry.children.length > 14) dom.telemetry.lastElementChild.remove(); }
+      function measureRightWingWidth(label, meta) {
+        if (state.density === 'micro') return 48;
+        const canvas = measureRightWingWidth.canvas || (measureRightWingWidth.canvas = document.createElement('canvas')), ctx = canvas.getContext('2d');
+        ctx.font = '540 12px "Geist", -apple-system, BlinkMacSystemFont, sans-serif'; let w = ctx.measureText(label).width;
+        if (meta) { ctx.font = '500 10.5px "Geist Mono", ui-monospace, monospace'; w += ctx.measureText(meta).width + 8; }
+        if (state.queue.length > 0) w += 24;
+        return Math.max(92, Math.min(208, Math.ceil(w + 53)));
+      }
+      function updateShoulderGeometry() {
+        const cue = state.activeCue;
+        if (!cue) { dom.island.dataset.active = 'false'; dom.island.dataset.peek = 'false'; dom.island.dataset.held = 'false'; dom.island.dataset.tone = 'neutral'; dom.island.dataset.cue = ''; dom.island.style.setProperty('--wing-l', '0px'); dom.island.style.setProperty('--wing-r', '0px'); dom.notchAnchor.dataset.hint = 'false'; dom.stateBadge.textContent = 'REST'; liveEyes.setMode('idle'); highlightTriggerButtons(null); return; }
+        const def = CUES[cue.key], variant = def.variants[cue.variantIdx], showLabel = state.density !== 'micro';
+        const metaText = cue.key === 'tool' ? `${((performance.now() - cue.startedAt) / 1000).toFixed(1)}s` : (state.density === 'rich' ? variant.rich : '');
+        dom.cueLabel.textContent = showLabel ? variant.label : ''; dom.cueMeta.textContent = showLabel ? metaText : ''; dom.cueRow.dataset.tone = def.tone; dom.cueRow.dataset.cue = cue.key;
+        if (state.queue.length > 0) { dom.cueQueue.textContent = `+${state.queue.length}`; dom.cueQueue.classList.add('is-visible'); } else dom.cueQueue.classList.remove('is-visible');
+        const rightW = state.hovered ? Math.max(158, measureRightWingWidth(variant.label, metaText)) : measureRightWingWidth(variant.label, metaText), leftW = state.hovered ? 56 : 48;
+        dom.island.dataset.active = 'true'; dom.island.dataset.tone = def.tone; dom.island.dataset.cue = cue.key; dom.island.dataset.held = state.hovered ? 'true' : 'false'; dom.island.dataset.peek = state.hovered ? 'true' : 'false';
+        dom.island.style.setProperty('--wing-l', `${leftW}px`); dom.island.style.setProperty('--wing-r', `${rightW}px`); dom.ttlFill.style.width = `${Math.max(24, rightW - 22)}px`;
+        dom.notchAnchor.dataset.hint = state.hovered ? 'false' : 'true'; dom.stateBadge.textContent = cue.key.toUpperCase(); highlightTriggerButtons(cue.key);
+      }
+      function renderSublip(cue) {
+        const variant = CUES[cue.key].variants[cue.variantIdx];
+        const actionMap = { undo: `<button type="button" class="micro-btn" data-act="undo">Undo</button>`, copy: `<button type="button" class="micro-btn micro-btn--primary" data-act="copy">Copy</button>`, insert: `<button type="button" class="micro-btn micro-btn--primary" data-act="insert">Insert</button>`, retry: `<button type="button" class="micro-btn micro-btn--warn" data-act="retry">Retry</button>`, stop: `<button type="button" class="micro-btn micro-btn--warn" data-act="stop">Stop</button>`, dismiss: `<button type="button" class="micro-btn" data-act="dismiss">Dismiss</button>` };
+        dom.sublipContent.innerHTML = `<span class="sublip__text">${variant.sublip}</span><span class="sublip__actions">${variant.actions.map((a) => actionMap[a]).join('')}</span>`;
+      }
+      function fireCue(key, opts = {}) {
+        const def = CUES[key]; if (!def) return;
+        const variantIdx = opts.variantIdx ?? state.variantByCue[key] ?? 0, variant = def.variants[variantIdx];
+        state.selectedKey = key; renderVariantChips(key);
+        if (state.activeCue && state.activeCue.key === key && key !== 'tool' && !opts.forceSwap) {
+          state.activeCue.remaining = def.ttl; state.activeCue.variantIdx = variantIdx;
+          dom.cueRow.classList.remove('is-pulse'); void dom.cueRow.offsetWidth; dom.cueRow.classList.add('is-pulse');
+          dom.cueIcon.innerHTML = ICONS[variant.icon](); liveEyes.setMode(def.eyeMode); renderSublip(state.activeCue); updateShoulderGeometry();
+          logEvent(`<b>${def.name}</b> renewed in-place (TTL reset)`); return;
+        }
+        if (state.activeCue && state.activeCue.key === 'tool' && key !== 'tool') { state.backgroundTool = { ...state.activeCue }; logEvent(`<b>Tool</b> yielded shoulder → <b>${def.name}</b>`); }
+        else if (key === 'tool') state.backgroundTool = null;
+        if (opts.queueIfBusy && state.activeCue && state.activeCue.key !== 'tool') {
+          if (key === 'warning' && state.activeCue.key !== 'warning') logEvent(`<span class="is-warn"><b>Warning</b> preempted ${CUES[state.activeCue.key].name}</span>`);
+          else { state.queue.push({ key, variantIdx }); updateShoulderGeometry(); logEvent(`Queued <b>${def.name}</b> (+${state.queue.length})`); return; }
+        }
+        const applyCue = () => {
+          state.activeCue = { key, variantIdx, tone: def.tone, ttl: def.ttl, remaining: def.ttl, startedAt: opts.startedAt ?? performance.now() };
+          dom.cueIcon.innerHTML = ICONS[variant.icon](); liveEyes.setMode(def.eyeMode); renderSublip(state.activeCue); updateShoulderGeometry();
+          if (def.recoil && !state.reduceMotion) { dom.island.classList.remove('is-recoil'); void dom.island.offsetWidth; dom.island.classList.add('is-recoil'); setTimeout(() => dom.island.classList.remove('is-recoil'), 240 * state.speedScale); }
+          if (key === 'inserted' && variant.noteText && !opts.skipNotes) { state.lastInsertedSnapshot = dom.notesDynamic.innerHTML; dom.notesDynamic.innerHTML = `<span class="inserted-line">${variant.noteText}</span><span class="caret"></span>`; }
+          if (!opts.silentLog) { const toneTag = def.tone === 'warn' ? `<span class="is-warn"><b>${def.name}</b></span>` : `<b>${def.name}</b>`; logEvent(`${toneTag} · ${variant.label}${def.ttl ? ` (${(def.ttl / 1000).toFixed(1)}s)` : ' (live)'}`); }
+        };
+        if (state.activeCue && state.activeCue.key !== key) { dom.cueRow.classList.add('is-swapping'); setTimeout(() => { dom.cueRow.classList.remove('is-swapping'); applyCue(); }, state.reduceMotion ? 10 : 105); }
+        else applyCue();
+      }
+      function expireCurrentCue() {
+        if (!state.activeCue) return; const ended = state.activeCue.key;
+        if (state.queue.length > 0) { const next = state.queue.shift(); logEvent(`Dequeued <b>${CUES[next.key].name}</b>`); fireCue(next.key, { variantIdx: next.variantIdx, forceSwap: true }); return; }
+        if (state.backgroundTool) { const resumed = state.backgroundTool; state.backgroundTool = null; logEvent(`<b>${CUES[ended].name}</b> exhaled → resumed <b>Tool</b>`); fireCue('tool', { variantIdx: resumed.variantIdx, startedAt: resumed.startedAt, forceSwap: true, silentLog: true }); return; }
+        state.activeCue = null; logEvent(`<b>${CUES[ended].name}</b> exhaled → Rest`); updateShoulderGeometry();
+      }
+      function clearAll() { state.seqTimers.forEach(clearTimeout); state.seqTimers = []; state.queue = []; state.backgroundTool = null; state.activeCue = null; state.hovered = false; updateShoulderGeometry(); logEvent('Cleared to Rest'); }
+      let lastFrame = performance.now();
+      function tick(now) {
+        const rawDt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now; const dt = rawDt / state.speedScale;
+        liveEyes.step(dt, state.reduceMotion);
+        if (state.activeCue) {
+          const cue = state.activeCue;
+          if (cue.key === 'tool') { if (state.density !== 'micro') dom.cueMeta.textContent = `${((now - cue.startedAt) / 1000).toFixed(1)}s`; dom.ttlFill.style.transform = 'scaleX(0)'; }
+          else if (cue.ttl > 0) { if (!state.hovered) cue.remaining -= dt * 1000; dom.ttlFill.style.transform = `scaleX(${Math.max(0, Math.min(1, cue.remaining / cue.ttl)).toFixed(4)})`; if (cue.remaining <= 0) expireCurrentCue(); }
+        } else dom.ttlFill.style.transform = 'scaleX(0)';
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      function highlightTriggerButtons(activeKey) { document.querySelectorAll('.cue-btn').forEach((btn) => { btn.dataset.current = btn.dataset.trigger === activeKey ? 'true' : 'false'; }); }
+      function renderVariantChips(key) { const def = CUES[key], cur = state.variantByCue[key] ?? 0; dom.variantRow.innerHTML = def.variants.map((v, i) => `<button type="button" class="chip" data-vkey="${key}" data-vidx="${i}" aria-pressed="${i === cur}">${v.rich} · ${v.label}</button>`).join(''); }
+      document.querySelectorAll('[data-static-icon]').forEach((slot) => { slot.innerHTML = ICONS[{ inserted: 'inserted_notes', copied: 'copied', done: 'done', warning: 'warning', tool: 'tool_search' }[slot.dataset.staticIcon]](); });
+      document.getElementById('cueButtons').addEventListener('click', (e) => { const btn = e.target.closest('.cue-btn'); if (btn) fireCue(btn.dataset.trigger); });
+      dom.variantRow.addEventListener('click', (e) => { const chip = e.target.closest('.chip'); if (!chip) return; const key = chip.dataset.vkey, idx = Number(chip.dataset.vidx); state.variantByCue[key] = idx; fireCue(key, { variantIdx: idx, forceSwap: true }); });
+      dom.island.addEventListener('mouseenter', () => { if (!state.activeCue) return; state.hovered = true; updateShoulderGeometry(); logEvent('Hover-to-Hold active (TTL paused)'); });
+      dom.island.addEventListener('mouseleave', () => { if (!state.hovered) return; state.hovered = false; updateShoulderGeometry(); });
+      dom.sublipContent.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-act]'); if (!btn) return; const act = btn.dataset.act; state.hovered = false;
+        if (act === 'copy') fireCue('copied', { forceSwap: true });
+        else if (act === 'undo') { if (state.lastInsertedSnapshot) dom.notesDynamic.innerHTML = state.lastInsertedSnapshot; logEvent('Undid Notes insertion'); clearAll(); }
+        else if (act === 'insert') fireCue('inserted', { forceSwap: true });
+        else if (act === 'retry') fireCue('inserted', { variantIdx: 0, forceSwap: true });
+        else if (act === 'stop') { state.backgroundTool = null; logEvent('Stopped running tool'); fireCue('done', { variantIdx: 0, forceSwap: true }); }
+        else if (act === 'dismiss') expireCurrentCue();
+      });
+      dom.notesCopyBtn.addEventListener('click', () => fireCue('copied'));
+      function schedule(ms, fn) { state.seqTimers.push(setTimeout(fn, ms * state.speedScale)); }
+      function playFullTurn() { clearAll(); logEvent('▶ Playing choreographed voice turn'); fireCue('tool', { variantIdx: 0 }); schedule(1900, () => fireCue('inserted', { variantIdx: 0 })); schedule(4600, () => { state.backgroundTool = null; fireCue('done', { variantIdx: 0 }); }); }
+      document.getElementById('playTurnBtn').addEventListener('click', playFullTurn);
+      document.getElementById('interruptToolBtn').addEventListener('click', () => { clearAll(); logEvent('⚡ Demo: transient Copied over live Tool'); fireCue('tool', { variantIdx: 1 }); schedule(1200, () => fireCue('copied', { variantIdx: 0 })); });
+      document.getElementById('rapidStackBtn').addEventListener('click', () => { clearAll(); logEvent('✦ Demo: rapid coalescing &amp; Warning preemption'); fireCue('copied', { variantIdx: 0 }); schedule(550, () => fireCue('copied', { variantIdx: 0 })); schedule(1150, () => fireCue('inserted', { variantIdx: 0, queueIfBusy: true })); schedule(1700, () => fireCue('warning', { variantIdx: 0, queueIfBusy: true })); });
+      document.getElementById('clearNotchBtn').addEventListener('click', clearAll);
+      document.querySelectorAll('[data-speed]').forEach((btn) => btn.addEventListener('click', () => { state.speedScale = Number(btn.dataset.speed); document.documentElement.style.setProperty('--dur-scale', String(state.speedScale)); document.querySelectorAll('[data-speed]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn))); logEvent(`Motion speed → ${state.speedScale === 1 ? '1× Live' : '0.35× Slow-Mo'}`); }));
+      document.querySelectorAll('[data-density]').forEach((btn) => btn.addEventListener('click', () => { state.density = btn.dataset.density; document.querySelectorAll('[data-density]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn))); updateShoulderGeometry(); }));
+      document.querySelectorAll('[data-bg]').forEach((btn) => btn.addEventListener('click', () => { dom.desktop.dataset.bg = btn.dataset.bg; document.querySelectorAll('[data-bg]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn))); }));
+      document.getElementById('reduceMotionBtn').addEventListener('click', (e) => { state.reduceMotion = !state.reduceMotion; e.currentTarget.setAttribute('aria-pressed', String(state.reduceMotion)); document.body.classList.toggle('reduce-motion', state.reduceMotion); logEvent(`Reduce Motion → ${state.reduceMotion ? 'ON' : 'OFF'}`); });
+      window.addEventListener('keydown', (e) => {
+        if (e.target.matches('input, textarea')) return;
+        if (e.key === '1') fireCue('inserted'); else if (e.key === '2') fireCue('copied'); else if (e.key === '3') fireCue('done'); else if (e.key === '4') fireCue('warning'); else if (e.key === '5') fireCue('tool');
+        else if (e.key === 'Escape') clearAll(); else if (e.code === 'Space') { e.preventDefault(); playFullTurn(); }
+      });
+      function staticEyeSvg(mode) {
+        const fill = mode === 'warning' ? '#F2B25C' : '#F4F3EE'; let dL, dR;
+        if (mode === 'look-down') { dL = capsulePath(-44, 24, 64, 86, 14, 0); dR = capsulePath(72, 24, 64, 86, 14, 0); }
+        else if (mode === 'done') { dL = capsulePath(-58, -4, 62, 92, 14, 1); dR = capsulePath(58, -4, 62, 92, 14, 1); }
+        else if (mode === 'tool') { dL = capsulePath(-36, 0, 64, 84, 14, 0); dR = capsulePath(80, 0, 64, 84, 14, 0); }
+        else { dL = capsulePath(-58, 0, 62, 100, 14, 0); dR = capsulePath(58, 0, 62, 100, 14, 0); }
+        return `<svg width="26" height="15" viewBox="-150 -90 300 180" aria-hidden="true"><path d="${dL}" fill="${fill}"/><path d="${dR}" fill="${fill}"/></svg>`;
+      }
+      Object.values(CUES).forEach((def) => {
+        const v = def.variants[0], card = document.createElement('article'); card.className = 'spec-card'; card.tabIndex = 0; card.setAttribute('role', 'button'); card.setAttribute('aria-label', `Preview ${def.name} cue on desktop stage`);
+        card.innerHTML = `<div class="spec-card__stage"><div class="spec-notch" data-tone="${def.tone}" data-cue="${def.key}"><div class="spec-notch__l">${staticEyeSvg(def.eyeMode)}</div><div class="spec-notch__cam"><div class="camera-lens"></div></div><div class="spec-notch__r"><span>${v.label}</span>${def.key === 'tool' ? `<span class="cue-meta">2.4s</span>` : ''}<span class="cue-icon">${ICONS[v.icon]()}</span></div><div class="spec-notch__ttl"></div></div></div><div class="spec-card__meta"><div class="spec-card__top"><span class="spec-card__name">${def.name}</span><span class="spec-card__ttl-tag">${def.ttl ? `${(def.ttl / 1000).toFixed(1)}s TTL` : 'Persistent · Live'}</span></div><p class="spec-card__desc">${def.specDesc}</p></div>`;
+        const trigger = () => { fireCue(def.key, { variantIdx: 0 }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        card.addEventListener('click', trigger); card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); } });
+        dom.specimenGallery.append(card);
+      });
+      renderVariantChips('inserted'); setTimeout(() => fireCue('inserted', { variantIdx: 0 }), 380);
+    })();
+  </script>
+</body>
+</html>

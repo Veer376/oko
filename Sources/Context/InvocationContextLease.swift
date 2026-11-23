@@ -27,7 +27,22 @@ final class InvocationContextLease {
             let cancelled = Task.isCancelled, target = composer.value
             onComposer(target, target == nil ? composer.skipped ?? (cancelled ? "captureCancelled" : "captureFailed") : nil)
             if !cancelled {
-                onDisplaySnapshot(displayBox.value)
+                var snapshot = displayBox.value
+                if let existing = snapshot,
+                   existing.imagePath.isEmpty,
+                   let path = attachment?.context?.screenshotPath,
+                   !path.isEmpty {
+                    snapshot = DisplaySnapshot(
+                        id: existing.id,
+                        invokedAt: existing.invokedAt,
+                        capturedAt: existing.capturedAt,
+                        signature: existing.signature,
+                        encodedWidth: existing.encodedWidth,
+                        encodedHeight: existing.encodedHeight,
+                        imagePath: path
+                    )
+                }
+                onDisplaySnapshot(snapshot)
                 onReady(attachment, failure)
             }
             return attachment

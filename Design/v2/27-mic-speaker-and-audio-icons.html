@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oko v2 — Reactive Mic, Speaker & Audio Control Icons</title>
+  <meta name="v2-pillar" content="Icons & Micro-Motion" />
+  <meta name="v2-title" content="Acoustic Anatomy: Reactive Audio Icons" />
+  <meta name="v2-summary" content="Signal-coupled 16pt audio icons that turn Oko's mic, speaker, transport, volume, and Citrus Tide capsules into live acoustic instruments driven by dBFS ballistics and spring physics." />
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
+      --bg: #09090b; --bg-elevated: #111114; --bg-card: #151519; --bg-card-hover: #1b1b21; --bg-notch: #050506;
+      --border: rgba(255, 255, 255, 0.08); --border-strong: rgba(255, 255, 255, 0.14);
+      --ink: #f5f5f7; --ink-rgb: 245 245 247; --ink-muted: rgba(245, 245, 247, 0.56); --ink-subtle: rgba(245, 245, 247, 0.32);
+      --wash: rgba(255, 255, 255, 0.07); --wash-strong: rgba(255, 255, 255, 0.12);
+      --citrus-1: #ffe42a; --citrus-2: #b9f522; --citrus-3: #55f094; --citrus-4: #21d9ef; --citrus-glow: rgba(85, 240, 148, 0.24);
+      --amber: #ffb020; --amber-soft: rgba(255, 176, 32, 0.16); --red: #ff4f4f; --red-soft: rgba(255, 79, 79, 0.16);
+      --spring: cubic-bezier(0.22, 1.35, 0.36, 1); --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --radius-card: 18px; --radius-ctrl: 10px; --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.38);
+    }
+    [data-theme="light"] {
+      --bg: #f4f1ea; --bg-elevated: #ece8df; --bg-card: #fbf9f5; --bg-card-hover: #ffffff; --bg-notch: #0a0a0c;
+      --border: rgba(24, 22, 18, 0.09); --border-strong: rgba(24, 22, 18, 0.17);
+      --ink: #181715; --ink-rgb: 24 23 21; --ink-muted: rgba(24, 23, 21, 0.56); --ink-subtle: rgba(24, 23, 21, 0.34);
+      --wash: rgba(24, 23, 21, 0.06); --wash-strong: rgba(24, 23, 21, 0.11);
+      --citrus-1: #967700; --citrus-2: #556a00; --citrus-3: #087347; --citrus-4: #006982; --citrus-glow: rgba(8, 115, 71, 0.18);
+      --amber: #c67600; --amber-soft: rgba(198, 118, 0, 0.13); --red: #d42f2f; --red-soft: rgba(212, 47, 47, 0.13);
+      --shadow-card: 0 10px 30px rgba(32, 26, 18, 0.07);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; transition: background 0.32s var(--ease-out), color 0.32s var(--ease-out); }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; padding: 0; }
+    button:focus-visible, input:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+    .page { max-width: 1180px; margin: 0 auto; padding: 36px 24px 88px; display: grid; gap: 28px; }
+    .header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 8px; }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 99px; background: linear-gradient(135deg, var(--citrus-1), var(--citrus-3), var(--citrus-4)); }
+    h1 { margin: 0; font-size: clamp(24px, 3vw, 34px); font-weight: 650; letter-spacing: -0.025em; line-height: 1.12; }
+    .subtitle { margin: 8px 0 0; max-width: 640px; font-size: 14px; line-height: 1.55; color: var(--ink-muted); }
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill-toggle { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border); font-size: 12px; font-weight: 500; color: var(--ink-muted); transition: background 0.18s var(--ease-out), color 0.18s var(--ease-out), border-color 0.18s var(--ease-out), transform 0.25s var(--spring); }
+    .pill-toggle:hover { background: var(--bg-card-hover); color: var(--ink); border-color: var(--border-strong); }
+    .pill-toggle:active { transform: scale(0.96); }
+    .pill-toggle[aria-pressed="true"] { background: rgb(var(--ink-rgb) / 0.12); color: var(--ink); border-color: var(--border-strong); }
+    .pill-toggle.is-live-mic[aria-pressed="true"] { background: rgba(85, 240, 148, 0.14); border-color: var(--citrus-3); color: var(--ink); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.45; }
+    .pill-toggle[aria-pressed="true"] .status-dot { opacity: 1; background: var(--citrus-3); box-shadow: 0 0 8px var(--citrus-3); }
+    .command-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 14px 18px; border-radius: var(--radius-card); background: var(--bg-card); border: 1px solid var(--border); box-shadow: var(--shadow-card); }
+    @media (max-width: 900px) { .command-bar { grid-template-columns: 1fr; } }
+    .state-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+    .state-tab { height: 30px; padding: 0 11px; border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--ink-muted); transition: background 0.16s, color 0.16s, transform 0.22s var(--spring); }
+    .state-tab:hover { background: var(--wash); color: var(--ink); }
+    .state-tab.active { background: var(--ink); color: var(--bg); }
+    .signal-scrubber { display: flex; align-items: center; gap: 12px; min-width: 220px; }
+    .scrubber-label { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); white-space: nowrap; min-width: 78px; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; border-radius: 999px; background: var(--wash-strong); outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%; background: var(--ink); border: 2px solid var(--bg-card); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); cursor: grab; transition: transform 0.2s var(--spring); }
+    input[type="range"]::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(1.18); }
+    .transport-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px; border-radius: 9px; background: linear-gradient(125deg, var(--citrus-1), var(--citrus-3), var(--citrus-4)); color: #0b0d0c; font-size: 12px; font-weight: 650; transition: transform 0.25s var(--spring), filter 0.18s; }
+    [data-theme="light"] .btn-primary { color: #ffffff; }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(0.95); }
+    .btn-ghost { height: 32px; padding: 0 10px; border-radius: 9px; background: var(--wash); color: var(--ink); font-size: 12px; font-weight: 500; transition: background 0.16s, transform 0.22s var(--spring); }
+    .btn-ghost:hover { background: var(--wash-strong); }
+    .btn-ghost:active { transform: scale(0.95); }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+    @media (max-width: 920px) { .hero-grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 22px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 18px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .panel-title { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
+    .panel-tag { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); background: var(--wash); padding: 3px 8px; border-radius: 6px; }
+    .mac-stage { position: relative; border-radius: 14px; overflow: hidden; min-height: 288px; background: radial-gradient(120% 90% at 15% 15%, rgba(85, 240, 148, 0.14), transparent 55%), radial-gradient(100% 80% at 88% 20%, rgba(33, 217, 239, 0.14), transparent 52%), radial-gradient(90% 80% at 50% 100%, rgba(255, 228, 42, 0.08), transparent 60%), #101216; border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 0 20px 22px; }
+    [data-theme="light"] .mac-stage { background: radial-gradient(110% 90% at 18% 15%, rgba(150, 119, 0, 0.10), transparent 55%), radial-gradient(100% 80% at 86% 20%, rgba(0, 105, 130, 0.11), transparent 52%), #e5e1d7; }
+    .notch-island { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 248px; height: 36px; padding: 0 14px; background: #050506; color: #f5f5f7; border-radius: 0 0 14px 14px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); transition: min-width 0.4s var(--spring), padding 0.4s var(--spring); }
+    .notch-shoulder { width: 24px; height: 24px; display: grid; place-items: center; }
+    .notch-camera { width: 112px; height: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 11px; font-weight: 500; color: rgba(245, 245, 247, 0.72); letter-spacing: -0.01em; }
+    .camera-lens { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2a3342, #0b0d12 72%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+    .oko-eyes { display: flex; align-items: center; gap: 4px; transition: color 0.25s var(--ease-out); }
+    .oko-eye { width: 5px; height: 9px; border-radius: 99px; background: currentColor; transform-origin: center; transition: transform 0.12s linear, border-radius 0.18s var(--ease-out); }
+    .composer-mock { width: 100%; max-width: 448px; background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 22px; padding: 14px 16px; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28); display: flex; flex-direction: column; gap: 12px; }
+    .composer-transcript { font-size: 13px; line-height: 1.48; color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 22px; }
+    .composer-transcript-text { color: var(--ink); font-weight: 450; }
+    .composer-transcript-text.is-dim { color: var(--ink-muted); }
+    .composer-pill-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgb(var(--ink-rgb) / 0.06); border-radius: 17px; padding: 6px 8px 6px 12px; }
+    .composer-left { display: flex; align-items: center; gap: 8px; }
+    .composer-right { display: flex; align-items: center; gap: 4px; }
+    .ctrl-btn { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--ink-muted); transition: background 0.16s var(--ease-out), color 0.16s var(--ease-out), transform 0.28s var(--spring); }
+    .ctrl-btn:hover { background: rgb(var(--ink-rgb) / 0.09); color: var(--ink); }
+    .ctrl-btn:active { transform: scale(0.91); }
+    .ctrl-btn.is-active { background: rgb(var(--ink-rgb) / 0.12); color: var(--ink); }
+    .ctrl-btn.is-amber { color: var(--amber); background: var(--amber-soft); }
+    .ctrl-btn.is-red { color: var(--red); background: var(--red-soft); }
+    .composer-signal-slot { width: 46px; height: 22px; display: grid; place-items: center; }
+    .loupe-body { display: grid; grid-template-columns: 168px 1fr; gap: 18px; align-items: center; }
+    @media (max-width: 560px) { .loupe-body { grid-template-columns: 1fr; justify-items: center; } }
+    .loupe-canvas { position: relative; width: 168px; height: 168px; border-radius: 22px; background: var(--bg-elevated); border: 1px solid var(--border); display: grid; place-items: center; overflow: hidden; }
+    .loupe-grid { position: absolute; inset: 12px; background-image: linear-gradient(to right, rgb(var(--ink-rgb) / 0.055) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--ink-rgb) / 0.055) 1px, transparent 1px); background-size: 9px 9px; pointer-events: none; border-radius: 8px; opacity: 0.9; }
+    .loupe-svg-wrap { position: relative; z-index: 1; width: 112px; height: 112px; display: grid; place-items: center; }
+    .loupe-meta { display: flex; flex-direction: column; gap: 10px; }
+    .loupe-name { font-size: 18px; font-weight: 650; letter-spacing: -0.02em; margin: 0; }
+    .loupe-desc { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
+    .telemetry-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+    .telemetry-cell { background: var(--wash); border-radius: 10px; padding: 8px 10px; }
+    .telemetry-k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-subtle); }
+    .telemetry-v { font-family: var(--font-mono); font-size: 13px; font-weight: 600; margin-top: 2px; color: var(--ink); }
+    .scope-wrap { position: relative; height: 64px; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--border); overflow: hidden; }
+    .scope-wrap canvas { width: 100%; height: 100%; display: block; }
+    .scope-overlay { position: absolute; top: 6px; left: 10px; right: 10px; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--ink-subtle); pointer-events: none; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 6px; }
+    .section-head h2 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.02em; }
+    .section-head p { margin: 0; font-size: 13px; color: var(--ink-muted); }
+    .icon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 900px) { .icon-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .icon-grid { grid-template-columns: 1fr; } }
+    .glyph-card { position: relative; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 18px; display: flex; flex-direction: column; gap: 14px; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.28s var(--spring); }
+    .glyph-card:hover { background: var(--bg-card-hover); border-color: var(--border-strong); transform: translateY(-2px); }
+    .glyph-card.is-selected { border-color: var(--citrus-3); box-shadow: 0 0 0 1px var(--citrus-3), var(--shadow-card); }
+    .glyph-card-top { display: flex; align-items: center; justify-content: space-between; }
+    .glyph-card-title { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+    .glyph-badge { font-family: var(--font-mono); font-size: 10px; padding: 3px 7px; border-radius: 6px; background: var(--wash); color: var(--ink-muted); }
+    .glyph-stage { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px; border-radius: 13px; background: var(--bg-elevated); border: 1px solid var(--border); }
+    .glyph-large { width: 64px; height: 64px; display: grid; place-items: center; }
+    .glyph-true-scale { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .true-slot { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgb(var(--ink-rgb) / 0.06); font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); }
+    .glyph-note { margin: 0; font-size: 12.5px; line-height: 1.48; color: var(--ink-muted); }
+    .glyph-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+    .mini-chip { height: 26px; padding: 0 9px; border-radius: 7px; font-size: 11px; font-weight: 500; background: var(--wash); color: var(--ink-muted); transition: background 0.15s, color 0.15s; }
+    .mini-chip:hover { background: var(--wash-strong); color: var(--ink); }
+    .lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 860px) { .lab-grid { grid-template-columns: 1fr; } }
+    .slider-row { display: grid; grid-template-columns: 130px 1fr 56px; align-items: center; gap: 12px; font-size: 12px; }
+    .slider-row label { color: var(--ink-muted); }
+    .slider-row output { font-family: var(--font-mono); font-size: 11px; text-align: right; color: var(--ink); }
+    .impulse-pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 4px; }
+    .impulse-pad { padding: 10px 8px; border-radius: 11px; background: var(--bg-elevated); border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 3px; transition: transform 0.2s var(--spring), border-color 0.16s, background 0.16s; }
+    .impulse-pad:hover { border-color: var(--border-strong); background: var(--wash); }
+    .impulse-pad:active { transform: scale(0.94); }
+    .impulse-pad strong { font-size: 12px; font-weight: 600; }
+    .impulse-pad span { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); }
+    .compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .compare-box { padding: 14px; border-radius: 13px; background: var(--bg-elevated); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .compare-box-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--ink-muted); }
+    .compare-icons { display: flex; align-items: center; justify-content: space-around; padding: 10px 0; }
+    .compare-caption { font-size: 11.5px; line-height: 1.45; color: var(--ink-muted); margin: 0; }
+    @keyframes v1-blind-pulse { from { transform: scaleY(1); } to { transform: scaleY(1.28); } }
+    .v1-blind-live { transform-box: fill-box; transform-origin: center; animation: v1-blind-pulse 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) infinite alternate; }
+    .oko-svg { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .oko-svg .acting { fill: currentColor; stroke: none; }
+    [data-reduce-motion="true"] *, [data-reduce-motion="true"] *::before, [data-reduce-motion="true"] *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    .spec-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 20px; border-radius: var(--radius-card); background: var(--bg-card); border: 1px solid var(--border); font-size: 12px; color: var(--ink-muted); }
+    .spec-tokens { display: flex; flex-wrap: wrap; gap: 14px; font-family: var(--font-mono); font-size: 11px; }
+    .swatch-inline { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch-chip { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <linearGradient id="citrus-h" x1="0%" y1="0%" x2="100%" y2="0%"><stop id="ch-1" offset="12%" stop-color="#ffe42a" /><stop id="ch-2" offset="38%" stop-color="#b9f522" /><stop id="ch-3" offset="66%" stop-color="#55f094" /><stop id="ch-4" offset="90%" stop-color="#21d9ef" /></linearGradient>
+      <linearGradient id="citrus-v" x1="0%" y1="100%" x2="0%" y2="0%"><stop id="cv-1" offset="0%" stop-color="#21d9ef" /><stop id="cv-2" offset="42%" stop-color="#55f094" /><stop id="cv-3" offset="76%" stop-color="#b9f522" /><stop id="cv-4" offset="100%" stop-color="#ffe42a" /></linearGradient>
+      <linearGradient id="citrus-amber" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#55f094" /><stop offset="60%" stop-color="#ffe42a" /><stop offset="100%" stop-color="#ff8c1a" /></linearGradient>
+    </defs>
+  </svg>
+  <main class="page">
+    <header class="header">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>Oko v2 · Icons &amp; Micro-Motion · 27</div>
+        <h1>Acoustic Anatomy</h1>
+        <p class="subtitle">Every audio control on Oko's 16pt optical grid becomes a live acoustic instrument—driven by real −48 to −14 dBFS ballistics, staggered wave propagation, and honest spring states.</p>
+      </div>
+      <div class="header-controls">
+        <button id="btn-live-mic" class="pill-toggle is-live-mic" aria-pressed="false" title="Feed your real Mac microphone into the icons"><span class="status-dot"></span><span id="mic-btn-label">Use Live Mic</span></button>
+        <button id="btn-theme" class="pill-toggle" aria-pressed="false" title="Switch between Notch Dark and Floating Panel Cream"><span id="theme-label">Surface: Notch Dark</span></button>
+        <button id="btn-reduce-motion" class="pill-toggle" aria-pressed="false" title="Simulate macOS Reduce Motion"><span>Reduce Motion</span></button>
+      </div>
+    </header>
+    <section class="command-bar" aria-label="Signal and state controls">
+      <div class="state-tabs" role="tablist" aria-label="Oko audio states">
+        <button class="state-tab active" data-state="listening" role="tab">Listening</button>
+        <button class="state-tab" data-state="speaking" role="tab">Speaking</button>
+        <button class="state-tab" data-state="idle" role="tab">Idle</button>
+        <button class="state-tab" data-state="muted" role="tab">Muted</button>
+        <button class="state-tab" data-state="paused" role="tab">Paused</button>
+        <button class="state-tab" data-state="interrupted" role="tab">Interrupted</button>
+        <button class="state-tab" data-state="denied" role="tab">Mic Denied</button>
+      </div>
+      <div class="signal-scrubber"><span class="scrubber-label" id="db-readout">−48.0 dBFS</span><input id="signal-slider" type="range" min="0" max="100" value="0" aria-label="Manual signal level" /></div>
+      <div class="transport-actions"><button id="btn-phrase" class="btn-primary"><span id="phrase-label">Play Oko Phrase</span></button><button id="btn-mute-quick" class="btn-ghost">Mute</button></div>
+    </section>
+    <section class="hero-grid">
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">In Context — Notch Shoulder &amp; Composer</span><span class="panel-tag" id="context-state-tag">16×16 pt · 1× Native</span></div>
+        <div class="mac-stage">
+          <div class="notch-island" id="notch-island">
+            <div class="notch-shoulder" title="Oko Eyes"><div class="oko-eyes" id="oko-eyes"><span class="oko-eye" id="oko-eye-l"></span><span class="oko-eye" id="oko-eye-r"></span></div></div>
+            <div class="notch-camera"><span class="camera-lens"></span><span id="notch-status">Listening</span></div>
+            <div class="notch-shoulder" id="notch-right-glyph" title="Right shoulder live audio glyph"></div>
+          </div>
+          <div class="composer-mock">
+            <div class="composer-transcript"><span class="composer-transcript-text" id="composer-text">“Summarize the last two commits and open the diff…”</span><span class="panel-tag" id="composer-badge">Live RMS</span></div>
+            <div class="composer-pill-bar">
+              <div class="composer-left"><button class="ctrl-btn" id="comp-mic-btn" title="Toggle Microphone / Mute" aria-label="Toggle Microphone or Mute"></button><div class="composer-signal-slot" id="comp-citrus-slot" title="Citrus Tide v2 Adaptive Signal"></div></div>
+              <div class="composer-right">
+                <button class="ctrl-btn" id="comp-speak-btn" title="Toggle Speech Playback" aria-label="Toggle Speech Playback"></button>
+                <button class="ctrl-btn" id="comp-pause-btn" title="Pause / Resume" aria-label="Pause or Resume"></button>
+                <button class="ctrl-btn" id="comp-stop-btn" title="Interrupt / Stop" aria-label="Interrupt or Stop"></button>
+                <button class="ctrl-btn" id="comp-route-btn" title="Output Volume & Route" aria-label="Step Output Volume"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">Optical Loupe &amp; Telemetry</span><span class="panel-tag" id="loupe-id-tag">mic · 16×16 grid</span></div>
+        <div class="loupe-body">
+          <div class="loupe-canvas"><div class="loupe-grid"></div><div class="loupe-svg-wrap" id="loupe-stage"></div></div>
+          <div class="loupe-meta">
+            <h3 class="loupe-name" id="loupe-name">Reactive Mic</h3>
+            <p class="loupe-desc" id="loupe-desc">Capsule fills with Citrus Tide mercury proportional to smoothed dBFS; cradle flexes under vocal pressure and masks cleanly on mute.</p>
+            <div class="telemetry-grid">
+              <div class="telemetry-cell"><div class="telemetry-k">Envelope</div><div class="telemetry-v" id="tel-env">0.00</div></div>
+              <div class="telemetry-cell"><div class="telemetry-k">Peak</div><div class="telemetry-v" id="tel-peak">−48 dB</div></div>
+              <div class="telemetry-cell"><div class="telemetry-k">Phase</div><div class="telemetry-v" id="tel-phase">Quiet</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="scope-wrap"><canvas id="scope-canvas" width="480" height="128"></canvas><div class="scope-overlay"><span>RMS → dBFS BALLISTICS</span><span id="scope-right">ATK 29ms · REL 93ms</span></div></div>
+      </div>
+    </section>
+    <section><div class="section-head"><h2>The Six Living Audio Glyphs</h2><p>Click any card to inspect in the Optical Loupe, or trigger its local micro-controls directly.</p></div></section>
+    <section class="icon-grid" id="icon-grid"></section>
+    <section class="lab-grid">
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">Ballistics &amp; Impulse Pad</span><span class="panel-tag">AudioSampleWorker DSP</span></div>
+        <div class="slider-row"><label for="atk-slider">Attack time</label><input id="atk-slider" type="range" min="8" max="90" value="29" /><output id="atk-out">29 ms</output></div>
+        <div class="slider-row"><label for="rel-slider">Release time</label><input id="rel-slider" type="range" min="30" max="240" value="93" /><output id="rel-out">93 ms</output></div>
+        <div class="slider-row"><label for="gate-slider">Noise dead-zone</label><input id="gate-slider" type="range" min="-58" max="-34" value="-48" /><output id="gate-out">−48 dB</output></div>
+        <div class="impulse-pads">
+          <button class="impulse-pad" data-impulse="whisper"><strong>Whisper</strong><span>−34 dBFS</span></button>
+          <button class="impulse-pad" data-impulse="speak"><strong>Syllable</strong><span>−20 dBFS</span></button>
+          <button class="impulse-pad" data-impulse="clip"><strong>Peak / Clip</strong><span>−2 dBFS</span></button>
+          <button class="impulse-pad" data-impulse="breath"><strong>Silence</strong><span>Flush</span></button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">v1 Blind Loop vs. v2 Signal-Coupled</span><span class="panel-tag">Truthful Motion</span></div>
+        <div class="compare-row">
+          <div class="compare-box">
+            <div class="compare-box-head"><span>v1 · Static / Blind Loop</span><span>0.45s CSS</span></div>
+            <div class="compare-icons">
+              <svg class="oko-svg" viewBox="0 0 16 16" width="32" height="32" aria-hidden="true"><rect class="acting" x="6.2" y="2.4" width="3.6" height="7" rx="1.8"/><path d="M4.1 7.9a3.9 3.9 0 0 0 7.8 0M8 11.9v1.6"/></svg>
+              <svg class="oko-svg" viewBox="0 0 16 16" width="32" height="32" aria-hidden="true"><rect class="acting v1-blind-live" x="3" y="5.5" width="2.1" height="5" rx="1.05"/><path d="M7.4 5.3a3.9 3.9 0 0 1 0 5.4M9.9 3.5a6.5 6.5 0 0 1 0 9"/></svg>
+            </div>
+            <p class="compare-caption">Speaker driver loops blindly even during pauses; mic stays frozen while capturing audio.</p>
+          </div>
+          <div class="compare-box">
+            <div class="compare-box-head"><span>v2 · Acoustic Anatomy</span><span>Live dBFS</span></div>
+            <div class="compare-icons"><div id="compare-v2-mic" style="width:32px;height:32px"></div><div id="compare-v2-speak" style="width:32px;height:32px"></div></div>
+            <p class="compare-caption">Capsule mercury, driver recoil, and staggered wavefronts breathe strictly with real voice energy and settle cleanly in silence.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer class="spec-strip">
+      <div class="spec-tokens">
+        <span>Grid: 16×16 pt · Stroke: 1.5 pt round</span><span>Meter: 30 Hz · Smoothstep(dBFS)</span>
+        <span class="swatch-inline">Citrus Tide: <i class="swatch-chip" style="background:var(--citrus-1)"></i><i class="swatch-chip" style="background:var(--citrus-2)"></i><i class="swatch-chip" style="background:var(--citrus-3)"></i><i class="swatch-chip" style="background:var(--citrus-4)"></i></span>
+      </div>
+      <span>Zero external assets · Pure SVG + 60fps spring solver</span>
+    </footer>
+  </main>
+  <script>
+    (() => {
+      const SYLLABLES = [
+        [0.45, 0.22, 0.032], [0.72, 0.25, 0.025], [1.02, 0.21, 0.044], [1.26, 0.32, 0.062], [1.62, 0.24, 0.038], [1.90, 0.22, 0.055], [2.16, 0.28, 0.029],
+        [3.02, 0.25, 0.105], [3.30, 0.18, 0.068], [3.50, 0.36, 0.165], [3.88, 0.23, 0.058], [4.14, 0.30, 0.128], [4.48, 0.21, 0.074], [4.72, 0.26, 0.118], [5.00, 0.35, 0.095], [5.38, 0.22, 0.048]
+      ];
+      const PHRASE_DURATION = 6.15;
+      const state = { mode: 'listening', selectedIcon: 'mic', theme: 'dark', reduceMotion: false, attackMs: 29, releaseMs: 93, noiseGateDb: -48, manualLevel: 0, phrasePlaying: false, phraseStart: 0, liveMicActive: false, impulseLevel: 0, impulseDecay: 0, muted: false, paused: false, volumeStep: 3, interruptFlash: 0, levels: [0, 0, 0], rawDb: -60, scopeHistory: new Float32Array(120), muteSpring: { pos: 0, vel: 0 }, pauseSpring: { pos: 0, vel: 0 }, deniedShake: 0 };
+      const PALETTES = { dark: ['#ffe42a', '#b9f522', '#55f094', '#21d9ef'], light: ['#967700', '#556a00', '#087347', '#006982'] };
+      function rmsToNormalized(rms) {
+        if (!Number.isFinite(rms) || rms <= 1e-6) return { norm: 0, db: -60 };
+        const db = 20 * Math.log10(rms), range = -14 - state.noiseGateDb, x = Math.max(0, Math.min(1, (db - state.noiseGateDb) / Math.max(8, range)));
+        return { norm: x * x * (3 - 2 * x) + (db > -10 ? Math.min(0.18, (db + 10) / 45) : 0), db };
+      }
+      function samplePhraseRms(t) {
+        let level = 0.0014;
+        for (const [start, dur, peak] of SYLLABLES) { const f = (t - start) / dur; if (f > 0 && f < 1) { const env = peak * Math.pow(Math.sin(Math.PI * f), 1.35); if (env > level) level = env; } }
+        return level;
+      }
+      function stepSpring(spring, target, dt, stiffness = 260, damping = 22) {
+        if (state.reduceMotion) { spring.pos = target; spring.vel = 0; return target; }
+        spring.vel += ((target - spring.pos) * stiffness - spring.vel * damping) * dt; spring.pos += spring.vel * dt; return spring.pos;
+      }
+      let uid = 0; const nextId = (prefix) => `${prefix}-${++uid}`;
+      const ICON_SPECS = [
+        { id: 'mic', name: 'Reactive Mic & Mute', badge: 'Input · dBFS Fill', desc: 'Capsule fills with Citrus Tide mercury proportional to smoothed dBFS; cradle flexes under vocal pressure and drops cleanly behind a knockout-masked slash on mute.', chips: [{ label: 'Listen', action: () => setMode('listening', true) }, { label: 'Mute', action: () => toggleMute() }, { label: 'Denied', action: () => setMode('denied') }] },
+        { id: 'speak', name: 'Reactive Speaker', badge: 'Output · Wavefront', desc: 'Solid driver capsule recoils with syllable energy while inner and outer sound arcs propagate with a 45ms phase stagger—collapsing into an × when muted.', chips: [{ label: 'Speak', action: () => setMode('speaking', true) }, { label: 'Mute', action: () => toggleMute() }, { label: 'Idle', action: () => setMode('idle') }] },
+        { id: 'transport', name: 'Play / Pause Morph', badge: 'Playback · Heartbeat', desc: 'Twin Oko eye-pills subtly alternate height with speech cadence while playing, and spring-morph cleanly into a sculptural play chevron when paused.', chips: [{ label: 'Play / Pause', action: () => togglePause() }, { label: 'Speak', action: () => setMode('speaking', true) }] },
+        { id: 'stop', name: 'Stop & Interrupt', badge: 'Act · Calm Halt', desc: 'Rounded square tightens on press and performs Oko’s signature Interrupted act—briefly parting into two dead-still upright bars before returning home. Never red.', chips: [{ label: 'Interrupt', action: () => triggerInterrupt() }, { label: 'Idle', action: () => setMode('idle') }] },
+        { id: 'citrus', name: 'Citrus Tide v2', badge: 'Spectrum · Dual-Dir', desc: 'Four horizontally anchored capsules that travel left-to-right while listening, reverse direction when Oko speaks, and settle to a luminous 3pt horizon in quiet.', chips: [{ label: 'Listen →', action: () => setMode('listening', true) }, { label: '← Speak', action: () => setMode('speaking', true) }, { label: 'Quiet', action: () => setMode('idle') }] },
+        { id: 'route', name: 'Volume & Route', badge: 'Gain · 4-Step Arc', desc: 'Adaptive output gain glyph: discrete volume tiers sculpt 0–3 acoustic arcs while live playback modulates outer arc breath and luminance.', chips: [{ label: 'Step Vol', action: () => stepVolume() }, { label: 'Mute 0', action: () => { state.volumeStep = 0; } }, { label: 'Max 3', action: () => { state.volumeStep = 3; } }] }
+      ];
+      function createMicIcon(size = 16) {
+        const clipId = nextId('mic-cap'), maskId = nextId('mic-mask'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('class', 'oko-svg'); svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = `<defs><clipPath id="${clipId}"><rect class="mic-cap-clip" x="6.2" y="2.2" width="3.6" height="7.2" rx="1.8" /></clipPath><mask id="${maskId}"><rect x="-2" y="-2" width="20" height="20" fill="white" /><path class="mic-slash-cut" d="M2.6 2.6 L13.4 13.4" stroke="black" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="16" stroke-dashoffset="16" /></mask></defs><g class="mic-root"><g mask="url(#${maskId})"><rect class="mic-halo" x="5.4" y="1.6" width="5.2" height="8.4" rx="2.6" fill="url(#citrus-v)" stroke="none" opacity="0" /><g class="mic-capsule-g"><rect class="mic-base" x="6.2" y="2.2" width="3.6" height="7.2" rx="1.8" fill="currentColor" stroke="none" opacity="0.28" /><g clip-path="url(#${clipId})"><rect class="mic-fill" x="5.5" y="9.4" width="5" height="0" fill="url(#citrus-v)" stroke="none" /></g><rect class="mic-solid" x="6.2" y="2.2" width="3.6" height="7.2" rx="1.8" fill="currentColor" stroke="none" opacity="1" /></g><path class="mic-cradle" d="M4.1 7.9a3.9 3.9 0 0 0 7.8 0" /><path class="mic-stem" d="M8 11.9v1.8" /></g><path class="mic-slash" d="M2.8 2.8 L13.2 13.2" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-dasharray="15.5" stroke-dashoffset="15.5" /></g>`;
+        const root = svg.querySelector('.mic-root'), capG = svg.querySelector('.mic-capsule-g'), solid = svg.querySelector('.mic-solid'), fill = svg.querySelector('.mic-fill'), halo = svg.querySelector('.mic-halo'), cradle = svg.querySelector('.mic-cradle'), slashCut = svg.querySelector('.mic-slash-cut'), slash = svg.querySelector('.mic-slash');
+        return { svg, update(f) {
+          const m = f.mutePos, isListening = f.mode === 'listening' && !f.muted, isDenied = f.mode === 'denied', sig = isListening ? Math.min(1, f.l0) : 0, clip = isListening && f.l0 > 1.02;
+          svg.style.color = isDenied ? 'var(--red)' : (clip ? 'var(--amber)' : '');
+          const shakeX = isDenied && !f.reduceMotion ? Math.sin(f.deniedShake * 28) * f.deniedShake * 1.4 : 0;
+          root.setAttribute('transform', `translate(${shakeX.toFixed(2)} 0)`);
+          const scaleY = f.reduceMotion ? (isListening && sig > 0.15 ? 1.06 : 1) : (1 + sig * 0.12 - m * 0.08);
+          capG.setAttribute('transform', `translate(8 ${(5.8 + m * 0.85).toFixed(2)}) scale(1 ${scaleY.toFixed(3)}) translate(-8 -5.8)`);
+          if (isListening) {
+            const fillH = Math.max(1.2, sig * 7.6); fill.setAttribute('y', (9.4 - fillH).toFixed(2)); fill.setAttribute('height', fillH.toFixed(2));
+            fill.setAttribute('fill', clip ? 'url(#citrus-amber)' : 'url(#citrus-v)'); solid.setAttribute('opacity', (1 - Math.min(1, sig * 1.45 + 0.25)).toFixed(3));
+            halo.setAttribute('opacity', (f.reduceMotion ? 0 : sig * 0.28).toFixed(3)); halo.setAttribute('transform', `translate(8 5.8) scale(${(1 + sig * 0.16).toFixed(3)}) translate(-8 -5.8)`);
+          } else { fill.setAttribute('height', '0'); solid.setAttribute('opacity', isDenied ? '0.9' : (1 - m * 0.22).toFixed(3)); halo.setAttribute('opacity', '0'); }
+          const ce = f.reduceMotion ? 0 : sig * 0.045; cradle.setAttribute('transform', `translate(8 9.8) scale(${(1 + ce).toFixed(3)} ${(1 - ce * 0.4).toFixed(3)}) translate(-8 -9.8)`);
+          const dashOff = (1 - m) * 15.5; slashCut.setAttribute('stroke-dashoffset', dashOff.toFixed(2)); slash.setAttribute('stroke-dashoffset', dashOff.toFixed(2)); slash.setAttribute('opacity', m > 0.02 ? '1' : '0');
+        } };
+      }
+      function createSpeakerIcon(size = 16) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('class', 'oko-svg'); svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = `<rect class="spk-driver" x="2.8" y="5.4" width="2.3" height="5.2" rx="1.15" fill="currentColor" stroke="none" /><path class="spk-arc-1" d="M7.3 5.3a3.9 3.9 0 0 1 0 5.4" /><path class="spk-arc-2" d="M9.8 3.6a6.4 6.4 0 0 1 0 8.8" /><path class="spk-arc-3" d="M12.2 2.4a8.4 8.4 0 0 1 0 11.2" opacity="0" /><g class="spk-x" opacity="0"><path d="m8.3 6 4 4m0-4-4 4" /></g>`;
+        const driver = svg.querySelector('.spk-driver'), arc1 = svg.querySelector('.spk-arc-1'), arc2 = svg.querySelector('.spk-arc-2'), arc3 = svg.querySelector('.spk-arc-3'), xGroup = svg.querySelector('.spk-x');
+        return { svg, update(f) {
+          const m = f.mutePos, active = f.mode === 'speaking' && !f.muted && !f.paused, e0 = active ? Math.min(1, f.l0) : 0, e1 = active ? Math.min(1, f.l1) : 0, e2 = active ? Math.min(1, f.l2) : 0;
+          const dx = f.reduceMotion ? 0 : -e0 * 0.65, sy = f.reduceMotion ? (active && e0 > 0.15 ? 1.12 : 1) : (1 + e0 * 0.24 - m * 0.1);
+          driver.setAttribute('transform', `translate(${(3.95 + dx).toFixed(2)} 8) scale(1 ${sy.toFixed(3)}) translate(-3.95 -8)`);
+          driver.setAttribute('fill', active && e0 > 0.12 ? 'url(#citrus-v)' : 'currentColor');
+          const wv = Math.max(0, 1 - m * 1.4);
+          arc1.setAttribute('transform', `translate(${(f.reduceMotion ? 0 : e0 * 0.55 - m * 1.6).toFixed(2)} 0)`); arc1.setAttribute('opacity', (wv * (active ? (0.45 + e0 * 0.55) : 0.85)).toFixed(3)); arc1.setAttribute('stroke', active && e0 > 0.2 ? 'var(--citrus-3)' : 'currentColor');
+          arc2.setAttribute('transform', `translate(${(f.reduceMotion ? 0 : e1 * 0.95 - m * 2.4).toFixed(2)} 0)`); arc2.setAttribute('opacity', (wv * (active ? (0.28 + e1 * 0.72) : 0.55)).toFixed(3)); arc2.setAttribute('stroke', active && e1 > 0.35 ? 'var(--citrus-4)' : 'currentColor');
+          arc3.setAttribute('transform', `translate(${(f.reduceMotion ? 0 : e2 * 1.15).toFixed(2)} 0)`); arc3.setAttribute('opacity', (active && !f.reduceMotion ? Math.max(0, (e2 - 0.45) * 1.45) * wv : 0).toFixed(3)); arc3.setAttribute('stroke', 'var(--citrus-4)');
+          xGroup.setAttribute('opacity', Math.max(0, (m - 0.2) * 1.25).toFixed(3)); xGroup.setAttribute('transform', `translate(10.3 8) scale(${(0.6 + m * 0.4).toFixed(3)}) translate(-10.3 -8)`);
+        } };
+      }
+      function createTransportIcon(size = 16) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('class', 'oko-svg'); svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = `<g class="tr-pause"><rect class="tr-bar-l" x="4.6" y="4.0" width="2.4" height="8.0" rx="1.2" fill="currentColor" stroke="none" /><rect class="tr-bar-r" x="9.0" y="4.0" width="2.4" height="8.0" rx="1.2" fill="currentColor" stroke="none" /></g><g class="tr-play" opacity="0"><path d="M5.4 3.9 C5.4 3.1 6.3 2.7 7.0 3.1 L12.3 7.1 C12.9 7.5 12.9 8.5 12.3 8.9 L7.0 12.9 C6.3 13.3 5.4 12.9 5.4 12.1 Z" fill="currentColor" stroke="none" /></g>`;
+        const pauseG = svg.querySelector('.tr-pause'), barL = svg.querySelector('.tr-bar-l'), barR = svg.querySelector('.tr-bar-r'), playG = svg.querySelector('.tr-play');
+        return { svg, update(f) {
+          const p = f.pausePos, sp = f.mode === 'speaking' && !f.paused && !f.muted;
+          barL.setAttribute('transform', `translate(5.8 8) scale(1 ${(sp && !f.reduceMotion ? 1 + f.l0 * 0.16 : 1).toFixed(3)}) translate(-5.8 -8)`);
+          barR.setAttribute('transform', `translate(10.2 8) scale(1 ${(sp && !f.reduceMotion ? 1 + f.l2 * 0.16 : 1).toFixed(3)}) translate(-10.2 -8)`);
+          barL.setAttribute('fill', sp && f.l0 > 0.15 ? 'var(--citrus-2)' : 'currentColor'); barR.setAttribute('fill', sp && f.l2 > 0.15 ? 'var(--citrus-3)' : 'currentColor');
+          pauseG.setAttribute('opacity', Math.max(0, 1 - p * 1.25).toFixed(3)); pauseG.setAttribute('transform', `translate(8 8) scale(${(1 - p * 0.25).toFixed(3)}) rotate(${(-p * 24).toFixed(1)}) translate(-8 -8)`);
+          playG.setAttribute('opacity', Math.max(0, (p - 0.15) * 1.2).toFixed(3)); playG.setAttribute('transform', `translate(8 8) scale(${(0.72 + p * 0.28).toFixed(3)}) rotate(${((1 - p) * 24).toFixed(1)}) translate(-8 -8)`);
+        } };
+      }
+      function createStopIcon(size = 16) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('class', 'oko-svg'); svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = `<rect class="stp-sq" x="4.4" y="4.4" width="7.2" height="7.2" rx="2.2" fill="currentColor" stroke="none" /><g class="stp-bars" opacity="0"><rect x="4.8" y="3.8" width="2.1" height="8.4" rx="1.05" fill="currentColor" stroke="none" /><rect x="9.1" y="3.8" width="2.1" height="8.4" rx="1.05" fill="currentColor" stroke="none" /></g>`;
+        const sq = svg.querySelector('.stp-sq'), bars = svg.querySelector('.stp-bars');
+        return { svg, update(f) {
+          const act = f.mode === 'interrupted' ? 1 : f.interruptFlash, active = (f.mode === 'listening' || f.mode === 'speaking') && !f.muted;
+          if (act > 0.05) { sq.setAttribute('opacity', Math.max(0, 1 - act * 1.6).toFixed(3)); bars.setAttribute('opacity', Math.min(1, act * 1.3).toFixed(3)); bars.setAttribute('transform', `translate(8 8) scale(${(0.88 + Math.min(1, act) * 0.12).toFixed(3)}) translate(-8 -8)`); }
+          else { sq.setAttribute('opacity', '1'); sq.setAttribute('transform', `translate(8 8) scale(${(active && !f.reduceMotion ? 1 + f.l0 * 0.08 : 1).toFixed(3)}) translate(-8 -8)`); bars.setAttribute('opacity', '0'); }
+        } };
+      }
+      function createCitrusIcon(width = 24, height = 18) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), clipId = nextId('citrus-clip');
+        svg.setAttribute('viewBox', '0 0 18 16'); svg.setAttribute('width', width); svg.setAttribute('height', height); svg.setAttribute('class', 'oko-svg'); svg.setAttribute('aria-hidden', 'true');
+        const barsSpec = [{ x: 1.8, w: 2.35, rise: 6.2, delayListen: 0, delaySpeak: 2 }, { x: 5.8, w: 2.35, rise: 9.8, delayListen: 1, delaySpeak: 1 }, { x: 9.8, w: 2.35, rise: 11.4, delayListen: 2, delaySpeak: 0 }, { x: 13.8, w: 2.35, rise: 7.0, delayListen: 2, delaySpeak: 0 }];
+        svg.innerHTML = `<defs><clipPath id="${clipId}">${barsSpec.map((b, i) => `<rect class="ct-b-${i}" x="${b.x}" y="6.5" width="${b.w}" height="3" rx="${(b.w / 2).toFixed(2)}" />`).join('')}</clipPath></defs><rect class="ct-grad" x="0" y="0" width="18" height="16" fill="url(#citrus-h)" stroke="none" clip-path="url(#${clipId})" />`;
+        const rects = barsSpec.map((_, i) => svg.querySelector(`.ct-b-${i}`)), gradRect = svg.querySelector('.ct-grad');
+        return { svg, update(f) {
+          const isSpeaking = f.mode === 'speaking', isMuted = f.muted || f.mode === 'muted' || f.mode === 'denied' || f.mode === 'interrupted', lvls = [Math.min(1, f.l0), Math.min(1, f.l1), Math.min(1, f.l2)];
+          gradRect.setAttribute('opacity', isMuted ? '0.28' : '1');
+          barsSpec.forEach((b, i) => {
+            let h = 2.8; if (!isMuted && (f.mode === 'listening' || f.mode === 'speaking')) { const val = f.reduceMotion ? (lvls[0] > 0.35 ? 0.8 : lvls[0] > 0.08 ? 0.38 : 0) : lvls[isSpeaking ? b.delaySpeak : b.delayListen]; h = 2.8 + b.rise * val; }
+            rects[i].setAttribute('y', (8 - h / 2).toFixed(2)); rects[i].setAttribute('height', h.toFixed(2));
+          });
+        } };
+      }
+      function createRouteIcon(size = 16) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('class', 'oko-svg'); svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = `<rect class="rt-body" x="2.2" y="5.6" width="2.2" height="4.8" rx="1.1" fill="currentColor" stroke="none" /><path class="rt-arc-1" d="M6.4 5.8a3.2 3.2 0 0 1 0 4.4" /><path class="rt-arc-2" d="M8.8 4.2a5.5 5.5 0 0 1 0 7.6" /><path class="rt-arc-3" d="M11.3 2.7a7.8 7.8 0 0 1 0 10.6" /><path class="rt-mute" d="m7.8 6.2 3.6 3.6m0-3.6-3.6 3.6" opacity="0" />`;
+        const body = svg.querySelector('.rt-body'), a1 = svg.querySelector('.rt-arc-1'), a2 = svg.querySelector('.rt-arc-2'), a3 = svg.querySelector('.rt-arc-3'), muteX = svg.querySelector('.rt-mute');
+        return { svg, update(f) {
+          const step = f.muted ? 0 : state.volumeStep, live = f.mode === 'speaking' && step > 0 ? Math.min(1, f.l0) : 0, boost = f.reduceMotion ? 0 : live * 0.5;
+          body.setAttribute('fill', live > 0.15 ? 'var(--citrus-3)' : 'currentColor');
+          a1.setAttribute('opacity', step >= 1 ? (0.75 + live * 0.25).toFixed(2) : '0.14'); a2.setAttribute('opacity', step >= 2 ? (0.65 + live * 0.35).toFixed(2) : '0.12'); a3.setAttribute('opacity', step >= 3 ? (0.55 + live * 0.45).toFixed(2) : '0.10');
+          a1.setAttribute('transform', `translate(${(boost * 0.5).toFixed(2)} 0)`); a2.setAttribute('transform', `translate(${(boost * 0.9).toFixed(2)} 0)`); a3.setAttribute('transform', `translate(${(boost * 1.3).toFixed(2)} 0)`);
+          muteX.setAttribute('opacity', step === 0 ? '1' : '0'); if (step === 0) { a1.setAttribute('opacity', '0'); a2.setAttribute('opacity', '0'); a3.setAttribute('opacity', '0'); }
+        } };
+      }
+      function buildIcon(id, size) { switch (id) { case 'mic': return createMicIcon(size); case 'speak': return createSpeakerIcon(size); case 'transport': return createTransportIcon(size); case 'stop': return createStopIcon(size); case 'citrus': return createCitrusIcon(Math.round(size * 1.15), size); case 'route': return createRouteIcon(size); default: return createMicIcon(size); } }
+      const instances = [];
+      function mount(container, id, size) { const inst = buildIcon(id, size); container.replaceChildren(inst.svg); instances.push(inst); return inst; }
+      let notchRightInst = null;
+      function refreshNotchRightGlyph() {
+        const slot = document.getElementById('notch-right-glyph'); let id = 'citrus';
+        if (state.mode === 'speaking') id = 'speak'; else if (state.mode === 'muted' || state.muted || state.mode === 'denied') id = 'mic'; else if (state.mode === 'interrupted') id = 'stop'; else if (state.mode === 'paused') id = 'transport';
+        const inst = buildIcon(id, 16); slot.replaceChildren(inst.svg); notchRightInst = inst;
+      }
+      mount(document.getElementById('comp-mic-btn'), 'mic', 16); mount(document.getElementById('comp-citrus-slot'), 'citrus', 20);
+      mount(document.getElementById('comp-speak-btn'), 'speak', 16); mount(document.getElementById('comp-pause-btn'), 'transport', 16);
+      mount(document.getElementById('comp-stop-btn'), 'stop', 16); mount(document.getElementById('comp-route-btn'), 'route', 16);
+      mount(document.getElementById('compare-v2-mic'), 'mic', 32); mount(document.getElementById('compare-v2-speak'), 'speak', 32);
+      let loupeInst = null;
+      function selectLoupeIcon(id) {
+        state.selectedIcon = id; const spec = ICON_SPECS.find(s => s.id === id) || ICON_SPECS[0];
+        document.getElementById('loupe-id-tag').textContent = `${spec.id} · 16×16 grid`; document.getElementById('loupe-name').textContent = spec.name; document.getElementById('loupe-desc').textContent = spec.desc;
+        loupeInst = buildIcon(id, 96); document.getElementById('loupe-stage').replaceChildren(loupeInst.svg);
+        document.querySelectorAll('.glyph-card').forEach(card => card.classList.toggle('is-selected', card.dataset.id === id));
+      }
+      const gridEl = document.getElementById('icon-grid');
+      ICON_SPECS.forEach((spec) => {
+        const card = document.createElement('article'); card.className = 'glyph-card'; card.dataset.id = spec.id;
+        card.innerHTML = `<div class="glyph-card-top"><span class="glyph-card-title">${spec.name}</span><span class="glyph-badge">${spec.badge}</span></div><div class="glyph-stage"><div class="glyph-large"></div><div class="glyph-true-scale"><div class="true-slot"><span class="slot-16"></span><span>16pt</span></div><div class="true-slot"><span class="slot-24"></span><span>24pt</span></div></div></div><p class="glyph-note">${spec.desc}</p><div class="glyph-actions"></div>`;
+        mount(card.querySelector('.glyph-large'), spec.id, 54); mount(card.querySelector('.slot-16'), spec.id, 16); mount(card.querySelector('.slot-24'), spec.id, 22);
+        const actionsWrap = card.querySelector('.glyph-actions');
+        spec.chips.forEach(chip => { const btn = document.createElement('button'); btn.className = 'mini-chip'; btn.textContent = chip.label; btn.addEventListener('click', (e) => { e.stopPropagation(); selectLoupeIcon(spec.id); chip.action(); }); actionsWrap.appendChild(btn); });
+        card.addEventListener('click', () => selectLoupeIcon(spec.id)); gridEl.appendChild(card);
+      });
+      const STATUS_COPY = {
+        listening: { notch: 'Listening', comp: '“Summarize the last two commits and open the diff…”', dim: false },
+        speaking: { notch: 'Speaking', comp: '“Two commits updated AudioSampleWorker and added RMS metering.”', dim: false },
+        idle: { notch: 'Ready', comp: 'Ask Oko anything or press the mic to speak.', dim: true },
+        muted: { notch: 'Muted', comp: 'Microphone muted — signal history cleared.', dim: true },
+        paused: { notch: 'Paused', comp: 'Playback paused. Tap Play to resume.', dim: true },
+        interrupted: { notch: 'Stopped', comp: 'Interrupted. Ready when you are.', dim: true },
+        denied: { notch: 'Mic blocked', comp: 'Microphone permission denied in System Settings.', dim: false }
+      };
+      function setMode(mode, autoPlayPhrase = false) {
+        state.mode = mode; state.muted = (mode === 'muted'); state.paused = (mode === 'paused');
+        if (mode === 'denied') state.deniedShake = 1; if (mode === 'interrupted') state.interruptFlash = 1;
+        if (mode === 'muted' || mode === 'idle' || mode === 'interrupted' || mode === 'denied') { state.levels = [0, 0, 0]; state.phrasePlaying = false; document.getElementById('phrase-label').textContent = 'Play Oko Phrase'; }
+        document.querySelectorAll('.state-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.state === mode));
+        const copy = STATUS_COPY[mode] || STATUS_COPY.idle; document.getElementById('notch-status').textContent = copy.notch;
+        const compText = document.getElementById('composer-text'); compText.textContent = copy.comp; compText.classList.toggle('is-dim', copy.dim);
+        document.getElementById('btn-mute-quick').textContent = state.muted ? 'Unmute' : 'Mute';
+        document.getElementById('comp-mic-btn').classList.toggle('is-red', mode === 'denied');
+        document.getElementById('comp-mic-btn').classList.toggle('is-active', mode === 'listening');
+        document.getElementById('comp-speak-btn').classList.toggle('is-active', mode === 'speaking');
+        refreshNotchRightGlyph(); if (autoPlayPhrase && !state.liveMicActive) startPhrase();
+      }
+      function toggleMute() { if (state.muted) setMode('listening'); else setMode('muted'); }
+      function togglePause() { if (state.mode === 'paused') setMode('speaking', true); else setMode('paused'); }
+      function triggerInterrupt() { state.interruptFlash = 1; setMode('interrupted'); }
+      function stepVolume() { state.volumeStep = (state.volumeStep + 1) % 4; if (state.volumeStep > 0 && state.muted) setMode('speaking'); }
+      function startPhrase() { if (state.mode !== 'listening' && state.mode !== 'speaking') setMode('listening'); state.phrasePlaying = true; state.phraseStart = performance.now(); document.getElementById('phrase-label').textContent = 'Playing Phrase…'; }
+      function triggerImpulse(kind) {
+        if (state.mode !== 'listening' && state.mode !== 'speaking') setMode('listening');
+        if (kind === 'breath') { state.impulseLevel = 0; state.manualLevel = 0; document.getElementById('signal-slider').value = 0; state.levels = [0, 0, 0]; return; }
+        state.impulseLevel = ({ whisper: 0.021, speak: 0.105, clip: 0.78 })[kind] || 0.08; state.impulseDecay = 1.0;
+      }
+      function applyTheme(theme) {
+        state.theme = theme; document.documentElement.setAttribute('data-theme', theme); const stops = PALETTES[theme];
+        ['ch-1', 'ch-2', 'ch-3', 'ch-4'].forEach((id, i) => document.getElementById(id).setAttribute('stop-color', stops[i]));
+        ['cv-1', 'cv-2', 'cv-3', 'cv-4'].forEach((id, i) => document.getElementById(id).setAttribute('stop-color', stops[3 - i]));
+        document.getElementById('theme-label').textContent = theme === 'dark' ? 'Surface: Notch Dark' : 'Surface: Panel Cream';
+        document.getElementById('btn-theme').setAttribute('aria-pressed', String(theme === 'light'));
+      }
+      let micStream = null, audioCtx = null, analyser = null, timeBuf = null;
+      async function toggleLiveMic() {
+        const btn = document.getElementById('btn-live-mic'), label = document.getElementById('mic-btn-label');
+        if (state.liveMicActive) { stopLiveMic(); return; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setMode('denied'); label.textContent = 'Mic Unavailable'; setTimeout(() => { label.textContent = 'Use Live Mic'; }, 2400); return; }
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true }); audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const src = audioCtx.createMediaStreamSource(micStream); analyser = audioCtx.createAnalyser(); analyser.fftSize = 512; timeBuf = new Float32Array(analyser.fftSize); src.connect(analyser);
+          state.liveMicActive = true; state.phrasePlaying = false; btn.setAttribute('aria-pressed', 'true'); label.textContent = 'Live Mic Active'; setMode('listening');
+        } catch (err) { setMode('denied'); label.textContent = 'Mic Denied'; setTimeout(() => { label.textContent = 'Use Live Mic'; }, 2400); }
+      }
+      function stopLiveMic() {
+        if (micStream) micStream.getTracks().forEach(t => t.stop()); if (audioCtx) audioCtx.close().catch(() => {});
+        micStream = audioCtx = analyser = timeBuf = null; state.liveMicActive = false;
+        document.getElementById('btn-live-mic').setAttribute('aria-pressed', 'false'); document.getElementById('mic-btn-label').textContent = 'Use Live Mic';
+      }
+      document.querySelectorAll('.state-tab').forEach(tab => tab.addEventListener('click', () => { const m = tab.dataset.state; setMode(m, m === 'listening' || m === 'speaking'); }));
+      document.getElementById('btn-theme').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+      document.getElementById('btn-reduce-motion').addEventListener('click', (e) => { state.reduceMotion = !state.reduceMotion; document.documentElement.setAttribute('data-reduce-motion', String(state.reduceMotion)); e.currentTarget.setAttribute('aria-pressed', String(state.reduceMotion)); });
+      document.getElementById('btn-live-mic').addEventListener('click', toggleLiveMic);
+      document.getElementById('btn-phrase').addEventListener('click', () => { if (state.phrasePlaying) { state.phrasePlaying = false; document.getElementById('phrase-label').textContent = 'Play Oko Phrase'; } else startPhrase(); });
+      document.getElementById('btn-mute-quick').addEventListener('click', toggleMute);
+      document.getElementById('comp-mic-btn').addEventListener('click', toggleMute);
+      document.getElementById('comp-speak-btn').addEventListener('click', () => setMode('speaking', true));
+      document.getElementById('comp-pause-btn').addEventListener('click', togglePause);
+      document.getElementById('comp-stop-btn').addEventListener('click', triggerInterrupt);
+      document.getElementById('comp-route-btn').addEventListener('click', stepVolume);
+      document.getElementById('signal-slider').addEventListener('input', (e) => { const v = Number(e.target.value) / 100; state.manualLevel = v; state.phrasePlaying = false; document.getElementById('phrase-label').textContent = 'Play Oko Phrase'; if (v > 0 && (state.mode === 'idle' || state.mode === 'muted')) setMode('listening'); });
+      document.getElementById('atk-slider').addEventListener('input', (e) => { state.attackMs = Number(e.target.value); document.getElementById('atk-out').textContent = `${state.attackMs} ms`; document.getElementById('scope-right').textContent = `ATK ${state.attackMs}ms · REL ${state.releaseMs}ms`; });
+      document.getElementById('rel-slider').addEventListener('input', (e) => { state.releaseMs = Number(e.target.value); document.getElementById('rel-out').textContent = `${state.releaseMs} ms`; document.getElementById('scope-right').textContent = `ATK ${state.attackMs}ms · REL ${state.releaseMs}ms`; });
+      document.getElementById('gate-slider').addEventListener('input', (e) => { state.noiseGateDb = Number(e.target.value); document.getElementById('gate-out').textContent = `−${Math.abs(state.noiseGateDb)} dB`; });
+      document.querySelectorAll('.impulse-pad').forEach(pad => pad.addEventListener('click', () => triggerImpulse(pad.dataset.impulse)));
+      const scopeCanvas = document.getElementById('scope-canvas'), scopeCtx = scopeCanvas.getContext('2d'), eyeL = document.getElementById('oko-eye-l'), eyeR = document.getElementById('oko-eye-r'), eyesWrap = document.getElementById('oko-eyes');
+      let lastNow = performance.now(), meterAccum = 0;
+      function drawScope() {
+        const w = scopeCanvas.width, h = scopeCanvas.height; scopeCtx.clearRect(0, 0, w, h);
+        scopeCtx.strokeStyle = state.theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(24,23,21,0.10)'; scopeCtx.lineWidth = 1;
+        scopeCtx.beginPath(); scopeCtx.moveTo(0, h - 14); scopeCtx.lineTo(w, h - 14); scopeCtx.stroke();
+        const grad = scopeCtx.createLinearGradient(0, 0, w, 0), stops = PALETTES[state.theme];
+        grad.addColorStop(0.0, stops[3]); grad.addColorStop(0.4, stops[2]); grad.addColorStop(0.75, stops[1]); grad.addColorStop(1.0, stops[0]);
+        scopeCtx.beginPath(); const n = state.scopeHistory.length;
+        for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * w, y = (h - 14) - Math.min(1.15, state.scopeHistory[i]) * (h - 34); if (i === 0) scopeCtx.moveTo(x, y); else scopeCtx.lineTo(x, y); }
+        scopeCtx.strokeStyle = grad; scopeCtx.lineWidth = 2.6; scopeCtx.lineCap = 'round'; scopeCtx.lineJoin = 'round'; scopeCtx.stroke();
+        scopeCtx.lineTo(w, h - 14); scopeCtx.lineTo(0, h - 14); scopeCtx.closePath();
+        scopeCtx.fillStyle = state.theme === 'dark' ? 'rgba(85, 240, 148, 0.08)' : 'rgba(8, 115, 71, 0.08)'; scopeCtx.fill();
+      }
+      function updateOkoEyes(l0, l1) {
+        const m = state.mode;
+        if (m === 'denied') { eyesWrap.style.color = 'var(--red)'; eyeL.style.transform = 'scaleY(0.45) rotate(12deg)'; eyeR.style.transform = 'scaleY(0.45) rotate(-12deg)'; }
+        else if (m === 'muted') { eyesWrap.style.color = 'rgba(245,245,247,0.45)'; eyeL.style.transform = 'scaleY(0.28)'; eyeR.style.transform = 'scaleY(0.28)'; }
+        else if (m === 'interrupted') { eyesWrap.style.color = '#f5f5f7'; eyeL.style.transform = 'scale(0.85, 1.15)'; eyeR.style.transform = 'scale(0.85, 1.15)'; }
+        else if (m === 'speaking') { eyesWrap.style.color = '#f5f5f7'; eyeL.style.transform = `scale(1, ${(state.reduceMotion ? 1 : 1 + Math.min(1, l0) * 0.25).toFixed(3)})`; eyeR.style.transform = `scale(1, ${(state.reduceMotion ? 1 : 1 + Math.min(1, l1) * 0.25).toFixed(3)})`; }
+        else if (m === 'listening') { eyesWrap.style.color = '#f5f5f7'; const r = (state.reduceMotion ? 1 : 1 + Math.min(1, l0) * 0.22).toFixed(3); eyeL.style.transform = `scale(${r})`; eyeR.style.transform = `scale(${r})`; }
+        else { eyesWrap.style.color = 'rgba(245,245,247,0.85)'; eyeL.style.transform = 'scale(1)'; eyeR.style.transform = 'scale(1)'; }
+      }
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now; let rawRms = 0.001;
+        if (state.liveMicActive && analyser) { analyser.getFloatTimeDomainData(timeBuf); let sum = 0; for (let i = 0; i < timeBuf.length; i++) sum += timeBuf[i] * timeBuf[i]; rawRms = Math.sqrt(sum / timeBuf.length); }
+        else if (state.phrasePlaying) { const elapsed = (now - state.phraseStart) / 1000; if (elapsed >= PHRASE_DURATION) { state.phrasePlaying = false; document.getElementById('phrase-label').textContent = 'Play Oko Phrase'; } else rawRms = samplePhraseRms(elapsed); }
+        else if (state.impulseDecay > 0.01) { rawRms = state.impulseLevel * state.impulseDecay; state.impulseDecay *= Math.exp(-dt / 0.24); }
+        else if (state.manualLevel > 0) { rawRms = Math.pow(10, (-54 + state.manualLevel * 54) / 20); }
+        if (state.muted || state.mode === 'idle' || state.mode === 'paused' || state.mode === 'interrupted' || state.mode === 'denied') rawRms = 0.0005;
+        const { norm, db } = rmsToNormalized(rawRms); state.rawDb = db;
+        meterAccum += dt; const meterStep = 1 / 30;
+        while (meterAccum >= meterStep) {
+          meterAccum -= meterStep; const tau = norm > state.levels[0] ? (state.attackMs / 1000) : (state.releaseMs / 1000);
+          const next = norm + (state.levels[0] - norm) * Math.exp(-meterStep / Math.max(0.005, tau));
+          state.levels[2] = state.levels[1]; state.levels[1] = state.levels[0]; state.levels[0] = next < 0.02 ? 0 : next;
+          state.scopeHistory.copyWithin(0, 1); state.scopeHistory[state.scopeHistory.length - 1] = state.levels[0];
+        }
+        if (state.deniedShake > 0) state.deniedShake = Math.max(0, state.deniedShake - dt * 1.9);
+        if (state.interruptFlash > 0 && state.mode !== 'interrupted') state.interruptFlash = Math.max(0, state.interruptFlash - dt * 1.4);
+        const mutePos = stepSpring(state.muteSpring, state.muted ? 1 : 0, dt, 310, 24);
+        const pausePos = stepSpring(state.pauseSpring, state.paused || state.mode === 'idle' ? 1 : 0, dt, 290, 23);
+        const frame = { mode: state.mode, muted: state.muted, paused: state.paused, reduceMotion: state.reduceMotion, l0: state.levels[0], l1: state.levels[1], l2: state.levels[2], mutePos, pausePos, deniedShake: state.deniedShake, interruptFlash: state.interruptFlash };
+        for (let i = 0; i < instances.length; i++) instances[i].update(frame);
+        if (loupeInst) loupeInst.update(frame); if (notchRightInst) notchRightInst.update(frame);
+        updateOkoEyes(frame.l0, frame.l1); drawScope();
+        document.getElementById('db-readout').textContent = db <= -58 ? '−∞ dBFS' : `${db < 0 ? '−' : '+'}${Math.abs(db).toFixed(1)} dBFS`;
+        document.getElementById('tel-env').textContent = frame.l0.toFixed(2);
+        document.getElementById('tel-peak').textContent = db <= -58 ? 'Quiet' : `${db.toFixed(0)} dB`;
+        document.getElementById('tel-phase').textContent = state.muted ? 'Muted' : frame.l0 > 1.02 ? 'Clipping' : frame.l0 > 0.45 ? 'Speaking' : frame.l0 > 0.06 ? 'Soft' : 'Quiet';
+        requestAnimationFrame(tick);
+      }
+      applyTheme('dark'); selectLoupeIcon('mic'); setMode('listening', true); requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

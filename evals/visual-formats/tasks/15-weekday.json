@@ -1,0 +1,15 @@
+{
+  "id": "15",
+  "title": "A date",
+  "say": "What day is 27 March 2027?",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "none"
+  ],
+  "good_answer": "One spoken line: a Saturday. A small calendar of March 2027 with the 27th marked is fine too.",
+  "used_in": [
+    "Q5"
+  ],
+  "how_often": null
+}

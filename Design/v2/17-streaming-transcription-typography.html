@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="v2-pillar" content="Voice & Audio">
+  <meta name="v2-title" content="Acoustic Ink — Streaming Transcription Kinetic Typography">
+  <meta name="v2-summary" content="Spoken words enter as weightless provisional ink, self-correct via surgical word-diff morphs, and crystallize in place into a sent bubble without ever shifting size or position.">
+  <title>Oko v2 — Streaming Transcription Kinetic Typography</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ground: #000000; --ink: #F4F3EE; --ink-rgb: 244, 243, 238; --ink-mute: rgba(244, 243, 238, 0.56); --ink-faint: rgba(244, 243, 238, 0.30); --ink-hair: rgba(244, 243, 238, 0.10); --ink-wash: rgba(244, 243, 238, 0.08);
+      --failure: #FF6A6A; --failure-rgb: 255, 106, 106; --attention: #F2B25C; --attention-rgb: 242, 178, 92;
+      --desktop-bg: #0D0E10; --desktop-surface: #141518; --desktop-border: rgba(244, 243, 238, 0.07); --notch-blur: 25px; --notch-depth: 0.55;
+      --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; --font-mono: 'Geist Mono', 'SF Mono', ui-monospace, monospace;
+      --speed: 1; --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --ease-spring: cubic-bezier(0.18, 0.9, 0.32, 1.08);
+    }
+    body.theme-light { --desktop-bg: #EFECE6; --desktop-surface: #FBFAF7; --desktop-border: rgba(11, 11, 12, 0.09); --page-ink: #0B0B0C; --page-ink-mute: rgba(11, 11, 12, 0.56); --page-ink-faint: rgba(11, 11, 12, 0.34); --page-ink-hair: rgba(11, 11, 12, 0.10); --page-ink-wash: rgba(11, 11, 12, 0.05); }
+    body:not(.theme-light) { --page-ink: #F4F3EE; --page-ink-mute: rgba(244, 243, 238, 0.56); --page-ink-faint: rgba(244, 243, 238, 0.30); --page-ink-hair: rgba(244, 243, 238, 0.10); --page-ink-wash: rgba(244, 243, 238, 0.06); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--desktop-bg); color: var(--page-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; transition: background 280ms var(--ease-out), color 280ms var(--ease-out); }
+    body { display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; }
+    .stage-shell { position: relative; width: 100%; min-height: 540px; background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(244, 243, 238, 0.045), transparent 70%), var(--desktop-bg); border-bottom: 1px solid var(--desktop-border); display: flex; flex-direction: column; align-items: center; padding-bottom: 44px; overflow: hidden; }
+    body.theme-light .stage-shell { background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(11, 11, 12, 0.04), transparent 68%), var(--desktop-bg); }
+    .ambient-desktop { position: absolute; inset: 28px 0 0 0; display: flex; justify-content: center; pointer-events: none; user-select: none; opacity: 0.45; }
+    .ambient-window { width: min(860px, 92vw); height: 440px; margin-top: 26px; border-radius: 14px; border: 1px solid var(--desktop-border); background: var(--desktop-surface); padding: 20px 26px; display: grid; grid-template-columns: 180px 1fr; gap: 24px; overflow: hidden; mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95) 55%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95) 55%, transparent 100%); }
+    .ambient-sidebar { border-right: 1px solid var(--desktop-border); padding-right: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .ambient-dots { display: flex; gap: 6px; margin-bottom: 10px; }
+    .ambient-dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--page-ink-hair); }
+    .ambient-line { height: 7px; border-radius: 4px; background: var(--page-ink-hair); }
+    .ambient-code { font-family: var(--font-mono); font-size: 11px; line-height: 1.75; color: var(--page-ink-faint); white-space: pre; overflow: hidden; }
+    .menubar { position: relative; z-index: 2; width: 100%; height: 30px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--page-ink-mute); letter-spacing: -0.005em; }
+    .menubar-group { display: flex; align-items: center; gap: 16px; }
+    .menubar-brand { font-weight: 600; color: var(--page-ink); opacity: 0.85; }
+    .notch-anchor { position: relative; z-index: 10; margin-top: -30px; display: flex; flex-direction: column; align-items: center; }
+    .notch-shell { position: relative; width: 488px; max-width: calc(100vw - 24px); border-radius: 0 0 22px 22px; color: var(--ink); overflow: hidden; background: linear-gradient(to bottom, #000000 0px, #000000 32px, rgba(0, 0, 0, 0.92) 48px, rgba(0, 0, 0, 0.78) 65%, rgba(0, 0, 0, 0.55) 100%); backdrop-filter: blur(var(--notch-blur)) saturate(1.1); -webkit-backdrop-filter: blur(var(--notch-blur)) saturate(1.1); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42); transition: box-shadow 300ms var(--ease-out); }
+    .notch-band { height: 36px; padding: 0 18px; background: #000000; display: flex; align-items: center; justify-content: space-between; user-select: none; }
+    .notch-shoulder-left { display: flex; align-items: center; gap: 10px; min-width: 110px; }
+    .eyes-canvas { width: 34px; height: 18px; display: block; }
+    .notch-camera-cutout { width: 112px; height: 22px; border-radius: 0 0 10px 10px; background: #000000; display: flex; align-items: center; justify-content: center; }
+    .camera-lens { width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #1d2230, #07080a 70%); box-shadow: inset 0 0 1px rgba(255,255,255,0.12); }
+    .notch-shoulder-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 110px; font-size: 12px; color: var(--ink-mute); font-variant-numeric: tabular-nums; }
+    .shoulder-status { transition: opacity 180ms var(--ease-out), color 180ms var(--ease-out); white-space: nowrap; }
+    .shoulder-status.is-error { color: var(--failure); }
+    .signal-capsule { width: 14px; height: 14px; display: flex; align-items: center; justify-content: center; gap: 2px; opacity: 0; transform: scale(0.85); transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
+    .signal-capsule.is-active { opacity: 1; transform: scale(1); }
+    .signal-bar { width: 2px; height: 4px; border-radius: 2px; background: var(--ink); transition: height 75ms linear; }
+    .notch-body { padding: 14px 20px 18px 20px; display: flex; flex-direction: column; min-height: 292px; }
+    .thread { flex: 1; display: flex; flex-direction: column; gap: 0; position: relative; padding-bottom: 24px; }
+    .msg-prior-user { align-self: flex-end; max-width: 82%; padding: 8px 13px; border-radius: 14px; background: var(--ink-wash); font-size: 13px; line-height: 1.5; color: rgba(244, 243, 238, 0.72); margin-bottom: 14px; }
+    .msg-prior-assistant { font-size: 13.5px; line-height: 1.56; color: rgba(244, 243, 238, 0.62); margin-bottom: 26px; padding-right: 12px; }
+    .msg-prior-assistant code { font-family: var(--font-mono); font-size: 12px; color: rgba(244, 243, 238, 0.80); }
+    .live-turn-row { display: flex; flex-direction: column; align-items: flex-end; min-height: 44px; position: relative; }
+    .live-turn-bubble { position: relative; max-width: 88%; min-width: 48px; padding: 9px 14px; border-radius: 14px; font-size: 13px; line-height: 1.52; font-weight: 400; color: var(--ink); background: rgba(244, 243, 238, 0.00); border: 1px solid rgba(244, 243, 238, 0.00); transition: background calc(340ms / var(--speed)) var(--ease-out), border-color calc(340ms / var(--speed)) var(--ease-out), box-shadow calc(340ms / var(--speed)) var(--ease-out); text-align: left; word-wrap: break-word; user-select: text; }
+    .live-turn-bubble.phase-preparing, .live-turn-bubble.phase-listening { background: rgba(244, 243, 238, 0.025); border-color: rgba(244, 243, 238, 0.05); }
+    .live-turn-bubble.phase-finalizing { background: rgba(244, 243, 238, 0.045); border-color: rgba(244, 243, 238, 0.08); }
+    .live-turn-bubble.phase-ready { background: var(--ink-wash); border-color: rgba(244, 243, 238, 0.06); }
+    .live-turn-bubble.phase-failed { background: rgba(255, 106, 106, 0.05); border-color: rgba(255, 106, 106, 0.28); }
+    .live-turn-bubble.phase-cancelled { opacity: 0; transform: translateY(3px); transition: opacity 180ms ease-out, transform 180ms ease-out; }
+    .transcript-stream { display: inline; position: relative; }
+    .tok { display: inline-block; position: relative; white-space: pre-wrap; margin-right: 0.27em; vertical-align: baseline; will-change: opacity, transform, filter, color, letter-spacing; transition: color calc(280ms / var(--speed)) var(--ease-out), opacity calc(280ms / var(--speed)) var(--ease-out), letter-spacing calc(300ms / var(--speed)) var(--ease-out), filter calc(240ms / var(--speed)) var(--ease-out), transform calc(260ms / var(--speed)) var(--ease-out); }
+    .tok:last-of-type { margin-right: 0; }
+    .tok.is-entering { opacity: 0; transform: translateY(3.5px); filter: blur(2.4px); letter-spacing: 0.018em; }
+    .tok.state-provisional { color: rgba(244, 243, 238, 0.56); letter-spacing: 0.01em; }
+    .tok.is-volatile::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background-image: repeating-linear-gradient(to right, rgba(244, 243, 238, 0.24) 0px, rgba(244, 243, 238, 0.24) 2px, transparent 2px, transparent 4.5px); opacity: 1; transition: opacity calc(300ms / var(--speed)) var(--ease-out); pointer-events: none; }
+    .tok.state-anchored { color: rgba(244, 243, 238, 0.82); letter-spacing: 0.003em; }
+    .tok.state-anchored::after { opacity: 0; }
+    .tok.just-revised { animation: revisionInkFlash calc(460ms / var(--speed)) var(--ease-out) both; }
+    @keyframes revisionInkFlash { 0% { color: #FFFFFF; text-shadow: 0 0 10px rgba(244, 243, 238, 0.42); transform: translateY(2px); filter: blur(1.2px); } 32% { color: #F4F3EE; text-shadow: 0 0 6px rgba(244, 243, 238, 0.22); transform: translateY(0); filter: blur(0px); } 100% { color: rgba(244, 243, 238, 0.84); text-shadow: none; transform: translateY(0); filter: blur(0px); } }
+    .tok.just-refined { animation: refineBloom calc(360ms / var(--speed)) var(--ease-out) both; }
+    @keyframes refineBloom { 0% { color: #FFFFFF; text-shadow: 0 0 8px rgba(244, 243, 238, 0.32); } 100% { color: rgba(244, 243, 238, 0.86); text-shadow: none; } }
+    .word-ghost { position: absolute; pointer-events: none; font-size: 13px; line-height: 1.52; color: rgba(244, 243, 238, 0.44); white-space: pre; z-index: 4; animation: ghostEvaporate calc(260ms / var(--speed)) var(--ease-out) forwards; }
+    @keyframes ghostEvaporate { 0% { opacity: 0.65; transform: translateY(0); filter: blur(0px); } 100% { opacity: 0; transform: translateY(-5px); filter: blur(2.6px); } }
+    .tok.state-crystallized { color: var(--ink); letter-spacing: 0em; }
+    .tok.state-crystallized::after { opacity: 0; }
+    .style-wavefront .tok.crystallize-pulse { animation: wavefrontLock calc(420ms / var(--speed)) var(--ease-out) var(--sweep-delay, 0ms) both; }
+    @keyframes wavefrontLock { 0% { color: rgba(244, 243, 238, 0.72); text-shadow: none; } 38% { color: #FFFFFF; text-shadow: 0 0 11px rgba(244, 243, 238, 0.48); transform: translateY(-0.6px); } 100% { color: var(--ink); text-shadow: none; transform: translateY(0); } }
+    .style-focal .tok.crystallize-pulse { animation: focalLock calc(280ms / var(--speed)) var(--ease-out) both; }
+    @keyframes focalLock { 0% { letter-spacing: 0.016em; color: rgba(244, 243, 238, 0.68); } 100% { letter-spacing: 0em; color: var(--ink); } }
+    .style-ripple .tok.crystallize-pulse { animation: rippleLock calc(440ms / var(--speed)) var(--ease-out) var(--ripple-delay, 0ms) both; }
+    @keyframes rippleLock { 0% { color: rgba(244, 243, 238, 0.70); } 35% { color: #FFFFFF; text-shadow: 0 0 9px rgba(244, 243, 238, 0.36); transform: scale(1.015); } 100% { color: var(--ink); text-shadow: none; transform: scale(1); } }
+    .tok.state-failed { color: rgba(244, 243, 238, 0.56); }
+    .acoustic-caret { display: inline-block; width: 1.5px; height: 13px; margin-left: 3px; vertical-align: -2px; border-radius: 1px; background: var(--ink); opacity: 0; transform-origin: center bottom; transition: opacity 160ms var(--ease-out), height 75ms linear, background 180ms ease; }
+    .acoustic-caret.is-visible { opacity: 0.78; }
+    .acoustic-caret.is-finalizing { opacity: 0.45; animation: caretSettlePulse 620ms ease-in-out infinite; }
+    @keyframes caretSettlePulse { 0%, 100% { opacity: 0.22; } 50% { opacity: 0.72; } }
+    .prelexical-hint { color: var(--ink-faint); font-size: 13px; letter-spacing: 0.005em; display: inline-flex; align-items: center; gap: 6px; }
+    body.inspect-diff .tok.state-provisional { background: rgba(242, 178, 92, 0.12); border-radius: 3px; padding: 0 2px; }
+    body.inspect-diff .tok.state-anchored { background: rgba(244, 243, 238, 0.06); border-radius: 3px; padding: 0 2px; }
+    body.inspect-diff .tok.was-revised { box-shadow: inset 0 -1.5px 0 rgba(242, 178, 92, 0.65); }
+    body.inspect-diff .tok.state-crystallized { background: rgba(244, 243, 238, 0.09); border-radius: 3px; padding: 0 2px; }
+    .turn-meta-row { margin-top: 6px; min-height: 16px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-faint); transition: opacity 260ms var(--ease-out); }
+    .turn-meta-row.is-hidden { opacity: 0; }
+    .turn-meta-row.is-error { color: var(--failure); text-transform: none; font-family: var(--font-sans); font-size: 12px; letter-spacing: 0; align-self: flex-end; }
+    .retry-chip { background: rgba(255, 106, 106, 0.14); color: var(--failure); border: 1px solid rgba(255, 106, 106, 0.30); border-radius: 6px; padding: 2px 8px; font-family: var(--font-sans); font-size: 11.5px; font-weight: 500; cursor: pointer; transition: background 140ms ease, transform 120ms ease; }
+    .retry-chip:hover { background: rgba(255, 106, 106, 0.22); }
+    .retry-chip:active { transform: scale(0.94); }
+    .oko-reply { margin-top: 14px; font-size: 13.5px; line-height: 1.56; color: var(--ink); opacity: 0; transform: translateY(4px); transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out); min-height: 22px; }
+    .oko-reply.is-visible { opacity: 1; transform: translateY(0); }
+    .notch-composer { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; min-height: 36px; border-radius: 11px; background: rgba(244, 243, 238, 0.05); transition: background 160ms var(--ease-out); }
+    .notch-composer:hover { background: var(--ink-wash); }
+    .composer-input { flex: 1; background: transparent; border: none; outline: none; color: var(--ink); font-family: var(--font-sans); font-size: 13px; line-height: 1.4; }
+    .composer-input::placeholder { color: var(--ink-faint); }
+    .composer-ptt-btn { height: 28px; padding: 0 11px; border-radius: 8px; border: none; background: rgba(244, 243, 238, 0.10); color: var(--ink); font-family: var(--font-sans); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; transition: background 140ms var(--ease-out), transform 120ms var(--ease-out), color 140ms ease; }
+    .composer-ptt-btn:hover { background: rgba(244, 243, 238, 0.16); }
+    .composer-ptt-btn:active, .composer-ptt-btn.is-held { transform: scale(0.95); background: var(--ink); color: #000000; }
+    .control-dock-wrap { position: relative; z-index: 12; margin-top: 26px; width: min(760px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 10px; }
+    .dock-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 14px; background: rgba(14, 15, 17, 0.78); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(244, 243, 238, 0.09); color: var(--ink); }
+    body.theme-light .dock-bar { background: rgba(251, 250, 247, 0.84); border-color: rgba(11, 11, 12, 0.10); color: #0B0B0C; }
+    .dock-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .dock-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--page-ink-faint); margin: 0 6px 0 4px; }
+    .pill-btn { height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--page-ink-mute); font-family: var(--font-sans); font-size: 12px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: background 140ms ease, color 140ms ease, transform 110ms ease, border-color 140ms ease; }
+    .pill-btn:hover { background: var(--page-ink-wash); color: var(--page-ink); }
+    .pill-btn:active { transform: scale(0.95); }
+    .pill-btn.is-active { background: var(--page-ink); color: var(--desktop-bg); }
+    .pill-btn.is-warn.is-active { background: var(--attention); color: #000000; }
+    .pill-btn.is-mic-live { border-color: rgba(242, 178, 92, 0.45); color: var(--attention); }
+    .kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; border-radius: 4px; border: 1px solid currentColor; opacity: 0.65; }
+    .scrubber-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(14, 15, 17, 0.62); border: 1px solid rgba(244, 243, 238, 0.07); color: var(--ink); }
+    body.theme-light .scrubber-bar { background: rgba(251, 250, 247, 0.72); border-color: rgba(11, 11, 12, 0.08); color: #0B0B0C; }
+    .rev-steps { flex: 1; display: flex; align-items: center; gap: 4px; }
+    .rev-step { flex: 1; height: 24px; border-radius: 6px; border: 1px solid var(--page-ink-hair); background: transparent; color: var(--page-ink-faint); font-family: var(--font-mono); font-size: 10px; cursor: pointer; transition: all 150ms var(--ease-out); display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .rev-step:hover { border-color: var(--page-ink-mute); color: var(--page-ink); }
+    .rev-step.is-past { background: var(--page-ink-wash); color: var(--page-ink-mute); }
+    .rev-step.is-current { background: var(--page-ink); color: var(--desktop-bg); border-color: var(--page-ink); font-weight: 500; }
+    .rev-step.is-fail-step.is-current { background: var(--failure); border-color: var(--failure); color: #000000; }
+    .spec-section { width: min(980px, calc(100vw - 40px)); margin: 40px auto 72px auto; display: flex; flex-direction: column; gap: 32px; }
+    .spec-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--page-ink-hair); }
+    .spec-kicker { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--page-ink-faint); margin-bottom: 8px; }
+    .spec-title { font-size: 21px; font-weight: 500; letter-spacing: -0.02em; color: var(--page-ink); }
+    .spec-thesis { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--page-ink-mute); max-width: 620px; }
+    .anatomy-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 820px) { .anatomy-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .anatomy-grid { grid-template-columns: 1fr; } }
+    .anatomy-card { background: #000000; color: var(--ink); border: 1px solid var(--page-ink-hair); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .anatomy-tag { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-faint); display: flex; justify-content: space-between; align-items: center; }
+    .anatomy-sample { min-height: 44px; display: flex; align-items: center; font-size: 13px; line-height: 1.5; }
+    .anatomy-note { font-size: 12px; line-height: 1.48; color: var(--ink-mute); }
+    .dual-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; }
+    @media (max-width: 780px) { .dual-grid { grid-template-columns: 1fr; } }
+    .panel-card { border: 1px solid var(--page-ink-hair); border-radius: 14px; padding: 18px 20px; background: var(--desktop-surface); display: flex; flex-direction: column; gap: 14px; }
+    .panel-card-title { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--page-ink-faint); }
+    .tucked-preview-well { background: var(--desktop-bg); border: 1px solid var(--page-ink-hair); border-radius: 10px; padding: 0 16px 24px 16px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .tucked-notch { height: 32px; padding: 0 12px; background: #000000; color: var(--ink); border-radius: 0 0 12px 12px; display: flex; align-items: center; gap: 12px; font-size: 12px; }
+    .tucked-camera-gap { width: 96px; height: 100%; }
+    .tucked-right-telemetry { min-width: 26px; display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+    .tucked-caption { font-size: 12px; color: var(--page-ink-mute); text-align: center; line-height: 1.5; }
+    .contract-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .contract-table th { text-align: left; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--page-ink-faint); padding: 0 0 8px 0; border-bottom: 1px solid var(--page-ink-hair); font-weight: 500; }
+    .contract-table td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--page-ink-hair); color: var(--page-ink-mute); vertical-align: top; line-height: 1.45; }
+    .contract-table tr:last-child td { border-bottom: none; }
+    .contract-table code { font-family: var(--font-mono); font-size: 11px; color: var(--page-ink); }
+    body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    body.reduce-motion .tok.is-entering { filter: none; transform: none; }
+  </style>
+</head>
+<body>
+  <section class="stage-shell">
+    <div class="menubar">
+      <div class="menubar-group"><span class="menubar-brand">Xcode</span><span>File</span><span>Edit</span><span>View</span><span>Product</span></div>
+      <div class="menubar-group"><span id="menubar-phase" style="font-family: var(--font-mono); font-size: 10.5px; opacity: 0.72;">phase: listening</span><span>Sun 11:47 PM</span></div>
+    </div>
+    <div class="ambient-desktop" aria-hidden="true">
+      <div class="ambient-window">
+        <div class="ambient-sidebar"><div class="ambient-dots"><span></span><span></span><span></span></div><div class="ambient-line" style="width: 72%"></div><div class="ambient-line" style="width: 58%"></div><div class="ambient-line" style="width: 84%"></div><div class="ambient-line" style="width: 64%"></div><div class="ambient-line" style="width: 76%"></div><div class="ambient-line" style="width: 48%"></div></div>
+        <div class="ambient-code">struct VoiceDisplay: Equatable, Sendable {
+    var phase: VoicePhase = .idle
+    var transcript = ""
+    var provisional = false
+    var signalLevel: Float = 0
+    var microphoneActive = false
+}
+
+private func receiveTranscript(_ event: LiveTranscriptEvent, id: UUID) {
+    case .snapshot(let snapshot):
+        guard snapshot.revision &gt; transcriptRevision else { return }
+        transcriptRevision = snapshot.revision
+        display.transcript = snapshot.text
+        display.provisional = snapshot.provisional
+}</div>
+      </div>
+    </div>
+    <div class="notch-anchor">
+      <div class="notch-shell style-wavefront" id="notch-shell">
+        <div class="notch-band">
+          <div class="notch-shoulder-left"><canvas class="eyes-canvas" id="eyes-main" width="68" height="36"></canvas></div>
+          <div class="notch-camera-cutout"><div class="camera-lens"></div></div>
+          <div class="notch-shoulder-right"><span class="shoulder-status" id="shoulder-status">Listening</span><div class="signal-capsule" id="signal-capsule" aria-hidden="true"><span class="signal-bar"></span><span class="signal-bar"></span><span class="signal-bar"></span></div></div>
+        </div>
+        <div class="notch-body">
+          <div class="thread" id="thread">
+            <div class="msg-prior-user">Which file owns the streaming preview cadence?</div>
+            <div class="msg-prior-assistant"><code>ParakeetTranscriber.swift</code> triggers a preview pass every two seconds of accumulated PCM audio, bumping <code>revision</code> on each provisional snapshot.</div>
+            <div class="live-turn-row" id="live-turn-row">
+              <div class="live-turn-bubble phase-idle" id="live-bubble"><span class="transcript-stream" id="transcript-stream"></span><span class="acoustic-caret" id="acoustic-caret"></span></div>
+              <div class="turn-meta-row is-hidden" id="turn-meta"></div>
+            </div>
+            <div class="oko-reply" id="oko-reply"></div>
+          </div>
+          <div class="notch-composer">
+            <input type="text" class="composer-input" id="composer-input" placeholder="Hold Space to speak, or type to test..." autocomplete="off">
+            <button class="composer-ptt-btn" id="ptt-btn" title="Hold Space or press and hold to simulate push-to-talk">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="2" width="5" height="7.5" rx="2.5"/><path d="M3.25 7.75a4.75 4.75 0 0 0 9.5 0"/><path d="M8 12.5V14.5"/></svg>
+              <span id="ptt-label">Hold</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="control-dock-wrap">
+      <div class="dock-bar">
+        <div class="dock-group">
+          <span class="dock-label">Scenario</span>
+          <button class="pill-btn is-active" data-scenario="homophone">Homophone Revision</button>
+          <button class="pill-btn" data-scenario="multiclause">Long Command</button>
+          <button class="pill-btn" data-scenario="selfcorrect">Self-Correction</button>
+          <button class="pill-btn" data-scenario="failure">Mid-Stream Timeout</button>
+        </div>
+        <div class="dock-group">
+          <button class="pill-btn" id="btn-replay" title="Replay active scenario">Replay</button>
+          <button class="pill-btn" id="btn-cancel" title="Simulate Escape / Cancel">Cancel <span class="kbd">Esc</span></button>
+          <button class="pill-btn" id="btn-live-mic" title="Use your real MacBook microphone via Web Speech API">Live Mic</button>
+        </div>
+      </div>
+      <div class="scrubber-bar">
+        <span class="dock-label" style="margin:0;">Snapshots</span>
+        <div class="rev-steps" id="rev-steps"></div>
+        <span id="diff-telemetry" style="font-family: var(--font-mono); font-size: 10px; color: var(--page-ink-faint); min-width: 112px; text-align: right;">rev 0 · idle</span>
+      </div>
+      <div class="dock-bar">
+        <div class="dock-group">
+          <span class="dock-label">Crystallize</span>
+          <button class="pill-btn is-active" data-style="wavefront">Wavefront Ink</button>
+          <button class="pill-btn" data-style="focal">Focal Snap</button>
+          <button class="pill-btn" data-style="ripple">Acoustic Ripple</button>
+        </div>
+        <div class="dock-group">
+          <button class="pill-btn" id="btn-slowmo">0.5× Slow</button>
+          <button class="pill-btn is-warn" id="btn-inspect">Diff X-Ray</button>
+          <button class="pill-btn" id="btn-reduce-motion">Reduce Motion</button>
+          <button class="pill-btn" id="btn-theme">Light Desk</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <main class="spec-section">
+    <header class="spec-header">
+      <div>
+        <div class="spec-kicker">Oko v2 · Voice &amp; Audio · Kinetic Typography Study</div>
+        <h1 class="spec-title">Acoustic Ink — Four States of Spoken Certainty</h1>
+        <p class="spec-thesis">Oko's Steadiness Law forbids a message from folding, shrinking, or re-entering when voice becomes text. Instead of jumping layouts or glowing waveforms, certainty is expressed purely through ink weight, optical tracking, surgical LCS word-diff morphs, and a single crystallization sweep on key-up.</p>
+      </div>
+    </header>
+    <section class="anatomy-grid" aria-label="Four states of acoustic ink">
+      <div class="anatomy-card"><div class="anatomy-tag"><span>01 · Breath</span><span>signalLevel</span></div><div class="anatomy-sample"><span style="color: rgba(244,243,238,0.34);">Listening</span><span style="display:inline-block; width:1.5px; height:15px; background:#F4F3EE; margin-left:5px; border-radius:1px; opacity:0.8;"></span></div><p class="anatomy-note">A 1.5px ink filament swells with live PCM level. No waveform bars inside the thread.</p></div>
+      <div class="anatomy-card"><div class="anatomy-tag"><span>02 · Provisional</span><span>56% ink</span></div><div class="anatomy-sample"><span style="color: rgba(244,243,238,0.82); margin-right:5px;">clear the</span><span style="color: rgba(244,243,238,0.56); letter-spacing:0.01em; border-bottom:1px dashed rgba(244,243,238,0.26);">cash in parakeet</span></div><p class="anatomy-note">Volatile tail enters with 2.4px blur-to-sharp ease. Surviving 2 snapshots anchors words to 82%.</p></div>
+      <div class="anatomy-card"><div class="anatomy-tag"><span>03 · Revision</span><span>LCS Diff</span></div><div class="anatomy-sample" style="position:relative;"><span style="color: rgba(244,243,238,0.82); margin-right:5px;">clear the</span><span style="position:relative; display:inline-block; color:#FFFFFF; text-shadow:0 0 8px rgba(244,243,238,0.38);"><span style="position:absolute; top:-11px; left:0; font-size:11px; color:rgba(244,243,238,0.32); filter:blur(0.8px);">cash</span>cache</span></div><p class="anatomy-note">Superseded word evaporates upward (−5px) while replacement blooms in-slot with zero reflow jitter.</p></div>
+      <div class="anatomy-card"><div class="anatomy-tag"><span>04 · Crystallized</span><span>100% ink</span></div><div class="anatomy-sample"><span style="background: rgba(244,243,238,0.08); border:1px solid rgba(244,243,238,0.06); padding:5px 10px; border-radius:10px; color:#F4F3EE;">clear the cache in Parakeet.</span></div><p class="anatomy-note">On key-up finish, a 280ms wavefront locks ink to 100% and materializes the 8% bubble in place.</p></div>
+    </section>
+    <section class="dual-grid">
+      <div class="panel-card">
+        <div class="panel-card-title">Product-Size Guard · Tucked Live Notch</div>
+        <div class="tucked-preview-well">
+          <div class="tucked-notch">
+            <canvas class="eyes-canvas" id="eyes-tucked" width="60" height="32" style="width:30px; height:16px;"></canvas>
+            <div class="tucked-camera-gap"></div>
+            <div class="tucked-right-telemetry" id="tucked-telemetry"><span class="signal-bar" style="height:4px;"></span><span class="signal-bar" style="height:7px;"></span><span class="signal-bar" style="height:4px;"></span></div>
+          </div>
+          <div class="tucked-caption">Mirrors the live state above in real time. Left shoulder carries Oko's eyes; right shoulder carries only the live signal capsule or hopping finalize beat—never scrolling ticker text.</div>
+        </div>
+      </div>
+      <div class="panel-card">
+        <div class="panel-card-title">Swift Runtime Mapping · Sources/Voice/Transcription/</div>
+        <table class="contract-table">
+          <thead><tr><th>Runtime Signal</th><th>Kinetic Typography Behavior</th></tr></thead>
+          <tbody>
+            <tr><td><code>VoicePhase.preparing</code></td><td>Eyes aperture-open; caret fades in at <code>0.78</code> ink; bubble reserves exact 13pt line height.</td></tr>
+            <tr><td><code>VoicePhase.listening</code> + <code>signalLevel</code></td><td>Eyes round &amp; open with voice; caret height modulates <code>10–18pt</code>; preview snapshots diff via LCS.</td></tr>
+            <tr><td><code>snapshot.provisional == true</code></td><td>Trailing 3 tokens stay <code>56%</code> ink + hairline dash; tokens unchanged for 2 revisions promote to <code>82%</code>.</td></tr>
+            <tr><td><code>VoicePhase.finalizing</code></td><td>Mic off; eyes hop as two dots; caret pulses softly while Parakeet flushes tail PCM.</td></tr>
+            <tr><td><code>VoicePhase.ready</code></td><td>Wavefront sweeps L→R locking <code>100%</code> ink; <code>8%</code> bubble wash materializes in place; receipt fades after 3s.</td></tr>
+            <tr><td><code>VoicePhase.failed</code></td><td>Red sinks through eyes; provisional tokens stay readable at <code>56%</code> with hairline red border &amp; Retry.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    class OkoEyeRig {
+      constructor(canvas, scale = 1) {
+        this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.scale = scale; this.phase = 'idle'; this.signal = 0; this.pointer = { x: 0, y: 0 };
+        this.time = 0; this.nextBlink = 2.8; this.blinkT = 0; this.failTime = 0; this.readyPop = 0;
+        this.cur = { ratio: 0.43, h: 1.0, yOff: 0, redMix: 0, hop: 0, pauseMix: 0 };
+        this.vel = { ratio: 0, h: 0, yOff: 0, redMix: 0, hop: 0, pauseMix: 0 };
+      }
+      setPhase(phase) { if (this.phase === phase) return; this.phase = phase; if (phase === 'failed') this.failTime = 0; if (phase === 'ready') this.readyPop = 1; }
+      setSignal(level) { this.signal = Math.max(0, Math.min(1, level)); }
+      step(dt, reduceMotion) {
+        this.time += dt; if (this.phase === 'failed') this.failTime += dt; if (this.readyPop > 0) this.readyPop = Math.max(0, this.readyPop - dt * 2.8);
+        let target = { ratio: 0.43, h: 1.0, yOff: 0, redMix: 0, hop: 0, pauseMix: 0 };
+        if (this.phase === 'preparing') { target.ratio = 0.62; target.h = 0.55; }
+        else if (this.phase === 'listening') { target.ratio = 0.72 + this.signal * 0.16; target.h = 0.88 + this.signal * 0.24; target.yOff = -0.6 - this.signal * 1.1; }
+        else if (this.phase === 'finalizing') { target.ratio = 1.0; target.h = 0.42; target.hop = 1.0; }
+        else if (this.phase === 'ready') { target.ratio = 0.43; target.h = 1.0 + (reduceMotion ? 0 : Math.sin(this.readyPop * Math.PI) * 0.16); target.yOff = reduceMotion ? 0 : -Math.sin(this.readyPop * Math.PI) * 2.0; }
+        else if (this.phase === 'failed') { target.ratio = 0.52; target.h = 0.62; target.yOff = 1.6; target.redMix = 1.0; }
+        else if (this.phase === 'cancelled') { target.ratio = 0.24; target.h = 0.92; target.pauseMix = 1.0; }
+        else { target.h = 1.0 + (reduceMotion ? 0 : Math.sin(this.time * 1.6) * 0.04); }
+        let blinkClose = 0;
+        if (!reduceMotion && (this.phase === 'idle' || this.phase === 'ready')) {
+          this.nextBlink -= dt; if (this.nextBlink <= 0) { this.blinkT = 1.0; this.nextBlink = 2.6 + Math.random() * 3.6; }
+          if (this.blinkT > 0) { this.blinkT = Math.max(0, this.blinkT - dt * 6.8); blinkClose = this.blinkT > 0.55 ? (1 - this.blinkT) / 0.45 : this.blinkT / 0.55; }
+        }
+        const k = reduceMotion ? 999 : 140, d = reduceMotion ? 99 : 17;
+        for (const key of Object.keys(this.cur)) {
+          if (reduceMotion) { this.cur[key] = target[key]; this.vel[key] = 0; }
+          else { const force = (target[key] - this.cur[key]) * k - this.vel[key] * d; this.vel[key] += force * dt; this.cur[key] += this.vel[key] * dt; }
+        }
+        this.draw(blinkClose, reduceMotion);
+      }
+      draw(blinkClose, reduceMotion) {
+        const ctx = this.ctx, w = this.canvas.width, h = this.canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        const baseH = 19 * this.scale, eyeH = Math.max(3, baseH * this.cur.h * (1 - blinkClose * 0.88));
+        const eyeW = Math.max(3.4, baseH * this.cur.ratio * (this.cur.hop > 0.4 ? this.cur.h : 1)), gap = baseH * 0.92;
+        const cx = w / 2 + (reduceMotion ? 0 : this.pointer.x * 2.4), cy = h / 2 + this.cur.yOff * this.scale + (reduceMotion ? 0 : this.pointer.y * 1.4);
+        const tiltRad = (3 * Math.PI) / 180 * (1 - this.cur.pauseMix);
+        let fillStyle = '#F4F3EE';
+        if (this.cur.redMix > 0.02) {
+          const grad = ctx.createLinearGradient(0, cy - baseH * 0.7, 0, cy + baseH * 0.7), stop = Math.min(1, this.cur.redMix * 1.15);
+          grad.addColorStop(0, '#FF6A6A'); grad.addColorStop(stop, '#FF6A6A'); grad.addColorStop(Math.min(1, stop + 0.25), '#F4F3EE'); fillStyle = grad;
+        }
+        ctx.fillStyle = fillStyle;
+        for (let i = 0; i < 2; i++) {
+          const dir = i === 0 ? -1 : 1, hopY = (!reduceMotion && this.cur.hop > 0.05) ? -Math.max(0, Math.sin(this.time * 7.5 - i * 1.4)) * 5.5 * this.cur.hop * this.scale : 0;
+          ctx.save(); ctx.translate(cx + dir * (gap / 2), cy + hopY); ctx.rotate(dir * tiltRad);
+          const rx = eyeW / 2, ry = eyeH / 2; ctx.beginPath(); ctx.roundRect(-rx, -ry, eyeW, eyeH, Math.min(rx, ry)); ctx.fill(); ctx.restore();
+        }
+      }
+    }
+    const SCENARIOS = {
+      homophone: { name: 'Homophone Revision', reply: 'Checked README.md and cleared the local Parakeet cache (42 MB freed).', steps: [
+        { phase: 'preparing', text: '', label: 'Mic', delay: 420 }, { phase: 'listening', rev: 1, provisional: true, text: 'check the reed me', label: 'Rev 1', delay: 980 },
+        { phase: 'listening', rev: 2, provisional: true, text: 'check the README and clear the cash', label: 'Rev 2', delay: 1150 },
+        { phase: 'listening', rev: 3, provisional: true, text: 'Check the README and clear the cache in parakeet', label: 'Rev 3', delay: 1100 },
+        { phase: 'finalizing', rev: 3, provisional: true, text: 'Check the README and clear the cache in parakeet', label: 'Finalizing', delay: 560 },
+        { phase: 'ready', rev: 4, provisional: false, text: 'Check the README and clear the cache in Parakeet.', label: 'Crystallized', delay: 0 }
+      ]},
+      multiclause: { name: 'Long Command', reply: 'StreamingVoiceController enforces a 2 MB pending PCM ceiling and emits localBacklog if inference falls behind.', steps: [
+        { phase: 'preparing', text: '', label: 'Mic', delay: 380 }, { phase: 'listening', rev: 1, provisional: true, text: 'open x code and find where', label: 'Rev 1', delay: 950 },
+        { phase: 'listening', rev: 2, provisional: true, text: 'Open Xcode and find where streaming voice', label: 'Rev 2', delay: 1050 },
+        { phase: 'listening', rev: 3, provisional: true, text: 'Open Xcode and find where StreamingVoiceController handles back log', label: 'Rev 3', delay: 1120 },
+        { phase: 'listening', rev: 4, provisional: true, text: 'Open Xcode and find where StreamingVoiceController handles backlog errors in two bullets', label: 'Rev 4', delay: 1050 },
+        { phase: 'finalizing', rev: 4, provisional: true, text: 'Open Xcode and find where StreamingVoiceController handles backlog errors in two bullets', label: 'Finalizing', delay: 580 },
+        { phase: 'ready', rev: 5, provisional: false, text: 'Open Xcode and find where StreamingVoiceController handles backlog errors, and summarize it in two bullets.', label: 'Crystallized', delay: 0 }
+      ]},
+      selfcorrect: { name: 'Self-Correction', reply: 'Drafted an email to Sarah about Thursday’s notch build. Ready to review before sending.', steps: [
+        { phase: 'preparing', text: '', label: 'Mic', delay: 380 }, { phase: 'listening', rev: 1, provisional: true, text: 'send that to actually wait', label: 'Rev 1', delay: 1000 },
+        { phase: 'listening', rev: 2, provisional: true, text: 'Send that to— actually wait, draft an email to sara', label: 'Rev 2', delay: 1120 },
+        { phase: 'listening', rev: 3, provisional: true, text: 'Send that to— actually wait, draft an email to Sarah about thursdays notch billed', label: 'Rev 3', delay: 1150 },
+        { phase: 'finalizing', rev: 3, provisional: true, text: 'Send that to— actually wait, draft an email to Sarah about thursdays notch billed', label: 'Finalizing', delay: 560 },
+        { phase: 'ready', rev: 4, provisional: false, text: 'Send that to— actually wait, draft an email to Sarah about Thursday’s notch build instead.', label: 'Crystallized', delay: 0 }
+      ]},
+      failure: { name: 'Mid-Stream Timeout', reply: '', errorMessage: 'Local transcription timed out. Partial words preserved.', steps: [
+        { phase: 'preparing', text: '', label: 'Mic', delay: 380 }, { phase: 'listening', rev: 1, provisional: true, text: 'can you export the diagnostic', label: 'Rev 1', delay: 980 },
+        { phase: 'listening', rev: 2, provisional: true, text: 'Can you export the diagnostics log from yesterday', label: 'Rev 2', delay: 1100 },
+        { phase: 'finalizing', rev: 2, provisional: true, text: 'Can you export the diagnostics log from yesterday', label: 'Finalizing', delay: 750 },
+        { phase: 'failed', rev: 2, provisional: true, text: 'Can you export the diagnostics log from yesterday', label: 'Timeout', delay: 0 }
+      ]}
+    };
+    function normalizeWord(w) { return w.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, ''); }
+    function tokenize(text) { if (!text || !text.trim()) return []; return text.trim().split(/\s+/); }
+    function diffTokens(prevTokens, nextWords) {
+      const m = prevTokens.length, n = nextWords.length, dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        const aNorm = normalizeWord(prevTokens[i].text);
+        for (let j = n - 1; j >= 0; j--) {
+          const bNorm = normalizeWord(nextWords[j]);
+          dp[i][j] = (aNorm && aNorm === bNorm) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      const ops = []; let i = 0, j = 0;
+      while (i < m && j < n) {
+        const aNorm = normalizeWord(prevTokens[i].text), bNorm = normalizeWord(nextWords[j]);
+        if (aNorm && aNorm === bNorm) { ops.push({ type: prevTokens[i].text === nextWords[j] ? 'keep' : 'refine', prev: prevTokens[i], word: nextWords[j] }); i++; j++; }
+        else if (dp[i + 1][j] >= dp[i][j + 1]) { ops.push({ type: 'delete', prev: prevTokens[i] }); i++; }
+        else { ops.push({ type: 'insert', word: nextWords[j] }); j++; }
+      }
+      while (i < m) ops.push({ type: 'delete', prev: prevTokens[i++] });
+      while (j < n) ops.push({ type: 'insert', word: nextWords[j++] });
+      const merged = [];
+      for (let k = 0; k < ops.length; k++) {
+        if (ops[k].type === 'delete' && ops[k + 1] && ops[k + 1].type === 'insert') { merged.push({ type: 'replace', prev: ops[k].prev, word: ops[k + 1].word }); k++; }
+        else merged.push(ops[k]);
+      }
+      return merged;
+    }
+    const streamEl = document.getElementById('transcript-stream'), caretEl = document.getElementById('acoustic-caret'), bubbleEl = document.getElementById('live-bubble'), metaEl = document.getElementById('turn-meta'), replyEl = document.getElementById('oko-reply');
+    const notchShell = document.getElementById('notch-shell'), shoulderStatus = document.getElementById('shoulder-status'), signalCapsule = document.getElementById('signal-capsule'), tuckedTelemetry = document.getElementById('tucked-telemetry'), menubarPhase = document.getElementById('menubar-phase');
+    const revStepsEl = document.getElementById('rev-steps'), diffTelemetry = document.getElementById('diff-telemetry'), composerInput = document.getElementById('composer-input'), pttBtn = document.getElementById('ptt-btn'), pttLabel = document.getElementById('ptt-label');
+    const mainEyes = new OkoEyeRig(document.getElementById('eyes-main'), 1.0), tuckedEyes = new OkoEyeRig(document.getElementById('eyes-tucked'), 0.85);
+    let activeScenarioKey = 'homophone', currentTokens = [], nextTokenId = 1, currentPhase = 'idle', playbackTimers = [], receiptTimer = null, speedScale = 1.0, reduceMotion = false;
+    let liveMicActive = false, recognition = null, audioCtx = null, analyser = null, micStream = null, realMicLevel = 0, isHoldingPTT = false, pttStepIndex = 0, pttTimer = null;
+    function clearTimers() { playbackTimers.forEach(t => clearTimeout(t)); playbackTimers = []; if (receiptTimer) { clearTimeout(receiptTimer); receiptTimer = null; } if (pttTimer) { clearTimeout(pttTimer); pttTimer = null; } }
+    function spawnGhost(prevToken) {
+      if (reduceMotion || !prevToken.el) return;
+      const rect = prevToken.el.getBoundingClientRect(), parentRect = bubbleEl.getBoundingClientRect();
+      const ghost = document.createElement('span'); ghost.className = 'word-ghost'; ghost.textContent = prevToken.text;
+      ghost.style.left = `${rect.left - parentRect.left}px`; ghost.style.top = `${rect.top - parentRect.top}px`;
+      bubbleEl.appendChild(ghost); setTimeout(() => ghost.remove(), 340 / speedScale);
+    }
+    function renderSnapshot(text, { phase, provisional, rev = 0, isFinalCrystallize = false, errorMessage = '' }) {
+      const prevPhase = currentPhase; currentPhase = phase; mainEyes.setPhase(phase); tuckedEyes.setPhase(phase); menubarPhase.textContent = `phase: ${phase}`;
+      bubbleEl.className = `live-turn-bubble phase-${phase}`; shoulderStatus.classList.toggle('is-error', phase === 'failed');
+      const statusMap = { idle: '', preparing: 'Opening mic', listening: 'Listening', finalizing: 'Transcribing', ready: '', failed: 'Timed out', cancelled: 'Stopped' };
+      shoulderStatus.textContent = statusMap[phase] ?? ''; signalCapsule.classList.toggle('is-active', phase === 'listening');
+      caretEl.classList.toggle('is-visible', phase === 'preparing' || phase === 'listening' || phase === 'finalizing'); caretEl.classList.toggle('is-finalizing', phase === 'finalizing');
+      const words = tokenize(text);
+      if (words.length === 0) {
+        streamEl.innerHTML = ''; currentTokens = [];
+        if (phase === 'preparing' || phase === 'listening') { const hint = document.createElement('span'); hint.className = 'prelexical-hint'; hint.textContent = phase === 'preparing' ? 'Checking mic' : 'Listening'; streamEl.appendChild(hint); }
+        metaEl.classList.add('is-hidden'); diffTelemetry.textContent = `rev ${rev} · ${phase}`; return;
+      }
+      const hintEl = streamEl.querySelector('.prelexical-hint'); if (hintEl) hintEl.remove();
+      const ops = diffTokens(currentTokens, words), nextTokens = [], fragment = document.createDocumentFragment(), totalWords = words.length;
+      let addedCount = 0, revisedCount = 0;
+      ops.forEach((op) => {
+        if (op.type === 'delete') { spawnGhost(op.prev); return; }
+        if (op.type === 'keep') { const tok = op.prev; tok.stableCount += 1; tok.el.classList.remove('just-revised', 'just-refined', 'is-entering'); nextTokens.push(tok); fragment.appendChild(tok.el); }
+        else if (op.type === 'refine') { const tok = op.prev; tok.text = op.word; tok.stableCount += 1; tok.el.textContent = op.word; tok.el.classList.remove('just-revised', 'is-entering'); void tok.el.offsetWidth; tok.el.classList.add('just-refined'); revisedCount++; nextTokens.push(tok); fragment.appendChild(tok.el); }
+        else if (op.type === 'replace') { spawnGhost(op.prev); const span = document.createElement('span'); span.className = 'tok just-revised was-revised'; span.textContent = op.word; revisedCount++; nextTokens.push({ id: nextTokenId++, text: op.word, el: span, stableCount: 0, wasRevised: true }); fragment.appendChild(span); }
+        else if (op.type === 'insert') { const span = document.createElement('span'); span.className = 'tok is-entering'; span.textContent = op.word; addedCount++; nextTokens.push({ id: nextTokenId++, text: op.word, el: span, stableCount: 0, wasRevised: false }); fragment.appendChild(span); }
+      });
+      streamEl.innerHTML = ''; streamEl.appendChild(fragment); currentTokens = nextTokens;
+      const volatileTailLen = Math.min(3, Math.max(1, Math.ceil(totalWords * 0.28)));
+      currentTokens.forEach((tok, idx) => {
+        const el = tok.el; el.classList.remove('state-provisional', 'state-anchored', 'state-crystallized', 'state-failed', 'is-volatile', 'crystallize-pulse');
+        if (phase === 'ready') {
+          el.classList.add('state-crystallized');
+          if (isFinalCrystallize || prevPhase !== 'ready') {
+            el.style.setProperty('--sweep-delay', `${Math.round((idx / Math.max(1, totalWords - 1)) * 220 / speedScale)}ms`);
+            el.style.setProperty('--ripple-delay', `${Math.round(((totalWords - 1 - idx) / Math.max(1, totalWords - 1)) * 240 / speedScale)}ms`);
+            void el.offsetWidth; el.classList.add('crystallize-pulse');
+          }
+        } else if (phase === 'failed') el.classList.add('state-failed');
+        else {
+          const inVolatileTail = idx >= totalWords - volatileTailLen;
+          if (!inVolatileTail && tok.stableCount >= 1) el.classList.add('state-anchored');
+          else { el.classList.add('state-provisional'); if (inVolatileTail && provisional) el.classList.add('is-volatile'); }
+        }
+        if (el.classList.contains('is-entering')) setTimeout(() => requestAnimationFrame(() => el.classList.remove('is-entering')), Math.min(idx * 24, 140) / speedScale);
+      });
+      diffTelemetry.textContent = `rev ${rev} · +${addedCount} ~${revisedCount}`;
+      if (phase === 'ready') {
+        metaEl.className = 'turn-meta-row'; metaEl.textContent = 'Delivered';
+        if (receiptTimer) clearTimeout(receiptTimer);
+        receiptTimer = setTimeout(() => metaEl.classList.add('is-hidden'), 3000);
+      } else if (phase === 'failed') {
+        metaEl.className = 'turn-meta-row is-error'; metaEl.innerHTML = `<span>${errorMessage || 'Local transcription timed out. Partial words preserved.'}</span>`;
+        const retryBtn = document.createElement('button'); retryBtn.className = 'retry-chip'; retryBtn.textContent = 'Retry';
+        retryBtn.addEventListener('click', () => playScenario(activeScenarioKey)); metaEl.appendChild(retryBtn);
+      } else { metaEl.className = 'turn-meta-row is-hidden'; metaEl.textContent = ''; }
+    }
+    function buildScrubber(scenarioKey) {
+      const scenario = SCENARIOS[scenarioKey]; revStepsEl.innerHTML = '';
+      scenario.steps.forEach((step, idx) => {
+        const btn = document.createElement('button'); btn.className = 'rev-step' + (step.phase === 'failed' ? ' is-fail-step' : '');
+        btn.textContent = step.label; btn.dataset.index = idx; btn.addEventListener('click', () => jumpToStep(scenarioKey, idx)); revStepsEl.appendChild(btn);
+      });
+    }
+    function highlightStep(activeIdx) { revStepsEl.querySelectorAll('.rev-step').forEach((btn, i) => { btn.classList.toggle('is-current', i === activeIdx); btn.classList.toggle('is-past', i < activeIdx); }); }
+    function jumpToStep(scenarioKey, targetIdx) {
+      clearTimers(); stopLiveMic(); const scenario = SCENARIOS[scenarioKey]; replyEl.classList.remove('is-visible'); replyEl.textContent = '';
+      currentTokens = []; streamEl.innerHTML = '';
+      for (let i = 0; i < targetIdx; i++) {
+        const s = scenario.steps[i];
+        if (s.text) currentTokens = tokenize(s.text).map(w => { const span = document.createElement('span'); span.className = 'tok state-provisional'; span.textContent = w; return { id: nextTokenId++, text: w, el: span, stableCount: Math.max(0, targetIdx - i - 1), wasRevised: false }; });
+      }
+      const step = scenario.steps[targetIdx]; highlightStep(targetIdx);
+      renderSnapshot(step.text, { phase: step.phase, provisional: !!step.provisional, rev: step.rev || 0, isFinalCrystallize: step.phase === 'ready', errorMessage: scenario.errorMessage });
+      if (step.phase === 'ready' && scenario.reply) playbackTimers.push(setTimeout(() => { replyEl.textContent = scenario.reply; replyEl.classList.add('is-visible'); }, 420 / speedScale));
+    }
+    function playScenario(scenarioKey) {
+      clearTimers(); stopLiveMic(); activeScenarioKey = scenarioKey; buildScrubber(scenarioKey);
+      currentTokens = []; streamEl.innerHTML = ''; replyEl.classList.remove('is-visible'); replyEl.textContent = '';
+      const scenario = SCENARIOS[scenarioKey]; let elapsed = 80;
+      scenario.steps.forEach((step, idx) => {
+        playbackTimers.push(setTimeout(() => {
+          highlightStep(idx);
+          renderSnapshot(step.text, { phase: step.phase, provisional: !!step.provisional, rev: step.rev || 0, isFinalCrystallize: step.phase === 'ready', errorMessage: scenario.errorMessage });
+          if (step.phase === 'ready' && scenario.reply) playbackTimers.push(setTimeout(() => { replyEl.textContent = scenario.reply; replyEl.classList.add('is-visible'); }, 460 / speedScale));
+        }, elapsed));
+        elapsed += (step.delay || 0) / speedScale;
+      });
+    }
+    function triggerCancel() {
+      clearTimers(); stopLiveMic(); replyEl.classList.remove('is-visible');
+      renderSnapshot(currentTokens.map(t => t.text).join(' '), { phase: 'cancelled', provisional: false, rev: 0 });
+      playbackTimers.push(setTimeout(() => { currentTokens = []; streamEl.innerHTML = ''; renderSnapshot('', { phase: 'idle', provisional: false, rev: 0 }); }, 480));
+    }
+    function startHoldPTT() {
+      if (isHoldingPTT) return; isHoldingPTT = true; clearTimers(); stopLiveMic(); pttBtn.classList.add('is-held'); pttLabel.textContent = 'Release';
+      replyEl.classList.remove('is-visible'); replyEl.textContent = ''; currentTokens = []; streamEl.innerHTML = '';
+      const listeningSteps = SCENARIOS[activeScenarioKey].steps.filter(s => s.phase === 'preparing' || s.phase === 'listening'); pttStepIndex = 0;
+      const advance = () => {
+        if (!isHoldingPTT || pttStepIndex >= listeningSteps.length) return;
+        const step = listeningSteps[pttStepIndex]; highlightStep(pttStepIndex);
+        renderSnapshot(step.text, { phase: step.phase, provisional: true, rev: step.rev || 0 }); pttStepIndex++;
+        if (pttStepIndex < listeningSteps.length) pttTimer = setTimeout(advance, (step.delay || 900) / speedScale);
+      };
+      advance();
+    }
+    function releaseHoldPTT() {
+      if (!isHoldingPTT) return; isHoldingPTT = false; if (pttTimer) { clearTimeout(pttTimer); pttTimer = null; }
+      pttBtn.classList.remove('is-held'); pttLabel.textContent = 'Hold';
+      const scenario = SCENARIOS[activeScenarioKey], finalStep = scenario.steps[scenario.steps.length - 1], currentText = currentTokens.map(t => t.text).join(' ');
+      if (!currentText.trim()) { renderSnapshot('', { phase: 'idle', provisional: false, rev: 0 }); return; }
+      const finIdx = scenario.steps.findIndex(s => s.phase === 'finalizing'); if (finIdx >= 0) highlightStep(finIdx);
+      renderSnapshot(currentText, { phase: 'finalizing', provisional: true, rev: pttStepIndex });
+      playbackTimers.push(setTimeout(() => {
+        highlightStep(scenario.steps.length - 1);
+        const finalText = pttStepIndex >= scenario.steps.filter(s => s.phase === 'listening').length ? finalStep.text : currentText.charAt(0).toUpperCase() + currentText.slice(1) + '.';
+        renderSnapshot(finalText, { phase: finalStep.phase, provisional: finalStep.phase !== 'ready', rev: (finalStep.rev || pttStepIndex) + 1, isFinalCrystallize: finalStep.phase === 'ready', errorMessage: scenario.errorMessage });
+        if (finalStep.phase === 'ready' && scenario.reply) playbackTimers.push(setTimeout(() => { replyEl.textContent = scenario.reply; replyEl.classList.add('is-visible'); }, 420 / speedScale));
+      }, 540 / speedScale));
+    }
+    const btnLiveMic = document.getElementById('btn-live-mic');
+    async function toggleLiveMic() {
+      if (liveMicActive) { finalizeLiveMic(); return; }
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { shoulderStatus.textContent = 'No Web Speech API'; return; }
+      clearTimers(); liveMicActive = true; btnLiveMic.classList.add('is-mic-live'); btnLiveMic.textContent = 'Stop Mic';
+      currentTokens = []; streamEl.innerHTML = ''; replyEl.classList.remove('is-visible'); renderSnapshot('', { phase: 'preparing', provisional: true, rev: 0 });
+      try { micStream = await navigator.mediaDevices.getUserMedia({ audio: true }); audioCtx = new (window.AudioContext || window.webkitAudioContext)(); const src = audioCtx.createMediaStreamSource(micStream); analyser = audioCtx.createAnalyser(); analyser.fftSize = 256; src.connect(analyser); } catch (_) {}
+      let liveRev = 0; recognition = new SpeechRec(); recognition.continuous = true; recognition.interimResults = true; recognition.lang = 'en-US';
+      recognition.onstart = () => renderSnapshot('', { phase: 'listening', provisional: true, rev: 0 });
+      recognition.onresult = (e) => { let combined = ''; for (let i = 0; i < e.results.length; i++) combined += e.results[i][0].transcript; liveRev++; renderSnapshot(combined.trim(), { phase: 'listening', provisional: true, rev: liveRev }); };
+      recognition.onerror = (e) => { if (e.error === 'not-allowed') { renderSnapshot(currentTokens.map(t => t.text).join(' '), { phase: 'failed', provisional: true, rev: liveRev, errorMessage: 'Allow microphone access in browser settings.' }); stopLiveMic(); } };
+      recognition.start();
+    }
+    function finalizeLiveMic() {
+      const text = currentTokens.map(t => t.text).join(' ').trim(); stopLiveMic();
+      if (!text) { renderSnapshot('', { phase: 'idle', provisional: false, rev: 0 }); return; }
+      renderSnapshot(text, { phase: 'finalizing', provisional: true, rev: 99 });
+      setTimeout(() => renderSnapshot(text.charAt(0).toUpperCase() + text.slice(1) + (/[.?!]$/.test(text) ? '' : '.'), { phase: 'ready', provisional: false, rev: 100, isFinalCrystallize: true }), 480 / speedScale);
+    }
+    function stopLiveMic() {
+      liveMicActive = false; btnLiveMic.classList.remove('is-mic-live'); btnLiveMic.textContent = 'Live Mic';
+      if (recognition) { try { recognition.stop(); } catch (_) {} recognition = null; }
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; analyser = null; }
+    }
+    let typeRev = 0;
+    composerInput.addEventListener('input', (e) => {
+      clearTimers(); const val = e.target.value; replyEl.classList.remove('is-visible');
+      if (!val.trim()) { renderSnapshot('', { phase: 'idle', provisional: false, rev: 0 }); return; }
+      typeRev++; renderSnapshot(val, { phase: 'listening', provisional: true, rev: typeRev });
+    });
+    composerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && composerInput.value.trim()) {
+        e.preventDefault(); const text = composerInput.value.trim(); composerInput.value = '';
+        renderSnapshot(text, { phase: 'finalizing', provisional: true, rev: typeRev });
+        setTimeout(() => renderSnapshot(text, { phase: 'ready', provisional: false, rev: typeRev + 1, isFinalCrystallize: true }), 380 / speedScale);
+      }
+    });
+    let lastFrame = performance.now();
+    const signalBars = signalCapsule.querySelectorAll('.signal-bar'), tuckedBars = tuckedTelemetry.querySelectorAll('.signal-bar'), freqBuf = new Uint8Array(64);
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now;
+      let level = 0;
+      if (currentPhase === 'listening') {
+        if (liveMicActive && analyser) { analyser.getByteFrequencyData(freqBuf); let sum = 0; for (let i = 2; i < 24; i++) sum += freqBuf[i]; realMicLevel = Math.min(1, sum / (22 * 145)); level = realMicLevel; }
+        else { const t = now * 0.001, clause = Math.max(0, Math.sin(t * 2.1) * 0.55 + 0.55), syllable = Math.abs(Math.sin(t * 11.4)) * 0.55 + Math.abs(Math.sin(t * 7.2)) * 0.45; level = Math.min(1, clause * syllable * 0.92); }
+      }
+      mainEyes.setSignal(level); tuckedEyes.setSignal(level); mainEyes.step(dt, reduceMotion); tuckedEyes.step(dt, reduceMotion);
+      caretEl.style.height = (currentPhase === 'listening' && !reduceMotion) ? `${(11 + level * 7).toFixed(1)}px` : '13px';
+      const weights = [0.65, 1.0, 0.72];
+      for (let i = 0; i < 3; i++) {
+        const hPx = currentPhase === 'listening' ? (reduceMotion ? 7 : 3.5 + level * weights[i] * 8.5) : (currentPhase === 'finalizing' ? 3.5 : 3);
+        signalBars[i].style.height = `${hPx.toFixed(1)}px`; tuckedBars[i].style.height = `${hPx.toFixed(1)}px`; tuckedBars[i].style.opacity = currentPhase === 'listening' ? '0.92' : '0.28';
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    window.addEventListener('pointermove', (e) => { const nx = (e.clientX / window.innerWidth) * 2 - 1, ny = (e.clientY / window.innerHeight) * 2 - 1; mainEyes.pointer.x = nx; mainEyes.pointer.y = ny; tuckedEyes.pointer.x = nx; tuckedEyes.pointer.y = ny; });
+    document.querySelectorAll('[data-scenario]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-scenario]').forEach(b => b.classList.remove('is-active')); btn.classList.add('is-active'); playScenario(btn.dataset.scenario); }));
+    document.querySelectorAll('[data-style]').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-style]').forEach(b => b.classList.remove('is-active')); btn.classList.add('is-active');
+      notchShell.classList.remove('style-wavefront', 'style-focal', 'style-ripple'); notchShell.classList.add(`style-${btn.dataset.style}`);
+      if (currentPhase === 'ready') jumpToStep(activeScenarioKey, SCENARIOS[activeScenarioKey].steps.length - 1);
+    }));
+    document.getElementById('btn-replay').addEventListener('click', () => playScenario(activeScenarioKey));
+    document.getElementById('btn-cancel').addEventListener('click', triggerCancel);
+    btnLiveMic.addEventListener('click', toggleLiveMic);
+    document.getElementById('btn-slowmo').addEventListener('click', (e) => { const active = e.currentTarget.classList.toggle('is-active'); speedScale = active ? 0.5 : 1.0; document.documentElement.style.setProperty('--speed', String(speedScale)); });
+    document.getElementById('btn-inspect').addEventListener('click', (e) => { const active = e.currentTarget.classList.toggle('is-active'); document.body.classList.toggle('inspect-diff', active); });
+    document.getElementById('btn-reduce-motion').addEventListener('click', (e) => { reduceMotion = e.currentTarget.classList.toggle('is-active'); document.body.classList.toggle('reduce-motion', reduceMotion); });
+    document.getElementById('btn-theme').addEventListener('click', (e) => { const light = e.currentTarget.classList.toggle('is-active'); document.body.classList.toggle('theme-light', light); });
+    pttBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); startHoldPTT(); }); window.addEventListener('pointerup', () => releaseHoldPTT());
+    window.addEventListener('keydown', (e) => { if (document.activeElement === composerInput) return; if (e.code === 'Space' && !e.repeat) { e.preventDefault(); startHoldPTT(); } else if (e.code === 'Escape') { e.preventDefault(); triggerCancel(); } });
+    window.addEventListener('keyup', (e) => { if (document.activeElement === composerInput) return; if (e.code === 'Space') { e.preventDefault(); releaseHoldPTT(); } });
+    playScenario('homophone');
+  </script>
+</body>
+</html>

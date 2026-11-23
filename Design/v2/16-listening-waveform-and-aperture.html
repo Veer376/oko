@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en" data-oko-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="v2-pillar" content="Voice & Audio" />
+  <meta name="v2-title" content="Listening Waveform & Voice-Reactive Aperture" />
+  <meta name="v2-summary" content="Couples Oko's spherical eye aperture and a multi-band acoustic silk filament to a single truthful 16 kHz capture signal across hero, notch, and dictation surfaces." />
+  <title>Oko v2 · Listening Waveform &amp; Voice-Reactive Aperture</title>
+  <style>
+    :root {
+      --ground: #000000;
+      --surface: #090909;
+      --elevated: #111110;
+      --ink: #F4F3EE;
+      --ink-rgb: 244 243 238;
+      --bad: #FF6A6A;
+      --bad-rgb: 255 106 106;
+      --warn: #F2B25C;
+      --warn-rgb: 242 178 92;
+      --mute: rgb(var(--ink-rgb) / 0.56);
+      --faint: rgb(var(--ink-rgb) / 0.30);
+      --hair: rgb(var(--ink-rgb) / 0.10);
+      --hair-strong: rgb(var(--ink-rgb) / 0.18);
+      --wash: rgb(var(--ink-rgb) / 0.06);
+      --wash-hover: rgb(var(--ink-rgb) / 0.10);
+      --radius: 22px;
+      --radius-card: 14px;
+      --radius-control: 9px;
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      --font-mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --spring: cubic-bezier(0.32, 1.18, 0.36, 1);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--ground); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(62% 48% at 50% 24%, rgb(var(--ink-rgb) / 0.045), transparent 72%), radial-gradient(40% 35% at 50% 100%, rgb(var(--ink-rgb) / 0.025), transparent 70%); z-index: 0; }
+    .shell { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 28px 24px 64px; display: flex; flex-direction: column; gap: 20px; }
+    .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--hair); }
+    .title-group { display: flex; flex-direction: column; gap: 6px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+    .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); opacity: 0.85; transition: background 180ms ease, box-shadow 180ms ease; }
+    .eyebrow .dot.is-warn { background: var(--warn); box-shadow: 0 0 10px rgb(var(--warn-rgb) / 0.6); }
+    .eyebrow .dot.is-bad { background: var(--bad); box-shadow: 0 0 10px rgb(var(--bad-rgb) / 0.6); }
+    h1 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
+    .subtitle { margin: 0; font-size: 13px; color: var(--mute); max-width: 620px; line-height: 1.45; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    .btn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: var(--radius-control); background: var(--wash); border: 1px solid var(--hair); font-size: 12px; font-weight: 500; color: var(--ink); transition: background 140ms ease, border-color 140ms ease, transform 120ms ease, color 140ms ease; user-select: none; }
+    .btn:hover { background: var(--wash-hover); border-color: var(--hair-strong); }
+    .btn:active { transform: scale(0.98); }
+    .btn[aria-pressed="true"], .btn.is-active { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+    .btn.is-live-mic { border-color: rgb(var(--ink-rgb) / 0.35); }
+    .btn.is-live-mic[aria-pressed="true"] { background: var(--ink); color: var(--ground); box-shadow: 0 0 0 3px rgb(var(--ink-rgb) / 0.16); }
+    .btn .kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; border-radius: 4px; background: rgb(var(--ink-rgb) / 0.12); color: var(--mute); }
+    .btn[aria-pressed="true"] .kbd { background: rgb(0 0 0 / 0.14); color: rgb(0 0 0 / 0.72); }
+    .notch-stage { position: relative; border-radius: var(--radius); border: 1px solid var(--hair); background: linear-gradient(180deg, #161719 0%, #0d0e10 100%); padding: 0 20px 22px; overflow: hidden; display: flex; flex-direction: column; align-items: center; min-height: 158px; transition: min-height 320ms var(--ease-out); }
+    .notch-stage.is-expanded { min-height: 288px; }
+    .menubar-chrome { position: absolute; top: 0; left: 0; right: 0; height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 12px; color: rgb(var(--ink-rgb) / 0.42); background: rgb(255 255 255 / 0.025); border-bottom: 1px solid rgb(255 255 255 / 0.04); pointer-events: none; user-select: none; }
+    .menubar-left, .menubar-right { display: flex; align-items: center; gap: 14px; font-weight: 500; }
+    .menubar-right { font-family: var(--font-mono); font-size: 11px; gap: 12px; }
+    .island-wrap { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+    .island { background: #000000; border-radius: 0 0 14px 14px; box-shadow: 0 14px 36px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(var(--ink-rgb) / 0.08); transition: width 360ms var(--spring), border-radius 320ms var(--ease-out), box-shadow 260ms ease; overflow: hidden; cursor: pointer; }
+    .island.is-expanded { border-radius: 0 0 22px 22px; box-shadow: 0 24px 64px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(var(--ink-rgb) / 0.14); }
+    .island-top { height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; gap: 10px; }
+    .shoulder { display: flex; align-items: center; justify-content: center; min-width: 34px; height: 24px; }
+    .shoulder-right { justify-content: flex-end; min-width: 44px; }
+    .notch-camera { width: 148px; height: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .camera-lens { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #232a36, #0a0c10 70%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+    .v1-bars { display: none; align-items: center; gap: 2px; height: 18px; padding-right: 4px; }
+    .v1-bars.is-shown { display: flex; }
+    .v1-bars i { display: block; width: 2px; height: 4px; border-radius: 1px; background: var(--ink); transition: height 50ms linear; }
+    .island-drawer { max-height: 0; opacity: 0; transition: max-height 380ms var(--ease-out), opacity 220ms ease; overflow: hidden; }
+    .island.is-expanded .island-drawer { max-height: 200px; opacity: 1; }
+    .dictation-box { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid rgb(var(--ink-rgb) / 0.07); }
+    .dictation-transcript { min-height: 46px; font-size: 13.5px; line-height: 1.5; color: var(--ink); letter-spacing: -0.01em; }
+    .dictation-transcript .ghost { color: var(--faint); }
+    .dictation-transcript .word { display: inline; animation: wordIn 180ms var(--ease-out) both; }
+    @keyframes wordIn { from { opacity: 0; filter: blur(3px); } to { opacity: 1; filter: blur(0); } }
+    .dictation-composer-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px 6px 12px; border-radius: 14px; background: rgb(var(--ink-rgb) / 0.07); }
+    .dictation-status-pill { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 11px; color: var(--mute); white-space: nowrap; }
+    .composer-wave-wrap { flex: 1; height: 22px; display: flex; align-items: center; }
+    .composer-wave-wrap canvas { width: 100%; height: 22px; display: block; }
+    .composer-done-btn { height: 26px; padding: 0 11px; border-radius: 10px; background: var(--ink); color: var(--ground); font-size: 11.5px; font-weight: 600; flex-shrink: 0; }
+    .notch-caption-row { margin-top: auto; padding-top: 16px; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--mute); }
+    .notch-caption-row .mono { font-family: var(--font-mono); font-size: 11px; color: var(--faint); }
+    .main-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.95fr); gap: 18px; align-items: stretch; }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+    .card { border-radius: var(--radius); background: var(--surface); border: 1px solid var(--hair); position: relative; overflow: hidden; }
+    .hero-stage { display: flex; flex-direction: column; min-height: 450px; background: radial-gradient(75% 65% at 50% 42%, rgb(var(--ink-rgb) / 0.032), transparent 72%), #040404; }
+    .hero-hud-top { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 0; font-family: var(--font-mono); font-size: 11px; color: var(--mute); z-index: 2; }
+    .state-badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; background: rgb(var(--ink-rgb) / 0.06); border: 1px solid var(--hair); color: var(--ink); letter-spacing: 0.03em; text-transform: uppercase; font-size: 10.5px; }
+    .state-badge.is-warn { color: var(--warn); border-color: rgb(var(--warn-rgb) / 0.32); background: rgb(var(--warn-rgb) / 0.08); }
+    .state-badge.is-bad { color: var(--bad); border-color: rgb(var(--bad-rgb) / 0.34); background: rgb(var(--bad-rgb) / 0.08); }
+    .hero-canvas-wrap { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; min-height: 330px; cursor: crosshair; }
+    #heroCanvas { width: 100%; height: 100%; display: block; }
+    .telemetry-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--hair); border-top: 1px solid var(--hair); }
+    @media (max-width: 600px) { .telemetry-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .metric { background: #070707; padding: 10px 13px; display: flex; flex-direction: column; gap: 3px; }
+    .metric-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+    .metric-value { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .metric-value.is-warn { color: var(--warn); }
+    .metric-value.is-bad { color: var(--bad); }
+    .controls-panel { padding: 18px; display: flex; flex-direction: column; gap: 18px; }
+    .section { display: flex; flex-direction: column; gap: 9px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+    .ptt-btn { width: 100%; height: 46px; border-radius: 13px; background: rgb(var(--ink-rgb) / 0.07); border: 1px solid var(--hair-strong); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 13px; font-weight: 500; color: var(--ink); transition: background 120ms ease, border-color 120ms ease, transform 100ms ease, box-shadow 180ms ease; user-select: none; touch-action: none; }
+    .ptt-btn:hover { background: rgb(var(--ink-rgb) / 0.11); }
+    .ptt-btn.is-held { background: var(--ink); color: var(--ground); border-color: var(--ink); transform: scale(0.99); box-shadow: 0 0 0 4px rgb(var(--ink-rgb) / 0.14); }
+    .ptt-btn .ptt-meta { font-family: var(--font-mono); font-size: 11px; opacity: 0.65; }
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { height: 29px; padding: 0 10px; border-radius: 8px; background: var(--wash); border: 1px solid var(--hair); font-size: 12px; color: var(--mute); transition: all 140ms ease; display: inline-flex; align-items: center; gap: 6px; }
+    .chip:hover { color: var(--ink); background: var(--wash-hover); border-color: var(--hair-strong); }
+    .chip[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); font-weight: 500; }
+    .chip.tone-warn[aria-pressed="true"] { background: var(--warn); color: #140f06; border-color: var(--warn); }
+    .chip.tone-bad[aria-pressed="true"] { background: var(--bad); color: #1a0606; border-color: var(--bad); }
+    .slider-list { display: flex; flex-direction: column; gap: 11px; }
+    .slider-row { display: flex; flex-direction: column; gap: 5px; }
+    .slider-label { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--mute); }
+    .slider-label .val { font-family: var(--font-mono); font-size: 11px; color: var(--ink); font-variant-numeric: tabular-nums; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 999px; background: rgb(var(--ink-rgb) / 0.14); outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 2px solid var(--ground); box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / 0.35); cursor: pointer; transition: transform 100ms ease; }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.14); }
+    .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 820px) { .principles { grid-template-columns: 1fr; } }
+    .principle-card { padding: 15px 16px; border-radius: var(--radius-card); background: var(--surface); border: 1px solid var(--hair); display: flex; flex-direction: column; gap: 6px; }
+    .principle-card .kicker { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+    .principle-card h3 { margin: 0; font-size: 13.5px; font-weight: 500; color: var(--ink); }
+    .principle-card p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mute); }
+    .mic-notice { font-size: 11.5px; color: var(--warn); line-height: 1.4; display: none; }
+    .mic-notice.is-shown { display: block; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="title-group">
+        <div class="eyebrow"><span class="dot" id="statusDot"></span><span>Oko v2 · Voice &amp; Audio · 16</span></div>
+        <h1>Listening Waveform &amp; Voice-Reactive Aperture</h1>
+        <p class="subtitle">One coupled optical-acoustic instrument driven by Oko's 16 kHz capture stream: the eyes dilate as a living aperture while a 3-harmonic silk filament tracks vocal energy, silence floor, and the 60 ms converter tail.</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn is-live-mic" id="liveMicBtn" aria-pressed="false" title="Stream real microphone audio via Web Audio API"><span id="liveMicLabel">Use Live Mic</span></button>
+        <button class="btn" id="compareBtn" aria-pressed="false" title="Toggle v1 4-bar meter vs v2 acoustic filament in the notch shoulder"><span>Notch: v2 Filament</span></button>
+        <button class="btn" id="slowBtn" aria-pressed="false" title="Slow time to 0.25x (Shortcut: S)"><span>Slow</span><span class="kbd">S</span></button>
+        <button class="btn" id="reduceMotionBtn" aria-pressed="false" title="Simulate macOS Reduce Motion"><span>Reduce Motion</span></button>
+      </div>
+    </header>
+    <section class="notch-stage" id="notchStage" aria-label="True-scale MacBook notch preview">
+      <div class="menubar-chrome">
+        <div class="menubar-left"><span></span><span style="color: rgb(244 243 238 / 0.72);">Oko</span><span>File</span><span>Edit</span><span>View</span></div>
+        <div class="menubar-right"><span id="menubarRms">16kHz</span><span>Wi-Fi</span><span>Sun 11:47 PM</span></div>
+      </div>
+      <div class="island-wrap">
+        <div class="island" id="island" style="width: 248px;" title="Click to expand or collapse dictation composer">
+          <div class="island-top">
+            <div class="shoulder"><canvas id="notchEyesCanvas" width="72" height="44" style="width: 36px; height: 22px;"></canvas></div>
+            <div class="notch-camera"><div class="camera-lens"></div></div>
+            <div class="shoulder shoulder-right"><canvas id="notchWaveCanvas" width="88" height="44" style="width: 44px; height: 22px;"></canvas><span class="v1-bars" id="v1Bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+          </div>
+          <div class="island-drawer">
+            <div class="dictation-box">
+              <div class="dictation-transcript" id="dictationTranscript"><span class="ghost">Listening for voice…</span></div>
+              <div class="dictation-composer-bar">
+                <span class="dictation-status-pill" id="dictationPill">Listening</span>
+                <div class="composer-wave-wrap"><canvas id="composerWaveCanvas" width="460" height="44"></canvas></div>
+                <button class="composer-done-btn" id="composerDoneBtn" type="button">Done</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notch-caption-row">
+        <span><strong>1:1 Notch Hardware Strip</strong> · Click the island to toggle the expanded dictation composer.</span>
+        <span class="mono" id="notchGeometryLabel">left: aperture eyes (36×22pt) · right: micro-filament (44×22pt)</span>
+      </div>
+    </section>
+    <main class="main-grid">
+      <section class="card hero-stage" aria-label="Hero voice-reactive aperture and acoustic filament">
+        <div class="hero-hud-top">
+          <span class="state-badge" id="stateBadge">Listening</span>
+          <span id="cadenceReadout">CADENCE: ACTIVE PHRASE · MOVE CURSOR TO GLANCE</span>
+        </div>
+        <div class="hero-canvas-wrap" id="heroCanvasWrap"><canvas id="heroCanvas"></canvas></div>
+        <div class="telemetry-bar">
+          <div class="metric"><span class="metric-label">Input RMS</span><span class="metric-value" id="mRms">-24.2 dBFS</span></div>
+          <div class="metric"><span class="metric-label">Aperture Dilation</span><span class="metric-value" id="mAperture">1.18×</span></div>
+          <div class="metric"><span class="metric-label">Signal Gate</span><span class="metric-value" id="mGate">hasSignal</span></div>
+          <div class="metric"><span class="metric-label">PCM Stream</span><span class="metric-value" id="mFrames">16,000 Hz</span></div>
+          <div class="metric"><span class="metric-label">Converter Tail</span><span class="metric-value" id="mTail">0 ms</span></div>
+        </div>
+      </section>
+      <aside class="card controls-panel" aria-label="Interactive voice and capture controls">
+        <div class="section">
+          <div class="section-head"><span>Push-to-Talk Lifecycle</span><span>Hold Space</span></div>
+          <button class="ptt-btn" id="pttBtn" type="button"><span id="pttLabel">Hold to Speak (Full Lifecycle)</span><span class="ptt-meta" id="pttMeta">perk → listen → 60ms tail</span></button>
+          <div class="mic-notice" id="micNotice"></div>
+        </div>
+        <div class="section">
+          <div class="section-head"><span>Capture &amp; Voice State</span><span>Keys 1–6</span></div>
+          <div class="chip-grid" id="stateChips">
+            <button class="chip" data-state="perk" aria-pressed="false">1 · Mic Opening</button>
+            <button class="chip" data-state="listening" aria-pressed="true">2 · Listening</button>
+            <button class="chip" data-state="transcribing" aria-pressed="false">3 · Transcribing</button>
+            <button class="chip" data-state="speaking" aria-pressed="false">4 · Speaking</button>
+            <button class="chip tone-warn" data-state="nosignal" aria-pressed="false">5 · No Signal</button>
+            <button class="chip tone-bad" data-state="interrupted" aria-pressed="false">6 · Interrupted</button>
+          </div>
+        </div>
+        <div class="section">
+          <div class="section-head"><span>Simulated Voice Input</span><span id="voiceModeTag">Auto Cadence</span></div>
+          <div class="chip-grid" id="presetChips">
+            <button class="chip" data-preset="natural" aria-pressed="true">Natural Speech</button>
+            <button class="chip" data-preset="whisper" aria-pressed="false">Whisper</button>
+            <button class="chip" data-preset="energetic" aria-pressed="false">Energetic / Hot</button>
+            <button class="chip" data-preset="silence" aria-pressed="false">Silence</button>
+            <button class="chip" data-preset="manual" aria-pressed="false">Manual Slider</button>
+          </div>
+        </div>
+        <div class="section">
+          <div class="section-head"><span>Direct Acoustic Controls</span><span>Live</span></div>
+          <div class="slider-list">
+            <label class="slider-row"><span class="slider-label"><span>Simulated Mic Level</span><span class="val" id="levelVal">64%</span></span><input type="range" id="levelSlider" min="0" max="100" value="64" /></label>
+            <label class="slider-row"><span class="slider-label"><span>Vocal Pitch / Harmonic</span><span class="val" id="pitchVal">185 Hz</span></span><input type="range" id="pitchSlider" min="90" max="420" value="185" /></label>
+            <label class="slider-row"><span class="slider-label"><span>Room Noise Floor</span><span class="val" id="noiseVal">4%</span></span><input type="range" id="noiseSlider" min="0" max="25" value="4" /></label>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <section class="principles" aria-label="v2 design architecture">
+      <article class="principle-card"><span class="kicker">01 · Optical Aperture</span><h3>Round means receiving</h3><p>On shortcut press (<code>perk</code>), both eyes contract to a tight focal point and bloom into acoustic rounds. Vocal RMS dilates the aperture and widens inter-eye gap so the rounds never merge; phrase pauses trigger a subtle acknowledging nod.</p></article>
+      <article class="principle-card"><span class="kicker">02 · Acoustic Filament</span><h3>Silk harmonics, not generic bars</h3><p>Replaces v1's 4 static vertical bars with a taut 3-band harmonic ribbon (chest fundamental, formant core, and sibilant air). Silence collapses honestly to a 1px hairline—zero fake idle oscillation.</p></article>
+      <article class="principle-card"><span class="kicker">03 · Hardware Truthfulness</span><h3>Mapped to MicrophoneCapture.swift</h3><p>Visualizes real capture invariants: the 2.5s first-frame watchdog during mic open, the <code>rms &gt; 0.00002</code> signal gate, amber clip/silence warnings, red <code>AVAudioEngineConfigurationChange</code> breaks, and the 60 ms converter-tail drain.</p></article>
+    </section>
+  </div>
+  <script>
+    (() => {
+      const TAU = Math.PI * 2;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (t) => { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); };
+      const heroCanvas = document.getElementById('heroCanvas'), heroCtx = heroCanvas.getContext('2d'), heroWrap = document.getElementById('heroCanvasWrap');
+      const notchEyesCanvas = document.getElementById('notchEyesCanvas'), notchEyesCtx = notchEyesCanvas.getContext('2d');
+      const notchWaveCanvas = document.getElementById('notchWaveCanvas'), notchWaveCtx = notchWaveCanvas.getContext('2d');
+      const composerWaveCanvas = document.getElementById('composerWaveCanvas'), composerWaveCtx = composerWaveCanvas.getContext('2d');
+      const island = document.getElementById('island'), notchStage = document.getElementById('notchStage'), v1Bars = document.getElementById('v1Bars');
+      const dictationTranscript = document.getElementById('dictationTranscript'), dictationPill = document.getElementById('dictationPill'), composerDoneBtn = document.getElementById('composerDoneBtn'), notchGeometryLabel = document.getElementById('notchGeometryLabel');
+      const statusDot = document.getElementById('statusDot'), stateBadge = document.getElementById('stateBadge'), cadenceReadout = document.getElementById('cadenceReadout'), menubarRms = document.getElementById('menubarRms');
+      const mRms = document.getElementById('mRms'), mAperture = document.getElementById('mAperture'), mGate = document.getElementById('mGate'), mFrames = document.getElementById('mFrames'), mTail = document.getElementById('mTail');
+      const liveMicBtn = document.getElementById('liveMicBtn'), liveMicLabel = document.getElementById('liveMicLabel'), compareBtn = document.getElementById('compareBtn'), slowBtn = document.getElementById('slowBtn'), reduceMotionBtn = document.getElementById('reduceMotionBtn');
+      const pttBtn = document.getElementById('pttBtn'), pttLabel = document.getElementById('pttLabel'), pttMeta = document.getElementById('pttMeta'), micNotice = document.getElementById('micNotice'), voiceModeTag = document.getElementById('voiceModeTag');
+      const levelSlider = document.getElementById('levelSlider'), pitchSlider = document.getElementById('pitchSlider'), noiseSlider = document.getElementById('noiseSlider');
+      const levelVal = document.getElementById('levelVal'), pitchVal = document.getElementById('pitchVal'), noiseVal = document.getElementById('noiseVal');
+      const DICTATION_PHRASES = [
+        'Summarize the microphone interruption logs from yesterday and highlight any sample rate drops.',
+        'Draft a short reply to Maya saying the v2 aperture prototype is ready for review.',
+        'Compare the RMS signal floor against the converter tail drain before we merge.'
+      ];
+      const app = {
+        state: 'listening', preset: 'natural', slow: false, reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches, compareV1: false, expanded: false,
+        manualLevel: 0.64, pitchHz: 185, noiseFloor: 0.04, pointerX: 0, pointerY: 0, pointerActive: false, pointerLastMove: 0,
+        t: 0, stateEnteredAt: 0, pttHeld: false, pttTimers: [], tailDrainMs: 0, capturedFrames: 0,
+        rms: 0, env: 0, envFast: 0, envSlow: 0, bandLow: 0, bandMid: 0, bandHigh: 0, hasSignal: true, clipping: false, speaking: false, phraseTimer: 0, syllablePhase: 0,
+        eye: { w: 1.0, h: 1.0, gap: 1.12, px: 0, py: 0, roll: 0, radius: 1.0, blink: 0, nextBlinkAt: 3.8, nod: 0, nodVel: 0, lean: 0, hop: 0, speakLag: 0 },
+        phraseIdx: 0, wordIdx: 0, lastWordAt: 0, micStream: null, audioCtx: null, analyser: null, timeData: null, freqData: null
+      };
+      if (app.reducedMotion) reduceMotionBtn.setAttribute('aria-pressed', 'true');
+      function setState(nextState) {
+        if (app.state === nextState) return;
+        app.state = nextState; app.stateEnteredAt = app.t;
+        if (nextState === 'perk') { app.capturedFrames = 0; app.tailDrainMs = 0; }
+        else if (nextState === 'listening') { app.tailDrainMs = 0; resetDictation(); }
+        else if (nextState === 'transcribing') { app.tailDrainMs = 60; }
+        syncStateUI();
+      }
+      function resetDictation() { app.wordIdx = 0; app.lastWordAt = app.t; dictationTranscript.innerHTML = '<span class="ghost">Listening for voice…</span>'; }
+      function syncStateUI() {
+        document.querySelectorAll('#stateChips .chip').forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.state === app.state)));
+        const labels = { perk: 'Mic Opening · perk', listening: 'Listening · Live Aperture', transcribing: 'Transcribing · Tail Drain', speaking: 'Speaking · Playback', nosignal: 'No Signal · Gate Closed', interrupted: 'Interrupted · Engine Reset' };
+        stateBadge.textContent = labels[app.state] || app.state; stateBadge.className = 'state-badge'; statusDot.className = 'dot';
+        if (app.state === 'nosignal') { stateBadge.classList.add('is-warn'); statusDot.classList.add('is-warn'); dictationPill.textContent = 'No input'; }
+        else if (app.state === 'interrupted') { stateBadge.classList.add('is-bad'); statusDot.classList.add('is-bad'); dictationPill.textContent = 'Interrupted'; }
+        else if (app.state === 'perk') dictationPill.textContent = 'Opening mic…';
+        else if (app.state === 'transcribing') dictationPill.textContent = 'Draining 60ms…';
+        else if (app.state === 'speaking') dictationPill.textContent = 'Speaking';
+        else dictationPill.textContent = 'Listening';
+        updateIslandWidth();
+      }
+      function updateIslandWidth() {
+        if (app.expanded) island.style.width = 'min(488px, calc(100vw - 88px))';
+        else if (app.state === 'nosignal' || app.state === 'interrupted') island.style.width = '296px';
+        else island.style.width = '248px';
+      }
+      function setPreset(nextPreset) {
+        if (nextPreset !== 'live' && app.micStream) stopLiveMic();
+        app.preset = nextPreset;
+        document.querySelectorAll('#presetChips .chip').forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.preset === nextPreset)));
+        const tagMap = { natural: 'Auto Cadence', whisper: 'Low RMS', energetic: 'Peak + Clip Guard', silence: 'Zero Gate', manual: 'Manual Control', live: 'Live Microphone' };
+        voiceModeTag.textContent = tagMap[nextPreset] || nextPreset;
+      }
+      async function toggleLiveMic() {
+        if (app.micStream) { stopLiveMic(); setPreset('natural'); return; }
+        micNotice.classList.remove('is-shown');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micNotice.textContent = 'Browser microphone API unavailable here. Use the simulated voice presets or sliders.'; micNotice.classList.add('is-shown'); return; }
+        try {
+          setState('perk');
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx(); const source = ctx.createMediaStreamSource(stream); const analyser = ctx.createAnalyser();
+          analyser.fftSize = 512; analyser.smoothingTimeConstant = 0.65; source.connect(analyser);
+          app.micStream = stream; app.audioCtx = ctx; app.analyser = analyser; app.timeData = new Float32Array(analyser.fftSize); app.freqData = new Uint8Array(analyser.frequencyBinCount);
+          liveMicBtn.setAttribute('aria-pressed', 'true'); liveMicLabel.textContent = 'Live Mic Active'; setPreset('live');
+          setTimeout(() => { if (app.micStream) setState('listening'); }, 340);
+        } catch (err) { setState('interrupted'); micNotice.textContent = 'Microphone permission denied or unavailable — mapped truthfully to Interrupted state.'; micNotice.classList.add('is-shown'); }
+      }
+      function stopLiveMic() {
+        if (app.micStream) app.micStream.getTracks().forEach((tr) => tr.stop());
+        if (app.audioCtx) app.audioCtx.close().catch(() => {});
+        app.micStream = null; app.audioCtx = null; app.analyser = null;
+        liveMicBtn.setAttribute('aria-pressed', 'false'); liveMicLabel.textContent = 'Use Live Mic';
+      }
+      function clearPttTimers() { app.pttTimers.forEach((id) => clearTimeout(id)); app.pttTimers = []; }
+      function startPtt() {
+        if (app.pttHeld) return;
+        clearPttTimers(); app.pttHeld = true; pttBtn.classList.add('is-held'); pttLabel.textContent = 'Capturing 16 kHz PCM… Release to Finish'; pttMeta.textContent = 'holding'; setState('perk');
+        app.pttTimers.push(setTimeout(() => { if (app.pttHeld) { setState('listening'); pttMeta.textContent = 'listening'; } }, 360));
+      }
+      function endPtt() {
+        if (!app.pttHeld) return;
+        clearPttTimers(); app.pttHeld = false; pttBtn.classList.remove('is-held'); pttLabel.textContent = 'Draining 60 ms Converter Tail…'; pttMeta.textContent = 'transcribing'; setState('transcribing');
+        app.pttTimers.push(setTimeout(() => { pttLabel.textContent = 'Hold to Speak (Full Lifecycle)'; pttMeta.textContent = 'perk → listen → 60ms tail'; setState('listening'); }, 1650));
+      }
+      liveMicBtn.addEventListener('click', toggleLiveMic);
+      compareBtn.addEventListener('click', () => {
+        app.compareV1 = !app.compareV1; compareBtn.setAttribute('aria-pressed', String(app.compareV1));
+        compareBtn.querySelector('span').textContent = app.compareV1 ? 'Notch: v1 4-Bars' : 'Notch: v2 Filament';
+        notchWaveCanvas.style.display = app.compareV1 ? 'none' : 'block'; v1Bars.classList.toggle('is-shown', app.compareV1);
+        notchGeometryLabel.textContent = app.compareV1 ? 'comparing v1: 4 vertical 2px bars (legacy right shoulder)' : 'left: aperture eyes (36×22pt) · right: micro-filament (44×22pt)';
+      });
+      slowBtn.addEventListener('click', () => { app.slow = !app.slow; slowBtn.setAttribute('aria-pressed', String(app.slow)); });
+      reduceMotionBtn.addEventListener('click', () => { app.reducedMotion = !app.reducedMotion; reduceMotionBtn.setAttribute('aria-pressed', String(app.reducedMotion)); });
+      island.addEventListener('click', (e) => {
+        if (e.target === composerDoneBtn) return;
+        app.expanded = !app.expanded; island.classList.toggle('is-expanded', app.expanded); notchStage.classList.toggle('is-expanded', app.expanded); updateIslandWidth();
+      });
+      composerDoneBtn.addEventListener('click', (e) => { e.stopPropagation(); setState('transcribing'); setTimeout(() => setState('listening'), 1400); });
+      document.getElementById('stateChips').addEventListener('click', (e) => { const chip = e.target.closest('.chip'); if (chip) setState(chip.dataset.state); });
+      document.getElementById('presetChips').addEventListener('click', (e) => { const chip = e.target.closest('.chip'); if (!chip) return; setPreset(chip.dataset.preset); if (app.state === 'nosignal' || app.state === 'interrupted') setState('listening'); });
+      levelSlider.addEventListener('input', () => { app.manualLevel = Number(levelSlider.value) / 100; levelVal.textContent = `${levelSlider.value}%`; if (app.preset !== 'manual' && app.preset !== 'live') setPreset('manual'); });
+      pitchSlider.addEventListener('input', () => { app.pitchHz = Number(pitchSlider.value); pitchVal.textContent = `${app.pitchHz} Hz`; });
+      noiseSlider.addEventListener('input', () => { app.noiseFloor = Number(noiseSlider.value) / 100; noiseVal.textContent = `${noiseSlider.value}%`; });
+      pttBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); startPtt(); });
+      window.addEventListener('pointerup', endPtt); window.addEventListener('pointercancel', endPtt);
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) startPtt(); }
+        else if (e.key === 's' || e.key === 'S') { app.slow = !app.slow; slowBtn.setAttribute('aria-pressed', String(app.slow)); }
+        else if (['1', '2', '3', '4', '5', '6'].includes(e.key)) { const map = ['perk', 'listening', 'transcribing', 'speaking', 'nosignal', 'interrupted']; setState(map[Number(e.key) - 1]); }
+      });
+      window.addEventListener('keyup', (e) => { if (e.code === 'Space') { e.preventDefault(); endPtt(); } });
+      heroWrap.addEventListener('pointermove', (e) => {
+        const rect = heroWrap.getBoundingClientRect();
+        app.pointerX = clamp(((e.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
+        app.pointerY = clamp(((e.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
+        app.pointerActive = true; app.pointerLastMove = app.t;
+      });
+      heroWrap.addEventListener('pointerleave', () => { app.pointerActive = false; });
+      function resizeHero() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2), rect = heroWrap.getBoundingClientRect();
+        heroCanvas.width = Math.max(1, Math.floor(rect.width * dpr)); heroCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        heroCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeHero); resizeHero();
+      function sampleAcousticSignal(dt) {
+        const activeAudio = app.state === 'listening' || app.state === 'speaking';
+        let rawRms = 0, low = 0, mid = 0, high = 0, isSpeakingNow = false, phraseJustEnded = false;
+        if (!activeAudio) {
+          if (app.state === 'perk') { rawRms = 0; app.hasSignal = false; }
+          else if (app.state === 'transcribing') { app.tailDrainMs = Math.max(0, app.tailDrainMs - dt * 1000 * 0.25); rawRms = (app.tailDrainMs / 60) * 0.08; app.hasSignal = app.tailDrainMs > 4; }
+          else { rawRms = 0; app.hasSignal = false; }
+        } else if (app.preset === 'live' && app.analyser) {
+          app.analyser.getFloatTimeDomainData(app.timeData); app.analyser.getByteFrequencyData(app.freqData);
+          let sumSq = 0; for (let i = 0; i < app.timeData.length; i++) sumSq += app.timeData[i] * app.timeData[i];
+          const rmsLinear = Math.sqrt(sumSq / app.timeData.length); rawRms = clamp(Math.pow(rmsLinear * 4.2, 0.72), 0, 1);
+          const avgBin = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += app.freqData[i]; return s / Math.max(1, (b - a) * 255); };
+          low = clamp(avgBin(2, 14) * 1.35, 0, 1); mid = clamp(avgBin(14, 52) * 1.45, 0, 1); high = clamp(avgBin(52, 128) * 1.65, 0, 1);
+          app.hasSignal = rmsLinear > 0.0004; isSpeakingNow = rawRms > app.noiseFloor + 0.08;
+        } else if (app.preset === 'manual') {
+          const lvl = app.manualLevel, microJitter = app.reducedMotion ? 0 : 0.06 * Math.sin(app.t * 11.4) + 0.04 * Math.sin(app.t * 23.1);
+          rawRms = clamp(lvl + (lvl > 0.02 ? microJitter * lvl : 0) + app.noiseFloor * 0.25, 0, 1);
+          const pitchNorm = (app.pitchHz - 90) / 330;
+          low = rawRms * (1.05 - pitchNorm * 0.45); mid = rawRms * (0.75 + 0.35 * Math.sin(app.t * 7.2)); high = rawRms * (0.35 + pitchNorm * 0.65);
+          app.hasSignal = rawRms > 0.015; isSpeakingNow = rawRms > app.noiseFloor + 0.07;
+        } else if (app.preset === 'silence') {
+          rawRms = app.noiseFloor * 0.16 * (0.7 + 0.3 * Math.sin(app.t * 3.1)); low = rawRms * 0.5; mid = rawRms * 0.3; high = rawRms * 0.2;
+          app.hasSignal = app.noiseFloor > 0.01; isSpeakingNow = false;
+        } else {
+          const prevSpeaking = app.speaking;
+          const cycleLen = app.preset === 'energetic' ? 3.2 : app.preset === 'whisper' ? 4.4 : 3.9;
+          const u = (app.t % cycleLen) / cycleLen, inPhrase = u < (app.preset === 'energetic' ? 0.80 : 0.72);
+          const phraseEnv = inPhrase ? smoothstep(u / 0.08) * smoothstep((0.76 - u) / 0.10) : 0;
+          const rate = app.preset === 'energetic' ? 6.4 : app.preset === 'whisper' ? 3.6 : 4.8;
+          const syl = 0.52 + 0.32 * Math.sin(app.t * rate * TAU * 0.45) + 0.22 * Math.sin(app.t * rate * TAU * 0.78 + 1.3) + 0.14 * Math.cos(app.t * rate * TAU * 1.31 + 0.4);
+          const gain = app.preset === 'energetic' ? 0.94 : app.preset === 'whisper' ? 0.26 : 0.62;
+          const voiceAmp = clamp(phraseEnv * clamp(syl, 0.05, 1.12) * gain, 0, 1);
+          rawRms = clamp(voiceAmp + app.noiseFloor * 0.22, 0, 1);
+          const pitchNorm = (app.pitchHz - 90) / 330;
+          low = clamp(voiceAmp * (1.0 - 0.4 * pitchNorm) * (0.85 + 0.15 * Math.sin(app.t * 9.3)), 0, 1);
+          mid = clamp(voiceAmp * (0.82 + 0.24 * Math.sin(app.t * 14.7 + 0.8)), 0, 1);
+          high = clamp(voiceAmp * (0.38 + 0.55 * pitchNorm) * (0.7 + 0.3 * Math.cos(app.t * 21.3)), 0, 1);
+          app.hasSignal = true; isSpeakingNow = voiceAmp > 0.08;
+          if (prevSpeaking && !isSpeakingNow) phraseJustEnded = true;
+          levelVal.textContent = `${Math.round(rawRms * 100)}%`;
+        }
+        const atk = 1 - Math.exp(-dt / 0.032), rel = 1 - Math.exp(-dt / 0.14);
+        app.rms = rawRms;
+        app.envFast += (rawRms - app.envFast) * (rawRms > app.envFast ? atk : rel);
+        app.env += (rawRms - app.env) * (1 - Math.exp(-dt / (rawRms > app.env ? 0.055 : 0.16)));
+        app.envSlow += (rawRms - app.envSlow) * (1 - Math.exp(-dt / 0.36));
+        app.bandLow += (low - app.bandLow) * (1 - Math.exp(-dt / 0.055));
+        app.bandMid += (mid - app.bandMid) * (1 - Math.exp(-dt / 0.045));
+        app.bandHigh += (high - app.bandHigh) * (1 - Math.exp(-dt / 0.035));
+        app.speaking = isSpeakingNow; app.clipping = app.envFast > 0.84 && app.state === 'listening';
+        if (app.state === 'listening') app.capturedFrames += Math.round(dt * 16000);
+        if (phraseJustEnded && app.state === 'listening' && !app.reducedMotion) app.eye.nodVel = 2.6;
+        if (app.expanded && app.state === 'listening' && app.speaking && app.t - app.lastWordAt > 0.24) {
+          const words = DICTATION_PHRASES[app.phraseIdx].split(' ');
+          if (app.wordIdx === 0) dictationTranscript.innerHTML = '';
+          if (app.wordIdx < words.length) {
+            const span = document.createElement('span'); span.className = 'word'; span.textContent = (app.wordIdx > 0 ? ' ' : '') + words[app.wordIdx];
+            dictationTranscript.appendChild(span); app.wordIdx++; app.lastWordAt = app.t;
+          } else { app.phraseIdx = (app.phraseIdx + 1) % DICTATION_PHRASES.length; app.wordIdx = 0; app.lastWordAt = app.t + 0.9; }
+        }
+      }
+      function stepEyeRig(dt) {
+        const e = app.eye, age = app.t - app.stateEnteredAt, rm = app.reducedMotion;
+        let tw = 0.72, th = 1.0, tgap = 1.08, tradius = 0.48, tpy = 0, troll = 0;
+        if (app.state === 'perk') { const openU = rm ? 1 : smoothstep((age - 0.08) / 0.32), size = lerp(0.36, 0.88, openU) + (rm ? 0 : 0.025 * Math.sin(age * TAU * 1.8)); tw = size; th = size; tgap = lerp(0.86, 1.08, openU); tradius = 1.0; tpy = -0.04; }
+        else if (app.state === 'listening') { e.lean += ((app.speaking ? 1 : 0) - e.lean) * (1 - Math.exp(-dt / 0.32)); const swell = (rm ? 0.14 * app.envSlow : 0.28 * app.env) + 0.045 * e.lean; tw = 0.86 + swell; th = 0.86 + swell; tgap = 1.08 + 0.14 * e.lean + 0.12 * app.env; tradius = 1.0; tpy = -0.03 - 0.05 * e.lean; troll = rm ? 0 : 4.2 * Math.sin(app.t * (TAU / 6.5)); }
+        else if (app.state === 'transcribing') { tw = 0.44; th = 0.44; tgap = 1.02; tradius = 1.0; tpy = 0; }
+        else if (app.state === 'speaking') { e.speakLag += (app.env - e.speakLag) * (1 - Math.exp(-dt / 0.045)); tw = 0.62 - 0.08 * app.env; th = 0.94 + 0.44 * app.env; tgap = 1.12; tradius = 0.56; tpy = -0.04 * app.env; troll = rm ? 0 : 2.2 * Math.sin(app.t * (TAU / 3.8)); }
+        else if (app.state === 'nosignal') { tw = 0.82; th = 0.72; tgap = 1.12; tradius = 0.92; tpy = 0.04; }
+        else if (app.state === 'interrupted') { tw = 0.88; th = 0.34; tgap = 1.06; tradius = 0.32; tpy = 0.08; }
+        e.nodVel += (-e.nod * 95 - e.nodVel * 14) * dt; e.nod += e.nodVel * dt; tpy += e.nod * 0.16;
+        const pointerFresh = app.pointerActive || (app.t - app.pointerLastMove < 1.8);
+        const tpx = (pointerFresh && app.state === 'listening' && !rm) ? app.pointerX * 0.28 : 0;
+        const glanceY = (pointerFresh && app.state === 'listening' && !rm) ? app.pointerY * 0.18 : 0;
+        const k = 1 - Math.exp(-dt / 0.075);
+        e.w = lerp(e.w, tw, k); e.h = lerp(e.h, th, k); e.gap = lerp(e.gap, tgap, k); e.radius = lerp(e.radius, tradius, k);
+        e.px = lerp(e.px, tpx, 1 - Math.exp(-dt / 0.14)); e.py = lerp(e.py, tpy + glanceY, 1 - Math.exp(-dt / 0.12)); e.roll = lerp(e.roll, troll, 1 - Math.exp(-dt / 0.18));
+        if (!rm && (app.state === 'listening' || app.state === 'speaking')) {
+          if (app.t >= e.nextBlinkAt) { e.blink = 1.0; e.nextBlinkAt = app.t + 4.8 + Math.random() * 3.8; }
+          if (e.blink > 0) e.blink = Math.max(0, e.blink - dt * 5.8);
+        } else e.blink = 0;
+      }
+      function getSignalTone() { if (app.state === 'interrupted') return 'bad'; if (app.state === 'nosignal' || app.clipping) return 'warn'; return 'ink'; }
+      function makeEyeGradient(ctx, cx, cy, span, tone) {
+        if (tone === 'warn') { const g = ctx.createLinearGradient(cx, cy + span, cx, cy - span), drift = app.reducedMotion ? 0 : 0.1 * Math.sin(app.t * 1.4); g.addColorStop(0, '#F2B25C'); g.addColorStop(clamp(0.55 + drift, 0.25, 0.85), '#F7D29A'); g.addColorStop(1, '#F4F3EE'); return g; }
+        if (tone === 'bad') { const g = ctx.createLinearGradient(cx, cy - span, cx, cy + span), drift = app.reducedMotion ? 0 : 0.08 * Math.sin(app.t * 1.8); g.addColorStop(0, '#FF8F8F'); g.addColorStop(clamp(0.5 + drift, 0.2, 0.8), '#FF6A6A'); g.addColorStop(1, '#C93A3A'); return g; }
+        const g = ctx.createLinearGradient(cx, cy - span, cx, cy + span); g.addColorStop(0, '#FAF9F5'); g.addColorStop(1, '#ECEAE2'); return g;
+      }
+      function drawRoundedEye(ctx, x, y, w, h, roundness) {
+        const r = Math.min(w, h) * 0.5 * clamp(roundness, 0.18, 1);
+        ctx.beginPath(); ctx.roundRect(x - w * 0.5, y - h * 0.5, w, h, r); ctx.fill();
+      }
+      function drawApertureEyes(ctx, cx, cy, unit, opts = {}) {
+        const e = app.eye, tone = getSignalTone(), blinkScale = 1 - Math.sin(e.blink * Math.PI) * 0.92;
+        ctx.save(); ctx.translate(cx + e.px * unit * 0.7, cy + e.py * unit * 0.7); ctx.rotate((e.roll * Math.PI) / 180);
+        const perspL = 1 - e.px * 0.12, perspR = 1 + e.px * 0.12, halfGap = unit * 0.56 * e.gap;
+        let wL = unit * e.w * perspL, hL = Math.max(unit * 0.12, unit * e.h * blinkScale), wR = unit * e.w * perspR, hR = Math.max(unit * 0.12, unit * e.h * blinkScale), yL = 0, yR = 0;
+        if (app.state === 'transcribing' && !app.reducedMotion) { yL = -Math.max(0, Math.sin(app.t * 6.2)) * unit * 0.24; yR = -Math.max(0, Math.sin(app.t * 6.2 - 1.15)) * unit * 0.24; }
+        else if (app.state === 'speaking') { hR = Math.max(unit * 0.14, unit * (0.94 + 0.42 * e.speakLag) * blinkScale); }
+        if (opts.showApertureRings) {
+          const ringColor = tone === 'bad' ? '255 106 106' : tone === 'warn' ? '242 178 92' : '244 243 238';
+          const ringEnergy = app.state === 'listening' ? app.env : app.state === 'perk' ? 0.45 : app.state === 'speaking' ? app.env * 0.7 : 0.12;
+          for (let i = 0; i < 3; i++) {
+            const frac = (i + 1) / 3, rad = unit * (1.42 + frac * 0.92 + ringEnergy * (0.48 + frac * 0.35)), alpha = (0.04 + ringEnergy * 0.14) * (1 - frac * 0.55);
+            ctx.beginPath();
+            for (let s = 0; s <= 96; s++) {
+              const a = (s / 96) * TAU, mod = app.reducedMotion ? 0 : (app.bandMid * 4.5 * Math.sin(a * 3 + app.t * 2.4 + i) + app.bandHigh * 2.8 * Math.cos(a * 6 - app.t * 4.1)) * frac;
+              const rr = rad + mod, px = Math.cos(a) * rr * 1.18, py = Math.sin(a) * rr * 0.88;
+              if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath(); ctx.strokeStyle = `rgb(${ringColor} / ${alpha.toFixed(3)})`; ctx.lineWidth = i === 0 ? 1.15 : 0.85;
+            if (app.state === 'nosignal') ctx.setLineDash([4, 6]); else ctx.setLineDash([]); ctx.stroke();
+          }
+          ctx.setLineDash([]);
+          const tickR = unit * (1.72 + ringEnergy * 0.42);
+          ctx.strokeStyle = `rgb(${ringColor} / ${(0.08 + ringEnergy * 0.16).toFixed(3)})`; ctx.lineWidth = 1;
+          for (let k = 0; k < 12; k++) {
+            const a = (k / 12) * TAU + (app.reducedMotion ? 0 : app.t * 0.08);
+            ctx.beginPath(); ctx.moveTo(Math.cos(a) * tickR * 1.18, Math.sin(a) * tickR * 0.88);
+            ctx.lineTo(Math.cos(a) * (tickR + 5 + ringEnergy * 4) * 1.18, Math.sin(a) * (tickR + 5 + ringEnergy * 4) * 0.88); ctx.stroke();
+          }
+        }
+        ctx.fillStyle = makeEyeGradient(ctx, 0, 0, unit * 1.1, tone);
+        if (opts.showApertureRings && app.env > 0.05) {
+          ctx.shadowColor = tone === 'bad' ? 'rgb(255 106 106 / 0.35)' : tone === 'warn' ? 'rgb(242 178 92 / 0.32)' : `rgb(244 243 238 / ${(0.12 + app.env * 0.24).toFixed(3)})`;
+          ctx.shadowBlur = 18 + app.env * 16;
+        }
+        drawRoundedEye(ctx, -halfGap, yL, wL, hL, e.radius); drawRoundedEye(ctx, halfGap, yR, wR, hR, e.radius);
+        if (opts.showApertureRings && app.state === 'listening' && app.env > 0.04) {
+          ctx.shadowBlur = 0; ctx.strokeStyle = `rgb(0 0 0 / ${(0.18 + app.env * 0.18).toFixed(3)})`; ctx.lineWidth = 1.25;
+          const innerScale = clamp(0.42 + app.env * 0.26, 0.35, 0.72);
+          ctx.beginPath(); ctx.roundRect(-halfGap - (wL * innerScale) / 2, yL - (hL * innerScale) / 2, wL * innerScale, hL * innerScale, Math.min(wL, hL) * innerScale * 0.5); ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(halfGap - (wR * innerScale) / 2, yR - (hR * innerScale) / 2, wR * innerScale, hR * innerScale, Math.min(wR, hR) * innerScale * 0.5); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      function drawAcousticFilament(ctx, x, y, w, maxAmp, opts = {}) {
+        const tone = getSignalTone(), rgb = tone === 'bad' ? '255 106 106' : tone === 'warn' ? '242 178 92' : '244 243 238';
+        const compact = Boolean(opts.compact), samples = compact ? 42 : 120, rm = app.reducedMotion, pitchFactor = app.pitchHz / 185;
+        ctx.save();
+        if (app.state === 'interrupted') {
+          ctx.strokeStyle = `rgb(${rgb} / 0.75)`; ctx.lineWidth = compact ? 1.5 : 1.8; ctx.lineCap = 'round';
+          const mid = x + w * 0.5, gap = compact ? 7 : 22;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(mid - gap * 0.5, y); ctx.moveTo(mid + gap * 0.5, y); ctx.lineTo(x + w, y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(mid - gap * 0.35, y - (compact ? 3 : 6)); ctx.lineTo(mid - gap * 0.65, y + (compact ? 3 : 6));
+          ctx.moveTo(mid + gap * 0.65, y - (compact ? 3 : 6)); ctx.lineTo(mid + gap * 0.35, y + (compact ? 3 : 6)); ctx.stroke(); ctx.restore(); return;
+        }
+        if (app.state === 'nosignal') {
+          ctx.strokeStyle = `rgb(${rgb} / 0.62)`; ctx.lineWidth = compact ? 1.25 : 1.5; ctx.setLineDash(compact ? [3, 3] : [5, 6]);
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); return;
+        }
+        if (app.state === 'perk') {
+          const age = app.t - app.stateEnteredAt, u = rm ? 0.6 : (age * 1.4) % 1;
+          ctx.strokeStyle = `rgb(${rgb} / 0.22)`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke();
+          const span = w * (0.12 + 0.88 * smoothstep(u));
+          ctx.strokeStyle = `rgb(${rgb} / ${(0.85 * (1 - u * 0.5)).toFixed(3)})`; ctx.lineWidth = compact ? 1.6 : 2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x + (w - span) * 0.5, y); ctx.lineTo(x + (w + span) * 0.5, y); ctx.stroke(); ctx.restore(); return;
+        }
+        if (rm) {
+          ctx.strokeStyle = `rgb(${rgb} / 0.16)`; ctx.lineWidth = compact ? 2 : 3; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke();
+          const fillW = Math.max(compact ? 4 : 10, w * clamp(app.envSlow, 0.04, 1));
+          ctx.strokeStyle = `rgb(${rgb} / 0.92)`; ctx.lineWidth = compact ? 2.4 : 4;
+          ctx.beginPath(); ctx.moveTo(x + (w - fillW) * 0.5, y); ctx.lineTo(x + (w + fillW) * 0.5, y); ctx.stroke(); ctx.restore(); return;
+        }
+        ctx.strokeStyle = `rgb(${rgb} / ${compact ? 0.14 : 0.10})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke();
+        const layers = compact
+          ? [{ amp: app.bandMid * 0.65, freq: 2.2 * pitchFactor, speed: 6.4, alpha: 0.34, width: 1.1, phase: 1.4 }, { amp: app.envFast, freq: 1.45 * pitchFactor, speed: 5.0, alpha: 0.95, width: 1.75, phase: 0 }]
+          : [{ amp: app.bandHigh * 0.62, freq: 5.4 * pitchFactor, speed: 9.2, alpha: 0.22, width: 1.0, phase: 2.2 }, { amp: app.bandMid * 0.85, freq: 3.1 * pitchFactor, speed: 6.6, alpha: 0.45, width: 1.4, phase: 1.1 }, { amp: Math.max(app.envFast, app.bandLow * 0.9), freq: 1.85 * pitchFactor, speed: 4.8, alpha: 0.95, width: 2.15, phase: 0 }];
+        for (const layer of layers) {
+          ctx.beginPath();
+          for (let i = 0; i <= samples; i++) {
+            const u = i / samples, windowEnv = Math.pow(Math.sin(u * Math.PI), 1.45), theta = (u - 0.5) * TAU * layer.freq;
+            const carrier = Math.sin(theta - app.t * layer.speed + layer.phase) * 0.72 + Math.sin(theta * 1.65 + app.t * layer.speed * 0.62 + layer.phase * 1.7) * 0.28;
+            const px = x + u * w, py = y + carrier * windowEnv * layer.amp * maxAmp;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = `rgb(${rgb} / ${layer.alpha})`; ctx.lineWidth = layer.width; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+        }
+        if (!compact && app.env > 0.04) {
+          ctx.fillStyle = `rgb(${rgb} / ${(0.4 + app.env * 0.55).toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(x + w * 0.5, y, 2 + app.env * 3.5, 0, TAU); ctx.fill();
+        }
+        ctx.restore();
+      }
+      function renderHero() {
+        const rect = heroWrap.getBoundingClientRect(), W = rect.width, H = rect.height;
+        heroCtx.clearRect(0, 0, W, H);
+        heroCtx.save(); heroCtx.strokeStyle = 'rgb(244 243 238 / 0.05)'; heroCtx.lineWidth = 1;
+        heroCtx.beginPath(); heroCtx.moveTo(W * 0.5, 22); heroCtx.lineTo(W * 0.5, 34); heroCtx.moveTo(W * 0.5, H - 34); heroCtx.lineTo(W * 0.5, H - 22); heroCtx.stroke(); heroCtx.restore();
+        drawApertureEyes(heroCtx, W * 0.5, H * 0.39, Math.min(W, H) * 0.145, { showApertureRings: true });
+        const waveW = Math.min(W - 64, 520);
+        drawAcousticFilament(heroCtx, (W - waveW) * 0.5, H * 0.78, waveW, Math.min(44, H * 0.125), { compact: false });
+      }
+      const V1_HEIGHTS = [7, 12, 9, 5];
+      function renderNotch() {
+        notchEyesCtx.clearRect(0, 0, 72, 44);
+        drawApertureEyes(notchEyesCtx, 36, 22, 13.5, { showApertureRings: false });
+        if (!app.compareV1) { notchWaveCtx.clearRect(0, 0, 88, 44); drawAcousticFilament(notchWaveCtx, 8, 22, 72, 14, { compact: true }); }
+        else {
+          const lvl = app.reducedMotion ? 0.4 : app.env;
+          for (let i = 0; i < v1Bars.children.length; i++) v1Bars.children[i].style.height = `${(3 + lvl * V1_HEIGHTS[i] * (0.8 + 0.2 * Math.sin(app.t * 11 + i * 1.7))).toFixed(1)}px`;
+        }
+        if (app.expanded) { composerWaveCtx.clearRect(0, 0, 460, 44); drawAcousticFilament(composerWaveCtx, 10, 22, 440, 15, { compact: true }); }
+      }
+      function updateTelemetry() {
+        const dbfs = app.rms > 0.001 ? Math.max(-60, 20 * Math.log10(app.rms)) : -60;
+        mRms.textContent = app.rms > 0.001 ? `${dbfs.toFixed(1)} dBFS` : '-∞ dBFS';
+        mRms.className = 'metric-value' + (app.clipping ? ' is-warn' : app.state === 'interrupted' ? ' is-bad' : '');
+        mAperture.textContent = `${(app.state === 'listening' ? (0.86 + 0.28 * app.env) / 0.86 : app.eye.w / 0.86).toFixed(2)}×`;
+        if (app.state === 'interrupted') { mGate.textContent = 'engineReset'; mGate.className = 'metric-value is-bad'; }
+        else if (app.state === 'nosignal' || !app.hasSignal) { mGate.textContent = 'noSignal'; mGate.className = 'metric-value is-warn'; }
+        else if (app.clipping) { mGate.textContent = 'clipGuard'; mGate.className = 'metric-value is-warn'; }
+        else { mGate.textContent = 'hasSignal'; mGate.className = 'metric-value'; }
+        mFrames.textContent = app.state === 'listening' ? `${app.capturedFrames.toLocaleString()} f` : '16,000 Hz';
+        mTail.textContent = `${Math.round(app.tailDrainMs)} ms`;
+        menubarRms.textContent = app.state === 'listening' && app.hasSignal ? `${dbfs.toFixed(0)} dB` : app.state.toUpperCase();
+        if (app.state === 'listening') cadenceReadout.textContent = app.speaking ? 'CADENCE: ACTIVE SPEECH · APERTURE DILATING' : 'CADENCE: BREATH PAUSE · HAIRLINE BASELINE';
+        else if (app.state === 'perk') cadenceReadout.textContent = 'WATCHDOG: AWAITING FIRST PCM FRAMES (2.5S)';
+        else if (app.state === 'transcribing') cadenceReadout.textContent = 'CONVERTER: DRAINING 60 MS RESAMPLING TAIL';
+        else if (app.state === 'speaking') cadenceReadout.textContent = 'PLAYBACK: RIGHT EYE TRAILS LEFT BY 30 MS';
+        else if (app.state === 'nosignal') cadenceReadout.textContent = 'GATE: RMS <= 0.00002 · AMBER SIGNAL RISING';
+        else cadenceReadout.textContent = 'AVAudioEngineConfigurationChange · CAPTURE HALTED';
+      }
+      let lastNow = performance.now();
+      function tick(now) {
+        requestAnimationFrame(tick);
+        if (document.hidden) { lastNow = now; return; }
+        const rawDt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
+        const dt = app.slow ? rawDt * 0.25 : rawDt; app.t += dt;
+        sampleAcousticSignal(dt); stepEyeRig(dt); renderHero(); renderNotch(); updateTelemetry();
+      }
+      syncStateUI(); requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

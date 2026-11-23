@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="v2-pillar" content="Voice & Audio">
+  <meta name="v2-title" content="Yield, Don't Cut — Mid-Sentence Barge-In">
+  <meta name="v2-summary" content="Turns voice interruption from a binary stop into a continuous acoustic yield—ducking playback, softening Oko's eyes, and exhaling unspoken words behind a live hinge so backchannels, steers, asides, and stops feel effortless.">
+  <title>Oko v2 — Yield, Don't Cut (Voice Interruption &amp; Barge-In)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;450;500;550;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      --font-mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+      --sig-ground: #000000; --sig-ink: #F4F3EE; --sig-ink-56: rgba(244, 243, 238, 0.56); --sig-ink-38: rgba(244, 243, 238, 0.38); --sig-ink-24: rgba(244, 243, 238, 0.24); --sig-ink-14: rgba(244, 243, 238, 0.14); --sig-ink-10: rgba(244, 243, 238, 0.10); --sig-ink-08: rgba(244, 243, 238, 0.08);
+      --sig-attention: #F2B25C; --sig-success: #71D69A;
+      --desk-bg: #F3F2EC; --desk-grad-a: #FBFAF7; --desk-grad-b: #ECEAE2; --desk-surface: rgba(255, 255, 255, 0.72); --desk-surface-strong: rgba(255, 255, 255, 0.90);
+      --desk-border: rgba(11, 11, 12, 0.09); --desk-border-strong: rgba(11, 11, 12, 0.16); --desk-text: #0B0B0C; --desk-secondary: #5E5D59; --desk-faint: #84837E;
+      --desk-menubar: rgba(251, 250, 247, 0.74); --desk-shadow: 0 24px 64px -20px rgba(0, 0, 0, 0.16), 0 4px 16px -4px rgba(0, 0, 0, 0.06);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+    [data-theme="dark"] {
+      --desk-bg: #0A0A0B; --desk-grad-a: #141416; --desk-grad-b: #080809; --desk-surface: rgba(22, 22, 24, 0.72); --desk-surface-strong: rgba(28, 28, 30, 0.88);
+      --desk-border: rgba(244, 243, 238, 0.10); --desk-border-strong: rgba(244, 243, 238, 0.18); --desk-text: #F4F3EE; --desk-secondary: #ABAAA7; --desk-faint: #757470;
+      --desk-menubar: rgba(14, 14, 15, 0.72); --desk-shadow: 0 28px 72px -18px rgba(0, 0, 0, 0.65), 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: var(--font-sans); background: radial-gradient(120% 90% at 50% 0%, var(--desk-grad-a) 0%, var(--desk-grad-b) 100%); color: var(--desk-text); -webkit-font-smoothing: antialiased; overflow-x: hidden; transition: background 320ms var(--ease-out), color 240ms var(--ease-out); }
+    .desktop-wallpaper-art { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .backdrop-window { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); width: min(760px, 92vw); height: 360px; border-radius: 14px; border: 1px solid var(--desk-border); background: var(--desk-surface); opacity: 0.55; padding: 18px 24px; display: flex; flex-direction: column; gap: 12px; filter: blur(0.4px); }
+    .backdrop-window__bar { display: flex; align-items: center; gap: 7px; padding-bottom: 10px; border-bottom: 1px solid var(--desk-border); }
+    .backdrop-window__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--desk-border-strong); }
+    .backdrop-window__title { margin-left: 10px; font-family: var(--font-mono); font-size: 11px; color: var(--desk-faint); }
+    .backdrop-code { font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: var(--desk-faint); opacity: 0.65; user-select: none; }
+    .menubar { position: fixed; top: 0; left: 0; right: 0; height: 34px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; background: var(--desk-menubar); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--desk-border); font-size: 12.5px; font-weight: 500; color: var(--desk-text); z-index: 40; user-select: none; }
+    .menubar__left, .menubar__right { display: flex; align-items: center; gap: 16px; }
+    .menubar__item { opacity: 0.78; cursor: default; }
+    .menubar__item--bold { font-weight: 600; opacity: 1; }
+    .menubar__chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--desk-border); background: transparent; color: var(--desk-text); font-family: var(--font-sans); font-size: 11.5px; font-weight: 500; cursor: pointer; transition: background 140ms ease, border-color 140ms ease, opacity 140ms ease; }
+    .menubar__chip:hover { background: var(--desk-border); }
+    .menubar__chip[aria-pressed="true"] { background: var(--desk-text); color: var(--desk-bg); border-color: transparent; }
+    .notch-anchor { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; }
+    .island { position: relative; width: 224px; border-radius: 0 0 18px 18px; color: var(--sig-ink); transition: width 380ms var(--ease-out), border-radius 380ms var(--ease-out), box-shadow 380ms var(--ease-out); overflow: hidden; box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.32); }
+    .island[data-mode="live"] { width: 248px; border-radius: 0 0 18px 18px; }
+    .island[data-mode="cue"] { width: 316px; border-radius: 0 0 18px 18px; }
+    .island[data-open="true"] { width: min(488px, calc(100vw - 24px)); border-radius: 0 0 22px 22px; box-shadow: 0 28px 64px -14px rgba(0, 0, 0, 0.44), 0 4px 16px rgba(0, 0, 0, 0.2); }
+    .island__band { position: relative; height: 34px; background: var(--sig-ground); display: flex; align-items: center; justify-content: space-between; padding: 0 13px; user-select: none; z-index: 2; }
+    .island__camera { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #1c2233 0%, #090b10 60%, #040406 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04); pointer-events: none; }
+    .island__left { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .eyes-canvas { display: block; width: 38px; height: 20px; }
+    .island__right { display: flex; align-items: center; gap: 8px; min-height: 20px; }
+    .island__cue-text { font-size: 11.5px; font-weight: 500; letter-spacing: -0.01em; color: var(--sig-ink-56); white-space: nowrap; opacity: 0; transform: translateX(6px); transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out), color 200ms ease; }
+    .island__cue-text[data-visible="true"] { opacity: 1; transform: translateX(0); }
+    .island__cue-text[data-tone="active"] { color: var(--sig-ink); }
+    .yield-bars { display: flex; align-items: center; gap: 2.5px; height: 16px; padding: 0 2px; }
+    .yield-bars i { display: block; width: 2.2px; height: 4px; border-radius: 2px; background: var(--sig-ink); opacity: 0.85; transition: background 180ms ease, opacity 180ms ease; will-change: height, opacity; }
+    .yield-bars[data-phase="idle"] i { opacity: 0.22; }
+    .yield-bars[data-phase="yielding"] i { opacity: 0.95; }
+    .yield-bars[data-phase="stopped"] i { opacity: 0.35; }
+    .island__body { position: relative; background: linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.80) 48%, rgba(0, 0, 0, 0.62) 100%); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); max-height: 0; opacity: 0; overflow: hidden; transition: max-height 380ms var(--ease-out), opacity 240ms var(--ease-out); }
+    .island[data-open="true"] .island__body { max-height: 440px; opacity: 1; }
+    .island__inner { padding: 12px 20px 18px; display: flex; flex-direction: column; gap: 14px; }
+    .thread { display: flex; flex-direction: column; gap: 14px; max-height: 290px; overflow-y: auto; scrollbar-width: none; padding-right: 2px; }
+    .thread::-webkit-scrollbar { display: none; }
+    .msg-user { align-self: flex-end; max-width: 86%; background: var(--sig-ink-08); color: var(--sig-ink); padding: 8px 13px; border-radius: 14px 14px 4px 14px; font-size: 13.5px; line-height: 1.45; letter-spacing: -0.005em; }
+    .msg-oko { color: var(--sig-ink); font-size: 14px; line-height: 1.56; letter-spacing: -0.006em; position: relative; }
+    .w { display: inline; transition: color 240ms var(--ease-out), opacity 380ms var(--ease-out), filter 420ms var(--ease-out); }
+    .w.is-spoken { color: var(--sig-ink); opacity: 1; }
+    .w.is-current { color: #FFFFFF; text-shadow: 0 0 14px rgba(244, 243, 238, 0.35); }
+    .w.is-upcoming { color: var(--sig-ink); opacity: 0.34; }
+    .w.is-exhaled { color: var(--sig-ink); opacity: 0.16; filter: blur(0.6px); }
+    .w.is-folded { display: none; }
+    .hinge-mark { display: inline-block; width: 2px; height: 13px; margin: 0 4px 0 2px; vertical-align: -2px; border-radius: 2px; background: var(--sig-ink); opacity: 0.72; animation: hingePulse 1.3s ease-in-out infinite; }
+    .hinge-mark.is-settled { animation: none; opacity: 0.32; }
+    @keyframes hingePulse { 0%, 100% { opacity: 0.85; transform: scaleY(1); } 50% { opacity: 0.28; transform: scaleY(0.75); } }
+    .ellipsis-fold { color: var(--sig-ink-38); font-family: var(--font-mono); font-size: 12px; margin-left: 2px; }
+    .yield-ribbon { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 6px 10px; border-radius: 10px; background: var(--sig-ink-08); font-size: 12px; color: var(--sig-ink-56); animation: ribbonIn 260ms var(--ease-out) both; }
+    @keyframes ribbonIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    .yield-ribbon__left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .yield-ribbon__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sig-ink); opacity: 0.65; flex: none; }
+    .yield-ribbon__dot--pulse { animation: dotBreath 1.1s ease-in-out infinite; }
+    @keyframes dotBreath { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(0.65); opacity: 0.35; } }
+    .yield-ribbon__text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .yield-ribbon__text strong { color: var(--sig-ink); font-weight: 500; }
+    .inline-action-btn { border: none; background: var(--sig-ink-14); color: var(--sig-ink); font-family: var(--font-sans); font-size: 11.5px; font-weight: 500; padding: 4px 10px; border-radius: 7px; cursor: pointer; flex: none; transition: background 140ms ease, transform 100ms ease; }
+    .inline-action-btn:hover { background: var(--sig-ink-24); }
+    .inline-action-btn:active { transform: scale(0.95); }
+    .msg-barge { align-self: flex-end; max-width: 88%; background: rgba(244, 243, 238, 0.11); color: var(--sig-ink); padding: 8px 13px; border-radius: 14px 14px 4px 14px; font-size: 13.5px; line-height: 1.45; animation: ribbonIn 240ms var(--ease-out) both; }
+    .msg-barge__tag { display: inline-block; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sig-ink-56); margin-right: 7px; vertical-align: 1px; }
+    .bookmark-pill { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 11px; border-radius: 11px; background: rgba(244, 243, 238, 0.06); border: 1px solid rgba(244, 243, 238, 0.10); font-size: 12px; color: var(--sig-ink-56); animation: ribbonIn 280ms var(--ease-out) both; }
+    .bookmark-pill__meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .bookmark-pill__excerpt { color: var(--sig-ink); opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .composer { display: flex; align-items: center; gap: 8px; background: var(--sig-ink-08); border-radius: 17px; padding: 5px 6px 5px 14px; min-height: 36px; transition: background 160ms ease; }
+    .composer__status { flex: 1; font-size: 13px; color: var(--sig-ink-56); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .composer__status strong { color: var(--sig-ink); font-weight: 450; }
+    .composer__btn { width: 26px; height: 26px; border-radius: 50%; border: none; background: var(--sig-ink); color: var(--sig-ground); display: grid; place-items: center; cursor: pointer; flex: none; transition: transform 110ms ease, opacity 160ms ease, background 160ms ease; }
+    .composer__btn:hover { opacity: 0.9; }
+    .composer__btn:active { transform: scale(0.92); }
+    .composer__btn[data-kind="idle"] { background: var(--sig-ink-14); color: var(--sig-ink); }
+    .stage { position: relative; z-index: 10; min-height: 100vh; max-width: 920px; margin: 0 auto; padding: 450px 24px 64px; display: flex; flex-direction: column; gap: 22px; transition: padding-top 380ms var(--ease-out); }
+    body[data-island-open="false"] .stage { padding-top: 120px; }
+    .console-card { background: var(--desk-surface-strong); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid var(--desk-border); border-radius: 20px; padding: 20px 22px; box-shadow: var(--desk-shadow); display: flex; flex-direction: column; gap: 18px; }
+    .console-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .console-eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--desk-faint); margin-bottom: 4px; }
+    .console-title { font-size: 19px; font-weight: 550; letter-spacing: -0.02em; color: var(--desk-text); }
+    .console-sub { font-size: 13px; color: var(--desk-secondary); margin-top: 3px; max-width: 560px; line-height: 1.48; }
+    .console-actions-top { display: flex; align-items: center; gap: 8px; }
+    .barge-pad-row { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; align-items: stretch; }
+    @media (max-width: 720px) { .barge-pad-row { grid-template-columns: 1fr; } }
+    .hold-pad { position: relative; border: 1px solid var(--desk-border-strong); background: var(--desk-bg); color: var(--desk-text); border-radius: 15px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; cursor: pointer; user-select: none; overflow: hidden; text-align: left; transition: border-color 160ms ease, transform 120ms ease, background 160ms ease; }
+    .hold-pad:hover { border-color: var(--desk-text); }
+    .hold-pad.is-holding { transform: scale(0.992); border-color: var(--desk-text); }
+    .hold-pad__fill { position: absolute; inset: 0; width: 0%; background: linear-gradient(90deg, rgba(11,11,12,0.06), rgba(11,11,12,0.13)); pointer-events: none; transition: width 40ms linear; }
+    [data-theme="dark"] .hold-pad__fill { background: linear-gradient(90deg, rgba(244,243,238,0.07), rgba(244,243,238,0.15)); }
+    .hold-pad__text { position: relative; z-index: 1; }
+    .hold-pad__label { font-size: 14px; font-weight: 550; display: flex; align-items: center; gap: 8px; }
+    .hold-pad__hint { font-size: 12px; color: var(--desk-secondary); margin-top: 3px; }
+    .kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--desk-border-strong); color: var(--desk-secondary); background: var(--desk-surface); }
+    .hold-pad__meter { position: relative; z-index: 1; font-family: var(--font-mono); font-size: 11.5px; color: var(--desk-secondary); text-align: right; min-width: 96px; }
+    .scenario-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    @media (max-width: 720px) { .scenario-grid { grid-template-columns: repeat(2, 1fr); } }
+    .scenario-btn { border: 1px solid var(--desk-border); background: var(--desk-bg); color: var(--desk-text); border-radius: 13px; padding: 11px 13px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: border-color 150ms ease, background 150ms ease, transform 110ms ease; }
+    .scenario-btn:hover { border-color: var(--desk-border-strong); background: var(--desk-surface-strong); }
+    .scenario-btn:active { transform: scale(0.98); }
+    .scenario-btn.is-active { border-color: var(--desk-text); background: var(--desk-text); color: var(--desk-bg); }
+    .scenario-btn.is-active .scenario-btn__sub, .scenario-btn.is-active .scenario-btn__key { color: inherit; opacity: 0.72; }
+    .scenario-btn__top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .scenario-btn__name { font-size: 13px; font-weight: 550; }
+    .scenario-btn__key { font-family: var(--font-mono); font-size: 10.5px; color: var(--desk-faint); }
+    .scenario-btn__sub { font-size: 11.5px; color: var(--desk-secondary); line-height: 1.35; }
+    .util-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--desk-border); background: var(--desk-bg); color: var(--desk-text); font-family: var(--font-sans); font-size: 12px; font-weight: 500; padding: 7px 12px; border-radius: 10px; cursor: pointer; transition: border-color 140ms ease, background 140ms ease; }
+    .util-btn:hover { border-color: var(--desk-border-strong); }
+    .util-btn[aria-pressed="true"] { background: var(--desk-text); color: var(--desk-bg); border-color: transparent; }
+    .mic-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.45; }
+    .util-btn[aria-pressed="true"] .mic-dot { opacity: 1; animation: dotBreath 1s ease-in-out infinite; }
+    .scope-wrap { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; background: var(--desk-bg); border: 1px solid var(--desk-border); }
+    .scope-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .scope-legend { display: flex; align-items: center; gap: 16px; font-family: var(--font-mono); font-size: 11px; color: var(--desk-secondary); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 14px; height: 2px; border-radius: 2px; background: var(--desk-text); }
+    .legend-swatch--user { background: transparent; border-top: 2px dashed var(--desk-secondary); }
+    .scope-metrics { display: flex; align-items: center; gap: 14px; font-family: var(--font-mono); font-size: 11px; color: var(--desk-faint); }
+    .scope-metrics span strong { color: var(--desk-text); font-weight: 500; }
+    .scope-canvas { width: 100%; height: 76px; display: block; }
+    .thesis-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 760px) { .thesis-grid { grid-template-columns: repeat(2, 1fr); } }
+    .thesis-card { background: var(--desk-surface); border: 1px solid var(--desk-border); border-radius: 15px; padding: 15px 16px; display: flex; flex-direction: column; gap: 6px; }
+    .thesis-card__num { font-family: var(--font-mono); font-size: 10.5px; color: var(--desk-faint); }
+    .thesis-card__title { font-size: 13.5px; font-weight: 550; letter-spacing: -0.01em; }
+    .thesis-card__body { font-size: 12.2px; line-height: 1.5; color: var(--desk-secondary); }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body data-island-open="true">
+  <div class="desktop-wallpaper-art" aria-hidden="true">
+    <div class="backdrop-window">
+      <div class="backdrop-window__bar"><span class="backdrop-window__dot"></span><span class="backdrop-window__dot"></span><span class="backdrop-window__dot"></span><span class="backdrop-window__title">auth-migration-v4.sql — Staging Deploy Checklist</span></div>
+      <div class="backdrop-code">-- 01. Pause legacy token issuer on edge workers<br>ALTER TABLE sessions ADD COLUMN key_epoch SMALLINT DEFAULT 2;<br>CREATE INDEX CONCURRENTLY idx_sessions_epoch ON sessions(key_epoch, expires_at);<br>-- 02. Verify dual-read window (15m minimum before cutover)<br>SELECT count(*) FROM sessions WHERE key_epoch = 1 AND expires_at &gt; now();<br>-- 03. Rollback guard: restore primary signing secret from Vault<br>-- vault kv get -field=signing_key secret/auth/epoch-1 | deploy-edge --rollback</div>
+    </div>
+  </div>
+  <header class="menubar">
+    <div class="menubar__left"><span class="menubar__item menubar__item--bold">Oko</span><span class="menubar__item">Voice</span><span class="menubar__item">v2 Study · 19</span></div>
+    <div class="menubar__right">
+      <button class="menubar__chip" id="btn-open-toggle" aria-pressed="true" title="Toggle expanded smoked-glass island">Expanded</button>
+      <button class="menubar__chip" id="btn-sound-toggle" aria-pressed="false" title="Toggle subtle synthesized acoustic ducking audio">Audio: Off</button>
+      <button class="menubar__chip" id="btn-theme-toggle" aria-pressed="false" title="Switch light / dark desktop">Dark Desk</button>
+      <span class="menubar__item" id="clock-label">23:47</span>
+    </div>
+  </header>
+  <div class="notch-anchor">
+    <section class="island" id="island" data-mode="live" data-open="true" aria-label="Oko Notch Island">
+      <div class="island__band">
+        <div class="island__left" id="island-eyes-btn" title="Click to toggle compact / expanded notch"><canvas class="eyes-canvas" id="eyes-canvas" width="76" height="40"></canvas></div>
+        <div class="island__camera" aria-hidden="true"></div>
+        <div class="island__right"><span class="island__cue-text" id="cue-text" data-visible="false"></span><div class="yield-bars" id="yield-bars" data-phase="speaking" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+      </div>
+      <div class="island__body">
+        <div class="island__inner">
+          <div class="thread" id="thread" role="log" aria-live="polite"></div>
+          <div class="composer">
+            <div class="composer__status" id="composer-status">Speaking — hold <strong>Space</strong> to cut in naturally</div>
+            <button class="composer__btn" id="composer-primary" data-kind="stop" aria-label="Stop speaking" title="Stop speaking"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" id="composer-icon"><rect x="1.5" y="1.5" width="7" height="7" rx="1.6"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <main class="stage">
+    <section class="console-card" aria-label="Barge-in interaction lab">
+      <div class="console-header">
+        <div>
+          <div class="console-eyebrow">Oko v2 · Voice &amp; Audio Interaction</div>
+          <h1 class="console-title">Yield, Don't Cut — Mid-Sentence Barge-In</h1>
+          <p class="console-sub">Interruption is an acoustic negotiation, not a guillotine. Speak over Oko briefly and it ducks and resumes; keep talking and it exhales its unspoken tail behind a live hinge to pivot cleanly.</p>
+        </div>
+        <div class="console-actions-top">
+          <button class="util-btn" id="btn-mic" aria-pressed="false" title="Use your real microphone to interrupt Oko"><span class="mic-dot"></span><span id="mic-label">Live Mic</span></button>
+          <button class="util-btn" id="btn-restart">↻ Replay Speech</button>
+        </div>
+      </div>
+      <div class="barge-pad-row">
+        <button class="hold-pad" id="hold-pad">
+          <span class="hold-pad__fill" id="hold-pad-fill"></span>
+          <div class="hold-pad__text"><div class="hold-pad__label">Hold to Speak Over Oko <span class="kbd">Space</span></div><div class="hold-pad__hint" id="hold-pad-hint">Tap &lt; 350ms for backchannel · Hold longer to steer mid-sentence · Esc to stop</div></div>
+          <div class="hold-pad__meter" id="hold-pad-meter">Ready</div>
+        </button>
+        <div class="scope-wrap" style="padding: 11px 14px; justify-content: center;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span style="font-family:var(--font-mono); font-size:10.5px; color:var(--desk-faint); text-transform:uppercase;">Current Negotiation</span><span id="pill-phase" style="font-family:var(--font-mono); font-size:11px; font-weight:500;">SPEAKING</span></div>
+          <div id="negotiation-desc" style="font-size:12.5px; color:var(--desk-secondary); line-height:1.4;">Oko is speaking at 100% gain. Eyes stretch asymmetrically per syllable.</div>
+        </div>
+      </div>
+      <div class="scenario-grid">
+        <button class="scenario-btn" data-scenario="backchannel"><div class="scenario-btn__top"><span class="scenario-btn__name">Backchannel</span><span class="scenario-btn__key">1</span></div><span class="scenario-btn__sub">"Mm-hmm" — ducks to 22%, micro-nods, glides back in without breaking flow.</span></button>
+        <button class="scenario-btn" data-scenario="steer"><div class="scenario-btn__top"><span class="scenario-btn__name">Mid-Sentence Steer</span><span class="scenario-btn__key">2</span></div><span class="scenario-btn__sub">Exhales unspoken tail behind a hinge, double-take nods, pivots to rollback steps.</span></button>
+        <button class="scenario-btn" data-scenario="aside"><div class="scenario-btn__top"><span class="scenario-btn__name">Hold &amp; Aside</span><span class="scenario-btn__key">3</span></div><span class="scenario-btn__sub">Folds paused thought into a bookmark pill, answers side question, lets you resume.</span></button>
+        <button class="scenario-btn" data-scenario="stop"><div class="scenario-btn__top"><span class="scenario-btn__name">Clean Stop</span><span class="scenario-btn__key">4</span></div><span class="scenario-btn__sub">35ms soft release, upright pause bars, calm settle. Never red; quiet resume.</span></button>
+      </div>
+      <div class="scope-wrap">
+        <div class="scope-head">
+          <div class="scope-legend"><span class="legend-item"><span class="legend-swatch"></span>Oko Playback Gain</span><span class="legend-item"><span class="legend-swatch legend-swatch--user"></span>User Voice Input</span></div>
+          <div class="scope-metrics"><span>GAIN <strong id="m-gain">100%</strong></span><span>EYES <strong id="m-eyes">speaking</strong></span><span>HINGE <strong id="m-hinge">—</strong></span></div>
+        </div>
+        <canvas class="scope-canvas" id="scope-canvas" width="840" height="152"></canvas>
+      </div>
+    </section>
+    <section class="thesis-grid" aria-label="v2 Barge-in design principles">
+      <article class="thesis-card"><span class="thesis-card__num">01 · ACOUSTIC YIELD</span><h2 class="thesis-card__title">Duck first, decide second</h2><p class="thesis-card__body">The first 280ms of user voice attenuates playback to 22% rather than killing the stream, absorbing coughs and "mm-hmm" effortlessly.</p></article>
+      <article class="thesis-card"><span class="thesis-card__num">02 · EYE HANDOVER</span><h2 class="thesis-card__title">Springs never snap</h2><p class="thesis-card__body">Tall speaking stretches soften continuously into round listening eyes—so the physical feeling is someone leaning in, not freezing.</p></article>
+      <article class="thesis-card"><span class="thesis-card__num">03 · HINGE &amp; EXHALE</span><h2 class="thesis-card__title">Unspoken words fade, not vanish</h2><p class="thesis-card__body">A live hinge marks the exact cut-in word while the remainder exhales to ghost ink—preserving context for steers, resumes, or bookmarks.</p></article>
+      <article class="thesis-card"><span class="thesis-card__num">04 · ZERO GUILT</span><h2 class="thesis-card__title">Never red, always reversible</h2><p class="thesis-card__body">Cutting in is normal conversation. Even a hard stop uses calm upright pause bars and leaves a quiet one-click resume affordance.</p></article>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const eyesCanvas = document.getElementById('eyes-canvas'), ectx = eyesCanvas.getContext('2d');
+      class Spring {
+        constructor(v, stiffness = 240, damping = 22) { this.v = v; this.t = v; this.vel = 0; this.k = stiffness; this.d = damping; }
+        set(target) { this.t = target; }
+        step(dt) { const f = (this.t - this.v) * this.k; this.vel += (f - this.vel * this.d) * dt; this.v += this.vel * dt; return this.v; }
+      }
+      const eyeRig = {
+        mode: 'speaking', ratioL: new Spring(0.45, 220, 21), ratioR: new Spring(0.45, 220, 21), heightL: new Spring(1.0, 260, 20), heightR: new Spring(1.0, 260, 20),
+        gap: new Spring(0.92, 200, 22), gazeX: new Spring(0, 140, 18), gazeY: new Spring(0, 140, 18), tilt: new Spring(0.052, 200, 22), roundness: new Spring(0.5, 220, 22), dim: new Spring(1.0, 160, 20),
+        blinkTimer: 2.8, blinkPhase: 0, actTimer: 0, delayedSpeakEnv: 0,
+        setMode(next) {
+          if (this.mode === next) return; this.mode = next; this.actTimer = 0;
+          if (next !== 'paused') { this.heightL.vel += 2.2; this.heightR.vel += 2.2; }
+          if (next === 'steer_nod') { this.gazeX.vel += 3.8; this.gazeY.vel += 2.4; }
+          if (next === 'backchannel_nod') this.gazeY.vel += 3.2;
+          if (next === 'paused') { this.gazeX.set(0); this.gazeY.set(0); }
+        },
+        step(dt, speakEnv, userEnv) {
+          this.actTimer += dt; this.delayedSpeakEnv += (speakEnv - this.delayedSpeakEnv) * Math.min(1, dt * 11);
+          this.blinkTimer -= dt;
+          if (this.blinkTimer <= 0 && (this.mode === 'idle' || this.mode === 'speaking')) { this.blinkPhase = 1.0; this.blinkTimer = 2.6 + Math.random() * 3.4; }
+          if (this.blinkPhase > 0) this.blinkPhase = Math.max(0, this.blinkPhase - dt * (this.blinkPhase > 0.5 ? 11 : 6.5));
+          const blinkScale = 1 - Math.sin(this.blinkPhase * Math.PI) * 0.92;
+          if (this.mode === 'speaking') {
+            this.ratioL.set(0.43 + speakEnv * 0.08); this.ratioR.set(0.43 + this.delayedSpeakEnv * 0.08);
+            this.heightL.set((0.88 + speakEnv * 0.28) * blinkScale); this.heightR.set((0.88 + this.delayedSpeakEnv * 0.28) * blinkScale);
+            this.gap.set(0.92 + speakEnv * 0.05); this.tilt.set(0.052); this.roundness.set(0.5); this.gazeX.set(Math.sin(performance.now() * 0.0012) * 0.14); this.gazeY.set(-0.04 + speakEnv * 0.06); this.dim.set(1.0);
+          } else if (this.mode === 'yielding') {
+            const u = Math.max(0.25, userEnv); this.ratioL.set(0.68 + u * 0.14); this.ratioR.set(0.68 + u * 0.14); this.heightL.set(0.92 + u * 0.12); this.heightR.set(0.92 + u * 0.12);
+            this.gap.set(0.96); this.tilt.set(0.02); this.roundness.set(0.82); this.gazeX.set(0.16); this.gazeY.set(0.14); this.dim.set(0.96);
+          } else if (this.mode === 'listening') {
+            const u = userEnv; this.ratioL.set(0.82 + u * 0.14); this.ratioR.set(0.82 + u * 0.14); this.heightL.set(0.96 + u * 0.18); this.heightR.set(0.96 + u * 0.18);
+            this.gap.set(0.98 + u * 0.06); this.tilt.set(0.0); this.roundness.set(1.0); this.gazeX.set(0.18); this.gazeY.set(0.12); this.dim.set(1.0);
+          } else if (this.mode === 'backchannel_nod') {
+            const nod = Math.sin(Math.min(1, this.actTimer / 0.36) * Math.PI); this.ratioL.set(0.64); this.ratioR.set(0.64); this.heightL.set(0.92 - nod * 0.22); this.heightR.set(0.92 - nod * 0.22);
+            this.gap.set(0.93); this.tilt.set(0.04); this.roundness.set(0.75); this.gazeX.set(0.05); this.gazeY.set(nod * 0.35); this.dim.set(1.0);
+          } else if (this.mode === 'steer_nod') {
+            const t = this.actTimer, doubleTake = t < 0.22 ? 0.34 : (t < 0.45 ? -0.1 : 0), nod = t > 0.22 && t < 0.55 ? Math.sin(((t - 0.22) / 0.33) * Math.PI) * 0.36 : 0;
+            this.ratioL.set(0.56); this.ratioR.set(0.56); this.heightL.set(1.06 - nod * 0.18); this.heightR.set(1.06 - nod * 0.18); this.gap.set(0.94); this.tilt.set(0.052); this.roundness.set(0.62); this.gazeX.set(doubleTake); this.gazeY.set(nod); this.dim.set(1.0);
+          } else if (this.mode === 'paused') {
+            this.ratioL.set(0.27); this.ratioR.set(0.27); this.heightL.set(0.86); this.heightR.set(0.86); this.gap.set(0.82); this.tilt.set(0); this.roundness.set(0.18); this.gazeX.set(0); this.gazeY.set(0); this.dim.set(0.82);
+          } else {
+            const breath = Math.sin(performance.now() * 0.0018) * 0.03; this.ratioL.set(0.44); this.ratioR.set(0.44); this.heightL.set((0.96 + breath) * blinkScale); this.heightR.set((0.96 + breath) * blinkScale);
+            this.gap.set(0.92); this.tilt.set(0.052); this.roundness.set(0.5); this.gazeX.set(0); this.gazeY.set(0); this.dim.set(0.92);
+          }
+          this.ratioL.step(dt); this.ratioR.step(dt); this.heightL.step(dt); this.heightR.step(dt); this.gap.step(dt); this.gazeX.step(dt); this.gazeY.step(dt); this.tilt.step(dt); this.roundness.step(dt); this.dim.step(dt);
+        },
+        draw() {
+          const w = eyesCanvas.width, h = eyesCanvas.height; ectx.clearRect(0, 0, w, h);
+          const baseH = 24, cx = w / 2 + this.gazeX.v * 6.5, cy = h / 2 + this.gazeY.v * 4.5, halfGap = (this.gap.v * baseH) / 2, gx = this.gazeX.v;
+          ectx.fillStyle = `rgba(244, 243, 238, ${this.dim.v.toFixed(3)})`;
+          const drawEye = (x, y, ratio, hScale, tiltRad, fScale) => {
+            const eh = Math.max(3, baseH * hScale), ew = Math.max(4.5, baseH * ratio * 1.16 * fScale), r = Math.min(ew / 2, eh / 2) * Math.max(0.25, Math.min(1, this.roundness.v * 1.6));
+            ectx.save(); ectx.translate(x, y); ectx.rotate(tiltRad); ectx.beginPath(); ectx.roundRect(-ew / 2, -eh / 2, ew, eh, r); ectx.fill(); ectx.restore();
+          };
+          drawEye(cx - halfGap, cy, this.ratioL.v, this.heightL.v, -this.tilt.v, 1 - gx * 0.14);
+          drawEye(cx + halfGap, cy, this.ratioR.v, this.heightR.v, this.tilt.v, 1 + gx * 0.14);
+        }
+      };
+      const synth = {
+        enabled: false, ctx: null, osc: null, gain: null, filter: null,
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled && !this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); this.osc = this.ctx.createOscillator(); this.filter = this.ctx.createBiquadFilter(); this.gain = this.ctx.createGain();
+            this.osc.type = 'sine'; this.osc.frequency.value = 196; this.filter.type = 'lowpass'; this.filter.frequency.value = 420; this.gain.gain.value = 0;
+            this.osc.connect(this.filter); this.filter.connect(this.gain); this.gain.connect(this.ctx.destination); this.osc.start();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+          if (!this.enabled && this.gain) this.gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
+          return this.enabled;
+        },
+        update(speakEnv, playbackGain) { if (!this.enabled || !this.ctx || !this.gain) return; this.osc.frequency.setTargetAtTime(188 + speakEnv * 38, this.ctx.currentTime, 0.04); this.gain.gain.setTargetAtTime(speakEnv * playbackGain * 0.045, this.ctx.currentTime, 0.03); },
+        cue(kind) {
+          if (!this.enabled || !this.ctx) return; const now = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'sine';
+          if (kind === 'nod') { o.frequency.setValueAtTime(330, now); o.frequency.exponentialRampToValueAtTime(415, now + 0.09); }
+          else if (kind === 'stop') { o.frequency.setValueAtTime(260, now); o.frequency.exponentialRampToValueAtTime(195, now + 0.08); }
+          else o.frequency.setValueAtTime(294, now);
+          g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.035, now + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+          o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.16);
+        }
+      };
+      const INITIAL_PROMPT = "Walk me through the migration plan for the auth service before Friday's deploy.";
+      const PRIMARY_SPEECH = "First, we add the key epoch column on sessions and build the concurrent index while edge workers keep issuing epoch one tokens. Next, we open a fifteen-minute dual-read window so active logins validate against both signing keys without dropping anyone. Once legacy traffic drops below one percent, we flip the primary issuer to epoch two and run the backfill script across dormant accounts.";
+      const STEER_USER = "Actually, skip the background—just give me the three rollback commands.";
+      const STEER_REPLY = "Got it. One: restore the epoch-one signing secret from Vault. Two: run deploy-edge with the rollback flag to repoint token issuance. Three: flush the edge key cache so stale epoch-two tokens re-verify cleanly.";
+      const ASIDE_USER = "Wait—did Priya already merge the staging PR?";
+      const ASIDE_REPLY = "Yes, Priya merged PR #418 twelve minutes ago and staging checks are green.";
+      const state = { phase: 'speaking', playbackGain: 1.0, targetGain: 1.0, speakEnv: 0, userEnv: 0, targetUserEnv: 0, words: [], wordIndex: 0, wordTimer: 0, hingeIndex: null, activeTurnEl: null, activeSpeechText: PRIMARY_SPEECH, bookmark: null, holdActive: false, holdStart: 0, micActive: false, micStream: null, micAnalyser: null, micVoiceMs: 0, micSilenceMs: 0, timers: [] };
+      function clearTimers() { state.timers.forEach(id => clearTimeout(id)); state.timers = []; }
+      function after(ms, fn) { const id = setTimeout(fn, ms); state.timers.push(id); return id; }
+      const islandEl = document.getElementById('island'), threadEl = document.getElementById('thread'), cueTextEl = document.getElementById('cue-text'), yieldBarsEl = document.getElementById('yield-bars');
+      const composerStatusEl = document.getElementById('composer-status'), composerBtnEl = document.getElementById('composer-primary'), composerIconEl = document.getElementById('composer-icon');
+      const pillPhaseEl = document.getElementById('pill-phase'), negDescEl = document.getElementById('negotiation-desc'), mGainEl = document.getElementById('m-gain'), mEyesEl = document.getElementById('m-eyes'), mHingeEl = document.getElementById('m-hinge');
+      const holdPadEl = document.getElementById('hold-pad'), holdFillEl = document.getElementById('hold-pad-fill'), holdMeterEl = document.getElementById('hold-pad-meter');
+      function setCue(text, mode = 'live', tone = 'muted') { islandEl.dataset.mode = mode; if (text) { cueTextEl.textContent = text; cueTextEl.dataset.visible = 'true'; cueTextEl.dataset.tone = tone; } else cueTextEl.dataset.visible = 'false'; }
+      function setComposer(html, kind = 'stop') { composerStatusEl.innerHTML = html; composerBtnEl.dataset.kind = kind; composerIconEl.innerHTML = kind === 'stop' ? '<rect x="1.5" y="1.5" width="7" height="7" rx="1.6"/>' : '<path d="M2.2 1.8L8.6 5L2.2 8.2V1.8Z"/>'; composerBtnEl.title = kind === 'stop' ? 'Stop speaking' : 'Replay speech'; }
+      function setStatusPanel(phaseLabel, desc) { pillPhaseEl.textContent = phaseLabel; negDescEl.textContent = desc; }
+      function scrollThread() { threadEl.scrollTo({ top: threadEl.scrollHeight, behavior: 'smooth' }); }
+      function mountOkoSpeech(text, startIndex = 0) {
+        const msg = document.createElement('div'); msg.className = 'msg-oko';
+        text.split(' ').forEach((word, i, arr) => { const span = document.createElement('span'); span.className = 'w ' + (i < startIndex ? 'is-spoken' : 'is-upcoming'); span.textContent = word + (i < arr.length - 1 ? ' ' : ''); msg.appendChild(span); });
+        threadEl.appendChild(msg); state.activeTurnEl = msg; state.words = Array.from(msg.querySelectorAll('.w')); state.wordIndex = startIndex; state.wordTimer = 0; state.hingeIndex = null; state.activeSpeechText = text; mHingeEl.textContent = '—'; scrollThread();
+      }
+      function startConversation() {
+        clearTimers(); threadEl.innerHTML = ''; state.bookmark = null; document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('is-active'));
+        const u = document.createElement('div'); u.className = 'msg-user'; u.textContent = INITIAL_PROMPT; threadEl.appendChild(u);
+        mountOkoSpeech(PRIMARY_SPEECH, 0); enterSpeaking();
+      }
+      function enterSpeaking(customDesc) {
+        state.phase = 'speaking'; state.targetGain = 1.0; state.targetUserEnv = 0; eyeRig.setMode('speaking'); yieldBarsEl.dataset.phase = 'speaking'; setCue('', 'live');
+        setComposer('Speaking — hold <strong>Space</strong> to cut in naturally', 'stop'); setStatusPanel('SPEAKING', customDesc || 'Oko is speaking at 100% gain. Eyes stretch asymmetrically per syllable.');
+      }
+      function placeHingeAndExhale() {
+        if (!state.activeTurnEl) return null; const idx = Math.max(1, Math.min(state.wordIndex, state.words.length - 1)); state.hingeIndex = idx;
+        mHingeEl.textContent = `"${state.words[idx - 1]?.textContent.trim().replace(/[.,—]+$/, '') || '…'}"`;
+        state.activeTurnEl.querySelectorAll('.hinge-mark').forEach(el => el.remove());
+        const hinge = document.createElement('span'); hinge.className = 'hinge-mark'; state.words[idx].before(hinge);
+        for (let i = idx; i < state.words.length; i++) { state.words[i].classList.remove('is-upcoming', 'is-current'); state.words[i].classList.add('is-exhaled'); }
+        return hinge;
+      }
+      function inhaleUnspokenTail() {
+        if (!state.activeTurnEl) return; state.activeTurnEl.querySelectorAll('.hinge-mark').forEach(el => el.remove());
+        for (let i = state.wordIndex; i < state.words.length; i++) { state.words[i].classList.remove('is-exhaled'); state.words[i].classList.add('is-upcoming'); }
+        mHingeEl.textContent = 'resumed';
+      }
+      function collapseExhaledToEllipsis() {
+        if (!state.activeTurnEl || state.hingeIndex == null) return;
+        state.activeTurnEl.querySelectorAll('.hinge-mark').forEach(el => el.classList.add('is-settled'));
+        for (let i = state.hingeIndex; i < state.words.length; i++) state.words[i].classList.add('is-folded');
+        const ell = document.createElement('span'); ell.className = 'ellipsis-fold'; ell.textContent = '…'; state.activeTurnEl.appendChild(ell);
+      }
+      function ensureMidSentence(cb) {
+        if (state.phase === 'stopped' || state.phase === 'idle' || state.wordIndex >= state.words.length - 5) {
+          startConversation(); for (let i = 0; i < 11 && i < state.words.length; i++) { state.words[i].classList.remove('is-upcoming'); state.words[i].classList.add('is-spoken'); } state.wordIndex = 11; after(260, cb);
+        } else {
+          if (state.wordIndex < 6) { for (let i = state.wordIndex; i < 8 && i < state.words.length; i++) { state.words[i].classList.remove('is-upcoming'); state.words[i].classList.add('is-spoken'); } state.wordIndex = 8; }
+          cb();
+        }
+      }
+      function runBackchannel() {
+        clearTimers(); highlightScenario('backchannel');
+        ensureMidSentence(() => {
+          state.phase = 'yielding'; state.targetGain = 0.22; state.targetUserEnv = 0.62; eyeRig.setMode('yielding'); yieldBarsEl.dataset.phase = 'yielding'; setCue('Listening', 'cue', 'muted');
+          setComposer('Yielding… <strong>"mm-hmm"</strong>', 'stop'); setStatusPanel('DUCKING · 22%', 'Voice detected. Playback attenuates smoothly while eyes soften into half-round listening.');
+          placeHingeAndExhale();
+          const ribbon = document.createElement('div'); ribbon.className = 'yield-ribbon'; ribbon.innerHTML = `<div class="yield-ribbon__left"><span class="yield-ribbon__dot yield-ribbon__dot--pulse"></span><span class="yield-ribbon__text">Heard <strong>“mm-hmm”</strong> · holding breath</span></div>`;
+          threadEl.appendChild(ribbon); scrollThread();
+          after(360, () => { state.targetUserEnv = 0; eyeRig.setMode('backchannel_nod'); synth.cue('nod'); ribbon.innerHTML = `<div class="yield-ribbon__left"><span class="yield-ribbon__dot"></span><span class="yield-ribbon__text">Backchannel acknowledged · continuing</span></div>`; setStatusPanel('GLIDE RESUME', 'No new intent after 350ms. Oko gives a warm micro-nod and inhales its unspoken words back.'); });
+          after(720, () => { inhaleUnspokenTail(); enterSpeaking('Seamlessly back at 100% gain from the exact syllable boundary.'); });
+          after(1750, () => { ribbon.style.transition = 'opacity 320ms ease, max-height 320ms ease, margin 320ms ease, padding 320ms ease'; ribbon.style.opacity = '0'; ribbon.style.maxHeight = '0'; ribbon.style.marginTop = '0'; ribbon.style.padding = '0 10px'; after(340, () => ribbon.remove()); });
+        });
+      }
+      function runSteer(customUserText = STEER_USER) {
+        clearTimers(); highlightScenario('steer');
+        ensureMidSentence(() => {
+          state.phase = 'yielding'; state.targetGain = 0.08; state.targetUserEnv = 0.78; eyeRig.setMode('listening'); yieldBarsEl.dataset.phase = 'yielding'; setCue('Steering', 'cue', 'active');
+          setStatusPanel('BARGE-IN · STEER', 'Sustained speech crossed 350ms. Playback yields to 0%, unspoken tail exhales behind the hinge.'); placeHingeAndExhale();
+          const bargeEl = document.createElement('div'); bargeEl.className = 'msg-barge'; bargeEl.innerHTML = '<span class="msg-barge__tag">Steer</span><span class="barge-words"></span>'; threadEl.appendChild(bargeEl);
+          const wordsTarget = bargeEl.querySelector('.barge-words'); scrollThread();
+          const tokens = customUserText.split(' ');
+          tokens.forEach((tok, idx) => after(110 * idx, () => { wordsTarget.textContent += (idx ? ' ' : '') + tok; state.targetUserEnv = 0.45 + Math.random() * 0.45; setComposer(`Listening… <strong>"${wordsTarget.textContent}"</strong>`, 'stop'); scrollThread(); }));
+          const finishListenMs = tokens.length * 110 + 260;
+          after(finishListenMs, () => { state.targetUserEnv = 0; state.targetGain = 0; collapseExhaledToEllipsis(); eyeRig.setMode('steer_nod'); synth.cue('nod'); setCue('New direction', 'cue', 'active'); setComposer('Pivoting from hinge…', 'stop'); setStatusPanel('DOUBLE-TAKE NOD', 'Oko folds the exhaled tail into an ellipsis, nods once, and starts the steered answer.'); });
+          after(finishListenMs + 560, () => { mountOkoSpeech(STEER_REPLY, 0); enterSpeaking('Speaking the steered rollback steps immediately—thread height stays steady.'); });
+        });
+      }
+      function runAside() {
+        clearTimers(); highlightScenario('aside');
+        ensureMidSentence(() => {
+          state.phase = 'yielding'; state.targetGain = 0.05; state.targetUserEnv = 0.72; eyeRig.setMode('listening'); yieldBarsEl.dataset.phase = 'yielding'; setCue('Aside', 'cue', 'active');
+          setStatusPanel('HOLD & ASIDE', 'You asked a quick side question mid-explanation. Oko tucks the remaining sentences into a bookmark.');
+          const savedWords = state.activeSpeechText, savedIdx = Math.max(1, Math.min(state.wordIndex, state.words.length - 2)), remainingCount = state.words.length - savedIdx, nextSnippet = state.words.slice(savedIdx, savedIdx + 5).map(s => s.textContent.trim()).join(' ');
+          placeHingeAndExhale();
+          const bargeEl = document.createElement('div'); bargeEl.className = 'msg-barge'; bargeEl.innerHTML = '<span class="msg-barge__tag">Aside</span><span class="barge-words"></span>'; threadEl.appendChild(bargeEl);
+          const wordsTarget = bargeEl.querySelector('.barge-words'); scrollThread();
+          const tokens = ASIDE_USER.split(' ');
+          tokens.forEach((tok, idx) => after(105 * idx, () => { wordsTarget.textContent += (idx ? ' ' : '') + tok; state.targetUserEnv = 0.5 + Math.random() * 0.4; setComposer(`Listening… <strong>"${wordsTarget.textContent}"</strong>`, 'stop'); scrollThread(); }));
+          const doneMs = tokens.length * 105 + 240;
+          after(doneMs, () => {
+            state.targetUserEnv = 0; collapseExhaledToEllipsis(); eyeRig.setMode('steer_nod'); synth.cue('nod'); state.bookmark = { text: savedWords, resumeIndex: savedIdx };
+            const pill = document.createElement('div'); pill.className = 'bookmark-pill'; pill.id = 'active-bookmark';
+            pill.innerHTML = `<div class="bookmark-pill__meta"><span class="yield-ribbon__dot"></span><span>Paused at</span><span class="bookmark-pill__excerpt">“…${nextSnippet}”</span><span style="opacity:0.55">(${remainingCount}w)</span></div><button class="inline-action-btn" id="btn-resume-bookmark">Resume ↵</button>`;
+            threadEl.appendChild(pill); pill.querySelector('#btn-resume-bookmark').addEventListener('click', resumeFromBookmark); scrollThread();
+          });
+          after(doneMs + 480, () => { mountOkoSpeech(ASIDE_REPLY, 0); enterSpeaking('Answering your side question while the paused migration plan waits quietly in the bookmark pill.'); });
+        });
+      }
+      function resumeFromBookmark() {
+        if (!state.bookmark) return; clearTimers(); const { text, resumeIndex } = state.bookmark; state.bookmark = null;
+        const pill = document.getElementById('active-bookmark'); if (pill) pill.remove();
+        const resumeTag = document.createElement('div'); resumeTag.className = 'yield-ribbon'; resumeTag.innerHTML = `<div class="yield-ribbon__left"><span class="yield-ribbon__dot"></span><span class="yield-ribbon__text">Resuming paused thought from hinge</span></div>`; threadEl.appendChild(resumeTag);
+        mountOkoSpeech('…' + text.split(' ').slice(resumeIndex).join(' '), 0); enterSpeaking('Unfolded bookmark—continuing right where you paused Oko.');
+      }
+      function runCleanStop() {
+        clearTimers(); highlightScenario('stop'); if (state.phase === 'stopped') { startConversation(); return; }
+        const resumeText = state.activeSpeechText, resumeIdx = Math.max(1, Math.min(state.wordIndex, state.words.length - 1));
+        state.phase = 'stopped'; state.targetGain = 0; state.targetUserEnv = 0; eyeRig.setMode('paused'); synth.cue('stop'); yieldBarsEl.dataset.phase = 'stopped'; setCue('Stopped', 'cue', 'muted');
+        setComposer('Stopped — click Resume or Replay anytime', 'play'); setStatusPanel('CLEAN STOP', '35ms micro-fade prevents audio click. Two upright pause bars—never red—then a calm blink to idle.');
+        placeHingeAndExhale();
+        const ribbon = document.createElement('div'); ribbon.className = 'yield-ribbon';
+        ribbon.innerHTML = `<div class="yield-ribbon__left"><span class="yield-ribbon__dot" style="opacity:0.4"></span><span class="yield-ribbon__text">Stopped at hinge · unspoken words preserved</span></div><button class="inline-action-btn">Resume</button>`;
+        ribbon.querySelector('button').addEventListener('click', () => { ribbon.remove(); inhaleUnspokenTail(); state.activeSpeechText = resumeText; state.wordIndex = resumeIdx; enterSpeaking('Resumed smoothly from the exact stopped word.'); });
+        threadEl.appendChild(ribbon); scrollThread();
+        after(850, () => { if (state.phase === 'stopped') { eyeRig.setMode('idle'); setCue('', 'rest'); } });
+      }
+      function highlightScenario(name) { document.querySelectorAll('.scenario-btn').forEach(b => b.classList.toggle('is-active', b.dataset.scenario === name)); }
+      function beginManualHold() {
+        if (state.holdActive) return; if (state.phase === 'stopped' || state.phase === 'idle') { startConversation(); return; }
+        clearTimers(); state.holdActive = true; state.holdStart = performance.now(); holdPadEl.classList.add('is-holding');
+        state.phase = 'yielding'; state.targetGain = 0.20; state.targetUserEnv = 0.72; eyeRig.setMode('yielding'); yieldBarsEl.dataset.phase = 'yielding'; setCue('Listening', 'cue', 'active'); placeHingeAndExhale();
+        setComposer('Listening… release quickly to continue, or keep holding to steer', 'stop'); setStatusPanel('HOLDING · YIELDING', 'Audio ducked to 20%. Release before 350ms for backchannel, or hold past 350ms to steer.');
+      }
+      function endManualHold() {
+        if (!state.holdActive) return; const heldMs = performance.now() - state.holdStart; state.holdActive = false; holdPadEl.classList.remove('is-holding'); holdFillEl.style.width = '0%'; holdMeterEl.textContent = `${Math.round(heldMs)}ms`;
+        if (heldMs < 380) { state.targetUserEnv = 0; eyeRig.setMode('backchannel_nod'); synth.cue('nod'); setStatusPanel(`BACKCHANNEL (${Math.round(heldMs)}ms)`, 'Brief murmur detected (< 380ms). Micro-nod and seamless inhale resume.'); after(320, () => { inhaleUnspokenTail(); enterSpeaking(); }); }
+        else runSteer("Make that tighter—just the rollback commands.");
+      }
+      const btnMic = document.getElementById('btn-mic'), micLabel = document.getElementById('mic-label');
+      async function toggleMic() {
+        if (state.micActive) { state.micActive = false; if (state.micStream) state.micStream.getTracks().forEach(t => t.stop()); state.micStream = null; state.micAnalyser = null; btnMic.setAttribute('aria-pressed', 'false'); micLabel.textContent = 'Live Mic'; return; }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), AC = window.AudioContext || window.webkitAudioContext, actx = new AC(), src = actx.createMediaStreamSource(stream), analyser = actx.createAnalyser();
+          analyser.fftSize = 256; src.connect(analyser); state.micStream = stream; state.micAnalyser = analyser; state.micActive = true; state.micVoiceMs = 0; state.micSilenceMs = 0;
+          btnMic.setAttribute('aria-pressed', 'true'); micLabel.textContent = 'Mic Live'; setStatusPanel('LIVE MIC READY', 'Speak out loud while Oko is talking—short sounds duck & resume, longer speech steers.');
+        } catch (err) { micLabel.textContent = 'Mic Blocked'; after(1800, () => { micLabel.textContent = 'Live Mic'; }); }
+      }
+      const micBuf = new Uint8Array(128);
+      function pollMic(dtMs) {
+        if (!state.micActive || !state.micAnalyser) return; state.micAnalyser.getByteTimeDomainData(micBuf); let sum = 0;
+        for (let i = 0; i < micBuf.length; i++) { const v = (micBuf[i] - 128) / 128; sum += v * v; }
+        const voiceLevel = Math.min(1, Math.max(0, (Math.sqrt(sum / micBuf.length) - 0.025) * 9));
+        if (voiceLevel > 0.14) {
+          state.targetUserEnv = Math.max(0.35, voiceLevel); state.micVoiceMs += dtMs; state.micSilenceMs = 0;
+          if (state.phase === 'speaking' && state.micVoiceMs > 45) { state.phase = 'yielding'; state.targetGain = 0.2; eyeRig.setMode('yielding'); yieldBarsEl.dataset.phase = 'yielding'; setCue('Listening', 'cue', 'active'); placeHingeAndExhale(); }
+          else if (state.phase === 'yielding' && state.micVoiceMs > 420) { eyeRig.setMode('listening'); state.targetGain = 0.04; setCue('Steering', 'cue', 'active'); }
+        } else {
+          state.targetUserEnv = 0;
+          if (state.phase === 'yielding') {
+            state.micSilenceMs += dtMs;
+            if (state.micSilenceMs > 320) { const spokeMs = state.micVoiceMs; state.micVoiceMs = 0; state.micSilenceMs = 0; if (spokeMs < 420) { eyeRig.setMode('backchannel_nod'); after(300, () => { inhaleUnspokenTail(); enterSpeaking(); }); } else runSteer("Got it—let's jump straight to the rollback commands."); }
+          } else state.micVoiceMs = 0;
+        }
+      }
+      const scopeCanvas = document.getElementById('scope-canvas'), sctx = scopeCanvas.getContext('2d'), SCOPE_PTS = 160, gainHistory = new Array(SCOPE_PTS).fill(1), userHistory = new Array(SCOPE_PTS).fill(0), barEls = Array.from(yieldBarsEl.querySelectorAll('i'));
+      function drawScope() {
+        const w = scopeCanvas.width, h = scopeCanvas.height; sctx.clearRect(0, 0, w, h);
+        const dark = document.documentElement.dataset.theme === 'dark', gridCol = dark ? 'rgba(244,243,238,0.08)' : 'rgba(11,11,12,0.07)', okoCol = dark ? '#F4F3EE' : '#0B0B0C', userStroke = dark ? 'rgba(244,243,238,0.52)' : 'rgba(11,11,12,0.45)', userFill = dark ? 'rgba(244,243,238,0.10)' : 'rgba(11,11,12,0.08)';
+        const duckY = h - 14 - (h - 28) * 0.22; sctx.strokeStyle = gridCol; sctx.lineWidth = 1; sctx.setLineDash([4, 4]); sctx.beginPath(); sctx.moveTo(0, duckY); sctx.lineTo(w, duckY); sctx.stroke(); sctx.setLineDash([]);
+        sctx.beginPath(); for (let i = 0; i < SCOPE_PTS; i++) { const x = (i / (SCOPE_PTS - 1)) * w, y = h - 14 - userHistory[i] * (h - 28); if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y); }
+        sctx.strokeStyle = userStroke; sctx.lineWidth = 2; sctx.setLineDash([5, 4]); sctx.stroke(); sctx.setLineDash([]); sctx.lineTo(w, h - 14); sctx.lineTo(0, h - 14); sctx.closePath(); sctx.fillStyle = userFill; sctx.fill();
+        sctx.beginPath(); for (let i = 0; i < SCOPE_PTS; i++) { const x = (i / (SCOPE_PTS - 1)) * w, y = h - 14 - gainHistory[i] * (h - 28); if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y); }
+        sctx.strokeStyle = okoCol; sctx.lineWidth = 2.4; sctx.stroke();
+      }
+      let lastT = performance.now(), scopeAccum = 0;
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; pollMic(dt * 1000);
+        state.playbackGain += (state.targetGain - state.playbackGain) * (1 - Math.exp(-dt * (state.targetGain < state.playbackGain ? 18 : 6.5)));
+        const jitter = state.targetUserEnv > 0.1 ? (Math.sin(now * 0.022) * 0.14 + Math.cos(now * 0.037) * 0.09) : 0;
+        state.userEnv += (Math.max(0, Math.min(1, state.targetUserEnv + jitter)) - state.userEnv) * (1 - Math.exp(-dt * (state.targetUserEnv > state.userEnv ? 20 : 10)));
+        if (state.holdActive) {
+          const held = now - state.holdStart; holdFillEl.style.width = `${Math.min(100, (held / 750) * 100)}%`;
+          holdMeterEl.textContent = held < 380 ? `${Math.round(held)}ms · Duck` : `${Math.round(held)}ms · Steer`;
+          if (held >= 380 && eyeRig.mode === 'yielding') { eyeRig.setMode('listening'); state.targetGain = 0.05; setCue('Steering', 'cue', 'active'); }
+        }
+        if (state.phase === 'speaking' && state.wordIndex < state.words.length) {
+          state.wordTimer += dt; const currentWord = state.words[state.wordIndex]?.textContent || '', wordDur = Math.max(0.19, Math.min(0.42, 0.13 + currentWord.length * 0.024));
+          state.speakEnv += (Math.sin(Math.min(1, state.wordTimer / wordDur) * Math.PI) * (0.62 + ((state.wordIndex * 7) % 4) * 0.09) - state.speakEnv) * Math.min(1, dt * 18);
+          if (state.wordTimer >= wordDur) {
+            state.wordTimer = 0; if (state.words[state.wordIndex]) { state.words[state.wordIndex].classList.remove('is-upcoming', 'is-current'); state.words[state.wordIndex].classList.add('is-spoken'); }
+            state.wordIndex++;
+            if (state.wordIndex < state.words.length) { state.words[state.wordIndex].classList.remove('is-upcoming'); state.words[state.wordIndex].classList.add('is-current'); scrollThread(); }
+            else { state.phase = 'idle'; state.targetGain = 0; eyeRig.setMode('idle'); yieldBarsEl.dataset.phase = 'idle'; setCue('', 'rest'); setComposer('Done — click Replay or trigger any barge-in scenario', 'play'); setStatusPanel('DONE · IDLE', 'Turn completed cleanly. Click Replay Speech to test another mid-sentence interruption.'); }
+          }
+        } else state.speakEnv += (0 - state.speakEnv) * Math.min(1, dt * 12);
+        const effectiveSpeak = state.speakEnv * state.playbackGain;
+        for (let i = 0; i < 4; i++) { const wave = Math.sin(now * 0.011 + i * 1.15) * 0.5 + 0.5, okoH = effectiveSpeak * (0.55 + wave * 0.65), usrH = state.userEnv * (0.45 + (1 - wave) * 0.75); barEls[i].style.height = `${(3.5 + Math.min(1, i < 2 ? Math.max(okoH, usrH * 0.55) : Math.max(usrH, okoH * 0.85)) * 11.5).toFixed(1)}px`; }
+        eyeRig.step(dt, effectiveSpeak, state.userEnv); eyeRig.draw(); synth.update(state.speakEnv, state.playbackGain);
+        scopeAccum += dt;
+        if (scopeAccum >= 0.032) { scopeAccum = 0; gainHistory.shift(); gainHistory.push(state.playbackGain * (0.82 + state.speakEnv * 0.18)); userHistory.shift(); userHistory.push(state.userEnv); drawScope(); mGainEl.textContent = `${Math.round(state.playbackGain * 100)}%`; mEyesEl.textContent = eyeRig.mode.replace('_', ' '); }
+        requestAnimationFrame(tick);
+      }
+      const btnOpen = document.getElementById('btn-open-toggle');
+      function setIslandOpen(open) { islandEl.dataset.open = String(open); document.body.dataset.islandOpen = String(open); btnOpen.setAttribute('aria-pressed', String(open)); btnOpen.textContent = open ? 'Expanded' : 'Compact'; }
+      btnOpen.addEventListener('click', () => setIslandOpen(islandEl.dataset.open !== 'true'));
+      document.getElementById('island-eyes-btn').addEventListener('click', () => setIslandOpen(islandEl.dataset.open !== 'true'));
+      const btnSound = document.getElementById('btn-sound-toggle'); btnSound.addEventListener('click', () => { const on = synth.toggle(); btnSound.setAttribute('aria-pressed', String(on)); btnSound.textContent = on ? 'Audio: On' : 'Audio: Off'; });
+      const btnTheme = document.getElementById('btn-theme-toggle'); btnTheme.addEventListener('click', () => { const dark = document.documentElement.dataset.theme === 'dark'; document.documentElement.dataset.theme = dark ? 'light' : 'dark'; btnTheme.setAttribute('aria-pressed', String(!dark)); btnTheme.textContent = dark ? 'Dark Desk' : 'Light Desk'; });
+      btnMic.addEventListener('click', toggleMic); document.getElementById('btn-restart').addEventListener('click', startConversation);
+      composerBtnEl.addEventListener('click', () => { if (composerBtnEl.dataset.kind === 'stop') runCleanStop(); else startConversation(); });
+      document.querySelectorAll('.scenario-btn').forEach(btn => btn.addEventListener('click', () => { const s = btn.dataset.scenario; if (s === 'backchannel') runBackchannel(); else if (s === 'steer') runSteer(); else if (s === 'aside') runAside(); else if (s === 'stop') runCleanStop(); }));
+      holdPadEl.addEventListener('pointerdown', e => { e.preventDefault(); beginManualHold(); }); window.addEventListener('pointerup', endManualHold); window.addEventListener('pointercancel', endManualHold); window.addEventListener('blur', endManualHold);
+      window.addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); beginManualHold(); } else if (e.key === 'Escape') runCleanStop(); else if (e.key === '1') runBackchannel(); else if (e.key === '2') runSteer(); else if (e.key === '3') runAside(); else if (e.key === '4') runCleanStop(); else if (e.key.toLowerCase() === 'r' && state.bookmark) resumeFromBookmark(); });
+      window.addEventListener('keyup', e => { if (e.code === 'Space') endManualHold(); });
+      function updateClock() { document.getElementById('clock-label').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); }
+      updateClock(); setInterval(updateClock, 30000); startConversation(); requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

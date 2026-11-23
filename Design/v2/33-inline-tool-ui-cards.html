@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="v2-pillar" content="Composer & Conversation" />
+  <meta name="v2-title" content="Inline Tool Cards &amp; Expandable Proof Drawers" />
+  <meta name="v2-summary" content="Quiet, single-line execution receipts that breathe with live Oko telemetry and unfold in place into terminal logs, interactive file diffs, grounded web evidence, and spatial screen-action proofs." />
+  <title>Oko v2 — Inline Tool Cards &amp; Expandable Proof Drawers</title>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+      --s-ground: #000000; --s-ink: #F4F3EE; --s-ink-rgb: 244 243 238; --s-primary: rgba(244, 243, 238, 0.94); --s-secondary: rgba(244, 243, 238, 0.56); --s-quiet: rgba(244, 243, 238, 0.32);
+      --s-hair: rgba(244, 243, 238, 0.085); --s-hair-strong: rgba(244, 243, 238, 0.14); --s-card: rgba(244, 243, 238, 0.042); --s-card-hover: rgba(244, 243, 238, 0.068); --s-card-open: rgba(244, 243, 238, 0.055);
+      --s-well: rgba(0, 0, 0, 0.42); --s-key: rgba(244, 243, 238, 0.085); --s-pill: rgba(244, 243, 238, 0.075);
+      --s-warn: #F2B25C; --s-warn-bg: rgba(242, 178, 92, 0.10); --s-warn-hair: rgba(242, 178, 92, 0.28);
+      --s-bad: #FF6A6A; --s-bad-bg: rgba(255, 106, 106, 0.10); --s-bad-hair: rgba(255, 106, 106, 0.28);
+      --s-ok: #6FD89E; --s-ok-bg: rgba(111, 216, 158, 0.11);
+      --s-diff-add-bg: rgba(111, 216, 158, 0.095); --s-diff-add-hi: rgba(111, 216, 158, 0.24); --s-diff-del-bg: rgba(255, 106, 106, 0.095); --s-diff-del-hi: rgba(255, 106, 106, 0.24);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1); --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body[data-surface="panel"] {
+      --s-ground: #FBFAF7; --s-ink: #121211; --s-ink-rgb: 18 18 17; --s-primary: rgba(18, 18, 17, 0.92); --s-secondary: rgba(18, 18, 17, 0.56); --s-quiet: rgba(18, 18, 17, 0.36);
+      --s-hair: rgba(18, 18, 17, 0.085); --s-hair-strong: rgba(18, 18, 17, 0.15); --s-card: rgba(18, 18, 17, 0.032); --s-card-hover: rgba(18, 18, 17, 0.056); --s-card-open: rgba(18, 18, 17, 0.038);
+      --s-well: rgba(18, 18, 17, 0.038); --s-key: rgba(18, 18, 17, 0.07); --s-pill: rgba(18, 18, 17, 0.065);
+      --s-warn: #A3630C; --s-warn-bg: rgba(163, 99, 12, 0.085); --s-warn-hair: rgba(163, 99, 12, 0.28);
+      --s-bad: #BE3441; --s-bad-bg: rgba(190, 52, 65, 0.08); --s-bad-hair: rgba(190, 52, 65, 0.25);
+      --s-ok: #1E7A48; --s-ok-bg: rgba(30, 122, 72, 0.10);
+      --s-diff-add-bg: rgba(30, 122, 72, 0.08); --s-diff-add-hi: rgba(30, 122, 72, 0.19); --s-diff-del-bg: rgba(190, 52, 65, 0.08); --s-diff-del-hi: rgba(190, 52, 65, 0.19);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: var(--font-sans); background: #09090B; color: #F4F3EE; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .studio { display: grid; grid-template-columns: 272px 1fr; min-height: 100vh; }
+    .rail { background: #0D0D10; border-right: 1px solid rgba(244, 243, 238, 0.075); padding: 20px 16px; display: flex; flex-direction: column; gap: 18px; position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 10; }
+    .brand-lockup { display: flex; align-items: center; gap: 11px; }
+    .oko-eyes-badge { width: 32px; height: 32px; border-radius: 9px; background: #000; border: 1px solid rgba(244, 243, 238, 0.13); display: grid; place-items: center; flex-shrink: 0; }
+    .rail-head h1 { font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em; color: #F4F3EE; } .rail-head p { font-size: 11px; color: rgba(244, 243, 238, 0.44); margin-top: 2px; }
+    .rail-group { display: flex; flex-direction: column; gap: 7px; }
+    .rail-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(244, 243, 238, 0.36); padding-left: 4px; display: flex; align-items: center; justify-content: space-between; }
+    .seg-list { display: flex; flex-direction: column; gap: 3px; }
+    .seg-item { appearance: none; border: 1px solid transparent; background: transparent; color: inherit; text-align: left; padding: 8px 10px; border-radius: 9px; cursor: pointer; transition: background 150ms var(--ease-out), border-color 150ms var(--ease-out); }
+    .seg-item:hover { background: rgba(244, 243, 238, 0.045); } .seg-item.active { background: rgba(244, 243, 238, 0.085); border-color: rgba(244, 243, 238, 0.08); }
+    .seg-title { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 500; color: #F4F3EE; }
+    .seg-kbd { font-family: var(--font-mono); font-size: 10px; color: rgba(244, 243, 238, 0.35); }
+    .seg-sub { display: block; font-size: 11px; color: rgba(244, 243, 238, 0.44); margin-top: 2px; line-height: 1.35; }
+    .pill-toggle { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: 10px; background: rgba(244, 243, 238, 0.045); border: 1px solid rgba(244, 243, 238, 0.065); }
+    .pill-btn { appearance: none; border: none; background: transparent; color: rgba(244, 243, 238, 0.56); font-family: var(--font-sans); font-size: 11.5px; font-weight: 500; padding: 6px 8px; border-radius: 7px; cursor: pointer; transition: background 140ms var(--ease-out), color 140ms var(--ease-out); white-space: nowrap; }
+    .pill-btn:hover { color: rgba(244, 243, 238, 0.85); } .pill-btn.active { background: rgba(244, 243, 238, 0.13); color: #F4F3EE; }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .action-trigger { appearance: none; border: 1px solid rgba(244, 243, 238, 0.12); background: rgba(244, 243, 238, 0.06); color: #F4F3EE; font-family: var(--font-sans); font-size: 12px; font-weight: 500; padding: 8px 10px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: background 150ms var(--ease-out), transform 120ms var(--ease-out); }
+    .action-trigger:hover { background: rgba(244, 243, 238, 0.11); } .action-trigger:active { transform: scale(0.98); } .action-trigger.full { grid-column: 1 / -1; } .action-trigger svg { width: 13px; height: 13px; flex-shrink: 0; }
+    .rail-thesis { font-size: 11px; line-height: 1.5; color: rgba(244, 243, 238, 0.42); padding: 10px 11px; border-radius: 10px; background: rgba(244, 243, 238, 0.03); border: 1px solid rgba(244, 243, 238, 0.055); }
+    .rail-thesis strong { color: rgba(244, 243, 238, 0.78); font-weight: 500; }
+    .rail-foot { margin-top: auto; font-size: 11px; line-height: 1.5; color: rgba(244, 243, 238, 0.36); border-top: 1px solid rgba(244, 243, 238, 0.06); padding-top: 12px; }
+    .rail-foot kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; border-radius: 4px; background: rgba(244, 243, 238, 0.08); color: rgba(244, 243, 238, 0.65); }
+    .stage { position: relative; display: flex; justify-content: center; align-items: flex-start; padding: 0 32px 72px; overflow-x: hidden; background: radial-gradient(980px 540px at 50% -8%, rgba(116, 130, 158, 0.16), transparent 68%), linear-gradient(180deg, #16181E 0%, #0D0E12 100%); transition: background 260ms var(--ease-out); }
+    body[data-surface="panel"] .stage { background: radial-gradient(980px 540px at 50% 0%, rgba(255, 255, 255, 0.7), transparent 70%), linear-gradient(180deg, #ECEBE6 0%, #DFDDD5 100%); }
+    .desktop-backdrop { position: fixed; inset: 0 0 0 272px; pointer-events: none; overflow: hidden; }
+    .desktop-menubar { height: 32px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 500; color: rgba(244, 243, 238, 0.68); background: rgba(12, 13, 16, 0.36); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
+    body[data-surface="panel"] .desktop-menubar { color: rgba(18, 18, 17, 0.62); background: rgba(255, 255, 255, 0.45); border-bottom-color: rgba(18, 18, 17, 0.06); }
+    .menubar-left, .menubar-right { display: flex; gap: 14px; align-items: center; } .menubar-left .dim { opacity: 0.48; font-weight: 400; } .apple-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; opacity: 0.72; }
+    .desktop-window-ghost { width: 720px; height: 440px; margin: 92px auto 0; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.04); background: rgba(255, 255, 255, 0.015); padding: 16px 20px; }
+    body[data-surface="panel"] .desktop-window-ghost { display: none; }
+    .ghost-bar { display: flex; gap: 7px; margin-bottom: 24px; } .ghost-bar span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.07); }
+    .ghost-lines { display: flex; flex-direction: column; gap: 14px; } .ghost-line { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.03); } .ghost-line.w60 { width: 60%; } .ghost-line.w85 { width: 85%; } .ghost-line.w45 { width: 45%; }
+    .surface-wrap { position: relative; z-index: 2; width: 100%; display: flex; justify-content: center; }
+    .notch-shell { width: 520px; background: linear-gradient(180deg, #000000 0px, #000000 34px, rgba(5, 5, 7, 0.91) 100%); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); color: var(--s-primary); border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; box-shadow: 0 36px 96px rgba(0, 0, 0, 0.76), 0 0 0 0.5px rgba(255, 255, 255, 0.07); overflow: hidden; transition: width 240ms var(--ease-spring), background 240ms var(--ease-out), border-radius 240ms var(--ease-out), margin-top 240ms var(--ease-spring); }
+    body[data-surface="panel"] .notch-shell { width: 492px; margin-top: 52px; background: #FBFAF7; border-radius: 22px; box-shadow: 0 26px 68px rgba(18, 18, 17, 0.12), 0 0 0 1px rgba(18, 18, 17, 0.08); }
+    .notch-topband { height: 34px; display: grid; grid-template-columns: 1fr 164px 1fr; align-items: center; padding: 0 14px; }
+    body[data-surface="panel"] .notch-topband { height: 44px; grid-template-columns: auto 1fr auto; gap: 10px; padding: 0 18px; border-bottom: 1px solid var(--s-hair); }
+    .notch-camera { height: 24px; border-radius: 0 0 12px 12px; background: #000; } body[data-surface="panel"] .notch-camera { display: none; }
+    .notch-wing-left { display: flex; align-items: center; gap: 8px; } .notch-wing-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+    .live-state-pill { font-size: 11px; font-weight: 500; color: var(--s-secondary); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: color 180ms var(--ease-out); }
+    .live-state-pill[data-tone="warn"] { color: var(--s-warn); } .live-state-pill[data-tone="bad"] { color: var(--s-bad); }
+    .live-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.7; }
+    .live-state-pill[data-active="true"] .live-dot { opacity: 1; animation: pulseDot 1.2s ease-in-out infinite; }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 0.95; } 50% { transform: scale(1.45); opacity: 0.35; } }
+    .reader { padding: 16px 22px 22px; max-height: 74vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; scroll-behavior: smooth; }
+    .reader::-webkit-scrollbar { width: 5px; } .reader::-webkit-scrollbar-thumb { background: rgba(var(--s-ink-rgb) / 0.14); border-radius: 99px; }
+    .turn-user { display: flex; justify-content: flex-end; }
+    .user-bubble { max-width: 84%; padding: 9px 13px; border-radius: 15px 15px 4px 15px; background: rgba(var(--s-ink-rgb) / 0.085); color: var(--s-primary); font-size: 13.5px; line-height: 1.46; letter-spacing: -0.005em; }
+    .turn-assistant { display: flex; flex-direction: column; gap: 10px; }
+    .prose { font-size: 13.5px; line-height: 1.54; color: var(--s-primary); letter-spacing: -0.005em; }
+    .prose code { font-family: var(--font-mono); font-size: 12px; background: var(--s-key); padding: 1px 5px; border-radius: 5px; }
+    .prose-muted { font-size: 12px; color: var(--s-secondary); }
+    .tool-chain-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 9px; background: rgba(var(--s-ink-rgb) / 0.03); border: 1px solid var(--s-hair); font-size: 11.5px; color: var(--s-secondary); }
+    .chain-summary { display: inline-flex; align-items: center; gap: 7px; } .chain-dots { display: inline-flex; gap: 3px; }
+    .chain-dots span { width: 5px; height: 5px; border-radius: 50%; background: rgba(var(--s-ink-rgb) / 0.35); }
+    .chain-dots span.ok { background: var(--s-ok); } .chain-dots span.warn { background: var(--s-warn); } .chain-dots span.bad { background: var(--s-bad); } .chain-dots span.run { background: var(--s-primary); animation: pulseDot 1s infinite; }
+    .chain-actions { display: inline-flex; gap: 4px; }
+    .micro-btn { appearance: none; border: none; background: transparent; color: var(--s-secondary); font-family: var(--font-sans); font-size: 11px; font-weight: 500; padding: 3px 7px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background 120ms var(--ease-out), color 120ms var(--ease-out); }
+    .micro-btn:hover { background: rgba(var(--s-ink-rgb) / 0.075); color: var(--s-primary); } .micro-btn.is-active { background: rgba(var(--s-ink-rgb) / 0.11); color: var(--s-primary); } .micro-btn.is-ok { color: var(--s-ok); } .micro-btn svg { width: 11.5px; height: 11.5px; }
+    .tool-stack { display: flex; flex-direction: column; gap: 7px; }
+    .tool-card { position: relative; border-radius: 12px; background: var(--s-card); border: 1px solid var(--s-hair); overflow: hidden; transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out); animation: cardArrive 260ms var(--ease-spring) both; }
+    @keyframes cardArrive { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .tool-card:hover { border-color: var(--s-hair-strong); } .tool-card[data-open="true"] { background: var(--s-card-open); border-color: var(--s-hair-strong); }
+    .tool-card[data-status="awaiting"] { background: var(--s-warn-bg); border-color: var(--s-warn-hair); } .tool-card[data-status="unconfirmed"] { border-color: var(--s-warn-hair); }
+    .tool-card[data-status="failed"] { background: var(--s-bad-bg); border-color: var(--s-bad-hair); }
+    .tool-card[data-status="running"]::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1.5px; background: linear-gradient(90deg, transparent 0%, rgba(var(--s-ink-rgb) / 0.65) 50%, transparent 100%); background-size: 200% 100%; animation: sweepBar 1.35s linear infinite; z-index: 2; }
+    @keyframes sweepBar { from { background-position: 180% 0; } to { background-position: -180% 0; } }
+    .tool-head { width: 100%; appearance: none; border: none; background: transparent; color: inherit; font-family: inherit; text-align: left; padding: 8.5px 11px; display: flex; align-items: center; gap: 9px; cursor: pointer; transition: background 140ms var(--ease-out); }
+    .tool-head:hover { background: var(--s-card-hover); } .tool-head:focus-visible { outline: 1.5px solid rgba(var(--s-ink-rgb) / 0.45); outline-offset: -2px; border-radius: 11px; }
+    .tool-glyph { width: 22px; height: 22px; border-radius: 7px; background: rgba(var(--s-ink-rgb) / 0.065); display: grid; place-items: center; flex-shrink: 0; color: var(--s-primary); position: relative; }
+    .tool-card[data-status="awaiting"] .tool-glyph, .tool-card[data-status="unconfirmed"] .tool-glyph { background: var(--s-warn-bg); color: var(--s-warn); }
+    .tool-card[data-status="failed"] .tool-glyph { background: var(--s-bad-bg); color: var(--s-bad); }
+    .tool-glyph svg { width: 13px; height: 13px; }
+    .tool-card[data-status="running"] .tool-glyph::after { content: ""; position: absolute; inset: -1px; border-radius: 8px; border: 1.25px solid transparent; border-top-color: rgba(var(--s-ink-rgb) / 0.72); animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .tool-title-wrap { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; overflow: hidden; }
+    .tool-verb { font-size: 12.5px; color: var(--s-secondary); flex-shrink: 0; }
+    .tool-card[data-status="awaiting"] .tool-verb, .tool-card[data-status="unconfirmed"] .tool-verb { color: var(--s-warn); } .tool-card[data-status="failed"] .tool-verb { color: var(--s-bad); }
+    .tool-subject { font-size: 12.5px; font-weight: 500; color: var(--s-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tool-subject.is-mono { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: -0.01em; }
+    .tool-meta-cluster { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .proof-pill { font-family: var(--font-mono); font-size: 10.5px; line-height: 1; padding: 3.5px 6px; border-radius: 6px; background: var(--s-pill); color: var(--s-secondary); display: inline-flex; align-items: center; gap: 4px; }
+    .proof-pill.ok { color: var(--s-ok); background: var(--s-ok-bg); } .proof-pill.warn { color: var(--s-warn); background: var(--s-warn-bg); } .proof-pill.bad { color: var(--s-bad); background: var(--s-bad-bg); }
+    .diff-stat { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 10.5px; }
+    .diff-stat .add { color: var(--s-ok); } .diff-stat .del { color: var(--s-bad); }
+    .diff-bar { width: 24px; height: 4px; border-radius: 99px; background: rgba(var(--s-ink-rgb) / 0.10); overflow: hidden; display: flex; }
+    .diff-bar-add { background: var(--s-ok); height: 100%; } .diff-bar-del { background: var(--s-bad); height: 100%; }
+    .chevron { width: 14px; height: 14px; color: var(--s-quiet); transition: transform 220ms var(--ease-spring), color 150ms var(--ease-out); flex-shrink: 0; }
+    .tool-head:hover .chevron { color: var(--s-secondary); } .tool-card[data-open="true"] .chevron { transform: rotate(180deg); color: var(--s-secondary); }
+    .tool-drawer-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 260ms var(--ease-spring); }
+    .tool-card[data-open="true"] .tool-drawer-wrap { grid-template-rows: 1fr; } .tool-drawer-inner { overflow: hidden; }
+    .tool-drawer { border-top: 1px solid var(--s-hair); padding: 10px 11px 11px; display: flex; flex-direction: column; gap: 9px; }
+    .drawer-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .drawer-tabs { display: inline-flex; gap: 2px; padding: 2px; border-radius: 7px; background: rgba(var(--s-ink-rgb) / 0.045); }
+    .drawer-tab { appearance: none; border: none; background: transparent; color: var(--s-secondary); font-family: var(--font-sans); font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 5px; cursor: pointer; transition: background 120ms, color 120ms; }
+    .drawer-tab.active { background: rgba(var(--s-ink-rgb) / 0.11); color: var(--s-primary); }
+    .drawer-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid var(--s-hair); font-size: 11px; color: var(--s-quiet); }
+    .drawer-foot-actions { display: inline-flex; align-items: center; gap: 4px; }
+    .term-cmd-line { display: flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 11px; color: var(--s-secondary); padding: 5px 8px; border-radius: 7px; background: var(--s-well); border: 1px solid var(--s-hair); overflow-x: auto; }
+    .term-cmd-line .cwd { color: var(--s-quiet); } .term-cmd-line .cmd { color: var(--s-primary); white-space: nowrap; }
+    .term-log { font-family: var(--font-mono); font-size: 11px; line-height: 1.56; background: var(--s-well); border: 1px solid var(--s-hair); border-radius: 8px; padding: 8px 10px; max-height: 176px; overflow-y: auto; color: var(--s-secondary); }
+    .term-log::-webkit-scrollbar { width: 4px; height: 4px; } .term-log::-webkit-scrollbar-thumb { background: rgba(var(--s-ink-rgb) / 0.16); border-radius: 99px; }
+    .term-line { display: grid; grid-template-columns: 22px 1fr; gap: 8px; white-space: pre-wrap; word-break: break-word; }
+    .term-ln { color: var(--s-quiet); text-align: right; user-select: none; font-size: 10px; padding-top: 1px; }
+    .term-line.is-ok .term-txt { color: var(--s-ok); } .term-line.is-err .term-txt { color: var(--s-bad); } .term-line.is-warn .term-txt { color: var(--s-warn); } .term-line.is-hi .term-txt { color: var(--s-primary); }
+    .term-cursor-blink { display: inline-block; width: 6px; height: 12px; background: var(--s-primary); vertical-align: -2px; margin-left: 3px; animation: blink 0.9s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .approval-banner { display: flex; flex-direction: column; gap: 9px; } .approval-note { font-size: 12px; line-height: 1.45; color: var(--s-primary); } .approval-note strong { color: var(--s-warn); font-weight: 500; }
+    .approval-buttons { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn-primary, .btn-ghost { appearance: none; font-family: var(--font-sans); font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: opacity 140ms, background 140ms, transform 120ms; }
+    .btn-primary { border: none; background: var(--s-ink); color: var(--s-ground); } .btn-primary:hover { opacity: 0.9; } .btn-primary:active { transform: scale(0.98); }
+    .btn-ghost { border: 1px solid var(--s-hair-strong); background: transparent; color: var(--s-primary); } .btn-ghost:hover { background: rgba(var(--s-ink-rgb) / 0.06); } .btn-ghost.danger { color: var(--s-bad); border-color: var(--s-bad-hair); }
+    .diff-hunk { border-radius: 8px; border: 1px solid var(--s-hair); background: var(--s-well); overflow: hidden; } .diff-hunk.is-reverted { opacity: 0.52; }
+    .diff-hunk-head { display: flex; align-items: center; justify-content: space-between; padding: 4.5px 9px; background: rgba(var(--s-ink-rgb) / 0.035); border-bottom: 1px solid var(--s-hair); font-family: var(--font-mono); font-size: 10.5px; color: var(--s-quiet); }
+    .diff-lines { font-family: var(--font-mono); font-size: 11px; line-height: 1.54; overflow-x: auto; }
+    .diff-row { display: grid; grid-template-columns: 28px 28px 14px 1fr; padding: 0 8px; white-space: pre; }
+    .diff-row .ln { color: var(--s-quiet); font-size: 10px; text-align: right; padding-right: 7px; user-select: none; }
+    .diff-row .sig { user-select: none; color: var(--s-quiet); text-align: center; } .diff-row .code { color: var(--s-secondary); }
+    .diff-row.add { background: var(--s-diff-add-bg); } .diff-row.add .sig { color: var(--s-ok); } .diff-row.add .code { color: var(--s-primary); }
+    .diff-row.del { background: var(--s-diff-del-bg); } .diff-row.del .sig { color: var(--s-bad); } .diff-row.del .code { color: var(--s-primary); }
+    .diff-row mark.add-hi { background: var(--s-diff-add-hi); color: inherit; border-radius: 3px; padding: 0 2px; } .diff-row mark.del-hi { background: var(--s-diff-del-hi); color: inherit; border-radius: 3px; padding: 0 2px; }
+    .diff-split { display: grid; grid-template-columns: 1fr 1fr; font-family: var(--font-mono); font-size: 10.5px; line-height: 1.5; }
+    .diff-split-col { overflow-x: auto; border-right: 1px solid var(--s-hair); } .diff-split-col:last-child { border-right: none; }
+    .diff-split-row { display: grid; grid-template-columns: 24px 1fr; padding: 0 6px; white-space: pre; } .diff-split-row .ln { color: var(--s-quiet); font-size: 9.5px; }
+    .diff-split-row.del { background: var(--s-diff-del-bg); color: var(--s-primary); } .diff-split-row.add { background: var(--s-diff-add-bg); color: var(--s-primary); } .diff-split-row.ctx { color: var(--s-secondary); }
+    .query-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+    .q-chip { appearance: none; border: 1px solid var(--s-hair); background: rgba(var(--s-ink-rgb) / 0.03); color: var(--s-secondary); font-family: var(--font-mono); font-size: 10.5px; padding: 3.5px 8px; border-radius: 99px; cursor: pointer; transition: background 120ms, color 120ms, border-color 120ms; }
+    .q-chip:hover { color: var(--s-primary); } .q-chip.active { background: rgba(var(--s-ink-rgb) / 0.11); border-color: var(--s-hair-strong); color: var(--s-primary); }
+    .source-list { display: flex; flex-direction: column; gap: 6px; }
+    .source-item { padding: 8px 10px; border-radius: 9px; background: var(--s-well); border: 1px solid var(--s-hair); display: flex; flex-direction: column; gap: 4px; transition: border-color 140ms; }
+    .source-item:hover { border-color: var(--s-hair-strong); } .source-item.pinned { border-color: rgba(var(--s-ink-rgb) / 0.34); }
+    .source-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .source-domain { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--s-secondary); }
+    .domain-mark { width: 15px; height: 15px; border-radius: 4px; background: rgba(var(--s-ink-rgb) / 0.09); color: var(--s-primary); font-family: var(--font-mono); font-size: 9px; font-weight: 600; display: grid; place-items: center; }
+    .source-title { font-size: 12.5px; font-weight: 500; color: var(--s-primary); text-decoration: none; line-height: 1.35; } .source-title:hover { text-decoration: underline; }
+    .source-snippet { font-size: 11.5px; line-height: 1.48; color: var(--s-secondary); } .source-snippet em { font-style: normal; color: var(--s-primary); background: rgba(var(--s-ink-rgb) / 0.09); padding: 0 3px; border-radius: 3px; }
+    .screen-proof-grid { display: grid; grid-template-columns: 1fr 164px; gap: 10px; align-items: stretch; }
+    @media (max-width: 560px) { .screen-proof-grid { grid-template-columns: 1fr; } }
+    .step-rail { display: flex; flex-direction: column; gap: 3px; }
+    .step-item { appearance: none; border: 1px solid transparent; background: transparent; color: inherit; font-family: inherit; text-align: left; padding: 6px 8px; border-radius: 8px; display: grid; grid-template-columns: 16px 1fr auto; gap: 7px; align-items: center; cursor: pointer; transition: background 130ms, border-color 130ms; }
+    .step-item:hover { background: rgba(var(--s-ink-rgb) / 0.045); } .step-item.active { background: rgba(var(--s-ink-rgb) / 0.08); border-color: var(--s-hair-strong); }
+    .step-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--s-ok); justify-self: center; }
+    .step-item[data-step-outcome="unconfirmed"] .step-dot { background: var(--s-warn); } .step-item[data-step-outcome="failed"] .step-dot { background: var(--s-bad); }
+    .step-copy { font-size: 11.5px; line-height: 1.35; color: var(--s-primary); } .step-copy .v { color: var(--s-secondary); }
+    .step-copy .k { font-family: var(--font-mono); font-size: 10.5px; background: var(--s-key); padding: 0 4px; border-radius: 4px; }
+    .step-ax { display: block; font-family: var(--font-mono); font-size: 9.5px; color: var(--s-quiet); margin-top: 1px; } .step-ts { font-family: var(--font-mono); font-size: 10px; color: var(--s-quiet); }
+    .spatial-map { border-radius: 9px; background: var(--s-well); border: 1px solid var(--s-hair); padding: 8px; display: flex; flex-direction: column; justify-content: space-between; min-height: 146px; position: relative; overflow: hidden; }
+    .spatial-win-bar { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 9.5px; color: var(--s-quiet); margin-bottom: 6px; }
+    .spatial-dots { display: flex; gap: 3px; } .spatial-dots span { width: 5px; height: 5px; border-radius: 50%; background: rgba(var(--s-ink-rgb) / 0.16); }
+    .spatial-canvas-wrap { position: relative; flex: 1; border-radius: 6px; background: rgba(var(--s-ink-rgb) / 0.025); border: 1px solid var(--s-hair); overflow: hidden; }
+    .spatial-svg { width: 100%; height: 100%; display: block; } .spatial-coord { margin-top: 5px; font-family: var(--font-mono); font-size: 9.5px; color: var(--s-quiet); display: flex; justify-content: space-between; }
+    .composer-wrap { padding: 8px 12px 12px; border-top: 1px solid var(--s-hair); display: flex; flex-direction: column; gap: 7px; }
+    .quick-chips { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; } .quick-chips::-webkit-scrollbar { display: none; }
+    .quick-chip { appearance: none; border: 1px solid var(--s-hair); background: transparent; color: var(--s-secondary); font-family: var(--font-mono); font-size: 10.5px; padding: 3.5px 8px; border-radius: 99px; cursor: pointer; white-space: nowrap; transition: background 120ms, color 120ms; }
+    .quick-chip:hover { background: rgba(var(--s-ink-rgb) / 0.07); color: var(--s-primary); }
+    .composer { height: 40px; border-radius: 17px; background: rgba(var(--s-ink-rgb) / 0.08); padding: 0 7px 0 14px; display: flex; align-items: center; gap: 8px; }
+    .composer input { flex: 1; border: none; background: transparent; color: var(--s-primary); font-family: var(--font-sans); font-size: 13.5px; outline: none; } .composer input::placeholder { color: var(--s-quiet); }
+    .composer-send { width: 28px; height: 28px; border-radius: 50%; border: none; background: var(--s-ink); color: var(--s-ground); display: grid; place-items: center; cursor: pointer; transition: transform 120ms, opacity 120ms; }
+    .composer-send:hover { opacity: 0.88; } .composer-send:active { transform: scale(0.94); } .composer-send svg { width: 13px; height: 13px; }
+    body[data-motion="reduced"] *, body[data-motion="reduced"] *::before, body[data-motion="reduced"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    @media (max-width: 860px) { .studio { grid-template-columns: 1fr; } .rail { position: static; height: auto; border-right: none; border-bottom: 1px solid rgba(244, 243, 238, 0.08); } .desktop-backdrop { inset: 0; } .notch-shell { width: 100%; max-width: 520px; } }
+  </style>
+</head>
+<body data-surface="notch" data-motion="standard">
+  <div class="studio">
+    <aside class="rail">
+      <div class="brand-lockup"><div class="oko-eyes-badge"><canvas id="rail-eyes" width="44" height="44" style="width:22px;height:22px;"></canvas></div><div class="rail-head"><h1>Inline Tool Cards v2</h1><p>Composer &amp; Conversation · #33</p></div></div>
+      <div class="rail-thesis"><strong>Thesis:</strong> Tool execution stays a quiet 38px receipt until you want proof—then unfolds in place into live logs, revertible diffs, cited evidence, or spatial screen replays.</div>
+      <section class="rail-group">
+        <div class="rail-label">Scenarios</div>
+        <div class="seg-list" id="scenario-list">
+          <button class="seg-item active" data-scenario="full"><span class="seg-title">Full Agent Turn <span class="seg-kbd">1</span></span><span class="seg-sub">Search, file diff, terminal test, and screen action interleaved in one turn.</span></button>
+          <button class="seg-item" data-scenario="live"><span class="seg-title">Live Streaming Run <span class="seg-kbd">2</span></span><span class="seg-sub">Watch Oko’s eyes morph per tool as cards stream and settle in real time.</span></button>
+          <button class="seg-item" data-scenario="gates"><span class="seg-title">Approval, Warning &amp; Failure <span class="seg-kbd">3</span></span><span class="seg-sub">Interactive amber access gate, unconfirmed click, and retryable build failure.</span></button>
+          <button class="seg-item" data-scenario="catalog"><span class="seg-title">All 4 Archetypes Expanded <span class="seg-kbd">4</span></span><span class="seg-sub">Direct inspection of every proof drawer with live controls.</span></button>
+        </div>
+      </section>
+      <section class="rail-group"><div class="rail-label">Surface</div><div class="pill-toggle" id="surface-toggle"><button class="pill-btn active" data-surface="notch">Notch (520px)</button><button class="pill-btn" data-surface="panel">Side Panel</button></div></section>
+      <section class="rail-group"><div class="rail-label">Motion</div><div class="pill-toggle" id="motion-toggle"><button class="pill-btn active" data-motion="standard">Standard</button><button class="pill-btn" data-motion="reduced">Reduced</button></div></section>
+      <section class="rail-group">
+        <div class="rail-label">Quick Controls</div>
+        <div class="action-row">
+          <button class="action-trigger" id="expand-all-btn">Expand All</button><button class="action-trigger" id="collapse-all-btn">Collapse All</button>
+          <button class="action-trigger full" id="replay-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8a4.5 4.5 0 1 1 1.2 3.1"/><path d="M3.5 11.5V8.3h3.2"/></svg><span>Replay Scenario</span></button>
+        </div>
+      </section>
+      <footer class="rail-foot">Press <kbd>1</kbd>–<kbd>4</kbd> for scenarios, <kbd>E</kbd> to toggle drawers, or type <code>/expand</code>, <code>/replay</code> in the composer.</footer>
+    </aside>
+    <main class="stage">
+      <div class="desktop-backdrop" aria-hidden="true">
+        <div class="desktop-menubar"><div class="menubar-left"><span class="apple-dot"></span><span>Xcode</span><span class="dim">File</span><span class="dim">Edit</span><span class="dim">Product</span><span class="dim">Window</span></div><div class="menubar-right"><span>Wi-Fi</span><span>Sun 11:47 PM</span></div></div>
+        <div class="desktop-window-ghost"><div class="ghost-bar"><span></span><span></span><span></span></div><div class="ghost-lines"><div class="ghost-line w60"></div><div class="ghost-line w85"></div><div class="ghost-line w45"></div></div></div>
+      </div>
+      <div class="surface-wrap">
+        <div class="notch-shell">
+          <div class="notch-topband">
+            <div class="notch-wing-left"><canvas id="notch-eyes" width="56" height="36" style="width:28px;height:18px;"></canvas></div>
+            <div class="notch-camera" aria-hidden="true"></div>
+            <div class="notch-wing-right"><span class="live-state-pill" id="live-pill" data-tone="neutral" data-active="false"><span class="live-dot"></span><span id="live-pill-text">Ready</span></span></div>
+          </div>
+          <div class="reader" id="reader"></div>
+          <div class="composer-wrap">
+            <div class="quick-chips"><button class="quick-chip" data-cmd="/expand">/expand</button><button class="quick-chip" data-cmd="/collapse">/collapse</button><button class="quick-chip" data-cmd="/replay">/replay</button><button class="quick-chip" data-cmd="/panel">/panel</button></div>
+            <form class="composer" id="composer-form"><input id="composer-input" type="text" placeholder="Ask Oko, or type /expand, /collapse, /replay…" autocomplete="off" /><button class="composer-send" type="submit" aria-label="Send"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5V3.5"/><path d="M4.2 7.2 8 3.5l3.8 3.7"/></svg></button></form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script>
+    const eyeState = { mode: 'idle', pointerX: 0, pointerY: 0, blink: 0, nextBlink: performance.now() + 2800 };
+    window.addEventListener('pointermove', (e) => { eyeState.pointerX = (e.clientX / window.innerWidth - 0.5) * 2; eyeState.pointerY = (e.clientY / window.innerHeight - 0.5) * 2; });
+    function setOkoMood(mode, label, tone = 'neutral', active = false) { eyeState.mode = mode; const pill = document.getElementById('live-pill'), txt = document.getElementById('live-pill-text'); if (pill && txt) { pill.dataset.tone = tone; pill.dataset.active = active ? 'true' : 'false'; txt.textContent = label; } }
+    function drawEyeCanvas(canvas, now, isStaticBadge = false) {
+      const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height; ctx.clearRect(0, 0, w, h);
+      const isLightPanel = !isStaticBadge && document.body.dataset.surface === 'panel', reduced = document.body.dataset.motion === 'reduced', mode = isStaticBadge ? 'idle' : eyeState.mode;
+      let fillStyle = isLightPanel ? '#121211' : '#F4F3EE';
+      if (mode === 'awaiting') { const g = ctx.createLinearGradient(0, h, 0, 0); g.addColorStop(0, '#F2B25C'); g.addColorStop(0.75, isLightPanel ? '#A3630C' : '#F4F3EE'); fillStyle = g; }
+      else if (mode === 'failed') { const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#FF6A6A'); g.addColorStop(0.8, isLightPanel ? '#BE3441' : '#F4F3EE'); fillStyle = g; }
+      const cx = w / 2, cy = h / 2, t = now / 1000, eyeH = h * 0.54, eyeW = eyeH * 0.44, gap = eyeH * 0.94;
+      let openScale = 1;
+      if (!reduced && mode === 'idle') { if (now > eyeState.nextBlink) { eyeState.blink = now; eyeState.nextBlink = now + 2600 + Math.random() * 3400; } const bd = now - eyeState.blink; if (bd >= 0 && bd < 150) openScale = Math.max(0.08, Math.abs(Math.cos((bd / 150) * Math.PI))); }
+      const gx = reduced ? 0 : eyeState.pointerX * 2.2, gy = reduced ? 0 : eyeState.pointerY * 1.4;
+      ctx.fillStyle = fillStyle; ctx.strokeStyle = fillStyle; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (mode === 'terminal' && !reduced) { const lx = cx - gap * 0.5, rx = cx + gap * 0.5; ctx.lineWidth = Math.max(2.6, eyeW * 0.52); ctx.beginPath(); ctx.moveTo(lx - 4, cy - 5); ctx.lineTo(lx + 3, cy); ctx.lineTo(lx - 4, cy + 5); ctx.stroke(); ctx.globalAlpha = Math.sin(t * 7) > -0.2 ? 1 : 0.25; ctx.beginPath(); ctx.moveTo(rx - 4, cy + 5); ctx.lineTo(rx + 5, cy + 5); ctx.stroke(); ctx.globalAlpha = 1; return; }
+      if (mode === 'search' && !reduced) { const lx = cx - gap * 0.5 + Math.sin(t * 2.8) * 1.6, rx = cx + gap * 0.5 + Math.sin(t * 2.8) * 1.6; ctx.beginPath(); ctx.roundRect(lx - eyeW * 0.65, cy - 1.6, eyeW * 1.3, 3.2, 3); ctx.fill(); ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(rx, cy, eyeH * 0.34, 0, Math.PI * 2); ctx.stroke(); return; }
+      [-1, 1].forEach((side) => {
+        let x = cx + side * (gap * 0.5) + gx, y = cy + gy, wCur = eyeW, hCur = eyeH * openScale, tilt = side * 0.052;
+        if (mode === 'diff' && !reduced) { tilt = 0.22; x += Math.sin(t * 5.2) * 2.5; y += Math.cos(t * 5.2) * 1.4; }
+        else if (mode === 'screen' && !reduced) { y += 2.6 + Math.abs(Math.sin(t * 4)) * 1.6; hCur *= 0.84; }
+        else if (mode === 'awaiting' && !reduced) { y += Math.sin(t * 3.2) * 1.8; if (side === 1) hCur *= 1.12; }
+        else if (mode === 'failed') { hCur *= 0.55; tilt = -side * 0.24; }
+        else if (mode === 'done' && !reduced) y -= 1.2;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.beginPath(); ctx.roundRect(-wCur / 2, -hCur / 2, wCur, hCur, wCur / 2); ctx.fill(); ctx.restore();
+      });
+    }
+    function tickEyes(now) { const nc = document.getElementById('notch-eyes'), rc = document.getElementById('rail-eyes'); if (nc) drawEyeCanvas(nc, now, false); if (rc) drawEyeCanvas(rc, now, true); requestAnimationFrame(tickEyes); }
+    requestAnimationFrame(tickEyes);
+    const ICONS = {
+      terminal: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5 7 8l-3.5 3"/><path d="M8.5 11h4"/></svg>`,
+      diff: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5h5.2L13 5.8v7.7a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1Z"/><path d="M6.5 8.5h3"/><path d="M8 7v3"/></svg>`,
+      search: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.2" cy="7.2" r="4.2"/><path d="m10.4 10.4 2.8 2.8"/></svg>`,
+      screen: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.8 12.2 8.2 8.5 9l-1.7 3.6L4 2.8Z"/></svg>`,
+      chevron: `<svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 6.2 3.5 3.6 3.5-3.6"/></svg>`,
+      copy: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.6"/><path d="M10.5 5.5V4.2A1.2 1.2 0 0 0 9.3 3H4.2A1.2 1.2 0 0 0 3 4.2v5.1a1.2 1.2 0 0 0 1.2 1.2h1.3"/></svg>`,
+      check: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.4 3 3 6-6.4"/></svg>`,
+      replay: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8a4.5 4.5 0 1 1 1.2 3.1"/><path d="M3.5 11.5V8.3h3.2"/></svg>`,
+      revert: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h6a3 3 0 1 1 0 6H7.5"/><path d="M6.5 4 4 6.5 6.5 9"/></svg>`,
+      pin: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.8 2.8 13.2 6.2 10 9.4l-.6 2.8-2.4-2.4-3.2 3.2-.8-.8 3.2-3.2-2.4-2.4 2.8-.6 3.2-3.2Z"/></svg>`
+    };
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    const TERM_FAILED_INITIAL_LINES = [{ kind: 'dim', text: 'Building for debugging... (0.52s)' }, { kind: 'ok', text: '  ✓ testNotchRestWidthIsBare (0.03s)' }, { kind: 'err', text: '  ✗ testExpandedHeightClampsTo360pt — failed (0.08s)' }, { kind: 'err', text: '    XCTAssertEqual failed: ("384.0") is not equal to ("360.0")' }, { kind: 'warn', text: '    Sources/UI/NotchLayoutTests.swift:88 — composer padding counted twice' }, { kind: 'err', text: 'Executed 2 tests, with 1 failure (exit 1).' }];
+    const FIXTURES = {
+      searchAudio: { id: 'card-search-1', kind: 'search', status: 'done', verb: 'Searched', subject: 'AVAudioEngineConfigurationChange recovery macOS 15', duration: '640ms', queries: ['AVAudioEngineConfigurationChange recovery macOS 15', 'AVAudioEngine inputNode tap reset route change'], results: [
+        { id: 'r1', qIndex: 0, domain: 'developer.apple.com', mark: 'A', title: 'AVAudioEngineConfigurationChange Notification — Apple Developer', freshness: 'Apple Docs', url: 'https://developer.apple.com/documentation/avfaudio/avaudioengine/configurationchange', snippet: 'When the hardware route changes, the engine <em>stops automatically</em>. Re-install input taps with the <em>new hardware format</em> before calling start() again.' },
+        { id: 'r2', qIndex: 0, domain: 'forums.swift.org', mark: 'S', title: 'Safe AVAudioEngine restart on AirPods HFP switch without crash', freshness: 'Oct 2026', url: 'https://forums.swift.org', snippet: 'Calling <em>removeTap(onBus: 0)</em> followed by a 120 ms debounce prevents zero-sample-rate throws when Bluetooth switches profiles.' },
+        { id: 'r3', qIndex: 1, domain: 'github.com', mark: 'G', title: 'CoreAudio route-change guard in Swift 6 actor-isolated capture', freshness: 'Sep 2026', url: 'https://github.com', snippet: 'Snapshot the <em>captureGeneration</em> counter before suspension so stale configuration notifications cannot restart a stopped mic session.' }
+      ] },
+      diffMic: { id: 'card-diff-1', kind: 'diff', status: 'done', verb: 'Edited', subject: 'Sources/Voice/Capture/MicrophoneCapture.swift', shortFile: 'MicrophoneCapture.swift', hunks: [
+        { id: 'h1', header: '@@ -118,9 +118,16 @@ func handleConfigurationChange()', added: 10, removed: 3, reverted: false, rows: [
+          { old: 118, new: 118, type: 'ctx', text: '  private func handleConfigurationChange() {' },
+          { old: 119, new: '', type: 'del', text: '    logger.warning("Audio config changed; ending capture")' },
+          { old: 120, new: '', type: 'del', text: '    stopCapture(reason: .microphoneInterrupted)' },
+          { old: '', new: 119, type: 'add', text: '    let gen = <mark class="add-hi">captureGeneration</mark>' },
+          { old: '', new: 120, type: 'add', text: '    engine.inputNode.<mark class="add-hi">removeTap(onBus: 0)</mark>' },
+          { old: '', new: 121, type: 'add', text: '    recoveryTask?.cancel()' },
+          { old: '', new: 122, type: 'add', text: '    recoveryTask = Task { [weak self] in' },
+          { old: '', new: 123, type: 'add', text: '      try? await Task.sleep(for: <mark class="add-hi">.milliseconds(120)</mark>)' },
+          { old: '', new: 124, type: 'add', text: '      await self?.recoverIfCurrent(generation: gen)' },
+          { old: '', new: 125, type: 'add', text: '    }' },
+          { old: 121, new: 126, type: 'ctx', text: '  }' }
+        ] },
+        { id: 'h2', header: '@@ -149,5 +156,8 @@ private func installTap()', added: 4, removed: 1, reverted: false, rows: [
+          { old: 149, new: 156, type: 'ctx', text: '    let format = engine.inputNode.outputFormat(forBus: 0)' },
+          { old: 150, new: '', type: 'del', text: '    engine.inputNode.installTap(onBus: 0, bufferSize: 1024, format: format, block: onBuffer)' },
+          { old: '', new: 157, type: 'add', text: '    guard <mark class="add-hi">format.sampleRate &gt; 0</mark> else {' },
+          { old: '', new: 158, type: 'add', text: '      return stopCapture(reason: .invalidHardwareFormat)' },
+          { old: '', new: 159, type: 'add', text: '    }' },
+          { old: '', new: 160, type: 'add', text: '    engine.inputNode.installTap(onBus: 0, bufferSize: 1024, format: format, block: onBuffer)' }
+        ] }
+      ] },
+      termTest: { id: 'card-term-1', kind: 'terminal', status: 'done', verb: 'Ran', subject: 'swift test --filter MicrophoneCaptureTests', cwd: '~/Projects/mac-voice-companion', duration: '1.42s', exitCode: 0, lines: [{ kind: 'dim', text: 'Building for debugging... (0.68s)' }, { kind: 'hi', text: 'Test Suite "MicrophoneCaptureTests" started at 23:47:12.041' }, { kind: 'ok', text: '  ✓ testRouteChangeDebouncesAndReinstallsTap (0.14s)' }, { kind: 'ok', text: '  ✓ testStaleGenerationIgnoredAfterStop (0.04s)' }, { kind: 'ok', text: '  ✓ testZeroSampleRateFailsTruthfully (0.02s)' }, { kind: 'ok', text: '  ✓ testBluetoothProfileSwitchPreservesStream (0.19s)' }, { kind: 'hi', text: 'Executed 4 tests, with 0 failures in 0.39s.' }] },
+      screenLinear: { id: 'card-screen-1', kind: 'screen', status: 'done', verb: 'Acted in', subject: 'Linear · Marked OKO-142 Ready for QA', app: 'Linear', steps: [{ id: 's1', verb: 'Opened', target: 'Linear', ax: 'NSRunningApplication', ts: '+0.0s', outcome: 'done', x: 24, y: 22 }, { id: 's2', verb: 'Pressed', key: '⌘K', target: 'Command menu', ax: 'AXSheet "Quick Actions"', ts: '+0.3s', outcome: 'done', x: 50, y: 34 }, { id: 's3', verb: 'Typed', quote: 'OKO-142', key: '↵', ax: 'AXTextField "Search"', ts: '+0.7s', outcome: 'done', x: 52, y: 42 }, { id: 's4', verb: 'Clicked', target: 'Status → Ready for QA', ax: 'AXMenuButton "Status"', ts: '+1.2s', outcome: 'done', x: 78, y: 66 }] },
+      termApproval: { id: 'card-term-approve', kind: 'terminal', status: 'awaiting', verb: 'Needs approval', subject: 'rm -rf .build && swift build -c release', cwd: '~/Projects/mac-voice-companion', reason: 'This clears the local Swift build cache (412 MB) and compiles a fresh Release binary.', duration: 'waiting', exitCode: null, linesAfterApprove: [{ kind: 'dim', text: 'Removed .build (412 MB freed)' }, { kind: 'dim', text: 'Compiling OkoCore (18 Swift files)...' }, { kind: 'dim', text: 'Linking Oko.app (arm64-apple-macosx15.0)...' }, { kind: 'ok', text: 'Build complete! (4.82s)' }] },
+      screenWarn: { id: 'card-screen-warn', kind: 'screen', status: 'unconfirmed', verb: 'Unconfirmed in', subject: 'Slack · Click on “Send” couldn’t be verified', app: 'Slack', steps: [{ id: 'sw1', verb: 'Opened', target: 'Slack', ax: 'AXWindow "#oko-releases"', ts: '+0.0s', outcome: 'done', x: 26, y: 26 }, { id: 'sw2', verb: 'Typed', quote: 'Audio recovery patch is green.', ax: 'AXTextArea "Message"', ts: '+0.5s', outcome: 'done', x: 46, y: 74 }, { id: 'sw3', verb: 'Click unconfirmed on', target: 'Send button', ax: 'AXButton (occluded by popover)', ts: '+0.9s', outcome: 'unconfirmed', x: 84, y: 78 }] },
+      termFailed: { id: 'card-term-fail', kind: 'terminal', status: 'failed', verb: 'Failed', subject: 'swift test --filter NotchLayoutTests', cwd: '~/Projects/mac-voice-companion', duration: '0.94s', exitCode: 1, lines: [...TERM_FAILED_INITIAL_LINES], linesOnRetry: [{ kind: 'dim', text: 'Re-running after clamping reader bottom inset...' }, { kind: 'ok', text: '  ✓ testNotchRestWidthIsBare (0.02s)' }, { kind: 'ok', text: '  ✓ testExpandedHeightClampsTo360pt (0.04s)' }, { kind: 'hi', text: 'Executed 2 tests, with 0 failures in 0.06s.' }] }
+    };
+    const liveFixtures = {}, appState = { scenario: 'full', surface: 'notch', motion: 'standard', openCards: new Set(), diffMode: {}, termFilter: {}, searchQuery: {}, pinnedSources: new Set(['r1']), activeStep: {}, timers: [] };
+    function clearTimers() { appState.timers.forEach(clearTimeout); appState.timers = []; }
+    function renderTerminalCard(data, isOpen) {
+      const filter = appState.termFilter[data.id] || 'all', lines = data.lines || [], visibleLines = filter === 'errors' ? lines.filter((l) => l.kind === 'err' || l.kind === 'warn') : lines;
+      const pillHtml = data.status === 'running' ? `<span class="proof-pill">running…</span>` : data.status === 'awaiting' ? `<span class="proof-pill warn">approval</span>` : data.status === 'failed' ? `<span class="proof-pill bad">exit ${data.exitCode ?? 1}</span>` : `<span class="proof-pill">${esc(data.duration)}</span><span class="proof-pill ok">exit 0</span>`;
+      let drawerBody = '';
+      if (data.status === 'awaiting') {
+        drawerBody = `<div class="term-cmd-line"><span class="cwd">${esc(data.cwd)} $</span><span class="cmd">${esc(data.subject)}</span></div><div class="approval-banner"><div class="approval-note"><strong>Permission needed:</strong> ${esc(data.reason)}</div><div class="approval-buttons"><button class="btn-primary js-approve-cmd" data-id="${data.id}">Allow once</button><button class="btn-ghost js-approve-cmd" data-id="${data.id}">Allow for project</button><button class="btn-ghost danger js-deny-cmd" data-id="${data.id}">Skip</button></div></div>`;
+      } else {
+        const hasErrors = lines.some((l) => l.kind === 'err' || l.kind === 'warn');
+        drawerBody = `<div class="drawer-bar"><div class="term-cmd-line" style="flex:1;"><span class="cwd">${esc(data.cwd)} $</span><span class="cmd">${esc(data.subject)}</span></div>${hasErrors ? `<div class="drawer-tabs"><button class="drawer-tab ${filter === 'all' ? 'active' : ''} js-term-filter" data-id="${data.id}" data-filter="all">All (${lines.length})</button><button class="drawer-tab ${filter === 'errors' ? 'active' : ''} js-term-filter" data-id="${data.id}" data-filter="errors">Issues</button></div>` : ''}</div><div class="term-log">${visibleLines.map((l, i) => `<div class="term-line is-${l.kind}"><span class="term-ln">${i + 1}</span><span class="term-txt">${esc(l.text)}${data.status === 'running' && i === visibleLines.length - 1 ? '<span class="term-cursor-blink"></span>' : ''}</span></div>`).join('')}</div><div class="drawer-foot"><span>${data.status === 'running' ? 'Streaming stdout…' : `Finished in ${esc(data.duration)}`}</span><div class="drawer-foot-actions"><button class="micro-btn js-copy-text" data-copy="${esc(data.subject)}">${ICONS.copy}<span>Command</span></button><button class="micro-btn js-copy-text" data-copy="${esc(lines.map(l => l.text).join('\n'))}">${ICONS.copy}<span>Output</span></button>${data.status === 'failed' ? `<button class="micro-btn js-retry-term" data-id="${data.id}">${ICONS.replay}<span>Fix &amp; Retry</span></button>` : `<button class="micro-btn js-rerun-term" data-id="${data.id}">${ICONS.replay}<span>Re-run</span></button>`}</div></div>`;
+      }
+      return `<div class="tool-card" data-card-id="${data.id}" data-kind="terminal" data-status="${data.status}" data-open="${isOpen}"><button class="tool-head js-toggle-card" data-id="${data.id}" aria-expanded="${isOpen}"><span class="tool-glyph">${ICONS.terminal}</span><span class="tool-title-wrap"><span class="tool-verb">${esc(data.verb)}</span><span class="tool-subject is-mono">${esc(data.subject)}</span></span><span class="tool-meta-cluster">${pillHtml}${ICONS.chevron}</span></button><div class="tool-drawer-wrap"><div class="tool-drawer-inner"><div class="tool-drawer">${drawerBody}</div></div></div></div>`;
+    }
+    function renderDiffCard(data, isOpen) {
+      const mode = appState.diffMode[data.id] || 'unified', totalAdd = data.hunks.reduce((a, h) => a + (h.reverted ? 0 : h.added), 0), totalDel = data.hunks.reduce((a, h) => a + (h.reverted ? 0 : h.removed), 0), addPct = Math.round((totalAdd / Math.max(1, totalAdd + totalDel)) * 100);
+      const hunksHtml = data.hunks.map((h) => {
+        const body = mode === 'unified'
+          ? `<div class="diff-lines">${h.rows.map((r) => `<div class="diff-row ${r.type}"><span class="ln">${r.old}</span><span class="ln">${r.new}</span><span class="sig">${r.type === 'add' ? '+' : r.type === 'del' ? '−' : ' '}</span><span class="code">${r.text}</span></div>`).join('')}</div>`
+          : `<div class="diff-split"><div class="diff-split-col">${h.rows.filter((r) => r.type !== 'add').map((r) => `<div class="diff-split-row ${r.type}"><span class="ln">${r.old}</span><span>${r.text}</span></div>`).join('')}</div><div class="diff-split-col">${h.rows.filter((r) => r.type !== 'del').map((r) => `<div class="diff-split-row ${r.type}"><span class="ln">${r.new}</span><span>${r.text}</span></div>`).join('')}</div></div>`;
+        return `<div class="diff-hunk ${h.reverted ? 'is-reverted' : ''}"><div class="diff-hunk-head"><span>${esc(h.header)}</span><button class="micro-btn js-revert-hunk" data-card="${data.id}" data-hunk="${h.id}">${ICONS.revert}<span>${h.reverted ? 'Re-apply' : 'Revert hunk'}</span></button></div>${body}</div>`;
+      }).join('');
+      return `<div class="tool-card" data-card-id="${data.id}" data-kind="diff" data-status="${data.status}" data-open="${isOpen}"><button class="tool-head js-toggle-card" data-id="${data.id}" aria-expanded="${isOpen}"><span class="tool-glyph">${ICONS.diff}</span><span class="tool-title-wrap"><span class="tool-verb">${esc(data.verb)}</span><span class="tool-subject is-mono">${esc(data.shortFile)}</span></span><span class="tool-meta-cluster"><span class="diff-stat"><span class="add">+${totalAdd}</span><span class="del">−${totalDel}</span><span class="diff-bar"><span class="diff-bar-add" style="width:${addPct}%"></span><span class="diff-bar-del" style="width:${100 - addPct}%"></span></span></span>${ICONS.chevron}</span></button><div class="tool-drawer-wrap"><div class="tool-drawer-inner"><div class="tool-drawer"><div class="drawer-bar"><span class="prose-muted" style="font-family:var(--font-mono);font-size:10.5px;">${esc(data.subject)}</span><div class="drawer-tabs"><button class="drawer-tab ${mode === 'unified' ? 'active' : ''} js-diff-mode" data-id="${data.id}" data-mode="unified">Unified</button><button class="drawer-tab ${mode === 'split' ? 'active' : ''} js-diff-mode" data-id="${data.id}" data-mode="split">Split</button></div></div>${hunksHtml}<div class="drawer-foot"><span>${data.hunks.length} hunks · Swift 6</span><div class="drawer-foot-actions"><button class="micro-btn js-copy-text" data-copy="${esc(data.subject)}">${ICONS.copy}<span>Copy path</span></button></div></div></div></div></div></div>`;
+    }
+    function renderSearchCard(data, isOpen) {
+      const activeQ = appState.searchQuery[data.id] ?? -1, filtered = activeQ === -1 ? data.results : data.results.filter((r) => r.qIndex === activeQ);
+      return `<div class="tool-card" data-card-id="${data.id}" data-kind="search" data-status="${data.status}" data-open="${isOpen}"><button class="tool-head js-toggle-card" data-id="${data.id}" aria-expanded="${isOpen}"><span class="tool-glyph">${ICONS.search}</span><span class="tool-title-wrap"><span class="tool-verb">${esc(data.verb)}</span><span class="tool-subject">${esc(data.subject)}</span></span><span class="tool-meta-cluster"><span class="proof-pill">${data.results.length} sources</span><span class="proof-pill">${esc(data.duration)}</span>${ICONS.chevron}</span></button><div class="tool-drawer-wrap"><div class="tool-drawer-inner"><div class="tool-drawer"><div class="query-chips"><button class="q-chip ${activeQ === -1 ? 'active' : ''} js-search-q" data-id="${data.id}" data-q="-1">All (${data.results.length})</button>${data.queries.map((q, idx) => `<button class="q-chip ${activeQ === idx ? 'active' : ''} js-search-q" data-id="${data.id}" data-q="${idx}">“${esc(q.slice(0, 34))}${q.length > 34 ? '…' : ''}”</button>`).join('')}</div><div class="source-list">${filtered.map((r) => { const pinned = appState.pinnedSources.has(r.id); return `<div class="source-item ${pinned ? 'pinned' : ''}"><div class="source-top"><span class="source-domain"><span class="domain-mark">${esc(r.mark)}</span><span>${esc(r.domain)}</span><span>·</span><span>${esc(r.freshness)}</span></span><button class="micro-btn ${pinned ? 'is-active' : ''} js-pin-source" data-src="${r.id}">${ICONS.pin}<span>${pinned ? 'Pinned' : 'Pin'}</span></button></div><a class="source-title" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)} ↗</a><div class="source-snippet">${r.snippet}</div></div>`; }).join('')}</div></div></div></div></div>`;
+    }
+    function renderScreenCard(data, isOpen) {
+      const activeIdx = appState.activeStep[data.id] ?? (data.steps.length - 1), cur = data.steps[activeIdx] || data.steps[0], verifiedCount = data.steps.filter((s) => s.outcome === 'done').length;
+      const pillClass = data.status === 'unconfirmed' ? 'warn' : data.status === 'failed' ? 'bad' : 'ok', pathD = data.steps.slice(0, activeIdx + 1).map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' '), ringColor = cur.outcome === 'unconfirmed' ? 'var(--s-warn)' : cur.outcome === 'failed' ? 'var(--s-bad)' : 'var(--s-ok)';
+      return `<div class="tool-card" data-card-id="${data.id}" data-kind="screen" data-status="${data.status}" data-open="${isOpen}"><button class="tool-head js-toggle-card" data-id="${data.id}" aria-expanded="${isOpen}"><span class="tool-glyph">${ICONS.screen}</span><span class="tool-title-wrap"><span class="tool-verb">${esc(data.verb)}</span><span class="tool-subject">${esc(data.subject)}</span></span><span class="tool-meta-cluster"><span class="proof-pill ${pillClass}">${verifiedCount}/${data.steps.length} verified</span>${ICONS.chevron}</span></button><div class="tool-drawer-wrap"><div class="tool-drawer-inner"><div class="tool-drawer"><div class="screen-proof-grid"><div class="step-rail">${data.steps.map((s, idx) => `<button class="step-item ${idx === activeIdx ? 'active' : ''} js-pick-step" data-id="${data.id}" data-idx="${idx}" data-step-outcome="${s.outcome}"><span class="step-dot"></span><span class="step-copy"><span class="v">${esc(s.verb)}</span> ${s.quote ? `“${esc(s.quote)}”` : ''}${s.target ? `<span>${esc(s.target)}</span>` : ''}${s.key ? ` <span class="k">${esc(s.key)}</span>` : ''}<span class="step-ax">${esc(s.ax)}</span></span><span class="step-ts">${esc(s.ts)}</span></button>`).join('')}</div><div class="spatial-map"><div class="spatial-win-bar"><span class="spatial-dots"><span></span><span></span><span></span></span><span>${esc(data.app)}</span></div><div class="spatial-canvas-wrap"><svg class="spatial-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="6" y="10" width="88" height="10" rx="2" fill="currentColor" opacity="0.06"/><rect x="6" y="26" width="24" height="64" rx="2" fill="currentColor" opacity="0.04"/><rect x="34" y="26" width="60" height="24" rx="2" fill="currentColor" opacity="0.045"/><rect x="34" y="55" width="60" height="35" rx="2" fill="currentColor" opacity="0.035"/><path d="${pathD}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2.5 2.5" opacity="0.45"/>${data.steps.map((s, i) => `<circle cx="${s.x}" cy="${s.y}" r="${i === activeIdx ? 3.2 : 1.8}" fill="${i === activeIdx ? ringColor : 'currentColor'}" opacity="${i <= activeIdx ? 0.9 : 0.22}"/>`).join('')}<circle cx="${cur.x}" cy="${cur.y}" r="8" fill="none" stroke="${ringColor}" stroke-width="1.2" opacity="0.55"/></svg></div><div class="spatial-coord"><span>Step ${activeIdx + 1}/${data.steps.length}</span><span>(${cur.x * 12}, ${cur.y * 8})</span></div></div></div><div class="drawer-foot"><span>AX accessibility verification</span><div class="drawer-foot-actions"><button class="micro-btn js-replay-steps" data-id="${data.id}">${ICONS.replay}<span>Replay path</span></button></div></div></div></div></div></div>`;
+    }
+    function renderCard(data) { const isOpen = appState.openCards.has(data.id); if (data.kind === 'terminal') return renderTerminalCard(data, isOpen); if (data.kind === 'diff') return renderDiffCard(data, isOpen); if (data.kind === 'search') return renderSearchCard(data, isOpen); if (data.kind === 'screen') return renderScreenCard(data, isOpen); return ''; }
+    const reader = document.getElementById('reader');
+    function getActiveCardList() { if (appState.scenario === 'live') return Object.values(liveFixtures); if (appState.scenario === 'full' || appState.scenario === 'catalog') return [FIXTURES.searchAudio, FIXTURES.diffMic, FIXTURES.termTest, FIXTURES.screenLinear]; if (appState.scenario === 'gates') return [FIXTURES.termApproval, FIXTURES.screenWarn, FIXTURES.termFailed]; return []; }
+    function renderFullScenario() {
+      setOkoMood('idle', '4 tools · 3.3s', 'neutral', false);
+      const cards = [FIXTURES.searchAudio, FIXTURES.diffMic, FIXTURES.termTest, FIXTURES.screenLinear], allOpen = cards.every((c) => appState.openCards.has(c.id));
+      reader.innerHTML = `<div class="turn-user"><div class="user-bubble">Fix the Bluetooth route-change mic drop, run the capture tests, and mark OKO-142 ready for QA in Linear.</div></div><div class="turn-assistant"><div class="tool-chain-bar"><span class="chain-summary"><span class="chain-dots"><span class="ok"></span><span class="ok"></span><span class="ok"></span><span class="ok"></span></span><span>4 steps completed · 3.3s</span></span><span class="chain-actions"><button class="micro-btn js-toggle-all">${allOpen ? 'Collapse all' : 'Inspect all'}</button></span></div><div class="prose">Checked Apple’s <code>AVAudioEngineConfigurationChange</code> guidance and patched <code>MicrophoneCapture.swift</code> to remove the stale input tap and debounce recovery by 120 ms:</div><div class="tool-stack">${renderCard(FIXTURES.searchAudio)}${renderCard(FIXTURES.diffMic)}</div><div class="prose">All four capture tests pass, and Linear ticket <strong>OKO-142</strong> is now in Ready for QA.</div><div class="tool-stack">${renderCard(FIXTURES.termTest)}${renderCard(FIXTURES.screenLinear)}</div></div>`;
+    }
+    function renderGatesScenario() {
+      if (FIXTURES.termApproval.status === 'awaiting') setOkoMood('awaiting', 'Needs approval', 'warn', true); else if (FIXTURES.termFailed.status === 'failed') setOkoMood('failed', '1 test failed', 'bad', false); else setOkoMood('done', 'All resolved', 'neutral', false);
+      reader.innerHTML = `<div class="turn-user"><div class="user-bubble">Do a clean release build, post the update in Slack, and run the notch layout tests.</div></div><div class="turn-assistant"><div class="prose">Before wiping <code>.build</code>, Oko paused for your confirmation. Meanwhile, the Slack click was occluded and one layout test failed—both are inspectable below:</div><div class="tool-stack">${renderCard(FIXTURES.termApproval)}${renderCard(FIXTURES.screenWarn)}${renderCard(FIXTURES.termFailed)}</div></div>`;
+    }
+    function renderCatalogScenario() { setOkoMood('idle', '4 archetypes', 'neutral', false); reader.innerHTML = `<div class="turn-assistant"><div class="prose-muted">All four v2 inline tool cards expanded for direct comparison — try switching Diff to Split, reverting a hunk, pinning a source, or clicking steps in the Screen Action proof map.</div><div class="tool-stack">${renderCard(FIXTURES.termTest)}${renderCard(FIXTURES.diffMic)}${renderCard(FIXTURES.searchAudio)}${renderCard(FIXTURES.screenLinear)}</div></div>`; }
+    function rerenderLiveCard(id) { const data = liveFixtures[id], el = reader.querySelector(`[data-card-id="${id}"]`); if (data && el) el.outerHTML = renderCard(data); }
+    function runLiveScenario() {
+      clearTimers(); appState.openCards.clear(); Object.keys(liveFixtures).forEach((k) => delete liveFixtures[k]);
+      reader.innerHTML = `<div class="turn-user"><div class="user-bubble">Fix the Bluetooth route-change mic drop, run the capture tests, and mark OKO-142 ready for QA.</div></div><div class="turn-assistant" id="live-stream-root"></div>`;
+      const root = document.getElementById('live-stream-root'), liveSearch = { ...FIXTURES.searchAudio, id: 'live-search', status: 'running', verb: 'Searching' };
+      liveFixtures['live-search'] = liveSearch; setOkoMood('search', 'Searching docs…', 'neutral', true); root.innerHTML = `<div class="tool-stack" id="live-stack">${renderCard(liveSearch)}</div>`;
+      appState.timers.push(setTimeout(() => {
+        liveSearch.status = 'done'; liveSearch.verb = 'Searched'; const stack = document.getElementById('live-stack'); if (!stack) return; rerenderLiveCard('live-search');
+        const liveDiff = { ...FIXTURES.diffMic, id: 'live-diff', status: 'running', verb: 'Editing', hunks: FIXTURES.diffMic.hunks.map((h) => ({ ...h })) }; liveFixtures['live-diff'] = liveDiff; setOkoMood('diff', 'Editing Swift…', 'neutral', true); stack.insertAdjacentHTML('beforeend', renderCard(liveDiff));
+        appState.timers.push(setTimeout(() => {
+          liveDiff.status = 'done'; liveDiff.verb = 'Edited'; rerenderLiveCard('live-diff');
+          const liveTerm = { ...FIXTURES.termTest, id: 'live-term', status: 'running', verb: 'Running', lines: [] }; liveFixtures['live-term'] = liveTerm; appState.openCards.add('live-term'); setOkoMood('terminal', 'Running tests…', 'neutral', true); stack.insertAdjacentHTML('beforeend', renderCard(liveTerm));
+          FIXTURES.termTest.lines.forEach((line, idx) => appState.timers.push(setTimeout(() => { liveTerm.lines.push(line); if (idx === FIXTURES.termTest.lines.length - 1) { liveTerm.status = 'done'; liveTerm.verb = 'Ran'; } rerenderLiveCard('live-term'); reader.scrollTop = reader.scrollHeight; }, 260 * (idx + 1))));
+          appState.timers.push(setTimeout(() => {
+            appState.openCards.delete('live-term'); rerenderLiveCard('live-term'); setOkoMood('screen', 'Acting in Linear…', 'neutral', true);
+            const liveScreen = { ...FIXTURES.screenLinear, id: 'live-screen', status: 'running', verb: 'Acting in' }; liveFixtures['live-screen'] = liveScreen; stack.insertAdjacentHTML('beforeend', renderCard(liveScreen));
+            appState.timers.push(setTimeout(() => { liveScreen.status = 'done'; liveScreen.verb = 'Acted in'; rerenderLiveCard('live-screen'); root.insertAdjacentHTML('beforeend', `<div class="prose">Patched <code>MicrophoneCapture.swift</code>, verified all 4 capture tests pass, and moved <strong>OKO-142</strong> to Ready for QA.</div>`); setOkoMood('done', 'Done · 3.3s', 'neutral', false); reader.scrollTop = reader.scrollHeight; }, 850));
+          }, 260 * FIXTURES.termTest.lines.length + 420));
+        }, 900));
+      }, 950));
+    }
+    function render() { if (appState.scenario === 'live') { Object.keys(liveFixtures).forEach(rerenderLiveCard); return; } clearTimers(); if (appState.scenario === 'full') renderFullScenario(); else if (appState.scenario === 'gates') renderGatesScenario(); else if (appState.scenario === 'catalog') renderCatalogScenario(); }
+    function findFixtureById(id) { return liveFixtures[id] || Object.values(FIXTURES).find((f) => f.id === id); }
+    reader.addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('.js-toggle-card');
+      if (toggleBtn) { const id = toggleBtn.dataset.id; if (appState.openCards.has(id)) appState.openCards.delete(id); else appState.openCards.add(id); const card = toggleBtn.closest('.tool-card'); if (card) { const open = appState.openCards.has(id); card.dataset.open = open ? 'true' : 'false'; toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); } return; }
+      if (e.target.closest('.js-toggle-all')) { const cards = getActiveCardList(), allOpen = cards.every((c) => appState.openCards.has(c.id)); cards.forEach((c) => allOpen ? appState.openCards.delete(c.id) : appState.openCards.add(c.id)); render(); return; }
+      const copyBtn = e.target.closest('.js-copy-text');
+      if (copyBtn) { e.stopPropagation(); navigator.clipboard?.writeText(copyBtn.dataset.copy || '').catch(() => {}); const orig = copyBtn.innerHTML; copyBtn.classList.add('is-ok'); copyBtn.innerHTML = `${ICONS.check}<span>Copied</span>`; setTimeout(() => { copyBtn.classList.remove('is-ok'); copyBtn.innerHTML = orig; }, 1400); return; }
+      const diffModeBtn = e.target.closest('.js-diff-mode'); if (diffModeBtn) { appState.diffMode[diffModeBtn.dataset.id] = diffModeBtn.dataset.mode; render(); return; }
+      const revertBtn = e.target.closest('.js-revert-hunk'); if (revertBtn) { const h = findFixtureById(revertBtn.dataset.card)?.hunks?.find((x) => x.id === revertBtn.dataset.hunk); if (h) { h.reverted = !h.reverted; render(); } return; }
+      const filterBtn = e.target.closest('.js-term-filter'); if (filterBtn) { appState.termFilter[filterBtn.dataset.id] = filterBtn.dataset.filter; render(); return; }
+      const rerunBtn = e.target.closest('.js-rerun-term'); if (rerunBtn) { const f = findFixtureById(rerunBtn.dataset.id); if (!f) return; const origLines = [...f.lines]; f.status = 'running'; f.verb = 'Running'; f.lines = []; setOkoMood('terminal', 'Running tests…', 'neutral', true); render(); origLines.forEach((ln, idx) => appState.timers.push(setTimeout(() => { f.lines.push(ln); if (idx === origLines.length - 1) { f.status = 'done'; f.verb = 'Ran'; setOkoMood('done', 'Exit 0', 'neutral', false); } render(); }, 190 * (idx + 1)))); return; }
+      const retryBtn = e.target.closest('.js-retry-term'); if (retryBtn) { const f = findFixtureById(retryBtn.dataset.id); if (!f?.linesOnRetry) return; f.status = 'running'; f.verb = 'Running'; f.lines = []; setOkoMood('terminal', 'Retrying tests…', 'neutral', true); render(); f.linesOnRetry.forEach((ln, idx) => appState.timers.push(setTimeout(() => { f.lines.push(ln); if (idx === f.linesOnRetry.length - 1) { f.status = 'done'; f.verb = 'Ran'; f.exitCode = 0; f.duration = '0.58s'; setOkoMood('done', 'Tests green', 'neutral', false); } render(); }, 220 * (idx + 1)))); return; }
+      const approveBtn = e.target.closest('.js-approve-cmd'); if (approveBtn) { const f = findFixtureById(approveBtn.dataset.id); if (!f) return; f.status = 'running'; f.verb = 'Running'; f.lines = []; setOkoMood('terminal', 'Building release…', 'neutral', true); render(); f.linesAfterApprove.forEach((ln, idx) => appState.timers.push(setTimeout(() => { f.lines.push(ln); if (idx === f.linesAfterApprove.length - 1) { f.status = 'done'; f.verb = 'Ran'; f.exitCode = 0; f.duration = '4.82s'; setOkoMood('done', 'Build complete', 'neutral', false); } render(); }, 300 * (idx + 1)))); return; }
+      const denyBtn = e.target.closest('.js-deny-cmd'); if (denyBtn) { const f = findFixtureById(denyBtn.dataset.id); if (!f) return; f.status = 'failed'; f.verb = 'Skipped'; f.exitCode = '–'; f.duration = '0.0s'; f.lines = [{ kind: 'warn', text: 'Skipped by user. Local .build cache left untouched.' }]; setOkoMood('idle', 'Skipped safely', 'neutral', false); render(); return; }
+      const qChip = e.target.closest('.js-search-q'); if (qChip) { appState.searchQuery[qChip.dataset.id] = Number(qChip.dataset.q); render(); return; }
+      const pinBtn = e.target.closest('.js-pin-source'); if (pinBtn) { const sId = pinBtn.dataset.src; if (appState.pinnedSources.has(sId)) appState.pinnedSources.delete(sId); else appState.pinnedSources.add(sId); render(); return; }
+      const stepBtn = e.target.closest('.js-pick-step'); if (stepBtn) { appState.activeStep[stepBtn.dataset.id] = Number(stepBtn.dataset.idx); render(); return; }
+      const replayStepsBtn = e.target.closest('.js-replay-steps'); if (replayStepsBtn) { const id = replayStepsBtn.dataset.id, f = findFixtureById(id); if (!f) return; setOkoMood('screen', 'Replaying path…', 'neutral', true); f.steps.forEach((_, idx) => appState.timers.push(setTimeout(() => { appState.activeStep[id] = idx; render(); if (idx === f.steps.length - 1) setOkoMood('idle', 'Ready', 'neutral', false); }, 360 * idx))); }
+    });
+    function selectScenario(sc) {
+      appState.scenario = sc; document.querySelectorAll('#scenario-list .seg-item').forEach((b) => b.classList.toggle('active', b.dataset.scenario === sc));
+      if (sc === 'gates') { FIXTURES.termApproval.status = 'awaiting'; FIXTURES.termApproval.verb = 'Needs approval'; FIXTURES.termApproval.lines = []; FIXTURES.termFailed.status = 'failed'; FIXTURES.termFailed.verb = 'Failed'; FIXTURES.termFailed.exitCode = 1; FIXTURES.termFailed.duration = '0.94s'; FIXTURES.termFailed.lines = [...TERM_FAILED_INITIAL_LINES]; appState.openCards = new Set(['card-term-approve', 'card-term-fail']); }
+      else if (sc === 'catalog') appState.openCards = new Set(['card-term-1', 'card-diff-1', 'card-search-1', 'card-screen-1']);
+      else if (sc === 'full') appState.openCards = new Set(['card-diff-1']);
+      else if (sc === 'live') { runLiveScenario(); return; }
+      render();
+    }
+    document.querySelectorAll('#scenario-list .seg-item').forEach((btn) => btn.addEventListener('click', () => selectScenario(btn.dataset.scenario)));
+    document.querySelectorAll('#surface-toggle .pill-btn').forEach((btn) => btn.addEventListener('click', () => { document.querySelectorAll('#surface-toggle .pill-btn').forEach((b) => b.classList.remove('active')); btn.classList.add('active'); appState.surface = btn.dataset.surface; document.body.dataset.surface = appState.surface; }));
+    document.querySelectorAll('#motion-toggle .pill-btn').forEach((btn) => btn.addEventListener('click', () => { document.querySelectorAll('#motion-toggle .pill-btn').forEach((b) => b.classList.remove('active')); btn.classList.add('active'); appState.motion = btn.dataset.motion; document.body.dataset.motion = appState.motion; }));
+    document.getElementById('expand-all-btn').addEventListener('click', () => { getActiveCardList().forEach((c) => appState.openCards.add(c.id)); render(); });
+    document.getElementById('collapse-all-btn').addEventListener('click', () => { appState.openCards.clear(); render(); });
+    document.getElementById('replay-btn').addEventListener('click', () => selectScenario(appState.scenario));
+    function runCommand(cmd) { const c = cmd.trim().toLowerCase(); if (c === '/expand') { getActiveCardList().forEach((x) => appState.openCards.add(x.id)); render(); } else if (c === '/collapse') { appState.openCards.clear(); render(); } else if (c === '/replay') selectScenario('live'); else if (c === '/panel') document.querySelector(`#surface-toggle .pill-btn[data-surface="${appState.surface === 'notch' ? 'panel' : 'notch'}"]`)?.click(); }
+    document.querySelectorAll('.quick-chip').forEach((chip) => chip.addEventListener('click', () => runCommand(chip.dataset.cmd)));
+    document.getElementById('composer-form').addEventListener('submit', (e) => { e.preventDefault(); const input = document.getElementById('composer-input'), val = input.value.trim(); if (!val) return; if (val.startsWith('/')) runCommand(val); else selectScenario('live'); input.value = ''; });
+    window.addEventListener('keydown', (e) => { if (document.activeElement?.tagName === 'INPUT') return; if (e.key === '1') selectScenario('full'); else if (e.key === '2') selectScenario('live'); else if (e.key === '3') selectScenario('gates'); else if (e.key === '4') selectScenario('catalog'); else if (e.key.toLowerCase() === 'e') { const cards = getActiveCardList(), anyClosed = cards.some((c) => !appState.openCards.has(c.id)); cards.forEach((c) => anyClosed ? appState.openCards.add(c.id) : appState.openCards.delete(c.id)); render(); } });
+    selectScenario('full');
+  </script>
+</body>
+</html>

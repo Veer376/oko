@@ -1,0 +1,18 @@
+{
+  "id": "12",
+  "title": "How it works",
+  "say": "How does DNS work?",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "connections"
+  ],
+  "good_answer": "Four or five boxes joined by arrows (your Mac, the resolver, a root server, the .com server, the site's server), each appearing with its sentence.",
+  "used_in": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q5"
+  ],
+  "how_often": null
+}
