@@ -217,18 +217,18 @@ final class SignatureEyesViewTests: XCTestCase {
     }
 
     func testCompactLiveWingNeverClipsEyesAcrossStatesGesturesAndActs() throws {
-        let leadingInset: CGFloat = 8
-        let topInset: CGFloat = 4
-        let bottomInset: CGFloat = 8
+        let leadingInset: CGFloat = 10
+        let topInset: CGFloat = 3
+        let bottomInset: CGFloat = 3
         let visibleWidth = CompactWingMotion.liveWidth + leadingInset
         let notchHeight: CGFloat = 32
 
-        // 1. Exhaustive geometric bounds sweep across every state, gesture, and act.
+        // 1. Exhaustive geometric bounds sweep across every state, gesture, and act (all 4 edges).
         let (_, scale) = SignatureEyes.optical(for: CGSize(width: 23, height: 16))
         let cx = Double(leadingInset + CompactWingMotion.markWidth / 2)
-        let cy = Double(topInset + 10) // 20 pt mark slot centered inside [topInset, notchHeight - bottomInset]
-        var minX = Double.infinity, maxX = -Double.infinity, minY = Double.infinity
-        var worstLeft = "", worstRight = "", worstTop = ""
+        let cy = Double(topInset + CompactWingMotion.markHeight / 2)
+        var minX = Double.infinity, maxX = -Double.infinity, minY = Double.infinity, maxY = -Double.infinity
+        var worstLeft = "", worstRight = "", worstTop = "", worstBottom = ""
 
         func sweep(_ label: String, seconds: Double, setup: (SignatureEyesEngine) -> Void) {
             let engine = SignatureEyesEngine(seed: 7)
@@ -244,6 +244,7 @@ final class SignatureEyesViewTests: XCTestCase {
                             if x < minX { minX = x; worstLeft = "\(label)@\(String(format: "%.2f", elapsed))s" }
                             if x > maxX { maxX = x; worstRight = "\(label)@\(String(format: "%.2f", elapsed))s" }
                             if y < minY { minY = y; worstTop = "\(label)@\(String(format: "%.2f", elapsed))s" }
+                            if y > maxY { maxY = y; worstBottom = "\(label)@\(String(format: "%.2f", elapsed))s" }
                         }
                     }
                 }
@@ -265,8 +266,9 @@ final class SignatureEyesViewTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(minX, 2.0, "Left edge clipped during \(worstLeft): minX=\(minX)")
         XCTAssertLessThanOrEqual(maxX, Double(visibleWidth) - 2.0, "Right edge clipped during \(worstRight): maxX=\(maxX) vs clip=\(visibleWidth)")
         XCTAssertGreaterThanOrEqual(minY, 2.0, "Top edge clipped during \(worstTop): minY=\(minY)")
+        XCTAssertLessThanOrEqual(maxY, Double(notchHeight) - 2.0, "Bottom edge clipped during \(worstBottom): maxY=\(maxY) vs clip=\(notchHeight)")
 
-        // 2. Pixel-level verification of the exact NotchView compactLeading clip box.
+        // 2. Pixel-level verification of the exact NotchView compactLeading & compactTrailing clip boxes.
         let verifyDir = ProcessInfo.processInfo.environment["OKO_EYES_VERIFY_DIR"].map { URL(fileURLWithPath: $0) }
         if let verifyDir { try FileManager.default.createDirectory(at: verifyDir, withIntermediateDirectories: true) }
 
@@ -276,7 +278,7 @@ final class SignatureEyesViewTests: XCTestCase {
             }
             .padding(-8)
             .frame(width: 23, height: 16)
-            .frame(width: CompactWingMotion.markWidth, height: 20)
+            .frame(width: CompactWingMotion.markWidth, height: CompactWingMotion.markHeight)
             .frame(width: CompactWingMotion.liveWidth, alignment: .leading)
             .fixedSize(horizontal: true, vertical: false)
             .safeAreaInset(edge: .leading, spacing: 0) { Color.clear.frame(width: leadingInset) }
@@ -295,13 +297,14 @@ final class SignatureEyesViewTests: XCTestCase {
             }
 
             var columns = Set<Int>()
-            var touchesLeft = false, touchesRight = false, touchesTop = false
+            var touchesLeft = false, touchesRight = false, touchesTop = false, touchesBottom = false
             for x in 0..<bitmap.pixelsWide {
                 for y in 0..<bitmap.pixelsHigh where (bitmap.colorAt(x: x, y: y)?.brightnessComponent ?? 0) > 0.5 {
                     columns.insert(x)
                     if x <= 1 { touchesLeft = true }
                     if x >= bitmap.pixelsWide - 2 { touchesRight = true }
                     if y <= 1 { touchesTop = true }
+                    if y >= bitmap.pixelsHigh - 2 { touchesBottom = true }
                 }
             }
             let runs = columns.sorted().reduce(into: [[Int]]()) { runs, x in
@@ -310,31 +313,106 @@ final class SignatureEyesViewTests: XCTestCase {
             XCTAssertFalse(touchesLeft, "\(name): ink touched left clip boundary")
             XCTAssertFalse(touchesRight, "\(name): ink touched right clip boundary")
             XCTAssertFalse(touchesTop, "\(name): ink touched top clip boundary")
+            XCTAssertFalse(touchesBottom, "\(name): ink touched bottom clip boundary")
             XCTAssertEqual(runs.count, 2, "\(name): expected 2 distinct eyes, found \(runs.count)")
         }
 
         let idle = SignatureEyesEngine(seed: 7)
-        try assertUnclippedRender(idle, name: "after_01_idle_w40")
+        try assertUnclippedRender(idle, name: "wing_01_idle")
 
         let think = SignatureEyesEngine(seed: 7)
         think.setState(.working)
         think.advance(0.6)
-        try assertUnclippedRender(think, name: "after_02_think_right_w40")
+        try assertUnclippedRender(think, name: "wing_02_think_right")
         think.advance(2.8)
-        try assertUnclippedRender(think, name: "after_03_think_left_w40")
+        try assertUnclippedRender(think, name: "wing_03_think_left")
 
         let search = SignatureEyesEngine(seed: 7)
         search.setTool(.search)
         search.setState(.working)
         search.advance(1.4)
-        try assertUnclippedRender(search, name: "after_04_search_right_w40")
+        try assertUnclippedRender(search, name: "wing_04_search_right")
+
+        let lookDown = SignatureEyesEngine(seed: 7)
+        lookDown.setState(.working)
+        lookDown.advance(0.5)
+        lookDown.play(.lookDown)
+        lookDown.advance(0.45)
+        try assertUnclippedRender(lookDown, name: "wing_05_look_down")
 
         let done = SignatureEyesEngine(seed: 7)
         done.setState(.working)
         done.advance(0.5)
         done.play(.done)
         done.advance(0.28)
-        try assertUnclippedRender(done, name: "after_05_done_hop_w40")
+        try assertUnclippedRender(done, name: "wing_06_done_hop")
+
+        // 3. Full compact notch composite (left eyes + camera gap + right search icon) on light backdrop.
+        if let verifyDir {
+            let searchIcon = SignatureSearchIcon.frame(time: 0.45, live: true, engaged: false, reduced: false)
+                .foregroundStyle(.white)
+                .frame(width: CompactWingMotion.markWidth, height: CompactWingMotion.markHeight)
+                .frame(width: CompactWingMotion.liveWidth, alignment: .trailing)
+                .fixedSize(horizontal: true, vertical: false)
+                .safeAreaInset(edge: .trailing, spacing: 0) { Color.clear.frame(width: leadingInset) }
+                .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: topInset) }
+                .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: bottomInset) }
+                .frame(width: visibleWidth, height: notchHeight, alignment: .trailing)
+                .clipped()
+
+            let trailingRenderer = ImageRenderer(content: searchIcon.background(.black))
+            trailingRenderer.scale = 4
+            let trailingCG = try XCTUnwrap(trailingRenderer.cgImage, "wing_07_search_icon")
+            let trailingBitmap = NSBitmapImageRep(cgImage: trailingCG)
+            if let data = trailingBitmap.representation(using: .png, properties: [:]) {
+                try data.write(to: verifyDir.appendingPathComponent("wing_07_search_icon.png"))
+            }
+            for x in 0..<trailingBitmap.pixelsWide {
+                for y in 0..<trailingBitmap.pixelsHigh where (trailingBitmap.colorAt(x: x, y: y)?.brightnessComponent ?? 0) > 0.5 {
+                    XCTAssertGreaterThan(x, 1, "wing_07_search_icon: touched left clip")
+                    XCTAssertLessThan(x, trailingBitmap.pixelsWide - 2, "wing_07_search_icon: touched right clip")
+                    XCTAssertGreaterThan(y, 1, "wing_07_search_icon: touched top clip")
+                    XCTAssertLessThan(y, trailingBitmap.pixelsHigh - 2, "wing_07_search_icon: touched bottom clip")
+                }
+            }
+
+            for (label, engine) in [("notch_full_idle", idle), ("notch_full_search", search), ("notch_full_lookdown", lookDown)] {
+                let leftWing = Canvas { graphics, size in
+                    SignatureEyes.draw(engine, in: &graphics, size: size, color: .white)
+                }
+                .padding(-8)
+                .frame(width: 23, height: 16)
+                .frame(width: CompactWingMotion.markWidth, height: CompactWingMotion.markHeight)
+                .frame(width: CompactWingMotion.liveWidth, alignment: .leading)
+                .fixedSize(horizontal: true, vertical: false)
+                .safeAreaInset(edge: .leading, spacing: 0) { Color.clear.frame(width: leadingInset) }
+                .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: topInset) }
+                .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: bottomInset) }
+                .frame(width: visibleWidth, height: notchHeight, alignment: .leading)
+                .clipped()
+
+                let composite = ZStack(alignment: .top) {
+                    Color(red: 0.87, green: 0.88, blue: 0.83)
+                    HStack(spacing: 0) {
+                        leftWing
+                        Color.clear.frame(width: 185)
+                        searchIcon
+                    }
+                    .padding(.horizontal, 6)
+                    .frame(height: notchHeight)
+                    .background(.black)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                .frame(width: visibleWidth * 2 + 185 + 36, height: notchHeight + 12)
+
+                let r = ImageRenderer(content: composite)
+                r.scale = 4
+                if let cg = r.cgImage,
+                   let data = NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:]) {
+                    try data.write(to: verifyDir.appendingPathComponent("\(label).png"))
+                }
+            }
+        }
     }
 }
 

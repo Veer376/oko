@@ -81,10 +81,11 @@ final class NotchSurface {
 /// Shared shoulder dimensions and motion policy. Explicit symmetric widths
 /// give the native shell one geometry target without measurement feedback.
 enum CompactWingMotion {
-    /// Width of each live shoulder. Leaves 8 pt trailing bleed past the 24 pt
-    /// mark slot so rightward glances stay clear of the notch shell's clip edge.
-    static let liveWidth: CGFloat = 32
-    static let markWidth: CGFloat = 24
+    /// Width of each live shoulder. Leaves 16 pt trailing bleed past the 28 pt
+    /// mark slot so glances, hops, and tool motion stay clear of the notch shell's clip edge.
+    static let liveWidth: CGFloat = 44
+    static let markWidth: CGFloat = 28
+    static let markHeight: CGFloat = 26
     static let cueInset: CGFloat = 4
     static let maximumShoulderWidth: CGFloat = 148
     static func shoulderWidth(for cue: IslandHeaderCue?) -> CGFloat {
@@ -120,7 +121,7 @@ struct CompactLeadingWing: View {
         HStack(spacing: 6) {
             if motion.content != nil {
                 IslandBrandMark(controller.state.snapshot, activity: motion.activity, cue: motion.cue, active: motion.expanded)
-                    .frame(width: CompactWingMotion.markWidth, height: 20)
+                    .frame(width: CompactWingMotion.markWidth, height: CompactWingMotion.markHeight)
             }
         }
         // Live glyphs reveal through the shell's width clip. Applying another
@@ -156,7 +157,7 @@ struct CompactTrailingWing: View {
                 IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot,
                                        active: motion.expanded && controller.state.presentation != .details,
                                        gradientEnabled: controller.gradientAudioBars)
-                    .frame(width: CompactWingMotion.markWidth, height: 20)
+                    .frame(width: CompactWingMotion.markWidth, height: CompactWingMotion.markHeight)
             case .line, nil: EmptyView()
             }
         }
