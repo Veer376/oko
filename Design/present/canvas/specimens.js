@@ -104,6 +104,20 @@ const SPECIMENS = [
     ],
   },
   {
+    title: 'HTML parts (html format): Oko classes, an SVG picture, a swap appended as a style rule, names by #id',
+    screen: 'desktop',
+    format: 'html',
+    statements: [
+      'canvas(id: "sort", title: "Bubble sort", w: 420)',
+      'html(on: "sort", id: "bars", text: """\n<style>.track{position:relative;height:110px}.b{position:absolute;bottom:0;width:56px;border-radius:6px 6px 0 0;background:var(--tint);border:1px solid var(--line);text-align:center;font-weight:600}\n#b5{left:0;height:100px}#b1{left:72px;height:24px}#b4{left:144px;height:80px}#b2{left:216px;height:44px}</style>\n<div class="track"><div class="b" id="b5">5</div><div class="b" id="b1">1</div><div class="b" id="b4">4</div><div class="b" id="b2">2</div></div>\n""")',
+      'add(to: "sort.bars", text: "<style>#b5{left:72px;background:var(--warning)}#b1{left:0}</style><p class=\\"small muted\\">5 > 1, so they swap.</p>")',
+      'ring(at: "sort.bars:#b5", label: "Moving right")',
+      'canvas(id: "atom", title: "Helium atom", w: 300)',
+      'html(on: "atom", id: "pic", text: """\n<svg viewBox=\"0 0 200 140\" width=\"100%\"><circle cx=\"100\" cy=\"70\" r=\"60\" fill=\"none\" stroke=\"var(--line)\"/><circle id=\"nucleus\" cx=\"100\" cy=\"70\" r=\"16\" fill=\"var(--warning)\"/><circle cx=\"160\" cy=\"70\" r=\"6\" fill=\"var(--text)\"/><circle cx=\"40\" cy=\"70\" r=\"6\" fill=\"var(--text)\"/><text x=\"100\" y=\"135\" text-anchor=\"middle\">2 protons, 2 neutrons, 2 electrons</text></svg>\n<div class=\"row\"><span class=\"pill success\">stable</span><span class=\"pill\">noble gas</span></div>\n""")',
+      'arrow(from: "atom.pic:#nucleus", to: [300, 200], label: "Nucleus")',
+    ],
+  },
+  {
     title: 'Diagrams (mermaid format): a flow grown per beat, lanes, a timeline, a mind map',
     screen: 'desktop',
     format: 'mermaid',

@@ -1,0 +1,218 @@
+{
+  "answerText" : "Watch the numbers swap.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1707,
+      "text" : "Watch",
+      "type" : "text"
+    },
+    {
+      "ms" : 1710,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1711,
+      "text" : "Watch",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1712,
+      "text" : " numbers",
+      "type" : "text"
+    },
+    {
+      "ms" : 1713,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1714,
+      "text" : " swap",
+      "type" : "text"
+    },
+    {
+      "ms" : 1715,
+      "text" : " numbers",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1730,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1731,
+      "text" : " swap.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2121,
+      "raw" : "say(\"Bubble sort scans from left to right, comparing two neighbors at a time.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2472,
+      "raw" : "canvas(id: \"bubble\", title: \"Bubble sort\", w: 340)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10540,
+      "raw" : "html(on: \"bubble\", id: \"demo\", text: \"\"\"\n<style>\n#track{position:relative;height:68px}\n.tile{position:absolute;top:8px;width:50px;height:44px;display:grid;place-items:center;font-size:24px;font-weight:bold;transition:left .55s ease,top .55s ease,background .3s}\n#four{left:0;top:0;background:var(--tint)}\n#two{left:70px;top:16px;background:var(--tint)}\n#three{left:140px}\n#one{left:210px}\n.note{display:none}\n#s0{display:block}\n</style>\n<div id=\"track\"><div class=\"card tile\" id=\"four\">4</div><div class=\"card tile\" id=\"two\">2</div><div class=\"card tile\" id=\"three\">3</div><div class=\"card tile\" id=\"one\">1</div></div>\n<div class=\"small\"><span class=\"note\" id=\"s0\">Pass 1 · Compare 4 and 2</span><span class=\"note\" id=\"s1\">Pass 1 · Swap 4 and 2</span><span class=\"note\" id=\"s2\">Pass 1 · Swap 4 and 3</span><span class=\"note\" id=\"s3\">Pass 1 · Swap 4 and 1</span><span class=\"note\" id=\"s4\">Pass 2 · Keep 2 and 3</span><span class=\"note\" id=\"s5\">Pass 2 · Swap 3 and 1</span><span class=\"note\" id=\"s6\">Pass 3 · Swap 2 and 1</span><span class=\"note\" id=\"s7\">Sorted · 1, 2, 3, 4</span></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10784,
+      "raw" : "say(\"Four is bigger than two, so they swap.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11626,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#four{left:70px}#two{left:0}#s0{display:none}#s1{display:block}</style>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 11908,
+      "raw" : "say(\"Now four is next to three, so they swap too.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13196,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#four{left:140px}#three{left:70px;top:16px;background:var(--tint)}#two{top:8px;background:transparent}#s1{display:none}#s2{display:block}</style>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 13550,
+      "raw" : "say(\"Four swaps with one and lands where it belongs, at the far right.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 15040,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#four{left:210px;top:8px;background:var(--success)}#one{left:140px;top:16px;background:var(--tint)}#three{top:8px;background:transparent}#s2{display:none}#s3{display:block}</style>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 15557,
+      "raw" : "say(\"Start again on the left, but leave four alone; two and three are already in order, so they stay put.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 16952,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#two,#three{background:var(--tint)}#one{top:8px;background:transparent}#s3{display:none}#s4{display:block}</style>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 16978,
+      "raw" : "say(\"Three and one swap, and now three is in its final spot.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 18226,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#three{left:140px;background:var(--success)}#one{left:70px;top:16px;background:var(--tint)}#two{background:transparent}#s4{display:none}#s5{display:block}</style>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 18422,
+      "raw" : "say(\"One last pass swaps two and one.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 19459,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#two{left:70px;top:0;background:var(--tint)}#one{left:0}#s5{display:none}#s6{display:block}</style>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 19862,
+      "raw" : "say(\"Each pass moves the biggest number still out of place to the end of the unsorted part.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 20705,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#one,#two{top:8px;background:var(--success)}#s6{display:none}#s7{display:block}</style>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 21406,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2121,
+  "firstTextMS" : 1707,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8536,
+      "outputTokens" : 959,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline2-html-vs-mermaid",
+  "task" : "51",
+  "totalMS" : 21412,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8536,
+    "outputTokens" : 959,
+    "reasoningTokens" : 0
+  }
+}

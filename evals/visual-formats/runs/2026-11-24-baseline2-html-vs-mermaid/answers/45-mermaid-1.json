@@ -1,0 +1,112 @@
+{
+  "answerText" : "Bank authorization declined.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1956,
+      "text" : "Bank",
+      "type" : "text"
+    },
+    {
+      "ms" : 2009,
+      "text" : " authorization",
+      "type" : "text"
+    },
+    {
+      "ms" : 2009,
+      "text" : "Bank",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2015,
+      "text" : " declined",
+      "type" : "text"
+    },
+    {
+      "ms" : 2015,
+      "text" : " authorization",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2020,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2020,
+      "text" : " declined.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2584,
+      "raw" : "say(\"The checkout reached the bank, which declined the eighty-four dollar and twenty cent authorization for insufficient funds.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3429,
+      "raw" : "canvas(id: \"checkout\", title: \"Where checkout failed\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5079,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant B as Browser\n    participant A as API\n    participant S as Stripe\n    participant K as Bank\n    B->>A: POST /checkout\n    A->>S: Create PaymentIntent pi_3Nx\n    S->>K: Authorize $84.20\n    K-->>S: 14:02:13.900 — Declined\n    Note over S,K: First failure — insufficient_funds\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5542,
+      "raw" : "say(\"Stripe reported the decline, and the API returned a four-oh-two; the page only showed a generic error.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6410,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"\n    S-->>A: payment_intent.payment_failed\n    A-->>B: HTTP 402\n    Note over B: Something went wrong\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6557,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2584,
+  "firstTextMS" : 1956,
+  "format" : "mermaid",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8622,
+      "outputTokens" : 229,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline2-sol",
+  "task" : "45",
+  "totalMS" : 6605,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8622,
+    "outputTokens" : 229,
+    "reasoningTokens" : 0
+  }
+}

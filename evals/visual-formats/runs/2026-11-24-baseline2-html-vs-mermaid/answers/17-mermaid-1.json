@@ -1,0 +1,154 @@
+{
+  "answerText" : "From HTML to pixels.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1934,
+      "text" : "From",
+      "type" : "text"
+    },
+    {
+      "ms" : 1936,
+      "text" : " HTML",
+      "type" : "text"
+    },
+    {
+      "ms" : 1937,
+      "text" : "From",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1937,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 1937,
+      "text" : " HTML",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1940,
+      "text" : " pixels",
+      "type" : "text"
+    },
+    {
+      "ms" : 1940,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1954,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1954,
+      "text" : " pixels.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2829,
+      "raw" : "say(\"Imagine this shopping list were a web page. The browser would read the HTML and build a tree, called the DOM, that says what’s a heading and what’s a list item.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3225,
+      "raw" : "canvas(id: \"render\", title: \"How a browser renders a page\", w: 440)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3892,
+      "raw" : "diagram(on: \"render\", id: \"flow\", text: \"\"\"\nflowchart TD\n  A[HTML] --> B[DOM: page structure]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4461,
+      "raw" : "ring(x: 308, y: 349, w: 155, h: 295, label: \"Example heading and list\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4861,
+      "raw" : "arrow(from: \"render.flow:DOM: page structure\", to: [241, 222])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5501,
+      "raw" : "say(\"Next, the browser uses CSS to work out things like font size and spacing. Then it calculates how big each visible item is and where it goes.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6141,
+      "raw" : "add(to: \"render.flow\", text: \"\"\"\n  B --> C[Styles from CSS]\n  C --> D[Layout: sizes and positions]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6652,
+      "raw" : "say(\"Finally, it paints the text, bullets, and backgrounds, then puts the painted pieces together into the frame you see.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7397,
+      "raw" : "add(to: \"render.flow\", text: \"\"\"\n  D --> E[Paint: text, bullets, backgrounds]\n  E --> F[Composite: combine into a frame]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7584,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2829,
+  "firstTextMS" : 1934,
+  "format" : "mermaid",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 8483,
+      "outputTokens" : 282,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline2-sol",
+  "task" : "17",
+  "totalMS" : 7647,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 8483,
+    "outputTokens" : 282,
+    "reasoningTokens" : 0
+  }
+}

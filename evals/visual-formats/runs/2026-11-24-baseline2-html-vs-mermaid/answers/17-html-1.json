@@ -1,0 +1,154 @@
+{
+  "answerText" : "From tags to pixels\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1848,
+      "text" : "From",
+      "type" : "text"
+    },
+    {
+      "ms" : 1848,
+      "text" : " tags",
+      "type" : "text"
+    },
+    {
+      "ms" : 1848,
+      "text" : "From",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1848,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 1849,
+      "text" : " tags",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1849,
+      "text" : " pixels",
+      "type" : "text"
+    },
+    {
+      "ms" : 1849,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1849,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1849,
+      "text" : " pixels\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2335,
+      "raw" : "say(\"First, the browser reads the HTML tags and builds a tree of page elements, called the DOM.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2835,
+      "raw" : "canvas(id: \"render\", title: \"How a browser renders a page\", w: 480)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3775,
+      "raw" : "html(on: \"render\", id: \"flow\", text: \"\"\"\n<div class=\"card\"><b>1. Parse HTML</b><br><span class=\"muted\">Source tags → tree of elements (DOM)</span></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4106,
+      "raw" : "say(\"Next, it applies CSS to figure out how each element should look.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4995,
+      "raw" : "add(to: \"render.flow\", text: \"<div class='card'><b>2. Resolve styles</b><br><span class='muted'>CSS → fonts, colors, spacing rules</span></div>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5392,
+      "raw" : "say(\"Then it calculates how big things are and where they go, including where text wraps.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6304,
+      "raw" : "add(to: \"render.flow\", text: \"<div class='card'><b>3. Lay out the page</b><br><span class='muted'>Sizes, positions, and line breaks</span></div>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6733,
+      "raw" : "say(\"Finally, it paints the text and shapes and combines the rendered layers into the frame you see.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7605,
+      "raw" : "add(to: \"render.flow\", text: \"<div class='card'><b>4. Paint and composite</b><br><span class='muted'>Drawing instructions → pixels on screen</span></div>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7741,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2335,
+  "firstTextMS" : 1848,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8537,
+      "outputTokens" : 298,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline2-html-vs-mermaid",
+  "task" : "17",
+  "totalMS" : 7806,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8537,
+    "outputTokens" : 298,
+    "reasoningTokens" : 0
+  }
+}

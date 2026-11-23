@@ -1,0 +1,159 @@
+{
+  "answerText" : "On the order-read path\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1618,
+      "text" : "On",
+      "type" : "text"
+    },
+    {
+      "ms" : 1618,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1618,
+      "text" : "On",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1619,
+      "text" : " order",
+      "type" : "text"
+    },
+    {
+      "ms" : 1619,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1639,
+      "text" : "-read",
+      "type" : "text"
+    },
+    {
+      "ms" : 1645,
+      "text" : " path",
+      "type" : "text"
+    },
+    {
+      "ms" : 1645,
+      "text" : " order-read",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1692,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1693,
+      "text" : " path\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2217,
+      "raw" : "say(\"Put the cache beside the code that reads orders, after the permission check. That code isn’t labeled in this diagram.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2427,
+      "raw" : "canvas(id: \"orders\", title: \"Order lookups\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3086,
+      "raw" : "html(on: \"orders\", id: \"flow\", text: \"\"\"\n<div class=\"card\">Check permission → Order lookup → Check cache</div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3570,
+      "raw" : "say(\"On a hit, return the cached order. On a miss, read PostgreSQL and fill the cache.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4625,
+      "raw" : "add(to: \"orders.flow\", text: \"\"\"\n<div class=\"row\"><div class=\"card success\">Hit → Return order</div><div class=\"card\" id=\"miss\">Miss → PostgreSQL → Fill cache</div></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 4967,
+      "raw" : "ring(x: 810, y: 515, w: 145, h: 115)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5313,
+      "raw" : "arrow(from: \"orders.flow:#miss\", to: [810, 515])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 5743,
+      "raw" : "say(\"When an order changes, have whichever service writes it clear that cache entry after the database commit.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 6298,
+      "raw" : "add(to: \"orders.flow\", text: \"<div class=\\\"card muted\\\">Order write → Commit → Invalidate cached order</div>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6424,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2217,
+  "firstTextMS" : 1618,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8550,
+      "outputTokens" : 246,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline2-html-vs-mermaid",
+  "task" : "41",
+  "totalMS" : 6485,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8550,
+    "outputTokens" : 246,
+    "reasoningTokens" : 0
+  }
+}

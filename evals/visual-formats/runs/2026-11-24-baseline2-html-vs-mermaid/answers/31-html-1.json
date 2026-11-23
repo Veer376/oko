@@ -1,0 +1,143 @@
+{
+  "answerText" : "From Asha to products\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1795,
+      "text" : "From",
+      "type" : "text"
+    },
+    {
+      "ms" : 1796,
+      "text" : " A",
+      "type" : "text"
+    },
+    {
+      "ms" : 1796,
+      "text" : "From",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1800,
+      "text" : "sha",
+      "type" : "text"
+    },
+    {
+      "ms" : 1806,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 1806,
+      "text" : " Asha",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1873,
+      "text" : " products",
+      "type" : "text"
+    },
+    {
+      "ms" : 1874,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1875,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1876,
+      "text" : " products\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2369,
+      "raw" : "say(\"Start with Asha's user record, then match her ID to the user ID on each order.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2747,
+      "raw" : "canvas(id: \"schema\", title: \"How the tables connect\", w: 560)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4277,
+      "raw" : "html(on: \"schema\", id: \"flow\", text: \"\"\"\n<div class=\"card\"><b>users</b> · Find Asha by name</div>\n<div class=\"mono small\">↓ users.id = orders.user_id · one user, many orders</div>\n<div class=\"card\"><b>orders</b> · Order date and status</div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5131,
+      "raw" : "say(\"Each order can have several line items, and each line item points to one product.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6679,
+      "raw" : "add(to: \"schema.flow\", text: \"\"\"\n<div class=\"mono small\">↓ orders.id = order_items.order_id · one order, many items</div>\n<div class=\"card\"><b>order_items</b> · Quantity and unit price at the time of the order</div>\n<div class=\"mono small\">↓ order_items.product_id = products.id · many items can reference one product</div>\n<div class=\"card\"><b>products</b> · Product name</div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7400,
+      "raw" : "say(\"This query returns one row per line item, including repeat purchases and all order statuses. If more than one user is named Asha, filter by her user ID instead.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9628,
+      "raw" : "add(to: \"schema.flow\", text: \"\"\"\n<pre><code>SELECT o.id AS order_id, o.created_at, o.status,\n       p.name AS product, i.quantity, i.unit_price\nFROM users AS u\nJOIN orders AS o ON o.user_id = u.id\nJOIN order_items AS i ON i.order_id = o.id\nJOIN products AS p ON p.id = i.product_id\nWHERE u.name = 'Asha'\nORDER BY o.created_at DESC, o.id, i.id;</code></pre>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9804,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2369,
+  "firstTextMS" : 1795,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8596,
+      "outputTokens" : 400,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline2-html-vs-mermaid",
+  "task" : "31",
+  "totalMS" : 9875,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8596,
+    "outputTokens" : 400,
+    "reasoningTokens" : 0
+  }
+}

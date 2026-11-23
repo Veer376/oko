@@ -1,0 +1,127 @@
+{
+  "answerText" : "Down 18.75 percent.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 7008,
+      "text" : "Down",
+      "type" : "text"
+    },
+    {
+      "ms" : 7009,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 7015,
+      "text" : "Down",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7015,
+      "text" : "18",
+      "type" : "text"
+    },
+    {
+      "ms" : 7015,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 7016,
+      "text" : "75",
+      "type" : "text"
+    },
+    {
+      "ms" : 7016,
+      "text" : " percent",
+      "type" : "text"
+    },
+    {
+      "ms" : 7016,
+      "text" : " 18.75",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7016,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 7017,
+      "text" : " percent.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 7783,
+      "raw" : "say(\"Using your price series, gold fell from your July entry of thirty-two hundred dollars to twenty-six hundred, a loss of six hundred dollars an ounce.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 8168,
+      "raw" : "canvas(id: \"gold\", title: \"Gold · USD per ounce\", w: 570, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 16418,
+      "raw" : "html(on: \"gold\", id: \"chart\", text: \"\"\"\n<svg viewBox=\"0 0 520 220\" width=\"100%\" role=\"img\" aria-label=\"Gold monthly closes from December 2025 through November 2026\">\n<path d=\"M48 30H490 M48 94H490 M48 158H490\" stroke=\"var(--line)\" fill=\"none\"/>\n<g fill=\"var(--secondary)\" font-size=\"12\"><text x=\"3\" y=\"34\">3,200</text><text x=\"3\" y=\"98\">2,800</text><text x=\"3\" y=\"162\">2,400</text><text x=\"48\" y=\"209\">Dec ’25</text><text x=\"313\" y=\"209\">Jul</text><text x=\"452\" y=\"209\">Nov ’26</text></g>\n<polyline points=\"56,172.4 94,182 132,161.2 170,138.8 208,100.4 246,70 284,49.2 322,30\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2.5\"/>\n<polyline points=\"322,30 360,60.4 398,82.8 436,106.8 474,126\" fill=\"none\" stroke=\"var(--danger)\" stroke-width=\"3\"/>\n<circle cx=\"322\" cy=\"30\" r=\"5\" fill=\"var(--text)\"/><circle cx=\"474\" cy=\"126\" r=\"5\" fill=\"var(--danger)\"/>\n<text x=\"322\" y=\"18\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"13\">Your buy: $3,200</text>\n<text x=\"474\" y=\"147\" text-anchor=\"end\" fill=\"var(--danger)\" font-size=\"13\">$2,600</text>\n</svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 17381,
+      "raw" : "say(\"If gold revisits March’s close, that’s another three percent down. If it revisits January’s low in your series, that’s another thirteen and a half percent. Those are reference points, not forecasts or a floor.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 21423,
+      "raw" : "html(on: \"gold\", id: \"scenarios\", text: \"\"\"\n<div class=\"card\"><b>What if gold revisits an earlier close?</b>\n<table><thead><tr><th>Price per ounce</th><th>Further drop from $2,600</th><th>Total loss from your buy</th></tr></thead>\n<tbody><tr><td>$2,520 · March</td><td>3.1%</td><td>21.3%</td></tr>\n<tr><td>$2,380 · February</td><td>8.5%</td><td>25.6%</td></tr>\n<tr><td>$2,250 · January</td><td>13.5%</td><td>29.7%</td></tr></tbody></table>\n<div class=\"muted small\">Scenarios from your supplied prices, not live quotes or a forecast. Gold could fall below these levels.</div></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 21600,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 7783,
+  "firstTextMS" : 7008,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 8712,
+      "outputTokens" : 782,
+      "reasoningTokens" : 46
+    }
+  ],
+  "run" : "2026-11-24-baseline2-html-vs-mermaid",
+  "task" : "08",
+  "totalMS" : 21675,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 8712,
+    "outputTokens" : 782,
+    "reasoningTokens" : 46
+  }
+}

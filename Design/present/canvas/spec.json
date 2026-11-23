@@ -35,6 +35,7 @@
     },
     "card": {
       "role": "part",
+      "formats": ["canvas", "html-words", "mermaid", "mermaid-html"],
       "args": {
         "on": {"type": "canvas", "required": true},
         "id": {"type": "id"},
@@ -44,6 +45,20 @@
         "h": {"type": "number"},
         "text": {"type": "markdown", "required": true},
         "class": {"type": "class", "classes": ["text", "tone", "card"]}
+      },
+      "together": [["x", "y"]]
+    },
+    "html": {
+      "role": "part",
+      "formats": ["html"],
+      "about": "An HTML fragment with inline SVG and <style>, sanitized and shown inside Oko's base stylesheet. add() appends to it; a later <style> overrides earlier rules and Oko animates the change.",
+      "args": {
+        "on": {"type": "canvas", "required": true},
+        "id": {"type": "id"},
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "w": {"type": "number"},
+        "text": {"type": "html", "required": true}
       },
       "together": [["x", "y"]]
     },
@@ -67,6 +82,7 @@
     },
     "chart": {
       "role": "part",
+      "formats": ["canvas", "html-words", "mermaid", "mermaid-html"],
       "args": {
         "on": {"type": "canvas", "required": true},
         "id": {"type": "id"},
@@ -84,6 +100,7 @@
     },
     "circle": {
       "role": "part",
+      "formats": ["canvas", "html-words", "mermaid", "mermaid-html"],
       "args": {
         "on": {"type": "canvas", "required": true},
         "id": {"type": "id"},
@@ -232,6 +249,7 @@
     "canvas": {"file": "canvas.md", "cardText": "markdown"},
     "html-words": {"file": "canvas.md", "patch": "html-words.md", "cardText": "html"},
     "mermaid": {"file": "canvas.md", "patch": "mermaid.md", "cardText": "markdown"},
-    "mermaid-html": {"file": "canvas.md", "patch": ["html-words.md", "mermaid.md"], "cardText": "html"}
+    "mermaid-html": {"file": "canvas.md", "patch": ["html-words.md", "mermaid.md"], "cardText": "html"},
+    "html": {"file": "canvas.md", "patch": "html.md", "cardText": "html"}
   }
 }

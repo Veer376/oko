@@ -1,0 +1,319 @@
+{
+  "answerText" : "€117 under budget\n\n\nPena Palace uses timed entry, so leave room for the uphill transfer and the walk from the park gate. For Sunday, follow your airline’s check-in guidance if it calls for an earlier arrival. ([parquesdesintra.pt](https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1852,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1853,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3286,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6883,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9262,
+      "text" : "€117 under",
+      "type" : "text"
+    },
+    {
+      "ms" : 9263,
+      "text" : "€117",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9264,
+      "text" : " budget\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 9265,
+      "text" : " under budget\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 9877,
+      "raw" : "say(\"Your three days come to an estimated 783 euros, with flights already paid.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 9987,
+      "raw" : "canvas(id: \"lisbon\", title: \"Three days in Lisbon\", w: 470, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11755,
+      "raw" : "html(on: \"lisbon\", id: \"budget\", text: \"<div class='card'><b>€783 planned · €117 spare</b><br><span class='muted'>€420 hotel + €153 listed meals and outings + €210 other food and transport</span></div>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 11841,
+      "raw" : "say(\"On Friday, keep it easy after landing: drop your bags, explore Alfama, and finish with fado.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12526,
+      "raw" : "html(on: \"lisbon\", id: \"friday\", text: \"<div class='card'><b>Friday · Alfama and fado</b><br>11:00 land → drop bags at the hotel if available → lunch and an Alfama walk → €60 fado dinner.</div>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 13031,
+      "raw" : "say(\"On Saturday, take the train from Rossio and book a late-morning palace slot so you have time to get uphill.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 14473,
+      "raw" : "html(on: \"lisbon\", id: \"saturday\", text: \"<div class='card'><b>Saturday · Sintra</b><br>Morning train from Rossio (€10 budgeted) → timed Pena Palace visit (€20) → lunch and a stroll in Sintra’s old town → back to Lisbon for seafood (€55).</div>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 15009,
+      "raw" : "say(\"On Sunday, do Belém first and keep LX Factory flexible so you can get to the airport by four thirty.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 16576,
+      "raw" : "html(on: \"lisbon\", id: \"sunday\", text: \"<div class='card'><b>Sunday · Belém and LX Factory</b><br>Check out and store bags → Belém and pastéis (€8) → lunch and a browse at LX Factory → pick up bags → aim for the airport by 16:30 for your 19:30 flight.</div>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 17249,
+      "raw" : "say(\"I budgeted all three hotel nights, but check the reservation: a Friday arrival and Sunday departure usually need only Friday and Saturday nights.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 17996,
+      "raw" : "html(on: \"lisbon\", id: \"hotel\", text: \"<div class='card warning'>If the third night isn’t needed and is refundable, you’d have €257 left instead.</div>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 18222,
+      "raw" : "say(\"Here’s a separate packing checklist you can tick off.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 18662,
+      "raw" : "canvas(id: \"packing\", title: \"Lisbon packing checklist\", w: 360, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 22044,
+      "text" : "\nPena",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 22044,
+      "raw" : "html(on: \"packing\", id: \"items\", text: \"\"\"\n<div class=\"card\">\n<label><input type=\"checkbox\"> Passport and payment cards</label><br>\n<label><input type=\"checkbox\"> Flight, hotel, and Pena confirmations</label><br>\n<label><input type=\"checkbox\"> Phone, charger, and EU plug adapter</label><br>\n<label><input type=\"checkbox\"> Grippy walking shoes</label><br>\n<label><input type=\"checkbox\"> Layers and a light rain jacket</label><br>\n<label><input type=\"checkbox\"> Three days of clothes and sleepwear</label><br>\n<label><input type=\"checkbox\"> Toiletries and daily medications</label><br>\n<label><input type=\"checkbox\"> Small day bag and water bottle</label>\n</div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 22044,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 22119,
+      "text" : " Palace uses timed entry",
+      "type" : "text"
+    },
+    {
+      "ms" : 22120,
+      "text" : "Pena Palace uses timed",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 22216,
+      "text" : ", so leave room",
+      "type" : "text"
+    },
+    {
+      "ms" : 22218,
+      "text" : " entry, so leave",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 22723,
+      "text" : " for the uphill",
+      "type" : "text"
+    },
+    {
+      "ms" : 22725,
+      "text" : " room for the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 22725,
+      "text" : " transfer and the walk",
+      "type" : "text"
+    },
+    {
+      "ms" : 22726,
+      "text" : " uphill transfer and the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 22726,
+      "text" : " from the park gate",
+      "type" : "text"
+    },
+    {
+      "ms" : 22727,
+      "text" : " walk from the park",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 22727,
+      "text" : ". For Sunday, follow",
+      "type" : "text"
+    },
+    {
+      "ms" : 22728,
+      "text" : " gate. For Sunday,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 22728,
+      "text" : " your airline’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 22730,
+      "text" : " follow your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 22730,
+      "text" : " check-in guidance if it",
+      "type" : "text"
+    },
+    {
+      "ms" : 22731,
+      "text" : " airline’s check-in guidance if",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 22760,
+      "text" : " calls for an",
+      "type" : "text"
+    },
+    {
+      "ms" : 22761,
+      "text" : " it calls for",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 22842,
+      "text" : " earlier arrival.",
+      "type" : "text"
+    },
+    {
+      "ms" : 22844,
+      "text" : " an earlier",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 22916,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 22919,
+      "text" : " arrival.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 23256,
+      "text" : "([parquesdesintra.pt](https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 23487,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 23770,
+      "text" : " (the parquesdesintra dot P T file, linked in the conversation)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 9877,
+  "firstTextMS" : 9262,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 3968,
+      "inputTokens" : 12722,
+      "outputTokens" : 895,
+      "reasoningTokens" : 139
+    }
+  ],
+  "run" : "2026-11-24-baseline2-html-vs-mermaid",
+  "task" : "39",
+  "totalMS" : 23770,
+  "usage" : {
+    "cachedInputTokens" : 3968,
+    "inputTokens" : 12722,
+    "outputTokens" : 895,
+    "reasoningTokens" : 139
+  }
+}

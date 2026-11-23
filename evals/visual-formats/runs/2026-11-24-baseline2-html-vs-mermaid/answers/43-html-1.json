@@ -1,0 +1,151 @@
+{
+  "answerText" : "Predicting the next token\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1761,
+      "text" : "Predict",
+      "type" : "text"
+    },
+    {
+      "ms" : 1762,
+      "text" : "ing",
+      "type" : "text"
+    },
+    {
+      "ms" : 1762,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1763,
+      "text" : "Predicting",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1777,
+      "text" : " next",
+      "type" : "text"
+    },
+    {
+      "ms" : 1778,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1795,
+      "text" : " token",
+      "type" : "text"
+    },
+    {
+      "ms" : 1796,
+      "text" : " next",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1818,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1819,
+      "text" : " token\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2285,
+      "raw" : "say(\"The formula asks: how likely is this next token, given everything that came before it?\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2541,
+      "raw" : "canvas(id: \"prediction\", title: \"Reading the formula\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4481,
+      "raw" : "html(on: \"prediction\", id: \"formula\", text: \"\"\"\n<div class=\"card\"><span class=\"mono\">P(wₙ | w₁, w₂, …, wₙ₋₁)</span><br><b>wₙ</b> = candidate next token<br><b>|</b> = given<br><b>w₁, …, wₙ₋₁</b> = tokens already seen</div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4746,
+      "raw" : "say(\"The vertical bar on the board means ‘given.’\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5170,
+      "raw" : "ring(x: 367, y: 437, w: 236, h: 34)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5485,
+      "raw" : "arrow(from: \"prediction.formula\", to: [367, 437])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6395,
+      "raw" : "say(\"After ‘The cat sat on the,’ the model gives ‘mat’ a 41 percent chance and ‘floor’ a 22 percent chance. ‘Mat’ is the most likely, but it isn’t guaranteed.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7804,
+      "raw" : "add(to: \"prediction.formula\", text: \"\"\"\n<div class=\"card\"><b>The cat sat on the …</b><br>mat 41% · floor 22% · sofa 14% · roof 8%<br><span class=\"muted\">Everything else: 15% combined</span></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8067,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2285,
+  "firstTextMS" : 1761,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8582,
+      "outputTokens" : 310,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline2-html-vs-mermaid",
+  "task" : "43",
+  "totalMS" : 8070,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8582,
+    "outputTokens" : 310,
+    "reasoningTokens" : 0
+  }
+}

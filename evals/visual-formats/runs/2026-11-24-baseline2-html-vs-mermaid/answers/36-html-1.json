@@ -1,0 +1,140 @@
+{
+  "answerText" : "Line 21 in report.py\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1856,
+      "text" : "Line",
+      "type" : "text"
+    },
+    {
+      "ms" : 1856,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1857,
+      "text" : "Line",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1857,
+      "text" : "21",
+      "type" : "text"
+    },
+    {
+      "ms" : 1857,
+      "text" : " in",
+      "type" : "text"
+    },
+    {
+      "ms" : 1858,
+      "text" : " 21",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1858,
+      "text" : " report",
+      "type" : "text"
+    },
+    {
+      "ms" : 1858,
+      "text" : " in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1858,
+      "text" : ".py",
+      "type" : "text"
+    },
+    {
+      "ms" : 1876,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1878,
+      "text" : " the report Python file\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2311,
+      "raw" : "say(\"Line 19 filters out all 14 refunds, so there are no items left.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2621,
+      "raw" : "canvas(id: \"crash\", title: \"Why report.py crashed\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3446,
+      "raw" : "html(on: \"crash\", id: \"trace\", text: \"<div class='card'><b>Line 19</b><br>Keep only positive amounts → 0 items</div>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3756,
+      "raw" : "say(\"Line 21 then tries to divide by zero to calculate the average.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4901,
+      "raw" : "add(to: \"crash.trace\", text: \"<div class='card danger' id='failure'><b>Line 21</b><br><code>avg = total / len(items)</code><br>0 ÷ 0 → ZeroDivisionError</div>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5089,
+      "raw" : "ring(at: \"crash.trace:#failure\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5215,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2311,
+  "firstTextMS" : 1856,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8722,
+      "outputTokens" : 172,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline2-html-vs-mermaid",
+  "task" : "36",
+  "totalMS" : 5340,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8722,
+    "outputTokens" : 172,
+    "reasoningTokens" : 0
+  }
+}

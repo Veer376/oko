@@ -12,8 +12,10 @@ Every format is Oko's [prompts.md](../../Sources/Agent/prompts.md) with its "Sho
 | --- | --- | --- | --- |
 | `canvas` | [canvas.md](formats/canvas.md) | Markdown | Oko |
 | `html-words` | [html-words.md](formats/html-words.md), swapped into canvas.md | HTML | The model |
+| `mermaid` | [mermaid.md](formats/mermaid.md), swapped into canvas.md | Markdown, plus Mermaid `diagram()` for anything with connections | Oko |
+| `html` | [html.md](formats/html.md), swapped into canvas.md | `html()` is the only part: HTML and SVG over Oko's base stylesheet, grown with `add()`; a later `<style>` animates changes | The model, with Oko's classes and colours |
 
-Nothing else differs: same functions, same examples, same rules.
+Each format changes only its swap blocks; everything else is the same prompt. The `html` and `mermaid` sections are kept within a few percent of each other in tokens.
 
 ## Questions
 

@@ -16,6 +16,7 @@
 import { check, parseName } from './spec.js';
 import { renderMarkdown, escapeHtml } from './markdown.js';
 import { diagramSvg } from './diagram.js';
+import { HtmlParts, sanitizeHtml } from './html.js';
 import { handLoop, roundRect } from '../ideas/hand.js';
 import { PEN_DEFAULTS, INK } from '../ideas/pen.js';
 
@@ -94,15 +95,7 @@ function niceTicks(min, max, count = 4) {
 }
 const fmt = (v) => (Math.abs(v) >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 1 }) : `${+v.toFixed(2)}`);
 
-/** Removes anything active from model HTML: scripts, embeds, handlers, links and images. */
-function sanitize(html) {
-  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
-  doc.querySelectorAll('script, iframe, object, embed, link, meta, img, video, audio, form, input, button, textarea, select, base').forEach((n) => n.remove());
-  doc.querySelectorAll('*').forEach((n) => {
-    for (const a of [...n.attributes]) if (/^on/i.test(a.name) || ['href', 'src', 'srcset', 'action', 'formaction'].includes(a.name.toLowerCase())) n.removeAttribute(a.name);
-  });
-  return doc.body.innerHTML;
-}
+const sanitize = sanitizeHtml;
 const HTML_BASE = `:host{display:block;color:var(--oko-text);font:14px/1.45 var(--oko-font);
 --text:var(--oko-text);--secondary:var(--oko-secondary);--faint:var(--oko-faint);--line:var(--oko-line);
 --tint:var(--oko-tint);--success:var(--oko-success);--error:var(--oko-error);--warning:var(--oko-warning);--accent:var(--oko-accent)}
@@ -120,6 +113,7 @@ export class Stage {
     this.labels = el('div', 'oko-labels', this.root);
     this.screen = { src: null, window: { x: 0, y: 0, w: SCREEN.w, h: SCREEN.h } };
     this.luma = null;
+    this.htmlParts = new HtmlParts(); // outlives reset(), so add() can animate an HTML part in place
     this.setTheme('light');
     this.reset();
   }
@@ -217,8 +211,8 @@ export class Stage {
         else this.canvases.set(args.id, { id: args.id, title: args.title, w: args.w, keep: args.keep, parts: [], fresh: item.fresh, index: item.index });
         break;
       }
-      case 'card': case 'chart': case 'circle': case 'diagram':
-        this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: name, text: args.text });
+      case 'card': case 'chart': case 'circle': case 'diagram': case 'html':
+        this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: name, text: args.text, chunks: [args.text] });
         break;
       case 'text':
         if (args.on) this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: 'text', text: args.text });
@@ -240,8 +234,9 @@ export class Stage {
       case 'add': {
         const n = parseName(args.to);
         const c = n && this.canvases.get(n.canvas);
-        const part = c?.parts.find((p) => p.args.id === n.part && (p.kind === 'card' || p.kind === 'diagram'));
-        if (!part) { this.issue(meta, 'skipped', `add(): no card or diagram "${args.to}"`, raw); break; }
+        const part = c?.parts.find((p) => p.args.id === n.part && ['card', 'diagram', 'html'].includes(p.kind));
+        if (!part) { this.issue(meta, 'skipped', `add(): no card, diagram or html part "${args.to}"`, raw); break; }
+        part.chunks = [...(part.chunks || [part.text]), args.text];
         // A card gains a paragraph; a diagram gains Mermaid lines and is laid out again.
         part.text = part.kind === 'diagram' ? `${part.text}\n${args.text}` : `${part.text}\n\n${args.text}`;
         part.fresh = part.fresh || item.fresh;
@@ -357,7 +352,10 @@ export class Stage {
 
   buildPart(c, p) {
     const a = p.args;
-    const node = el('div', `oko-part oko-${p.kind}`, c.content);
+    const node = p.kind === 'html'
+      ? this.htmlParts.build(`${c.id}.${a.id ?? `#${p.index}`}`, p.chunks, c.content)
+      : el('div', '', c.content);
+    node.className = `oko-part oko-${p.kind}`;
     node.classList.add(...classList(a.class));
     if (p.fresh) node.classList.add('oko-enter');
     node.dataset.index = p.index ?? '';
@@ -367,6 +365,8 @@ export class Stage {
       shadow.innerHTML = `<style>${HTML_BASE}</style>${sanitize(p.text)}`;
     } else if (p.kind === 'card') {
       node.innerHTML = renderMarkdown(p.text);
+    } else if (p.kind === 'html') {
+      // Built by htmlParts above: Oko's base stylesheet, then each chunk in order.
     } else if (p.kind === 'diagram') {
       const d = diagramSvg(p.text, this.theme, () => this.redrawSoon());
       if (d?.svg) node.innerHTML = d.svg;
@@ -406,6 +406,10 @@ export class Stage {
       Object.assign(s, { width: `${w}px`, height: `${h}px` });
       this.buildChart(node, p, w, h);
       return { x, y, w, h };
+    }
+    if (p.kind === 'html') {
+      s.width = `${a.w ?? (placed ? W - x - MARGIN : W - 2 * MARGIN)}px`;
+      return { x, y, w: node.offsetWidth, h: node.offsetHeight };
     }
     if (p.kind === 'diagram') {
       // Mermaid's own size, shrunk to fit the canvas; never stretched past it.
@@ -591,14 +595,22 @@ export class Stage {
     const want = words.toLowerCase();
     const scope = node.shadowRoot || node;
     if (node.classList.contains('oko-diagram')) return this.findInDiagram(node, want);
-    const candidates = [...scope.querySelectorAll('.ln, li, tr, h1, h2, h3, h4, h5, h6, p, td, th, div, span')]
+    // "canvas.part:#id" is an element id inside an HTML part.
+    const byId = want.startsWith('#') && scope.getElementById?.(words.trim().slice(1));
+    if (want.startsWith('#')) return byId ? this.rectIn(node, byId) : null;
+    const candidates = [...scope.querySelectorAll('.ln, li, tr, h1, h2, h3, h4, h5, h6, p, td, th, div, span, b, strong, text, g')]
       .filter((e) => e.textContent.toLowerCase().includes(want));
     if (!candidates.length) return null;
     candidates.sort((x, y) => x.textContent.length - y.textContent.length);
     let best = candidates[0];
     if (best.tagName === 'TD' || best.tagName === 'TH') best = best.closest('tr') || best;
+    return this.rectIn(node, best);
+  }
+
+  /** An element's rect inside a part, in canvas points. */
+  rectIn(node, e) {
     const scale = this.root.getBoundingClientRect().width / SCREEN.w || 1;
-    const nb = node.getBoundingClientRect(), bb = best.getBoundingClientRect();
+    const nb = node.getBoundingClientRect(), bb = e.getBoundingClientRect();
     return { x: (bb.left - nb.left) / scale, y: (bb.top - nb.top) / scale, w: bb.width / scale, h: bb.height / scale };
   }
 

@@ -1,0 +1,128 @@
+{
+  "answerText" : "Inside an atom\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1739,
+      "text" : "Inside",
+      "type" : "text"
+    },
+    {
+      "ms" : 1753,
+      "text" : " an",
+      "type" : "text"
+    },
+    {
+      "ms" : 1754,
+      "text" : "Inside",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1754,
+      "text" : " atom",
+      "type" : "text"
+    },
+    {
+      "ms" : 1754,
+      "text" : " an",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1756,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1756,
+      "text" : " atom\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2297,
+      "raw" : "say(\"An atom has a tiny, dense center called the nucleus. Almost all the atom’s mass is packed in there.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2641,
+      "raw" : "canvas(id: \"atom\", title: \"An atom, not to scale\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7838,
+      "raw" : "html(on: \"atom\", id: \"diagram\", text: \"\"\"\n<svg viewBox=\"0 0 380 180\" width=\"100%\" role=\"img\" aria-label=\"A nucleus in the center of a diffuse electron cloud\">\n<defs><radialGradient id=\"cloud\"><stop stop-color=\"var(--tint)\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"var(--tint)\" stop-opacity=\"0\"/></radialGradient></defs>\n<ellipse cx=\"150\" cy=\"90\" rx=\"140\" ry=\"88\" fill=\"url(#cloud)\"/>\n<g stroke=\"var(--line)\"><circle cx=\"144\" cy=\"84\" r=\"10\" fill=\"var(--warning)\"/><circle cx=\"156\" cy=\"84\" r=\"10\" fill=\"var(--secondary)\"/><circle cx=\"144\" cy=\"96\" r=\"10\" fill=\"var(--secondary)\"/><circle cx=\"156\" cy=\"96\" r=\"10\" fill=\"var(--warning)\"/></g>\n<path d=\"M168 90 H260\" stroke=\"var(--line)\"/><text x=\"266\" y=\"95\" fill=\"var(--text)\">Nucleus</text>\n</svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8425,
+      "raw" : "say(\"Inside the nucleus, protons are positive and neutrons have no charge. The number of protons tells you which element it is.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9332,
+      "raw" : "add(to: \"atom.diagram\", text: \"\"\"\n<div class=\"row\"><span class=\"pill warning\">Proton: positive</span><span class=\"pill\">Neutron: no charge</span></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9884,
+      "raw" : "say(\"Negative electrons occupy the space around the nucleus. The cloud shows where they’re likely to be found, not fixed paths they follow.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10790,
+      "raw" : "add(to: \"atom.diagram\", text: \"\"\"\n<div class=\"card\"><b>Electron cloud</b><br><span class=\"muted\">Where negative electrons are likely to be found</span></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10973,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2297,
+  "firstTextMS" : 1739,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8546,
+      "outputTokens" : 461,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline2-html-vs-mermaid",
+  "task" : "21",
+  "totalMS" : 11021,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8546,
+    "outputTokens" : 461,
+    "reasoningTokens" : 0
+  }
+}

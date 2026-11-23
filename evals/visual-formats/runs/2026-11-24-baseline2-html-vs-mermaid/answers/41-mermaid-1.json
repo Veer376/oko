@@ -1,0 +1,138 @@
+{
+  "answerText" : "At the order lookup.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1572,
+      "text" : "At",
+      "type" : "text"
+    },
+    {
+      "ms" : 1576,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1577,
+      "text" : "At",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1577,
+      "text" : " order",
+      "type" : "text"
+    },
+    {
+      "ms" : 1578,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1586,
+      "text" : " lookup",
+      "type" : "text"
+    },
+    {
+      "ms" : 1586,
+      "text" : " order",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1607,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1608,
+      "text" : " lookup.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2135,
+      "raw" : "say(\"Put the cache beside whichever backend code reads orders, after the permission check and before the PostgreSQL query.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2351,
+      "raw" : "canvas(id: \"orders\", title: \"Order lookup\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3406,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Check permissions] --> B[Order lookup]\n  B --> C[Cache]\n  B -->|Cache miss| D[PostgreSQL]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3947,
+      "raw" : "ring(x: 810, y: 515, w: 147, h: 115, label: \"PostgreSQL\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4338,
+      "raw" : "arrow(from: \"orders.flow:PostgreSQL\", to: [810, 515])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 4997,
+      "raw" : "say(\"On a miss, read from PostgreSQL and fill the cache. When an order update commits, invalidate that entry so the next lookup gets the new status.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5618,
+      "raw" : "card(on: \"orders\", text: \"**Read:** Check cache first; fill on miss.\\n\\n**Write:** Invalidate after the update commits.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5763,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2135,
+  "firstTextMS" : 1572,
+  "format" : "mermaid",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8496,
+      "outputTokens" : 211,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline2-sol",
+  "task" : "41",
+  "totalMS" : 5814,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8496,
+    "outputTokens" : 211,
+    "reasoningTokens" : 0
+  }
+}

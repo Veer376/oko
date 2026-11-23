@@ -1,0 +1,138 @@
+{
+  "answerText" : "Bank declined the payment.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1830,
+      "text" : "Bank",
+      "type" : "text"
+    },
+    {
+      "ms" : 1858,
+      "text" : " declined",
+      "type" : "text"
+    },
+    {
+      "ms" : 1859,
+      "text" : "Bank",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1873,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1874,
+      "text" : " declined",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1896,
+      "text" : " payment",
+      "type" : "text"
+    },
+    {
+      "ms" : 1896,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1928,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1928,
+      "text" : " payment.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2247,
+      "raw" : "say(\"Checkout got as far as the bank authorizing the payment.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2491,
+      "raw" : "canvas(id: \"checkout\", title: \"Checkout trace\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3818,
+      "raw" : "html(on: \"checkout\", id: \"trace\", text: \"\"\"\n<div class=\"card\"><span class=\"mono\">14:02:11.120–14:02:12.010</span><br>Browser submits checkout → Stripe creates payment → Bank receives the $84.20 authorization request</div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4277,
+      "raw" : "say(\"Here’s where it broke: the bank declined the eighty-four dollar and twenty cent charge for insufficient funds.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5498,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"\n<div class=\"card danger\" id=\"decline\"><span class=\"mono\">14:02:13.900</span><br><b>Bank declines authorization</b><br><code>insufficient_funds</code></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5948,
+      "raw" : "say(\"Stripe reported the decline, then your API returned a four-oh-two and the page showed a generic error.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7537,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"\n<div class=\"card\"><span class=\"mono\">14:02:13.950</span> · Stripe sends <code>payment_intent.payment_failed</code><br><span class=\"mono\">14:02:14.020</span> · API returns 402 → “Something went wrong”</div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7672,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2247,
+  "firstTextMS" : 1830,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8673,
+      "outputTokens" : 289,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline2-html-vs-mermaid",
+  "task" : "45",
+  "totalMS" : 7747,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8673,
+    "outputTokens" : 289,
+    "reasoningTokens" : 0
+  }
+}
