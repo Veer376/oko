@@ -1,0 +1,109 @@
+{
+  "answerText" : "Line 21 crashed.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1592,
+      "text" : "Line",
+      "type" : "text"
+    },
+    {
+      "ms" : 1592,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1592,
+      "text" : "Line",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1616,
+      "text" : "21",
+      "type" : "text"
+    },
+    {
+      "ms" : 1617,
+      "text" : " crashed",
+      "type" : "text"
+    },
+    {
+      "ms" : 1617,
+      "text" : " 21",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1674,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1675,
+      "text" : " crashed.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1969,
+      "raw" : "say(\"Line 19 filters out all 14 refunds, leaving no items.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2232,
+      "raw" : "canvas(id: \"crash\", title: \"Why it crashed\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3294,
+      "raw" : "diagram(on: \"crash\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[14 negative amounts] --> B[Line 19: keep positives]\n  B --> C[0 items]\n  C --> D[Line 21: divide by zero]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3686,
+      "raw" : "say(\"Guard against an empty list, or include negative amounts if refunds should be summarized.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 3801,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1969,
+  "firstTextMS" : 1592,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7040,
+      "inputTokens" : 8672,
+      "outputTokens" : 120,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "36",
+  "totalMS" : 3872,
+  "usage" : {
+    "cachedInputTokens" : 7040,
+    "inputTokens" : 8672,
+    "outputTokens" : 120,
+    "reasoningTokens" : 0
+  }
+}

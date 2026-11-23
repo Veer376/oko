@@ -1,0 +1,151 @@
+{
+  "answerText" : "In front of PostgreSQL.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2079,
+      "text" : "In",
+      "type" : "text"
+    },
+    {
+      "ms" : 2080,
+      "text" : " front",
+      "type" : "text"
+    },
+    {
+      "ms" : 2080,
+      "text" : "In",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2080,
+      "text" : " of",
+      "type" : "text"
+    },
+    {
+      "ms" : 2080,
+      "text" : " front",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2080,
+      "text" : " Postgre",
+      "type" : "text"
+    },
+    {
+      "ms" : 2080,
+      "text" : " of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2080,
+      "text" : "SQL",
+      "type" : "text"
+    },
+    {
+      "ms" : 2081,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2081,
+      "text" : " PostgreSQL.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2514,
+      "raw" : "say(\"Add a shared cache alongside the service that handles order reads. That service isn't shown explicitly in this diagram.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2735,
+      "raw" : "canvas(id: \"cache\", title: \"Order lookup cache\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3888,
+      "raw" : "diagram(on: \"cache\", id: \"flow\", text: \"\"\"\nflowchart LR\n  S[Order-reading service] -->|1. Check| C[Shared cache]\n  S -->|2. On miss| D[(PostgreSQL)]\n  D -->|3. Populate cache| C\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4274,
+      "raw" : "say(\"On an order update, invalidate or refresh its cached entry so later reads don't return stale data.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4598,
+      "raw" : "card(on: \"cache\", text: \"Order updated → invalidate or refresh cached order\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 4773,
+      "raw" : "say(\"This reduces repeated reads reaching PostgreSQL.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5282,
+      "raw" : "ring(x: 738, y: 456, w: 145, h: 116, label: \"PostgreSQL\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 5614,
+      "raw" : "arrow(from: \"cache.flow:PostgreSQL\", to: [811, 513])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5733,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2514,
+  "firstTextMS" : 2079,
+  "format" : "mermaid-html",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7168,
+      "inputTokens" : 8577,
+      "outputTokens" : 210,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "41",
+  "totalMS" : 5786,
+  "usage" : {
+    "cachedInputTokens" : 7168,
+    "inputTokens" : 8577,
+    "outputTokens" : 210,
+    "reasoningTokens" : 0
+  }
+}

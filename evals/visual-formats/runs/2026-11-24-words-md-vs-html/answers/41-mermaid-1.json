@@ -1,0 +1,139 @@
+{
+  "answerText" : "Before PostgreSQL.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1935,
+      "text" : "Before",
+      "type" : "text"
+    },
+    {
+      "ms" : 1943,
+      "text" : " Postgre",
+      "type" : "text"
+    },
+    {
+      "ms" : 1944,
+      "text" : "Before",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1953,
+      "text" : "SQL",
+      "type" : "text"
+    },
+    {
+      "ms" : 1974,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1975,
+      "text" : " PostgreSQL.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2419,
+      "raw" : "say(\"Put a shared cache in the order lookup path, between the component handling lookups and PostgreSQL.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2653,
+      "raw" : "canvas(id: \"cache\", title: \"Order lookup cache\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3678,
+      "raw" : "diagram(on: \"cache\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Order lookup handler] --> C[Shared cache]\n  C -->|miss| D[(PostgreSQL)]\n  D -->|fill cache| C\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4088,
+      "raw" : "say(\"On a cache hit, return the order without querying the database. On a miss, fetch it and populate the cache.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4507,
+      "raw" : "say(\"Invalidate or update the cached order when it changes, and set an expiry as a safety net.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5097,
+      "raw" : "card(on: \"cache\", id: \"freshness\", text: \"On order changes: invalidate or update cache\\n\\nUse an expiry to limit stale data.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5511,
+      "raw" : "say(\"This diagram doesn't show a dedicated order service, so place the cache in whichever component actually handles those lookups.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6011,
+      "raw" : "ring(x: 738, y: 458, w: 147, h: 114, label: \"PostgreSQL\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 6338,
+      "raw" : "arrow(from: \"cache.flow:Shared cache\", to: [738, 515])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6496,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2419,
+  "firstTextMS" : 1935,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7040,
+      "inputTokens" : 8497,
+      "outputTokens" : 251,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "41",
+  "totalMS" : 6548,
+  "usage" : {
+    "cachedInputTokens" : 7040,
+    "inputTokens" : 8497,
+    "outputTokens" : 251,
+    "reasoningTokens" : 0
+  }
+}

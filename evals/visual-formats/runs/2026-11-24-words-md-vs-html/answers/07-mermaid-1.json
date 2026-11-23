@@ -1,0 +1,655 @@
+{
+  "answerText" : "Here’s the formula.\n\n\\[\nA=P\\left(1+\\frac{r}{n}\\right)^{nt}\n\\]\n\nA is the final balance, P is the starting amount, r is the annual interest rate as a decimal, n is the number of times interest is compounded per year, and t is the number of years.\n\nThe interest earned is A minus P.",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1631,
+      "text" : "Here",
+      "type" : "text"
+    },
+    {
+      "ms" : 1631,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 1642,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1643,
+      "text" : "Here’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1664,
+      "text" : " formula",
+      "type" : "text"
+    },
+    {
+      "ms" : 1664,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1669,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1669,
+      "text" : " formula.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1688,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 1712,
+      "text" : "[\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1713,
+      "text" : "See the equation in the conversation.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1741,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 1742,
+      "text" : "=P",
+      "type" : "text"
+    },
+    {
+      "ms" : 1764,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 1780,
+      "text" : "left",
+      "type" : "text"
+    },
+    {
+      "ms" : 1810,
+      "text" : "(",
+      "type" : "text"
+    },
+    {
+      "ms" : 1811,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 1833,
+      "text" : "+\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 1888,
+      "text" : "frac",
+      "type" : "text"
+    },
+    {
+      "ms" : 1889,
+      "text" : "{",
+      "type" : "text"
+    },
+    {
+      "ms" : 1899,
+      "text" : "r",
+      "type" : "text"
+    },
+    {
+      "ms" : 1900,
+      "text" : "}{",
+      "type" : "text"
+    },
+    {
+      "ms" : 1919,
+      "text" : "n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1935,
+      "text" : "}\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 1957,
+      "text" : "right",
+      "type" : "text"
+    },
+    {
+      "ms" : 1975,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 1994,
+      "text" : "^{",
+      "type" : "text"
+    },
+    {
+      "ms" : 2013,
+      "text" : "nt",
+      "type" : "text"
+    },
+    {
+      "ms" : 2035,
+      "text" : "}\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2067,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 2069,
+      "text" : "]\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2081,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 2117,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 2119,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2124,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2125,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2142,
+      "text" : " final",
+      "type" : "text"
+    },
+    {
+      "ms" : 2143,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2159,
+      "text" : " balance",
+      "type" : "text"
+    },
+    {
+      "ms" : 2160,
+      "text" : " final",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2183,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2207,
+      "text" : " P",
+      "type" : "text"
+    },
+    {
+      "ms" : 2208,
+      "text" : " balance,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2217,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 2219,
+      "text" : " P",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2247,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2248,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2261,
+      "text" : " starting",
+      "type" : "text"
+    },
+    {
+      "ms" : 2262,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2276,
+      "text" : " amount",
+      "type" : "text"
+    },
+    {
+      "ms" : 2278,
+      "text" : " starting",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2283,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2297,
+      "text" : " r",
+      "type" : "text"
+    },
+    {
+      "ms" : 2299,
+      "text" : " amount,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2316,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 2317,
+      "text" : " r",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2335,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2337,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2356,
+      "text" : " annual",
+      "type" : "text"
+    },
+    {
+      "ms" : 2358,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2376,
+      "text" : " interest",
+      "type" : "text"
+    },
+    {
+      "ms" : 2378,
+      "text" : " annual",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2392,
+      "text" : " rate",
+      "type" : "text"
+    },
+    {
+      "ms" : 2394,
+      "text" : " interest",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2419,
+      "text" : " as",
+      "type" : "text"
+    },
+    {
+      "ms" : 2421,
+      "text" : " rate",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2465,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2466,
+      "text" : " as",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2466,
+      "text" : " decimal",
+      "type" : "text"
+    },
+    {
+      "ms" : 2468,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2479,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2493,
+      "text" : " n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2494,
+      "text" : " decimal,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2494,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 2496,
+      "text" : " n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2510,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2512,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2544,
+      "text" : " number",
+      "type" : "text"
+    },
+    {
+      "ms" : 2546,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2566,
+      "text" : " of",
+      "type" : "text"
+    },
+    {
+      "ms" : 2567,
+      "text" : " number",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2583,
+      "text" : " times",
+      "type" : "text"
+    },
+    {
+      "ms" : 2585,
+      "text" : " of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2599,
+      "text" : " interest",
+      "type" : "text"
+    },
+    {
+      "ms" : 2600,
+      "text" : " times",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2611,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 2612,
+      "text" : " interest",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2648,
+      "text" : " compounded",
+      "type" : "text"
+    },
+    {
+      "ms" : 2650,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2659,
+      "text" : " per",
+      "type" : "text"
+    },
+    {
+      "ms" : 2660,
+      "text" : " compounded",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2670,
+      "text" : " year",
+      "type" : "text"
+    },
+    {
+      "ms" : 2672,
+      "text" : " per",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2675,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2740,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 2742,
+      "text" : " year,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2742,
+      "text" : " t",
+      "type" : "text"
+    },
+    {
+      "ms" : 2743,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2743,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 2744,
+      "text" : " t",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2766,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2767,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2781,
+      "text" : " number",
+      "type" : "text"
+    },
+    {
+      "ms" : 2782,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2842,
+      "text" : " of",
+      "type" : "text"
+    },
+    {
+      "ms" : 2843,
+      "text" : " number",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2843,
+      "text" : " years",
+      "type" : "text"
+    },
+    {
+      "ms" : 2844,
+      "text" : " of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2844,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2845,
+      "text" : " years.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2863,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 2873,
+      "text" : " interest",
+      "type" : "text"
+    },
+    {
+      "ms" : 2875,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2909,
+      "text" : " earned",
+      "type" : "text"
+    },
+    {
+      "ms" : 2910,
+      "text" : " interest",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2910,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 2912,
+      "text" : " earned",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2928,
+      "text" : " A",
+      "type" : "text"
+    },
+    {
+      "ms" : 2930,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2930,
+      "text" : " minus",
+      "type" : "text"
+    },
+    {
+      "ms" : 2933,
+      "text" : " A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2945,
+      "text" : " P",
+      "type" : "text"
+    },
+    {
+      "ms" : 2947,
+      "text" : " minus",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2987,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 3138,
+      "text" : " P.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1631,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7040,
+      "inputTokens" : 8481,
+      "outputTokens" : 81,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "07",
+  "totalMS" : 3138,
+  "usage" : {
+    "cachedInputTokens" : 7040,
+    "inputTokens" : 8481,
+    "outputTokens" : 81,
+    "reasoningTokens" : 0
+  }
+}

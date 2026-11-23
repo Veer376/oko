@@ -1,0 +1,845 @@
+{
+  "answerText" : "Lisbon plan: €783.\n\nThat leaves €117 of your €900 budget, using your estimates and treating the listed dinners and activities as separate from the €70 daily allowance.\n\nFriday: Arrive at 11:00, head to your hotel and leave your bags. Spend the afternoon wandering Alfama, then enjoy your €60 fado dinner.\n\nSaturday: Take the train from Rossio to Sintra, visit Pena Palace, and explore the town before returning for your €55 seafood dinner. Book a timed palace entry in advance and allow time to get from the station to the palace. ([www1.cp.pt](https://www1.cp.pt/info/en/web/cp/w/discover-sintra?utm_source=openai))\n\nSunday: Explore Belém and have your €8 pastéis, then visit LX Factory. Leave enough time to collect your bags and aim to reach the airport around 17:00, or earlier if your airline recommends it.\n\nYour estimate includes €420 for the hotel, €210 for other food and transport, and €153 for the listed meals, train, palace and pastéis. Check current ticket prices, any tourist tax and Sintra transfers against the €117 cushion.\n\nOne thing to check: a Sunday evening departure after a Friday arrival usually means two hotel nights, but I’ve kept all three nights in the budget as requested.\n\nPacking checklist:\n\n- [ ] Passport and travel documents\n- [ ] Flight and hotel confirmations\n- [ ] Bank card and some euros\n- [ ] Phone, charger and power adapter\n- [ ] Comfortable walking shoes\n- [ ] Three days of clothes and underwear\n- [ ] Light layers and rain jacket\n- [ ] Toiletries and medications\n- [ ] Sunglasses and sunscreen\n- [ ] Small day bag and reusable water bottle\n\nI haven’t saved this in Notes, so the checklist is here in the conversation.",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1740,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1740,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2966,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5863,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7091,
+      "text" : "Lisbon plan: €783",
+      "type" : "text"
+    },
+    {
+      "ms" : 7091,
+      "text" : "Lisbon plan:",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7170,
+      "text" : ".\n\nThat leaves €",
+      "type" : "text"
+    },
+    {
+      "ms" : 7170,
+      "text" : " €783.\nThat leaves",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7261,
+      "text" : "117 of your €",
+      "type" : "text"
+    },
+    {
+      "ms" : 7262,
+      "text" : " €117 of your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7317,
+      "text" : "900 budget, using",
+      "type" : "text"
+    },
+    {
+      "ms" : 7318,
+      "text" : " €900 budget,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7413,
+      "text" : " your estimates and treating",
+      "type" : "text"
+    },
+    {
+      "ms" : 7413,
+      "text" : " using your estimates and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7475,
+      "text" : " the listed dinners and activities",
+      "type" : "text"
+    },
+    {
+      "ms" : 7476,
+      "text" : " treating the listed dinners and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7548,
+      "text" : " as separate from the",
+      "type" : "text"
+    },
+    {
+      "ms" : 7548,
+      "text" : " activities as separate from",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7629,
+      "text" : " €70 daily allowance",
+      "type" : "text"
+    },
+    {
+      "ms" : 7629,
+      "text" : " the €70 daily",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7681,
+      "text" : ".\n\nFriday: Arr",
+      "type" : "text"
+    },
+    {
+      "ms" : 7682,
+      "text" : " allowance.\nFriday:",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7756,
+      "text" : "ive at 11",
+      "type" : "text"
+    },
+    {
+      "ms" : 7757,
+      "text" : " Arrive at",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7834,
+      "text" : ":00, head",
+      "type" : "text"
+    },
+    {
+      "ms" : 7835,
+      "text" : " 11:00,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7918,
+      "text" : " to your hotel and",
+      "type" : "text"
+    },
+    {
+      "ms" : 7919,
+      "text" : " head to your hotel",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8047,
+      "text" : " leave your bags. Spend",
+      "type" : "text"
+    },
+    {
+      "ms" : 8050,
+      "text" : " and leave your bags.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8112,
+      "text" : " the afternoon wandering Alfama, then",
+      "type" : "text"
+    },
+    {
+      "ms" : 8115,
+      "text" : " Spend the afternoon wandering Alfama,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8225,
+      "text" : " enjoy your €60",
+      "type" : "text"
+    },
+    {
+      "ms" : 8227,
+      "text" : " then enjoy your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8301,
+      "text" : " fado dinner.\n\nSaturday",
+      "type" : "text"
+    },
+    {
+      "ms" : 8303,
+      "text" : " €60 fado dinner.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8389,
+      "text" : ": Take the train from",
+      "type" : "text"
+    },
+    {
+      "ms" : 8390,
+      "text" : "Saturday: Take the train",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8444,
+      "text" : " Rossio to Sin",
+      "type" : "text"
+    },
+    {
+      "ms" : 8446,
+      "text" : " from Rossio to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8515,
+      "text" : "tra, visit Pena",
+      "type" : "text"
+    },
+    {
+      "ms" : 8517,
+      "text" : " Sintra, visit",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8804,
+      "text" : " Palace, and explore",
+      "type" : "text"
+    },
+    {
+      "ms" : 8806,
+      "text" : " Pena Palace, and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8806,
+      "text" : " the town before returning for",
+      "type" : "text"
+    },
+    {
+      "ms" : 8807,
+      "text" : " explore the town before returning",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8827,
+      "text" : " your €55",
+      "type" : "text"
+    },
+    {
+      "ms" : 8830,
+      "text" : " for your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8919,
+      "text" : " seafood dinner. Book a timed palace",
+      "type" : "text"
+    },
+    {
+      "ms" : 8921,
+      "text" : " €55 seafood dinner. Book a timed",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9021,
+      "text" : " entry in advance and allow",
+      "type" : "text"
+    },
+    {
+      "ms" : 9026,
+      "text" : " palace entry in advance and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9061,
+      "text" : " time to get from the station",
+      "type" : "text"
+    },
+    {
+      "ms" : 9067,
+      "text" : " allow time to get from the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9161,
+      "text" : " to the palace.",
+      "type" : "text"
+    },
+    {
+      "ms" : 9163,
+      "text" : " station to the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9234,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 9237,
+      "text" : " palace.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9389,
+      "text" : "([www1.cp.pt](https://www1.cp.pt/info/en/web/cp/w/discover-sintra?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 9610,
+      "text" : ")\n\nSunday:",
+      "type" : "text"
+    },
+    {
+      "ms" : 9614,
+      "text" : " (the www1 cp dot P T file, linked in the conversation)\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9667,
+      "text" : " Explore Belém and",
+      "type" : "text"
+    },
+    {
+      "ms" : 9672,
+      "text" : "Sunday: Explore Belém",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10030,
+      "text" : " have your €8",
+      "type" : "text"
+    },
+    {
+      "ms" : 10036,
+      "text" : " and have your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10036,
+      "text" : " pastéis, then",
+      "type" : "text"
+    },
+    {
+      "ms" : 10041,
+      "text" : " €8 pastéis,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10041,
+      "text" : " visit LX Factory.",
+      "type" : "text"
+    },
+    {
+      "ms" : 10045,
+      "text" : " then visit LX",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10045,
+      "text" : " Leave enough time to",
+      "type" : "text"
+    },
+    {
+      "ms" : 10049,
+      "text" : " Factory. Leave enough time",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10049,
+      "text" : " collect your bags and aim",
+      "type" : "text"
+    },
+    {
+      "ms" : 10053,
+      "text" : " to collect your bags and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10122,
+      "text" : " to reach the airport",
+      "type" : "text"
+    },
+    {
+      "ms" : 10129,
+      "text" : " aim to reach the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10210,
+      "text" : " around 17:",
+      "type" : "text"
+    },
+    {
+      "ms" : 10212,
+      "text" : " airport around",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10253,
+      "text" : "00, or earlier",
+      "type" : "text"
+    },
+    {
+      "ms" : 10257,
+      "text" : " 17:00, or",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10339,
+      "text" : " if your airline recommends",
+      "type" : "text"
+    },
+    {
+      "ms" : 10344,
+      "text" : " earlier if your airline",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10393,
+      "text" : " it.\n\nYour estimate",
+      "type" : "text"
+    },
+    {
+      "ms" : 10397,
+      "text" : " recommends it.\nYour",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10476,
+      "text" : " includes €420 for",
+      "type" : "text"
+    },
+    {
+      "ms" : 10480,
+      "text" : " estimate includes €420",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10646,
+      "text" : " the hotel, €",
+      "type" : "text"
+    },
+    {
+      "ms" : 10650,
+      "text" : " for the hotel,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10650,
+      "text" : "210 for other food",
+      "type" : "text"
+    },
+    {
+      "ms" : 10655,
+      "text" : " €210 for other",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10696,
+      "text" : " and transport, and",
+      "type" : "text"
+    },
+    {
+      "ms" : 10700,
+      "text" : " food and transport,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10800,
+      "text" : " €153 for the",
+      "type" : "text"
+    },
+    {
+      "ms" : 10804,
+      "text" : " and €153 for",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10843,
+      "text" : " listed meals, train",
+      "type" : "text"
+    },
+    {
+      "ms" : 10849,
+      "text" : " the listed meals,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11244,
+      "text" : ", palace and past",
+      "type" : "text"
+    },
+    {
+      "ms" : 11248,
+      "text" : " train, palace and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11249,
+      "text" : "éis. Check current ticket",
+      "type" : "text"
+    },
+    {
+      "ms" : 11253,
+      "text" : " pastéis. Check current",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11253,
+      "text" : " prices, any tourist",
+      "type" : "text"
+    },
+    {
+      "ms" : 11258,
+      "text" : " ticket prices, any",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11258,
+      "text" : " tax and Sintra",
+      "type" : "text"
+    },
+    {
+      "ms" : 11262,
+      "text" : " tourist tax and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11262,
+      "text" : " transfers against the €",
+      "type" : "text"
+    },
+    {
+      "ms" : 11267,
+      "text" : " Sintra transfers against the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11302,
+      "text" : "117 cushion.\n\nOne thing",
+      "type" : "text"
+    },
+    {
+      "ms" : 11309,
+      "text" : " €117 cushion.\nOne",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11376,
+      "text" : " to check: a",
+      "type" : "text"
+    },
+    {
+      "ms" : 11382,
+      "text" : " thing to check:",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11443,
+      "text" : " Sunday evening departure after",
+      "type" : "text"
+    },
+    {
+      "ms" : 11448,
+      "text" : " a Sunday evening departure",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11530,
+      "text" : " a Friday arrival usually",
+      "type" : "text"
+    },
+    {
+      "ms" : 11537,
+      "text" : " after a Friday arrival",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11590,
+      "text" : " means two hotel nights",
+      "type" : "text"
+    },
+    {
+      "ms" : 11595,
+      "text" : " usually means two hotel",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11671,
+      "text" : ", but I’ve",
+      "type" : "text"
+    },
+    {
+      "ms" : 11680,
+      "text" : " nights, but",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11749,
+      "text" : " kept all three nights",
+      "type" : "text"
+    },
+    {
+      "ms" : 11755,
+      "text" : " I’ve kept all three",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11875,
+      "text" : " in the budget as requested",
+      "type" : "text"
+    },
+    {
+      "ms" : 11881,
+      "text" : " nights in the budget as",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12097,
+      "text" : ".\n\nPacking checklist:\n\n- [ ]",
+      "type" : "text"
+    },
+    {
+      "ms" : 12103,
+      "text" : " requested.\nPacking checklist:\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12104,
+      "text" : " Passport and travel documents",
+      "type" : "text"
+    },
+    {
+      "ms" : 12140,
+      "text" : "\n- [ ] Flight",
+      "type" : "text"
+    },
+    {
+      "ms" : 12147,
+      "text" : "Not completed. Passport and travel documents\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12240,
+      "text" : " and hotel confirmations\n-",
+      "type" : "text"
+    },
+    {
+      "ms" : 12248,
+      "text" : "Not completed. Flight and hotel confirmations\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12317,
+      "text" : " [ ] Bank card and some",
+      "type" : "text"
+    },
+    {
+      "ms" : 12488,
+      "text" : " euros\n- [",
+      "type" : "text"
+    },
+    {
+      "ms" : 12495,
+      "text" : "Not completed. Bank card and some euros\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12496,
+      "text" : " ] Phone, charger and",
+      "type" : "text"
+    },
+    {
+      "ms" : 12545,
+      "text" : " power adapter\n-",
+      "type" : "text"
+    },
+    {
+      "ms" : 12550,
+      "text" : "Not completed. Phone, charger and power adapter\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12624,
+      "text" : " [ ] Comfortable walking",
+      "type" : "text"
+    },
+    {
+      "ms" : 12687,
+      "text" : " shoes\n- [",
+      "type" : "text"
+    },
+    {
+      "ms" : 12699,
+      "text" : "Not completed. Comfortable walking shoes\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12796,
+      "text" : " ] Three days of",
+      "type" : "text"
+    },
+    {
+      "ms" : 12834,
+      "text" : " clothes and underwear",
+      "type" : "text"
+    },
+    {
+      "ms" : 13103,
+      "text" : "\n- [ ] Light",
+      "type" : "text"
+    },
+    {
+      "ms" : 13109,
+      "text" : "Not completed. Three days of clothes and underwear\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 13109,
+      "text" : " layers and rain jacket",
+      "type" : "text"
+    },
+    {
+      "ms" : 13114,
+      "text" : "\n- [ ]",
+      "type" : "text"
+    },
+    {
+      "ms" : 13119,
+      "text" : "Not completed. Light layers and rain jacket\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 13120,
+      "text" : " Toiletries and medications",
+      "type" : "text"
+    },
+    {
+      "ms" : 13194,
+      "text" : "\n- [ ]",
+      "type" : "text"
+    },
+    {
+      "ms" : 13199,
+      "text" : "Not completed. Toiletries and medications\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 13265,
+      "text" : " Sunglasses and",
+      "type" : "text"
+    },
+    {
+      "ms" : 13324,
+      "text" : " sunscreen\n- [",
+      "type" : "text"
+    },
+    {
+      "ms" : 13330,
+      "text" : "Not completed. Sunglasses and sunscreen\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 13411,
+      "text" : " ] Small day bag",
+      "type" : "text"
+    },
+    {
+      "ms" : 13474,
+      "text" : " and reusable water bottle",
+      "type" : "text"
+    },
+    {
+      "ms" : 13534,
+      "text" : "\n\nI haven’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 13540,
+      "text" : "Not completed. Small day bag and reusable water bottle\nI",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 13610,
+      "text" : " saved this in Notes",
+      "type" : "text"
+    },
+    {
+      "ms" : 13616,
+      "text" : " haven’t saved this in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 13718,
+      "text" : ", so the checklist",
+      "type" : "text"
+    },
+    {
+      "ms" : 13724,
+      "text" : " Notes, so the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 13746,
+      "text" : " is here in the",
+      "type" : "text"
+    },
+    {
+      "ms" : 13753,
+      "text" : " checklist is here in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 13831,
+      "text" : " conversation.",
+      "type" : "text"
+    },
+    {
+      "ms" : 13838,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 13996,
+      "text" : " conversation.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 7091,
+  "format" : "mermaid-html",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7168,
+      "inputTokens" : 11184,
+      "outputTokens" : 522,
+      "reasoningTokens" : 138
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "39",
+  "totalMS" : 13996,
+  "usage" : {
+    "cachedInputTokens" : 7168,
+    "inputTokens" : 11184,
+    "outputTokens" : 522,
+    "reasoningTokens" : 138
+  }
+}

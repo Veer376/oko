@@ -332,7 +332,7 @@ export class Stage {
     node.classList.add(...classList(a.class));
     if (p.fresh) node.classList.add('oko-enter');
     node.dataset.index = p.index ?? '';
-    if (p.kind === 'card' && this.format === 'html-words' && !p.lifted) {
+    if (p.kind === 'card' && this.spec.formats?.[this.format]?.cardText === 'html' && !p.lifted) {
       // The comparison format: the model writes the card's text as HTML and styles it itself.
       const shadow = node.attachShadow({ mode: 'open' });
       shadow.innerHTML = `<style>${HTML_BASE}</style>${sanitize(p.text)}`;

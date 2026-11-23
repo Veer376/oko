@@ -1,0 +1,585 @@
+{
+  "answerText" : "Documentation inside code.\n\nA docstring is the first string inside a function, class, or module. Python makes it available through `help()` and the `__doc__` attribute.\n\n```python\ndef greet(name):\n    \"\"\"Return a friendly greeting.\"\"\"\n    return f\"Hello, {name}!\"\n\nprint(greet(\"Ada\"))      # Hello, Ada!\nprint(greet.__doc__)     # Return a friendly greeting.\n```",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1663,
+      "text" : "Documentation",
+      "type" : "text"
+    },
+    {
+      "ms" : 1663,
+      "text" : " inside",
+      "type" : "text"
+    },
+    {
+      "ms" : 1663,
+      "text" : "Documentation",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1664,
+      "text" : " code",
+      "type" : "text"
+    },
+    {
+      "ms" : 1664,
+      "text" : " inside",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1664,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1665,
+      "text" : " code.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1677,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 1682,
+      "text" : " doc",
+      "type" : "text"
+    },
+    {
+      "ms" : 1682,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1696,
+      "text" : "string",
+      "type" : "text"
+    },
+    {
+      "ms" : 1720,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 1721,
+      "text" : " docstring",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1737,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1738,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1757,
+      "text" : " first",
+      "type" : "text"
+    },
+    {
+      "ms" : 1758,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1779,
+      "text" : " string",
+      "type" : "text"
+    },
+    {
+      "ms" : 1780,
+      "text" : " first",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1806,
+      "text" : " inside",
+      "type" : "text"
+    },
+    {
+      "ms" : 1807,
+      "text" : " string",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1832,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 1833,
+      "text" : " inside",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1838,
+      "text" : " function",
+      "type" : "text"
+    },
+    {
+      "ms" : 1838,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1853,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1879,
+      "text" : " class",
+      "type" : "text"
+    },
+    {
+      "ms" : 1880,
+      "text" : " function,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1892,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1911,
+      "text" : " or",
+      "type" : "text"
+    },
+    {
+      "ms" : 1912,
+      "text" : " class,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1924,
+      "text" : " module",
+      "type" : "text"
+    },
+    {
+      "ms" : 1925,
+      "text" : " or",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1936,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 1954,
+      "text" : " Python",
+      "type" : "text"
+    },
+    {
+      "ms" : 1955,
+      "text" : " module.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1972,
+      "text" : " makes",
+      "type" : "text"
+    },
+    {
+      "ms" : 1973,
+      "text" : " Python",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1989,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 1990,
+      "text" : " makes",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2008,
+      "text" : " available",
+      "type" : "text"
+    },
+    {
+      "ms" : 2009,
+      "text" : " it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2050,
+      "text" : " through",
+      "type" : "text"
+    },
+    {
+      "ms" : 2052,
+      "text" : " available",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2056,
+      "text" : " `",
+      "type" : "text"
+    },
+    {
+      "ms" : 2057,
+      "text" : " through",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2090,
+      "text" : "help",
+      "type" : "text"
+    },
+    {
+      "ms" : 2100,
+      "text" : "()`",
+      "type" : "text"
+    },
+    {
+      "ms" : 2106,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 2107,
+      "text" : " help()",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2125,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2127,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2150,
+      "text" : " `",
+      "type" : "text"
+    },
+    {
+      "ms" : 2152,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2174,
+      "text" : "__",
+      "type" : "text"
+    },
+    {
+      "ms" : 2175,
+      "text" : "doc",
+      "type" : "text"
+    },
+    {
+      "ms" : 2196,
+      "text" : "__",
+      "type" : "text"
+    },
+    {
+      "ms" : 2213,
+      "text" : "`",
+      "type" : "text"
+    },
+    {
+      "ms" : 2227,
+      "text" : " attribute",
+      "type" : "text"
+    },
+    {
+      "ms" : 2229,
+      "text" : " __doc__",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2254,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2257,
+      "text" : " attribute.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2309,
+      "text" : "```python\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2310,
+      "text" : "See the code in the conversation.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2349,
+      "text" : "def",
+      "type" : "text"
+    },
+    {
+      "ms" : 2351,
+      "text" : " greet",
+      "type" : "text"
+    },
+    {
+      "ms" : 2371,
+      "text" : "(name",
+      "type" : "text"
+    },
+    {
+      "ms" : 2382,
+      "text" : "):\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2400,
+      "text" : "   ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2424,
+      "text" : " \"\"\"",
+      "type" : "text"
+    },
+    {
+      "ms" : 2447,
+      "text" : "Return",
+      "type" : "text"
+    },
+    {
+      "ms" : 2449,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2460,
+      "text" : " friendly",
+      "type" : "text"
+    },
+    {
+      "ms" : 2478,
+      "text" : " greeting",
+      "type" : "text"
+    },
+    {
+      "ms" : 2492,
+      "text" : ".\"\"\"\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2512,
+      "text" : "   ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2533,
+      "text" : " return",
+      "type" : "text"
+    },
+    {
+      "ms" : 2555,
+      "text" : " f",
+      "type" : "text"
+    },
+    {
+      "ms" : 2571,
+      "text" : "\"",
+      "type" : "text"
+    },
+    {
+      "ms" : 2590,
+      "text" : "Hello",
+      "type" : "text"
+    },
+    {
+      "ms" : 2610,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2633,
+      "text" : " {",
+      "type" : "text"
+    },
+    {
+      "ms" : 2658,
+      "text" : "name",
+      "type" : "text"
+    },
+    {
+      "ms" : 2664,
+      "text" : "}",
+      "type" : "text"
+    },
+    {
+      "ms" : 2718,
+      "text" : "!\"\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2721,
+      "text" : "print",
+      "type" : "text"
+    },
+    {
+      "ms" : 2737,
+      "text" : "(g",
+      "type" : "text"
+    },
+    {
+      "ms" : 2739,
+      "text" : "reet",
+      "type" : "text"
+    },
+    {
+      "ms" : 2751,
+      "text" : "(\"",
+      "type" : "text"
+    },
+    {
+      "ms" : 2774,
+      "text" : "Ada",
+      "type" : "text"
+    },
+    {
+      "ms" : 2791,
+      "text" : "\"))",
+      "type" : "text"
+    },
+    {
+      "ms" : 2839,
+      "text" : "     ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2841,
+      "text" : " #",
+      "type" : "text"
+    },
+    {
+      "ms" : 2854,
+      "text" : " Hello",
+      "type" : "text"
+    },
+    {
+      "ms" : 2915,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2917,
+      "text" : " Ada",
+      "type" : "text"
+    },
+    {
+      "ms" : 2918,
+      "text" : "!\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2920,
+      "text" : "print",
+      "type" : "text"
+    },
+    {
+      "ms" : 2935,
+      "text" : "(g",
+      "type" : "text"
+    },
+    {
+      "ms" : 2957,
+      "text" : "reet",
+      "type" : "text"
+    },
+    {
+      "ms" : 2968,
+      "text" : ".__",
+      "type" : "text"
+    },
+    {
+      "ms" : 2982,
+      "text" : "doc",
+      "type" : "text"
+    },
+    {
+      "ms" : 3021,
+      "text" : "__)",
+      "type" : "text"
+    },
+    {
+      "ms" : 3023,
+      "text" : "    ",
+      "type" : "text"
+    },
+    {
+      "ms" : 3040,
+      "text" : " #",
+      "type" : "text"
+    },
+    {
+      "ms" : 3058,
+      "text" : " Return",
+      "type" : "text"
+    },
+    {
+      "ms" : 3078,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 3113,
+      "text" : " friendly",
+      "type" : "text"
+    },
+    {
+      "ms" : 3120,
+      "text" : " greeting",
+      "type" : "text"
+    },
+    {
+      "ms" : 3139,
+      "text" : ".\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3141,
+      "text" : "```",
+      "type" : "text"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1663,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7040,
+      "inputTokens" : 8487,
+      "outputTokens" : 91,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "24",
+  "totalMS" : 3288,
+  "usage" : {
+    "cachedInputTokens" : 7040,
+    "inputTokens" : 8487,
+    "outputTokens" : 91,
+    "reasoningTokens" : 0
+  }
+}

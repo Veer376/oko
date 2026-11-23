@@ -1,0 +1,149 @@
+{
+  "answerText" : "Split, then merge.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1773,
+      "text" : "Split",
+      "type" : "text"
+    },
+    {
+      "ms" : 1773,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1773,
+      "text" : " then",
+      "type" : "text"
+    },
+    {
+      "ms" : 1773,
+      "text" : "Split,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1773,
+      "text" : " merge",
+      "type" : "text"
+    },
+    {
+      "ms" : 1774,
+      "text" : " then",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1774,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1774,
+      "text" : " merge.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2055,
+      "raw" : "say(\"First, split the list repeatedly until each number stands alone.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2361,
+      "raw" : "canvas(id: \"sort\", title: \"Merge sort\", w: 640)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4928,
+      "raw" : "diagram(on: \"sort\", id: \"split\", text: \"\"\"\nflowchart TD\n  A[\"38, 27, 43, 3, 9, 82, 10\"] --> B[\"38, 27, 43, 3\"]\n  A --> C[\"9, 82, 10\"]\n  B --> D[\"38, 27\"]\n  B --> E[\"43, 3\"]\n  C --> F[\"9, 82\"]\n  C --> G[\"10\"]\n  D --> H[\"38\"] & I[\"27\"]\n  E --> J[\"43\"] & K[\"3\"]\n  F --> L[\"9\"] & M[\"82\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5205,
+      "raw" : "say(\"Now merge neighboring lists, always taking the smallest available number first.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6261,
+      "raw" : "card(on: \"sort\", id: \"merges\", text: \"<b>Merge pairs</b><br>38 + 27 → 27, 38<br>43 + 3 → 3, 43<br>9 + 82 → 9, 82\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6457,
+      "raw" : "say(\"Merge those results into larger sorted lists.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7620,
+      "raw" : "add(to: \"sort.merges\", text: \"<br><br><b>Merge again</b><br>27, 38 + 3, 43 → 3, 27, 38, 43<br>9, 82 + 10 → 9, 10, 82\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7915,
+      "raw" : "say(\"Finally, merge the two sorted halves to get the complete sorted list.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9181,
+      "raw" : "add(to: \"sort.merges\", text: \"<br><br><b>Final merge</b><br>3, 27, 38, 43 + 9, 10, 82<br>→ <b>3, 9, 10, 27, 38, 43, 82</b>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9390,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2055,
+  "firstTextMS" : 1773,
+  "format" : "mermaid-html",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7168,
+      "inputTokens" : 8587,
+      "outputTokens" : 423,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "47",
+  "totalMS" : 9763,
+  "usage" : {
+    "cachedInputTokens" : 7168,
+    "inputTokens" : 8587,
+    "outputTokens" : 423,
+    "reasoningTokens" : 0
+  }
+}

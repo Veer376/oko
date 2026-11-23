@@ -1,0 +1,104 @@
+{
+  "answerText" : "$2,930 total.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1880,
+      "text" : "$",
+      "type" : "text"
+    },
+    {
+      "ms" : 1934,
+      "text" : "2",
+      "type" : "text"
+    },
+    {
+      "ms" : 1934,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1934,
+      "text" : "930",
+      "type" : "text"
+    },
+    {
+      "ms" : 1937,
+      "text" : " total",
+      "type" : "text"
+    },
+    {
+      "ms" : 1955,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1956,
+      "text" : "$2,930 total.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2361,
+      "raw" : "say(\"Rent was your biggest expense at 1,450 dollars, about half your total.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2601,
+      "raw" : "canvas(id: \"spending\", title: \"November spending\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3684,
+      "raw" : "chart(on: \"spending\", id: \"categories\", kind: \"bar\", unit: \"$\", rows: \"\"\"\nRent,1450\nGroceries,420\nEating out,310\nShopping,260\nTransport,180\nUtilities,140\nSubscriptions,95\nOther,75\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3965,
+      "raw" : "say(\"Groceries and eating out together added up to 730 dollars.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4068,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2361,
+  "firstTextMS" : 1880,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4352,
+      "inputTokens" : 8548,
+      "outputTokens" : 140,
+      "reasoningTokens" : 16
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "09",
+  "totalMS" : 4199,
+  "usage" : {
+    "cachedInputTokens" : 4352,
+    "inputTokens" : 8548,
+    "outputTokens" : 140,
+    "reasoningTokens" : 16
+  }
+}

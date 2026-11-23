@@ -1,0 +1,279 @@
+{
+  "answerText" : "Air for most editors.\n\nFor occasional or straightforward video editing, the Air is the better value. Choose the Pro if you regularly edit complex 4K projects or do long exports: its extra memory and cooling make it better suited to sustained work, and its SD card and HDMI ports are handy. ([support.apple.com](https://support.apple.com/en-la/122209?utm_source=openai))\n\n\nWhat kind of footage do you usually edit?",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1858,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1858,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2722,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5560,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5645,
+      "text" : "Air for most",
+      "type" : "text"
+    },
+    {
+      "ms" : 5646,
+      "text" : "Air for",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5747,
+      "text" : " editors.\n\nFor occasional",
+      "type" : "text"
+    },
+    {
+      "ms" : 5748,
+      "text" : " most editors.\nFor",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5882,
+      "text" : " or straightforward video editing, the Air is",
+      "type" : "text"
+    },
+    {
+      "ms" : 5883,
+      "text" : " occasional or straightforward video editing, the Air",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5952,
+      "text" : " the better value. Choose the",
+      "type" : "text"
+    },
+    {
+      "ms" : 5953,
+      "text" : " is the better value. Choose",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6014,
+      "text" : " Pro if you regularly",
+      "type" : "text"
+    },
+    {
+      "ms" : 6016,
+      "text" : " the Pro if you",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6089,
+      "text" : " edit complex 4",
+      "type" : "text"
+    },
+    {
+      "ms" : 6090,
+      "text" : " regularly edit complex",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6164,
+      "text" : "K projects or do",
+      "type" : "text"
+    },
+    {
+      "ms" : 6167,
+      "text" : " 4K projects or",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6263,
+      "text" : " long exports: its",
+      "type" : "text"
+    },
+    {
+      "ms" : 6265,
+      "text" : " do long exports:",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6309,
+      "text" : " extra memory and cooling",
+      "type" : "text"
+    },
+    {
+      "ms" : 6311,
+      "text" : " its extra memory and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6375,
+      "text" : " make it better suited",
+      "type" : "text"
+    },
+    {
+      "ms" : 6377,
+      "text" : " cooling make it better",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6451,
+      "text" : " to sustained work,",
+      "type" : "text"
+    },
+    {
+      "ms" : 6453,
+      "text" : " suited to sustained",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6523,
+      "text" : " and its SD card",
+      "type" : "text"
+    },
+    {
+      "ms" : 6525,
+      "text" : " work, and its SD",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6599,
+      "text" : " and HDMI ports are",
+      "type" : "text"
+    },
+    {
+      "ms" : 6601,
+      "text" : " card and HDMI ports",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6668,
+      "text" : " handy.",
+      "type" : "text"
+    },
+    {
+      "ms" : 6670,
+      "text" : " are",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6737,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 6738,
+      "text" : " handy.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6990,
+      "text" : "([support.apple.com](https://support.apple.com/en-la/122209?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 7336,
+      "text" : ")\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 7339,
+      "text" : " (support.apple.com)\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 7548,
+      "raw" : "say(\"The Air saves money for lighter projects, while the Pro is better equipped for demanding work.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7858,
+      "raw" : "canvas(id: \"choice\", title: \"Video editing: Air or Pro\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8344,
+      "raw" : "card(on: \"choice\", id: \"air\", text: \"MacBook Air\\nBest value for occasional edits and simpler projects.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8958,
+      "raw" : "card(on: \"choice\", id: \"pro\", text: \"MacBook Pro\\nBetter for complex projects and long exports; more ports and memory.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8958,
+      "text" : "\nWhat kind of footage do",
+      "type" : "text"
+    },
+    {
+      "ms" : 8960,
+      "text" : "What kind of footage",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8960,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 9000,
+      "text" : " you usually edit?",
+      "type" : "text"
+    },
+    {
+      "ms" : 9003,
+      "text" : " do you usually",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9281,
+      "text" : " edit?",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 7548,
+  "firstTextMS" : 5645,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7040,
+      "inputTokens" : 12779,
+      "outputTokens" : 252,
+      "reasoningTokens" : 57
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "05",
+  "totalMS" : 9281,
+  "usage" : {
+    "cachedInputTokens" : 7040,
+    "inputTokens" : 12779,
+    "outputTokens" : 252,
+    "reasoningTokens" : 57
+  }
+}

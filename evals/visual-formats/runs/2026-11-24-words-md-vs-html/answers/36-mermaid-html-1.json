@@ -1,0 +1,117 @@
+{
+  "answerText" : "Line 21 crashed.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1970,
+      "text" : "Line",
+      "type" : "text"
+    },
+    {
+      "ms" : 1970,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1971,
+      "text" : "Line",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1971,
+      "text" : "21",
+      "type" : "text"
+    },
+    {
+      "ms" : 1971,
+      "text" : " crashed",
+      "type" : "text"
+    },
+    {
+      "ms" : 1972,
+      "text" : " 21",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1972,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1972,
+      "text" : " crashed.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2186,
+      "raw" : "say(\"Line 19 filters out all fourteen refunds, leaving items empty.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2454,
+      "raw" : "canvas(id: \"crash\", title: \"Why the script crashed\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3712,
+      "raw" : "card(on: \"crash\", id: \"cause\", text: \"<b>Line 19:</b> No amounts are positive, so items is empty.<br><b>Line 20:</b> The total is 0.<br><b>Line 21:</b> 0 divided by 0 raises ZeroDivisionError.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4154,
+      "raw" : "say(\"Guard against an empty list before dividing. If refunds should count, the positive-only filter also needs to change.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4890,
+      "raw" : "add(to: \"crash.cause\", text: \"<p><b>Fix:</b> Handle an empty list before calculating the average. Decide whether refunds should be included in the summary.</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5029,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2186,
+  "firstTextMS" : 1970,
+  "format" : "mermaid-html",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7168,
+      "inputTokens" : 8757,
+      "outputTokens" : 178,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "36",
+  "totalMS" : 5075,
+  "usage" : {
+    "cachedInputTokens" : 7168,
+    "inputTokens" : 8757,
+    "outputTokens" : 178,
+    "reasoningTokens" : 0
+  }
+}

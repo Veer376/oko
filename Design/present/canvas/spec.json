@@ -49,7 +49,7 @@
     },
     "diagram": {
       "role": "part",
-      "formats": ["mermaid"],
+      "formats": ["mermaid", "mermaid-html"],
       "about": "Mermaid source (flowchart, sequenceDiagram, gantt, mindmap, stateDiagram-v2, erDiagram…). Oko lays it out and styles it.",
       "args": {
         "on": {"type": "canvas", "required": true},
@@ -231,6 +231,7 @@
   "formats": {
     "canvas": {"file": "canvas.md", "cardText": "markdown"},
     "html-words": {"file": "canvas.md", "patch": "html-words.md", "cardText": "html"},
-    "mermaid": {"file": "canvas.md", "patch": "mermaid.md", "cardText": "markdown"}
+    "mermaid": {"file": "canvas.md", "patch": "mermaid.md", "cardText": "markdown"},
+    "mermaid-html": {"file": "canvas.md", "patch": ["html-words.md", "mermaid.md"], "cardText": "html"}
   }
 }

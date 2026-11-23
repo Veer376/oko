@@ -1,0 +1,146 @@
+{
+  "answerText" : "From HTML to pixels.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1562,
+      "text" : "From",
+      "type" : "text"
+    },
+    {
+      "ms" : 1566,
+      "text" : " HTML",
+      "type" : "text"
+    },
+    {
+      "ms" : 1566,
+      "text" : "From",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1587,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 1587,
+      "text" : " HTML",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1605,
+      "text" : " pixels",
+      "type" : "text"
+    },
+    {
+      "ms" : 1605,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1624,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1625,
+      "text" : " pixels.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1978,
+      "raw" : "say(\"The browser parses HTML into a document tree, and CSS into style rules.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2377,
+      "raw" : "canvas(id: \"render\", title: \"How a browser renders a page\", w: 600)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3475,
+      "raw" : "diagram(on: \"render\", id: \"pipeline\", text: \"\"\"\nflowchart LR\n  H[HTML] --> D[Document tree]\n  C[CSS] --> S[Style rules]\n  D --> R[Styled elements]\n  S --> R\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3732,
+      "raw" : "say(\"It combines those rules with the document, then calculates the size and position of each visible element.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4068,
+      "raw" : "add(to: \"render.pipeline\", text: \"\"\"\n  R --> L[Layout]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 4418,
+      "raw" : "say(\"Finally, it paints the elements and combines the resulting layers into the pixels you see.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5052,
+      "raw" : "add(to: \"render.pipeline\", text: \"\"\"\n  L --> P[Paint]\n  P --> X[Composite layers]\n  X --> V[Screen pixels]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 5416,
+      "raw" : "say(\"JavaScript can change the document or styles, causing the browser to update the affected parts.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5537,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1978,
+  "firstTextMS" : 1562,
+  "format" : "mermaid-html",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7168,
+      "inputTokens" : 8569,
+      "outputTokens" : 220,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "17",
+  "totalMS" : 5630,
+  "usage" : {
+    "cachedInputTokens" : 7168,
+    "inputTokens" : 8569,
+    "outputTokens" : 220,
+    "reasoningTokens" : 0
+  }
+}

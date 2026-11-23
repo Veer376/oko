@@ -1,0 +1,138 @@
+{
+  "answerText" : "Cold brew is simple.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1453,
+      "text" : "Cold",
+      "type" : "text"
+    },
+    {
+      "ms" : 1464,
+      "text" : " brew",
+      "type" : "text"
+    },
+    {
+      "ms" : 1464,
+      "text" : "Cold",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1491,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 1491,
+      "text" : " brew",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1496,
+      "text" : " simple",
+      "type" : "text"
+    },
+    {
+      "ms" : 1496,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1512,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1513,
+      "text" : " simple.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1920,
+      "raw" : "say(\"Coarsely grind one cup of coffee beans and combine with four cups of cold water.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2233,
+      "raw" : "canvas(id: \"brew\", title: \"Cold brew coffee\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2876,
+      "raw" : "card(on: \"brew\", id: \"recipe\", text: \"<b>Mix</b><br>1 cup coarsely ground coffee + 4 cups cold water\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3244,
+      "raw" : "say(\"Cover and refrigerate for 12 to 24 hours, then strain through a coffee filter.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4157,
+      "raw" : "add(to: \"brew.recipe\", text: \"<p><b>Steep</b><br>Refrigerate 12–24 hours</p><p><b>Strain</b><br>Use a coffee filter</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 4423,
+      "raw" : "say(\"Serve over ice, diluting with water or milk to taste.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 4968,
+      "raw" : "add(to: \"brew.recipe\", text: \"<p><b>Serve</b><br>Over ice; dilute to taste</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5076,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1920,
+  "firstTextMS" : 1453,
+  "format" : "mermaid-html",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4352,
+      "inputTokens" : 8566,
+      "outputTokens" : 201,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "04",
+  "totalMS" : 5138,
+  "usage" : {
+    "cachedInputTokens" : 4352,
+    "inputTokens" : 8566,
+    "outputTokens" : 201,
+    "reasoningTokens" : 0
+  }
+}

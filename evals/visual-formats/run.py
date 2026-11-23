@@ -54,10 +54,15 @@ def format_section(name: str) -> str:
     text = (EVAL / "formats" / entry["file"]).read_text(encoding="utf-8")
     if "patch" in entry:
         # A patch replaces some of the base's <!-- swap:NAME --> blocks; the rest stay as they are.
-        patch = {m.group(1): m.group(2) for m in SWAP.finditer((EVAL / "formats" / entry["patch"]).read_text(encoding="utf-8"))}
-        unknown = set(patch) - {m.group(1) for m in SWAP.finditer(text)}
-        if unknown:
-            sys.exit(f"{entry['patch']} swaps blocks {entry['file']} doesn't mark: {sorted(unknown)}")
+        # Several patch files apply in order; a later file's block wins.
+        files = entry["patch"] if isinstance(entry["patch"], list) else [entry["patch"]]
+        patch = {}
+        for f in files:
+            blocks = {m.group(1): m.group(2) for m in SWAP.finditer((EVAL / "formats" / f).read_text(encoding="utf-8"))}
+            unknown = set(blocks) - {m.group(1) for m in SWAP.finditer(text)}
+            if unknown:
+                sys.exit(f"{f} swaps blocks {entry['file']} doesn't mark: {sorted(unknown)}")
+            patch.update(blocks)
         text = SWAP.sub(lambda m: patch.get(m.group(1), m.group(2)), text)
     else:
         text = SWAP.sub(lambda m: m.group(2), text)

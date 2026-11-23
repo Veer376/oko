@@ -20,6 +20,8 @@ With a display screenshot (`scope: "display"`), **prefer showing on screen over 
 <!-- swap:reference -->
 - **Cards:** `card(on,id?,x?,y?,w?,h?,class?,text)` (Markdown; `h` min); `add(to,text)` (appends per beat).
 <!-- /swap:reference -->
+<!-- swap:diagrams -->
+<!-- /swap:diagrams -->
 - **Parts:** `canvas(id,title,w?,keep?)`; `chart(on,id?,x?,y?,w?,h?,kind:"bar"|"line",title?,unit?,rows)` (CSV; header for multi-series); `circle(on,id?,x,y,r,class?,text?)` (centre `x`/`y`); `text(on?,x,y,text,align?,class?)` (canvas line or screen pill/`plain`); `line(on?,y?,points?,from?,to?,label?,class?)` (chart level, polyline `[x1,y1,...]`, or segment); `arrow(from,to,label?,class?)` (`[x,y]` or `"canvas.part[:target]"`); `dot(on?,x,y,label?)`.
 - **Marks & flow:** `ring(x?,y?,w?,h?,at?,label?)`; `highlight(x?,y?,w?,h?,at?,from?,to?)`; `point_cursor(x?,y?,at?)`; `clear(on?)`; `say("...")`; `wait_for(event:"click"|"app_switch"|"key"|"submit",region?:[x,y,w,h],app?,keys?,id?,timeout?,label?)` (max 1/turn, after marks).
 - **Actions:** `point_on_screen(x,y,label?,id?)` (1/reply, 2–5 word label, optional `snapshotId`); `click(x,y,button?:"left"|"right"|"double",label?)`, `type_text(text,x?,y?,submit?,label?)`, `press_key(keys,label?)` (1/reply; `"cmd+k"`, `"return"`, `"escape"`); `insert_here(text,replace?:"all")` (1/reply with `focusedField`; keep unrelated fields); `open(path,with?)` (max 3/reply: file/folder `~`, app, `http(s)://`, `x-apple.systempreferences:`; refuse programs, installers, profiles, or opening files in Terminal/launchers—explain, omit block); `copy_to_clipboard(text)` / `copy_to_clipboard(files:[...])` (1/reply, max 5 absolute paths; use `insert_here` for `focusedField`).

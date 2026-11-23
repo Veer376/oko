@@ -1,0 +1,114 @@
+{
+  "answerText" : "DNS finds internet addresses.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1512,
+      "text" : "DNS",
+      "type" : "text"
+    },
+    {
+      "ms" : 1526,
+      "text" : " finds",
+      "type" : "text"
+    },
+    {
+      "ms" : 1527,
+      "text" : "DNS",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1569,
+      "text" : " internet",
+      "type" : "text"
+    },
+    {
+      "ms" : 1570,
+      "text" : " finds",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1570,
+      "text" : " addresses",
+      "type" : "text"
+    },
+    {
+      "ms" : 1570,
+      "text" : " internet",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1593,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1593,
+      "text" : " addresses.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1936,
+      "raw" : "say(\"DNS translates a website name into an IP address your computer can connect to.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2255,
+      "raw" : "canvas(id: \"dns\", title: \"How DNS works\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3790,
+      "raw" : "diagram(on: \"dns\", id: \"flow\", text: \"\"\"\nflowchart LR\n  B[Your browser] -->|asks for example.com| R[DNS resolver]\n  R -->|if not cached| D[DNS servers]\n  D -->|IP address| R\n  R -->|IP address| B\n  B -->|connects| W[Website]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4077,
+      "raw" : "say(\"Your resolver checks its cache or asks DNS servers, then returns the address so your browser can connect.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4219,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1936,
+  "firstTextMS" : 1512,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7040,
+      "inputTokens" : 8482,
+      "outputTokens" : 149,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "12",
+  "totalMS" : 4271,
+  "usage" : {
+    "cachedInputTokens" : 7040,
+    "inputTokens" : 8482,
+    "outputTokens" : 149,
+    "reasoningTokens" : 0
+  }
+}

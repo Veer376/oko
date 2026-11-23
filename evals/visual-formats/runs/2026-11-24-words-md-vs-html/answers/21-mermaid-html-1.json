@@ -1,0 +1,117 @@
+{
+  "answerText" : "An atom’s structure.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1585,
+      "text" : "An",
+      "type" : "text"
+    },
+    {
+      "ms" : 1597,
+      "text" : " atom",
+      "type" : "text"
+    },
+    {
+      "ms" : 1598,
+      "text" : "An",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1618,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 1637,
+      "text" : " structure",
+      "type" : "text"
+    },
+    {
+      "ms" : 1638,
+      "text" : " atom’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1642,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1642,
+      "text" : " structure.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2105,
+      "raw" : "say(\"At the center is a tiny, dense nucleus, containing positively charged protons and uncharged neutrons.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2344,
+      "raw" : "canvas(id: \"atom\", title: \"Inside an atom\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3578,
+      "raw" : "diagram(on: \"atom\", id: \"structure\", text: \"\"\"\nflowchart TB\n  A[Atom] --> N[Nucleus]\n  A --> E[Electron cloud<br>Electrons: negative charge]\n  N --> P[Protons: positive charge]\n  N --> T[Neutrons: no charge]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3881,
+      "raw" : "say(\"Negatively charged electrons occupy a surrounding cloud, not fixed planetary orbits.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4365,
+      "raw" : "say(\"The number of protons determines the element. In a neutral atom, the number of electrons equals the number of protons.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4592,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2105,
+  "firstTextMS" : 1585,
+  "format" : "mermaid-html",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7168,
+      "inputTokens" : 8576,
+      "outputTokens" : 161,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "21",
+  "totalMS" : 4649,
+  "usage" : {
+    "cachedInputTokens" : 7168,
+    "inputTokens" : 8576,
+    "outputTokens" : 161,
+    "reasoningTokens" : 0
+  }
+}

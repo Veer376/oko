@@ -67,7 +67,9 @@ Written on 23 November 2026, before any run:
 
 ## Decisions
 
-None yet. Each gets a dated line here and goes into [Oko alive](../../docs/oko-alive/README.md).
+Each gets a dated line here and goes into [Oko alive](../../docs/oko-alive/README.md).
+
+- **24 November 2026: card text stays Markdown.** In run `2026-11-24-words-md-vs-html` (16 word tasks, gpt-6.1-terra medium, one pass, Mermaid prompt in both), HTML cards used only `<b>`, `<br>`, `<p>` and one table: what Markdown already gives. They never used `<style>` or inline styles. They cost more characters and about 7% more output tokens, and showed the first card no sooner. Where the pairs looked different, it was the model choosing what to build, not the markup. HTML needs a web view and a sanitizer natively, so it doesn't earn its place.
 
 ## Files
 

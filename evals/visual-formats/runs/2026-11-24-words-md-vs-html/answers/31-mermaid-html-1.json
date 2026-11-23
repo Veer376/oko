@@ -1,0 +1,829 @@
+{
+  "answerText" : "Follow the keys.\n\n\n```sql\nSELECT\n    o.id AS order_id,\n    o.status,\n    o.created_at,\n    p.name AS product,\n    oi.quantity,\n    oi.unit_price\nFROM users AS u\nJOIN orders AS o ON o.user_id = u.id\nJOIN order_items AS oi ON oi.order_id = o.id\nJOIN products AS p ON p.id = oi.product_id\nWHERE u.name = 'Asha'\nORDER BY o.created_at, o.id;\n```\n\nThis includes all order statuses. If multiple users are named Asha, use her user ID or email to identify the right person.",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1793,
+      "text" : "Follow",
+      "type" : "text"
+    },
+    {
+      "ms" : 1794,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1794,
+      "text" : "Follow",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1794,
+      "text" : " keys",
+      "type" : "text"
+    },
+    {
+      "ms" : 1794,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1794,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1794,
+      "text" : " keys.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2719,
+      "raw" : "say(\"Users connect to orders, orders to their line items, and each line item to a product.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2724,
+      "raw" : "canvas(id: \"schema\", title: \"How the tables connect\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3608,
+      "raw" : "diagram(on: \"schema\", id: \"links\", text: \"\"\"\nflowchart LR\n  U[\"users.id\"] -->|\"orders.user_id\"| O[\"orders.id\"]\n  O -->|\"order_items.order_id\"| I[\"order_items.product_id\"]\n  I -->|\"products.id\"| P[\"products\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3957,
+      "raw" : "say(\"To find Asha's items, join along those keys and filter by her name.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 3995,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 3996,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 4038,
+      "text" : "```sql\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4039,
+      "text" : "See the code in the conversation.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4069,
+      "text" : "SELECT",
+      "type" : "text"
+    },
+    {
+      "ms" : 4085,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4098,
+      "text" : "   ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4115,
+      "text" : " o",
+      "type" : "text"
+    },
+    {
+      "ms" : 4136,
+      "text" : ".id",
+      "type" : "text"
+    },
+    {
+      "ms" : 4160,
+      "text" : " AS",
+      "type" : "text"
+    },
+    {
+      "ms" : 4178,
+      "text" : " order",
+      "type" : "text"
+    },
+    {
+      "ms" : 4191,
+      "text" : "_id",
+      "type" : "text"
+    },
+    {
+      "ms" : 4217,
+      "text" : ",\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4218,
+      "text" : "   ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4230,
+      "text" : " o",
+      "type" : "text"
+    },
+    {
+      "ms" : 4250,
+      "text" : ".status",
+      "type" : "text"
+    },
+    {
+      "ms" : 4268,
+      "text" : ",\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4290,
+      "text" : "   ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4308,
+      "text" : " o",
+      "type" : "text"
+    },
+    {
+      "ms" : 4329,
+      "text" : ".created",
+      "type" : "text"
+    },
+    {
+      "ms" : 4348,
+      "text" : "_at",
+      "type" : "text"
+    },
+    {
+      "ms" : 4367,
+      "text" : ",\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4388,
+      "text" : "   ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4406,
+      "text" : " p",
+      "type" : "text"
+    },
+    {
+      "ms" : 4426,
+      "text" : ".name",
+      "type" : "text"
+    },
+    {
+      "ms" : 4446,
+      "text" : " AS",
+      "type" : "text"
+    },
+    {
+      "ms" : 4452,
+      "text" : " product",
+      "type" : "text"
+    },
+    {
+      "ms" : 4465,
+      "text" : ",\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4485,
+      "text" : "   ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4504,
+      "text" : " oi",
+      "type" : "text"
+    },
+    {
+      "ms" : 4528,
+      "text" : ".quantity",
+      "type" : "text"
+    },
+    {
+      "ms" : 4543,
+      "text" : ",\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4579,
+      "text" : "   ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4597,
+      "text" : " oi",
+      "type" : "text"
+    },
+    {
+      "ms" : 4638,
+      "text" : ".unit",
+      "type" : "text"
+    },
+    {
+      "ms" : 4647,
+      "text" : "_price",
+      "type" : "text"
+    },
+    {
+      "ms" : 4648,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4658,
+      "text" : "FROM",
+      "type" : "text"
+    },
+    {
+      "ms" : 4679,
+      "text" : " users",
+      "type" : "text"
+    },
+    {
+      "ms" : 4684,
+      "text" : " AS",
+      "type" : "text"
+    },
+    {
+      "ms" : 4699,
+      "text" : " u",
+      "type" : "text"
+    },
+    {
+      "ms" : 4717,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4758,
+      "text" : "JOIN",
+      "type" : "text"
+    },
+    {
+      "ms" : 4769,
+      "text" : " orders",
+      "type" : "text"
+    },
+    {
+      "ms" : 4780,
+      "text" : " AS",
+      "type" : "text"
+    },
+    {
+      "ms" : 4837,
+      "text" : " o",
+      "type" : "text"
+    },
+    {
+      "ms" : 4838,
+      "text" : " ON",
+      "type" : "text"
+    },
+    {
+      "ms" : 4842,
+      "text" : " o",
+      "type" : "text"
+    },
+    {
+      "ms" : 4865,
+      "text" : ".user",
+      "type" : "text"
+    },
+    {
+      "ms" : 4877,
+      "text" : "_id",
+      "type" : "text"
+    },
+    {
+      "ms" : 4898,
+      "text" : " =",
+      "type" : "text"
+    },
+    {
+      "ms" : 4917,
+      "text" : " u",
+      "type" : "text"
+    },
+    {
+      "ms" : 4935,
+      "text" : ".id",
+      "type" : "text"
+    },
+    {
+      "ms" : 4936,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4958,
+      "text" : "JOIN",
+      "type" : "text"
+    },
+    {
+      "ms" : 4980,
+      "text" : " order",
+      "type" : "text"
+    },
+    {
+      "ms" : 5026,
+      "text" : "_items",
+      "type" : "text"
+    },
+    {
+      "ms" : 5027,
+      "text" : " AS",
+      "type" : "text"
+    },
+    {
+      "ms" : 5038,
+      "text" : " oi",
+      "type" : "text"
+    },
+    {
+      "ms" : 5054,
+      "text" : " ON",
+      "type" : "text"
+    },
+    {
+      "ms" : 5077,
+      "text" : " oi",
+      "type" : "text"
+    },
+    {
+      "ms" : 5106,
+      "text" : ".order",
+      "type" : "text"
+    },
+    {
+      "ms" : 5117,
+      "text" : "_id",
+      "type" : "text"
+    },
+    {
+      "ms" : 5141,
+      "text" : " =",
+      "type" : "text"
+    },
+    {
+      "ms" : 5157,
+      "text" : " o",
+      "type" : "text"
+    },
+    {
+      "ms" : 5158,
+      "text" : ".id",
+      "type" : "text"
+    },
+    {
+      "ms" : 5171,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5186,
+      "text" : "JOIN",
+      "type" : "text"
+    },
+    {
+      "ms" : 5210,
+      "text" : " products",
+      "type" : "text"
+    },
+    {
+      "ms" : 5242,
+      "text" : " AS",
+      "type" : "text"
+    },
+    {
+      "ms" : 5246,
+      "text" : " p",
+      "type" : "text"
+    },
+    {
+      "ms" : 5278,
+      "text" : " ON",
+      "type" : "text"
+    },
+    {
+      "ms" : 5299,
+      "text" : " p",
+      "type" : "text"
+    },
+    {
+      "ms" : 5317,
+      "text" : ".id",
+      "type" : "text"
+    },
+    {
+      "ms" : 5331,
+      "text" : " =",
+      "type" : "text"
+    },
+    {
+      "ms" : 5358,
+      "text" : " oi",
+      "type" : "text"
+    },
+    {
+      "ms" : 5359,
+      "text" : ".product",
+      "type" : "text"
+    },
+    {
+      "ms" : 5368,
+      "text" : "_id",
+      "type" : "text"
+    },
+    {
+      "ms" : 5385,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5410,
+      "text" : "WHERE",
+      "type" : "text"
+    },
+    {
+      "ms" : 5424,
+      "text" : " u",
+      "type" : "text"
+    },
+    {
+      "ms" : 5443,
+      "text" : ".name",
+      "type" : "text"
+    },
+    {
+      "ms" : 5463,
+      "text" : " =",
+      "type" : "text"
+    },
+    {
+      "ms" : 5484,
+      "text" : " '",
+      "type" : "text"
+    },
+    {
+      "ms" : 5501,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 5520,
+      "text" : "sha",
+      "type" : "text"
+    },
+    {
+      "ms" : 5540,
+      "text" : "'\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5558,
+      "text" : "ORDER",
+      "type" : "text"
+    },
+    {
+      "ms" : 5577,
+      "text" : " BY",
+      "type" : "text"
+    },
+    {
+      "ms" : 5597,
+      "text" : " o",
+      "type" : "text"
+    },
+    {
+      "ms" : 5602,
+      "text" : ".created",
+      "type" : "text"
+    },
+    {
+      "ms" : 5617,
+      "text" : "_at",
+      "type" : "text"
+    },
+    {
+      "ms" : 5637,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 5657,
+      "text" : " o",
+      "type" : "text"
+    },
+    {
+      "ms" : 5677,
+      "text" : ".id",
+      "type" : "text"
+    },
+    {
+      "ms" : 5695,
+      "text" : ";\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5717,
+      "text" : "``",
+      "type" : "text"
+    },
+    {
+      "ms" : 5732,
+      "text" : "`\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5757,
+      "text" : "This",
+      "type" : "text"
+    },
+    {
+      "ms" : 5770,
+      "text" : " includes",
+      "type" : "text"
+    },
+    {
+      "ms" : 5772,
+      "text" : "This",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5802,
+      "text" : " all",
+      "type" : "text"
+    },
+    {
+      "ms" : 5803,
+      "text" : " includes",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5814,
+      "text" : " order",
+      "type" : "text"
+    },
+    {
+      "ms" : 5815,
+      "text" : " all",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5837,
+      "text" : " statuses",
+      "type" : "text"
+    },
+    {
+      "ms" : 5839,
+      "text" : " order",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5851,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 5852,
+      "text" : " If",
+      "type" : "text"
+    },
+    {
+      "ms" : 5854,
+      "text" : " statuses.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5877,
+      "text" : " multiple",
+      "type" : "text"
+    },
+    {
+      "ms" : 5879,
+      "text" : " If",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5889,
+      "text" : " users",
+      "type" : "text"
+    },
+    {
+      "ms" : 5890,
+      "text" : " multiple",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5918,
+      "text" : " are",
+      "type" : "text"
+    },
+    {
+      "ms" : 5919,
+      "text" : " users",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5928,
+      "text" : " named",
+      "type" : "text"
+    },
+    {
+      "ms" : 5929,
+      "text" : " are",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5960,
+      "text" : " A",
+      "type" : "text"
+    },
+    {
+      "ms" : 5961,
+      "text" : " named",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5981,
+      "text" : "sha",
+      "type" : "text"
+    },
+    {
+      "ms" : 6047,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 6049,
+      "text" : " use",
+      "type" : "text"
+    },
+    {
+      "ms" : 6050,
+      "text" : " Asha,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6050,
+      "text" : " her",
+      "type" : "text"
+    },
+    {
+      "ms" : 6051,
+      "text" : " use",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6056,
+      "text" : " user",
+      "type" : "text"
+    },
+    {
+      "ms" : 6058,
+      "text" : " her",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6061,
+      "text" : " ID",
+      "type" : "text"
+    },
+    {
+      "ms" : 6063,
+      "text" : " user",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6085,
+      "text" : " or",
+      "type" : "text"
+    },
+    {
+      "ms" : 6087,
+      "text" : " ID",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6118,
+      "text" : " email",
+      "type" : "text"
+    },
+    {
+      "ms" : 6119,
+      "text" : " or",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6119,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 6120,
+      "text" : " email",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6122,
+      "text" : " identify",
+      "type" : "text"
+    },
+    {
+      "ms" : 6122,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6142,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 6144,
+      "text" : " identify",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6160,
+      "text" : " right",
+      "type" : "text"
+    },
+    {
+      "ms" : 6162,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6180,
+      "text" : " person",
+      "type" : "text"
+    },
+    {
+      "ms" : 6181,
+      "text" : " right",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6200,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 6394,
+      "text" : " person.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 2719,
+  "firstTextMS" : 1793,
+  "format" : "mermaid-html",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7168,
+      "inputTokens" : 8626,
+      "outputTokens" : 258,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "31",
+  "totalMS" : 6394,
+  "usage" : {
+    "cachedInputTokens" : 7168,
+    "inputTokens" : 8626,
+    "outputTokens" : 258,
+    "reasoningTokens" : 0
+  }
+}

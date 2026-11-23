@@ -31,7 +31,7 @@ console.log(`parser fixture: ${fixture.cases.length} cases`);
 const formatsDir = join(root, 'evals', 'visual-formats', 'formats');
 for (const file of existsSync(formatsDir) ? readdirSync(formatsDir).filter((f) => f.endsWith('.md')) : []) {
   // A patch file's examples belong to the format that swaps it in; the base file is canvas.
-  const format = Object.entries(spec.formats).find(([, f]) => f.patch === file)?.[0] || 'canvas';
+  const format = Object.entries(spec.formats).find(([, f]) => [f.patch].flat().includes(file))?.[0] || 'canvas';
   let count = 0;
   // The <!-- swap:… --> markers only mark what a patch file swaps; the assembled prompt drops them.
   const text = readFileSync(join(formatsDir, file), 'utf8').replace(/^<!-- \/?swap:[\w-]+ -->\n/gm, '');

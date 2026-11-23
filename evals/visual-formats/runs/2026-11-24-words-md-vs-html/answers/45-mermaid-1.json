@@ -1,0 +1,122 @@
+{
+  "answerText" : "The bank declined it.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1532,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 1532,
+      "text" : " bank",
+      "type" : "text"
+    },
+    {
+      "ms" : 1532,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1532,
+      "text" : " declined",
+      "type" : "text"
+    },
+    {
+      "ms" : 1533,
+      "text" : " bank",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1533,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 1533,
+      "text" : " declined",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1533,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1534,
+      "text" : " it.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1859,
+      "raw" : "say(\"The checkout reached the bank, which declined the authorization for insufficient funds.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2191,
+      "raw" : "canvas(id: \"checkout\", title: \"Checkout failure\", w: 600)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3792,
+      "raw" : "diagram(on: \"checkout\", id: \"flow\", text: \"\"\"\nflowchart LR\n  B[Browser] -->|Checkout $84.20| A[API]\n  A -->|Create PaymentIntent| S[Stripe]\n  S -->|Authorize| K[Bank]\n  K -->|Insufficient funds| S\n  S -->|Payment failed webhook| A\n  A -->|402: Something went wrong| B\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4297,
+      "raw" : "say(\"The failure happened at 14:02:13.900; the page then hid the specific reason behind a generic message.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5010,
+      "raw" : "card(on: \"checkout\", id: \"finding\", text: \"**Failure:** Bank authorization declined — insufficient funds\\n\\n**User experience:** The browser received a 402 but displayed a generic error.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5214,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1859,
+  "firstTextMS" : 1532,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7040,
+      "inputTokens" : 8622,
+      "outputTokens" : 204,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "45",
+  "totalMS" : 5257,
+  "usage" : {
+    "cachedInputTokens" : 7040,
+    "inputTokens" : 8622,
+    "outputTokens" : 204,
+    "reasoningTokens" : 0
+  }
+}

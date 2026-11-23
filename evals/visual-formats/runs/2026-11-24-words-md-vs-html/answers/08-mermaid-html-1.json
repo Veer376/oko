@@ -1,0 +1,125 @@
+{
+  "answerText" : "Down 18.75%.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2393,
+      "text" : "Down",
+      "type" : "text"
+    },
+    {
+      "ms" : 2431,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2432,
+      "text" : "Down",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2432,
+      "text" : "18",
+      "type" : "text"
+    },
+    {
+      "ms" : 2439,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2472,
+      "text" : "75",
+      "type" : "text"
+    },
+    {
+      "ms" : 2472,
+      "text" : "%.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2473,
+      "text" : " 18.75%.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2882,
+      "raw" : "say(\"Using your supplied prices, you're down 600 dollars per ounce from your July purchase.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3194,
+      "raw" : "canvas(id: \"gold\", title: \"Gold: your position\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5569,
+      "raw" : "chart(on: \"gold\", id: \"prices\", kind: \"line\", title: \"Supplied monthly prices\", unit: \"$/oz\", rows: \"\"\"\nDec 2025,2310\nJan 2026,2250\nFeb 2026,2380\nMar 2026,2520\nApr 2026,2760\nMay 2026,2950\nJun 2026,3080\nJul 2026,3200\nAug 2026,3010\nSep 2026,2870\nOct 2026,2720\nNov 2026,2600\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5870,
+      "raw" : "say(\"No one can reliably predict the bottom, but here are two illustrative further declines.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7398,
+      "raw" : "card(on: \"gold\", id: \"scenarios\", text: \"<b>From the supplied $2,600 price</b><br>Another 10% down: $2,340 · total loss 26.9%<br>Another 20% down: $2,080 · total loss 35%<br><br>Scenarios, not forecasts. Losses exclude fees and taxes.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7770,
+      "raw" : "say(\"The November figure is supplied, not a verified month-end close; November hasn't ended yet.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7813,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2882,
+  "firstTextMS" : 2393,
+  "format" : "mermaid-html",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7168,
+      "inputTokens" : 8741,
+      "outputTokens" : 348,
+      "reasoningTokens" : 40
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "08",
+  "totalMS" : 8015,
+  "usage" : {
+    "cachedInputTokens" : 7168,
+    "inputTokens" : 8741,
+    "outputTokens" : 348,
+    "reasoningTokens" : 40
+  }
+}

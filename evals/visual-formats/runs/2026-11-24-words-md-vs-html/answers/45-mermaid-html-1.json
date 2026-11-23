@@ -1,0 +1,114 @@
+{
+  "answerText" : "The bank declined it.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1635,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 1645,
+      "text" : " bank",
+      "type" : "text"
+    },
+    {
+      "ms" : 1646,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1651,
+      "text" : " declined",
+      "type" : "text"
+    },
+    {
+      "ms" : 1652,
+      "text" : " bank",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1671,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 1672,
+      "text" : " declined",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1701,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1702,
+      "text" : " it.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2050,
+      "raw" : "say(\"The checkout reached the bank, which declined the authorization for insufficient funds.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2261,
+      "raw" : "canvas(id: \"checkout\", title: \"Checkout failure\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4229,
+      "raw" : "diagram(on: \"checkout\", id: \"flow\", text: \"\"\"\nsequenceDiagram\n  participant Browser\n  participant API\n  participant Stripe\n  participant Bank\n  Browser->>API: POST checkout · $84.20\n  API->>Stripe: Create PaymentIntent\n  Stripe->>Bank: Authorize $84.20\n  Bank-->>Stripe: Declined · insufficient funds\n  Stripe-->>API: payment_intent.payment_failed\n  API-->>Browser: 402 · Something went wrong\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4473,
+      "raw" : "say(\"The generic message hides the specific decline reason from the customer.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4609,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2050,
+  "firstTextMS" : 1635,
+  "format" : "mermaid-html",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7168,
+      "inputTokens" : 8704,
+      "outputTokens" : 164,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "45",
+  "totalMS" : 4702,
+  "usage" : {
+    "cachedInputTokens" : 7168,
+    "inputTokens" : 8704,
+    "outputTokens" : 164,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "answerText" : "MacBook Air for most.\n\nFor occasional editing and straightforward 4K projects, I’d save the $1,000 and choose the Air. Go Pro if you regularly edit long projects, use lots of effects, or value the built-in SD card slot. Its extra memory and cooling are better suited to sustained workloads. ([support.apple.com](https://support.apple.com/en-la/122209?utm_source=openai))\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1827,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1827,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3052,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5369,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5432,
+      "text" : "MacBook Air for most",
+      "type" : "text"
+    },
+    {
+      "ms" : 5433,
+      "text" : "MacBook Air for",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5489,
+      "text" : ".\n\nFor occasional",
+      "type" : "text"
+    },
+    {
+      "ms" : 5490,
+      "text" : " most.\nFor",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5575,
+      "text" : " editing and",
+      "type" : "text"
+    },
+    {
+      "ms" : 5576,
+      "text" : " occasional editing",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5645,
+      "text" : " straightforward 4K",
+      "type" : "text"
+    },
+    {
+      "ms" : 5646,
+      "text" : " and straightforward",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5820,
+      "text" : " projects,",
+      "type" : "text"
+    },
+    {
+      "ms" : 5821,
+      "text" : " 4K",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5864,
+      "text" : " I’d save the $1,000 and choose",
+      "type" : "text"
+    },
+    {
+      "ms" : 5866,
+      "text" : " projects, I’d save the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6005,
+      "text" : " the Air. Go",
+      "type" : "text"
+    },
+    {
+      "ms" : 6135,
+      "text" : " Pro if you regularly edit long",
+      "type" : "text"
+    },
+    {
+      "ms" : 6199,
+      "text" : " projects, use",
+      "type" : "text"
+    },
+    {
+      "ms" : 6361,
+      "text" : " lots of effects, or value the",
+      "type" : "text"
+    },
+    {
+      "ms" : 6444,
+      "text" : " built-in SD card slot. Its extra memory and cooling are better suited to",
+      "type" : "text"
+    },
+    {
+      "ms" : 6523,
+      "text" : " sustained workloads.",
+      "type" : "text"
+    },
+    {
+      "ms" : 6596,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 6822,
+      "text" : "([support.apple.com](https://support.apple.com/en-la/122209?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 6959,
+      "text" : ")\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6963,
+      "text" : " $1,000 and choose the Air. Go Pro if you regularly edit long projects, use lots of effects, or value the built-in SD card slot. Its extra memory and cooling are better suited to sustained workloads. (support.apple.com)\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 7969,
+      "raw" : "say(\"The Air is the better value for lighter editing; the Pro makes more sense for demanding, frequent work.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7971,
+      "raw" : "canvas(id: \"macs\", title: \"Choosing for video editing\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8868,
+      "raw" : "card(on: \"macs\", text: \"<b>MacBook Air</b><br>Best value for occasional edits and simpler 4K projects.<br><br><b>MacBook Pro</b><br>Better for long sessions, effects-heavy work, and built-in card access.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9000,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 7969,
+  "firstTextMS" : 5432,
+  "format" : "mermaid-html",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7168,
+      "inputTokens" : 12795,
+      "outputTokens" : 265,
+      "reasoningTokens" : 70
+    }
+  ],
+  "run" : "2026-11-24-words-md-vs-html",
+  "task" : "05",
+  "totalMS" : 9093,
+  "usage" : {
+    "cachedInputTokens" : 7168,
+    "inputTokens" : 12795,
+    "outputTokens" : 265,
+    "reasoningTokens" : 70
+  }
+}
