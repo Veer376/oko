@@ -1,4 +1,5 @@
 import CoreGraphics
+import AppKit
 import XCTest
 @testable import Oko
 
@@ -248,6 +249,32 @@ final class ModifierHotkeyMonitorTests: XCTestCase {
         try? await Task.sleep(for: .milliseconds(80))
         XCTAssertEqual(stops, 1)
         monitor.stop()
+    }
+
+    @MainActor
+    func testShortcutSoundPlayerPreloadsCachesAndRespectsEnabledFlag() {
+        var requested: [NSSound.Name] = []
+        let disabled = ShortcutSoundPlayer(enabled: false, preload: true) { name in
+            requested.append(name)
+            return nil
+        }
+        XCTAssertTrue(requested.isEmpty)
+        XCTAssertFalse(disabled.play(.press))
+
+        let missing = ShortcutSoundPlayer(enabled: true, preload: true) { name in
+            requested.append(name)
+            return nil
+        }
+        XCTAssertEqual(
+            requested,
+            [NSSound.Name("Tink"), NSSound.Name("Pop"), NSSound.Name("Bottle")]
+        )
+        XCTAssertFalse(missing.play(.release))
+
+        // Verify real built-in macOS system sounds resolve on this host.
+        for cue in ShortcutSoundPlayer.Cue.allCases {
+            XCTAssertNotNil(NSSound(named: cue.systemSoundName), "Missing system sound \(cue.systemSoundName)")
+        }
     }
 }
 

@@ -472,6 +472,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         onWake: { [weak self] in self?.shortcut.start() }
     )
     private var manualRecording: Bool { recordingGesture == .manual || recordingGesture == .composer }
+    private let shortcutSounds = ShortcutSoundPlayer()
     private lazy var shortcut: ModifierHotkeyMonitor = ModifierHotkeyMonitor(
         onDown: { [weak self] in
             guard let self, self.recordingGesture == .shortcutPress else { return }
@@ -479,6 +480,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         },
         onUp: { [weak self] in
             guard let self, self.recordingGesture == .hold || self.recordingGesture == .shortcutPress else { return }
+            self.shortcutSounds.play(.release)
             self.keyUp()
         },
         onPress: { [weak self] in
@@ -489,10 +491,12 @@ final class AppCoordinator: NSObject, ObservableObject {
             // for narration. Only a separate interruption mutes pending speech.
             if self.recordingGesture != .toggle { self.narrationPolicy.silence() }
             if self.recordingGesture == .toggle {
+                self.shortcutSounds.play(.release)
                 self.keyUp()
                 self.shortcut.resetHeldState() // This stop press cannot become another hold/tap.
             } else if self.recordingGesture == nil,
                       self.voiceDisplay.phase != .finalizing, self.voiceSubmissionTask == nil {
+                self.shortcutSounds.play(.press)
                 self.beginRecording(.shortcutPress)
             }
         },
@@ -502,13 +506,21 @@ final class AppCoordinator: NSObject, ObservableObject {
         },
         onInvalidated: { [weak self] in
             guard let self, self.recordingGesture == .shortcutPress || self.recordingGesture == .hold else { return }
+            self.shortcutSounds.play(.cancel)
             self.cancelVoiceInput()
         },
         onStop: { [weak self] in
             guard let self, !self.isQuitting else { return }
+            self.shortcutSounds.play(.cancel)
             self.stopAnswer()
         },
-        onCancelled: { [weak self] in self?.cancelVoiceInput() },
+        onCancelled: { [weak self] in
+            guard let self else { return }
+            if self.recordingGesture == .shortcutPress || self.recordingGesture == .hold || self.recordingGesture == .toggle {
+                self.shortcutSounds.play(.cancel)
+            }
+            self.cancelVoiceInput()
+        },
         onStatus: { [weak self] status in
             guard let self else { return }
             shortcutStatus = status
