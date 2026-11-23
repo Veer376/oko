@@ -137,6 +137,8 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
     /// The answer's own first line, or empty. The host leaves it empty while the
     /// conversation panel is open or the line can still change.
     public let answerLine: String
+    /// Active ```oko stage or desktop action driving the compact right wing.
+    public let stageActivity: IslandWorkActivity?
 
     public init(id: String = "idle", revision: UInt64 = 0, phase: AgentActivityPhase = .idle,
                 title: String = "Ready", detail: String = "", responsePreview: String = "",
@@ -148,7 +150,7 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
                 requestPrompt: IslandInteractionRequest? = nil, requestID: String? = nil,
                 response: IslandResponse? = nil, playbackActive: Bool? = nil, elapsed: TimeInterval = 0,
                 conversationID: String? = nil, messages: [IslandMessage] = [], requestReceipt: IslandMessage? = nil,
-                answerLine: String = "") {
+                answerLine: String = "", stageActivity: IslandWorkActivity? = nil) {
         self.id = id; self.revision = revision; self.phase = phase
         self.title = String(title.prefix(100)); self.detail = String(detail.prefix(240))
         self.responsePreview = String(responsePreview.prefix(240))
@@ -169,6 +171,7 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
         self.conversationID = conversationID ?? id
         self.messages = messages
         self.answerLine = String(answerLine.prefix(IslandAnswerLine.maximumLength))
+        self.stageActivity = stageActivity
     }
 
     /// Internal finalization retains the draft presentation but has no visible
@@ -244,7 +247,7 @@ public struct IslandHeaderCue: Equatable, Sendable, Identifiable {
 /// Ongoing activity has the canonical interaction's lifetime, independent of
 /// notification expiry. Views may animate its symbol without owning work state.
 public enum IslandLiveActivityKind: Hashable, Sendable {
-    case preparingMicrophone, working, tool, attention, listening, speaking, stopping, voiceSetup
+    case preparingMicrophone, working, tool, attention, waitingForUser, listening, speaking, stopping, voiceSetup
 }
 public struct IslandLiveActivity: Equatable, Identifiable, Sendable {
     public let id: String
@@ -348,6 +351,15 @@ public struct IslandViewState: Equatable, Sendable {
         }
         if snapshot.phase == .awaitingInput {
             return .init(id: "\(snapshot.id):awaiting-input", title: "Input needed", symbol: "lock.shield", kind: .attention)
+        }
+        if let stage = snapshot.stageActivity {
+            if stage.symbol == "wait.cursor" {
+                return .init(id: stage.id, title: stage.title, symbol: stage.symbol, kind: .waitingForUser)
+            }
+            if stage.symbol == "speaker.wave.2" {
+                return .init(id: stage.id, title: stage.title, symbol: stage.symbol, kind: .speaking)
+            }
+            return .init(id: stage.id, title: stage.title, symbol: stage.symbol, kind: .tool)
         }
         if snapshot.playbackActive {
             return .init(id: "\(snapshot.id):speaking", title: "Speaking", symbol: "speaker.wave.2", kind: .speaking)

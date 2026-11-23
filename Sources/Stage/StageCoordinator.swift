@@ -1,10 +1,18 @@
 // File: StageCoordinator.swift
 // Connects stage actions (`say`, `ring`, `frame`, `arrow`, `point`, `clear`) from
 // `OkoActionRouter` to `StagePacer`, `SpeechCoordinator`, the click-through overlay
-// (`StageMarksPresenting`), and `ScreenPointerStaleWatch` (24 pt scroll/app-switch invalidation).
+// (`StageMarksPresenting`), `ScreenPointerStaleWatch` (24 pt scroll/app-switch invalidation),
+// and compact notch live activity cues.
 
 import AppKit
 import Foundation
+
+/// Live stage state projected into the compact notch right wing.
+enum StageNotchActivity: Equatable, Sendable {
+    case speaking
+    case sketching
+    case waitingForUser(StageWaitSpec)
+}
 
 @MainActor
 final class StageCoordinator {
@@ -21,6 +29,8 @@ final class StageCoordinator {
     private var staleWatchStarted = false
     private var hasReceivedStageActions = false
     private var armedWaitForTurn = false
+    private var currentNotchActivity: StageNotchActivity?
+    private var notchActivityClearTask: Task<Void, Never>?
 
     var onEnqueueSpeechBeat: (@MainActor (Int, String) -> Void)? {
         get { pacer.onEnqueueSpeechBeat }
@@ -28,6 +38,8 @@ final class StageCoordinator {
     }
     var onHostEvent: (@MainActor (HostEventEnvelope) -> Void)?
     var onWaitStatusChanged: (@MainActor (String?) -> Void)?
+    var onNotchActivityChanged: (@MainActor (StageNotchActivity?) -> Void)?
+    var onWaitMatched: (@MainActor (StageWaitSpec) -> Void)?
 
     init(
         snapshots: DisplaySnapshotStore,
@@ -80,6 +92,7 @@ final class StageCoordinator {
         activeSubmission = identity
         hasReceivedStageActions = false
         disarmWatcher()
+        clearNotchActivity()
         staleWatchStarted = false
         staleWatch.stop()
         presenter.dismissImmediately()
@@ -91,6 +104,7 @@ final class StageCoordinator {
         activeSubmission = turn
         hasReceivedStageActions = false
         disarmWatcher()
+        clearNotchActivity()
         staleWatchStarted = false
         staleWatch.stop()
         presenter.clearMarks(reason: .freeze)
@@ -102,14 +116,23 @@ final class StageCoordinator {
         guard activeSubmission == nil || activeSubmission == context.submission else { return }
         if activeSubmission == nil { turnStarted(context.submission) }
         hasReceivedStageActions = true
+        if action.name == OkoActionKind.say.rawValue {
+            publishNotchActivity(.speaking, holdFor: 2.4)
+        }
         pacer.receive(action)
     }
 
     func onBeatStarted(_ beat: Int, estimatedDuration: Double) {
+        if hasReceivedStageActions {
+            publishNotchActivity(.speaking, holdFor: max(1.0, estimatedDuration + 0.35))
+        }
         pacer.onBeatStarted(beat, estimatedDuration: estimatedDuration)
     }
 
     func onBeatDurationUpdated(_ beat: Int, actualDuration: Double) {
+        if hasReceivedStageActions && currentNotchActivity == .speaking {
+            publishNotchActivity(.speaking, holdFor: max(0.8, actualDuration + 0.35))
+        }
         pacer.onBeatDurationUpdated(beat, actualDuration: actualDuration)
     }
 
@@ -120,6 +143,7 @@ final class StageCoordinator {
     /// Stops all pending stage beats, disarms any active `wait_for`, and freezes active marks out.
     func stop() {
         disarmWatcher()
+        clearNotchActivity()
         staleWatch.stop()
         staleWatchStarted = false
         pacer.stop()
@@ -130,6 +154,7 @@ final class StageCoordinator {
         ensureStaleWatch()
         let inkTone = backdropSampler.inkTone(for: released.mark, snapshot: snapshot)
         presenter.showMark(released, displaySignature: snapshot.signature, inkTone: inkTone)
+        publishNotchActivity(.sketching, holdFor: max(1.15, released.drawDuration + 0.65))
     }
 
     private func armWait(_ spec: StageWaitSpec) {
@@ -146,6 +171,7 @@ final class StageCoordinator {
         }()
         presenter.setActiveWait(spec, displaySignature: signature, inkTone: waitTone)
         onWaitStatusChanged?(spec.pillStatusText)
+        publishNotchActivity(.waitingForUser(spec), holdFor: nil)
         let speakResponse = speechActiveForTurn
         watcher.start(
             spec: spec,
@@ -158,11 +184,13 @@ final class StageCoordinator {
             guard let self else { return }
             self.staleWatch.suppressClicks = false
             self.onWaitStatusChanged?(nil)
+            self.clearNotchActivity()
             switch outcome {
             case .matched(let envelope):
                 self.staleWatch.stop()
                 self.staleWatchStarted = false
                 self.presenter.finishWait(outcome: .matched)
+                self.onWaitMatched?(spec)
                 self.onHostEvent?(envelope)
             case .timedOut:
                 self.staleWatch.stop()
@@ -173,6 +201,38 @@ final class StageCoordinator {
                 self.staleWatchStarted = false
                 self.presenter.finishWait(outcome: .cancelled)
             }
+        }
+    }
+
+    private func publishNotchActivity(_ next: StageNotchActivity, holdFor seconds: Double?) {
+        // An active wait_for() owns the right wing until resolved or cancelled.
+        if case .waitingForUser = currentNotchActivity, case .waitingForUser = next {
+            // Allow updating the same wait spec
+        } else if case .waitingForUser = currentNotchActivity {
+            return
+        }
+        notchActivityClearTask?.cancel()
+        notchActivityClearTask = nil
+        if currentNotchActivity != next {
+            currentNotchActivity = next
+            onNotchActivityChanged?(next)
+        }
+        if let seconds, seconds > 0 {
+            notchActivityClearTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(Int((seconds * 1000).rounded())))
+                guard let self, !Task.isCancelled, self.currentNotchActivity == next else { return }
+                self.currentNotchActivity = nil
+                self.onNotchActivityChanged?(nil)
+            }
+        }
+    }
+
+    private func clearNotchActivity() {
+        notchActivityClearTask?.cancel()
+        notchActivityClearTask = nil
+        if currentNotchActivity != nil {
+            currentNotchActivity = nil
+            onNotchActivityChanged?(nil)
         }
     }
 
@@ -197,6 +257,9 @@ final class StageCoordinator {
         watcher.cancel()
         presenter.setActiveWait(nil, displaySignature: nil)
         onWaitStatusChanged?(nil)
+        if case .waitingForUser = currentNotchActivity {
+            clearNotchActivity()
+        }
     }
 }
 

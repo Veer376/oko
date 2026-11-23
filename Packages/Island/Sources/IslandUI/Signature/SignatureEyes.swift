@@ -226,11 +226,11 @@ public extension SignatureEyeGesture {
     /// The running tool chooses how the eyes work. A tool with no gesture of its own thinks.
     init?(toolSymbol: String) {
         switch toolSymbol {
-        case "terminal": self = .type
+        case "terminal", "keyboard", "text.cursor": self = .type
         case "magnifyingglass": self = .search
-        case "cursorarrow": self = .point
-        case "doc.text": self = .write
-        case "gearshape": self = .run
+        case "cursorarrow", "cursorarrow.click": self = .point
+        case "doc.text", "pencil.tip", "scribble", "sparkles": self = .write
+        case "gearshape", "command": self = .run
         default: return nil
         }
     }
@@ -242,8 +242,9 @@ public extension SignatureEyeOutcome {
         guard cue.severity != .failure, !cue.requiresAttention, !cue.warns else { return nil }
         switch cue.indicator {
         case .application: self.init(.lookDown, id: cue.id)
-        case .symbol("arrow.down"): self.init(.lookDown, id: cue.id)
+        case .symbol("arrow.down"), .symbol("arrow.down.to.line"): self.init(.lookDown, id: cue.id)
         case .symbol("stop.fill"): self.init(.interrupted, id: cue.id)
+        case .symbol("wait.matched"), .symbol("doc.on.clipboard"): self.init(.done, id: cue.id)
         case .symbol: if cue.severity == .completion { self.init(.done, id: cue.id) } else { return nil }
         }
     }

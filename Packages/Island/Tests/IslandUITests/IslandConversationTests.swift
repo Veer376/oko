@@ -8,11 +8,11 @@ import IslandCore
 final class IslandConversationTests: XCTestCase {
     func testHeightOnlySettlesAfterLeavingAnInactiveConversationAndSlashNeverResizes() {
         var layout = IslandReadingLayout()
-        layout.measure(210, cap: 296, preserve: true, commanding: false)
+        layout.measure(250, cap: 296, preserve: true, commanding: false)
         layout.measure(88, cap: 296, preserve: true, commanding: false)
-        XCTAssertEqual(layout.held, 210)
+        XCTAssertEqual(layout.held, 250)
         layout.measure(600, cap: 296, preserve: true, commanding: true)
-        XCTAssertEqual(layout.held, 210)
+        XCTAssertEqual(layout.held, 250)
         layout.measure(600, cap: 296, preserve: true, commanding: false)
         XCTAssertEqual(layout.held, 296)
         layout.measure(88, cap: 296, preserve: false, commanding: false)

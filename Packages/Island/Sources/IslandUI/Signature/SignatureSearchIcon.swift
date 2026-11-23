@@ -4,6 +4,7 @@ import SwiftUI
 struct SignatureSearchIcon: View {
     let live: Bool
     let engaged: Bool
+    var size: CGFloat = 16
     @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var start = Date.now
     @State private var hoverPlaying = false
@@ -14,7 +15,7 @@ struct SignatureSearchIcon: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: mode != .live && (mode != .hover || !hoverPlaying))) { context in
             Self.frame(time: context.date.timeIntervalSince(start), live: mode == .live,
-                       engaged: mode == .hover && hoverPlaying, reduced: reduced)
+                       engaged: mode == .hover && hoverPlaying, reduced: reduced, size: size)
         }
         .task(id: mode) {
             guard !Task.isCancelled else { return }
@@ -63,12 +64,13 @@ struct SignatureSearchIcon: View {
     }()
     private static let lens = SignatureIcon.artwork(.search)
 
-    static func frame(time: TimeInterval, live: Bool, engaged: Bool, reduced: Bool) -> some View {
-        GlassFrame(state: sample(time: time, live: live, engaged: engaged, reduced: reduced))
+    static func frame(time: TimeInterval, live: Bool, engaged: Bool, reduced: Bool, size: CGFloat = 16) -> some View {
+        GlassFrame(state: sample(time: time, live: live, engaged: engaged, reduced: reduced), size: size)
     }
 
     private struct GlassFrame: View {
         let state: Sample
+        let size: CGFloat
         @Environment(\.colorScheme) private var scheme
 
         // Leave a 4 pt drawing bleed around the 16 pt artwork box so the
@@ -76,8 +78,11 @@ struct SignatureSearchIcon: View {
         private static let bleed: CGFloat = 4
 
         var body: some View {
+            let scale = size / 16.0
+            let scaledBleed = Self.bleed * scale
             Canvas { context, _ in
                 var glyph = context
+                glyph.scaleBy(x: scale, y: scale)
                 glyph.translateBy(x: Self.bleed + state.pose.x + centre.x, y: Self.bleed + state.pose.y + centre.y)
                 glyph.rotate(by: .degrees(state.pose.angle))
                 glyph.translateBy(x: -centre.x, y: -centre.y)
@@ -101,7 +106,9 @@ struct SignatureSearchIcon: View {
                 }
                 glyph.fill(band, with: .linearGradient(scheme == .light ? Self.lightPanel : Self.darkPanel,
                     startPoint: .init(x: rect.minX, y: 0), endPoint: .init(x: rect.maxX, y: 0)))
-            }.frame(width: 16 + Self.bleed * 2, height: 16 + Self.bleed * 2).frame(width: 16, height: 16)
+            }
+            .frame(width: size + scaledBleed * 2, height: size + scaledBleed * 2)
+            .frame(width: size, height: size)
         }
 
         private static let darkPanel = gradient(SignatureSearchMotion.profile)

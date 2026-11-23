@@ -38,6 +38,7 @@ final class OkoActionRouter {
     private var dispatchedStreamingCalls: [String: Set<Int>] = [:]
     private let diagnostics: DiagnosticStore?
     private var diagnosticContext: DiagnosticContext?
+    var onActionDispatched: (@MainActor (OkoActionKind, OkoActionContext) -> Void)?
 
     init(diagnostics: DiagnosticStore? = .shared) {
         self.diagnostics = diagnostics
@@ -127,6 +128,9 @@ final class OkoActionRouter {
         var actionContext = context
         if totalCalls > 1 {
             actionContext.position = context.position * 100 + callIndex
+        }
+        if let kind = OkoActionKind(rawValue: action.name) {
+            onActionDispatched?(kind, actionContext)
         }
         handler.run(action, context: actionContext)
     }

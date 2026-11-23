@@ -21,7 +21,7 @@ enum IslandActivityProjection {
                          requestPrompt: IslandInteractionRequest? = nil, requestID: String? = nil,
                          response: IslandResponse? = nil, conversationID: String? = nil,
                          messages: [IslandMessage] = [], requestReceipt: IslandMessage? = nil,
-                         answerLine: String = "") -> IslandActivitySnapshot {
+                         answerLine: String = "", stageActivity: IslandWorkActivity? = nil) -> IslandActivitySnapshot {
         let phase: AgentActivityPhase
         let title: String
         let detail: String
@@ -76,7 +76,8 @@ enum IslandActivityProjection {
                      response: voiceDraft ? nil : response,
                      playbackActive: speechPlaying && !voiceDraft, elapsed: voice.elapsed,
                      conversationID: conversationID, messages: messages, requestReceipt: voiceDraft ? nil : requestReceipt,
-                     answerLine: voiceDraft ? "" : answerLine)
+                     answerLine: voiceDraft ? "" : answerLine,
+                     stageActivity: voiceDraft ? nil : stageActivity)
     }
 }
 
@@ -101,7 +102,8 @@ final class IslandActivitySource: IslandAgentEventSource {
                  canNavigate: Bool = true, greeting: String = "Hi, how can I help you?", inputStatus: String? = nil, automaticSpeech: Bool = false,
                  requestPrompt: IslandInteractionRequest? = nil, requestID: String? = nil,
                  response: IslandResponse? = nil, conversationID: String? = nil,
-                 messages: [IslandMessage] = [], requestReceipt: IslandMessage? = nil) -> IslandActivitySnapshot {
+                 messages: [IslandMessage] = [], requestReceipt: IslandMessage? = nil,
+                 stageActivity: IslandWorkActivity? = nil) -> IslandActivitySnapshot {
         revision &+= 1
         let next = IslandActivityProjection.snapshot(id: id, revision: revision, voice: voice, voiceRelevant: voiceRelevant,
             agent: agent, speechPlaying: speechPlaying, speechBusy: speechBusy, preparingSubmission: preparingSubmission,
@@ -110,7 +112,8 @@ final class IslandActivitySource: IslandAgentEventSource {
             requestPrompt: requestPrompt, requestID: requestID, response: response,
             conversationID: conversationID, messages: messages, requestReceipt: requestReceipt,
             // The open panel already shows the answer. A first line that can still grow is not shown.
-            answerLine: panelVisible ? "" : IslandAnswerLine.lead(from: preview, complete: !agent.phase.isRunning))
+            answerLine: panelVisible ? "" : IslandAnswerLine.lead(from: preview, complete: !agent.phase.isRunning),
+            stageActivity: stageActivity)
         let activityID = next.id
         if last?.id != activityID { lastWarning = nil }
         continuation?.yield(.snapshotChanged(next))
@@ -159,6 +162,26 @@ final class IslandActivitySource: IslandAgentEventSource {
             indicator: indicator, warns: outcome.state == .unconfirmed)))
     }
 
+    /// Acknowledges a satisfied `wait_for(...)` step immediately on the right wing with the
+    /// solid cursor click detent + ripple before the next turn begins.
+    func announceWaitMatched(_ spec: StageWaitSpec) {
+        guard let last, !last.isVoiceDraft, last.phase != .interrupted, last.phase != .stopping else { return }
+        let title: String = switch spec.event {
+        case .click: "Clicked"
+        case .key: "Pressed"
+        case .appSwitch: "Switched"
+        case .submit: "Submitted"
+        }
+        continuation?.yield(.notificationReceived(.init(
+            id: "\(last.id):wait-matched:\(spec.id):\(UUID().uuidString)",
+            interactionID: last.id,
+            title: title,
+            detail: spec.label ?? "",
+            severity: .completion,
+            indicator: .symbol("wait.matched")
+        )))
+    }
+
     /// An explicit Stop before agent submission has no terminal agent phase.
     /// Announce the real cancelled invocation without inventing a display state.
     func announceVoiceCancellation(_ invocationID: String) {
@@ -174,14 +197,14 @@ private extension OkoActionKind {
     /// for a success that reached no app.
     var cue: (done: String, unconfirmed: String, failed: String, explainsFailure: Bool, symbol: String) {
         switch self {
-        case .insertHere: ("Inserted", "Check insertion", "Couldn’t insert", false, "arrow.down")
-        case .open: ("Opened", "Check what opened", "Couldn’t open", true, "arrow.down")
+        case .insertHere: ("Inserted", "Check insertion", "Couldn’t insert", false, "arrow.down.to.line")
+        case .open: ("Opened", "Check what opened", "Couldn’t open", true, "arrow.down.to.line")
         case .copyToClipboard: ("Copied", "Check the clipboard", "Couldn’t copy", true, "doc.on.clipboard")
         case .pointOnScreen, .point, .pointCursor: ("Pointed", "Check pointer", "Couldn’t point", true, "cursorarrow")
         case .quickClick: ("Clicked", "Check click", "Couldn’t click", true, "cursorarrow.click")
         case .quickTypeText: ("Typed", "Check text", "Couldn’t type", true, "keyboard")
         case .quickPressKey: ("Pressed key", "Check shortcut", "Couldn’t press key", true, "command")
-        case .say, .ring, .frame, .arrow, .highlight, .line, .text, .waitFor, .clear: ("Shown", "Check overlay", "Couldn’t show", false, "sparkles")
+        case .say, .ring, .frame, .arrow, .highlight, .line, .text, .waitFor, .clear: ("Shown", "Check overlay", "Couldn’t show", false, "pencil.tip")
         }
     }
 }

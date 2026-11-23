@@ -408,6 +408,36 @@ extension SignatureIcon {
                     p.addLine(to: CGPoint(x: 4.5, y: 11.5))
                 }, active: false, filled: false, stroke: 1.5, opacity: 1),
             ]
+        case .penStroke:
+            return [
+                Part(path: Path(ellipseIn: CGRect(x: 3.0, y: 3.4, width: 10.0, height: 9.2)),
+                     active: true, filled: false, stroke: 1.5, opacity: 1),
+            ]
+        case .waitCursor, .waitMatched:
+            return artwork(.pointer)
+        case .typeText:
+            return [
+                Part(path: Path(roundedRect: CGRect(x: 2.2, y: 3.6, width: 9.6, height: 2.1), cornerRadius: 1.05),
+                     active: false, filled: true, stroke: 0, opacity: 0.45),
+                Part(path: Path(roundedRect: CGRect(x: 2.2, y: 8.6, width: 7.2, height: 2.1), cornerRadius: 1.05),
+                     active: true, filled: true, stroke: 0, opacity: 1),
+            ]
+        case .insertCaret:
+            return [
+                Part(path: Path(roundedRect: CGRect(x: 7.0, y: 2.2, width: 2.0, height: 8.6), cornerRadius: 1.0),
+                     active: true, filled: true, stroke: 0, opacity: 1),
+                Part(path: Path { p in
+                    p.move(to: CGPoint(x: 2.4, y: 13.0))
+                    p.addLine(to: CGPoint(x: 13.6, y: 13.0))
+                }, active: false, filled: false, stroke: 1.6, opacity: 0.6),
+            ]
+        case .keycap:
+            return [
+                Part(path: Path(roundedRect: CGRect(x: 2.2, y: 2.8, width: 11.6, height: 9.6), cornerRadius: 2.5),
+                     active: true, filled: false, stroke: 1.5, opacity: 1),
+            ]
+        case .copyDone:
+            return artwork(.copy)
         }
     }
 }

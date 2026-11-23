@@ -24,7 +24,6 @@ final class SignatureEyesViewTests: XCTestCase {
                 if let last = runs.last?.last, x - last <= 2 { runs[runs.count - 1].append(x) } else { runs.append([x]) }
             }
             XCTAssertEqual(runs.count, 2, "\(name): expected two eyes, found \(runs.count) lit runs")
-
         }
     }
 
@@ -139,7 +138,6 @@ final class SignatureEyesViewTests: XCTestCase {
         XCTAssertEqual(rig.engine.act, .done)
         rig.engine.advance(4)
         XCTAssertNil(rig.engine.act)
-        // The same outcome on a later redraw, or again after a cue came and went, stays played.
         rig.sync(facts, active: true, now: 5)
         facts.outcome = .init(.lookDown, id: "t:insert:1")
         rig.sync(facts, active: true, now: 6)
@@ -149,7 +147,6 @@ final class SignatureEyesViewTests: XCTestCase {
         rig.sync(facts, active: true, now: 10)
         XCTAssertNil(rig.engine.act)
 
-        // Eyes that mount on a finished turn do not celebrate it again, but a cue they mount for plays.
         let late = SignatureEyes.Rig()
         late.sync(.init(outcome: .init(.done, id: "t:completed", standing: true)), active: true, now: 0)
         XCTAssertNil(late.engine.act)
@@ -217,7 +214,7 @@ final class SignatureEyesViewTests: XCTestCase {
     }
 
     func testCompactLiveWingNeverClipsEyesAcrossStatesGesturesAndActs() throws {
-        let leadingInset: CGFloat = 10
+        let leadingInset: CGFloat = 8
         let topInset: CGFloat = 3
         let bottomInset: CGFloat = 3
         let visibleWidth = CompactWingMotion.liveWidth + leadingInset
@@ -347,9 +344,26 @@ final class SignatureEyesViewTests: XCTestCase {
         done.advance(0.28)
         try assertUnclippedRender(done, name: "wing_06_done_hop")
 
-        // 3. Full compact notch composite (left eyes + camera gap + right search icon) on light backdrop.
+        let listening = SignatureEyesEngine(seed: 7)
+        listening.setState(.listening)
+        listening.setLevel(0.85)
+        listening.advance(0.45)
+        try assertUnclippedRender(listening, name: "wing_08_listening")
+
+        let speaking = SignatureEyesEngine(seed: 7)
+        speaking.setState(.speaking)
+        speaking.advance(0.55)
+        try assertUnclippedRender(speaking, name: "wing_09_speaking")
+
+        let sketch = SignatureEyesEngine(seed: 7)
+        sketch.setTool(.write)
+        sketch.setState(.working)
+        sketch.advance(0.65)
+        try assertUnclippedRender(sketch, name: "wing_10_sketch_write")
+
+        // 3. Trailing 20pt icon & full compact notch composites at the original 40pt shoulder width.
         if let verifyDir {
-            let searchIcon = SignatureSearchIcon.frame(time: 0.45, live: true, engaged: false, reduced: false)
+            let searchIcon = SignatureSearchIcon.frame(time: 0.45, live: true, engaged: false, reduced: false, size: 20)
                 .foregroundStyle(.white)
                 .frame(width: CompactWingMotion.markWidth, height: CompactWingMotion.markHeight)
                 .frame(width: CompactWingMotion.liveWidth, alignment: .trailing)
@@ -376,7 +390,16 @@ final class SignatureEyesViewTests: XCTestCase {
                 }
             }
 
-            for (label, engine) in [("notch_full_idle", idle), ("notch_full_search", search), ("notch_full_lookdown", lookDown)] {
+            let compositeCases: [(String, SignatureEyesEngine, AnyView)] = [
+                ("notch_40_idle", idle, AnyView(SignatureThinkingIcon.frame(time: 0.42, live: true, engaged: false, reduced: false, size: 20))),
+                ("notch_40_listening", listening, AnyView(IslandSignal(snapshot: .init(id: "l", revision: 1, phase: .listening, microphoneActive: true), active: true))),
+                ("notch_40_speaking", speaking, AnyView(IslandSignal(snapshot: .init(id: "s", revision: 1, phase: .speaking, playbackActive: true), active: true))),
+                ("notch_40_search", search, AnyView(SignatureSearchIcon.frame(time: 0.45, live: true, engaged: false, reduced: false, size: 20))),
+                ("notch_40_sketch", sketch, AnyView(SignaturePenStrokeIcon.frame(time: 0.55, live: true, engaged: false, reduced: false, size: 20))),
+                ("notch_40_lookdown", lookDown, AnyView(SignatureWaitIcon.frame(time: 0.65, live: true, matched: false, reduced: false, size: 20))),
+            ]
+
+            for (label, engine, rightGlyph) in compositeCases {
                 let leftWing = Canvas { graphics, size in
                     SignatureEyes.draw(engine, in: &graphics, size: size, color: .white)
                 }
@@ -391,12 +414,23 @@ final class SignatureEyesViewTests: XCTestCase {
                 .frame(width: visibleWidth, height: notchHeight, alignment: .leading)
                 .clipped()
 
+                let rightWing = rightGlyph
+                    .foregroundStyle(.white)
+                    .frame(width: CompactWingMotion.markWidth, height: CompactWingMotion.markHeight)
+                    .frame(width: CompactWingMotion.liveWidth, alignment: .trailing)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .safeAreaInset(edge: .trailing, spacing: 0) { Color.clear.frame(width: leadingInset) }
+                    .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: topInset) }
+                    .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: bottomInset) }
+                    .frame(width: visibleWidth, height: notchHeight, alignment: .trailing)
+                    .clipped()
+
                 let composite = ZStack(alignment: .top) {
                     Color(red: 0.87, green: 0.88, blue: 0.83)
                     HStack(spacing: 0) {
                         leftWing
                         Color.clear.frame(width: 185)
-                        searchIcon
+                        rightWing
                     }
                     .padding(.horizontal, 6)
                     .frame(height: notchHeight)

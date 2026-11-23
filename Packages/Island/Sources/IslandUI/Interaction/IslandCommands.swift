@@ -116,8 +116,8 @@ public struct IslandPointerHoverGate: Equatable, Sendable {
 public enum IslandLayout {
     public static let width: CGFloat = 520
     public static let readerWidth: CGFloat = width - 24
-    public static let minimumReaderHeight: CGFloat = 188
-    public static let maximumReaderHeight: CGFloat = 468
+    public static let minimumReaderHeight: CGFloat = 226
+    public static let maximumReaderHeight: CGFloat = 328
     public static let composerMinimumHeight: CGFloat = 30
     public static let composerMaximumHeight: CGFloat = 132
     public static let outerCornerRadius: CGFloat = IslandDesignTokens.radius

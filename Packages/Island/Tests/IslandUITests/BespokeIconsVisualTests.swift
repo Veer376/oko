@@ -28,18 +28,18 @@ final class BespokeIconsVisualTests: XCTestCase {
 
         let sheet = VStack(spacing: 18) {
             HStack(spacing: 16) {
-                tile("Think·Grad") { SignatureThinkingIcon.frame(time: 0.42, live: true, engaged: false, reduced: false, style: .gradient(nil)) }
-                tile("Think·Plain") { SignatureThinkingIcon.frame(time: 0.42, live: true, engaged: false, reduced: false, style: .plain) }
-                tile("Pointer") { SignaturePointerIcon.frame(time: 0.14, live: true, engaged: false, reduced: false) }
-                tile("Terminal") { SignatureTerminalIcon.frame(time: 0.45, live: true, engaged: false, reduced: false) }
-                tile("File·Scan") { SignatureFileIcon.frame(time: 0.72, live: true, engaged: false, reduced: false) }
+                tile("Think·20") { SignatureThinkingIcon.frame(time: 0.42, live: true, engaged: false, reduced: false, style: .gradient(nil), size: 20) }
+                tile("Pen·Ring") { SignaturePenStrokeIcon.frame(time: 0.55, live: true, engaged: false, reduced: false, size: 20) }
+                tile("Pen·Wave") { SignaturePenStrokeIcon.frame(time: 2.25, live: true, engaged: false, reduced: false, size: 20) }
+                tile("Wait·Hover") { SignatureWaitIcon.frame(time: 0.65, live: true, matched: false, reduced: false, size: 20) }
+                tile("Wait·Click") { SignatureWaitIcon.frame(time: 0.14, live: true, matched: true, reduced: false, size: 20) }
             }
             HStack(spacing: 16) {
-                tile("Tool·Drive") { SignatureToolIcon.frame(time: 0.28, live: true, engaged: false, reduced: false) }
-                tile("Copy·Rest") { SignatureCopyIcon(engaged: false, copied: false) }
-                tile("Copy·✓") { SignatureCopyIcon(engaged: false, copied: true) }
-                tile("Send", lightBg: true) { SignatureSendIcon(engaged: false) }
-                tile("Screenshot") { SignatureScreenshotIcon(live: false, engaged: true) }
+                tile("Type·20") { SignatureTypeIcon.frame(time: 0.92, live: true, engaged: false, reduced: false, size: 20) }
+                tile("Insert·20") { SignatureInsertIcon.frame(time: 0.50, live: true, reduced: false, size: 20) }
+                tile("Keycap·20") { SignatureKeycapIcon.frame(time: 0.18, live: true, engaged: false, reduced: false, size: 20) }
+                tile("Copy·✓") { SignatureCopyIcon(engaged: false, copied: true, size: 20) }
+                tile("Pointer·20") { SignaturePointerIcon.frame(time: 0.14, live: true, engaged: false, reduced: false, size: 20) }
             }
         }
         .padding(22)

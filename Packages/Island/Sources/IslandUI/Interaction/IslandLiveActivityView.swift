@@ -44,8 +44,10 @@ struct IslandLiveActivityView: View {
         .task(id: desired) {
             guard displayed != desired else { return }
             // Tool chains often publish several intermediate identities in the
-            // same short interval. Keep only the latest; requests bypass dwell.
-            if desired.kind != .preparingMicrophone && desired.kind != .attention && desired.kind != .listening && desired.kind != .speaking && !reduceMotion {
+            // same short interval. Keep only the latest; requests and waits bypass dwell.
+            let immediate = desired.kind == .preparingMicrophone || desired.kind == .attention ||
+                desired.kind == .waitingForUser || desired.kind == .listening || desired.kind == .speaking
+            if !immediate && !reduceMotion {
                 do { try await Task.sleep(for: .milliseconds(70)) } catch { return }
             }
             guard !Task.isCancelled else { return }
@@ -64,26 +66,26 @@ struct IslandLiveActivityView: View {
     private func glyph(_ glyph: IslandLiveGlyph) -> some View {
         switch glyph.kind {
         case .voiceSetup:
-            SignatureIcon(.speak)
+            SignatureIcon(.speak, size: 20)
         case .listening, .speaking:
             IslandSignal(snapshot: snapshot, active: active, gradientEnabled: gradientEnabled)
         case .working where snapshot.phase == .working:
-            SignatureIcon(.thinking, live: active)
+            SignatureIcon(.thinking, live: active, size: 20)
         case .working, .preparingMicrophone, .stopping:
             TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !active || reduceMotion)) { context in
                 let angle = !active || reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 0.8) * 450
                 ZStack {
-                    Circle().stroke(lineWidth: 1.5).opacity(0.22)
-                    Circle().trim(from: 0, to: 0.25).stroke(style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                    Circle().stroke(lineWidth: 1.8).opacity(0.22)
+                    Circle().trim(from: 0, to: 0.25).stroke(style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
                         .rotationEffect(.degrees(angle - 90))
-                }.frame(width: 10, height: 10)
+                }.frame(width: 16, height: 16)
             }
+        case .waitingForUser:
+            SignatureIcon(.waitCursor, live: active, size: 20)
         case .tool, .attention:
-            SignatureIcon(.init(toolSymbol: glyph.symbol), live: active && glyph.kind == .tool)
-
+            SignatureIcon(.init(toolSymbol: glyph.symbol), live: active && glyph.kind == .tool, size: 20)
         }
     }
-
 }
 
 /// Identity follows the visible meaning, not a request/tool invocation ID.

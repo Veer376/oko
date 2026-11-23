@@ -167,6 +167,9 @@ final class AppCoordinator: NSObject, ObservableObject {
     private lazy var quickActions = QuickActionCoordinator(snapshots: displaySnapshots, presenter: stageOverlay, ledger: hostActions)
     private lazy var stage = StageCoordinator(snapshots: displaySnapshots, presenter: stageOverlay)
     private var stageWaitStatus: String?
+    private var stageNotchActivity: StageNotchActivity?
+    private var desktopLiveActivity: IslandWorkActivity?
+    private var desktopLiveActivityClearTask: Task<Void, Never>?
     private var hostEventTask: Task<Void, Never>?
     private var hostEventGeneration = 0
     @Published private(set) var composerInsertDebugStatus = "No insert run yet"
@@ -726,6 +729,17 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard let self, self.stageWaitStatus != status else { return }
             self.stageWaitStatus = status
             self.refreshOverlay()
+        }
+        stage.onNotchActivityChanged = { [weak self] activity in
+            guard let self, self.stageNotchActivity != activity else { return }
+            self.stageNotchActivity = activity
+            self.refreshOverlay()
+        }
+        stage.onWaitMatched = { [weak self] spec in
+            self?.islandModel.announceWaitMatched(spec)
+        }
+        okoActions.onActionDispatched = { [weak self] kind, context in
+            self?.pulseDesktopLiveActivity(for: kind, context: context)
         }
         speech.onBeatStarted = { [weak self] beat, duration in
             self?.stage.onBeatStarted(beat, estimatedDuration: duration)
@@ -1400,7 +1414,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             conversationID: agent.conversationID.uuidString, messages: notchMessages,
             requestReceipt: permissionStore.interactions.currentReceipt.map {
                 .init(id: $0.id.uuidString, kind: .notice, text: $0.title)
-            })
+            },
+            stageActivity: currentNotchActionActivity)
         let details = DiagnosticDetails(phase: DiagnosticPhase(rawValue: String(describing: agentDisplay.phase)),
             running: isInteractionActive, visible: island.visibleFrame != nil, expanded: island.state.presentation == .details,
             notchState: .init(expanded: island.state.presentation == .details, hovered: island.state.hovered,
@@ -1408,6 +1423,42 @@ final class AppCoordinator: NSObject, ObservableObject {
         if details != lastUIDiagnostic {
             lastUIDiagnostic = details
             DiagnosticStore.shared.emit("uiState", subsystem: .ui, context: activeTrace?.diagnosticContext, details: details)
+        }
+    }
+
+    private var currentNotchActionActivity: IslandWorkActivity? {
+        if let stageNotchActivity {
+            switch stageNotchActivity {
+            case .waitingForUser(let spec):
+                let label = spec.label?.isEmpty == false ? spec.label! : "Waiting for you"
+                return .init(id: "stage:wait:\(spec.id)", title: label, symbol: "wait.cursor")
+            case .sketching:
+                return .init(id: "stage:sketch", title: "Drawing", symbol: "pencil.tip")
+            case .speaking:
+                return .init(id: "stage:speak", title: "Speaking", symbol: "speaker.wave.2")
+            }
+        }
+        return desktopLiveActivity
+    }
+
+    private func pulseDesktopLiveActivity(for kind: OkoActionKind, context: OkoActionContext) {
+        let spec: (title: String, symbol: String)? = switch kind {
+        case .quickClick: ("Clicking", "cursorarrow.click")
+        case .quickTypeText: ("Typing", "keyboard")
+        case .quickPressKey: ("Pressing key", "command")
+        case .pointOnScreen: ("Pointing", "cursorarrow")
+        default: nil
+        }
+        guard let spec else { return }
+        desktopLiveActivityClearTask?.cancel()
+        let activity = IslandWorkActivity(id: "oko:\(kind.rawValue):\(context.position)", title: spec.title, symbol: spec.symbol)
+        desktopLiveActivity = activity
+        refreshOverlay()
+        desktopLiveActivityClearTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(950))
+            guard let self, !Task.isCancelled, self.desktopLiveActivity?.id == activity.id else { return }
+            self.desktopLiveActivity = nil
+            self.refreshOverlay()
         }
     }
 

@@ -63,7 +63,7 @@ private struct IslandCueIcon: View {
             Group {
                 if let appIcon {
                     Image(nsImage: appIcon).renderingMode(.original).resizable().scaledToFit()
-                        .frame(width: 16, height: 16)
+                        .frame(width: 18, height: 18)
                 } else { fallback }
             }.task {
                 let image = await IslandApplicationIcons.image(for: indicator)
@@ -73,8 +73,13 @@ private struct IslandCueIcon: View {
         } else { fallback }
     }
 
+    @ViewBuilder
     private var fallback: some View {
-        Image(systemName: indicator.fallbackSymbol).font(.system(size: 14, weight: .medium))
+        if let bespoke = SignatureIcon.Name.cueIcon(for: indicator.fallbackSymbol) {
+            SignatureIcon(bespoke, live: true, size: 18)
+        } else {
+            Image(systemName: indicator.fallbackSymbol).font(.system(size: 15, weight: .medium))
+        }
     }
 }
 
@@ -136,7 +141,7 @@ struct IslandBrandMark: View {
         state = activity?.kind == .voiceSetup ? .idle :
             cue?.severity == .failure ? .failing : cue?.requiresAttention == true ? asks : SignatureEyeState(snapshot)
         signal = cue?.severity == .failure ? .failure :
-            cue?.requiresAttention == true || cue?.warns == true || snapshot.requestPrompt != nil ? .attention : nil
+            cue?.requiresAttention == true || cue?.warns == true || snapshot.requestPrompt != nil || activity?.kind == .waitingForUser ? .attention : nil
         level = snapshot.microphoneActive ? Double(snapshot.inputLevel) : nil
         tool = activity.flatMap { $0.kind == .tool ? SignatureEyeGesture(toolSymbol: $0.symbol) : nil }
         outcome = cue.flatMap(SignatureEyeOutcome.init) ?? SignatureEyeOutcome(snapshot)

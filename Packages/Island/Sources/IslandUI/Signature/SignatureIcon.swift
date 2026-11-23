@@ -20,12 +20,39 @@ public struct SignatureIcon: View {
     public enum Name: String, CaseIterable {
         case thinking, terminal, search, pointer, file, tool, skill, scrollDown, mic, speak, mute, pause, stop
         case copy, compose, send, plus, history, lock, question, folder, window, image, screenshot, settings, hide, check, chevron, close
+        case penStroke, waitCursor, waitMatched, typeText, insertCaret, keycap, copyDone
+
         public init(toolSymbol: String) {
             switch toolSymbol {
-            case "terminal": self = .terminal; case "magnifyingglass": self = .search
-            case "cursorarrow": self = .pointer; case "doc.text": self = .file
-            case "photo": self = .image; case "lock.shield": self = .lock
+            case "terminal": self = .terminal
+            case "magnifyingglass": self = .search
+            case "cursorarrow", "cursorarrow.click": self = .pointer
+            case "doc.text": self = .file
+            case "photo": self = .image
+            case "lock.shield": self = .lock
+            case "pencil.tip", "scribble", "sparkles": self = .penStroke
+            case "wait.cursor": self = .waitCursor
+            case "wait.matched": self = .waitMatched
+            case "keyboard", "text.cursor": self = .typeText
+            case "arrow.down.to.line", "arrow.down": self = .insertCaret
+            case "command": self = .keycap
+            case "doc.on.clipboard": self = .copyDone
             default: self = .tool
+            }
+        }
+
+        /// Maps a cue symbol to a bespoke SignatureIcon when one owns its presentation.
+        static func cueIcon(for symbol: String) -> Name? {
+            switch symbol {
+            case "doc.on.clipboard": return .copyDone
+            case "arrow.down", "arrow.down.to.line": return .insertCaret
+            case "cursorarrow", "cursorarrow.click": return .pointer
+            case "keyboard", "text.cursor": return .typeText
+            case "command": return .keycap
+            case "pencil.tip", "scribble", "sparkles": return .penStroke
+            case "wait.cursor": return .waitCursor
+            case "wait.matched": return .waitMatched
+            default: return nil
             }
         }
     }
@@ -40,60 +67,89 @@ public struct SignatureIcon: View {
     let name: Name
     let live: Bool
     let engagedOverride: Bool?
+    let size: CGFloat
     @State private var start = Date()
     @Environment(\.signatureControlEngaged) private var engaged
     @Environment(\.accessibilityReduceMotion) private var reduced
-    public init(_ name: Name, live: Bool = false, engaged: Bool? = nil) {
-        self.name = name; self.live = live; self.engagedOverride = engaged
+    public init(_ name: Name, live: Bool = false, engaged: Bool? = nil, size: CGFloat = 16) {
+        self.name = name; self.live = live; self.engagedOverride = engaged; self.size = size
     }
     @ViewBuilder
     public var body: some View {
         let isEngaged = engagedOverride ?? engaged
         switch name {
         case .search:
-            SignatureSearchIcon(live: live, engaged: isEngaged).accessibilityHidden(true)
+            SignatureSearchIcon(live: live, engaged: isEngaged, size: size).accessibilityHidden(true)
         case .thinking:
-            SignatureThinkingIcon(live: live, engaged: isEngaged)
+            SignatureThinkingIcon(live: live, engaged: isEngaged, size: size)
         case .pointer:
-            SignaturePointerIcon(live: live, engaged: isEngaged)
+            SignaturePointerIcon(live: live, engaged: isEngaged, size: size)
         case .terminal:
-            SignatureTerminalIcon(live: live, engaged: isEngaged)
+            SignatureTerminalIcon(live: live, engaged: isEngaged, size: size)
         case .file:
-            SignatureFileIcon(live: live, engaged: isEngaged)
+            SignatureFileIcon(live: live, engaged: isEngaged, size: size)
         case .tool:
-            SignatureToolIcon(live: live, engaged: isEngaged)
+            SignatureToolIcon(live: live, engaged: isEngaged, size: size)
         case .send:
-            SignatureSendIcon(engaged: engagedOverride)
+            SignatureSendIcon(engaged: engagedOverride, size: size)
         case .copy:
-            SignatureCopyIcon(engaged: engagedOverride, copied: false)
+            SignatureCopyIcon(engaged: engagedOverride, copied: false, size: size)
+        case .copyDone:
+            SignatureCopyCueIcon(size: size)
         case .screenshot:
-            SignatureScreenshotIcon(live: live, engaged: isEngaged)
+            SignatureScreenshotIcon(live: live, engaged: isEngaged, size: size)
+        case .penStroke:
+            SignaturePenStrokeIcon(live: live, engaged: isEngaged, size: size)
+        case .waitCursor:
+            SignatureWaitIcon(live: live, matched: false, size: size)
+        case .waitMatched:
+            SignatureWaitIcon(live: true, matched: true, size: size)
+        case .typeText:
+            SignatureTypeIcon(live: live, engaged: isEngaged, size: size)
+        case .insertCaret:
+            SignatureInsertIcon(live: live, size: size)
+        case .keycap:
+            SignatureKeycapIcon(live: live, engaged: isEngaged, size: size)
         default:
             TimelineView(.animation(minimumInterval: 1 / 30, paused: !live || reduced)) { context in
                 let time = live && !reduced ? max(0, context.date.timeIntervalSince(start)) : 0
                 Self.frame(name, time: time, live: live, engaged: isEngaged, reduced: reduced)
             }
             .frame(width: 16, height: 16)
+            .scaleEffect(size / 16.0)
+            .frame(width: size, height: size)
             .animation(reduced || live ? nil : SignatureMotion.spring(0.42), value: isEngaged)
             .onChange(of: live) { _, playing in if playing { start = Date() } }
             .accessibilityHidden(true)
         }
     }
     @ViewBuilder
-    static func frame(_ name: Name, time: Double, live: Bool, engaged: Bool, reduced: Bool) -> some View {
+    static func frame(_ name: Name, time: Double, live: Bool, engaged: Bool, reduced: Bool, size: CGFloat = 16) -> some View {
         switch name {
         case .search:
-            SignatureSearchIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced)
+            SignatureSearchIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced, size: size)
         case .thinking:
-            SignatureThinkingIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced)
+            SignatureThinkingIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced, size: size)
         case .pointer:
-            SignaturePointerIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced)
+            SignaturePointerIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced, size: size)
         case .terminal:
-            SignatureTerminalIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced)
+            SignatureTerminalIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced, size: size)
         case .file:
-            SignatureFileIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced)
+            SignatureFileIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced, size: size)
         case .tool:
-            SignatureToolIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced)
+            SignatureToolIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced, size: size)
+        case .penStroke:
+            SignaturePenStrokeIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced, size: size)
+        case .waitCursor:
+            SignatureWaitIcon.frame(time: time, live: live, matched: false, reduced: reduced, size: size)
+        case .waitMatched:
+            SignatureWaitIcon.frame(time: time, live: true, matched: true, reduced: reduced, size: size)
+        case .typeText:
+            SignatureTypeIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced, size: size)
+        case .insertCaret:
+            SignatureInsertIcon.frame(time: time, live: live, reduced: reduced, size: size)
+        case .keycap:
+            SignatureKeycapIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced, size: size)
         default:
             ZStack {
                 ForEach(Array(artwork(name).enumerated()), id: \.offset) { index, part in
@@ -165,7 +221,7 @@ public struct SignatureIcon: View {
         case .image: p.y = -1.2
         case .hide: p.x = 1.5
         case .settings: p.x = index == 1 ? -3.2 : 3.2
-        case .thinking, .search, .pointer, .file, .tool, .skill, .scrollDown, .copy, .send, .check, .chevron, .close, .screenshot: break
+        case .thinking, .search, .pointer, .file, .tool, .skill, .scrollDown, .copy, .copyDone, .send, .check, .chevron, .close, .screenshot, .penStroke, .waitCursor, .waitMatched, .typeText, .insertCaret, .keycap: break
         }
         return p
     }

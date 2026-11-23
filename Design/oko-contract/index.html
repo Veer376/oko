@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Oko Contract &amp; Notch Actions — Oko Design</title>
+  <link rel="icon" id="favicon" href="../brand/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="../signature.css">
+  <link rel="stylesheet" href="../study.css">
+  <link rel="stylesheet" href="contract.css">
+</head>
+<body>
+  <nav class="study-nav" aria-label="Design studies">
+    <a class="study-nav__home" href="../">Oko / Design</a>
+    <div>
+      <a href="../icons/">Icons</a>
+      <a href="../eyes/">Eyes</a>
+      <a href="../notch/">Notch &amp; panel</a>
+      <a href="../present/">Present</a>
+      <a href="./" aria-current="page">Oko contract</a>
+    </div>
+  </nav>
+
+  <main class="study-main">
+    <header class="study-intro">
+      <p class="eyebrow">Design / oko-contract</p>
+      <h1>Oko Notch Contract &amp; Icon Optical Weight</h1>
+      <p class="study-lede">
+        One unified visual contract for all 18 <code>```oko</code> actions on the physical notch — pairing expressive left-wing eyes with bespoke animated right-wing glyphs, plus your locked <code>Thinking</code> values and creative explorations for Pen Strokes &amp; <code>wait_for()</code>.
+      </p>
+    </header>
+
+    <!-- HERO: LIVE INTERACTIVE PHYSICAL NOTCH SIMULATOR -->
+    <section class="hero-stage" aria-label="Live physical notch simulator">
+      <div class="hero-toolbar">
+        <div class="action-pills" id="action-pills" role="tablist" aria-label="Select Oko action"></div>
+        <div class="zoom-toggle" role="group" aria-label="Backdrop">
+          <button type="button" class="chip is-active" data-backdrop="light">Light desktop</button>
+          <button type="button" class="chip" data-backdrop="dark">Dark desktop</button>
+        </div>
+      </div>
+
+      <div class="desktop-frame is-light" id="desktop-frame">
+        <div class="notch-shell" id="notch-shell" data-mode="live">
+          <div class="notch-wing notch-wing--left">
+            <canvas id="notch-eyes-1x" width="112" height="104" aria-label="Left wing eyes"></canvas>
+          </div>
+          <div class="notch-camera" aria-hidden="true">
+            <span class="camera-lens"></span>
+          </div>
+          <div class="notch-wing notch-wing--right" id="notch-wing-right">
+            <span class="notch-cue-label" id="notch-cue-label"></span>
+            <canvas id="notch-icon-1x" width="112" height="104" aria-label="Right wing glyph"></canvas>
+          </div>
+        </div>
+
+        <div class="desktop-playground" id="desktop-playground">
+          <div class="playground-copy">
+            <span class="playground-badge" id="playground-badge">STAGE · STROKES</span>
+            <h2 id="playground-title">Strokes — Live Pen Drawing</h2>
+            <p id="playground-desc">Compare all 3 pen-drawing concepts below; whichever concept you pick plays live right here in the notch.</p>
+          </div>
+          <div class="playground-interactive" id="playground-interactive">
+            <button type="button" class="trigger-btn" id="trigger-btn">Replay pen stroke</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="loupe-bar">
+        <div class="loupe-card">
+          <span class="label">Left wing · 3× loupe</span>
+          <div class="loupe-well">
+            <canvas id="notch-eyes-3x" width="216" height="144"></canvas>
+          </div>
+          <span class="loupe-meta" id="eyes-meta">Eyes: .sketch tracking glance</span>
+        </div>
+        <div class="loupe-card">
+          <span class="label">Right wing · 3× loupe</span>
+          <div class="loupe-well">
+            <canvas id="notch-icon-3x" width="216" height="144"></canvas>
+          </div>
+          <span class="loupe-meta" id="icon-meta">Glyph: SignaturePenStrokeIcon (20 pt)</span>
+        </div>
+        <div class="loupe-card loupe-card--contract">
+          <span class="label">Contract telemetry</span>
+          <dl class="contract-spec" id="contract-spec"></dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: CREATIVE EXPLORATIONS FOR STROKES & WAIT_FOR -->
+    <section class="study-section" id="explorations">
+      <h2>1. Creative Concepts — Real Pen Strokes &amp; <code>wait_for()</code></h2>
+      <p>
+        Click any concept to send it straight to the live physical notch above. On the <code>wait_for()</code> cards, click <strong>Simulate my click</strong> to feel the instant right-wing acknowledgment.
+      </p>
+
+      <h3 class="sub-heading">A. Strokes — Real Pen Drawing</h3>
+      <div class="concept-grid" id="stroke-concepts"></div>
+
+      <h3 class="sub-heading">B. <code>wait_for()</code> — Patient Wait → Tactile Click Acknowledgment</h3>
+      <div class="concept-grid" id="wait-concepts"></div>
+    </section>
+
+    <!-- SECTION 2: THINKING ICON INTERNAL GEOMETRY LAB -->
+    <section class="study-section" id="thinking-lab">
+      <div class="section-head">
+        <div>
+          <h2>2. Thinking Icon — Locked Tuned Values</h2>
+          <p>
+            Locked to your tuned values (<code>pitch 4.20 · dot 0.90 · stroke 1.70 · bloom 1.00 · cadence 0.27s</code>) — cohesive, dense, and legible at both 16 pt and 20 pt.
+          </p>
+        </div>
+        <button type="button" class="copy-swift-btn" id="copy-swift-btn">Copy Swift constants</button>
+      </div>
+
+      <div class="thinking-compare">
+        <div class="compare-panel">
+          <div class="compare-head">
+            <span class="label">Current (`SignatureThinkingIcon`)</span>
+            <code>pitch 4.5 · dot 0.72 · stroke 1.50</code>
+          </div>
+          <div class="specimen-row">
+            <div class="specimen">
+              <div class="specimen-box specimen-box--16"><canvas id="think-old-16" width="64" height="64"></canvas></div>
+              <span>16 pt</span>
+            </div>
+            <div class="specimen">
+              <div class="specimen-box specimen-box--20"><canvas id="think-old-20" width="80" height="80"></canvas></div>
+              <span>20 pt notch</span>
+            </div>
+            <div class="specimen">
+              <div class="specimen-box specimen-box--64"><canvas id="think-old-64" width="256" height="256"></canvas></div>
+              <span>4× zoom</span>
+            </div>
+          </div>
+          <p class="compare-note">Optical ink span: <strong>10.4 × 10.4 pt</strong> inside 16 pt (only 65% fill).</p>
+        </div>
+
+        <div class="compare-panel compare-panel--proposed">
+          <div class="compare-head">
+            <span class="label">Tuned Bold (Locked)</span>
+            <code id="tuned-readout">pitch 4.20 · dot 0.90 · stroke 1.70</code>
+          </div>
+          <div class="specimen-row">
+            <div class="specimen">
+              <div class="specimen-box specimen-box--16"><canvas id="think-new-16" width="64" height="64"></canvas></div>
+              <span>16 pt</span>
+            </div>
+            <div class="specimen">
+              <div class="specimen-box specimen-box--20"><canvas id="think-new-20" width="80" height="80"></canvas></div>
+              <span>20 pt notch</span>
+            </div>
+            <div class="specimen">
+              <div class="specimen-box specimen-box--64"><canvas id="think-new-64" width="256" height="256"></canvas></div>
+              <span>4× zoom</span>
+            </div>
+          </div>
+          <p class="compare-note" id="tuned-fill-note">Optical ink span: <strong>12.2 × 12.2 pt</strong> inside 16 pt (76% fill, 1.9 pt safe bleed).</p>
+        </div>
+      </div>
+
+      <div class="tuner-grid">
+        <label class="slider-field">
+          <span>Pin pitch <strong id="val-pitch">4.20</strong></span>
+          <input type="range" id="sl-pitch" min="3.8" max="5.7" step="0.05" value="4.20">
+        </label>
+        <label class="slider-field">
+          <span>Dot radius <strong id="val-dot">0.90</strong></span>
+          <input type="range" id="sl-dot" min="0.65" max="1.35" step="0.05" value="0.90">
+        </label>
+        <label class="slider-field">
+          <span>Filament stroke <strong id="val-stroke">1.70</strong></span>
+          <input type="range" id="sl-stroke" min="1.3" max="2.6" step="0.05" value="1.70">
+        </label>
+        <label class="slider-field">
+          <span>Focal bloom <strong id="val-bloom">1.00</strong></span>
+          <input type="range" id="sl-bloom" min="0.45" max="1.25" step="0.05" value="1.00">
+        </label>
+        <label class="slider-field">
+          <span>Step cadence (s) <strong id="val-speed">0.27</strong></span>
+          <input type="range" id="sl-speed" min="0.18" max="0.45" step="0.01" value="0.27">
+        </label>
+      </div>
+    </section>
+
+    <!-- SECTION 3: FULL GALLERY -->
+    <section class="study-section" id="gallery">
+      <h2>3. Full Signature <code>```oko</code> Right-Wing Gallery</h2>
+      <p>
+        Click any card to focus it in the live notch simulator above.
+      </p>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </section>
+
+    <!-- SECTION 4: UNIFIED 18-ACTION CONTRACT TABLE -->
+    <section class="study-section" id="contract-table">
+      <h2>4. Unified 18-Action <code>OkoActionKind</code> Contract</h2>
+      <p>
+        Every desktop and stage action routes through a single <code>OkoNotchActivity</code> / <code>OkoNotchReceipt</code> projection instead of ad-hoc SF Symbol toasts or silent stage handlers.
+      </p>
+      <div class="table-wrap">
+        <table class="contract-table">
+          <thead>
+            <tr>
+              <th><code>OkoActionKind</code></th>
+              <th>Category</th>
+              <th>Left Wing (Eyes)</th>
+              <th>Right Wing (Live → Done)</th>
+              <th>Cue Policy</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>say()</code></td>
+              <td>Stage</td>
+              <td>Soft speaking cadence</td>
+              <td><code>IslandSignal</code> Citrus Tide bars synced to beat clock</td>
+              <td>Pure compact wing (no toast)</td>
+            </tr>
+            <tr>
+              <td><code>ring</code>, <code>frame</code>, <code>arrow</code>, <code>highlight</code>, <code>line</code>, <code>text</code>, <code>point</code>, <code>point_cursor</code></td>
+              <td>Stage</td>
+              <td><code>.sketch</code> tracking glance</td>
+              <td><strong><code>SignaturePenStrokeIcon</code></strong> — tilted stylus drawing a live mark</td>
+              <td>Pure compact wing while drawing</td>
+            </tr>
+            <tr>
+              <td><code>wait_for(click | key | app_switch | submit)</code></td>
+              <td>Stage</td>
+              <td>Attentive watching pose</td>
+              <td>Monochrome wait glyph → <strong>tactile click ack</strong> on your action</td>
+              <td>Right-wing ack + brief <code>Clicked</code> snap</td>
+            </tr>
+            <tr>
+              <td><code>clear()</code></td>
+              <td>Stage</td>
+              <td>Return to idle</td>
+              <td>Clean settle fade</td>
+              <td>Silent</td>
+            </tr>
+            <tr>
+              <td><code>copy_to_clipboard()</code></td>
+              <td>Desktop</td>
+              <td>Quick satisfied nod</td>
+              <td><strong><code>SignatureCopyIcon</code></strong> capsule → check spring morph</td>
+              <td>Tight <code>Copied</code> micro-cue or pure morph</td>
+            </tr>
+            <tr>
+              <td><code>insert_here()</code></td>
+              <td>Desktop</td>
+              <td><code>.lookDown</code> glance</td>
+              <td><strong><code>SignatureInsertIcon</code></strong> caret drop-in + <code>18 pt</code> target app badge</td>
+              <td><code>Inserted</code> + app icon</td>
+            </tr>
+            <tr>
+              <td><code>open()</code></td>
+              <td>Desktop</td>
+              <td>Quick glance</td>
+              <td><code>18 pt</code> launched app icon</td>
+              <td><code>Opened</code> + app icon</td>
+            </tr>
+            <tr>
+              <td><code>click()</code> / <code>point_on_screen()</code></td>
+              <td>Desktop</td>
+              <td><code>.point</code> glance</td>
+              <td>Existing <strong><code>SignaturePointerIcon</code></strong> with tip contact ripple</td>
+              <td>Pure compact wing + click snap</td>
+            </tr>
+            <tr>
+              <td><code>type_text()</code></td>
+              <td>Desktop</td>
+              <td><code>.type</code> glance</td>
+              <td><strong><code>SignatureTypeIcon</code></strong> live caret laying down ink pills</td>
+              <td>Pure compact wing + check settle</td>
+            </tr>
+            <tr>
+              <td><code>press_key()</code></td>
+              <td>Desktop</td>
+              <td>Quick beat</td>
+              <td><strong><code>SignatureKeycapIcon</code></strong> tactile keycap press detent</td>
+              <td>Pure compact wing + detent flash</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="contract.js"></script>
+</body>
+</html>

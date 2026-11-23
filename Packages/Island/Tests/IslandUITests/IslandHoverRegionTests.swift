@@ -28,10 +28,10 @@ final class IslandNativeLifecycleTests: XCTestCase {
         let controller = IslandController(eventSource: IdleIslandSource()) { _ in }
         controller.start(observeDesktop: false); defer { controller.stop() }
         controller.dispatch(.agent(.snapshotChanged(.init(id: "first", revision: 1, phase: .working, conversationID: "chat"))))
-        controller.measureReader(210)
+        controller.measureReader(250)
         controller.dispatch(.agent(.snapshotChanged(.init(id: "second", revision: 2, phase: .listening, conversationID: "chat"))))
         controller.measureReader(80)
-        XCTAssertEqual(controller.readerViewportHeight, 210)
+        XCTAssertEqual(controller.readerViewportHeight, 250)
         controller.dispatch(.agent(.snapshotChanged(.init(id: "second", revision: 3, phase: .completed, conversationID: "chat"))))
         XCTAssertEqual(controller.readerViewportHeight, IslandLayout.minimumReaderHeight)
     }
