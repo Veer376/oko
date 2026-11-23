@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2123,
+  "format" : "collective",
+  "fullText" : "Not steadily.\n\nIt rose from $92 in January to a summer peak of $121 in August, then fell to $80 in October—$12, or about 13%, below January.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "10",
+  "taskTitle" : "A bill over time",
+  "totalMS" : 3008,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 9473,
+    "outputTokens" : 43,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Not steadily.\n\nIt rose from $92 in January to a summer peak of $121 in August, then fell to $80 in October—$12, or about 13%, below January."
+}

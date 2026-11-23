@@ -1,0 +1,31 @@
+{
+  "id": "37",
+  "title": "Lease changes",
+  "say": "My landlord sent a new lease. What changed from the old one?",
+  "screen": "desktop",
+  "given": [
+    "Old, clause 4: Rent is $1,800 per month, due on the 1st, with a 5-day grace period.",
+    "New, clause 4: Rent is $1,950 per month, due on the 1st, with no grace period.",
+    "Old, clause 9: Either party may end the lease with 30 days' written notice.",
+    "New, clause 9: The tenant may end the lease with 60 days' written notice; the landlord with 30.",
+    "Old, clause 12: Pets are allowed with a $300 deposit.",
+    "New, clause 12: Pets are allowed with a $300 deposit."
+  ],
+  "needs": [
+    "words"
+  ],
+  "panels": 2,
+  "links": [
+    "each changed phrase in the old lease → its replacement in the new one"
+  ],
+  "good_answer": "Old and new side by side, clause by clause, with an arrow from each changed phrase to its replacement: $1,800 to $1,950 (+$150, about 8%), the grace period removed, and notice now 60 days for the tenant but still 30 for the landlord. Clause 12 is shown as unchanged, not left out.",
+  "point_at": [
+    "$1,950",
+    "no grace period",
+    "60 days"
+  ],
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

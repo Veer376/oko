@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"A browser turns HTML, styles, and images into the page you see.\")\nhtml(\"render-flow\", \"\"\"\n<style>\n  .flow { display: flex; flex-direction: column; gap: 8px; }\n  .step { padding: 9px 12px; border-radius: 9px; background: var(--tint); }\n  .arrow { color: var(--secondary); text-align: center; line-height: 1; }\n  .note { color: var(--secondary); font-size: 12px; margin-top: 5px; }\n</style>\n<div class=\"flow\">\n  <div class=\"step\" id=\"html\"><b>1. HTML</b><br>Builds the page structure and content</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"css\"><b>2. CSS</b><br>Sets colors, fonts, spacing, and layout</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"layout\"><b>3. Layout</b><br>Browser calculates where each element fits</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"paint\"><b>4. Paint</b><br>Draws text, borders, images, and colors</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"screen\"><b>5. Screen</b><br>Pixels appear in the browser window</div>\n  <div class=\"note\">JavaScript can update the page, triggering some of these steps again.</div>\n</div>\n\"\"\")\nhighlight(on: \"render-flow\", at: \"#html\")\nsay(\"HTML describes the content, and CSS tells the browser how it should look.\")\nhighlight(on: \"render-flow\", at: \"#css\")\nsay(\"The browser works out positions and sizes, then paints everything as pixels.\")\nhighlight(on: \"render-flow\", at: \"#layout\")\nhighlight(on: \"render-flow\", at: \"#paint\")\nhighlight(on: \"render-flow\", at: \"#screen\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1693,
+  "format" : "html-whole",
+  "fullText" : "From code to pixels\n\n```oko\nsay(\"A browser turns HTML, styles, and images into the page you see.\")\nhtml(\"render-flow\", \"\"\"\n<style>\n  .flow { display: flex; flex-direction: column; gap: 8px; }\n  .step { padding: 9px 12px; border-radius: 9px; background: var(--tint); }\n  .arrow { color: var(--secondary); text-align: center; line-height: 1; }\n  .note { color: var(--secondary); font-size: 12px; margin-top: 5px; }\n</style>\n<div class=\"flow\">\n  <div class=\"step\" id=\"html\"><b>1. HTML</b><br>Builds the page structure and content</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"css\"><b>2. CSS</b><br>Sets colors, fonts, spacing, and layout</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"layout\"><b>3. Layout</b><br>Browser calculates where each element fits</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"paint\"><b>4. Paint</b><br>Draws text, borders, images, and colors</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"screen\"><b>5. Screen</b><br>Pixels appear in the browser window</div>\n  <div class=\"note\">JavaScript can update the page, triggering some of these steps again.</div>\n</div>\n\"\"\")\nhighlight(on: \"render-flow\", at: \"#html\")\nsay(\"HTML describes the content, and CSS tells the browser how it should look.\")\nhighlight(on: \"render-flow\", at: \"#css\")\nsay(\"The browser works out positions and sizes, then paints everything as pixels.\")\nhighlight(on: \"render-flow\", at: \"#layout\")\nhighlight(on: \"render-flow\", at: \"#paint\")\nhighlight(on: \"render-flow\", at: \"#screen\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 2284,
+      "index" : 0,
+      "raw" : "say(\"A browser turns HTML, styles, and images into the page you see.\")"
+    },
+    {
+      "arrivedMS" : 8344,
+      "index" : 1,
+      "raw" : "html(\"render-flow\", \"\"\"\n<style>\n  .flow { display: flex; flex-direction: column; gap: 8px; }\n  .step { padding: 9px 12px; border-radius: 9px; background: var(--tint); }\n  .arrow { color: var(--secondary); text-align: center; line-height: 1; }\n  .note { color: var(--secondary); font-size: 12px; margin-top: 5px; }\n</style>\n<div class=\"flow\">\n  <div class=\"step\" id=\"html\"><b>1. HTML</b><br>Builds the page structure and content</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"css\"><b>2. CSS</b><br>Sets colors, fonts, spacing, and layout</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"layout\"><b>3. Layout</b><br>Browser calculates where each element fits</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"paint\"><b>4. Paint</b><br>Draws text, borders, images, and colors</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"screen\"><b>5. Screen</b><br>Pixels appear in the browser window</div>\n  <div class=\"note\">JavaScript can update the page, triggering some of these steps again.</div>\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 8583,
+      "index" : 2,
+      "raw" : "highlight(on: \"render-flow\", at: \"#html\")"
+    },
+    {
+      "arrivedMS" : 8959,
+      "index" : 3,
+      "raw" : "say(\"HTML describes the content, and CSS tells the browser how it should look.\")"
+    },
+    {
+      "arrivedMS" : 9355,
+      "index" : 4,
+      "raw" : "highlight(on: \"render-flow\", at: \"#css\")"
+    },
+    {
+      "arrivedMS" : 9728,
+      "index" : 5,
+      "raw" : "say(\"The browser works out positions and sizes, then paints everything as pixels.\")"
+    },
+    {
+      "arrivedMS" : 9982,
+      "index" : 6,
+      "raw" : "highlight(on: \"render-flow\", at: \"#layout\")"
+    },
+    {
+      "arrivedMS" : 10341,
+      "index" : 7,
+      "raw" : "highlight(on: \"render-flow\", at: \"#paint\")"
+    },
+    {
+      "arrivedMS" : 10592,
+      "index" : 8,
+      "raw" : "highlight(on: \"render-flow\", at: \"#screen\")"
+    }
+  ],
+  "taskId" : "17",
+  "taskTitle" : "How HTML renders",
+  "totalMS" : 10798,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9415,
+    "outputTokens" : 464,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "From code to pixels"
+}

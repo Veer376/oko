@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1447,
+  "format" : "svg",
+  "fullText" : "The Pro for demanding edits.\n\nIt has a stronger chip, more GPU and memory, and active cooling—better for long or complex editing sessions. The Air is a capable, much cheaper pick for lighter editing and portability.",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+
+  ],
+  "taskId" : "05",
+  "taskTitle" : "A comparison",
+  "totalMS" : 2486,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9646,
+    "outputTokens" : 48,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "The Pro for demanding edits.\n\nIt has a stronger chip, more GPU and memory, and active cooling—better for long or complex editing sessions. The Air is a capable, much cheaper pick for lighter editing and portability."
+}

@@ -1,0 +1,54 @@
+{
+  "blocks" : [
+    "say(\"At the center is the nucleus, containing protons and neutrons.\")\nhtml(\"atom\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }\n  .wrap { display: flex; justify-content: center; padding: 8px 0 14px; }\n  .atom { position: relative; width: 240px; height: 160px; border: 2px solid var(--tint); border-radius: 50%; }\n  .nucleus { position: absolute; left: 92px; top: 49px; width: 56px; height: 56px; border-radius: 50%; background: var(--tint); display: flex; align-items: center; justify-content: center; font-weight: 600; }\n  .electron { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--success); }\n  .e1 { left: 25px; top: 70px; } .e2 { right: 25px; top: 70px; }\n  .legend { display: flex; justify-content: space-around; color: var(--secondary); font-size: 12px; }\n</style>\n<div class=\"title\">A simple atom model</div>\n<div class=\"wrap\"><div class=\"atom\"><div class=\"nucleus\">p⁺ n⁰</div><div class=\"electron e1\"></div><div class=\"electron e2\"></div></div></div>\n<div class=\"legend\"><span>Nucleus: protons + neutrons</span><span>Electrons: outside</span></div>\n\"\"\")\nsay(\"Protons are positive, neutrons are neutral, and electrons are negative.\")\nadd(\"atom\", \"\"\"<p style=\"margin:8px 0 0;color:var(--secondary)\">The electrons occupy a surrounding cloud; this drawing is simplified and not to scale.</p>\"\"\")\nring(on: \"atom\", at: \".nucleus\", label: \"Protons + neutrons\")\nring(on: \"atom\", at: \".electron\", label: \"Electrons\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1671,
+  "format" : "html-pieces",
+  "fullText" : "Atoms have a tiny central nucleus.\n\n```oko\nsay(\"At the center is the nucleus, containing protons and neutrons.\")\nhtml(\"atom\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }\n  .wrap { display: flex; justify-content: center; padding: 8px 0 14px; }\n  .atom { position: relative; width: 240px; height: 160px; border: 2px solid var(--tint); border-radius: 50%; }\n  .nucleus { position: absolute; left: 92px; top: 49px; width: 56px; height: 56px; border-radius: 50%; background: var(--tint); display: flex; align-items: center; justify-content: center; font-weight: 600; }\n  .electron { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--success); }\n  .e1 { left: 25px; top: 70px; } .e2 { right: 25px; top: 70px; }\n  .legend { display: flex; justify-content: space-around; color: var(--secondary); font-size: 12px; }\n</style>\n<div class=\"title\">A simple atom model</div>\n<div class=\"wrap\"><div class=\"atom\"><div class=\"nucleus\">p⁺ n⁰</div><div class=\"electron e1\"></div><div class=\"electron e2\"></div></div></div>\n<div class=\"legend\"><span>Nucleus: protons + neutrons</span><span>Electrons: outside</span></div>\n\"\"\")\nsay(\"Protons are positive, neutrons are neutral, and electrons are negative.\")\nadd(\"atom\", \"\"\"<p style=\"margin:8px 0 0;color:var(--secondary)\">The electrons occupy a surrounding cloud; this drawing is simplified and not to scale.</p>\"\"\")\nring(on: \"atom\", at: \".nucleus\", label: \"Protons + neutrons\")\nring(on: \"atom\", at: \".electron\", label: \"Electrons\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 2222,
+      "index" : 0,
+      "raw" : "say(\"At the center is the nucleus, containing protons and neutrons.\")"
+    },
+    {
+      "arrivedMS" : 8612,
+      "index" : 1,
+      "raw" : "html(\"atom\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }\n  .wrap { display: flex; justify-content: center; padding: 8px 0 14px; }\n  .atom { position: relative; width: 240px; height: 160px; border: 2px solid var(--tint); border-radius: 50%; }\n  .nucleus { position: absolute; left: 92px; top: 49px; width: 56px; height: 56px; border-radius: 50%; background: var(--tint); display: flex; align-items: center; justify-content: center; font-weight: 600; }\n  .electron { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--success); }\n  .e1 { left: 25px; top: 70px; } .e2 { right: 25px; top: 70px; }\n  .legend { display: flex; justify-content: space-around; color: var(--secondary); font-size: 12px; }\n</style>\n<div class=\"title\">A simple atom model</div>\n<div class=\"wrap\"><div class=\"atom\"><div class=\"nucleus\">p⁺ n⁰</div><div class=\"electron e1\"></div><div class=\"electron e2\"></div></div></div>\n<div class=\"legend\"><span>Nucleus: protons + neutrons</span><span>Electrons: outside</span></div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 8879,
+      "index" : 2,
+      "raw" : "say(\"Protons are positive, neutrons are neutral, and electrons are negative.\")"
+    },
+    {
+      "arrivedMS" : 9720,
+      "index" : 3,
+      "raw" : "add(\"atom\", \"\"\"<p style=\"margin:8px 0 0;color:var(--secondary)\">The electrons occupy a surrounding cloud; this drawing is simplified and not to scale.</p>\"\"\")"
+    },
+    {
+      "arrivedMS" : 10113,
+      "index" : 4,
+      "raw" : "ring(on: \"atom\", at: \".nucleus\", label: \"Protons + neutrons\")"
+    },
+    {
+      "arrivedMS" : 10281,
+      "index" : 5,
+      "raw" : "ring(on: \"atom\", at: \".electron\", label: \"Electrons\")"
+    }
+  ],
+  "taskId" : "21",
+  "taskTitle" : "Structure of an atom",
+  "totalMS" : 10392,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9432,
+    "outputTokens" : 479,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Atoms have a tiny central nucleus."
+}

@@ -1,0 +1,176 @@
+{
+  "answerText" : "Predicting, one piece at a time.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1552,
+      "text" : "Predict",
+      "type" : "text"
+    },
+    {
+      "ms" : 1576,
+      "text" : "ing",
+      "type" : "text"
+    },
+    {
+      "ms" : 1607,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1671,
+      "text" : " one",
+      "type" : "text"
+    },
+    {
+      "ms" : 1672,
+      "text" : "Predicting,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1688,
+      "text" : " piece",
+      "type" : "text"
+    },
+    {
+      "ms" : 1689,
+      "text" : " one",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1689,
+      "text" : " at",
+      "type" : "text"
+    },
+    {
+      "ms" : 1689,
+      "text" : " piece",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1689,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 1690,
+      "text" : " at",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1690,
+      "text" : " time",
+      "type" : "text"
+    },
+    {
+      "ms" : 1690,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1720,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1720,
+      "text" : " time.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2154,
+      "raw" : "say(\"An LLM, or large language model, learns patterns from vast amounts of text during training.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2549,
+      "raw" : "canvas(id: \"llm\", title: \"How an LLM works\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3470,
+      "raw" : "diagram(on: \"llm\", id: \"flow\", text: \"\"\"\nflowchart LR\n  P[Your prompt] --> T[Tokens]\n  T --> A[Attention]\n  A --> N[Next token]\n  N --> R[Repeat]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4020,
+      "raw" : "say(\"It breaks your prompt into tokens, which can be words or parts of words. Attention helps it use relevant context to predict the next token.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4524,
+      "raw" : "ring(x: 255, y: 300, w: 325, h: 75, label: \"Next-token prediction\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 4837,
+      "raw" : "arrow(from: \"llm.flow:Attention\", to: [417, 340])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5323,
+      "raw" : "say(\"It repeats that prediction to build an answer. The result can be useful, but it can also sound confident when it's wrong.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 5831,
+      "raw" : "card(on: \"llm\", id: \"caution\", text: \"Useful, but not infallible: check important claims.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5960,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2154,
+  "firstTextMS" : 1552,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7040,
+      "inputTokens" : 8485,
+      "outputTokens" : 243,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-gaps-mermaid-terra",
+  "task" : "13",
+  "totalMS" : 6019,
+  "usage" : {
+    "cachedInputTokens" : 7040,
+    "inputTokens" : 8485,
+    "outputTokens" : 243,
+    "reasoningTokens" : 0
+  }
+}

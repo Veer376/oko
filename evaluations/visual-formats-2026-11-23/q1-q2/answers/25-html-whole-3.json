@@ -1,0 +1,64 @@
+{
+  "blocks" : [
+    "say(\"A request moves through the CDN and load balancer before reaching an API server.\")\nhtml(\"cache-flow\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n  .node { display: inline-block; border: 1px solid var(--line); background: var(--tint); border-radius: 8px; padding: 7px 9px; margin: 3px; }\n  .arrow { color: var(--secondary); padding: 0 3px; }\n  .path { border-left: 3px solid var(--line); padding: 7px 10px; margin: 8px 0; border-radius: 4px; }\n  .hit { border-color: var(--success); }\n  .miss { border-color: var(--warning); }\n  .small { color: var(--secondary); font-size: 12px; margin-top: 4px; }\n</style>\n<p class=\"title\">Request path</p>\n<div id=\"front\"><span class=\"node\">Client</span><span class=\"arrow\">→</span><span class=\"node\">CDN</span><span class=\"arrow\">→</span><span class=\"node\">Load balancer</span><span class=\"arrow\">→</span><span class=\"node\">API server</span></div>\n<div class=\"path hit\" id=\"hit\"><b>Redis cache hit</b><br><span class=\"node\">API server</span><span class=\"arrow\">↔</span><span class=\"node\">Redis</span><br><span class=\"small\">Value found → API returns it → response goes back through the load balancer and CDN to the client. No database read.</span></div>\n<div class=\"path miss\" id=\"miss\"><b>Redis cache miss</b><br><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Redis: empty</span><span class=\"arrow\">→</span><span class=\"node\">Database</span><br><span class=\"small\">API reads the database, stores the result in Redis, then returns it through the load balancer and CDN to the client.</span></div>\n\"\"\")\nsay(\"On a hit, Redis has the value, so the API skips the database.\")\nhighlight(on: \"cache-flow\", at: \"#hit\", label: \"Cache hit\")\nsay(\"On a miss, the API reads the database, fills Redis, and returns the result.\")\nhighlight(on: \"cache-flow\", at: \"#miss\", label: \"Cache miss\")\nsay(\"The CDN may also serve a cached response directly, before the load balancer.\")\nring(on: \"cache-flow\", at: \"#front\", label: \"Request entry\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1829,
+  "format" : "html-whole",
+  "fullText" : "Request flow\n\n```oko\nsay(\"A request moves through the CDN and load balancer before reaching an API server.\")\nhtml(\"cache-flow\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n  .node { display: inline-block; border: 1px solid var(--line); background: var(--tint); border-radius: 8px; padding: 7px 9px; margin: 3px; }\n  .arrow { color: var(--secondary); padding: 0 3px; }\n  .path { border-left: 3px solid var(--line); padding: 7px 10px; margin: 8px 0; border-radius: 4px; }\n  .hit { border-color: var(--success); }\n  .miss { border-color: var(--warning); }\n  .small { color: var(--secondary); font-size: 12px; margin-top: 4px; }\n</style>\n<p class=\"title\">Request path</p>\n<div id=\"front\"><span class=\"node\">Client</span><span class=\"arrow\">→</span><span class=\"node\">CDN</span><span class=\"arrow\">→</span><span class=\"node\">Load balancer</span><span class=\"arrow\">→</span><span class=\"node\">API server</span></div>\n<div class=\"path hit\" id=\"hit\"><b>Redis cache hit</b><br><span class=\"node\">API server</span><span class=\"arrow\">↔</span><span class=\"node\">Redis</span><br><span class=\"small\">Value found → API returns it → response goes back through the load balancer and CDN to the client. No database read.</span></div>\n<div class=\"path miss\" id=\"miss\"><b>Redis cache miss</b><br><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Redis: empty</span><span class=\"arrow\">→</span><span class=\"node\">Database</span><br><span class=\"small\">API reads the database, stores the result in Redis, then returns it through the load balancer and CDN to the client.</span></div>\n\"\"\")\nsay(\"On a hit, Redis has the value, so the API skips the database.\")\nhighlight(on: \"cache-flow\", at: \"#hit\", label: \"Cache hit\")\nsay(\"On a miss, the API reads the database, fills Redis, and returns the result.\")\nhighlight(on: \"cache-flow\", at: \"#miss\", label: \"Cache miss\")\nsay(\"The CDN may also serve a cached response directly, before the load balancer.\")\nring(on: \"cache-flow\", at: \"#front\", label: \"Request entry\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 2292,
+      "index" : 0,
+      "raw" : "say(\"A request moves through the CDN and load balancer before reaching an API server.\")"
+    },
+    {
+      "arrivedMS" : 10668,
+      "index" : 1,
+      "raw" : "html(\"cache-flow\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n  .node { display: inline-block; border: 1px solid var(--line); background: var(--tint); border-radius: 8px; padding: 7px 9px; margin: 3px; }\n  .arrow { color: var(--secondary); padding: 0 3px; }\n  .path { border-left: 3px solid var(--line); padding: 7px 10px; margin: 8px 0; border-radius: 4px; }\n  .hit { border-color: var(--success); }\n  .miss { border-color: var(--warning); }\n  .small { color: var(--secondary); font-size: 12px; margin-top: 4px; }\n</style>\n<p class=\"title\">Request path</p>\n<div id=\"front\"><span class=\"node\">Client</span><span class=\"arrow\">→</span><span class=\"node\">CDN</span><span class=\"arrow\">→</span><span class=\"node\">Load balancer</span><span class=\"arrow\">→</span><span class=\"node\">API server</span></div>\n<div class=\"path hit\" id=\"hit\"><b>Redis cache hit</b><br><span class=\"node\">API server</span><span class=\"arrow\">↔</span><span class=\"node\">Redis</span><br><span class=\"small\">Value found → API returns it → response goes back through the load balancer and CDN to the client. No database read.</span></div>\n<div class=\"path miss\" id=\"miss\"><b>Redis cache miss</b><br><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Redis: empty</span><span class=\"arrow\">→</span><span class=\"node\">Database</span><br><span class=\"small\">API reads the database, stores the result in Redis, then returns it through the load balancer and CDN to the client.</span></div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 10921,
+      "index" : 2,
+      "raw" : "say(\"On a hit, Redis has the value, so the API skips the database.\")"
+    },
+    {
+      "arrivedMS" : 11269,
+      "index" : 3,
+      "raw" : "highlight(on: \"cache-flow\", at: \"#hit\", label: \"Cache hit\")"
+    },
+    {
+      "arrivedMS" : 11575,
+      "index" : 4,
+      "raw" : "say(\"On a miss, the API reads the database, fills Redis, and returns the result.\")"
+    },
+    {
+      "arrivedMS" : 11923,
+      "index" : 5,
+      "raw" : "highlight(on: \"cache-flow\", at: \"#miss\", label: \"Cache miss\")"
+    },
+    {
+      "arrivedMS" : 12324,
+      "index" : 6,
+      "raw" : "say(\"The CDN may also serve a cached response directly, before the load balancer.\")"
+    },
+    {
+      "arrivedMS" : 12752,
+      "index" : 7,
+      "raw" : "ring(on: \"cache-flow\", at: \"#front\", label: \"Request entry\")"
+    }
+  ],
+  "taskId" : "25",
+  "taskTitle" : "Cache hit vs miss flow",
+  "totalMS" : 13162,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9440,
+    "outputTokens" : 610,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Request flow"
+}

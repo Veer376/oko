@@ -1,0 +1,138 @@
+{
+  "answerText" : "A tiny neural network.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1814,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 1815,
+      "text" : " tiny",
+      "type" : "text"
+    },
+    {
+      "ms" : 1815,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1815,
+      "text" : " neural",
+      "type" : "text"
+    },
+    {
+      "ms" : 1816,
+      "text" : " tiny",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1816,
+      "text" : " network",
+      "type" : "text"
+    },
+    {
+      "ms" : 1816,
+      "text" : " neural",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1816,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1816,
+      "text" : " network.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1905,
+      "raw" : "say(\"Three input values feed into four hidden units.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2254,
+      "raw" : "canvas(id: \"net\", title: \"From inputs to prediction\", w: 640)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4799,
+      "raw" : "diagram(on: \"net\", id: \"flow\", text: \"\"\"\nflowchart LR\n  subgraph I[3 inputs]\n    X1((x1))\n    X2((x2))\n    X3((x3))\n  end\n  subgraph H[4 hidden units]\n    H1((h1))\n    H2((h2))\n    H3((h3))\n    H4((h4))\n  end\n  X1 --> H1 & H2 & H3 & H4\n  X2 --> H1 & H2 & H3 & H4\n  X3 --> H1 & H2 & H3 & H4\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5169,
+      "raw" : "say(\"Each hidden unit combines the inputs using learned weights and a bias, then applies an activation function.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5639,
+      "raw" : "card(on: \"net\", id: \"hidden\", text: \"Hidden unit: h = activation(weighted input sum + bias)\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6115,
+      "raw" : "say(\"The two outputs combine those hidden values to produce scores. For a classification task, the higher score can be the prediction.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7512,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"\n  subgraph O[2 output scores]\n    Y1((y1))\n    Y2((y2))\n  end\n  H1 --> Y1 & Y2\n  H2 --> Y1 & Y2\n  H3 --> Y1 & Y2\n  H4 --> Y1 & Y2\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7651,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1905,
+  "firstTextMS" : 1814,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6912,
+      "inputTokens" : 8420,
+      "outputTokens" : 335,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-diagrams-mermaid-terra",
+  "task" : "46",
+  "totalMS" : 7723,
+  "usage" : {
+    "cachedInputTokens" : 6912,
+    "inputTokens" : 8420,
+    "outputTokens" : 335,
+    "reasoningTokens" : 0
+  }
+}

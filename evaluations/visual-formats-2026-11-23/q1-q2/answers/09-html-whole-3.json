@@ -1,0 +1,44 @@
+{
+  "blocks" : [
+    "say(\"Your November spending totaled two thousand nine hundred thirty dollars.\")\nhtml(\"spending\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }\n  .row { display: grid; grid-template-columns: 94px 1fr 58px; gap: 8px; align-items: center; margin: 9px 0; }\n  .label, .amount { color: var(--secondary); font-size: 12px; }\n  .amount { text-align: right; }\n  .track { height: 10px; background: var(--tint); border-radius: 6px; overflow: hidden; }\n  .bar { height: 100%; background: var(--secondary); border-radius: 6px; }\n  .rent { background: var(--warning); }\n  .total { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; font-weight: 600; }\n</style>\n<p class=\"title\">November spending</p>\n<div class=\"row\" id=\"rent\"><span class=\"label\">Rent</span><div class=\"track\"><div class=\"bar rent\" style=\"width:100%\"></div></div><span class=\"amount\">$1,450</span></div>\n<div class=\"row\"><span class=\"label\">Groceries</span><div class=\"track\"><div class=\"bar\" style=\"width:29%\"></div></div><span class=\"amount\">$420</span></div>\n<div class=\"row\"><span class=\"label\">Eating out</span><div class=\"track\"><div class=\"bar\" style=\"width:21%\"></div></div><span class=\"amount\">$310</span></div>\n<div class=\"row\"><span class=\"label\">Shopping</span><div class=\"track\"><div class=\"bar\" style=\"width:18%\"></div></div><span class=\"amount\">$260</span></div>\n<div class=\"row\"><span class=\"label\">Transport</span><div class=\"track\"><div class=\"bar\" style=\"width:12%\"></div></div><span class=\"amount\">$180</span></div>\n<div class=\"row\"><span class=\"label\">Utilities</span><div class=\"track\"><div class=\"bar\" style=\"width:10%\"></div></div><span class=\"amount\">$140</span></div>\n<div class=\"row\"><span class=\"label\">Subscriptions</span><div class=\"track\"><div class=\"bar\" style=\"width:7%\"></div></div><span class=\"amount\">$95</span></div>\n<div class=\"row\"><span class=\"label\">Other</span><div class=\"track\"><div class=\"bar\" style=\"width:5%\"></div></div><span class=\"amount\">$75</span></div>\n<div class=\"total\">Total <span style=\"float:right\">$2,930</span></div>\n\"\"\")\nsay(\"Rent alone was about half. Groceries and eating out together came to seven hundred thirty dollars.\")\nhighlight(on: \"spending\", at: \"#rent\", label: \"About half\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 4251,
+  "format" : "html-whole",
+  "fullText" : "$2,930 total\n\nRent was the biggest chunk at $1,450—about half your spending. Groceries and eating out added another $730.\n\n```oko\nsay(\"Your November spending totaled two thousand nine hundred thirty dollars.\")\nhtml(\"spending\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }\n  .row { display: grid; grid-template-columns: 94px 1fr 58px; gap: 8px; align-items: center; margin: 9px 0; }\n  .label, .amount { color: var(--secondary); font-size: 12px; }\n  .amount { text-align: right; }\n  .track { height: 10px; background: var(--tint); border-radius: 6px; overflow: hidden; }\n  .bar { height: 100%; background: var(--secondary); border-radius: 6px; }\n  .rent { background: var(--warning); }\n  .total { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; font-weight: 600; }\n</style>\n<p class=\"title\">November spending</p>\n<div class=\"row\" id=\"rent\"><span class=\"label\">Rent</span><div class=\"track\"><div class=\"bar rent\" style=\"width:100%\"></div></div><span class=\"amount\">$1,450</span></div>\n<div class=\"row\"><span class=\"label\">Groceries</span><div class=\"track\"><div class=\"bar\" style=\"width:29%\"></div></div><span class=\"amount\">$420</span></div>\n<div class=\"row\"><span class=\"label\">Eating out</span><div class=\"track\"><div class=\"bar\" style=\"width:21%\"></div></div><span class=\"amount\">$310</span></div>\n<div class=\"row\"><span class=\"label\">Shopping</span><div class=\"track\"><div class=\"bar\" style=\"width:18%\"></div></div><span class=\"amount\">$260</span></div>\n<div class=\"row\"><span class=\"label\">Transport</span><div class=\"track\"><div class=\"bar\" style=\"width:12%\"></div></div><span class=\"amount\">$180</span></div>\n<div class=\"row\"><span class=\"label\">Utilities</span><div class=\"track\"><div class=\"bar\" style=\"width:10%\"></div></div><span class=\"amount\">$140</span></div>\n<div class=\"row\"><span class=\"label\">Subscriptions</span><div class=\"track\"><div class=\"bar\" style=\"width:7%\"></div></div><span class=\"amount\">$95</span></div>\n<div class=\"row\"><span class=\"label\">Other</span><div class=\"track\"><div class=\"bar\" style=\"width:5%\"></div></div><span class=\"amount\">$75</span></div>\n<div class=\"total\">Total <span style=\"float:right\">$2,930</span></div>\n\"\"\")\nsay(\"Rent alone was about half. Groceries and eating out together came to seven hundred thirty dollars.\")\nhighlight(on: \"spending\", at: \"#rent\", label: \"About half\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 5234,
+      "index" : 0,
+      "raw" : "say(\"Your November spending totaled two thousand nine hundred thirty dollars.\")"
+    },
+    {
+      "arrivedMS" : 16607,
+      "index" : 1,
+      "raw" : "html(\"spending\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }\n  .row { display: grid; grid-template-columns: 94px 1fr 58px; gap: 8px; align-items: center; margin: 9px 0; }\n  .label, .amount { color: var(--secondary); font-size: 12px; }\n  .amount { text-align: right; }\n  .track { height: 10px; background: var(--tint); border-radius: 6px; overflow: hidden; }\n  .bar { height: 100%; background: var(--secondary); border-radius: 6px; }\n  .rent { background: var(--warning); }\n  .total { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; font-weight: 600; }\n</style>\n<p class=\"title\">November spending</p>\n<div class=\"row\" id=\"rent\"><span class=\"label\">Rent</span><div class=\"track\"><div class=\"bar rent\" style=\"width:100%\"></div></div><span class=\"amount\">$1,450</span></div>\n<div class=\"row\"><span class=\"label\">Groceries</span><div class=\"track\"><div class=\"bar\" style=\"width:29%\"></div></div><span class=\"amount\">$420</span></div>\n<div class=\"row\"><span class=\"label\">Eating out</span><div class=\"track\"><div class=\"bar\" style=\"width:21%\"></div></div><span class=\"amount\">$310</span></div>\n<div class=\"row\"><span class=\"label\">Shopping</span><div class=\"track\"><div class=\"bar\" style=\"width:18%\"></div></div><span class=\"amount\">$260</span></div>\n<div class=\"row\"><span class=\"label\">Transport</span><div class=\"track\"><div class=\"bar\" style=\"width:12%\"></div></div><span class=\"amount\">$180</span></div>\n<div class=\"row\"><span class=\"label\">Utilities</span><div class=\"track\"><div class=\"bar\" style=\"width:10%\"></div></div><span class=\"amount\">$140</span></div>\n<div class=\"row\"><span class=\"label\">Subscriptions</span><div class=\"track\"><div class=\"bar\" style=\"width:7%\"></div></div><span class=\"amount\">$95</span></div>\n<div class=\"row\"><span class=\"label\">Other</span><div class=\"track\"><div class=\"bar\" style=\"width:5%\"></div></div><span class=\"amount\">$75</span></div>\n<div class=\"total\">Total <span style=\"float:right\">$2,930</span></div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 16961,
+      "index" : 2,
+      "raw" : "say(\"Rent alone was about half. Groceries and eating out together came to seven hundred thirty dollars.\")"
+    },
+    {
+      "arrivedMS" : 17273,
+      "index" : 3,
+      "raw" : "highlight(on: \"spending\", at: \"#rent\", label: \"About half\")"
+    }
+  ],
+  "taskId" : "09",
+  "taskTitle" : "Spending",
+  "totalMS" : 17463,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9472,
+    "outputTokens" : 877,
+    "reasoningTokens" : 162
+  },
+  "visibleText" : "$2,930 total\n\nRent was the biggest chunk at $1,450—about half your spending. Groceries and eating out added another $730."
+}

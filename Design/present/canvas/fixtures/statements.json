@@ -1,0 +1,435 @@
+{
+  "about": "Raw oko statements and how Oko's parser reads them. check.mjs runs these against spec.js; OkoCanvasFixtureTests runs them against OkoActionParser.swift.",
+  "cases": [
+    {
+      "raw": "say(\"Three steps.\")",
+      "expect": {
+        "name": "say",
+        "arguments": [
+          {
+            "name": null,
+            "value": {
+              "string": "Three steps."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "canvas(id: \"egg\", title: \"Boiled egg\", w: 420)",
+      "expect": {
+        "name": "canvas",
+        "arguments": [
+          {
+            "name": "id",
+            "value": {
+              "string": "egg"
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "string": "Boiled egg"
+            }
+          },
+          {
+            "name": "w",
+            "value": {
+              "integer": 420
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "text(on: \"c\", x: 20.5, y: -4, text: \"Hi\")",
+      "expect": {
+        "name": "text",
+        "arguments": [
+          {
+            "name": "on",
+            "value": {
+              "string": "c"
+            }
+          },
+          {
+            "name": "x",
+            "value": {
+              "number": 20.5
+            }
+          },
+          {
+            "name": "y",
+            "value": {
+              "integer": -4
+            }
+          },
+          {
+            "name": "text",
+            "value": {
+              "string": "Hi"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "card(on: \"c\", text: \"\"\"\n### Title\n1. One\n\"\"\")",
+      "expect": {
+        "name": "card",
+        "arguments": [
+          {
+            "name": "on",
+            "value": {
+              "string": "c"
+            }
+          },
+          {
+            "name": "text",
+            "value": {
+              "string": "### Title\n1. One"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "card(on: \"c\", text: \"\"\"inline\"\"\")",
+      "expect": {
+        "name": "card",
+        "arguments": [
+          {
+            "name": "on",
+            "value": {
+              "string": "c"
+            }
+          },
+          {
+            "name": "text",
+            "value": {
+              "string": "inline"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "card(on: \"c\", text: \"a \\\"b\\\" \\\\ c\\nd\\te\\qf\")",
+      "expect": {
+        "name": "card",
+        "arguments": [
+          {
+            "name": "on",
+            "value": {
+              "string": "c"
+            }
+          },
+          {
+            "name": "text",
+            "value": {
+              "string": "a \"b\" \\ c\nd\teqf"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "arrow(from: [120, 300], to: \"db.users\")",
+      "expect": {
+        "name": "arrow",
+        "arguments": [
+          {
+            "name": "from",
+            "value": {
+              "numberArray": [
+                120,
+                300
+              ]
+            }
+          },
+          {
+            "name": "to",
+            "value": {
+              "string": "db.users"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "line(on: \"c\", points: [0, 1.5, -2, 3,])",
+      "expect": {
+        "name": "line",
+        "arguments": [
+          {
+            "name": "on",
+            "value": {
+              "string": "c"
+            }
+          },
+          {
+            "name": "points",
+            "value": {
+              "numberArray": [
+                0,
+                1.5,
+                -2,
+                3
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "copy_to_clipboard(files: [\"~/a.pdf\", \"~/b.pdf\"])",
+      "expect": {
+        "name": "copy_to_clipboard",
+        "arguments": [
+          {
+            "name": "files",
+            "value": {
+              "stringArray": [
+                "~/a.pdf",
+                "~/b.pdf"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "copy_to_clipboard(files: [])",
+      "expect": {
+        "name": "copy_to_clipboard",
+        "arguments": [
+          {
+            "name": "files",
+            "value": {
+              "stringArray": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "canvas(id: \"n\", title: \"Note\", keep: true)",
+      "expect": {
+        "name": "canvas",
+        "arguments": [
+          {
+            "name": "id",
+            "value": {
+              "string": "n"
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "string": "Note"
+            }
+          },
+          {
+            "name": "keep",
+            "value": {
+              "bool": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "clear()",
+      "expect": {
+        "name": "clear",
+        "arguments": []
+      }
+    },
+    {
+      "raw": "ring(at: \"sleep.chart:Thu\", label: \"5.5 h\");  // the short night",
+      "expect": {
+        "name": "ring",
+        "arguments": [
+          {
+            "name": "at",
+            "value": {
+              "string": "sleep.chart:Thu"
+            }
+          },
+          {
+            "name": "label",
+            "value": {
+              "string": "5.5 h"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "dot(\n  on: \"c\",\n  x: 10, // left\n  y: 20,\n)",
+      "expect": {
+        "name": "dot",
+        "arguments": [
+          {
+            "name": "on",
+            "value": {
+              "string": "c"
+            }
+          },
+          {
+            "name": "x",
+            "value": {
+              "integer": 10
+            }
+          },
+          {
+            "name": "y",
+            "value": {
+              "integer": 20
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "text(\"db\", 20, 48, \"Dec\")",
+      "expect": {
+        "name": "text",
+        "arguments": [
+          {
+            "name": null,
+            "value": {
+              "string": "db"
+            }
+          },
+          {
+            "name": null,
+            "value": {
+              "integer": 20
+            }
+          },
+          {
+            "name": null,
+            "value": {
+              "integer": 48
+            }
+          },
+          {
+            "name": null,
+            "value": {
+              "string": "Dec"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "text(on: \"c\", x: 1, y: 2, text: \"π ≈ 3.14 — café\")",
+      "expect": {
+        "name": "text",
+        "arguments": [
+          {
+            "name": "on",
+            "value": {
+              "string": "c"
+            }
+          },
+          {
+            "name": "x",
+            "value": {
+              "integer": 1
+            }
+          },
+          {
+            "name": "y",
+            "value": {
+              "integer": 2
+            }
+          },
+          {
+            "name": "text",
+            "value": {
+              "string": "π ≈ 3.14 — café"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "raw": "ring(x: 1, y: 2",
+      "error": {
+        "line": 1,
+        "reason": "Expected ',' or ')'"
+      }
+    },
+    {
+      "raw": "say(\"unterminated)",
+      "error": {
+        "line": 1,
+        "reason": "Invalid argument value"
+      }
+    },
+    {
+      "raw": "say(\"a\") extra",
+      "error": {
+        "line": 1,
+        "reason": "Unexpected trailing characters"
+      }
+    },
+    {
+      "raw": "ring(x: .5)",
+      "error": {
+        "line": 1,
+        "reason": "Invalid argument value"
+      }
+    },
+    {
+      "raw": "ring x: 5)",
+      "error": {
+        "line": 1,
+        "reason": "Expected '(' after ring"
+      }
+    },
+    {
+      "raw": "say(\"line\nbreak\")",
+      "error": {
+        "line": 1,
+        "reason": "Invalid argument value"
+      }
+    },
+    {
+      "raw": "dot(on: \"c\", x: [1, \"a\"])",
+      "error": {
+        "line": 1,
+        "reason": "Invalid argument value"
+      }
+    },
+    {
+      "raw": "card(on: \"c\", text: \"\"\"\nnever closed\n)",
+      "error": {
+        "line": 3,
+        "reason": "Invalid argument value"
+      }
+    },
+    {
+      "raw": "diagram(on: \"a\", text: \"\"\"\nflowchart LR\n  A[\"x\"] -->|y| B\n  B -.-> C((z))\n\"\"\")",
+      "expect": {
+        "name": "diagram",
+        "arguments": [
+          {
+            "name": "on",
+            "value": {
+              "string": "a"
+            }
+          },
+          {
+            "name": "text",
+            "value": {
+              "string": "flowchart LR\n  A[\"x\"] -->|y| B\n  B -.-> C((z))"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

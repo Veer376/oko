@@ -1,0 +1,122 @@
+{
+  "answerText" : "From HTML to pixels.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2519,
+      "text" : "From",
+      "type" : "text"
+    },
+    {
+      "ms" : 2519,
+      "text" : " HTML",
+      "type" : "text"
+    },
+    {
+      "ms" : 2520,
+      "text" : "From",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2520,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 2520,
+      "text" : " HTML",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2520,
+      "text" : " pixels",
+      "type" : "text"
+    },
+    {
+      "ms" : 2521,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2521,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2521,
+      "text" : " pixels.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2755,
+      "raw" : "say(\"The browser parses HTML into a tree of elements called the DOM, and parses CSS into styling rules.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3119,
+      "raw" : "canvas(id: \"render\", title: \"How a browser renders a page\", w: 600)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4791,
+      "raw" : "diagram(on: \"render\", id: \"flow\", text: \"\"\"\nflowchart LR\n  H[HTML] --> D[DOM]\n  C[CSS] --> S[Style rules]\n  D --> R[Styled elements]\n  S --> R\n  R --> L[Layout]\n  L --> P[Paint]\n  P --> X[Pixels on screen]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5842,
+      "raw" : "say(\"It combines the structure and styles, calculates each element's size and position, then paints and combines the results into pixels.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5872,
+      "raw" : "say(\"JavaScript can change the page or its styles, causing the browser to repeat some of these steps.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6116,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2755,
+  "firstTextMS" : 2519,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6912,
+      "inputTokens" : 8402,
+      "outputTokens" : 181,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-diagrams-mermaid-terra",
+  "task" : "17",
+  "totalMS" : 6226,
+  "usage" : {
+    "cachedInputTokens" : 6912,
+    "inputTokens" : 8402,
+    "outputTokens" : 181,
+    "reasoningTokens" : 0
+  }
+}

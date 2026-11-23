@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2120,
+  "format" : "collective",
+  "fullText" : "Coarse grounds, cold water\n\nMix 1 cup coarsely ground coffee with 4 cups cold water. Cover and steep in the fridge for 12 to 18 hours, then strain through a fine filter. Serve over ice; dilute with water or milk if it’s too strong.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "04",
+  "taskTitle" : "Steps",
+  "totalMS" : 3425,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 9392,
+    "outputTokens" : 63,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Coarse grounds, cold water\n\nMix 1 cup coarsely ground coffee with 4 cups cold water. Cover and steep in the fridge for 12 to 18 hours, then strain through a fine filter. Serve over ice; dilute with water or milk if it’s too strong."
+}

@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 9423,
+  "format" : "html-whole",
+  "fullText" : "It’s a diagram in the side panel. It doesn’t change the Notes window.",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+
+  ],
+  "taskId" : "17",
+  "taskTitle" : "How HTML renders",
+  "totalMS" : 10113,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9413,
+    "outputTokens" : 447,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "It’s a diagram in the side panel. It doesn’t change the Notes window."
+}

@@ -1,0 +1,60 @@
+{
+  "blocks" : [
+    "say(\"Here’s the practical comparison.\")\nhtml(\"api-compare\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 650; margin: 0 0 10px; }\n  .row { padding: 9px 11px; margin: 7px 0; border: 1px solid var(--line); border-radius: 9px; }\n  .name { font-weight: 650; margin-bottom: 4px; }\n  .detail { color: var(--secondary); line-height: 1.4; }\n  .label { color: var(--text); font-weight: 600; }\n</style>\n<p class=\"title\">REST · GraphQL · gRPC</p>\n<div class=\"row\" id=\"rest\">\n  <div class=\"name\">REST</div>\n  <div class=\"detail\"><span class=\"label\">Payload:</span> Usually JSON; format isn’t mandated. <span class=\"label\">Streaming:</span> Possible, but not a core API pattern. <span class=\"label\">Browser:</span> Excellent—standard HTTP. <span class=\"label\">Use it:</span> Public APIs, CRUD, and straightforward resource-based services.</div>\n</div>\n<div class=\"row\" id=\"graphql\">\n  <div class=\"name\">GraphQL</div>\n  <div class=\"detail\"><span class=\"label\">Payload:</span> Usually JSON, with clients selecting fields. <span class=\"label\">Streaming:</span> Subscriptions commonly use WebSockets or SSE. <span class=\"label\">Browser:</span> Excellent for ordinary requests; subscriptions need matching transport support. <span class=\"label\">Use it:</span> Client-driven screens that need flexible data from related resources.</div>\n</div>\n<div class=\"row\" id=\"grpc\">\n  <div class=\"name\">gRPC</div>\n  <div class=\"detail\"><span class=\"label\">Payload:</span> Compact binary Protocol Buffers, with a defined service contract. <span class=\"label\">Streaming:</span> Built-in server, client, and bidirectional streaming. <span class=\"label\">Browser:</span> Not directly as full gRPC; use a gRPC-Web-compatible setup. <span class=\"label\">Use it:</span> Typed service-to-service calls, especially when efficient streaming matters.</div>\n</div>\n\"\"\")\nsay(\"The quick rule: REST for simplicity, GraphQL for flexible reads, and gRPC for typed, streaming services.\")",
+    "say(\"I’ve marked the three options in the comparison.\")\nring(on: \"api-compare\", at: \"#rest\", label: \"REST\")\nring(on: \"api-compare\", at: \"#graphql\", label: \"GraphQL\")\nring(on: \"api-compare\", at: \"#grpc\", label: \"gRPC\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 11586,
+  "format" : "html-pieces",
+  "fullText" : "Three distinct trade-offs.\n\n```oko\nsay(\"Here’s the practical comparison.\")\nhtml(\"api-compare\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 650; margin: 0 0 10px; }\n  .row { padding: 9px 11px; margin: 7px 0; border: 1px solid var(--line); border-radius: 9px; }\n  .name { font-weight: 650; margin-bottom: 4px; }\n  .detail { color: var(--secondary); line-height: 1.4; }\n  .label { color: var(--text); font-weight: 600; }\n</style>\n<p class=\"title\">REST · GraphQL · gRPC</p>\n<div class=\"row\" id=\"rest\">\n  <div class=\"name\">REST</div>\n  <div class=\"detail\"><span class=\"label\">Payload:</span> Usually JSON; format isn’t mandated. <span class=\"label\">Streaming:</span> Possible, but not a core API pattern. <span class=\"label\">Browser:</span> Excellent—standard HTTP. <span class=\"label\">Use it:</span> Public APIs, CRUD, and straightforward resource-based services.</div>\n</div>\n<div class=\"row\" id=\"graphql\">\n  <div class=\"name\">GraphQL</div>\n  <div class=\"detail\"><span class=\"label\">Payload:</span> Usually JSON, with clients selecting fields. <span class=\"label\">Streaming:</span> Subscriptions commonly use WebSockets or SSE. <span class=\"label\">Browser:</span> Excellent for ordinary requests; subscriptions need matching transport support. <span class=\"label\">Use it:</span> Client-driven screens that need flexible data from related resources.</div>\n</div>\n<div class=\"row\" id=\"grpc\">\n  <div class=\"name\">gRPC</div>\n  <div class=\"detail\"><span class=\"label\">Payload:</span> Compact binary Protocol Buffers, with a defined service contract. <span class=\"label\">Streaming:</span> Built-in server, client, and bidirectional streaming. <span class=\"label\">Browser:</span> Not directly as full gRPC; use a gRPC-Web-compatible setup. <span class=\"label\">Use it:</span> Typed service-to-service calls, especially when efficient streaming matters.</div>\n</div>\n\"\"\")\nsay(\"The quick rule: REST for simplicity, GraphQL for flexible reads, and gRPC for typed, streaming services.\")\n```\n\nOne caveat: REST describes an architectural style, so JSON is common but not required. GraphQL is transport-agnostic, and its subscriptions need a chosen streaming transport; gRPC uses Protocol Buffers and HTTP/2, with browser clients typically needing gRPC-Web. ([ics.uci.edu](https://ics.uci.edu/~fielding/pubs/dissertation/fielding_dissertation_2up.pdf?utm_source=openai))\n\n```oko\nsay(\"I’ve marked the three options in the comparison.\")\nring(on: \"api-compare\", at: \"#rest\", label: \"REST\")\nring(on: \"api-compare\", at: \"#graphql\", label: \"GraphQL\")\nring(on: \"api-compare\", at: \"#grpc\", label: \"gRPC\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 11797,
+      "index" : 0,
+      "raw" : "say(\"Here’s the practical comparison.\")"
+    },
+    {
+      "arrivedMS" : 20747,
+      "index" : 1,
+      "raw" : "html(\"api-compare\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 650; margin: 0 0 10px; }\n  .row { padding: 9px 11px; margin: 7px 0; border: 1px solid var(--line); border-radius: 9px; }\n  .name { font-weight: 650; margin-bottom: 4px; }\n  .detail { color: var(--secondary); line-height: 1.4; }\n  .label { color: var(--text); font-weight: 600; }\n</style>\n<p class=\"title\">REST · GraphQL · gRPC</p>\n<div class=\"row\" id=\"rest\">\n  <div class=\"name\">REST</div>\n  <div class=\"detail\"><span class=\"label\">Payload:</span> Usually JSON; format isn’t mandated. <span class=\"label\">Streaming:</span> Possible, but not a core API pattern. <span class=\"label\">Browser:</span> Excellent—standard HTTP. <span class=\"label\">Use it:</span> Public APIs, CRUD, and straightforward resource-based services.</div>\n</div>\n<div class=\"row\" id=\"graphql\">\n  <div class=\"name\">GraphQL</div>\n  <div class=\"detail\"><span class=\"label\">Payload:</span> Usually JSON, with clients selecting fields. <span class=\"label\">Streaming:</span> Subscriptions commonly use WebSockets or SSE. <span class=\"label\">Browser:</span> Excellent for ordinary requests; subscriptions need matching transport support. <span class=\"label\">Use it:</span> Client-driven screens that need flexible data from related resources.</div>\n</div>\n<div class=\"row\" id=\"grpc\">\n  <div class=\"name\">gRPC</div>\n  <div class=\"detail\"><span class=\"label\">Payload:</span> Compact binary Protocol Buffers, with a defined service contract. <span class=\"label\">Streaming:</span> Built-in server, client, and bidirectional streaming. <span class=\"label\">Browser:</span> Not directly as full gRPC; use a gRPC-Web-compatible setup. <span class=\"label\">Use it:</span> Typed service-to-service calls, especially when efficient streaming matters.</div>\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 21034,
+      "index" : 2,
+      "raw" : "say(\"The quick rule: REST for simplicity, GraphQL for flexible reads, and gRPC for typed, streaming services.\")"
+    },
+    {
+      "arrivedMS" : 23405,
+      "index" : 3,
+      "raw" : "say(\"I’ve marked the three options in the comparison.\")"
+    },
+    {
+      "arrivedMS" : 23405,
+      "index" : 4,
+      "raw" : "ring(on: \"api-compare\", at: \"#rest\", label: \"REST\")"
+    },
+    {
+      "arrivedMS" : 23856,
+      "index" : 5,
+      "raw" : "ring(on: \"api-compare\", at: \"#graphql\", label: \"GraphQL\")"
+    },
+    {
+      "arrivedMS" : 24129,
+      "index" : 6,
+      "raw" : "ring(on: \"api-compare\", at: \"#grpc\", label: \"gRPC\")"
+    }
+  ],
+  "taskId" : "27",
+  "taskTitle" : "Three-way comparison",
+  "totalMS" : 24443,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 17876,
+    "outputTokens" : 888,
+    "reasoningTokens" : 182
+  },
+  "visibleText" : "Three distinct trade-offs.\n\n\nOne caveat: REST describes an architectural style, so JSON is common but not required. GraphQL is transport-agnostic, and its subscriptions need a chosen streaming transport; gRPC uses Protocol Buffers and HTTP/2, with browser clients typically needing gRPC-Web. ([ics.uci.edu](https://ics.uci.edu/~fielding/pubs/dissertation/fielding_dissertation_2up.pdf?utm_source=openai))"
+}

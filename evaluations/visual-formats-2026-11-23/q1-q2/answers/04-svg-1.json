@@ -1,0 +1,59 @@
+{
+  "blocks" : [
+    "say(\"Use coarse-ground coffee and cold water, about one part coffee to eight parts water.\")\nsvg(\"coldbrew\", \"\"\"\n<svg viewBox=\"0 0 420 250\">\n  <text x=\"20\" y=\"30\" font-size=\"16\" font-weight=\"600\" fill=\"var(--text)\">Cold brew</text>\n  <g id=\"ratio\"><rect x=\"20\" y=\"48\" width=\"380\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"78\" font-size=\"14\" fill=\"var(--text)\">1 cup coarse coffee + 4 cups water</text></g>\n  <g id=\"steep\"><rect x=\"20\" y=\"108\" width=\"380\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"138\" font-size=\"14\" fill=\"var(--text)\">Stir; cover and steep 12–18 hours</text></g>\n  <g id=\"strain\"><rect x=\"20\" y=\"168\" width=\"380\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"198\" font-size=\"14\" fill=\"var(--text)\">Strain, chill, and serve over ice</text></g>\n</svg>\n\"\"\")\nhighlight(on: \"coldbrew\", at: \"#ratio\")\nsay(\"Stir them together, cover, and let it steep in the fridge overnight.\")\nhighlight(on: \"coldbrew\", at: \"#steep\")\nsay(\"Strain out the grounds, then pour over ice. Add water or milk if it’s strong.\")\nhighlight(on: \"coldbrew\", at: \"#strain\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2551,
+  "format" : "svg",
+  "fullText" : "Easy overnight steep.\n\n```oko\nsay(\"Use coarse-ground coffee and cold water, about one part coffee to eight parts water.\")\nsvg(\"coldbrew\", \"\"\"\n<svg viewBox=\"0 0 420 250\">\n  <text x=\"20\" y=\"30\" font-size=\"16\" font-weight=\"600\" fill=\"var(--text)\">Cold brew</text>\n  <g id=\"ratio\"><rect x=\"20\" y=\"48\" width=\"380\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"78\" font-size=\"14\" fill=\"var(--text)\">1 cup coarse coffee + 4 cups water</text></g>\n  <g id=\"steep\"><rect x=\"20\" y=\"108\" width=\"380\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"138\" font-size=\"14\" fill=\"var(--text)\">Stir; cover and steep 12–18 hours</text></g>\n  <g id=\"strain\"><rect x=\"20\" y=\"168\" width=\"380\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"198\" font-size=\"14\" fill=\"var(--text)\">Strain, chill, and serve over ice</text></g>\n</svg>\n\"\"\")\nhighlight(on: \"coldbrew\", at: \"#ratio\")\nsay(\"Stir them together, cover, and let it steep in the fridge overnight.\")\nhighlight(on: \"coldbrew\", at: \"#steep\")\nsay(\"Strain out the grounds, then pour over ice. Add water or milk if it’s strong.\")\nhighlight(on: \"coldbrew\", at: \"#strain\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 4426,
+      "index" : 0,
+      "raw" : "say(\"Use coarse-ground coffee and cold water, about one part coffee to eight parts water.\")"
+    },
+    {
+      "arrivedMS" : 7888,
+      "index" : 1,
+      "raw" : "svg(\"coldbrew\", \"\"\"\n<svg viewBox=\"0 0 420 250\">\n  <text x=\"20\" y=\"30\" font-size=\"16\" font-weight=\"600\" fill=\"var(--text)\">Cold brew</text>\n  <g id=\"ratio\"><rect x=\"20\" y=\"48\" width=\"380\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"78\" font-size=\"14\" fill=\"var(--text)\">1 cup coarse coffee + 4 cups water</text></g>\n  <g id=\"steep\"><rect x=\"20\" y=\"108\" width=\"380\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"138\" font-size=\"14\" fill=\"var(--text)\">Stir; cover and steep 12–18 hours</text></g>\n  <g id=\"strain\"><rect x=\"20\" y=\"168\" width=\"380\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"198\" font-size=\"14\" fill=\"var(--text)\">Strain, chill, and serve over ice</text></g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 8065,
+      "index" : 2,
+      "raw" : "highlight(on: \"coldbrew\", at: \"#ratio\")"
+    },
+    {
+      "arrivedMS" : 8393,
+      "index" : 3,
+      "raw" : "say(\"Stir them together, cover, and let it steep in the fridge overnight.\")"
+    },
+    {
+      "arrivedMS" : 8698,
+      "index" : 4,
+      "raw" : "highlight(on: \"coldbrew\", at: \"#steep\")"
+    },
+    {
+      "arrivedMS" : 9001,
+      "index" : 5,
+      "raw" : "say(\"Strain out the grounds, then pour over ice. Add water or milk if it’s strong.\")"
+    },
+    {
+      "arrivedMS" : 9102,
+      "index" : 6,
+      "raw" : "highlight(on: \"coldbrew\", at: \"#strain\")"
+    }
+  ],
+  "taskId" : "04",
+  "taskTitle" : "Steps",
+  "totalMS" : 9480,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 9540,
+    "outputTokens" : 383,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Easy overnight steep."
+}

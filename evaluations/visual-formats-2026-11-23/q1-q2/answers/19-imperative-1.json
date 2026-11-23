@@ -1,0 +1,74 @@
+{
+  "blocks" : [
+    "say(\"Here are three layout concepts, with the split-bedroom plan as my pick for light and privacy.\")\npanel(\"plans\", w: 420, h: 500)\ntext(on: \"plans\", x: 20, y: 24, text: \"30' × 40' · single story\", size: 15, weight: \"semibold\")\nbox(on: \"plans\", x: 20, y: 44, w: 380, h: 116, text: \"A · Split bedrooms — Living/dining and kitchen in the bright center; primary suite at one end, second bedroom at the other; study near the entry.\")\nbox(on: \"plans\", x: 20, y: 174, w: 380, h: 116, text: \"B · Side-by-side bedrooms — Both bedrooms on one side, shared living/kitchen on the other; compact and simple, but less bedroom privacy.\")\nbox(on: \"plans\", x: 20, y: 304, w: 380, h: 116, text: \"C · Courtyard plan — Rooms wrap a small open-air court for daylight and separation; pleasant, but the court uses valuable floor area.\")\nsay(\"I’d choose A: it separates bedroom doors from the main living zone while keeping the shared space open to windows.\")\nhighlight(on: \"plans\", x: 20, y: 44, w: 380, h: 116)\nsay(\"Place the study near the entrance, and give both bedrooms and the living area exterior windows where the site allows.\")\ntext(on: \"plans\", x: 20, y: 454, text: \"Concept only · confirm structure, code, setbacks, and orientation with a local designer.\", size: 11, tone: \"muted\")\n``"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1839,
+  "format" : "imperative",
+  "fullText" : "**A split-bedroom plan fits best.**\n\nFor your 30-by-40-foot, single-story plot, here are three workable concepts. They assume the 30-foot side faces the entrance; window placement and local setbacks could change the details.\n\n```oko\nsay(\"Here are three layout concepts, with the split-bedroom plan as my pick for light and privacy.\")\npanel(\"plans\", w: 420, h: 500)\ntext(on: \"plans\", x: 20, y: 24, text: \"30' × 40' · single story\", size: 15, weight: \"semibold\")\nbox(on: \"plans\", x: 20, y: 44, w: 380, h: 116, text: \"A · Split bedrooms — Living/dining and kitchen in the bright center; primary suite at one end, second bedroom at the other; study near the entry.\")\nbox(on: \"plans\", x: 20, y: 174, w: 380, h: 116, text: \"B · Side-by-side bedrooms — Both bedrooms on one side, shared living/kitchen on the other; compact and simple, but less bedroom privacy.\")\nbox(on: \"plans\", x: 20, y: 304, w: 380, h: 116, text: \"C · Courtyard plan — Rooms wrap a small open-air court for daylight and separation; pleasant, but the court uses valuable floor area.\")\nsay(\"I’d choose A: it separates bedroom doors from the main living zone while keeping the shared space open to windows.\")\nhighlight(on: \"plans\", x: 20, y: 44, w: 380, h: 116)\nsay(\"Place the study near the entrance, and give both bedrooms and the living area exterior windows where the site allows.\")\ntext(on: \"plans\", x: 20, y: 454, text: \"Concept only · confirm structure, code, setbacks, and orientation with a local designer.\", size: 11, tone: \"muted\")\n``",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 3179,
+      "index" : 0,
+      "raw" : "say(\"Here are three layout concepts, with the split-bedroom plan as my pick for light and privacy.\")"
+    },
+    {
+      "arrivedMS" : 3287,
+      "index" : 1,
+      "raw" : "panel(\"plans\", w: 420, h: 500)"
+    },
+    {
+      "arrivedMS" : 4180,
+      "index" : 2,
+      "raw" : "text(on: \"plans\", x: 20, y: 24, text: \"30' × 40' · single story\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 5427,
+      "index" : 3,
+      "raw" : "box(on: \"plans\", x: 20, y: 44, w: 380, h: 116, text: \"A · Split bedrooms — Living/dining and kitchen in the bright center; primary suite at one end, second bedroom at the other; study near the entry.\")"
+    },
+    {
+      "arrivedMS" : 6236,
+      "index" : 4,
+      "raw" : "box(on: \"plans\", x: 20, y: 174, w: 380, h: 116, text: \"B · Side-by-side bedrooms — Both bedrooms on one side, shared living/kitchen on the other; compact and simple, but less bedroom privacy.\")"
+    },
+    {
+      "arrivedMS" : 7406,
+      "index" : 5,
+      "raw" : "box(on: \"plans\", x: 20, y: 304, w: 380, h: 116, text: \"C · Courtyard plan — Rooms wrap a small open-air court for daylight and separation; pleasant, but the court uses valuable floor area.\")"
+    },
+    {
+      "arrivedMS" : 7805,
+      "index" : 6,
+      "raw" : "say(\"I’d choose A: it separates bedroom doors from the main living zone while keeping the shared space open to windows.\")"
+    },
+    {
+      "arrivedMS" : 8331,
+      "index" : 7,
+      "raw" : "highlight(on: \"plans\", x: 20, y: 44, w: 380, h: 116)"
+    },
+    {
+      "arrivedMS" : 8693,
+      "index" : 8,
+      "raw" : "say(\"Place the study near the entrance, and give both bedrooms and the living area exterior windows where the site allows.\")"
+    },
+    {
+      "arrivedMS" : 9439,
+      "index" : 9,
+      "raw" : "text(on: \"plans\", x: 20, y: 454, text: \"Concept only · confirm structure, code, setbacks, and orientation with a local designer.\", size: 11, tone: \"muted\")"
+    }
+  ],
+  "taskId" : "19",
+  "taskTitle" : "Home floor plan options",
+  "totalMS" : 9838,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9675,
+    "outputTokens" : 431,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "**A split-bedroom plan fits best.**\n\nFor your 30-by-40-foot, single-story plot, here are three workable concepts. They assume the 30-foot side faces the entrance; window placement and local setbacks could change the details."
+}

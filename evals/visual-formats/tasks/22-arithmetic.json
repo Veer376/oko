@@ -1,0 +1,15 @@
+{
+  "id": "22",
+  "title": "Step-by-step arithmetic",
+  "say": "Walk me through 347 times 28 step by step.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "words"
+  ],
+  "good_answer": "Shows the aligned multiplication breakdown (347 x 8 = 2,776; 347 x 20 = 6,940; sum = 9,716) one step per sentence without misaligned columns.",
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

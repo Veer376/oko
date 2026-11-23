@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"The browser turns HTML, CSS, and images into a page you can see.\")\nsvg(\"render\", \"\"\"\n<svg viewBox=\"0 0 420 440\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">How a web page appears</text>\n\n  <g id=\"inputs\">\n    <rect x=\"20\" y=\"48\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"72\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Page files arrive</text>\n    <text x=\"36\" y=\"92\" font-size=\"12\" fill=\"var(--secondary)\">HTML · CSS · images · JavaScript</text>\n  </g>\n\n  <path d=\"M210 105 L210 122\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <path d=\"M205 117 L210 123 L215 117\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n\n  <g id=\"parse\">\n    <rect x=\"20\" y=\"128\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"152\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Parse and build structures</text>\n    <text x=\"36\" y=\"172\" font-size=\"12\" fill=\"var(--secondary)\">HTML → DOM tree · CSS → style rules</text>\n  </g>\n\n  <path d=\"M210 185 L210 202\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <path d=\"M205 197 L210 203 L215 197\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n\n  <g id=\"layout\">\n    <rect x=\"20\" y=\"208\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"232\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Calculate layout</text>\n    <text x=\"36\" y=\"252\" font-size=\"12\" fill=\"var(--secondary)\">Work out each element’s size and position</text>\n  </g>\n\n  <path d=\"M210 265 L210 282\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <path d=\"M205 277 L210 283 L215 277\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n\n  <g id=\"paint\">\n    <rect x=\"20\" y=\"288\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"312\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Paint the page</text>\n    <text x=\"36\" y=\"332\" font-size=\"12\" fill=\"var(--secondary)\">Draw text, colors, borders, and images</text>\n  </g>\n\n  <path d=\"M210 345 L210 362\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <path d=\"M205 357 L210 363 L215 357\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n\n  <g id=\"screen\">\n    <rect x=\"20\" y=\"368\" width=\"380\" height=\"52\" rx=\"10\" fill=\"var(--success)\" opacity=\"0.22\"/>\n    <text x=\"36\" y=\"391\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Composite and display pixels</text>\n    <text x=\"36\" y=\"409\" font-size=\"12\" fill=\"var(--secondary)\">The finished image appears on your screen</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"HTML becomes the page’s structure, while CSS supplies its appearance.\")\nhighlight(on: \"render\", at: \"#parse\", label: \"Structure and styles\")\nsay(\"The browser calculates where everything fits, then draws it.\")\nhighlight(on: \"render\", at: \"#layout\", label: \"Size and position\")\nhighlight(on: \"render\", at: \"#paint\", label: \"Draw the page\")\nsay(\"Finally, it combines the drawn layers into the pixels you see.\")\nhighlight(on: \"render\", at: \"#screen\", label: \"Pixels on screen\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 3221,
+  "format" : "svg",
+  "fullText" : "From code to pixels\n\n```oko\nsay(\"The browser turns HTML, CSS, and images into a page you can see.\")\nsvg(\"render\", \"\"\"\n<svg viewBox=\"0 0 420 440\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">How a web page appears</text>\n\n  <g id=\"inputs\">\n    <rect x=\"20\" y=\"48\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"72\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Page files arrive</text>\n    <text x=\"36\" y=\"92\" font-size=\"12\" fill=\"var(--secondary)\">HTML · CSS · images · JavaScript</text>\n  </g>\n\n  <path d=\"M210 105 L210 122\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <path d=\"M205 117 L210 123 L215 117\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n\n  <g id=\"parse\">\n    <rect x=\"20\" y=\"128\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"152\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Parse and build structures</text>\n    <text x=\"36\" y=\"172\" font-size=\"12\" fill=\"var(--secondary)\">HTML → DOM tree · CSS → style rules</text>\n  </g>\n\n  <path d=\"M210 185 L210 202\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <path d=\"M205 197 L210 203 L215 197\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n\n  <g id=\"layout\">\n    <rect x=\"20\" y=\"208\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"232\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Calculate layout</text>\n    <text x=\"36\" y=\"252\" font-size=\"12\" fill=\"var(--secondary)\">Work out each element’s size and position</text>\n  </g>\n\n  <path d=\"M210 265 L210 282\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <path d=\"M205 277 L210 283 L215 277\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n\n  <g id=\"paint\">\n    <rect x=\"20\" y=\"288\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"312\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Paint the page</text>\n    <text x=\"36\" y=\"332\" font-size=\"12\" fill=\"var(--secondary)\">Draw text, colors, borders, and images</text>\n  </g>\n\n  <path d=\"M210 345 L210 362\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <path d=\"M205 357 L210 363 L215 357\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n\n  <g id=\"screen\">\n    <rect x=\"20\" y=\"368\" width=\"380\" height=\"52\" rx=\"10\" fill=\"var(--success)\" opacity=\"0.22\"/>\n    <text x=\"36\" y=\"391\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Composite and display pixels</text>\n    <text x=\"36\" y=\"409\" font-size=\"12\" fill=\"var(--secondary)\">The finished image appears on your screen</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"HTML becomes the page’s structure, while CSS supplies its appearance.\")\nhighlight(on: \"render\", at: \"#parse\", label: \"Structure and styles\")\nsay(\"The browser calculates where everything fits, then draws it.\")\nhighlight(on: \"render\", at: \"#layout\", label: \"Size and position\")\nhighlight(on: \"render\", at: \"#paint\", label: \"Draw the page\")\nsay(\"Finally, it combines the drawn layers into the pixels you see.\")\nhighlight(on: \"render\", at: \"#screen\", label: \"Pixels on screen\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 4237,
+      "index" : 0,
+      "raw" : "say(\"The browser turns HTML, CSS, and images into a page you can see.\")"
+    },
+    {
+      "arrivedMS" : 19299,
+      "index" : 1,
+      "raw" : "svg(\"render\", \"\"\"\n<svg viewBox=\"0 0 420 440\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">How a web page appears</text>\n\n  <g id=\"inputs\">\n    <rect x=\"20\" y=\"48\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"72\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Page files arrive</text>\n    <text x=\"36\" y=\"92\" font-size=\"12\" fill=\"var(--secondary)\">HTML · CSS · images · JavaScript</text>\n  </g>\n\n  <path d=\"M210 105 L210 122\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <path d=\"M205 117 L210 123 L215 117\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n\n  <g id=\"parse\">\n    <rect x=\"20\" y=\"128\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"152\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Parse and build structures</text>\n    <text x=\"36\" y=\"172\" font-size=\"12\" fill=\"var(--secondary)\">HTML → DOM tree · CSS → style rules</text>\n  </g>\n\n  <path d=\"M210 185 L210 202\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <path d=\"M205 197 L210 203 L215 197\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n\n  <g id=\"layout\">\n    <rect x=\"20\" y=\"208\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"232\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Calculate layout</text>\n    <text x=\"36\" y=\"252\" font-size=\"12\" fill=\"var(--secondary)\">Work out each element’s size and position</text>\n  </g>\n\n  <path d=\"M210 265 L210 282\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <path d=\"M205 277 L210 283 L215 277\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n\n  <g id=\"paint\">\n    <rect x=\"20\" y=\"288\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"312\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Paint the page</text>\n    <text x=\"36\" y=\"332\" font-size=\"12\" fill=\"var(--secondary)\">Draw text, colors, borders, and images</text>\n  </g>\n\n  <path d=\"M210 345 L210 362\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <path d=\"M205 357 L210 363 L215 357\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n\n  <g id=\"screen\">\n    <rect x=\"20\" y=\"368\" width=\"380\" height=\"52\" rx=\"10\" fill=\"var(--success)\" opacity=\"0.22\"/>\n    <text x=\"36\" y=\"391\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Composite and display pixels</text>\n    <text x=\"36\" y=\"409\" font-size=\"12\" fill=\"var(--secondary)\">The finished image appears on your screen</text>\n  </g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 20651,
+      "index" : 2,
+      "raw" : "say(\"HTML becomes the page’s structure, while CSS supplies its appearance.\")"
+    },
+    {
+      "arrivedMS" : 20829,
+      "index" : 3,
+      "raw" : "highlight(on: \"render\", at: \"#parse\", label: \"Structure and styles\")"
+    },
+    {
+      "arrivedMS" : 20882,
+      "index" : 4,
+      "raw" : "say(\"The browser calculates where everything fits, then draws it.\")"
+    },
+    {
+      "arrivedMS" : 20912,
+      "index" : 5,
+      "raw" : "highlight(on: \"render\", at: \"#layout\", label: \"Size and position\")"
+    },
+    {
+      "arrivedMS" : 20914,
+      "index" : 6,
+      "raw" : "highlight(on: \"render\", at: \"#paint\", label: \"Draw the page\")"
+    },
+    {
+      "arrivedMS" : 20916,
+      "index" : 7,
+      "raw" : "say(\"Finally, it combines the drawn layers into the pixels you see.\")"
+    },
+    {
+      "arrivedMS" : 20958,
+      "index" : 8,
+      "raw" : "highlight(on: \"render\", at: \"#screen\", label: \"Pixels on screen\")"
+    }
+  ],
+  "taskId" : "17",
+  "taskTitle" : "How HTML renders",
+  "totalMS" : 21218,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9545,
+    "outputTokens" : 1059,
+    "reasoningTokens" : 71
+  },
+  "visibleText" : "From code to pixels"
+}

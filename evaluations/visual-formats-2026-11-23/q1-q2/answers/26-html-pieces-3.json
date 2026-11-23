@@ -1,0 +1,49 @@
+{
+  "blocks" : [
+    "say(\"Here’s a bell curve for a normal distribution, centered on the average.\")\nhtml(\"bellcurve\", \"\"\"\n<style>\n  .wrap { text-align: center; }\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 4px; }\n  .sub { color: var(--secondary); margin-bottom: 8px; }\n  svg { width: 100%; height: 175px; overflow: visible; }\n  .axis { stroke: var(--line); stroke-width: 1.5; }\n  .curve { fill: none; stroke: var(--text); stroke-width: 3; }\n  .tick { stroke: var(--secondary); stroke-width: 1; }\n  .lbl { fill: var(--secondary); font: 12px sans-serif; }\n  .center { fill: var(--text); font: 12px sans-serif; font-weight: 600; }\n  .band { fill: var(--tint); }\n  .note { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }\n  .item { flex: 1; padding: 8px; border-radius: 9px; background: var(--tint); }\n  .pct { font-weight: 600; font-size: 14px; }\n  .small { color: var(--secondary); font-size: 11px; margin-top: 3px; }\n</style>\n<div class=\"wrap\">\n  <div class=\"title\">Normal distribution</div>\n  <div class=\"sub\">Percent of values within the average ± each range</div>\n  <svg viewBox=\"0 0 360 180\" role=\"img\" aria-label=\"Bell curve with standard deviation marks\">\n    <path class=\"band\" d=\"M30 145 C75 145 95 22 180 22 C265 22 285 145 330 145 L30 145Z\"/>\n    <path class=\"curve\" d=\"M30 145 C75 145 95 22 180 22 C265 22 285 145 330 145\"/>\n    <line class=\"axis\" x1=\"22\" y1=\"145\" x2=\"338\" y2=\"145\"/>\n    <line class=\"tick\" x1=\"80\" y1=\"137\" x2=\"80\" y2=\"151\"/>\n    <line class=\"tick\" x1=\"130\" y1=\"137\" x2=\"130\" y2=\"151\"/>\n    <line class=\"tick\" x1=\"180\" y1=\"137\" x2=\"180\" y2=\"151\"/>\n    <line class=\"tick\" x1=\"230\" y1=\"137\" x2=\"230\" y2=\"151\"/>\n    <line class=\"tick\" x1=\"280\" y1=\"137\" x2=\"280\" y2=\"151\"/>\n    <text class=\"lbl\" x=\"80\" y=\"169\" text-anchor=\"middle\">−2σ</text>\n    <text class=\"lbl\" x=\"130\" y=\"169\" text-anchor=\"middle\">−1σ</text>\n    <text class=\"center\" x=\"180\" y=\"169\" text-anchor=\"middle\">mean</text>\n    <text class=\"lbl\" x=\"230\" y=\"169\" text-anchor=\"middle\">+1σ</text>\n    <text class=\"lbl\" x=\"280\" y=\"169\" text-anchor=\"middle\">+2σ</text>\n  </svg>\n  <div class=\"note\">\n    <div class=\"item\"><div class=\"pct\">±1σ · 68%</div><div class=\"small\">Most values are close</div></div>\n    <div class=\"item\"><div class=\"pct\">±2σ · 95%</div><div class=\"small\">Nearly all values</div></div>\n    <div class=\"item\"><div class=\"pct\">±3σ · 99.7%</div><div class=\"small\">Almost everyone</div></div>\n  </div>\n</div>\n\"\"\")\nsay(\"One standard deviation is the typical spread from the average; roughly 68 percent fall within one on either side.\")\nsay(\"Two standard deviations cover about 95 percent, and three cover about 99.7 percent.\")\nsay(\"These percentages are the empirical rule, and apply approximately when the data follow a bell-shaped normal distribution.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2675,
+  "format" : "html-pieces",
+  "fullText" : "About 99.7% lie within three.\n\n```oko\nsay(\"Here’s a bell curve for a normal distribution, centered on the average.\")\nhtml(\"bellcurve\", \"\"\"\n<style>\n  .wrap { text-align: center; }\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 4px; }\n  .sub { color: var(--secondary); margin-bottom: 8px; }\n  svg { width: 100%; height: 175px; overflow: visible; }\n  .axis { stroke: var(--line); stroke-width: 1.5; }\n  .curve { fill: none; stroke: var(--text); stroke-width: 3; }\n  .tick { stroke: var(--secondary); stroke-width: 1; }\n  .lbl { fill: var(--secondary); font: 12px sans-serif; }\n  .center { fill: var(--text); font: 12px sans-serif; font-weight: 600; }\n  .band { fill: var(--tint); }\n  .note { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }\n  .item { flex: 1; padding: 8px; border-radius: 9px; background: var(--tint); }\n  .pct { font-weight: 600; font-size: 14px; }\n  .small { color: var(--secondary); font-size: 11px; margin-top: 3px; }\n</style>\n<div class=\"wrap\">\n  <div class=\"title\">Normal distribution</div>\n  <div class=\"sub\">Percent of values within the average ± each range</div>\n  <svg viewBox=\"0 0 360 180\" role=\"img\" aria-label=\"Bell curve with standard deviation marks\">\n    <path class=\"band\" d=\"M30 145 C75 145 95 22 180 22 C265 22 285 145 330 145 L30 145Z\"/>\n    <path class=\"curve\" d=\"M30 145 C75 145 95 22 180 22 C265 22 285 145 330 145\"/>\n    <line class=\"axis\" x1=\"22\" y1=\"145\" x2=\"338\" y2=\"145\"/>\n    <line class=\"tick\" x1=\"80\" y1=\"137\" x2=\"80\" y2=\"151\"/>\n    <line class=\"tick\" x1=\"130\" y1=\"137\" x2=\"130\" y2=\"151\"/>\n    <line class=\"tick\" x1=\"180\" y1=\"137\" x2=\"180\" y2=\"151\"/>\n    <line class=\"tick\" x1=\"230\" y1=\"137\" x2=\"230\" y2=\"151\"/>\n    <line class=\"tick\" x1=\"280\" y1=\"137\" x2=\"280\" y2=\"151\"/>\n    <text class=\"lbl\" x=\"80\" y=\"169\" text-anchor=\"middle\">−2σ</text>\n    <text class=\"lbl\" x=\"130\" y=\"169\" text-anchor=\"middle\">−1σ</text>\n    <text class=\"center\" x=\"180\" y=\"169\" text-anchor=\"middle\">mean</text>\n    <text class=\"lbl\" x=\"230\" y=\"169\" text-anchor=\"middle\">+1σ</text>\n    <text class=\"lbl\" x=\"280\" y=\"169\" text-anchor=\"middle\">+2σ</text>\n  </svg>\n  <div class=\"note\">\n    <div class=\"item\"><div class=\"pct\">±1σ · 68%</div><div class=\"small\">Most values are close</div></div>\n    <div class=\"item\"><div class=\"pct\">±2σ · 95%</div><div class=\"small\">Nearly all values</div></div>\n    <div class=\"item\"><div class=\"pct\">±3σ · 99.7%</div><div class=\"small\">Almost everyone</div></div>\n  </div>\n</div>\n\"\"\")\nsay(\"One standard deviation is the typical spread from the average; roughly 68 percent fall within one on either side.\")\nsay(\"Two standard deviations cover about 95 percent, and three cover about 99.7 percent.\")\nsay(\"These percentages are the empirical rule, and apply approximately when the data follow a bell-shaped normal distribution.\")\n```\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 3251,
+      "index" : 0,
+      "raw" : "say(\"Here’s a bell curve for a normal distribution, centered on the average.\")"
+    },
+    {
+      "arrivedMS" : 18591,
+      "index" : 1,
+      "raw" : "html(\"bellcurve\", \"\"\"\n<style>\n  .wrap { text-align: center; }\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 4px; }\n  .sub { color: var(--secondary); margin-bottom: 8px; }\n  svg { width: 100%; height: 175px; overflow: visible; }\n  .axis { stroke: var(--line); stroke-width: 1.5; }\n  .curve { fill: none; stroke: var(--text); stroke-width: 3; }\n  .tick { stroke: var(--secondary); stroke-width: 1; }\n  .lbl { fill: var(--secondary); font: 12px sans-serif; }\n  .center { fill: var(--text); font: 12px sans-serif; font-weight: 600; }\n  .band { fill: var(--tint); }\n  .note { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }\n  .item { flex: 1; padding: 8px; border-radius: 9px; background: var(--tint); }\n  .pct { font-weight: 600; font-size: 14px; }\n  .small { color: var(--secondary); font-size: 11px; margin-top: 3px; }\n</style>\n<div class=\"wrap\">\n  <div class=\"title\">Normal distribution</div>\n  <div class=\"sub\">Percent of values within the average ± each range</div>\n  <svg viewBox=\"0 0 360 180\" role=\"img\" aria-label=\"Bell curve with standard deviation marks\">\n    <path class=\"band\" d=\"M30 145 C75 145 95 22 180 22 C265 22 285 145 330 145 L30 145Z\"/>\n    <path class=\"curve\" d=\"M30 145 C75 145 95 22 180 22 C265 22 285 145 330 145\"/>\n    <line class=\"axis\" x1=\"22\" y1=\"145\" x2=\"338\" y2=\"145\"/>\n    <line class=\"tick\" x1=\"80\" y1=\"137\" x2=\"80\" y2=\"151\"/>\n    <line class=\"tick\" x1=\"130\" y1=\"137\" x2=\"130\" y2=\"151\"/>\n    <line class=\"tick\" x1=\"180\" y1=\"137\" x2=\"180\" y2=\"151\"/>\n    <line class=\"tick\" x1=\"230\" y1=\"137\" x2=\"230\" y2=\"151\"/>\n    <line class=\"tick\" x1=\"280\" y1=\"137\" x2=\"280\" y2=\"151\"/>\n    <text class=\"lbl\" x=\"80\" y=\"169\" text-anchor=\"middle\">−2σ</text>\n    <text class=\"lbl\" x=\"130\" y=\"169\" text-anchor=\"middle\">−1σ</text>\n    <text class=\"center\" x=\"180\" y=\"169\" text-anchor=\"middle\">mean</text>\n    <text class=\"lbl\" x=\"230\" y=\"169\" text-anchor=\"middle\">+1σ</text>\n    <text class=\"lbl\" x=\"280\" y=\"169\" text-anchor=\"middle\">+2σ</text>\n  </svg>\n  <div class=\"note\">\n    <div class=\"item\"><div class=\"pct\">±1σ · 68%</div><div class=\"small\">Most values are close</div></div>\n    <div class=\"item\"><div class=\"pct\">±2σ · 95%</div><div class=\"small\">Nearly all values</div></div>\n    <div class=\"item\"><div class=\"pct\">±3σ · 99.7%</div><div class=\"small\">Almost everyone</div></div>\n  </div>\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 19032,
+      "index" : 2,
+      "raw" : "say(\"One standard deviation is the typical spread from the average; roughly 68 percent fall within one on either side.\")"
+    },
+    {
+      "arrivedMS" : 19425,
+      "index" : 3,
+      "raw" : "say(\"Two standard deviations cover about 95 percent, and three cover about 99.7 percent.\")"
+    },
+    {
+      "arrivedMS" : 20148,
+      "index" : 4,
+      "raw" : "say(\"These percentages are the empirical rule, and apply approximately when the data follow a bell-shaped normal distribution.\")"
+    }
+  ],
+  "taskId" : "26",
+  "taskTitle" : "Normal distribution curve",
+  "totalMS" : 20904,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9439,
+    "outputTokens" : 962,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "About 99.7% lie within three."
+}

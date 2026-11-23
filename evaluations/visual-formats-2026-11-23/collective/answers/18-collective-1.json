@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 5436,
+  "format" : "collective",
+  "fullText" : "Order requests flow through services\n\nThe app sends requests to the API Gateway, which handles rate limits and routing. Authentication checks tokens and permissions; the worker pool handles background jobs and retries. Both connect to PostgreSQL, shown with a primary database and a replica.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "18",
+  "taskTitle" : "A diagram on screen",
+  "totalMS" : 6234,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9398,
+    "outputTokens" : 225,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Order requests flow through services\n\nThe app sends requests to the API Gateway, which handles rate limits and routing. Authentication checks tokens and permissions; the worker pool handles background jobs and retries. Both connect to PostgreSQL, shown with a primary database and a replica."
+}

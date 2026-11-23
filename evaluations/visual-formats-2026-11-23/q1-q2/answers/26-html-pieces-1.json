@@ -1,0 +1,54 @@
+{
+  "blocks" : [
+    "say(\"Here’s a bell curve for a normal distribution. The center is the average, and each step outward is one standard deviation.\")\nhtml(\"bell\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin-bottom: 8px; }\n  .chart { width: 100%; height: 190px; }\n  .note { color: var(--secondary); margin-top: 8px; line-height: 1.45; }\n  .key { display: flex; justify-content: space-between; color: var(--secondary); font-size: 11px; padding: 0 10px; margin-top: -4px; }\n</style>\n<div class=\"title\">Normal distribution</div>\n<svg class=\"chart\" viewBox=\"0 0 380 190\" role=\"img\" aria-label=\"Bell curve with standard deviation ranges\">\n  <defs>\n    <clipPath id=\"curvearea\"><path d=\"M20 165 C65 165 82 152 110 111 C137 72 151 22 190 18 C229 22 243 72 270 111 C298 152 315 165 360 165 L360 165 L20 165 Z\"/></clipPath>\n  </defs>\n  <g clip-path=\"url(#curvearea)\">\n    <rect x=\"20\" y=\"0\" width=\"56.7\" height=\"165\" fill=\"var(--tint)\" opacity=\".55\"/>\n    <rect x=\"76.7\" y=\"0\" width=\"56.6\" height=\"165\" fill=\"var(--success)\" opacity=\".38\"/>\n    <rect x=\"133.3\" y=\"0\" width=\"56.7\" height=\"165\" fill=\"var(--warning)\" opacity=\".38\"/>\n    <rect x=\"190\" y=\"0\" width=\"56.7\" height=\"165\" fill=\"var(--warning)\" opacity=\".38\"/>\n    <rect x=\"246.7\" y=\"0\" width=\"56.6\" height=\"165\" fill=\"var(--success)\" opacity=\".38\"/>\n    <rect x=\"303.3\" y=\"0\" width=\"56.7\" height=\"165\" fill=\"var(--tint)\" opacity=\".55\"/>\n  </g>\n  <path d=\"M20 165 C65 165 82 152 110 111 C137 72 151 22 190 18 C229 22 243 72 270 111 C298 152 315 165 360 165\" fill=\"none\" stroke=\"var(--text)\" stroke-width=\"2.5\"/>\n  <line x1=\"20\" y1=\"165\" x2=\"360\" y2=\"165\" stroke=\"var(--line)\"/>\n  <g stroke=\"var(--line)\" stroke-dasharray=\"3 3\">\n    <line x1=\"76.7\" y1=\"142\" x2=\"76.7\" y2=\"169\"/><line x1=\"133.3\" y1=\"78\" x2=\"133.3\" y2=\"169\"/>\n    <line x1=\"190\" y1=\"18\" x2=\"190\" y2=\"169\"/><line x1=\"246.7\" y1=\"78\" x2=\"246.7\" y2=\"169\"/>\n    <line x1=\"303.3\" y1=\"142\" x2=\"303.3\" y2=\"169\"/>\n  </g>\n  <g fill=\"var(--secondary)\" font-size=\"11\" text-anchor=\"middle\">\n    <text x=\"20\" y=\"184\">−3σ</text><text x=\"76.7\" y=\"184\">−2σ</text><text x=\"133.3\" y=\"184\">−1σ</text>\n    <text x=\"190\" y=\"184\">mean</text><text x=\"246.7\" y=\"184\">+1σ</text><text x=\"303.3\" y=\"184\">+2σ</text><text x=\"360\" y=\"184\">+3σ</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"About 68 percent of values fall within one standard deviation of the mean.\")\nadd(\"bell\", \"\"\"<div class=\"note\"><strong>±1σ</strong> — about 68% of values; the central band.</div>\"\"\")\nsay(\"About 95 percent fall within two standard deviations, and about 99.7 percent within three.\")\nadd(\"bell\", \"\"\"<div class=\"note\"><strong>±2σ</strong> — about 95%. &nbsp; <strong>±3σ</strong> — about 99.7%. These are approximate shares for a normal distribution.</div>\"\"\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1809,
+  "format" : "html-pieces",
+  "fullText" : "A normal curve.\n\n```oko\nsay(\"Here’s a bell curve for a normal distribution. The center is the average, and each step outward is one standard deviation.\")\nhtml(\"bell\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin-bottom: 8px; }\n  .chart { width: 100%; height: 190px; }\n  .note { color: var(--secondary); margin-top: 8px; line-height: 1.45; }\n  .key { display: flex; justify-content: space-between; color: var(--secondary); font-size: 11px; padding: 0 10px; margin-top: -4px; }\n</style>\n<div class=\"title\">Normal distribution</div>\n<svg class=\"chart\" viewBox=\"0 0 380 190\" role=\"img\" aria-label=\"Bell curve with standard deviation ranges\">\n  <defs>\n    <clipPath id=\"curvearea\"><path d=\"M20 165 C65 165 82 152 110 111 C137 72 151 22 190 18 C229 22 243 72 270 111 C298 152 315 165 360 165 L360 165 L20 165 Z\"/></clipPath>\n  </defs>\n  <g clip-path=\"url(#curvearea)\">\n    <rect x=\"20\" y=\"0\" width=\"56.7\" height=\"165\" fill=\"var(--tint)\" opacity=\".55\"/>\n    <rect x=\"76.7\" y=\"0\" width=\"56.6\" height=\"165\" fill=\"var(--success)\" opacity=\".38\"/>\n    <rect x=\"133.3\" y=\"0\" width=\"56.7\" height=\"165\" fill=\"var(--warning)\" opacity=\".38\"/>\n    <rect x=\"190\" y=\"0\" width=\"56.7\" height=\"165\" fill=\"var(--warning)\" opacity=\".38\"/>\n    <rect x=\"246.7\" y=\"0\" width=\"56.6\" height=\"165\" fill=\"var(--success)\" opacity=\".38\"/>\n    <rect x=\"303.3\" y=\"0\" width=\"56.7\" height=\"165\" fill=\"var(--tint)\" opacity=\".55\"/>\n  </g>\n  <path d=\"M20 165 C65 165 82 152 110 111 C137 72 151 22 190 18 C229 22 243 72 270 111 C298 152 315 165 360 165\" fill=\"none\" stroke=\"var(--text)\" stroke-width=\"2.5\"/>\n  <line x1=\"20\" y1=\"165\" x2=\"360\" y2=\"165\" stroke=\"var(--line)\"/>\n  <g stroke=\"var(--line)\" stroke-dasharray=\"3 3\">\n    <line x1=\"76.7\" y1=\"142\" x2=\"76.7\" y2=\"169\"/><line x1=\"133.3\" y1=\"78\" x2=\"133.3\" y2=\"169\"/>\n    <line x1=\"190\" y1=\"18\" x2=\"190\" y2=\"169\"/><line x1=\"246.7\" y1=\"78\" x2=\"246.7\" y2=\"169\"/>\n    <line x1=\"303.3\" y1=\"142\" x2=\"303.3\" y2=\"169\"/>\n  </g>\n  <g fill=\"var(--secondary)\" font-size=\"11\" text-anchor=\"middle\">\n    <text x=\"20\" y=\"184\">−3σ</text><text x=\"76.7\" y=\"184\">−2σ</text><text x=\"133.3\" y=\"184\">−1σ</text>\n    <text x=\"190\" y=\"184\">mean</text><text x=\"246.7\" y=\"184\">+1σ</text><text x=\"303.3\" y=\"184\">+2σ</text><text x=\"360\" y=\"184\">+3σ</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"About 68 percent of values fall within one standard deviation of the mean.\")\nadd(\"bell\", \"\"\"<div class=\"note\"><strong>±1σ</strong> — about 68% of values; the central band.</div>\"\"\")\nsay(\"About 95 percent fall within two standard deviations, and about 99.7 percent within three.\")\nadd(\"bell\", \"\"\"<div class=\"note\"><strong>±2σ</strong> — about 95%. &nbsp; <strong>±3σ</strong> — about 99.7%. These are approximate shares for a normal distribution.</div>\"\"\")\n```\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 2418,
+      "index" : 0,
+      "raw" : "say(\"Here’s a bell curve for a normal distribution. The center is the average, and each step outward is one standard deviation.\")"
+    },
+    {
+      "arrivedMS" : 17981,
+      "index" : 1,
+      "raw" : "html(\"bell\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin-bottom: 8px; }\n  .chart { width: 100%; height: 190px; }\n  .note { color: var(--secondary); margin-top: 8px; line-height: 1.45; }\n  .key { display: flex; justify-content: space-between; color: var(--secondary); font-size: 11px; padding: 0 10px; margin-top: -4px; }\n</style>\n<div class=\"title\">Normal distribution</div>\n<svg class=\"chart\" viewBox=\"0 0 380 190\" role=\"img\" aria-label=\"Bell curve with standard deviation ranges\">\n  <defs>\n    <clipPath id=\"curvearea\"><path d=\"M20 165 C65 165 82 152 110 111 C137 72 151 22 190 18 C229 22 243 72 270 111 C298 152 315 165 360 165 L360 165 L20 165 Z\"/></clipPath>\n  </defs>\n  <g clip-path=\"url(#curvearea)\">\n    <rect x=\"20\" y=\"0\" width=\"56.7\" height=\"165\" fill=\"var(--tint)\" opacity=\".55\"/>\n    <rect x=\"76.7\" y=\"0\" width=\"56.6\" height=\"165\" fill=\"var(--success)\" opacity=\".38\"/>\n    <rect x=\"133.3\" y=\"0\" width=\"56.7\" height=\"165\" fill=\"var(--warning)\" opacity=\".38\"/>\n    <rect x=\"190\" y=\"0\" width=\"56.7\" height=\"165\" fill=\"var(--warning)\" opacity=\".38\"/>\n    <rect x=\"246.7\" y=\"0\" width=\"56.6\" height=\"165\" fill=\"var(--success)\" opacity=\".38\"/>\n    <rect x=\"303.3\" y=\"0\" width=\"56.7\" height=\"165\" fill=\"var(--tint)\" opacity=\".55\"/>\n  </g>\n  <path d=\"M20 165 C65 165 82 152 110 111 C137 72 151 22 190 18 C229 22 243 72 270 111 C298 152 315 165 360 165\" fill=\"none\" stroke=\"var(--text)\" stroke-width=\"2.5\"/>\n  <line x1=\"20\" y1=\"165\" x2=\"360\" y2=\"165\" stroke=\"var(--line)\"/>\n  <g stroke=\"var(--line)\" stroke-dasharray=\"3 3\">\n    <line x1=\"76.7\" y1=\"142\" x2=\"76.7\" y2=\"169\"/><line x1=\"133.3\" y1=\"78\" x2=\"133.3\" y2=\"169\"/>\n    <line x1=\"190\" y1=\"18\" x2=\"190\" y2=\"169\"/><line x1=\"246.7\" y1=\"78\" x2=\"246.7\" y2=\"169\"/>\n    <line x1=\"303.3\" y1=\"142\" x2=\"303.3\" y2=\"169\"/>\n  </g>\n  <g fill=\"var(--secondary)\" font-size=\"11\" text-anchor=\"middle\">\n    <text x=\"20\" y=\"184\">−3σ</text><text x=\"76.7\" y=\"184\">−2σ</text><text x=\"133.3\" y=\"184\">−1σ</text>\n    <text x=\"190\" y=\"184\">mean</text><text x=\"246.7\" y=\"184\">+1σ</text><text x=\"303.3\" y=\"184\">+2σ</text><text x=\"360\" y=\"184\">+3σ</text>\n  </g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 18202,
+      "index" : 2,
+      "raw" : "say(\"About 68 percent of values fall within one standard deviation of the mean.\")"
+    },
+    {
+      "arrivedMS" : 18436,
+      "index" : 3,
+      "raw" : "add(\"bell\", \"\"\"<div class=\"note\"><strong>±1σ</strong> — about 68% of values; the central band.</div>\"\"\")"
+    },
+    {
+      "arrivedMS" : 18933,
+      "index" : 4,
+      "raw" : "say(\"About 95 percent fall within two standard deviations, and about 99.7 percent within three.\")"
+    },
+    {
+      "arrivedMS" : 20194,
+      "index" : 5,
+      "raw" : "add(\"bell\", \"\"\"<div class=\"note\"><strong>±2σ</strong> — about 95%. &nbsp; <strong>±3σ</strong> — about 99.7%. These are approximate shares for a normal distribution.</div>\"\"\")"
+    }
+  ],
+  "taskId" : "26",
+  "taskTitle" : "Normal distribution curve",
+  "totalMS" : 20449,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9436,
+    "outputTokens" : 1026,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "A normal curve."
+}

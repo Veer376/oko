@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 4211,
+  "format" : "collective",
+  "fullText" : "10:35 p.m.\n\nIt’s Monday, November 23 in Tokyo.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "02",
+  "taskTitle" : "Time somewhere else",
+  "totalMS" : 4626,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9503,
+    "outputTokens" : 46,
+    "reasoningTokens" : 26
+  },
+  "visibleText" : "10:35 p.m.\n\nIt’s Monday, November 23 in Tokyo."
+}

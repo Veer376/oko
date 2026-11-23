@@ -1,0 +1,59 @@
+{
+  "blocks" : [
+    "say(\"REST uses resource URLs and usually JSON; it’s widely supported in browsers and works well for straightforward, cacheable web APIs.\")\nsvg(\"api-compare\", \"\"\"\n<svg viewBox=\"0 0 420 330\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">API styles at a glance</text>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"132\" y=\"58\" font-weight=\"600\">REST</text>\n    <text x=\"228\" y=\"58\" font-weight=\"600\">GraphQL</text>\n    <text x=\"332\" y=\"58\" font-weight=\"600\">gRPC</text>\n  </g>\n  <g stroke=\"var(--line)\">\n    <line x1=\"20\" y1=\"68\" x2=\"400\" y2=\"68\"/>\n    <line x1=\"20\" y1=\"120\" x2=\"400\" y2=\"120\"/>\n    <line x1=\"20\" y1=\"172\" x2=\"400\" y2=\"172\"/>\n    <line x1=\"20\" y1=\"224\" x2=\"400\" y2=\"224\"/>\n    <line x1=\"20\" y1=\"276\" x2=\"400\" y2=\"276\"/>\n    <line x1=\"112\" y1=\"44\" x2=\"112\" y2=\"276\"/>\n    <line x1=\"208\" y1=\"44\" x2=\"208\" y2=\"276\"/>\n    <line x1=\"304\" y1=\"44\" x2=\"304\" y2=\"276\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--text)\">\n    <text x=\"20\" y=\"98\">Payload</text>\n    <text x=\"122\" y=\"98\">Usually JSON</text>\n    <text x=\"218\" y=\"98\">Usually JSON</text>\n    <text x=\"314\" y=\"98\">Protobuf binary</text>\n\n    <text x=\"20\" y=\"150\">Streaming</text>\n    <text x=\"122\" y=\"150\">Separate patterns</text>\n    <text x=\"218\" y=\"150\">Subscriptions*</text>\n    <text x=\"314\" y=\"150\">Built-in, 4 modes</text>\n\n    <text x=\"20\" y=\"202\">Browser</text>\n    <text x=\"122\" y=\"202\">Native HTTP</text>\n    <text x=\"218\" y=\"202\">Native HTTP</text>\n    <text x=\"314\" y=\"202\">Usually gRPC-Web</text>\n\n    <text x=\"20\" y=\"254\">Best fit</text>\n    <text x=\"122\" y=\"254\">Public CRUD APIs</text>\n    <text x=\"218\" y=\"254\">Flexible data needs</text>\n    <text x=\"314\" y=\"254\">Fast service RPCs</text>\n  </g>\n  <text x=\"20\" y=\"305\" font-size=\"11\" fill=\"var(--secondary)\">*GraphQL subscriptions need transport support. Browser gRPC has streaming limits.</text>\n</svg>\n\"\"\")\nsay(\"GraphQL lets each client request exactly the fields it needs, which helps when screens need different combinations of data.\")\nhighlight(on: \"api-compare\", at: \"#\", label: \"GraphQL\")\nsay(\"gRPC uses compact Protocol Buffers and supports unary calls plus client, server, and two-way streaming; browsers generally need gRPC-Web.\")\nhighlight(on: \"api-compare\", at: \"#\", label: \"gRPC\")\nsay(\"In short: choose REST for broad compatibility, GraphQL for flexible client queries, and gRPC for efficient typed service-to-service communication.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 7116,
+  "format" : "svg",
+  "fullText" : "REST for simplicity\n\n```oko\nsay(\"REST uses resource URLs and usually JSON; it’s widely supported in browsers and works well for straightforward, cacheable web APIs.\")\nsvg(\"api-compare\", \"\"\"\n<svg viewBox=\"0 0 420 330\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">API styles at a glance</text>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"132\" y=\"58\" font-weight=\"600\">REST</text>\n    <text x=\"228\" y=\"58\" font-weight=\"600\">GraphQL</text>\n    <text x=\"332\" y=\"58\" font-weight=\"600\">gRPC</text>\n  </g>\n  <g stroke=\"var(--line)\">\n    <line x1=\"20\" y1=\"68\" x2=\"400\" y2=\"68\"/>\n    <line x1=\"20\" y1=\"120\" x2=\"400\" y2=\"120\"/>\n    <line x1=\"20\" y1=\"172\" x2=\"400\" y2=\"172\"/>\n    <line x1=\"20\" y1=\"224\" x2=\"400\" y2=\"224\"/>\n    <line x1=\"20\" y1=\"276\" x2=\"400\" y2=\"276\"/>\n    <line x1=\"112\" y1=\"44\" x2=\"112\" y2=\"276\"/>\n    <line x1=\"208\" y1=\"44\" x2=\"208\" y2=\"276\"/>\n    <line x1=\"304\" y1=\"44\" x2=\"304\" y2=\"276\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--text)\">\n    <text x=\"20\" y=\"98\">Payload</text>\n    <text x=\"122\" y=\"98\">Usually JSON</text>\n    <text x=\"218\" y=\"98\">Usually JSON</text>\n    <text x=\"314\" y=\"98\">Protobuf binary</text>\n\n    <text x=\"20\" y=\"150\">Streaming</text>\n    <text x=\"122\" y=\"150\">Separate patterns</text>\n    <text x=\"218\" y=\"150\">Subscriptions*</text>\n    <text x=\"314\" y=\"150\">Built-in, 4 modes</text>\n\n    <text x=\"20\" y=\"202\">Browser</text>\n    <text x=\"122\" y=\"202\">Native HTTP</text>\n    <text x=\"218\" y=\"202\">Native HTTP</text>\n    <text x=\"314\" y=\"202\">Usually gRPC-Web</text>\n\n    <text x=\"20\" y=\"254\">Best fit</text>\n    <text x=\"122\" y=\"254\">Public CRUD APIs</text>\n    <text x=\"218\" y=\"254\">Flexible data needs</text>\n    <text x=\"314\" y=\"254\">Fast service RPCs</text>\n  </g>\n  <text x=\"20\" y=\"305\" font-size=\"11\" fill=\"var(--secondary)\">*GraphQL subscriptions need transport support. Browser gRPC has streaming limits.</text>\n</svg>\n\"\"\")\nsay(\"GraphQL lets each client request exactly the fields it needs, which helps when screens need different combinations of data.\")\nhighlight(on: \"api-compare\", at: \"#\", label: \"GraphQL\")\nsay(\"gRPC uses compact Protocol Buffers and supports unary calls plus client, server, and two-way streaming; browsers generally need gRPC-Web.\")\nhighlight(on: \"api-compare\", at: \"#\", label: \"gRPC\")\nsay(\"In short: choose REST for broad compatibility, GraphQL for flexible client queries, and gRPC for efficient typed service-to-service communication.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 7835,
+      "index" : 0,
+      "raw" : "say(\"REST uses resource URLs and usually JSON; it’s widely supported in browsers and works well for straightforward, cacheable web APIs.\")"
+    },
+    {
+      "arrivedMS" : 19617,
+      "index" : 1,
+      "raw" : "svg(\"api-compare\", \"\"\"\n<svg viewBox=\"0 0 420 330\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">API styles at a glance</text>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"132\" y=\"58\" font-weight=\"600\">REST</text>\n    <text x=\"228\" y=\"58\" font-weight=\"600\">GraphQL</text>\n    <text x=\"332\" y=\"58\" font-weight=\"600\">gRPC</text>\n  </g>\n  <g stroke=\"var(--line)\">\n    <line x1=\"20\" y1=\"68\" x2=\"400\" y2=\"68\"/>\n    <line x1=\"20\" y1=\"120\" x2=\"400\" y2=\"120\"/>\n    <line x1=\"20\" y1=\"172\" x2=\"400\" y2=\"172\"/>\n    <line x1=\"20\" y1=\"224\" x2=\"400\" y2=\"224\"/>\n    <line x1=\"20\" y1=\"276\" x2=\"400\" y2=\"276\"/>\n    <line x1=\"112\" y1=\"44\" x2=\"112\" y2=\"276\"/>\n    <line x1=\"208\" y1=\"44\" x2=\"208\" y2=\"276\"/>\n    <line x1=\"304\" y1=\"44\" x2=\"304\" y2=\"276\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--text)\">\n    <text x=\"20\" y=\"98\">Payload</text>\n    <text x=\"122\" y=\"98\">Usually JSON</text>\n    <text x=\"218\" y=\"98\">Usually JSON</text>\n    <text x=\"314\" y=\"98\">Protobuf binary</text>\n\n    <text x=\"20\" y=\"150\">Streaming</text>\n    <text x=\"122\" y=\"150\">Separate patterns</text>\n    <text x=\"218\" y=\"150\">Subscriptions*</text>\n    <text x=\"314\" y=\"150\">Built-in, 4 modes</text>\n\n    <text x=\"20\" y=\"202\">Browser</text>\n    <text x=\"122\" y=\"202\">Native HTTP</text>\n    <text x=\"218\" y=\"202\">Native HTTP</text>\n    <text x=\"314\" y=\"202\">Usually gRPC-Web</text>\n\n    <text x=\"20\" y=\"254\">Best fit</text>\n    <text x=\"122\" y=\"254\">Public CRUD APIs</text>\n    <text x=\"218\" y=\"254\">Flexible data needs</text>\n    <text x=\"314\" y=\"254\">Fast service RPCs</text>\n  </g>\n  <text x=\"20\" y=\"305\" font-size=\"11\" fill=\"var(--secondary)\">*GraphQL subscriptions need transport support. Browser gRPC has streaming limits.</text>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 19828,
+      "index" : 2,
+      "raw" : "say(\"GraphQL lets each client request exactly the fields it needs, which helps when screens need different combinations of data.\")"
+    },
+    {
+      "arrivedMS" : 20196,
+      "index" : 3,
+      "raw" : "highlight(on: \"api-compare\", at: \"#\", label: \"GraphQL\")"
+    },
+    {
+      "arrivedMS" : 20677,
+      "index" : 4,
+      "raw" : "say(\"gRPC uses compact Protocol Buffers and supports unary calls plus client, server, and two-way streaming; browsers generally need gRPC-Web.\")"
+    },
+    {
+      "arrivedMS" : 20820,
+      "index" : 5,
+      "raw" : "highlight(on: \"api-compare\", at: \"#\", label: \"gRPC\")"
+    },
+    {
+      "arrivedMS" : 21456,
+      "index" : 6,
+      "raw" : "say(\"In short: choose REST for broad compatibility, GraphQL for flexible client queries, and gRPC for efficient typed service-to-service communication.\")"
+    }
+  ],
+  "taskId" : "27",
+  "taskTitle" : "Three-way comparison",
+  "totalMS" : 22119,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 13743,
+    "outputTokens" : 880,
+    "reasoningTokens" : 65
+  },
+  "visibleText" : "REST for simplicity"
+}

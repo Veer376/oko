@@ -1,0 +1,39 @@
+{
+  "blocks" : [
+    "say(\"The request first reaches the CDN, then the load balancer sends it to an API server.\")\nhtml(\"cdn-flow\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }\n  .node { border: 1px solid var(--line); background: var(--tint); border-radius: 9px; padding: 8px 10px; text-align: center; }\n  .row { display: flex; align-items: center; justify-content: center; gap: 7px; }\n  .arrow { color: var(--secondary); font-size: 18px; }\n  .branch { margin: 10px 0 0 18px; padding-left: 12px; border-left: 2px solid var(--line); }\n  .path { border-radius: 8px; padding: 8px 10px; margin-top: 7px; }\n  .hit { background: color-mix(in srgb, var(--success) 14%, transparent); }\n  .miss { background: color-mix(in srgb, var(--warning) 15%, transparent); }\n  .small { color: var(--secondary); font-size: 12px; margin-top: 4px; }\n</style>\n<p class=\"title\">Request path</p>\n<div class=\"row\">\n  <div class=\"node\">Client</div><span class=\"arrow\">→</span>\n  <div class=\"node\">CDN</div><span class=\"arrow\">→</span>\n  <div class=\"node\">Load balancer</div><span class=\"arrow\">→</span>\n  <div class=\"node\">API server</div>\n</div>\n<div class=\"branch\">\n  <div class=\"path hit\"><b>Cache hit</b><div class=\"small\">API checks Redis → value found → return response to client. Database isn’t queried.</div></div>\n  <div class=\"path miss\"><b>Cache miss</b><div class=\"small\">API checks Redis → key absent → query database → store result in Redis → return response.</div></div>\n</div>\n\"\"\")\nsay(\"On a hit, Redis supplies the value; on a miss, the API fetches it from the database and caches it.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 4746,
+  "format" : "html-pieces",
+  "fullText" : "Here’s the request flow.\n\n```oko\nsay(\"The request first reaches the CDN, then the load balancer sends it to an API server.\")\nhtml(\"cdn-flow\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }\n  .node { border: 1px solid var(--line); background: var(--tint); border-radius: 9px; padding: 8px 10px; text-align: center; }\n  .row { display: flex; align-items: center; justify-content: center; gap: 7px; }\n  .arrow { color: var(--secondary); font-size: 18px; }\n  .branch { margin: 10px 0 0 18px; padding-left: 12px; border-left: 2px solid var(--line); }\n  .path { border-radius: 8px; padding: 8px 10px; margin-top: 7px; }\n  .hit { background: color-mix(in srgb, var(--success) 14%, transparent); }\n  .miss { background: color-mix(in srgb, var(--warning) 15%, transparent); }\n  .small { color: var(--secondary); font-size: 12px; margin-top: 4px; }\n</style>\n<p class=\"title\">Request path</p>\n<div class=\"row\">\n  <div class=\"node\">Client</div><span class=\"arrow\">→</span>\n  <div class=\"node\">CDN</div><span class=\"arrow\">→</span>\n  <div class=\"node\">Load balancer</div><span class=\"arrow\">→</span>\n  <div class=\"node\">API server</div>\n</div>\n<div class=\"branch\">\n  <div class=\"path hit\"><b>Cache hit</b><div class=\"small\">API checks Redis → value found → return response to client. Database isn’t queried.</div></div>\n  <div class=\"path miss\"><b>Cache miss</b><div class=\"small\">API checks Redis → key absent → query database → store result in Redis → return response.</div></div>\n</div>\n\"\"\")\nsay(\"On a hit, Redis supplies the value; on a miss, the API fetches it from the database and caches it.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 5053,
+      "index" : 0,
+      "raw" : "say(\"The request first reaches the CDN, then the load balancer sends it to an API server.\")"
+    },
+    {
+      "arrivedMS" : 12886,
+      "index" : 1,
+      "raw" : "html(\"cdn-flow\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }\n  .node { border: 1px solid var(--line); background: var(--tint); border-radius: 9px; padding: 8px 10px; text-align: center; }\n  .row { display: flex; align-items: center; justify-content: center; gap: 7px; }\n  .arrow { color: var(--secondary); font-size: 18px; }\n  .branch { margin: 10px 0 0 18px; padding-left: 12px; border-left: 2px solid var(--line); }\n  .path { border-radius: 8px; padding: 8px 10px; margin-top: 7px; }\n  .hit { background: color-mix(in srgb, var(--success) 14%, transparent); }\n  .miss { background: color-mix(in srgb, var(--warning) 15%, transparent); }\n  .small { color: var(--secondary); font-size: 12px; margin-top: 4px; }\n</style>\n<p class=\"title\">Request path</p>\n<div class=\"row\">\n  <div class=\"node\">Client</div><span class=\"arrow\">→</span>\n  <div class=\"node\">CDN</div><span class=\"arrow\">→</span>\n  <div class=\"node\">Load balancer</div><span class=\"arrow\">→</span>\n  <div class=\"node\">API server</div>\n</div>\n<div class=\"branch\">\n  <div class=\"path hit\"><b>Cache hit</b><div class=\"small\">API checks Redis → value found → return response to client. Database isn’t queried.</div></div>\n  <div class=\"path miss\"><b>Cache miss</b><div class=\"small\">API checks Redis → key absent → query database → store result in Redis → return response.</div></div>\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 13320,
+      "index" : 2,
+      "raw" : "say(\"On a hit, Redis supplies the value; on a miss, the API fetches it from the database and caches it.\")"
+    }
+  ],
+  "taskId" : "25",
+  "taskTitle" : "Cache hit vs miss flow",
+  "totalMS" : 13621,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9449,
+    "outputTokens" : 508,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Here’s the request flow."
+}

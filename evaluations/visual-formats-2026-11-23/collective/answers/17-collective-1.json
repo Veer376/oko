@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 9595,
+  "format" : "collective",
+  "fullText" : "From code to pixels",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "17",
+  "taskTitle" : "How HTML renders",
+  "totalMS" : 9839,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9401,
+    "outputTokens" : 373,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "From code to pixels"
+}

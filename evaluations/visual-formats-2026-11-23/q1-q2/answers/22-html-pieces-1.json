@@ -1,0 +1,59 @@
+{
+  "blocks" : [
+    "say(\"First, split twenty-eight into twenty and eight.\")\nhtml(\"math\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin-bottom: 10px; }\n  .row { padding: 9px 12px; margin-top: 7px; background: var(--tint); border-radius: 9px; }\n</style>\n<div class=\"title\">347 × 28</div>\n<div class=\"row\">347 × 20 = 6,940</div>\n\"\"\")\nsay(\"Now multiply by eight: 347 times eight is 2,776.\")\nadd(\"math\", \"\"\"<div class=\"row\">347 × 8 = 2,776</div>\"\"\")\nsay(\"Add those partial products: 6,940 plus 2,776 equals 9,716.\")\nadd(\"math\", \"\"\"<div class=\"row\" id=\"answer\"><strong>6,940 + 2,776 = 9,716</strong></div>\"\"\")\nring(on: \"math\", at: \"#answer\", label: \"Answer\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1702,
+  "format" : "html-pieces",
+  "fullText" : "Let’s multiply.\n\n```oko\nsay(\"First, split twenty-eight into twenty and eight.\")\nhtml(\"math\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin-bottom: 10px; }\n  .row { padding: 9px 12px; margin-top: 7px; background: var(--tint); border-radius: 9px; }\n</style>\n<div class=\"title\">347 × 28</div>\n<div class=\"row\">347 × 20 = 6,940</div>\n\"\"\")\nsay(\"Now multiply by eight: 347 times eight is 2,776.\")\nadd(\"math\", \"\"\"<div class=\"row\">347 × 8 = 2,776</div>\"\"\")\nsay(\"Add those partial products: 6,940 plus 2,776 equals 9,716.\")\nadd(\"math\", \"\"\"<div class=\"row\" id=\"answer\"><strong>6,940 + 2,776 = 9,716</strong></div>\"\"\")\nring(on: \"math\", at: \"#answer\", label: \"Answer\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 1915,
+      "index" : 0,
+      "raw" : "say(\"First, split twenty-eight into twenty and eight.\")"
+    },
+    {
+      "arrivedMS" : 3726,
+      "index" : 1,
+      "raw" : "html(\"math\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin-bottom: 10px; }\n  .row { padding: 9px 12px; margin-top: 7px; background: var(--tint); border-radius: 9px; }\n</style>\n<div class=\"title\">347 × 28</div>\n<div class=\"row\">347 × 20 = 6,940</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 4038,
+      "index" : 2,
+      "raw" : "say(\"Now multiply by eight: 347 times eight is 2,776.\")"
+    },
+    {
+      "arrivedMS" : 4453,
+      "index" : 3,
+      "raw" : "add(\"math\", \"\"\"<div class=\"row\">347 × 8 = 2,776</div>\"\"\")"
+    },
+    {
+      "arrivedMS" : 4775,
+      "index" : 4,
+      "raw" : "say(\"Add those partial products: 6,940 plus 2,776 equals 9,716.\")"
+    },
+    {
+      "arrivedMS" : 5459,
+      "index" : 5,
+      "raw" : "add(\"math\", \"\"\"<div class=\"row\" id=\"answer\"><strong>6,940 + 2,776 = 9,716</strong></div>\"\"\")"
+    },
+    {
+      "arrivedMS" : 5813,
+      "index" : 6,
+      "raw" : "ring(on: \"math\", at: \"#answer\", label: \"Answer\")"
+    }
+  ],
+  "taskId" : "22",
+  "taskTitle" : "Step-by-step arithmetic",
+  "totalMS" : 6072,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9431,
+    "outputTokens" : 242,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Let’s multiply."
+}

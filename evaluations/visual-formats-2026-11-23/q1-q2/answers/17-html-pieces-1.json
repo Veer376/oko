@@ -1,0 +1,49 @@
+{
+  "blocks" : [
+    "say(\"The browser turns HTML into a tree, then combines it with styles to figure out what to show.\")\nhtml(\"render-flow\", \"\"\"\n<style>\n  .flow { display:flex; flex-direction:column; gap:7px; }\n  .step { background:var(--tint); border-radius:9px; padding:8px 11px; }\n  .arrow { color:var(--secondary); text-align:center; line-height:10px; }\n  .label { color:var(--secondary); font-size:11px; margin-top:2px; }\n</style>\n<div class=\"flow\">\n  <div class=\"step\" id=\"source\"><b>HTML + CSS</b><div class=\"label\">Content and styling rules</div></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"parse\"><b>Parse</b><div class=\"label\">HTML → DOM tree · CSS → style rules</div></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"layout\"><b>Layout</b><div class=\"label\">Calculate each element’s size and position</div></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"paint\"><b>Paint and composite</b><div class=\"label\">Draw text, colors, borders, and images; combine layers</div></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"pixels\"><b>Screen pixels</b></div>\n</div>\n\"\"\")\nsay(\"The browser lays everything out, draws it, and combines the layers into pixels.\")\nring(on: \"render-flow\", at: \"#layout\", label: \"Position and size\")\nring(on: \"render-flow\", at: \"#paint\", label: \"Draw and combine\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 4044,
+  "format" : "html-pieces",
+  "fullText" : "HTML becomes pixels\n\n```oko\nsay(\"The browser turns HTML into a tree, then combines it with styles to figure out what to show.\")\nhtml(\"render-flow\", \"\"\"\n<style>\n  .flow { display:flex; flex-direction:column; gap:7px; }\n  .step { background:var(--tint); border-radius:9px; padding:8px 11px; }\n  .arrow { color:var(--secondary); text-align:center; line-height:10px; }\n  .label { color:var(--secondary); font-size:11px; margin-top:2px; }\n</style>\n<div class=\"flow\">\n  <div class=\"step\" id=\"source\"><b>HTML + CSS</b><div class=\"label\">Content and styling rules</div></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"parse\"><b>Parse</b><div class=\"label\">HTML → DOM tree · CSS → style rules</div></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"layout\"><b>Layout</b><div class=\"label\">Calculate each element’s size and position</div></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"paint\"><b>Paint and composite</b><div class=\"label\">Draw text, colors, borders, and images; combine layers</div></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"pixels\"><b>Screen pixels</b></div>\n</div>\n\"\"\")\nsay(\"The browser lays everything out, draws it, and combines the layers into pixels.\")\nring(on: \"render-flow\", at: \"#layout\", label: \"Position and size\")\nring(on: \"render-flow\", at: \"#paint\", label: \"Draw and combine\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 5419,
+      "index" : 0,
+      "raw" : "say(\"The browser turns HTML into a tree, then combines it with styles to figure out what to show.\")"
+    },
+    {
+      "arrivedMS" : 9641,
+      "index" : 1,
+      "raw" : "html(\"render-flow\", \"\"\"\n<style>\n  .flow { display:flex; flex-direction:column; gap:7px; }\n  .step { background:var(--tint); border-radius:9px; padding:8px 11px; }\n  .arrow { color:var(--secondary); text-align:center; line-height:10px; }\n  .label { color:var(--secondary); font-size:11px; margin-top:2px; }\n</style>\n<div class=\"flow\">\n  <div class=\"step\" id=\"source\"><b>HTML + CSS</b><div class=\"label\">Content and styling rules</div></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"parse\"><b>Parse</b><div class=\"label\">HTML → DOM tree · CSS → style rules</div></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"layout\"><b>Layout</b><div class=\"label\">Calculate each element’s size and position</div></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"paint\"><b>Paint and composite</b><div class=\"label\">Draw text, colors, borders, and images; combine layers</div></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"pixels\"><b>Screen pixels</b></div>\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 9643,
+      "index" : 2,
+      "raw" : "say(\"The browser lays everything out, draws it, and combines the layers into pixels.\")"
+    },
+    {
+      "arrivedMS" : 9921,
+      "index" : 3,
+      "raw" : "ring(on: \"render-flow\", at: \"#layout\", label: \"Position and size\")"
+    },
+    {
+      "arrivedMS" : 10291,
+      "index" : 4,
+      "raw" : "ring(on: \"render-flow\", at: \"#paint\", label: \"Draw and combine\")"
+    }
+  ],
+  "taskId" : "17",
+  "taskTitle" : "How HTML renders",
+  "totalMS" : 10698,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9431,
+    "outputTokens" : 499,
+    "reasoningTokens" : 90
+  },
+  "visibleText" : "HTML becomes pixels"
+}

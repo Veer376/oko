@@ -1,0 +1,64 @@
+{
+  "blocks" : [
+    "say(\"A browser turns HTML into a page through a few stages.\")\nsvg(\"render\", \"\"\"\n<svg viewBox=\"0 0 420 310\">\n  <g id=\"html\">\n    <rect x=\"20\" y=\"44\" width=\"380\" height=\"44\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"71\" font-size=\"14\" fill=\"var(--text)\">&lt;h1&gt;Hello&lt;/h1&gt;  HTML</text>\n  </g>\n  <g id=\"dom\">\n    <rect x=\"20\" y=\"104\" width=\"380\" height=\"44\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"131\" font-size=\"14\" fill=\"var(--text)\">Structured page tree  DOM</text>\n  </g>\n  <g id=\"style\">\n    <rect x=\"20\" y=\"164\" width=\"380\" height=\"44\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"191\" font-size=\"14\" fill=\"var(--text)\">CSS decides how it looks</text>\n  </g>\n  <g id=\"layout\">\n    <rect x=\"20\" y=\"224\" width=\"380\" height=\"44\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"251\" font-size=\"14\" fill=\"var(--text)\">Layout and paint create pixels</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"The browser reads HTML and builds a tree of page elements.\")\nhighlight(on: \"render\", at: \"#html\")\nhighlight(on: \"render\", at: \"#dom\")\nsay(\"It applies CSS, works out positions and sizes, then paints pixels to the screen.\")\nhighlight(on: \"render\", at: \"#style\")\nhighlight(on: \"render\", at: \"#layout\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2687,
+  "format" : "svg",
+  "fullText" : "From code to pixels\n\n```oko\nsay(\"A browser turns HTML into a page through a few stages.\")\nsvg(\"render\", \"\"\"\n<svg viewBox=\"0 0 420 310\">\n  <g id=\"html\">\n    <rect x=\"20\" y=\"44\" width=\"380\" height=\"44\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"71\" font-size=\"14\" fill=\"var(--text)\">&lt;h1&gt;Hello&lt;/h1&gt;  HTML</text>\n  </g>\n  <g id=\"dom\">\n    <rect x=\"20\" y=\"104\" width=\"380\" height=\"44\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"131\" font-size=\"14\" fill=\"var(--text)\">Structured page tree  DOM</text>\n  </g>\n  <g id=\"style\">\n    <rect x=\"20\" y=\"164\" width=\"380\" height=\"44\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"191\" font-size=\"14\" fill=\"var(--text)\">CSS decides how it looks</text>\n  </g>\n  <g id=\"layout\">\n    <rect x=\"20\" y=\"224\" width=\"380\" height=\"44\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"251\" font-size=\"14\" fill=\"var(--text)\">Layout and paint create pixels</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"The browser reads HTML and builds a tree of page elements.\")\nhighlight(on: \"render\", at: \"#html\")\nhighlight(on: \"render\", at: \"#dom\")\nsay(\"It applies CSS, works out positions and sizes, then paints pixels to the screen.\")\nhighlight(on: \"render\", at: \"#style\")\nhighlight(on: \"render\", at: \"#layout\")\n```\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 2833,
+      "index" : 0,
+      "raw" : "say(\"A browser turns HTML into a page through a few stages.\")"
+    },
+    {
+      "arrivedMS" : 7919,
+      "index" : 1,
+      "raw" : "svg(\"render\", \"\"\"\n<svg viewBox=\"0 0 420 310\">\n  <g id=\"html\">\n    <rect x=\"20\" y=\"44\" width=\"380\" height=\"44\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"71\" font-size=\"14\" fill=\"var(--text)\">&lt;h1&gt;Hello&lt;/h1&gt;  HTML</text>\n  </g>\n  <g id=\"dom\">\n    <rect x=\"20\" y=\"104\" width=\"380\" height=\"44\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"131\" font-size=\"14\" fill=\"var(--text)\">Structured page tree  DOM</text>\n  </g>\n  <g id=\"style\">\n    <rect x=\"20\" y=\"164\" width=\"380\" height=\"44\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"191\" font-size=\"14\" fill=\"var(--text)\">CSS decides how it looks</text>\n  </g>\n  <g id=\"layout\">\n    <rect x=\"20\" y=\"224\" width=\"380\" height=\"44\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"251\" font-size=\"14\" fill=\"var(--text)\">Layout and paint create pixels</text>\n  </g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 8171,
+      "index" : 2,
+      "raw" : "say(\"The browser reads HTML and builds a tree of page elements.\")"
+    },
+    {
+      "arrivedMS" : 8401,
+      "index" : 3,
+      "raw" : "highlight(on: \"render\", at: \"#html\")"
+    },
+    {
+      "arrivedMS" : 8722,
+      "index" : 4,
+      "raw" : "highlight(on: \"render\", at: \"#dom\")"
+    },
+    {
+      "arrivedMS" : 9148,
+      "index" : 5,
+      "raw" : "say(\"It applies CSS, works out positions and sizes, then paints pixels to the screen.\")"
+    },
+    {
+      "arrivedMS" : 9285,
+      "index" : 6,
+      "raw" : "highlight(on: \"render\", at: \"#style\")"
+    },
+    {
+      "arrivedMS" : 9527,
+      "index" : 7,
+      "raw" : "highlight(on: \"render\", at: \"#layout\")"
+    }
+  ],
+  "taskId" : "17",
+  "taskTitle" : "How HTML renders",
+  "totalMS" : 9622,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9541,
+    "outputTokens" : 427,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "From code to pixels"
+}

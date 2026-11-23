@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1764,
+  "format" : "html-pieces",
+  "fullText" : "$2,930 total.\n\nRent was the biggest chunk at $1,450, just under half. Groceries and eating out were next at $420 and $310. Altogether, those three made up about 74% of your spending.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "09",
+  "taskTitle" : "Spending",
+  "totalMS" : 2826,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9484,
+    "outputTokens" : 54,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "$2,930 total.\n\nRent was the biggest chunk at $1,450, just under half. Groceries and eating out were next at $420 and $310. Altogether, those three made up about 74% of your spending."
+}

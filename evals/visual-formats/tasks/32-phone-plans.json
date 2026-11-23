@@ -1,0 +1,28 @@
+{
+  "id": "32",
+  "title": "Phone plans",
+  "say": "Which of these phone plans is cheapest over two years?",
+  "screen": "desktop",
+  "given": [
+    "Plan A: $35 a month, plus the phone at $30 a month for 24 months, 10 GB of data",
+    "Plan B: $55 a month, phone included, unlimited data",
+    "Plan C: $25 a month, bring your own phone (it costs $799), 15 GB of data"
+  ],
+  "needs": [
+    "words",
+    "numbers"
+  ],
+  "panels": 2,
+  "links": [
+    "Plan B's bar in the chart → Plan B in the table"
+  ],
+  "good_answer": "A table of the three plans (monthly price, phone, data) and a bar chart of two-year totals: A $1,560, B $1,320, C $1,399. B's bar is marked as the cheapest and arrowed to B in the table, and C is noted as only $79 more.",
+  "point_at": [
+    "Plan B, $1,320",
+    "Plan C, $1,399"
+  ],
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

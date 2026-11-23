@@ -1,0 +1,54 @@
+{
+  "blocks" : [
+    "say(\"Imagine a complicated wave as many simple ripples added together.\")\nhtml(\"fourier\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 650; margin: 0 0 10px; }\n  .card { background: var(--tint); border-radius: 10px; padding: 11px 13px; margin: 8px 0; line-height: 1.45; }\n  .formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }\n  .muted { color: var(--secondary); }\n</style>\n<p class=\"title\">Fourier transform: from wave to frequencies</p>\n<div class=\"card\">\n  <b>1. Start with a wave</b><br>\n  A signal <i>x(t)</i> changes over time. A pure tone is a repeating wave, like\n  <span class=\"formula\">cos(2πft)</span>.\n</div>\n\"\"\")\nsay(\"To find one frequency, compare the signal with a wave at that frequency.\")\nadd(\"fourier\", \"\"\"<div class=\"card\" id=\"formula\">\n  <b>2. Measure the match</b><br>\n  <span class=\"formula\">X(f) = ∫ x(t) e<sup>−i2πft</sup> dt</span><br>\n  <span class=\"muted\">The complex wave is a rotating pointer. Multiplying by its opposite rotation and averaging over time makes matching frequencies add up, while mismatches tend to cancel. The result gives that frequency’s strength and phase.</span>\n</div>\"\"\")\nsay(\"The formula checks every frequency; the inverse transform rebuilds the original wave.\")\nadd(\"fourier\", \"\"\"<div class=\"card\" id=\"inverse\">\n  <b>3. Rebuild the signal</b><br>\n  <span class=\"formula\">x(t) = ∫ X(f) e<sup>i2πft</sup> df</span><br>\n  Each frequency’s wave is scaled and shifted by its measured strength and phase, then all are added back together.\n</div>\n<div class=\"card\" id=\"uses\">\n  <b>Where it’s used</b><br>\n  Audio: equalizers and noise removal · Images: compression and sharpening · Medicine: MRI reconstruction · Engineering: vibration checks and communications\n</div>\"\"\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 4755,
+  "format" : "html-pieces",
+  "fullText" : "A signal’s frequency recipe.\n\n```oko\nsay(\"Imagine a complicated wave as many simple ripples added together.\")\nhtml(\"fourier\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 650; margin: 0 0 10px; }\n  .card { background: var(--tint); border-radius: 10px; padding: 11px 13px; margin: 8px 0; line-height: 1.45; }\n  .formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }\n  .muted { color: var(--secondary); }\n</style>\n<p class=\"title\">Fourier transform: from wave to frequencies</p>\n<div class=\"card\">\n  <b>1. Start with a wave</b><br>\n  A signal <i>x(t)</i> changes over time. A pure tone is a repeating wave, like\n  <span class=\"formula\">cos(2πft)</span>.\n</div>\n\"\"\")\nsay(\"To find one frequency, compare the signal with a wave at that frequency.\")\nadd(\"fourier\", \"\"\"<div class=\"card\" id=\"formula\">\n  <b>2. Measure the match</b><br>\n  <span class=\"formula\">X(f) = ∫ x(t) e<sup>−i2πft</sup> dt</span><br>\n  <span class=\"muted\">The complex wave is a rotating pointer. Multiplying by its opposite rotation and averaging over time makes matching frequencies add up, while mismatches tend to cancel. The result gives that frequency’s strength and phase.</span>\n</div>\"\"\")\nsay(\"The formula checks every frequency; the inverse transform rebuilds the original wave.\")\nadd(\"fourier\", \"\"\"<div class=\"card\" id=\"inverse\">\n  <b>3. Rebuild the signal</b><br>\n  <span class=\"formula\">x(t) = ∫ X(f) e<sup>i2πft</sup> df</span><br>\n  Each frequency’s wave is scaled and shifted by its measured strength and phase, then all are added back together.\n</div>\n<div class=\"card\" id=\"uses\">\n  <b>Where it’s used</b><br>\n  Audio: equalizers and noise removal · Images: compression and sharpening · Medicine: MRI reconstruction · Engineering: vibration checks and communications\n</div>\"\"\")\n```\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 5165,
+      "index" : 0,
+      "raw" : "say(\"Imagine a complicated wave as many simple ripples added together.\")"
+    },
+    {
+      "arrivedMS" : 9070,
+      "index" : 1,
+      "raw" : "html(\"fourier\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 650; margin: 0 0 10px; }\n  .card { background: var(--tint); border-radius: 10px; padding: 11px 13px; margin: 8px 0; line-height: 1.45; }\n  .formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }\n  .muted { color: var(--secondary); }\n</style>\n<p class=\"title\">Fourier transform: from wave to frequencies</p>\n<div class=\"card\">\n  <b>1. Start with a wave</b><br>\n  A signal <i>x(t)</i> changes over time. A pure tone is a repeating wave, like\n  <span class=\"formula\">cos(2πft)</span>.\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 9387,
+      "index" : 2,
+      "raw" : "say(\"To find one frequency, compare the signal with a wave at that frequency.\")"
+    },
+    {
+      "arrivedMS" : 11977,
+      "index" : 3,
+      "raw" : "add(\"fourier\", \"\"\"<div class=\"card\" id=\"formula\">\n  <b>2. Measure the match</b><br>\n  <span class=\"formula\">X(f) = ∫ x(t) e<sup>−i2πft</sup> dt</span><br>\n  <span class=\"muted\">The complex wave is a rotating pointer. Multiplying by its opposite rotation and averaging over time makes matching frequencies add up, while mismatches tend to cancel. The result gives that frequency’s strength and phase.</span>\n</div>\"\"\")"
+    },
+    {
+      "arrivedMS" : 12134,
+      "index" : 4,
+      "raw" : "say(\"The formula checks every frequency; the inverse transform rebuilds the original wave.\")"
+    },
+    {
+      "arrivedMS" : 14512,
+      "index" : 5,
+      "raw" : "add(\"fourier\", \"\"\"<div class=\"card\" id=\"inverse\">\n  <b>3. Rebuild the signal</b><br>\n  <span class=\"formula\">x(t) = ∫ X(f) e<sup>i2πft</sup> df</span><br>\n  Each frequency’s wave is scaled and shifted by its measured strength and phase, then all are added back together.\n</div>\n<div class=\"card\" id=\"uses\">\n  <b>Where it’s used</b><br>\n  Audio: equalizers and noise removal · Images: compression and sharpening · Medicine: MRI reconstruction · Engineering: vibration checks and communications\n</div>\"\"\")"
+    }
+  ],
+  "taskId" : "23",
+  "taskTitle" : "Fourier transform",
+  "totalMS" : 14609,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9439,
+    "outputTokens" : 688,
+    "reasoningTokens" : 149
+  },
+  "visibleText" : "A signal’s frequency recipe."
+}

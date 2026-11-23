@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 17687,
+  "format" : "collective",
+  "fullText" : "Two request paths\n\nThe CDN can answer from its own cache; otherwise, the load balancer sends the request to an API server. From there, a Redis hit returns the cached value, while a miss triggers a database read, a Redis cache fill, and then the response.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "25",
+  "taskTitle" : "Cache hit vs miss flow",
+  "totalMS" : 18941,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9425,
+    "outputTokens" : 969,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Two request paths\n\nThe CDN can answer from its own cache; otherwise, the load balancer sends the request to an API server. From there, a Redis hit returns the cached value, while a miss triggers a database read, a Redis cache fill, and then the response."
+}

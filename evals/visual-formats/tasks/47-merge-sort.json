@@ -1,0 +1,22 @@
+{
+  "id": "47",
+  "title": "Merge sort",
+  "say": "Show me how merge sort sorts 38, 27, 43, 3, 9, 82, 10.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "connections"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "The splits going down and the merges coming back up, with arrows from each pair of lists to their merge, such as [27, 38] and [3, 43] into [3, 27, 38, 43], ending at 3, 9, 10, 27, 38, 43, 82. Each level appears as it's said, and nothing overlaps at the widest level of seven single numbers.",
+  "point_at": [
+    "[3, 27, 38, 43]",
+    "the sorted list"
+  ],
+  "used_in": [
+    "Q1",
+    "Q2"
+  ],
+  "how_often": null
+}

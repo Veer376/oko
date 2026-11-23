@@ -1,0 +1,40 @@
+{
+  "id": "36",
+  "title": "A crash",
+  "say": "My script crashed. Show me where it went wrong.",
+  "screen": "desktop",
+  "given": [
+    "Traceback (most recent call last):",
+    "  File \"report.py\", line 42, in <module>: main()",
+    "  File \"report.py\", line 38, in main: totals = summarize(rows)",
+    "  File \"report.py\", line 21, in summarize: avg = total / len(items)",
+    "ZeroDivisionError: division by zero",
+    "report.py, lines 18 to 22:",
+    "18  def summarize(rows):",
+    "19      items = [r for r in rows if r['amount'] > 0]",
+    "20      total = sum(r['amount'] for r in items)",
+    "21      avg = total / len(items)",
+    "22      return {'total': total, 'avg': avg}",
+    "The script was run on march.csv, which has 14 rows. Every amount in it is negative (refunds)."
+  ],
+  "needs": [
+    "words",
+    "connections"
+  ],
+  "panels": 3,
+  "links": [
+    "the summarize frame in the call stack → line 21 in the code",
+    "line 19 → the empty list that line 21 divides by"
+  ],
+  "good_answer": "The call stack (module → main → summarize) beside the code from lines 18 to 22, with each frame arrowed to its line. Line 19 is marked as the cause: every amount in march.csv is negative, so items is empty and line 21 divides by zero. A small fix card handles the empty case.",
+  "point_at": [
+    "line 21",
+    "line 19",
+    "the summarize frame"
+  ],
+  "used_in": [
+    "Q1",
+    "Q2"
+  ],
+  "how_often": null
+}

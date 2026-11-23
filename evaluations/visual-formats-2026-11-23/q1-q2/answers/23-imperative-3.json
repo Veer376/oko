@@ -1,0 +1,99 @@
+{
+  "blocks" : [
+    "say(\"A complicated wave can be viewed as a mix of simple, pure waves.\")\npanel(\"fourier\", w: 420, h: 500)\ntext(on: \"fourier\", x: 20, y: 26, text: \"From wave to frequencies\", size: 16, weight: \"semibold\")\nbox(on: \"fourier\", x: 20, y: 50, w: 380, h: 64, text: \"A signal f(t) is the wave you observe over time.\")\narrow(on: \"fourier\", from: [210, 118], to: [210, 148])\nbox(on: \"fourier\", x: 20, y: 150, w: 380, h: 72, text: \"Test one frequency: compare the signal with a rotating wave, e^(−iωt).\")\narrow(on: \"fourier\", from: [210, 226], to: [210, 252])\nbox(on: \"fourier\", x: 20, y: 254, w: 380, h: 92, text: \"F(ω) = ∫ f(t)e^(−iωt) dt\\nThe integral adds up the match over all time.\")\ntext(on: \"fourier\", x: 20, y: 372, text: \"Size = how much of that frequency\", size: 13)\ntext(on: \"fourier\", x: 20, y: 394, text: \"Angle = its phase or timing\", size: 13)\nbox(on: \"fourier\", x: 20, y: 426, w: 380, h: 56, text: \"Applications: audio, image processing, communications, and scientific measurement.\", tone: \"good\")\nsay(\"The complex exponential is a compact way to represent a cosine and sine together.\")\nsay(\"At each angular frequency, the integral measures how strongly that rotating wave lines up with the signal.\")\nsay(\"The result is a spectrum: magnitude tells how much of each frequency is present; phase tells how those components are aligned.\")\nsay(\"That’s useful for filtering noise, analyzing sound, compressing images, and sending data over radio.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1824,
+  "format" : "imperative",
+  "fullText" : "Fourier transform, intuitively\n\n```oko\nsay(\"A complicated wave can be viewed as a mix of simple, pure waves.\")\npanel(\"fourier\", w: 420, h: 500)\ntext(on: \"fourier\", x: 20, y: 26, text: \"From wave to frequencies\", size: 16, weight: \"semibold\")\nbox(on: \"fourier\", x: 20, y: 50, w: 380, h: 64, text: \"A signal f(t) is the wave you observe over time.\")\narrow(on: \"fourier\", from: [210, 118], to: [210, 148])\nbox(on: \"fourier\", x: 20, y: 150, w: 380, h: 72, text: \"Test one frequency: compare the signal with a rotating wave, e^(−iωt).\")\narrow(on: \"fourier\", from: [210, 226], to: [210, 252])\nbox(on: \"fourier\", x: 20, y: 254, w: 380, h: 92, text: \"F(ω) = ∫ f(t)e^(−iωt) dt\\nThe integral adds up the match over all time.\")\ntext(on: \"fourier\", x: 20, y: 372, text: \"Size = how much of that frequency\", size: 13)\ntext(on: \"fourier\", x: 20, y: 394, text: \"Angle = its phase or timing\", size: 13)\nbox(on: \"fourier\", x: 20, y: 426, w: 380, h: 56, text: \"Applications: audio, image processing, communications, and scientific measurement.\", tone: \"good\")\nsay(\"The complex exponential is a compact way to represent a cosine and sine together.\")\nsay(\"At each angular frequency, the integral measures how strongly that rotating wave lines up with the signal.\")\nsay(\"The result is a spectrum: magnitude tells how much of each frequency is present; phase tells how those components are aligned.\")\nsay(\"That’s useful for filtering noise, analyzing sound, compressing images, and sending data over radio.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 2195,
+      "index" : 0,
+      "raw" : "say(\"A complicated wave can be viewed as a mix of simple, pure waves.\")"
+    },
+    {
+      "arrivedMS" : 2386,
+      "index" : 1,
+      "raw" : "panel(\"fourier\", w: 420, h: 500)"
+    },
+    {
+      "arrivedMS" : 2864,
+      "index" : 2,
+      "raw" : "text(on: \"fourier\", x: 20, y: 26, text: \"From wave to frequencies\", size: 16, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 3898,
+      "index" : 3,
+      "raw" : "box(on: \"fourier\", x: 20, y: 50, w: 380, h: 64, text: \"A signal f(t) is the wave you observe over time.\")"
+    },
+    {
+      "arrivedMS" : 4270,
+      "index" : 4,
+      "raw" : "arrow(on: \"fourier\", from: [210, 118], to: [210, 148])"
+    },
+    {
+      "arrivedMS" : 5119,
+      "index" : 5,
+      "raw" : "box(on: \"fourier\", x: 20, y: 150, w: 380, h: 72, text: \"Test one frequency: compare the signal with a rotating wave, e^(−iωt).\")"
+    },
+    {
+      "arrivedMS" : 5376,
+      "index" : 6,
+      "raw" : "arrow(on: \"fourier\", from: [210, 226], to: [210, 252])"
+    },
+    {
+      "arrivedMS" : 6687,
+      "index" : 7,
+      "raw" : "box(on: \"fourier\", x: 20, y: 254, w: 380, h: 92, text: \"F(ω) = ∫ f(t)e^(−iωt) dt\\nThe integral adds up the match over all time.\")"
+    },
+    {
+      "arrivedMS" : 7532,
+      "index" : 8,
+      "raw" : "text(on: \"fourier\", x: 20, y: 372, text: \"Size = how much of that frequency\", size: 13)"
+    },
+    {
+      "arrivedMS" : 7629,
+      "index" : 9,
+      "raw" : "text(on: \"fourier\", x: 20, y: 394, text: \"Angle = its phase or timing\", size: 13)"
+    },
+    {
+      "arrivedMS" : 8624,
+      "index" : 10,
+      "raw" : "box(on: \"fourier\", x: 20, y: 426, w: 380, h: 56, text: \"Applications: audio, image processing, communications, and scientific measurement.\", tone: \"good\")"
+    },
+    {
+      "arrivedMS" : 8949,
+      "index" : 11,
+      "raw" : "say(\"The complex exponential is a compact way to represent a cosine and sine together.\")"
+    },
+    {
+      "arrivedMS" : 9293,
+      "index" : 12,
+      "raw" : "say(\"At each angular frequency, the integral measures how strongly that rotating wave lines up with the signal.\")"
+    },
+    {
+      "arrivedMS" : 9718,
+      "index" : 13,
+      "raw" : "say(\"The result is a spectrum: magnitude tells how much of each frequency is present; phase tells how those components are aligned.\")"
+    },
+    {
+      "arrivedMS" : 10158,
+      "index" : 14,
+      "raw" : "say(\"That’s useful for filtering noise, analyzing sound, compressing images, and sending data over radio.\")"
+    }
+  ],
+  "taskId" : "23",
+  "taskTitle" : "Fourier transform",
+  "totalMS" : 10419,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9628,
+    "outputTokens" : 479,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Fourier transform, intuitively"
+}

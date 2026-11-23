@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2876,
+  "format" : "collective",
+  "fullText" : "What time for the deck?",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "16",
+  "taskTitle" : "A plan",
+  "totalMS" : 3168,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9420,
+    "outputTokens" : 44,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "What time for the deck?"
+}

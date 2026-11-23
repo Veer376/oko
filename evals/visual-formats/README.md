@@ -1,83 +1,85 @@
 # Visual formats
 
-When Oko builds a visual that isn't on the screen while it talks (steps, a comparison, a note, a chart, a diagram), what should the model write? This eval compares five formats on the same tasks, one question at a time. Each answer removes formats from the next run. It answers the "who builds it" point in [Oko alive](../../docs/oko-alive/README.md).
+When Oko shows something that isn't on the screen, what should the model write? This eval tests the canvas functions in [canvas.md](../../docs/oko-alive/canvas.md): the exact set Oko would implement, through Oko's own harness, on 50 tasks. It answers the "who builds it" point in [Oko alive](../../docs/oko-alive/README.md).
 
-**Status, 23 November 2026:** designed. The tasks are drafts, to replace with real asks. The screens, runner and viewer aren't built, and nothing has run.
+**Status, 23 November 2026:** built and checked on made-up answers. No live run yet, and nothing reviewed.
 
-**Review:** you review every question by hand, with its sheet in [review/](review/). Nothing is scored automatically for now. The runner only records what came back and when, and the viewer only draws and replays it.
+## What's tested
 
-## Formats
+Every format is Oko's [prompts.md](../../Sources/Agent/prompts.md) with its "Show, guide, and act on screen" section swapped for the format's version, plus the skills prompt, joined the way Oko joins them. The model gets Oko's tools; if it calls one, it's told the tool isn't available here and carries on.
 
-| Format | File | The model writes | Who places things | Who styles |
-| --- | --- | --- | --- | --- |
-| Imperative | [imperative.md](formats/imperative.md) | `panel(…)`, then `text`, `box` and `line` with coordinates | The model | Oko |
-| SVG | [svg.md](formats/svg.md) | One `svg(…)` | The model | The model |
-| HTML, whole | [html-whole.md](formats/html-whole.md) | One `html(…)` | The browser | The model |
-| HTML, in pieces | [html-pieces.md](formats/html-pieces.md) | `html(…)`, then `add(…)` after each `say()` | The browser | The model |
-| Oko's kinds | [oko-kinds.md](formats/oko-kinds.md) | `card(…)` with Markdown, `chart(…)` with rows | Oko | Oko |
+| Format | File | A card's text is | Who styles the words |
+| --- | --- | --- | --- |
+| `canvas` | [canvas.md](formats/canvas.md) | Markdown | Oko |
+| `html-words` | [html-words.md](formats/html-words.md), swapped into canvas.md | HTML | The model |
 
-Each run's prompt is Oko's [prompts.md](../../Sources/Agent/prompts.md), with [shared.md](formats/shared.md) and one format file added after the `oko` action reference.
-- shared.md is the part that's the same for every format: when to build a visual, timing, data and panel size.
-- Every format file ends with the same two worked examples, boiling an egg and a week of sleep. Neither is one of the tasks.
-- SVG and HTML get Oko's colours as CSS variables, so they're tested at their best.
-
-Imperative is HeyClicky's approach in Oko's own syntax, so JavaScript isn't a second difference. The other comparisons each change one thing:
-- SVG vs HTML whole: who places things.
-- HTML whole vs HTML in pieces: whether the visual arrives whole or a piece per sentence.
-- HTML in pieces vs Oko's kinds: who designs it.
+Nothing else differs: same functions, same examples, same rules.
 
 ## Questions
 
-| | Question | Formats | Tasks | Answers | Sheet |
-| --- | --- | --- | --- | --- | --- |
-| Q1 | Can the model place things itself? | Imperative, SVG, HTML whole | 04, 05, 09, 12 | 36 | [q1-placing](review/q1-placing.md) |
-| Q2 | Whole visual, or a piece per sentence? | HTML whole, HTML in pieces | 04, 05, 08, 12 | 24 | [q2-timing](review/q2-timing.md) |
-| Q3 | Should the model design it, or fill in Oko's kinds? | Q2's winner, Oko's kinds | 04–14, 16 | 72 | [q3-look](review/q3-look.md) |
-| Q4 | How should marks point at parts? | Q3's winner, three ways | 05, 07, 08, 09, 11 | 45 | [q4-pointing](review/q4-pointing.md) |
-| Q5 | Does the model know when to draw? | Q3's winner, pointing as Q4 chose | 01–16 | 48 | [q5-when-to-draw](review/q5-when-to-draw.md) |
+| | Question | Answers | What you do |
+| --- | --- | --- | --- |
+| Q1 | Can the model build readable canvases with these functions? | All 50 tasks, `canvas`, repeat 1 | Mark each answer ✓ or ✗, with tags for what broke |
+| Q2 | Words as Markdown cards, or as HTML? | 16 tasks × 3 repeats, both formats, shown as A and B | Pick the better-looking one, blind |
 
-- Every task runs 3 times per format.
-- Q1 and Q2 don't depend on each other, so they share the first run.
-- Q3 is the decision that's expensive to undo: a web view showing the model's HTML, or native SwiftUI views for Oko's kinds. It needs Oko's card and chart drawn first, as a design study.
-- Q4's three format files are written after Q3, from its winner.
+Q2's tasks are the ones with the most words: 04, 05, 07, 08, 09, 12, 17, 21, 24, 27, 31, 36, 39, 41, 45 and 47.
 
-## Tasks
+**How each is decided:**
+- **Q1** passes with at least 40 of 50 working. Otherwise the tags say what to fix first: overlaps and cut-off text point at the layout rules, missed links and marks at names, too much or too little at the "when to build a canvas" table.
+- **Q2** keeps HTML only if it wins at least twice as many pairs as Markdown cards. Otherwise cards stay: they're native, need no web view, and look the same every time.
 
-16 drafts are in [tasks/](tasks/README.md), from "What's 18 percent of 2,400?" to the gold chart. Replace them with what you actually ask, and mark how often each comes up. That matters most for Q5: if most of your asks need no visual, most of its tasks shouldn't either.
+The runner also records, for every answer, when the voice starts, when the first part appears, any time the voice waits, tokens, and statements Oko would skip or ignore. These are facts for context, not grades.
 
-Each request is sent the way Oko sends a real one: the user's words, plus a made-up screenshot from [screens/](screens/README.md). Any data the task gives is added as if it had already been fetched.
+## Run it
 
-## Model
+1. Prepare a run. With no options it's all 50 tasks, both formats, 3 repeats, on gpt-6-luna at low effort, Oko's default:
+   ```sh
+   python3 evals/visual-formats/run.py prepare --name full
+   ```
+   This writes `runs/<date>-full/` and checks every example in both prompts against the spec.
+2. Quit your Oko: the run uses its ChatGPT sign-in. The run opens a test copy of Oko of its own; leave that one open until it ends.
+   ```sh
+   python3 evals/visual-formats/run.py run evals/visual-formats/runs/<date>-full
+   ```
+   It skips answers already written, so a stopped run picks up where it left off.
+3. Open the viewer:
+   ```sh
+   python3 evals/visual-formats/serve.py
+   ```
+   Then go to `http://127.0.0.1:4178/`. The "evals" configuration in `.claude/launch.json` starts the same server.
 
-Every format runs on gpt-6-luna at low effort, Oko's default. The final winner is re-run once on the model you use day to day, to check the result holds there too.
+## Reviewing
+
+The viewer opens each answer at its end state. Play replays it at Oko's pace: each sentence takes its words ÷ 2.5 seconds, and parts appear with the sentence before them. The bar under the screen shows speech in grey, waits in red, and a tick for each part.
+
+- The panel on the right shows the task, a good answer, its links and points, and what Oko would report about the answer, in red. Click a report or a statement to jump to it.
+- For Q1, pick `canvas` and mark ✓ or ✗ with tags. For Q2, pick Blind A/B; the formats are hidden until you open `key.json`.
+- Verdicts save to `runs/<run>/review.json` as you go.
+- Keys: Space plays, ← → step, J K change task, 1 2 3 change repeat, Y N mark, A S B pick. Press ? in the viewer for the list.
 
 ## Predictions
 
 Written on 23 November 2026, before any run:
 
-- Imperative and SVG break the layout in more than 1 answer in 5.
-- HTML whole makes the voice stop and wait on tasks with several sentences.
-- HTML in pieces works, but looks different every time.
-- Oko's kinds have the fewest broken answers, but can only show the diagram tasks as steps.
+- Most Q1 breaks will be in placed diagrams (overlaps and long nodes), not in stacked cards or charts.
+- Names will mostly resolve; misses will be words inside cards.
+- HTML words will vary from answer to answer, show their first part later, and won't win Q2 clearly.
 
 ## Decisions
 
-None yet. Each decision gets a dated line here with a link to its run's REPORT.md, and goes into [Oko alive](../../docs/oko-alive/README.md).
+None yet. Each gets a dated line here and goes into [Oko alive](../../docs/oko-alive/README.md).
 
-## Still to build
+## Files
 
-In order:
+| Path | What |
+| --- | --- |
+| [formats/](formats/) | The two prompt sections |
+| [tasks/](tasks/README.md) | 50 tasks, one JSON file each |
+| [screens/](screens/README.md) | The made-up screenshots tasks are sent with |
+| [runs/](runs/README.md) | One folder per run |
+| `run.py` | Prepares and runs |
+| `serve.py`, [viewer/](viewer/) | The review viewer |
+| [Tests/Evals/VisualFormatEvalTests.swift](../../Tests/Evals/VisualFormatEvalTests.swift) | The live runner inside Oko's test host |
+| [Design/present/canvas/](../../Design/present/canvas/README.md) | The renderer and spec table the viewer draws with |
 
-1. **Screens:** the three made-up screenshots described in [screens/](screens/README.md).
-2. **Runner:** the live task runner that was removed along with Codex in commit `52defda`, restored as an opt-in test with only the harness path. It will:
-   - read `tasks/` and `formats/`, and build each prompt
-   - send each request through Oko's harness and sign-in
-   - write each answer with the time every statement arrived
-
-   The Swift test goes in `Tests/Evals/`, launched by a `run.py` in this folder.
-3. **Viewer:** a page in `viewer/` that lists a run's answers and draws each one in its 420-point panel over its screen. It will:
-   - replay an answer at the pace it arrived, with each sentence as a caption
-   - hide which format is which for blind reviews
-4. **Oko's card and chart:** a design study in [Design/present/](../../Design/present/), needed from Q3. The native version would port from it anyway.
-
-Left out until real asks call for them: diagrams as their own kind (or Mermaid), several visuals on screen at once, and automatic checks.
+The first runs, of formats since replaced, are kept in [evaluations/visual-formats-2026-11-23](../../evaluations/visual-formats-2026-11-23/README.md).

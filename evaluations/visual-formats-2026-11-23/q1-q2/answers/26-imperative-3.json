@@ -1,0 +1,144 @@
+{
+  "blocks" : [
+    "say(\"A bell curve shows how values cluster around an average.\")\npanel(\"bell\", w: 420, h: 310)\ntext(on: \"bell\", x: 20, y: 24, text: \"Normal distribution\", size: 15, weight: \"semibold\")\nline(on: \"bell\", from: [35, 245], to: [385, 245])\nline(on: \"bell\", from: [210, 60], to: [210, 245], style: \"dotted\")\nline(on: \"bell\", from: [122, 125], to: [122, 245], style: \"dotted\")\nline(on: \"bell\", from: [298, 125], to: [298, 245], style: \"dotted\")\nline(on: \"bell\", from: [35, 205], to: [35, 245], style: \"dotted\")\nline(on: \"bell\", from: [385, 205], to: [385, 245], style: \"dotted\")\nline(on: \"bell\", from: [35, 205], to: [65, 195])\nline(on: \"bell\", from: [65, 195], to: [90, 170])\nline(on: \"bell\", from: [90, 170], to: [122, 125])\nline(on: \"bell\", from: [122, 125], to: [150, 85])\nline(on: \"bell\", from: [150, 85], to: [180, 62])\nline(on: \"bell\", from: [180, 62], to: [210, 54])\nline(on: \"bell\", from: [210, 54], to: [240, 62])\nline(on: \"bell\", from: [240, 62], to: [270, 85])\nline(on: \"bell\", from: [270, 85], to: [298, 125])\nline(on: \"bell\", from: [298, 125], to: [330, 170])\nline(on: \"bell\", from: [330, 170], to: [355, 195])\nline(on: \"bell\", from: [355, 195], to: [385, 205])\ntext(on: \"bell\", x: 210, y: 265, text: \"−3σ     −2σ     −1σ      mean      +1σ     +2σ     +3σ\", size: 11, align: \"center\")\nsay(\"One standard deviation from the mean covers about sixty-eight percent of values.\")\nbox(on: \"bell\", x: 70, y: 275, w: 280, h: 28, text: \"Within ±1σ: about 68%\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2432,
+  "format" : "imperative",
+  "fullText" : "A bell curve, explained\n\n```oko\nsay(\"A bell curve shows how values cluster around an average.\")\npanel(\"bell\", w: 420, h: 310)\ntext(on: \"bell\", x: 20, y: 24, text: \"Normal distribution\", size: 15, weight: \"semibold\")\nline(on: \"bell\", from: [35, 245], to: [385, 245])\nline(on: \"bell\", from: [210, 60], to: [210, 245], style: \"dotted\")\nline(on: \"bell\", from: [122, 125], to: [122, 245], style: \"dotted\")\nline(on: \"bell\", from: [298, 125], to: [298, 245], style: \"dotted\")\nline(on: \"bell\", from: [35, 205], to: [35, 245], style: \"dotted\")\nline(on: \"bell\", from: [385, 205], to: [385, 245], style: \"dotted\")\nline(on: \"bell\", from: [35, 205], to: [65, 195])\nline(on: \"bell\", from: [65, 195], to: [90, 170])\nline(on: \"bell\", from: [90, 170], to: [122, 125])\nline(on: \"bell\", from: [122, 125], to: [150, 85])\nline(on: \"bell\", from: [150, 85], to: [180, 62])\nline(on: \"bell\", from: [180, 62], to: [210, 54])\nline(on: \"bell\", from: [210, 54], to: [240, 62])\nline(on: \"bell\", from: [240, 62], to: [270, 85])\nline(on: \"bell\", from: [270, 85], to: [298, 125])\nline(on: \"bell\", from: [298, 125], to: [330, 170])\nline(on: \"bell\", from: [330, 170], to: [355, 195])\nline(on: \"bell\", from: [355, 195], to: [385, 205])\ntext(on: \"bell\", x: 210, y: 265, text: \"−3σ     −2σ     −1σ      mean      +1σ     +2σ     +3σ\", size: 11, align: \"center\")\nsay(\"One standard deviation from the mean covers about sixty-eight percent of values.\")\nbox(on: \"bell\", x: 70, y: 275, w: 280, h: 28, text: \"Within ±1σ: about 68%\")\n```\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 2541,
+      "index" : 0,
+      "raw" : "say(\"A bell curve shows how values cluster around an average.\")"
+    },
+    {
+      "arrivedMS" : 2599,
+      "index" : 1,
+      "raw" : "panel(\"bell\", w: 420, h: 310)"
+    },
+    {
+      "arrivedMS" : 3371,
+      "index" : 2,
+      "raw" : "text(on: \"bell\", x: 20, y: 24, text: \"Normal distribution\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 3852,
+      "index" : 3,
+      "raw" : "line(on: \"bell\", from: [35, 245], to: [385, 245])"
+    },
+    {
+      "arrivedMS" : 4298,
+      "index" : 4,
+      "raw" : "line(on: \"bell\", from: [210, 60], to: [210, 245], style: \"dotted\")"
+    },
+    {
+      "arrivedMS" : 4819,
+      "index" : 5,
+      "raw" : "line(on: \"bell\", from: [122, 125], to: [122, 245], style: \"dotted\")"
+    },
+    {
+      "arrivedMS" : 5577,
+      "index" : 6,
+      "raw" : "line(on: \"bell\", from: [298, 125], to: [298, 245], style: \"dotted\")"
+    },
+    {
+      "arrivedMS" : 5998,
+      "index" : 7,
+      "raw" : "line(on: \"bell\", from: [35, 205], to: [35, 245], style: \"dotted\")"
+    },
+    {
+      "arrivedMS" : 6298,
+      "index" : 8,
+      "raw" : "line(on: \"bell\", from: [385, 205], to: [385, 245], style: \"dotted\")"
+    },
+    {
+      "arrivedMS" : 6782,
+      "index" : 9,
+      "raw" : "line(on: \"bell\", from: [35, 205], to: [65, 195])"
+    },
+    {
+      "arrivedMS" : 7125,
+      "index" : 10,
+      "raw" : "line(on: \"bell\", from: [65, 195], to: [90, 170])"
+    },
+    {
+      "arrivedMS" : 7831,
+      "index" : 11,
+      "raw" : "line(on: \"bell\", from: [90, 170], to: [122, 125])"
+    },
+    {
+      "arrivedMS" : 8240,
+      "index" : 12,
+      "raw" : "line(on: \"bell\", from: [122, 125], to: [150, 85])"
+    },
+    {
+      "arrivedMS" : 8555,
+      "index" : 13,
+      "raw" : "line(on: \"bell\", from: [150, 85], to: [180, 62])"
+    },
+    {
+      "arrivedMS" : 9093,
+      "index" : 14,
+      "raw" : "line(on: \"bell\", from: [180, 62], to: [210, 54])"
+    },
+    {
+      "arrivedMS" : 9126,
+      "index" : 15,
+      "raw" : "line(on: \"bell\", from: [210, 54], to: [240, 62])"
+    },
+    {
+      "arrivedMS" : 9610,
+      "index" : 16,
+      "raw" : "line(on: \"bell\", from: [240, 62], to: [270, 85])"
+    },
+    {
+      "arrivedMS" : 9767,
+      "index" : 17,
+      "raw" : "line(on: \"bell\", from: [270, 85], to: [298, 125])"
+    },
+    {
+      "arrivedMS" : 10053,
+      "index" : 18,
+      "raw" : "line(on: \"bell\", from: [298, 125], to: [330, 170])"
+    },
+    {
+      "arrivedMS" : 10446,
+      "index" : 19,
+      "raw" : "line(on: \"bell\", from: [330, 170], to: [355, 195])"
+    },
+    {
+      "arrivedMS" : 10887,
+      "index" : 20,
+      "raw" : "line(on: \"bell\", from: [355, 195], to: [385, 205])"
+    },
+    {
+      "arrivedMS" : 12189,
+      "index" : 21,
+      "raw" : "text(on: \"bell\", x: 210, y: 265, text: \"−3σ     −2σ     −1σ      mean      +1σ     +2σ     +3σ\", size: 11, align: \"center\")"
+    },
+    {
+      "arrivedMS" : 12395,
+      "index" : 22,
+      "raw" : "say(\"One standard deviation from the mean covers about sixty-eight percent of values.\")"
+    },
+    {
+      "arrivedMS" : 12900,
+      "index" : 23,
+      "raw" : "box(on: \"bell\", x: 70, y: 275, w: 280, h: 28, text: \"Within ±1σ: about 68%\")"
+    }
+  ],
+  "taskId" : "26",
+  "taskTitle" : "Normal distribution curve",
+  "totalMS" : 13058,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9615,
+    "outputTokens" : 611,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "A bell curve, explained"
+}

@@ -1,0 +1,59 @@
+{
+  "blocks" : [
+    "say(\"Here are three compact layouts for your thirty-by-forty-foot plot.\")\nsvg(\"plans\", \"\"\"\n<svg viewBox=\"0 0 420 470\">\n  <text x=\"20\" y=\"27\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Three single-story concepts · 30 × 40 ft</text>\n\n  <g id=\"option1\">\n    <rect x=\"20\" y=\"43\" width=\"380\" height=\"119\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"65\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">1 · Split-wing + bright center</text>\n    <text x=\"34\" y=\"86\" font-size=\"12\" fill=\"var(--secondary)\">Front: living / dining + kitchen; study by entry</text>\n    <text x=\"34\" y=\"104\" font-size=\"12\" fill=\"var(--secondary)\">Middle: small light court; baths near the center</text>\n    <text x=\"34\" y=\"122\" font-size=\"12\" fill=\"var(--secondary)\">Rear: two bedrooms on separate sides of a hall</text>\n    <text x=\"34\" y=\"145\" font-size=\"11\" fill=\"var(--success)\">Best balance: daylight, privacy, and simple circulation</text>\n  </g>\n\n  <g id=\"option2\">\n    <rect x=\"20\" y=\"174\" width=\"380\" height=\"119\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"196\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">2 · Side courtyard</text>\n    <text x=\"34\" y=\"217\" font-size=\"12\" fill=\"var(--secondary)\">Living / dining opens to a narrow side court</text>\n    <text x=\"34\" y=\"235\" font-size=\"12\" fill=\"var(--secondary)\">Bedrooms sit at the quieter rear; study near entry</text>\n    <text x=\"34\" y=\"253\" font-size=\"12\" fill=\"var(--secondary)\">Court brings light inward and screens bedroom views</text>\n    <text x=\"34\" y=\"276\" font-size=\"11\" fill=\"var(--secondary)\">Good if one side of the plot can stay open</text>\n  </g>\n\n  <g id=\"option3\">\n    <rect x=\"20\" y=\"305\" width=\"380\" height=\"119\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"327\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">3 · Front public / rear private</text>\n    <text x=\"34\" y=\"348\" font-size=\"12\" fill=\"var(--secondary)\">Living / dining and kitchen at the bright front</text>\n    <text x=\"34\" y=\"366\" font-size=\"12\" fill=\"var(--secondary)\">Study doubles as a buffer near the entry</text>\n    <text x=\"34\" y=\"384\" font-size=\"12\" fill=\"var(--secondary)\">Bedrooms and baths grouped at the rear</text>\n    <text x=\"34\" y=\"407\" font-size=\"11\" fill=\"var(--secondary)\">Simplest footprint; rear rooms may need borrowed light</text>\n  </g>\n\n  <text x=\"20\" y=\"451\" font-size=\"11\" fill=\"var(--faint)\">Concepts only; fit depends on setbacks, entry, and which sides can have windows.</text>\n</svg>\n\"\"\")\nsay(\"I’d start with the split-wing plan: the center court can brighten the interior while separating the bedrooms from the living zone.\")\nhighlight(on: \"plans\", at: \"#option1\", label: \"Best fit\")\nsay(\"The side-courtyard option is a strong alternative if a side yard is available; the front-public, rear-private plan is simplest but may leave rear rooms darker.\")\nhighlight(on: \"plans\", at: \"#option2\")\nhighlight(on: \"plans\", at: \"#option3\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 3985,
+  "format" : "svg",
+  "fullText" : "Courtyard plan\n\n```oko\nsay(\"Here are three compact layouts for your thirty-by-forty-foot plot.\")\nsvg(\"plans\", \"\"\"\n<svg viewBox=\"0 0 420 470\">\n  <text x=\"20\" y=\"27\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Three single-story concepts · 30 × 40 ft</text>\n\n  <g id=\"option1\">\n    <rect x=\"20\" y=\"43\" width=\"380\" height=\"119\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"65\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">1 · Split-wing + bright center</text>\n    <text x=\"34\" y=\"86\" font-size=\"12\" fill=\"var(--secondary)\">Front: living / dining + kitchen; study by entry</text>\n    <text x=\"34\" y=\"104\" font-size=\"12\" fill=\"var(--secondary)\">Middle: small light court; baths near the center</text>\n    <text x=\"34\" y=\"122\" font-size=\"12\" fill=\"var(--secondary)\">Rear: two bedrooms on separate sides of a hall</text>\n    <text x=\"34\" y=\"145\" font-size=\"11\" fill=\"var(--success)\">Best balance: daylight, privacy, and simple circulation</text>\n  </g>\n\n  <g id=\"option2\">\n    <rect x=\"20\" y=\"174\" width=\"380\" height=\"119\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"196\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">2 · Side courtyard</text>\n    <text x=\"34\" y=\"217\" font-size=\"12\" fill=\"var(--secondary)\">Living / dining opens to a narrow side court</text>\n    <text x=\"34\" y=\"235\" font-size=\"12\" fill=\"var(--secondary)\">Bedrooms sit at the quieter rear; study near entry</text>\n    <text x=\"34\" y=\"253\" font-size=\"12\" fill=\"var(--secondary)\">Court brings light inward and screens bedroom views</text>\n    <text x=\"34\" y=\"276\" font-size=\"11\" fill=\"var(--secondary)\">Good if one side of the plot can stay open</text>\n  </g>\n\n  <g id=\"option3\">\n    <rect x=\"20\" y=\"305\" width=\"380\" height=\"119\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"327\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">3 · Front public / rear private</text>\n    <text x=\"34\" y=\"348\" font-size=\"12\" fill=\"var(--secondary)\">Living / dining and kitchen at the bright front</text>\n    <text x=\"34\" y=\"366\" font-size=\"12\" fill=\"var(--secondary)\">Study doubles as a buffer near the entry</text>\n    <text x=\"34\" y=\"384\" font-size=\"12\" fill=\"var(--secondary)\">Bedrooms and baths grouped at the rear</text>\n    <text x=\"34\" y=\"407\" font-size=\"11\" fill=\"var(--secondary)\">Simplest footprint; rear rooms may need borrowed light</text>\n  </g>\n\n  <text x=\"20\" y=\"451\" font-size=\"11\" fill=\"var(--faint)\">Concepts only; fit depends on setbacks, entry, and which sides can have windows.</text>\n</svg>\n\"\"\")\nsay(\"I’d start with the split-wing plan: the center court can brighten the interior while separating the bedrooms from the living zone.\")\nhighlight(on: \"plans\", at: \"#option1\", label: \"Best fit\")\nsay(\"The side-courtyard option is a strong alternative if a side yard is available; the front-public, rear-private plan is simplest but may leave rear rooms darker.\")\nhighlight(on: \"plans\", at: \"#option2\")\nhighlight(on: \"plans\", at: \"#option3\")\n```\n\nThese are concept layouts, not permit-ready plans. The best choice depends on where the street, neighboring walls, windows, and required setbacks are.",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 4347,
+      "index" : 0,
+      "raw" : "say(\"Here are three compact layouts for your thirty-by-forty-foot plot.\")"
+    },
+    {
+      "arrivedMS" : 19019,
+      "index" : 1,
+      "raw" : "svg(\"plans\", \"\"\"\n<svg viewBox=\"0 0 420 470\">\n  <text x=\"20\" y=\"27\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Three single-story concepts · 30 × 40 ft</text>\n\n  <g id=\"option1\">\n    <rect x=\"20\" y=\"43\" width=\"380\" height=\"119\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"65\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">1 · Split-wing + bright center</text>\n    <text x=\"34\" y=\"86\" font-size=\"12\" fill=\"var(--secondary)\">Front: living / dining + kitchen; study by entry</text>\n    <text x=\"34\" y=\"104\" font-size=\"12\" fill=\"var(--secondary)\">Middle: small light court; baths near the center</text>\n    <text x=\"34\" y=\"122\" font-size=\"12\" fill=\"var(--secondary)\">Rear: two bedrooms on separate sides of a hall</text>\n    <text x=\"34\" y=\"145\" font-size=\"11\" fill=\"var(--success)\">Best balance: daylight, privacy, and simple circulation</text>\n  </g>\n\n  <g id=\"option2\">\n    <rect x=\"20\" y=\"174\" width=\"380\" height=\"119\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"196\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">2 · Side courtyard</text>\n    <text x=\"34\" y=\"217\" font-size=\"12\" fill=\"var(--secondary)\">Living / dining opens to a narrow side court</text>\n    <text x=\"34\" y=\"235\" font-size=\"12\" fill=\"var(--secondary)\">Bedrooms sit at the quieter rear; study near entry</text>\n    <text x=\"34\" y=\"253\" font-size=\"12\" fill=\"var(--secondary)\">Court brings light inward and screens bedroom views</text>\n    <text x=\"34\" y=\"276\" font-size=\"11\" fill=\"var(--secondary)\">Good if one side of the plot can stay open</text>\n  </g>\n\n  <g id=\"option3\">\n    <rect x=\"20\" y=\"305\" width=\"380\" height=\"119\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"327\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">3 · Front public / rear private</text>\n    <text x=\"34\" y=\"348\" font-size=\"12\" fill=\"var(--secondary)\">Living / dining and kitchen at the bright front</text>\n    <text x=\"34\" y=\"366\" font-size=\"12\" fill=\"var(--secondary)\">Study doubles as a buffer near the entry</text>\n    <text x=\"34\" y=\"384\" font-size=\"12\" fill=\"var(--secondary)\">Bedrooms and baths grouped at the rear</text>\n    <text x=\"34\" y=\"407\" font-size=\"11\" fill=\"var(--secondary)\">Simplest footprint; rear rooms may need borrowed light</text>\n  </g>\n\n  <text x=\"20\" y=\"451\" font-size=\"11\" fill=\"var(--faint)\">Concepts only; fit depends on setbacks, entry, and which sides can have windows.</text>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 19025,
+      "index" : 2,
+      "raw" : "say(\"I’d start with the split-wing plan: the center court can brighten the interior while separating the bedrooms from the living zone.\")"
+    },
+    {
+      "arrivedMS" : 19546,
+      "index" : 3,
+      "raw" : "highlight(on: \"plans\", at: \"#option1\", label: \"Best fit\")"
+    },
+    {
+      "arrivedMS" : 19685,
+      "index" : 4,
+      "raw" : "say(\"The side-courtyard option is a strong alternative if a side yard is available; the front-public, rear-private plan is simplest but may leave rear rooms darker.\")"
+    },
+    {
+      "arrivedMS" : 20007,
+      "index" : 5,
+      "raw" : "highlight(on: \"plans\", at: \"#option2\")"
+    },
+    {
+      "arrivedMS" : 20290,
+      "index" : 6,
+      "raw" : "highlight(on: \"plans\", at: \"#option3\")"
+    }
+  ],
+  "taskId" : "19",
+  "taskTitle" : "Home floor plan options",
+  "totalMS" : 20988,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9612,
+    "outputTokens" : 919,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Courtyard plan\n\n\nThese are concept layouts, not permit-ready plans. The best choice depends on where the street, neighboring walls, windows, and required setbacks are."
+}

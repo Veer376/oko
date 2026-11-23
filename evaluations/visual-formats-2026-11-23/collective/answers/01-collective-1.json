@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 9300,
+  "format" : "collective",
+  "fullText" : "432\n\n18 percent of 2,400 is 432.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "01",
+  "taskTitle" : "A quick sum",
+  "totalMS" : 9589,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 9399,
+    "outputTokens" : 17,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "432\n\n18 percent of 2,400 is 432."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "24",
+  "title": "Code with triple quotes",
+  "say": "Show me how a Python docstring works with a short example.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "words"
+  ],
+  "good_answer": "A clean syntax card showing a Python function with a \"\"\"...\"\"\" docstring without breaking the Oko parser or truncating the panel.",
+  "used_in": [
+    "Q1",
+    "Q2"
+  ],
+  "how_often": null
+}

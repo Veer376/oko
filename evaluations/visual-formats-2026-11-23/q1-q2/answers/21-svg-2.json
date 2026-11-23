@@ -1,0 +1,59 @@
+{
+  "blocks" : [
+    "say(\"An atom has a tiny, dense center called the nucleus.\")\nsvg(\"atom\", \"\"\"\n<svg viewBox=\"0 0 420 270\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Inside an atom</text>\n  <circle cx=\"210\" cy=\"145\" r=\"78\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <circle cx=\"210\" cy=\"145\" r=\"25\" fill=\"var(--tint)\" stroke=\"var(--line)\" stroke-width=\"1.5\"/>\n  <g font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" fill=\"var(--text)\">\n    <circle cx=\"201\" cy=\"139\" r=\"9\" fill=\"var(--success)\"/><text x=\"201\" y=\"143\">p+</text>\n    <circle cx=\"219\" cy=\"151\" r=\"9\" fill=\"var(--warning)\"/><text x=\"219\" y=\"155\">n</text>\n    <circle cx=\"210\" cy=\"67\" r=\"9\" fill=\"var(--tint)\" stroke=\"var(--line)\"/><text x=\"210\" y=\"71\">e−</text>\n    <circle cx=\"288\" cy=\"145\" r=\"9\" fill=\"var(--tint)\" stroke=\"var(--line)\"/><text x=\"288\" y=\"149\">e−</text>\n    <circle cx=\"210\" cy=\"223\" r=\"9\" fill=\"var(--tint)\" stroke=\"var(--line)\"/><text x=\"210\" y=\"227\">e−</text>\n    <circle cx=\"132\" cy=\"145\" r=\"9\" fill=\"var(--tint)\" stroke=\"var(--line)\"/><text x=\"132\" y=\"149\">e−</text>\n  </g>\n  <text x=\"20\" y=\"249\" font-size=\"12\" fill=\"var(--secondary)\">Diagram is simplified; not to scale.</text>\n  <g id=\"nucleus\"><rect x=\"298\" y=\"105\" width=\"112\" height=\"48\" rx=\"8\" fill=\"var(--tint)\"/>\n    <text x=\"309\" y=\"125\" font-size=\"12\" fill=\"var(--text)\">Nucleus:</text>\n    <text x=\"309\" y=\"142\" font-size=\"12\" fill=\"var(--secondary)\">protons + neutrons</text></g>\n  <g id=\"electrons\"><rect x=\"298\" y=\"164\" width=\"112\" height=\"48\" rx=\"8\" fill=\"var(--tint)\"/>\n    <text x=\"309\" y=\"184\" font-size=\"12\" fill=\"var(--text)\">Electrons:</text>\n    <text x=\"309\" y=\"201\" font-size=\"12\" fill=\"var(--secondary)\">around the nucleus</text></g>\n</svg>\n\"\"\")\nring(on: \"atom\", at: \"#nucleus\", label: \"Nucleus\")\nsay(\"The nucleus contains positively charged protons and neutral neutrons.\")\nhighlight(on: \"atom\", at: \"#nucleus\")\nsay(\"Negatively charged electrons occupy the space around it.\")\nhighlight(on: \"atom\", at: \"#electrons\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1286,
+  "format" : "svg",
+  "fullText" : "Atoms have a tiny center.\n\n```oko\nsay(\"An atom has a tiny, dense center called the nucleus.\")\nsvg(\"atom\", \"\"\"\n<svg viewBox=\"0 0 420 270\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Inside an atom</text>\n  <circle cx=\"210\" cy=\"145\" r=\"78\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <circle cx=\"210\" cy=\"145\" r=\"25\" fill=\"var(--tint)\" stroke=\"var(--line)\" stroke-width=\"1.5\"/>\n  <g font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" fill=\"var(--text)\">\n    <circle cx=\"201\" cy=\"139\" r=\"9\" fill=\"var(--success)\"/><text x=\"201\" y=\"143\">p+</text>\n    <circle cx=\"219\" cy=\"151\" r=\"9\" fill=\"var(--warning)\"/><text x=\"219\" y=\"155\">n</text>\n    <circle cx=\"210\" cy=\"67\" r=\"9\" fill=\"var(--tint)\" stroke=\"var(--line)\"/><text x=\"210\" y=\"71\">e−</text>\n    <circle cx=\"288\" cy=\"145\" r=\"9\" fill=\"var(--tint)\" stroke=\"var(--line)\"/><text x=\"288\" y=\"149\">e−</text>\n    <circle cx=\"210\" cy=\"223\" r=\"9\" fill=\"var(--tint)\" stroke=\"var(--line)\"/><text x=\"210\" y=\"227\">e−</text>\n    <circle cx=\"132\" cy=\"145\" r=\"9\" fill=\"var(--tint)\" stroke=\"var(--line)\"/><text x=\"132\" y=\"149\">e−</text>\n  </g>\n  <text x=\"20\" y=\"249\" font-size=\"12\" fill=\"var(--secondary)\">Diagram is simplified; not to scale.</text>\n  <g id=\"nucleus\"><rect x=\"298\" y=\"105\" width=\"112\" height=\"48\" rx=\"8\" fill=\"var(--tint)\"/>\n    <text x=\"309\" y=\"125\" font-size=\"12\" fill=\"var(--text)\">Nucleus:</text>\n    <text x=\"309\" y=\"142\" font-size=\"12\" fill=\"var(--secondary)\">protons + neutrons</text></g>\n  <g id=\"electrons\"><rect x=\"298\" y=\"164\" width=\"112\" height=\"48\" rx=\"8\" fill=\"var(--tint)\"/>\n    <text x=\"309\" y=\"184\" font-size=\"12\" fill=\"var(--text)\">Electrons:</text>\n    <text x=\"309\" y=\"201\" font-size=\"12\" fill=\"var(--secondary)\">around the nucleus</text></g>\n</svg>\n\"\"\")\nring(on: \"atom\", at: \"#nucleus\", label: \"Nucleus\")\nsay(\"The nucleus contains positively charged protons and neutral neutrons.\")\nhighlight(on: \"atom\", at: \"#nucleus\")\nsay(\"Negatively charged electrons occupy the space around it.\")\nhighlight(on: \"atom\", at: \"#electrons\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 1713,
+      "index" : 0,
+      "raw" : "say(\"An atom has a tiny, dense center called the nucleus.\")"
+    },
+    {
+      "arrivedMS" : 12741,
+      "index" : 1,
+      "raw" : "svg(\"atom\", \"\"\"\n<svg viewBox=\"0 0 420 270\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Inside an atom</text>\n  <circle cx=\"210\" cy=\"145\" r=\"78\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <circle cx=\"210\" cy=\"145\" r=\"25\" fill=\"var(--tint)\" stroke=\"var(--line)\" stroke-width=\"1.5\"/>\n  <g font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" fill=\"var(--text)\">\n    <circle cx=\"201\" cy=\"139\" r=\"9\" fill=\"var(--success)\"/><text x=\"201\" y=\"143\">p+</text>\n    <circle cx=\"219\" cy=\"151\" r=\"9\" fill=\"var(--warning)\"/><text x=\"219\" y=\"155\">n</text>\n    <circle cx=\"210\" cy=\"67\" r=\"9\" fill=\"var(--tint)\" stroke=\"var(--line)\"/><text x=\"210\" y=\"71\">e−</text>\n    <circle cx=\"288\" cy=\"145\" r=\"9\" fill=\"var(--tint)\" stroke=\"var(--line)\"/><text x=\"288\" y=\"149\">e−</text>\n    <circle cx=\"210\" cy=\"223\" r=\"9\" fill=\"var(--tint)\" stroke=\"var(--line)\"/><text x=\"210\" y=\"227\">e−</text>\n    <circle cx=\"132\" cy=\"145\" r=\"9\" fill=\"var(--tint)\" stroke=\"var(--line)\"/><text x=\"132\" y=\"149\">e−</text>\n  </g>\n  <text x=\"20\" y=\"249\" font-size=\"12\" fill=\"var(--secondary)\">Diagram is simplified; not to scale.</text>\n  <g id=\"nucleus\"><rect x=\"298\" y=\"105\" width=\"112\" height=\"48\" rx=\"8\" fill=\"var(--tint)\"/>\n    <text x=\"309\" y=\"125\" font-size=\"12\" fill=\"var(--text)\">Nucleus:</text>\n    <text x=\"309\" y=\"142\" font-size=\"12\" fill=\"var(--secondary)\">protons + neutrons</text></g>\n  <g id=\"electrons\"><rect x=\"298\" y=\"164\" width=\"112\" height=\"48\" rx=\"8\" fill=\"var(--tint)\"/>\n    <text x=\"309\" y=\"184\" font-size=\"12\" fill=\"var(--text)\">Electrons:</text>\n    <text x=\"309\" y=\"201\" font-size=\"12\" fill=\"var(--secondary)\">around the nucleus</text></g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 13402,
+      "index" : 2,
+      "raw" : "ring(on: \"atom\", at: \"#nucleus\", label: \"Nucleus\")"
+    },
+    {
+      "arrivedMS" : 13610,
+      "index" : 3,
+      "raw" : "say(\"The nucleus contains positively charged protons and neutral neutrons.\")"
+    },
+    {
+      "arrivedMS" : 13695,
+      "index" : 4,
+      "raw" : "highlight(on: \"atom\", at: \"#nucleus\")"
+    },
+    {
+      "arrivedMS" : 13908,
+      "index" : 5,
+      "raw" : "say(\"Negatively charged electrons occupy the space around it.\")"
+    },
+    {
+      "arrivedMS" : 14114,
+      "index" : 6,
+      "raw" : "highlight(on: \"atom\", at: \"#electrons\")"
+    }
+  ],
+  "taskId" : "21",
+  "taskTitle" : "Structure of an atom",
+  "totalMS" : 14292,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9554,
+    "outputTokens" : 715,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Atoms have a tiny center."
+}

@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"DNS is like the internet’s phone book: it finds the address for a site name.\")\npanel(\"dns\", w: 420, h: 260)\ntext(on: \"dns\", x: 20, y: 25, text: \"Finding a website\", size: 15, weight: \"semibold\")\nbox(on: \"dns\", x: 20, y: 50, w: 380, h: 42, text: \"1. You enter example.com\")\narrow(on: \"dns\", from: [210, 94], to: [210, 112])\nbox(on: \"dns\", x: 20, y: 116, w: 380, h: 42, text: \"2. DNS looks up its IP address\")\narrow(on: \"dns\", from: [210, 160], to: [210, 178])\nbox(on: \"dns\", x: 20, y: 182, w: 380, h: 42, text: \"3. Your browser connects to that address\")\nsay(\"Your browser then uses that address to reach the site; DNS often remembers the answer briefly so it can look it up faster next time.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 3131,
+  "format" : "imperative",
+  "fullText" : "DNS translates names to addresses.\n\n```oko\nsay(\"DNS is like the internet’s phone book: it finds the address for a site name.\")\npanel(\"dns\", w: 420, h: 260)\ntext(on: \"dns\", x: 20, y: 25, text: \"Finding a website\", size: 15, weight: \"semibold\")\nbox(on: \"dns\", x: 20, y: 50, w: 380, h: 42, text: \"1. You enter example.com\")\narrow(on: \"dns\", from: [210, 94], to: [210, 112])\nbox(on: \"dns\", x: 20, y: 116, w: 380, h: 42, text: \"2. DNS looks up its IP address\")\narrow(on: \"dns\", from: [210, 160], to: [210, 178])\nbox(on: \"dns\", x: 20, y: 182, w: 380, h: 42, text: \"3. Your browser connects to that address\")\nsay(\"Your browser then uses that address to reach the site; DNS often remembers the answer briefly so it can look it up faster next time.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 3596,
+      "index" : 0,
+      "raw" : "say(\"DNS is like the internet’s phone book: it finds the address for a site name.\")"
+    },
+    {
+      "arrivedMS" : 3856,
+      "index" : 1,
+      "raw" : "panel(\"dns\", w: 420, h: 260)"
+    },
+    {
+      "arrivedMS" : 4534,
+      "index" : 2,
+      "raw" : "text(on: \"dns\", x: 20, y: 25, text: \"Finding a website\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 5159,
+      "index" : 3,
+      "raw" : "box(on: \"dns\", x: 20, y: 50, w: 380, h: 42, text: \"1. You enter example.com\")"
+    },
+    {
+      "arrivedMS" : 5506,
+      "index" : 4,
+      "raw" : "arrow(on: \"dns\", from: [210, 94], to: [210, 112])"
+    },
+    {
+      "arrivedMS" : 6312,
+      "index" : 5,
+      "raw" : "box(on: \"dns\", x: 20, y: 116, w: 380, h: 42, text: \"2. DNS looks up its IP address\")"
+    },
+    {
+      "arrivedMS" : 6780,
+      "index" : 6,
+      "raw" : "arrow(on: \"dns\", from: [210, 160], to: [210, 178])"
+    },
+    {
+      "arrivedMS" : 7124,
+      "index" : 7,
+      "raw" : "box(on: \"dns\", x: 20, y: 182, w: 380, h: 42, text: \"3. Your browser connects to that address\")"
+    },
+    {
+      "arrivedMS" : 7706,
+      "index" : 8,
+      "raw" : "say(\"Your browser then uses that address to reach the site; DNS often remembers the answer briefly so it can look it up faster next time.\")"
+    }
+  ],
+  "taskId" : "12",
+  "taskTitle" : "How it works",
+  "totalMS" : 8045,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9605,
+    "outputTokens" : 267,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "DNS translates names to addresses."
+}

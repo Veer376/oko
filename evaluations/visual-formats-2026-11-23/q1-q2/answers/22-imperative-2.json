@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 3187,
+  "format" : "imperative",
+  "fullText" : "First, multiply 347 by 8. What do you get?",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+
+  ],
+  "taskId" : "22",
+  "taskTitle" : "Step-by-step arithmetic",
+  "totalMS" : 3413,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9612,
+    "outputTokens" : 105,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "First, multiply 347 by 8. What do you get?"
+}

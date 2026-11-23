@@ -1,0 +1,54 @@
+{
+  "blocks" : [
+    "say(\"An atom has a tiny, dense center called the nucleus.\")\nhtml(\"atom\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }\n  .diagram { position: relative; width: 380px; height: 210px; margin: 8px auto 14px; }\n  .orbit { position: absolute; border: 2px solid var(--line); border-radius: 50%; left: 80px; top: 20px; width: 220px; height: 160px; }\n  .nucleus { position: absolute; left: 163px; top: 78px; width: 54px; height: 44px; border-radius: 50%; background: var(--tint); display: flex; align-items: center; justify-content: center; font-size: 11px; text-align: center; }\n  .electron { position: absolute; left: 286px; top: 90px; width: 16px; height: 16px; border-radius: 50%; background: var(--success); }\n  .key { display: flex; gap: 10px; flex-wrap: wrap; color: var(--secondary); font-size: 12px; }\n  .item { background: var(--tint); padding: 7px 9px; border-radius: 8px; }\n</style>\n<div class=\"title\">A simple atom model</div>\n<div class=\"diagram\">\n  <div class=\"orbit\"></div>\n  <div class=\"nucleus\">nucleus</div>\n  <div class=\"electron\"></div>\n</div>\n<div class=\"key\">\n  <div class=\"item\">Protons: positive charge</div>\n  <div class=\"item\">Neutrons: no charge</div>\n  <div class=\"item\">Electrons: negative charge</div>\n</div>\n\"\"\")\nsay(\"The nucleus contains protons and neutrons; electrons occupy the space around it.\")\nring(on: \"atom\", at: \".nucleus\", label: \"Protons + neutrons\")\nring(on: \"atom\", at: \".electron\", label: \"Electron\")\nsay(\"This drawing is simplified: electrons form a quantum cloud, not tiny planets on fixed tracks.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1298,
+  "format" : "html-pieces",
+  "fullText" : "An atom has a tiny, dense center.\n\n```oko\nsay(\"An atom has a tiny, dense center called the nucleus.\")\nhtml(\"atom\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }\n  .diagram { position: relative; width: 380px; height: 210px; margin: 8px auto 14px; }\n  .orbit { position: absolute; border: 2px solid var(--line); border-radius: 50%; left: 80px; top: 20px; width: 220px; height: 160px; }\n  .nucleus { position: absolute; left: 163px; top: 78px; width: 54px; height: 44px; border-radius: 50%; background: var(--tint); display: flex; align-items: center; justify-content: center; font-size: 11px; text-align: center; }\n  .electron { position: absolute; left: 286px; top: 90px; width: 16px; height: 16px; border-radius: 50%; background: var(--success); }\n  .key { display: flex; gap: 10px; flex-wrap: wrap; color: var(--secondary); font-size: 12px; }\n  .item { background: var(--tint); padding: 7px 9px; border-radius: 8px; }\n</style>\n<div class=\"title\">A simple atom model</div>\n<div class=\"diagram\">\n  <div class=\"orbit\"></div>\n  <div class=\"nucleus\">nucleus</div>\n  <div class=\"electron\"></div>\n</div>\n<div class=\"key\">\n  <div class=\"item\">Protons: positive charge</div>\n  <div class=\"item\">Neutrons: no charge</div>\n  <div class=\"item\">Electrons: negative charge</div>\n</div>\n\"\"\")\nsay(\"The nucleus contains protons and neutrons; electrons occupy the space around it.\")\nring(on: \"atom\", at: \".nucleus\", label: \"Protons + neutrons\")\nring(on: \"atom\", at: \".electron\", label: \"Electron\")\nsay(\"This drawing is simplified: electrons form a quantum cloud, not tiny planets on fixed tracks.\")\n```\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 1903,
+      "index" : 0,
+      "raw" : "say(\"An atom has a tiny, dense center called the nucleus.\")"
+    },
+    {
+      "arrivedMS" : 9338,
+      "index" : 1,
+      "raw" : "html(\"atom\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }\n  .diagram { position: relative; width: 380px; height: 210px; margin: 8px auto 14px; }\n  .orbit { position: absolute; border: 2px solid var(--line); border-radius: 50%; left: 80px; top: 20px; width: 220px; height: 160px; }\n  .nucleus { position: absolute; left: 163px; top: 78px; width: 54px; height: 44px; border-radius: 50%; background: var(--tint); display: flex; align-items: center; justify-content: center; font-size: 11px; text-align: center; }\n  .electron { position: absolute; left: 286px; top: 90px; width: 16px; height: 16px; border-radius: 50%; background: var(--success); }\n  .key { display: flex; gap: 10px; flex-wrap: wrap; color: var(--secondary); font-size: 12px; }\n  .item { background: var(--tint); padding: 7px 9px; border-radius: 8px; }\n</style>\n<div class=\"title\">A simple atom model</div>\n<div class=\"diagram\">\n  <div class=\"orbit\"></div>\n  <div class=\"nucleus\">nucleus</div>\n  <div class=\"electron\"></div>\n</div>\n<div class=\"key\">\n  <div class=\"item\">Protons: positive charge</div>\n  <div class=\"item\">Neutrons: no charge</div>\n  <div class=\"item\">Electrons: negative charge</div>\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 9801,
+      "index" : 2,
+      "raw" : "say(\"The nucleus contains protons and neutrons; electrons occupy the space around it.\")"
+    },
+    {
+      "arrivedMS" : 9983,
+      "index" : 3,
+      "raw" : "ring(on: \"atom\", at: \".nucleus\", label: \"Protons + neutrons\")"
+    },
+    {
+      "arrivedMS" : 10255,
+      "index" : 4,
+      "raw" : "ring(on: \"atom\", at: \".electron\", label: \"Electron\")"
+    },
+    {
+      "arrivedMS" : 10685,
+      "index" : 5,
+      "raw" : "say(\"This drawing is simplified: electrons form a quantum cloud, not tiny planets on fixed tracks.\")"
+    }
+  ],
+  "taskId" : "21",
+  "taskTitle" : "Structure of an atom",
+  "totalMS" : 10864,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9438,
+    "outputTokens" : 508,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "An atom has a tiny, dense center."
+}

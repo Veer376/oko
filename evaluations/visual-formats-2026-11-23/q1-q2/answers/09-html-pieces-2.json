@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2177,
+  "format" : "html-pieces",
+  "fullText" : "$2,930 total\n\nRent was the biggest expense at $1,450—about half your spending. Groceries and eating out added another $730; everything else came to $750.",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+
+  ],
+  "taskId" : "09",
+  "taskTitle" : "Spending",
+  "totalMS" : 2902,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 9489,
+    "outputTokens" : 43,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "$2,930 total\n\nRent was the biggest expense at $1,450—about half your spending. Groceries and eating out added another $730; everything else came to $750."
+}

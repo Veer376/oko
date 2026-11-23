@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1774,
+  "format" : "html-whole",
+  "fullText" : "DNS is the internet’s address book.\n\nWhen you visit a site, DNS looks up its domain name—like `example.com`—and finds the IP address your device needs to connect. Your device may ask a DNS resolver, which can check its cache or look up the answer from DNS servers; it then returns the address so your browser can reach the site.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "12",
+  "taskTitle" : "How it works",
+  "totalMS" : 3428,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 9407,
+    "outputTokens" : 77,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "DNS is the internet’s address book.\n\nWhen you visit a site, DNS looks up its domain name—like `example.com`—and finds the IP address your device needs to connect. Your device may ask a DNS resolver, which can check its cache or look up the answer from DNS servers; it then returns the address so your browser can reach the site."
+}

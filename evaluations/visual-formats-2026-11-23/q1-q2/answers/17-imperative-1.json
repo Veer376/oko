@@ -1,0 +1,84 @@
+{
+  "blocks" : [
+    "say(\"The browser reads HTML and builds a tree of page elements, like headings, paragraphs, and images.\")\npanel(\"render\", w: 420, h: 300)\ntext(on: \"render\", x: 20, y: 24, text: \"From code to pixels\", size: 15, weight: \"semibold\")\nbox(on: \"render\", x: 20, y: 48, w: 112, h: 58, text: \"HTML\\nPage structure\", fill: \"tint\")\narrow(on: \"render\", from: [138, 77], to: [178, 77])\nbox(on: \"render\", x: 184, y: 48, w: 112, h: 58, text: \"CSS\\nStyle and layout\", fill: \"tint\")\narrow(on: \"render\", from: [302, 77], to: [342, 77])\nbox(on: \"render\", x: 346, y: 48, w: 58, h: 58, text: \"Pixels\", fill: \"tint\")\nsay(\"CSS supplies the look and layout; JavaScript can change the page or respond to you.\")\nbox(on: \"render\", x: 20, y: 132, w: 380, h: 48, text: \"Browser combines structure, styles, and any script-driven changes\")\nsay(\"Then the browser lays everything out, paints it, and shows the result on your screen.\")\nbox(on: \"render\", x: 20, y: 204, w: 380, h: 48, text: \"Layout → paint → display\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1950,
+  "format" : "imperative",
+  "fullText" : "HTML becomes a page.\n\n```oko\nsay(\"The browser reads HTML and builds a tree of page elements, like headings, paragraphs, and images.\")\npanel(\"render\", w: 420, h: 300)\ntext(on: \"render\", x: 20, y: 24, text: \"From code to pixels\", size: 15, weight: \"semibold\")\nbox(on: \"render\", x: 20, y: 48, w: 112, h: 58, text: \"HTML\\nPage structure\", fill: \"tint\")\narrow(on: \"render\", from: [138, 77], to: [178, 77])\nbox(on: \"render\", x: 184, y: 48, w: 112, h: 58, text: \"CSS\\nStyle and layout\", fill: \"tint\")\narrow(on: \"render\", from: [302, 77], to: [342, 77])\nbox(on: \"render\", x: 346, y: 48, w: 58, h: 58, text: \"Pixels\", fill: \"tint\")\nsay(\"CSS supplies the look and layout; JavaScript can change the page or respond to you.\")\nbox(on: \"render\", x: 20, y: 132, w: 380, h: 48, text: \"Browser combines structure, styles, and any script-driven changes\")\nsay(\"Then the browser lays everything out, paints it, and shows the result on your screen.\")\nbox(on: \"render\", x: 20, y: 204, w: 380, h: 48, text: \"Layout → paint → display\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 2246,
+      "index" : 0,
+      "raw" : "say(\"The browser reads HTML and builds a tree of page elements, like headings, paragraphs, and images.\")"
+    },
+    {
+      "arrivedMS" : 2393,
+      "index" : 1,
+      "raw" : "panel(\"render\", w: 420, h: 300)"
+    },
+    {
+      "arrivedMS" : 2956,
+      "index" : 2,
+      "raw" : "text(on: \"render\", x: 20, y: 24, text: \"From code to pixels\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 3764,
+      "index" : 3,
+      "raw" : "box(on: \"render\", x: 20, y: 48, w: 112, h: 58, text: \"HTML\\nPage structure\", fill: \"tint\")"
+    },
+    {
+      "arrivedMS" : 4171,
+      "index" : 4,
+      "raw" : "arrow(on: \"render\", from: [138, 77], to: [178, 77])"
+    },
+    {
+      "arrivedMS" : 4910,
+      "index" : 5,
+      "raw" : "box(on: \"render\", x: 184, y: 48, w: 112, h: 58, text: \"CSS\\nStyle and layout\", fill: \"tint\")"
+    },
+    {
+      "arrivedMS" : 5300,
+      "index" : 6,
+      "raw" : "arrow(on: \"render\", from: [302, 77], to: [342, 77])"
+    },
+    {
+      "arrivedMS" : 6049,
+      "index" : 7,
+      "raw" : "box(on: \"render\", x: 346, y: 48, w: 58, h: 58, text: \"Pixels\", fill: \"tint\")"
+    },
+    {
+      "arrivedMS" : 6142,
+      "index" : 8,
+      "raw" : "say(\"CSS supplies the look and layout; JavaScript can change the page or respond to you.\")"
+    },
+    {
+      "arrivedMS" : 7378,
+      "index" : 9,
+      "raw" : "box(on: \"render\", x: 20, y: 132, w: 380, h: 48, text: \"Browser combines structure, styles, and any script-driven changes\")"
+    },
+    {
+      "arrivedMS" : 7795,
+      "index" : 10,
+      "raw" : "say(\"Then the browser lays everything out, paints it, and shows the result on your screen.\")"
+    },
+    {
+      "arrivedMS" : 8412,
+      "index" : 11,
+      "raw" : "box(on: \"render\", x: 20, y: 204, w: 380, h: 48, text: \"Layout → paint → display\")"
+    }
+  ],
+  "taskId" : "17",
+  "taskTitle" : "How HTML renders",
+  "totalMS" : 8640,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9607,
+    "outputTokens" : 362,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "HTML becomes a page."
+}

@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1720,
+  "format" : "collective",
+  "fullText" : "**A = P(1 + r/n)ⁿᵗ**\n\nHere, **P** is the starting amount, **r** is the annual interest rate as a decimal, **n** is how many times interest is compounded each year, and **t** is the number of years.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "07",
+  "taskTitle" : "A formula",
+  "totalMS" : 2980,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9397,
+    "outputTokens" : 65,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "**A = P(1 + r/n)ⁿᵗ**\n\nHere, **P** is the starting amount, **r** is the annual interest rate as a decimal, **n** is how many times interest is compounded each year, and **t** is the number of years."
+}

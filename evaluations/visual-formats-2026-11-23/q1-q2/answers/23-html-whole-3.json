@@ -1,0 +1,79 @@
+{
+  "blocks" : [
+    "say(\"A Fourier transform asks which pure waves are hiding inside a signal.\")\nhtml(\"fourier\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }\n  .card { border: 1px solid var(--line); background: var(--tint); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }\n  .eq { font-family: ui-monospace, monospace; font-size: 14px; text-align: center; padding: 10px 4px; }\n  .small { color: var(--secondary); margin-top: 5px; }\n</style>\n<div class=\"title\">From wave to frequencies</div>\n<div class=\"card\" id=\"wave\"><b>Start with a signal</b><div class=\"small\">A sound, for example, is air pressure changing over time: x(t).</div></div>\n<div class=\"card\" id=\"test\"><b>Try a candidate wave</b><div class=\"small\">At frequency f, use a matching rotating wave: e<sup>−i2πft</sup>.</div></div>\n<div class=\"card\" id=\"formula\"><b>Measure the match</b><div class=\"eq\">X(f) = ∫ x(t)e<sup>−i2πft</sup> dt</div><div class=\"small\">Multiply, then add over time. A strong match gives a large value at that frequency.</div></div>\n<div class=\"card\" id=\"parts\"><b>Why the complex exponential?</b><div class=\"small\">Euler’s formula: e<sup>−iθ</sup> = cos θ − i sin θ. It tests both wave phases at once; the result’s size is strength, and its angle is phase.</div></div>\n<div class=\"card\" id=\"rebuild\"><b>Put it back together</b><div class=\"eq\">x(t) = ∫ X(f)e<sup>i2πft</sup> df</div><div class=\"small\">The inverse transform adds the frequency waves back into the original signal.</div></div>\n<div class=\"card\" id=\"uses\"><b>Where it’s useful</b><div class=\"small\">Audio: find or remove tones. Images: sharpen or suppress patterns. Communications: pack data into frequency bands. Science: reveal repeating cycles in measurements.</div></div>\n\"\"\")\nsay(\"The formula comes from checking how much the signal lines up with each possible wave.\")\nhighlight(on: \"fourier\", at: \"#test\")\nhighlight(on: \"fourier\", at: \"#formula\")\nsay(\"Euler’s formula turns that test into cosine and sine parts, capturing both timing and strength.\")\nhighlight(on: \"fourier\", at: \"#parts\")\nsay(\"Then the inverse formula rebuilds the signal by adding those waves back together.\")\nhighlight(on: \"fourier\", at: \"#rebuild\")\nsay(\"That’s why Fourier transforms help analyze sound, images, communications, and scientific data.\")\nhighlight(on: \"fourier\", at: \"#uses\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2236,
+  "format" : "html-whole",
+  "fullText" : "A signal, unpacked\n\n```oko\nsay(\"A Fourier transform asks which pure waves are hiding inside a signal.\")\nhtml(\"fourier\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }\n  .card { border: 1px solid var(--line); background: var(--tint); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }\n  .eq { font-family: ui-monospace, monospace; font-size: 14px; text-align: center; padding: 10px 4px; }\n  .small { color: var(--secondary); margin-top: 5px; }\n</style>\n<div class=\"title\">From wave to frequencies</div>\n<div class=\"card\" id=\"wave\"><b>Start with a signal</b><div class=\"small\">A sound, for example, is air pressure changing over time: x(t).</div></div>\n<div class=\"card\" id=\"test\"><b>Try a candidate wave</b><div class=\"small\">At frequency f, use a matching rotating wave: e<sup>−i2πft</sup>.</div></div>\n<div class=\"card\" id=\"formula\"><b>Measure the match</b><div class=\"eq\">X(f) = ∫ x(t)e<sup>−i2πft</sup> dt</div><div class=\"small\">Multiply, then add over time. A strong match gives a large value at that frequency.</div></div>\n<div class=\"card\" id=\"parts\"><b>Why the complex exponential?</b><div class=\"small\">Euler’s formula: e<sup>−iθ</sup> = cos θ − i sin θ. It tests both wave phases at once; the result’s size is strength, and its angle is phase.</div></div>\n<div class=\"card\" id=\"rebuild\"><b>Put it back together</b><div class=\"eq\">x(t) = ∫ X(f)e<sup>i2πft</sup> df</div><div class=\"small\">The inverse transform adds the frequency waves back into the original signal.</div></div>\n<div class=\"card\" id=\"uses\"><b>Where it’s useful</b><div class=\"small\">Audio: find or remove tones. Images: sharpen or suppress patterns. Communications: pack data into frequency bands. Science: reveal repeating cycles in measurements.</div></div>\n\"\"\")\nsay(\"The formula comes from checking how much the signal lines up with each possible wave.\")\nhighlight(on: \"fourier\", at: \"#test\")\nhighlight(on: \"fourier\", at: \"#formula\")\nsay(\"Euler’s formula turns that test into cosine and sine parts, capturing both timing and strength.\")\nhighlight(on: \"fourier\", at: \"#parts\")\nsay(\"Then the inverse formula rebuilds the signal by adding those waves back together.\")\nhighlight(on: \"fourier\", at: \"#rebuild\")\nsay(\"That’s why Fourier transforms help analyze sound, images, communications, and scientific data.\")\nhighlight(on: \"fourier\", at: \"#uses\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 2583,
+      "index" : 0,
+      "raw" : "say(\"A Fourier transform asks which pure waves are hiding inside a signal.\")"
+    },
+    {
+      "arrivedMS" : 11773,
+      "index" : 1,
+      "raw" : "html(\"fourier\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }\n  .card { border: 1px solid var(--line); background: var(--tint); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }\n  .eq { font-family: ui-monospace, monospace; font-size: 14px; text-align: center; padding: 10px 4px; }\n  .small { color: var(--secondary); margin-top: 5px; }\n</style>\n<div class=\"title\">From wave to frequencies</div>\n<div class=\"card\" id=\"wave\"><b>Start with a signal</b><div class=\"small\">A sound, for example, is air pressure changing over time: x(t).</div></div>\n<div class=\"card\" id=\"test\"><b>Try a candidate wave</b><div class=\"small\">At frequency f, use a matching rotating wave: e<sup>−i2πft</sup>.</div></div>\n<div class=\"card\" id=\"formula\"><b>Measure the match</b><div class=\"eq\">X(f) = ∫ x(t)e<sup>−i2πft</sup> dt</div><div class=\"small\">Multiply, then add over time. A strong match gives a large value at that frequency.</div></div>\n<div class=\"card\" id=\"parts\"><b>Why the complex exponential?</b><div class=\"small\">Euler’s formula: e<sup>−iθ</sup> = cos θ − i sin θ. It tests both wave phases at once; the result’s size is strength, and its angle is phase.</div></div>\n<div class=\"card\" id=\"rebuild\"><b>Put it back together</b><div class=\"eq\">x(t) = ∫ X(f)e<sup>i2πft</sup> df</div><div class=\"small\">The inverse transform adds the frequency waves back into the original signal.</div></div>\n<div class=\"card\" id=\"uses\"><b>Where it’s useful</b><div class=\"small\">Audio: find or remove tones. Images: sharpen or suppress patterns. Communications: pack data into frequency bands. Science: reveal repeating cycles in measurements.</div></div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 12006,
+      "index" : 2,
+      "raw" : "say(\"The formula comes from checking how much the signal lines up with each possible wave.\")"
+    },
+    {
+      "arrivedMS" : 12162,
+      "index" : 3,
+      "raw" : "highlight(on: \"fourier\", at: \"#test\")"
+    },
+    {
+      "arrivedMS" : 12351,
+      "index" : 4,
+      "raw" : "highlight(on: \"fourier\", at: \"#formula\")"
+    },
+    {
+      "arrivedMS" : 12728,
+      "index" : 5,
+      "raw" : "say(\"Euler’s formula turns that test into cosine and sine parts, capturing both timing and strength.\")"
+    },
+    {
+      "arrivedMS" : 13050,
+      "index" : 6,
+      "raw" : "highlight(on: \"fourier\", at: \"#parts\")"
+    },
+    {
+      "arrivedMS" : 13450,
+      "index" : 7,
+      "raw" : "say(\"Then the inverse formula rebuilds the signal by adding those waves back together.\")"
+    },
+    {
+      "arrivedMS" : 13642,
+      "index" : 8,
+      "raw" : "highlight(on: \"fourier\", at: \"#rebuild\")"
+    },
+    {
+      "arrivedMS" : 14030,
+      "index" : 9,
+      "raw" : "say(\"That’s why Fourier transforms help analyze sound, images, communications, and scientific data.\")"
+    },
+    {
+      "arrivedMS" : 14197,
+      "index" : 10,
+      "raw" : "highlight(on: \"fourier\", at: \"#uses\")"
+    }
+  ],
+  "taskId" : "23",
+  "taskTitle" : "Fourier transform",
+  "totalMS" : 14456,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9430,
+    "outputTokens" : 676,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "A signal, unpacked"
+}

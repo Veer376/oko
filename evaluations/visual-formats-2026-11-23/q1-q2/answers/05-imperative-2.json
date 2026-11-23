@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1553,
+  "format" : "imperative",
+  "fullText" : "**MacBook Pro** for regular video editing; the fan-cooled M4 Pro and 24 GB of memory are better suited to sustained, demanding workloads. The Air is the better-value pick for lighter or occasional editing, especially if portability and the $1,000 lower starting price matter more.",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+
+  ],
+  "taskId" : "05",
+  "taskTitle" : "A comparison",
+  "totalMS" : 2771,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9709,
+    "outputTokens" : 64,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "**MacBook Pro** for regular video editing; the fan-cooled M4 Pro and 24 GB of memory are better suited to sustained, demanding workloads. The Air is the better-value pick for lighter or occasional editing, especially if portability and the $1,000 lower starting price matter more."
+}

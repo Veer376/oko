@@ -1,0 +1,49 @@
+{
+  "blocks" : [
+    "say(\"Gold closed at 2,600 dollars an ounce in November, down 600 dollars from your 3,200 buy price.\")\nsvg(\"gold\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Gold · monthly close ($/oz)</text>\n  <line x1=\"42\" y1=\"235\" x2=\"400\" y2=\"235\" stroke=\"var(--line)\"/>\n  <line x1=\"42\" y1=\"69\" x2=\"400\" y2=\"69\" stroke=\"var(--faint)\" stroke-dasharray=\"4 4\"/>\n  <text x=\"42\" y=\"58\" font-size=\"11\" fill=\"var(--secondary)\">Buy: $3,200</text>\n  <polyline points=\"48,228 80,233 112,219 144,204 176,181 208,164 240,153 272,139 304,160 336,176 368,193 400,207\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <circle cx=\"272\" cy=\"139\" r=\"5\" fill=\"var(--secondary)\"/>\n  <circle id=\"current\" cx=\"400\" cy=\"207\" r=\"6\" fill=\"var(--warning)\"/>\n  <text x=\"373\" y=\"193\" font-size=\"12\" fill=\"var(--text)\">$2,600</text>\n  <g font-size=\"10\" fill=\"var(--secondary)\" text-anchor=\"middle\">\n    <text x=\"48\" y=\"254\">Dec</text><text x=\"80\" y=\"254\">Jan</text><text x=\"112\" y=\"254\">Feb</text><text x=\"144\" y=\"254\">Mar</text><text x=\"176\" y=\"254\">Apr</text><text x=\"208\" y=\"254\">May</text>\n    <text x=\"240\" y=\"254\">Jun</text><text x=\"272\" y=\"254\">Jul</text><text x=\"304\" y=\"254\">Aug</text><text x=\"336\" y=\"254\">Sep</text><text x=\"368\" y=\"254\">Oct</text><text x=\"400\" y=\"254\">Nov</text>\n  </g>\n  <text x=\"20\" y=\"284\" font-size=\"12\" fill=\"var(--secondary)\">From your buy price: −18.75% · −$600/oz</text>\n</svg>\n\"\"\")\nsay(\"That’s an unrealized loss of 600 dollars per ounce, before fees or other costs.\")\nhighlight(on: \"gold\", at: \"#current\", label: \"Nov close\")\nsay(\"There’s no reliable way to know how far it could fall. For perspective, a return to December’s 2,310 close would be another 290 dollars, or about 11 percent, below November.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2500,
+  "format" : "svg",
+  "fullText" : "Gold’s down 18.75%\n\n```oko\nsay(\"Gold closed at 2,600 dollars an ounce in November, down 600 dollars from your 3,200 buy price.\")\nsvg(\"gold\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Gold · monthly close ($/oz)</text>\n  <line x1=\"42\" y1=\"235\" x2=\"400\" y2=\"235\" stroke=\"var(--line)\"/>\n  <line x1=\"42\" y1=\"69\" x2=\"400\" y2=\"69\" stroke=\"var(--faint)\" stroke-dasharray=\"4 4\"/>\n  <text x=\"42\" y=\"58\" font-size=\"11\" fill=\"var(--secondary)\">Buy: $3,200</text>\n  <polyline points=\"48,228 80,233 112,219 144,204 176,181 208,164 240,153 272,139 304,160 336,176 368,193 400,207\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <circle cx=\"272\" cy=\"139\" r=\"5\" fill=\"var(--secondary)\"/>\n  <circle id=\"current\" cx=\"400\" cy=\"207\" r=\"6\" fill=\"var(--warning)\"/>\n  <text x=\"373\" y=\"193\" font-size=\"12\" fill=\"var(--text)\">$2,600</text>\n  <g font-size=\"10\" fill=\"var(--secondary)\" text-anchor=\"middle\">\n    <text x=\"48\" y=\"254\">Dec</text><text x=\"80\" y=\"254\">Jan</text><text x=\"112\" y=\"254\">Feb</text><text x=\"144\" y=\"254\">Mar</text><text x=\"176\" y=\"254\">Apr</text><text x=\"208\" y=\"254\">May</text>\n    <text x=\"240\" y=\"254\">Jun</text><text x=\"272\" y=\"254\">Jul</text><text x=\"304\" y=\"254\">Aug</text><text x=\"336\" y=\"254\">Sep</text><text x=\"368\" y=\"254\">Oct</text><text x=\"400\" y=\"254\">Nov</text>\n  </g>\n  <text x=\"20\" y=\"284\" font-size=\"12\" fill=\"var(--secondary)\">From your buy price: −18.75% · −$600/oz</text>\n</svg>\n\"\"\")\nsay(\"That’s an unrealized loss of 600 dollars per ounce, before fees or other costs.\")\nhighlight(on: \"gold\", at: \"#current\", label: \"Nov close\")\nsay(\"There’s no reliable way to know how far it could fall. For perspective, a return to December’s 2,310 close would be another 290 dollars, or about 11 percent, below November.\")\n```\n\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 3287,
+      "index" : 0,
+      "raw" : "say(\"Gold closed at 2,600 dollars an ounce in November, down 600 dollars from your 3,200 buy price.\")"
+    },
+    {
+      "arrivedMS" : 13030,
+      "index" : 1,
+      "raw" : "svg(\"gold\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Gold · monthly close ($/oz)</text>\n  <line x1=\"42\" y1=\"235\" x2=\"400\" y2=\"235\" stroke=\"var(--line)\"/>\n  <line x1=\"42\" y1=\"69\" x2=\"400\" y2=\"69\" stroke=\"var(--faint)\" stroke-dasharray=\"4 4\"/>\n  <text x=\"42\" y=\"58\" font-size=\"11\" fill=\"var(--secondary)\">Buy: $3,200</text>\n  <polyline points=\"48,228 80,233 112,219 144,204 176,181 208,164 240,153 272,139 304,160 336,176 368,193 400,207\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <circle cx=\"272\" cy=\"139\" r=\"5\" fill=\"var(--secondary)\"/>\n  <circle id=\"current\" cx=\"400\" cy=\"207\" r=\"6\" fill=\"var(--warning)\"/>\n  <text x=\"373\" y=\"193\" font-size=\"12\" fill=\"var(--text)\">$2,600</text>\n  <g font-size=\"10\" fill=\"var(--secondary)\" text-anchor=\"middle\">\n    <text x=\"48\" y=\"254\">Dec</text><text x=\"80\" y=\"254\">Jan</text><text x=\"112\" y=\"254\">Feb</text><text x=\"144\" y=\"254\">Mar</text><text x=\"176\" y=\"254\">Apr</text><text x=\"208\" y=\"254\">May</text>\n    <text x=\"240\" y=\"254\">Jun</text><text x=\"272\" y=\"254\">Jul</text><text x=\"304\" y=\"254\">Aug</text><text x=\"336\" y=\"254\">Sep</text><text x=\"368\" y=\"254\">Oct</text><text x=\"400\" y=\"254\">Nov</text>\n  </g>\n  <text x=\"20\" y=\"284\" font-size=\"12\" fill=\"var(--secondary)\">From your buy price: −18.75% · −$600/oz</text>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 13623,
+      "index" : 2,
+      "raw" : "say(\"That’s an unrealized loss of 600 dollars per ounce, before fees or other costs.\")"
+    },
+    {
+      "arrivedMS" : 13922,
+      "index" : 3,
+      "raw" : "highlight(on: \"gold\", at: \"#current\", label: \"Nov close\")"
+    },
+    {
+      "arrivedMS" : 14747,
+      "index" : 4,
+      "raw" : "say(\"There’s no reliable way to know how far it could fall. For perspective, a return to December’s 2,310 close would be another 290 dollars, or about 11 percent, below November.\")"
+    }
+  ],
+  "taskId" : "08",
+  "taskTitle" : "Gold",
+  "totalMS" : 14831,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9715,
+    "outputTokens" : 669,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Gold’s down 18.75%"
+}

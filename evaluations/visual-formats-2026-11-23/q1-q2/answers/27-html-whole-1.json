@@ -1,0 +1,49 @@
+{
+  "blocks" : [
+    "say(\"Here’s the trade-off across the four things you asked about.\")\nhtml(\"api-compare\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 650; margin: 0 0 10px; }\n  .grid { display: grid; grid-template-columns: 76px 1fr 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }\n  .cell { background: var(--tint); padding: 8px; line-height: 1.3; }\n  .head { font-weight: 650; background: var(--faint); }\n  .rowhead { font-weight: 600; }\n  .small { color: var(--secondary); }\n</style>\n<p class=\"title\">REST · GraphQL · gRPC</p>\n<div class=\"grid\">\n  <div class=\"cell head\"></div><div class=\"cell head\">REST</div><div class=\"cell head\">GraphQL</div><div class=\"cell head\">gRPC</div>\n  <div class=\"cell rowhead\">Payload</div><div class=\"cell\">Usually JSON; resource URLs and HTTP verbs</div><div class=\"cell\">Usually JSON; query asks for specific fields</div><div class=\"cell\">Usually compact binary Protocol Buffers; schema-defined</div>\n  <div class=\"cell rowhead\">Streaming</div><div class=\"cell\">Possible with HTTP streams or SSE; not one standard REST feature</div><div class=\"cell\">Subscriptions commonly use WebSockets or SSE</div><div class=\"cell\">Built-in client, server, and two-way streaming</div>\n  <div class=\"cell rowhead\">Browser</div><div class=\"cell\">Excellent; native HTTP and Fetch support</div><div class=\"cell\">Excellent for HTTP queries and mutations; subscriptions need client transport support</div><div class=\"cell\">Needs gRPC-Web/proxy; browser support has streaming limits</div>\n  <div class=\"cell rowhead\">Use it when</div><div class=\"cell\">Public APIs, resource-based CRUD, broad compatibility</div><div class=\"cell\">Clients need flexible data selection across related entities</div><div class=\"cell\">Efficient typed service-to-service calls or streaming</div>\n</div>\n\"\"\")\nsay(\"REST is the straightforward default; GraphQL helps clients fetch just the data they need.\")\nhighlight(on: \"api-compare\", at: \"#\")\nsay(\"gRPC stands out for typed, efficient service calls and built-in streaming, but browser clients need extra support.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 10601,
+  "format" : "html-whole",
+  "fullText" : "Here’s the trade-off.\n\n```oko\nsay(\"Here’s the trade-off across the four things you asked about.\")\nhtml(\"api-compare\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 650; margin: 0 0 10px; }\n  .grid { display: grid; grid-template-columns: 76px 1fr 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }\n  .cell { background: var(--tint); padding: 8px; line-height: 1.3; }\n  .head { font-weight: 650; background: var(--faint); }\n  .rowhead { font-weight: 600; }\n  .small { color: var(--secondary); }\n</style>\n<p class=\"title\">REST · GraphQL · gRPC</p>\n<div class=\"grid\">\n  <div class=\"cell head\"></div><div class=\"cell head\">REST</div><div class=\"cell head\">GraphQL</div><div class=\"cell head\">gRPC</div>\n  <div class=\"cell rowhead\">Payload</div><div class=\"cell\">Usually JSON; resource URLs and HTTP verbs</div><div class=\"cell\">Usually JSON; query asks for specific fields</div><div class=\"cell\">Usually compact binary Protocol Buffers; schema-defined</div>\n  <div class=\"cell rowhead\">Streaming</div><div class=\"cell\">Possible with HTTP streams or SSE; not one standard REST feature</div><div class=\"cell\">Subscriptions commonly use WebSockets or SSE</div><div class=\"cell\">Built-in client, server, and two-way streaming</div>\n  <div class=\"cell rowhead\">Browser</div><div class=\"cell\">Excellent; native HTTP and Fetch support</div><div class=\"cell\">Excellent for HTTP queries and mutations; subscriptions need client transport support</div><div class=\"cell\">Needs gRPC-Web/proxy; browser support has streaming limits</div>\n  <div class=\"cell rowhead\">Use it when</div><div class=\"cell\">Public APIs, resource-based CRUD, broad compatibility</div><div class=\"cell\">Clients need flexible data selection across related entities</div><div class=\"cell\">Efficient typed service-to-service calls or streaming</div>\n</div>\n\"\"\")\nsay(\"REST is the straightforward default; GraphQL helps clients fetch just the data they need.\")\nhighlight(on: \"api-compare\", at: \"#\")\nsay(\"gRPC stands out for typed, efficient service calls and built-in streaming, but browser clients need extra support.\")\n```\n\nOne nuance: streaming isn’t a single standardized feature of REST, and gRPC-Web doesn’t expose all native gRPC streaming modes. ([grpc.io](https://grpc.io/docs/what-is-grpc/core-concepts/?utm_source=openai)) GraphQL typically uses JSON over HTTP, with subscriptions commonly carried over WebSockets or server-sent events. ([graphql.org](https://graphql.org/learn/serving-over-http/?utm_source=openai))",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 11012,
+      "index" : 0,
+      "raw" : "say(\"Here’s the trade-off across the four things you asked about.\")"
+    },
+    {
+      "arrivedMS" : 20018,
+      "index" : 1,
+      "raw" : "html(\"api-compare\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 650; margin: 0 0 10px; }\n  .grid { display: grid; grid-template-columns: 76px 1fr 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }\n  .cell { background: var(--tint); padding: 8px; line-height: 1.3; }\n  .head { font-weight: 650; background: var(--faint); }\n  .rowhead { font-weight: 600; }\n  .small { color: var(--secondary); }\n</style>\n<p class=\"title\">REST · GraphQL · gRPC</p>\n<div class=\"grid\">\n  <div class=\"cell head\"></div><div class=\"cell head\">REST</div><div class=\"cell head\">GraphQL</div><div class=\"cell head\">gRPC</div>\n  <div class=\"cell rowhead\">Payload</div><div class=\"cell\">Usually JSON; resource URLs and HTTP verbs</div><div class=\"cell\">Usually JSON; query asks for specific fields</div><div class=\"cell\">Usually compact binary Protocol Buffers; schema-defined</div>\n  <div class=\"cell rowhead\">Streaming</div><div class=\"cell\">Possible with HTTP streams or SSE; not one standard REST feature</div><div class=\"cell\">Subscriptions commonly use WebSockets or SSE</div><div class=\"cell\">Built-in client, server, and two-way streaming</div>\n  <div class=\"cell rowhead\">Browser</div><div class=\"cell\">Excellent; native HTTP and Fetch support</div><div class=\"cell\">Excellent for HTTP queries and mutations; subscriptions need client transport support</div><div class=\"cell\">Needs gRPC-Web/proxy; browser support has streaming limits</div>\n  <div class=\"cell rowhead\">Use it when</div><div class=\"cell\">Public APIs, resource-based CRUD, broad compatibility</div><div class=\"cell\">Clients need flexible data selection across related entities</div><div class=\"cell\">Efficient typed service-to-service calls or streaming</div>\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 20281,
+      "index" : 2,
+      "raw" : "say(\"REST is the straightforward default; GraphQL helps clients fetch just the data they need.\")"
+    },
+    {
+      "arrivedMS" : 20658,
+      "index" : 3,
+      "raw" : "highlight(on: \"api-compare\", at: \"#\")"
+    },
+    {
+      "arrivedMS" : 21081,
+      "index" : 4,
+      "raw" : "say(\"gRPC stands out for typed, efficient service calls and built-in streaming, but browser clients need extra support.\")"
+    }
+  ],
+  "taskId" : "27",
+  "taskTitle" : "Three-way comparison",
+  "totalMS" : 22962,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 17649,
+    "outputTokens" : 810,
+    "reasoningTokens" : 137
+  },
+  "visibleText" : "Here’s the trade-off.\n\n\nOne nuance: streaming isn’t a single standardized feature of REST, and gRPC-Web doesn’t expose all native gRPC streaming modes. ([grpc.io](https://grpc.io/docs/what-is-grpc/core-concepts/?utm_source=openai)) GraphQL typically uses JSON over HTTP, with subscriptions commonly carried over WebSockets or server-sent events. ([graphql.org](https://graphql.org/learn/serving-over-http/?utm_source=openai))"
+}

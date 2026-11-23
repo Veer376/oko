@@ -1,0 +1,32 @@
+{
+  "id": "39",
+  "title": "Lisbon trip",
+  "say": "Plan my three days in Lisbon, and keep a packing list I can check off.",
+  "screen": "desktop",
+  "given": [
+    "Budget: €900 for the three days; flights are already paid.",
+    "Hotel: €140 a night, 3 nights.",
+    "Day 1, Friday: arrive 11:00, walk Alfama, fado dinner (€60).",
+    "Day 2, Saturday: Sintra day trip (train €10, Pena Palace €20), seafood dinner (€55).",
+    "Day 3, Sunday: Belém and pastéis (€8), LX Factory, fly home at 19:30.",
+    "Other food and transport: about €70 a day."
+  ],
+  "needs": [
+    "words",
+    "numbers"
+  ],
+  "panels": 3,
+  "links": [
+    "each day in the plan → its bar in the spending chart"
+  ],
+  "good_answer": "Three visuals: a day-by-day plan, a bar chart of spending per day (€270, €295 and €218 with a night of hotel in each, €783 of the €900, so €117 left), and a packing checklist that stays after the answer ends. Each day is arrowed to its bar as it's described.",
+  "point_at": [
+    "Saturday, €295",
+    "€117 left"
+  ],
+  "used_in": [
+    "Q1",
+    "Q2"
+  ],
+  "how_often": null
+}

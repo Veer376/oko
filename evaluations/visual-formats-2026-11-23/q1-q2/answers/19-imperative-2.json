@@ -1,0 +1,64 @@
+{
+  "blocks" : [
+    "say(\"Here are three layout concepts, with the courtyard plan as my pick for your priorities.\")\npanel(\"plans\", w: 420, h: 500)\ntext(on: \"plans\", x: 20, y: 24, text: \"30 × 40 ft · single story\", size: 15, weight: \"semibold\")\n\nbox(on: \"plans\", x: 20, y: 48, w: 380, h: 112, text: \"1 · Split-bedroom\\nBed 1 + bath at one end; Bed 2 + bath at the other. Kitchen and living/dining in the middle; study near the entry.\")\nbox(on: \"plans\", x: 20, y: 170, w: 380, h: 112, text: \"2 · Courtyard / light well\\nBedrooms on one side, living/dining on the other, with a small open court between. Study by the entry; kitchen beside dining.\")\nbox(on: \"plans\", x: 20, y: 292, w: 380, h: 112, text: \"3 · L-shaped plan\\nLiving and kitchen along one wing; bedrooms down the other, buffered by baths or closets. Study near the corner/entry.\")\nsay(\"The courtyard plan best separates the bedrooms from the shared living space while bringing daylight toward the center.\")\nbox(on: \"plans\", x: 20, y: 414, w: 380, h: 64, text: \"Best fit: Courtyard / light well\\nTrade-off: the open court uses some floor area.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 6869,
+  "format" : "imperative",
+  "fullText" : "**Courtyard plan fits best.**\n\nHere are three concepts for a 30-by-40-foot, single-story footprint. They’re schematic—the exact layout depends on entry, setbacks, window direction, and local code.\n\n```oko\nsay(\"Here are three layout concepts, with the courtyard plan as my pick for your priorities.\")\npanel(\"plans\", w: 420, h: 500)\ntext(on: \"plans\", x: 20, y: 24, text: \"30 × 40 ft · single story\", size: 15, weight: \"semibold\")\n\nbox(on: \"plans\", x: 20, y: 48, w: 380, h: 112, text: \"1 · Split-bedroom\\nBed 1 + bath at one end; Bed 2 + bath at the other. Kitchen and living/dining in the middle; study near the entry.\")\nbox(on: \"plans\", x: 20, y: 170, w: 380, h: 112, text: \"2 · Courtyard / light well\\nBedrooms on one side, living/dining on the other, with a small open court between. Study by the entry; kitchen beside dining.\")\nbox(on: \"plans\", x: 20, y: 292, w: 380, h: 112, text: \"3 · L-shaped plan\\nLiving and kitchen along one wing; bedrooms down the other, buffered by baths or closets. Study near the corner/entry.\")\nsay(\"The courtyard plan best separates the bedrooms from the shared living space while bringing daylight toward the center.\")\nbox(on: \"plans\", x: 20, y: 414, w: 380, h: 64, text: \"Best fit: Courtyard / light well\\nTrade-off: the open court uses some floor area.\")\n```\n\nA courtyard or light well can brighten interior-facing spaces; use exterior windows where possible, since daylight access depends on orientation and nearby shade. The split-bedroom plan is the simpler alternative if you’d rather preserve every bit of indoor area. ([bsesc.energy.gov](https://bsesc.energy.gov/energy-basics/natural-light-and-daylighting?utm_source=openai))",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 7802,
+      "index" : 0,
+      "raw" : "say(\"Here are three layout concepts, with the courtyard plan as my pick for your priorities.\")"
+    },
+    {
+      "arrivedMS" : 8111,
+      "index" : 1,
+      "raw" : "panel(\"plans\", w: 420, h: 500)"
+    },
+    {
+      "arrivedMS" : 8769,
+      "index" : 2,
+      "raw" : "text(on: \"plans\", x: 20, y: 24, text: \"30 × 40 ft · single story\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 10005,
+      "index" : 3,
+      "raw" : "box(on: \"plans\", x: 20, y: 48, w: 380, h: 112, text: \"1 · Split-bedroom\\nBed 1 + bath at one end; Bed 2 + bath at the other. Kitchen and living/dining in the middle; study near the entry.\")"
+    },
+    {
+      "arrivedMS" : 11047,
+      "index" : 4,
+      "raw" : "box(on: \"plans\", x: 20, y: 170, w: 380, h: 112, text: \"2 · Courtyard / light well\\nBedrooms on one side, living/dining on the other, with a small open court between. Study by the entry; kitchen beside dining.\")"
+    },
+    {
+      "arrivedMS" : 12169,
+      "index" : 5,
+      "raw" : "box(on: \"plans\", x: 20, y: 292, w: 380, h: 112, text: \"3 · L-shaped plan\\nLiving and kitchen along one wing; bedrooms down the other, buffered by baths or closets. Study near the corner/entry.\")"
+    },
+    {
+      "arrivedMS" : 12713,
+      "index" : 6,
+      "raw" : "say(\"The courtyard plan best separates the bedrooms from the shared living space while bringing daylight toward the center.\")"
+    },
+    {
+      "arrivedMS" : 13372,
+      "index" : 7,
+      "raw" : "box(on: \"plans\", x: 20, y: 414, w: 380, h: 64, text: \"Best fit: Courtyard / light well\\nTrade-off: the open court uses some floor area.\")"
+    }
+  ],
+  "taskId" : "19",
+  "taskTitle" : "Home floor plan options",
+  "totalMS" : 14893,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 13682,
+    "outputTokens" : 505,
+    "reasoningTokens" : 50
+  },
+  "visibleText" : "**Courtyard plan fits best.**\n\nHere are three concepts for a 30-by-40-foot, single-story footprint. They’re schematic—the exact layout depends on entry, setbacks, window direction, and local code.\n\n\nA courtyard or light well can brighten interior-facing spaces; use exterior windows where possible, since daylight access depends on orientation and nearby shade. The split-bedroom plan is the simpler alternative if you’d rather preserve every bit of indoor area. ([bsesc.energy.gov](https://bsesc.energy.gov/energy-basics/natural-light-and-daylighting?utm_source=openai))"
+}

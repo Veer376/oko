@@ -1,0 +1,109 @@
+{
+  "blocks" : [
+    "say(\"An atom has a tiny, dense center called the nucleus.\")\npanel(\"atom\", w: 420, h: 320)\ntext(on: \"atom\", x: 210, y: 24, text: \"A simple atom\", size: 15, weight: \"semibold\", align: \"center\")\ndot(on: \"atom\", x: 210, y: 155)\ntext(on: \"atom\", x: 210, y: 120, text: \"NUCLEUS\", size: 12, weight: \"semibold\", align: \"center\")\ntext(on: \"atom\", x: 210, y: 176, text: \"protons (+) and neutrons (0)\", size: 12, align: \"center\")\nsay(\"Protons are positive, and neutrons have no electric charge.\")\nsay(\"Electrons are negative and occupy the space around the nucleus.\")\ndot(on: \"atom\", x: 105, y: 80)\ndot(on: \"atom\", x: 315, y: 80)\ndot(on: \"atom\", x: 105, y: 245)\ndot(on: \"atom\", x: 315, y: 245)\ntext(on: \"atom\", x: 105, y: 58, text: \"electron (−)\", size: 12, align: \"center\")\ntext(on: \"atom\", x: 315, y: 58, text: \"electron (−)\", size: 12, align: \"center\")\ntext(on: \"atom\", x: 105, y: 270, text: \"electron (−)\", size: 12, align: \"center\")\ntext(on: \"atom\", x: 315, y: 270, text: \"electron (−)\", size: 12, align: \"center\")\nsay(\"This is a simplified picture: electrons form a cloud, not little planets on fixed paths.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1770,
+  "format" : "imperative",
+  "fullText" : "Atoms have a tiny nucleus.\n\n```oko\nsay(\"An atom has a tiny, dense center called the nucleus.\")\npanel(\"atom\", w: 420, h: 320)\ntext(on: \"atom\", x: 210, y: 24, text: \"A simple atom\", size: 15, weight: \"semibold\", align: \"center\")\ndot(on: \"atom\", x: 210, y: 155)\ntext(on: \"atom\", x: 210, y: 120, text: \"NUCLEUS\", size: 12, weight: \"semibold\", align: \"center\")\ntext(on: \"atom\", x: 210, y: 176, text: \"protons (+) and neutrons (0)\", size: 12, align: \"center\")\nsay(\"Protons are positive, and neutrons have no electric charge.\")\nsay(\"Electrons are negative and occupy the space around the nucleus.\")\ndot(on: \"atom\", x: 105, y: 80)\ndot(on: \"atom\", x: 315, y: 80)\ndot(on: \"atom\", x: 105, y: 245)\ndot(on: \"atom\", x: 315, y: 245)\ntext(on: \"atom\", x: 105, y: 58, text: \"electron (−)\", size: 12, align: \"center\")\ntext(on: \"atom\", x: 315, y: 58, text: \"electron (−)\", size: 12, align: \"center\")\ntext(on: \"atom\", x: 105, y: 270, text: \"electron (−)\", size: 12, align: \"center\")\ntext(on: \"atom\", x: 315, y: 270, text: \"electron (−)\", size: 12, align: \"center\")\nsay(\"This is a simplified picture: electrons form a cloud, not little planets on fixed paths.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 2081,
+      "index" : 0,
+      "raw" : "say(\"An atom has a tiny, dense center called the nucleus.\")"
+    },
+    {
+      "arrivedMS" : 2331,
+      "index" : 1,
+      "raw" : "panel(\"atom\", w: 420, h: 320)"
+    },
+    {
+      "arrivedMS" : 3044,
+      "index" : 2,
+      "raw" : "text(on: \"atom\", x: 210, y: 24, text: \"A simple atom\", size: 15, weight: \"semibold\", align: \"center\")"
+    },
+    {
+      "arrivedMS" : 3371,
+      "index" : 3,
+      "raw" : "dot(on: \"atom\", x: 210, y: 155)"
+    },
+    {
+      "arrivedMS" : 4025,
+      "index" : 4,
+      "raw" : "text(on: \"atom\", x: 210, y: 120, text: \"NUCLEUS\", size: 12, weight: \"semibold\", align: \"center\")"
+    },
+    {
+      "arrivedMS" : 4516,
+      "index" : 5,
+      "raw" : "text(on: \"atom\", x: 210, y: 176, text: \"protons (+) and neutrons (0)\", size: 12, align: \"center\")"
+    },
+    {
+      "arrivedMS" : 4798,
+      "index" : 6,
+      "raw" : "say(\"Protons are positive, and neutrons have no electric charge.\")"
+    },
+    {
+      "arrivedMS" : 5061,
+      "index" : 7,
+      "raw" : "say(\"Electrons are negative and occupy the space around the nucleus.\")"
+    },
+    {
+      "arrivedMS" : 5448,
+      "index" : 8,
+      "raw" : "dot(on: \"atom\", x: 105, y: 80)"
+    },
+    {
+      "arrivedMS" : 5804,
+      "index" : 9,
+      "raw" : "dot(on: \"atom\", x: 315, y: 80)"
+    },
+    {
+      "arrivedMS" : 6496,
+      "index" : 10,
+      "raw" : "dot(on: \"atom\", x: 105, y: 245)"
+    },
+    {
+      "arrivedMS" : 6543,
+      "index" : 11,
+      "raw" : "dot(on: \"atom\", x: 315, y: 245)"
+    },
+    {
+      "arrivedMS" : 7086,
+      "index" : 12,
+      "raw" : "text(on: \"atom\", x: 105, y: 58, text: \"electron (−)\", size: 12, align: \"center\")"
+    },
+    {
+      "arrivedMS" : 7549,
+      "index" : 13,
+      "raw" : "text(on: \"atom\", x: 315, y: 58, text: \"electron (−)\", size: 12, align: \"center\")"
+    },
+    {
+      "arrivedMS" : 7966,
+      "index" : 14,
+      "raw" : "text(on: \"atom\", x: 105, y: 270, text: \"electron (−)\", size: 12, align: \"center\")"
+    },
+    {
+      "arrivedMS" : 8680,
+      "index" : 15,
+      "raw" : "text(on: \"atom\", x: 315, y: 270, text: \"electron (−)\", size: 12, align: \"center\")"
+    },
+    {
+      "arrivedMS" : 9291,
+      "index" : 16,
+      "raw" : "say(\"This is a simplified picture: electrons form a cloud, not little planets on fixed paths.\")"
+    }
+  ],
+  "taskId" : "21",
+  "taskTitle" : "Structure of an atom",
+  "totalMS" : 9619,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9618,
+    "outputTokens" : 421,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Atoms have a tiny nucleus."
+}

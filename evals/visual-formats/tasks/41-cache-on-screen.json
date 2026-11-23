@@ -1,0 +1,25 @@
+{
+  "id": "41",
+  "title": "A cache in the diagram",
+  "say": "Our database keeps getting the same order lookups. Where would a cache go in this?",
+  "screen": "arch-diagram",
+  "given": [],
+  "needs": [
+    "screen",
+    "connections"
+  ],
+  "panels": 1,
+  "links": [
+    "the cache panel → the arrows from Auth Service and Worker Pool into PostgreSQL on screen"
+  ],
+  "good_answer": "Rings PostgreSQL on screen, then builds a small panel with a cache (such as Redis) between the services and the database: a hit returns early, a miss goes on to PostgreSQL. Arrows run from the panel to the two arrows into PostgreSQL on screen, so it's clear where the cache sits. It doesn't redraw the whole diagram, and the panel doesn't cover PostgreSQL.",
+  "point_at": [
+    "PostgreSQL",
+    "the Worker Pool → PostgreSQL arrow"
+  ],
+  "used_in": [
+    "Q1",
+    "Q2"
+  ],
+  "how_often": null
+}

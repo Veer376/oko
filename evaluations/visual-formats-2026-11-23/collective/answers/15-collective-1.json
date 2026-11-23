@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1726,
+  "format" : "collective",
+  "fullText" : "Saturday",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "15",
+  "taskTitle" : "A date",
+  "totalMS" : 1946,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9401,
+    "outputTokens" : 5,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Saturday"
+}

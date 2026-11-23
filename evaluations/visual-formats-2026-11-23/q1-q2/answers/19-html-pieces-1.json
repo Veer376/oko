@@ -1,0 +1,44 @@
+{
+  "blocks" : [
+    "say(\"Here are three workable layouts for your 30-by-40-foot, single-story plot.\")\nhtml(\"plans\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 650; margin-bottom: 10px; }\n  .card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }\n  .name { font-weight: 650; margin-bottom: 4px; }\n  .copy { color: var(--secondary); line-height: 1.4; }\n  .best { color: var(--success); font-weight: 650; margin-top: 6px; }\n</style>\n<div class=\"title\">Three layout concepts · 1,200 sq ft</div>\n<div class=\"card\">\n  <div class=\"name\">1. Courtyard split — best fit</div>\n  <div class=\"copy\">Living, dining, and kitchen open to a small light court. Put the bedrooms at opposite ends, with a short hall or storage buffer between sleeping and social areas.</div>\n  <div class=\"best\">Strong light + privacy</div>\n</div>\n<div class=\"card\">\n  <div class=\"name\">2. Two-zone plan</div>\n  <div class=\"copy\">Group living, dining, and kitchen on one side; bedrooms and baths on the other, separated by a hall. Place the study near the entry as a flexible buffer.</div>\n</div>\n<div class=\"card\">\n  <div class=\"name\">3. Front-to-back plan</div>\n  <div class=\"copy\">Put living spaces at the front and bedrooms toward the back, with kitchen, baths, and study along a central service spine. Simple circulation, but daylight depends more on the lot’s exterior windows.</div>\n</div>\n\"\"\")\nsay(\"I’d start with the courtyard split: it can bring daylight deeper into the plan while keeping bedroom doors away from the main living area.\")\nadd(\"plans\", \"\"\"<div class=\"copy\">Concept only: exact fit depends on which sides can have windows, entry location, setbacks, wall thickness, and local code. Have a local designer or architect verify the plan before building.</div>\"\"\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2907,
+  "format" : "html-pieces",
+  "fullText" : "Courtyard split plan\n\n```oko\nsay(\"Here are three workable layouts for your 30-by-40-foot, single-story plot.\")\nhtml(\"plans\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 650; margin-bottom: 10px; }\n  .card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }\n  .name { font-weight: 650; margin-bottom: 4px; }\n  .copy { color: var(--secondary); line-height: 1.4; }\n  .best { color: var(--success); font-weight: 650; margin-top: 6px; }\n</style>\n<div class=\"title\">Three layout concepts · 1,200 sq ft</div>\n<div class=\"card\">\n  <div class=\"name\">1. Courtyard split — best fit</div>\n  <div class=\"copy\">Living, dining, and kitchen open to a small light court. Put the bedrooms at opposite ends, with a short hall or storage buffer between sleeping and social areas.</div>\n  <div class=\"best\">Strong light + privacy</div>\n</div>\n<div class=\"card\">\n  <div class=\"name\">2. Two-zone plan</div>\n  <div class=\"copy\">Group living, dining, and kitchen on one side; bedrooms and baths on the other, separated by a hall. Place the study near the entry as a flexible buffer.</div>\n</div>\n<div class=\"card\">\n  <div class=\"name\">3. Front-to-back plan</div>\n  <div class=\"copy\">Put living spaces at the front and bedrooms toward the back, with kitchen, baths, and study along a central service spine. Simple circulation, but daylight depends more on the lot’s exterior windows.</div>\n</div>\n\"\"\")\nsay(\"I’d start with the courtyard split: it can bring daylight deeper into the plan while keeping bedroom doors away from the main living area.\")\nadd(\"plans\", \"\"\"<div class=\"copy\">Concept only: exact fit depends on which sides can have windows, entry location, setbacks, wall thickness, and local code. Have a local designer or architect verify the plan before building.</div>\"\"\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 2913,
+      "index" : 0,
+      "raw" : "say(\"Here are three workable layouts for your 30-by-40-foot, single-story plot.\")"
+    },
+    {
+      "arrivedMS" : 9973,
+      "index" : 1,
+      "raw" : "html(\"plans\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 650; margin-bottom: 10px; }\n  .card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }\n  .name { font-weight: 650; margin-bottom: 4px; }\n  .copy { color: var(--secondary); line-height: 1.4; }\n  .best { color: var(--success); font-weight: 650; margin-top: 6px; }\n</style>\n<div class=\"title\">Three layout concepts · 1,200 sq ft</div>\n<div class=\"card\">\n  <div class=\"name\">1. Courtyard split — best fit</div>\n  <div class=\"copy\">Living, dining, and kitchen open to a small light court. Put the bedrooms at opposite ends, with a short hall or storage buffer between sleeping and social areas.</div>\n  <div class=\"best\">Strong light + privacy</div>\n</div>\n<div class=\"card\">\n  <div class=\"name\">2. Two-zone plan</div>\n  <div class=\"copy\">Group living, dining, and kitchen on one side; bedrooms and baths on the other, separated by a hall. Place the study near the entry as a flexible buffer.</div>\n</div>\n<div class=\"card\">\n  <div class=\"name\">3. Front-to-back plan</div>\n  <div class=\"copy\">Put living spaces at the front and bedrooms toward the back, with kitchen, baths, and study along a central service spine. Simple circulation, but daylight depends more on the lot’s exterior windows.</div>\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 9978,
+      "index" : 2,
+      "raw" : "say(\"I’d start with the courtyard split: it can bring daylight deeper into the plan while keeping bedroom doors away from the main living area.\")"
+    },
+    {
+      "arrivedMS" : 10778,
+      "index" : 3,
+      "raw" : "add(\"plans\", \"\"\"<div class=\"copy\">Concept only: exact fit depends on which sides can have windows, entry location, setbacks, wall thickness, and local code. Have a local designer or architect verify the plan before building.</div>\"\"\")"
+    }
+  ],
+  "taskId" : "19",
+  "taskTitle" : "Home floor plan options",
+  "totalMS" : 10979,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9494,
+    "outputTokens" : 489,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Courtyard split plan"
+}

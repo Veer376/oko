@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2239,
+  "format" : "html-pieces",
+  "fullText" : "DNS is the internet’s address book.\n\nWhen you enter a website name, DNS finds the matching server address so your browser knows where to connect. It’s like looking up a person’s name to find their phone number.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "12",
+  "taskTitle" : "How it works",
+  "totalMS" : 2553,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9423,
+    "outputTokens" : 48,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "DNS is the internet’s address book.\n\nWhen you enter a website name, DNS finds the matching server address so your browser knows where to connect. It’s like looking up a person’s name to find their phone number."
+}

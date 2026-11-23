@@ -1,0 +1,24 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "format" : "svg",
+  "fullText" : "",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "09",
+  "taskTitle" : "Spending",
+  "totalMS" : 3676,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 9608,
+    "outputTokens" : 93,
+    "reasoningTokens" : 74
+  },
+  "visibleText" : ""
+}

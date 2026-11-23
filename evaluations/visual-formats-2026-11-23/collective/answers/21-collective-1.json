@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 12242,
+  "format" : "collective",
+  "fullText" : "An atom has a tiny nucleus at its center, made of protons and neutrons. Electrons, much lighter and negatively charged, occupy a fuzzy cloud around it. In a neutral atom, the number of electrons matches the number of protons.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "21",
+  "taskTitle" : "Structure of an atom",
+  "totalMS" : 13346,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9411,
+    "outputTokens" : 654,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "An atom has a tiny nucleus at its center, made of protons and neutrons. Electrons, much lighter and negatively charged, occupy a fuzzy cloud around it. In a neutral atom, the number of electrons matches the number of protons."
+}

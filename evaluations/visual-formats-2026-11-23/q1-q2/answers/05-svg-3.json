@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1556,
+  "format" : "svg",
+  "fullText" : "**MacBook Pro** for regular video editing.\n\nIts M4 Pro, 24 GB of memory, and active cooling are better suited to demanding projects and long editing sessions. Choose the Air if you mostly edit lighter videos and want to save $1,000; it’s fanless, so sustained heavy work may be a compromise.",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+
+  ],
+  "taskId" : "05",
+  "taskTitle" : "A comparison",
+  "totalMS" : 2910,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9651,
+    "outputTokens" : 71,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "**MacBook Pro** for regular video editing.\n\nIts M4 Pro, 24 GB of memory, and active cooling are better suited to demanding projects and long editing sessions. Choose the Air if you mostly edit lighter videos and want to save $1,000; it’s fanless, so sustained heavy work may be a compromise."
+}

@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"First, split 28 into 20 and 8.\")\nhtml(\"multiply\", \"\"\"\n<style>\n  .step { padding: 10px 12px; margin: 7px 0; background: var(--tint); border-radius: 8px; }\n</style>\n<div class=\"step\" id=\"split\">347 × 28 = 347 × 20 + 347 × 8</div>\n\"\"\")\nsay(\"347 times 20 is 6,940.\")\nadd(\"multiply\", \"\"\"<div class=\"step\" id=\"twenty\">347 × 20 = 6,940</div>\"\"\")\nsay(\"347 times 8 is 2,776.\")\nadd(\"multiply\", \"\"\"<div class=\"step\" id=\"eight\">347 × 8 = 2,776</div>\"\"\")\nsay(\"Add those results: 9,716.\")\nadd(\"multiply\", \"\"\"<div class=\"step\" id=\"answer\"><strong>6,940 + 2,776 = 9,716</strong></div>\"\"\")\nring(on: \"multiply\", at: \"#answer\", label: \"Answer\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 5877,
+  "format" : "html-pieces",
+  "fullText" : "Let’s work it out.\n\n```oko\nsay(\"First, split 28 into 20 and 8.\")\nhtml(\"multiply\", \"\"\"\n<style>\n  .step { padding: 10px 12px; margin: 7px 0; background: var(--tint); border-radius: 8px; }\n</style>\n<div class=\"step\" id=\"split\">347 × 28 = 347 × 20 + 347 × 8</div>\n\"\"\")\nsay(\"347 times 20 is 6,940.\")\nadd(\"multiply\", \"\"\"<div class=\"step\" id=\"twenty\">347 × 20 = 6,940</div>\"\"\")\nsay(\"347 times 8 is 2,776.\")\nadd(\"multiply\", \"\"\"<div class=\"step\" id=\"eight\">347 × 8 = 2,776</div>\"\"\")\nsay(\"Add those results: 9,716.\")\nadd(\"multiply\", \"\"\"<div class=\"step\" id=\"answer\"><strong>6,940 + 2,776 = 9,716</strong></div>\"\"\")\nring(on: \"multiply\", at: \"#answer\", label: \"Answer\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 6262,
+      "index" : 0,
+      "raw" : "say(\"First, split 28 into 20 and 8.\")"
+    },
+    {
+      "arrivedMS" : 7604,
+      "index" : 1,
+      "raw" : "html(\"multiply\", \"\"\"\n<style>\n  .step { padding: 10px 12px; margin: 7px 0; background: var(--tint); border-radius: 8px; }\n</style>\n<div class=\"step\" id=\"split\">347 × 28 = 347 × 20 + 347 × 8</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 7780,
+      "index" : 2,
+      "raw" : "say(\"347 times 20 is 6,940.\")"
+    },
+    {
+      "arrivedMS" : 10921,
+      "index" : 3,
+      "raw" : "add(\"multiply\", \"\"\"<div class=\"step\" id=\"twenty\">347 × 20 = 6,940</div>\"\"\")"
+    },
+    {
+      "arrivedMS" : 10921,
+      "index" : 4,
+      "raw" : "say(\"347 times 8 is 2,776.\")"
+    },
+    {
+      "arrivedMS" : 10921,
+      "index" : 5,
+      "raw" : "add(\"multiply\", \"\"\"<div class=\"step\" id=\"eight\">347 × 8 = 2,776</div>\"\"\")"
+    },
+    {
+      "arrivedMS" : 10921,
+      "index" : 6,
+      "raw" : "say(\"Add those results: 9,716.\")"
+    },
+    {
+      "arrivedMS" : 10921,
+      "index" : 7,
+      "raw" : "add(\"multiply\", \"\"\"<div class=\"step\" id=\"answer\"><strong>6,940 + 2,776 = 9,716</strong></div>\"\"\")"
+    },
+    {
+      "arrivedMS" : 10921,
+      "index" : 8,
+      "raw" : "ring(on: \"multiply\", at: \"#answer\", label: \"Answer\")"
+    }
+  ],
+  "taskId" : "22",
+  "taskTitle" : "Step-by-step arithmetic",
+  "totalMS" : 10965,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9427,
+    "outputTokens" : 491,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Let’s work it out."
+}

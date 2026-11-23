@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"The browser first parses HTML into a tree of page elements.\")\nhtml(\"render\", \"\"\"\n<style>\n  .stage { padding: 10px 12px; margin: 7px 0; border-radius: 9px; background: var(--tint); }\n  .title { font-size: 15px; font-weight: 600; margin-bottom: 10px; }\n  .sub { color: var(--secondary); margin-top: 3px; }\n</style>\n<div class=\"title\">How HTML reaches the screen</div>\n<div class=\"stage\" id=\"parse\"><b>1. Parse HTML</b><div class=\"sub\">Tags become a tree of elements and text.</div></div>\n\"\"\")\nsay(\"CSS adds the visual rules, and the browser works out each element’s size and position.\")\nadd(\"render\", \"\"\"<div class=\"stage\" id=\"layout\"><b>2. Style and lay out</b><div class=\"sub\">CSS sets appearance; layout calculates where things go.</div></div>\"\"\")\nsay(\"Then the browser paints those results into pixels, and the screen displays them.\")\nadd(\"render\", \"\"\"<div class=\"stage\" id=\"paint\"><b>3. Paint and display</b><div class=\"sub\">Text, colors, borders, and images become pixels.</div></div>\"\"\")\nring(on: \"render\", at: \"#parse\", label: \"Build the tree\")\nring(on: \"render\", at: \"#layout\", label: \"Place elements\")\nring(on: \"render\", at: \"#paint\", label: \"Draw pixels\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1608,
+  "format" : "html-pieces",
+  "fullText" : "Three stages.\n\n```oko\nsay(\"The browser first parses HTML into a tree of page elements.\")\nhtml(\"render\", \"\"\"\n<style>\n  .stage { padding: 10px 12px; margin: 7px 0; border-radius: 9px; background: var(--tint); }\n  .title { font-size: 15px; font-weight: 600; margin-bottom: 10px; }\n  .sub { color: var(--secondary); margin-top: 3px; }\n</style>\n<div class=\"title\">How HTML reaches the screen</div>\n<div class=\"stage\" id=\"parse\"><b>1. Parse HTML</b><div class=\"sub\">Tags become a tree of elements and text.</div></div>\n\"\"\")\nsay(\"CSS adds the visual rules, and the browser works out each element’s size and position.\")\nadd(\"render\", \"\"\"<div class=\"stage\" id=\"layout\"><b>2. Style and lay out</b><div class=\"sub\">CSS sets appearance; layout calculates where things go.</div></div>\"\"\")\nsay(\"Then the browser paints those results into pixels, and the screen displays them.\")\nadd(\"render\", \"\"\"<div class=\"stage\" id=\"paint\"><b>3. Paint and display</b><div class=\"sub\">Text, colors, borders, and images become pixels.</div></div>\"\"\")\nring(on: \"render\", at: \"#parse\", label: \"Build the tree\")\nring(on: \"render\", at: \"#layout\", label: \"Place elements\")\nring(on: \"render\", at: \"#paint\", label: \"Draw pixels\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 2143,
+      "index" : 0,
+      "raw" : "say(\"The browser first parses HTML into a tree of page elements.\")"
+    },
+    {
+      "arrivedMS" : 4505,
+      "index" : 1,
+      "raw" : "html(\"render\", \"\"\"\n<style>\n  .stage { padding: 10px 12px; margin: 7px 0; border-radius: 9px; background: var(--tint); }\n  .title { font-size: 15px; font-weight: 600; margin-bottom: 10px; }\n  .sub { color: var(--secondary); margin-top: 3px; }\n</style>\n<div class=\"title\">How HTML reaches the screen</div>\n<div class=\"stage\" id=\"parse\"><b>1. Parse HTML</b><div class=\"sub\">Tags become a tree of elements and text.</div></div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 4764,
+      "index" : 2,
+      "raw" : "say(\"CSS adds the visual rules, and the browser works out each element’s size and position.\")"
+    },
+    {
+      "arrivedMS" : 5621,
+      "index" : 3,
+      "raw" : "add(\"render\", \"\"\"<div class=\"stage\" id=\"layout\"><b>2. Style and lay out</b><div class=\"sub\">CSS sets appearance; layout calculates where things go.</div></div>\"\"\")"
+    },
+    {
+      "arrivedMS" : 5966,
+      "index" : 4,
+      "raw" : "say(\"Then the browser paints those results into pixels, and the screen displays them.\")"
+    },
+    {
+      "arrivedMS" : 7063,
+      "index" : 5,
+      "raw" : "add(\"render\", \"\"\"<div class=\"stage\" id=\"paint\"><b>3. Paint and display</b><div class=\"sub\">Text, colors, borders, and images become pixels.</div></div>\"\"\")"
+    },
+    {
+      "arrivedMS" : 7335,
+      "index" : 6,
+      "raw" : "ring(on: \"render\", at: \"#parse\", label: \"Build the tree\")"
+    },
+    {
+      "arrivedMS" : 7527,
+      "index" : 7,
+      "raw" : "ring(on: \"render\", at: \"#layout\", label: \"Place elements\")"
+    },
+    {
+      "arrivedMS" : 7786,
+      "index" : 8,
+      "raw" : "ring(on: \"render\", at: \"#paint\", label: \"Draw pixels\")"
+    }
+  ],
+  "taskId" : "17",
+  "taskTitle" : "How HTML renders",
+  "totalMS" : 8006,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9431,
+    "outputTokens" : 348,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Three stages."
+}

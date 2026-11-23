@@ -1,0 +1,600 @@
+{
+  "answerText" : "Launch on day 21.\n\nThe critical path is Design, Backend, Integration, and App Store review. None can slip without delaying launch.\n\nFrontend has two days of wiggle room; the marketing site has 11. That assumes tasks start the day after their dependencies finish, and launch follows review on day 21.",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1557,
+      "text" : "Launch",
+      "type" : "text"
+    },
+    {
+      "ms" : 1586,
+      "text" : " on",
+      "type" : "text"
+    },
+    {
+      "ms" : 1587,
+      "text" : "Launch",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1591,
+      "text" : " day",
+      "type" : "text"
+    },
+    {
+      "ms" : 1591,
+      "text" : " on",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1609,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1610,
+      "text" : " day",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1630,
+      "text" : "21",
+      "type" : "text"
+    },
+    {
+      "ms" : 1649,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1649,
+      "text" : " 21.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1668,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 1687,
+      "text" : " critical",
+      "type" : "text"
+    },
+    {
+      "ms" : 1688,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1706,
+      "text" : " path",
+      "type" : "text"
+    },
+    {
+      "ms" : 1707,
+      "text" : " critical",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1731,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 1732,
+      "text" : " path",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1749,
+      "text" : " Design",
+      "type" : "text"
+    },
+    {
+      "ms" : 1749,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1754,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1772,
+      "text" : " Backend",
+      "type" : "text"
+    },
+    {
+      "ms" : 1774,
+      "text" : " Design,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1794,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1806,
+      "text" : " Integration",
+      "type" : "text"
+    },
+    {
+      "ms" : 1807,
+      "text" : " Backend,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1827,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1846,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 1847,
+      "text" : " Integration,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1865,
+      "text" : " App",
+      "type" : "text"
+    },
+    {
+      "ms" : 1866,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1886,
+      "text" : " Store",
+      "type" : "text"
+    },
+    {
+      "ms" : 1887,
+      "text" : " App",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1905,
+      "text" : " review",
+      "type" : "text"
+    },
+    {
+      "ms" : 1906,
+      "text" : " Store",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1927,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 1946,
+      "text" : " None",
+      "type" : "text"
+    },
+    {
+      "ms" : 1948,
+      "text" : " review.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1948,
+      "text" : " can",
+      "type" : "text"
+    },
+    {
+      "ms" : 1950,
+      "text" : " None",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1965,
+      "text" : " slip",
+      "type" : "text"
+    },
+    {
+      "ms" : 1967,
+      "text" : " can",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1987,
+      "text" : " without",
+      "type" : "text"
+    },
+    {
+      "ms" : 1989,
+      "text" : " slip",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2006,
+      "text" : " delaying",
+      "type" : "text"
+    },
+    {
+      "ms" : 2008,
+      "text" : " without",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2025,
+      "text" : " launch",
+      "type" : "text"
+    },
+    {
+      "ms" : 2027,
+      "text" : " delaying",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2045,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2047,
+      "text" : " launch.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2065,
+      "text" : "Frontend",
+      "type" : "text"
+    },
+    {
+      "ms" : 2084,
+      "text" : " has",
+      "type" : "text"
+    },
+    {
+      "ms" : 2086,
+      "text" : "Frontend",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2104,
+      "text" : " two",
+      "type" : "text"
+    },
+    {
+      "ms" : 2106,
+      "text" : " has",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2124,
+      "text" : " days",
+      "type" : "text"
+    },
+    {
+      "ms" : 2126,
+      "text" : " two",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2144,
+      "text" : " of",
+      "type" : "text"
+    },
+    {
+      "ms" : 2146,
+      "text" : " days",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2146,
+      "text" : " wig",
+      "type" : "text"
+    },
+    {
+      "ms" : 2148,
+      "text" : " of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2162,
+      "text" : "gle",
+      "type" : "text"
+    },
+    {
+      "ms" : 2182,
+      "text" : " room",
+      "type" : "text"
+    },
+    {
+      "ms" : 2184,
+      "text" : " wiggle",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2202,
+      "text" : ";",
+      "type" : "text"
+    },
+    {
+      "ms" : 2222,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2224,
+      "text" : " room;",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2241,
+      "text" : " marketing",
+      "type" : "text"
+    },
+    {
+      "ms" : 2243,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2261,
+      "text" : " site",
+      "type" : "text"
+    },
+    {
+      "ms" : 2263,
+      "text" : " marketing",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2281,
+      "text" : " has",
+      "type" : "text"
+    },
+    {
+      "ms" : 2283,
+      "text" : " site",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2300,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2302,
+      "text" : " has",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2323,
+      "text" : "11",
+      "type" : "text"
+    },
+    {
+      "ms" : 2339,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2359,
+      "text" : " That",
+      "type" : "text"
+    },
+    {
+      "ms" : 2361,
+      "text" : " 11.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2363,
+      "text" : " assumes",
+      "type" : "text"
+    },
+    {
+      "ms" : 2365,
+      "text" : " That",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2385,
+      "text" : " tasks",
+      "type" : "text"
+    },
+    {
+      "ms" : 2387,
+      "text" : " assumes",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2399,
+      "text" : " start",
+      "type" : "text"
+    },
+    {
+      "ms" : 2402,
+      "text" : " tasks",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2419,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2422,
+      "text" : " start",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2438,
+      "text" : " day",
+      "type" : "text"
+    },
+    {
+      "ms" : 2441,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2457,
+      "text" : " after",
+      "type" : "text"
+    },
+    {
+      "ms" : 2460,
+      "text" : " day",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2504,
+      "text" : " their",
+      "type" : "text"
+    },
+    {
+      "ms" : 2507,
+      "text" : " after",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2507,
+      "text" : " dependencies",
+      "type" : "text"
+    },
+    {
+      "ms" : 2509,
+      "text" : " their",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2515,
+      "text" : " finish",
+      "type" : "text"
+    },
+    {
+      "ms" : 2516,
+      "text" : " dependencies",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2535,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2559,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 2561,
+      "text" : " finish,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2577,
+      "text" : " launch",
+      "type" : "text"
+    },
+    {
+      "ms" : 2578,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2595,
+      "text" : " follows",
+      "type" : "text"
+    },
+    {
+      "ms" : 2596,
+      "text" : " launch",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2598,
+      "text" : " review",
+      "type" : "text"
+    },
+    {
+      "ms" : 2599,
+      "text" : " follows",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2622,
+      "text" : " on",
+      "type" : "text"
+    },
+    {
+      "ms" : 2624,
+      "text" : " review",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2640,
+      "text" : " day",
+      "type" : "text"
+    },
+    {
+      "ms" : 2642,
+      "text" : " on",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2654,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2657,
+      "text" : " day",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2673,
+      "text" : "21",
+      "type" : "text"
+    },
+    {
+      "ms" : 2692,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2885,
+      "text" : " 21.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1557,
+  "format" : "canvas",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6912,
+      "inputTokens" : 8440,
+      "outputTokens" : 68,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-last10-terra",
+  "task" : "49",
+  "totalMS" : 2885,
+  "usage" : {
+    "cachedInputTokens" : 6912,
+    "inputTokens" : 8440,
+    "outputTokens" : 68,
+    "reasoningTokens" : 0
+  }
+}

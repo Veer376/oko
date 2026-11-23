@@ -1,0 +1,124 @@
+{
+  "blocks" : [
+    "say(\"Rent was your biggest expense, just under half of your spending.\")\npanel(\"spending\", w: 420, h: 390)\ntext(on: \"spending\", x: 20, y: 24, text: \"November spending · $2,930\", size: 15, weight: \"semibold\")\ntext(on: \"spending\", x: 20, y: 62, text: \"Rent\", size: 13)\ntext(on: \"spending\", x: 400, y: 62, text: \"$1,450\", size: 13, align: \"right\")\nbox(on: \"spending\", x: 20, y: 76, w: 348, h: 10, fill: \"tint\")\ntext(on: \"spending\", x: 20, y: 112, text: \"Groceries\", size: 13)\ntext(on: \"spending\", x: 400, y: 112, text: \"$420\", size: 13, align: \"right\")\nbox(on: \"spending\", x: 20, y: 126, w: 101, h: 10, fill: \"tint\")\ntext(on: \"spending\", x: 20, y: 162, text: \"Eating out\", size: 13)\ntext(on: \"spending\", x: 400, y: 162, text: \"$310\", size: 13, align: \"right\")\nbox(on: \"spending\", x: 20, y: 176, w: 74, h: 10, fill: \"tint\")\ntext(on: \"spending\", x: 20, y: 212, text: \"Shopping\", size: 13)\ntext(on: \"spending\", x: 400, y: 212, text: \"$260\", size: 13, align: \"right\")\nbox(on: \"spending\", x: 20, y: 226, w: 62, h: 10, fill: \"tint\")\ntext(on: \"spending\", x: 20, y: 262, text: \"Transport\", size: 13)\ntext(on: \"spending\", x: 400, y: 262, text: \"$180\", size: 13, align: \"right\")\nbox(on: \"spending\", x: 20, y: 276, w: 43, h: 10, fill: \"tint\")\ntext(on: \"spending\", x: 20, y: 312, text: \"Utilities · $140   Subscriptions · $95   Other · $75\", size: 12, tone: \"muted\")\nsay(\"After rent, groceries and eating out were the next biggest costs.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 6115,
+  "format" : "imperative",
+  "fullText" : "$2,930 total\n\n```oko\nsay(\"Rent was your biggest expense, just under half of your spending.\")\npanel(\"spending\", w: 420, h: 390)\ntext(on: \"spending\", x: 20, y: 24, text: \"November spending · $2,930\", size: 15, weight: \"semibold\")\ntext(on: \"spending\", x: 20, y: 62, text: \"Rent\", size: 13)\ntext(on: \"spending\", x: 400, y: 62, text: \"$1,450\", size: 13, align: \"right\")\nbox(on: \"spending\", x: 20, y: 76, w: 348, h: 10, fill: \"tint\")\ntext(on: \"spending\", x: 20, y: 112, text: \"Groceries\", size: 13)\ntext(on: \"spending\", x: 400, y: 112, text: \"$420\", size: 13, align: \"right\")\nbox(on: \"spending\", x: 20, y: 126, w: 101, h: 10, fill: \"tint\")\ntext(on: \"spending\", x: 20, y: 162, text: \"Eating out\", size: 13)\ntext(on: \"spending\", x: 400, y: 162, text: \"$310\", size: 13, align: \"right\")\nbox(on: \"spending\", x: 20, y: 176, w: 74, h: 10, fill: \"tint\")\ntext(on: \"spending\", x: 20, y: 212, text: \"Shopping\", size: 13)\ntext(on: \"spending\", x: 400, y: 212, text: \"$260\", size: 13, align: \"right\")\nbox(on: \"spending\", x: 20, y: 226, w: 62, h: 10, fill: \"tint\")\ntext(on: \"spending\", x: 20, y: 262, text: \"Transport\", size: 13)\ntext(on: \"spending\", x: 400, y: 262, text: \"$180\", size: 13, align: \"right\")\nbox(on: \"spending\", x: 20, y: 276, w: 43, h: 10, fill: \"tint\")\ntext(on: \"spending\", x: 20, y: 312, text: \"Utilities · $140   Subscriptions · $95   Other · $75\", size: 12, tone: \"muted\")\nsay(\"After rent, groceries and eating out were the next biggest costs.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 6497,
+      "index" : 0,
+      "raw" : "say(\"Rent was your biggest expense, just under half of your spending.\")"
+    },
+    {
+      "arrivedMS" : 6592,
+      "index" : 1,
+      "raw" : "panel(\"spending\", w: 420, h: 390)"
+    },
+    {
+      "arrivedMS" : 7149,
+      "index" : 2,
+      "raw" : "text(on: \"spending\", x: 20, y: 24, text: \"November spending · $2,930\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 7706,
+      "index" : 3,
+      "raw" : "text(on: \"spending\", x: 20, y: 62, text: \"Rent\", size: 13)"
+    },
+    {
+      "arrivedMS" : 8306,
+      "index" : 4,
+      "raw" : "text(on: \"spending\", x: 400, y: 62, text: \"$1,450\", size: 13, align: \"right\")"
+    },
+    {
+      "arrivedMS" : 8971,
+      "index" : 5,
+      "raw" : "box(on: \"spending\", x: 20, y: 76, w: 348, h: 10, fill: \"tint\")"
+    },
+    {
+      "arrivedMS" : 9243,
+      "index" : 6,
+      "raw" : "text(on: \"spending\", x: 20, y: 112, text: \"Groceries\", size: 13)"
+    },
+    {
+      "arrivedMS" : 9908,
+      "index" : 7,
+      "raw" : "text(on: \"spending\", x: 400, y: 112, text: \"$420\", size: 13, align: \"right\")"
+    },
+    {
+      "arrivedMS" : 10655,
+      "index" : 8,
+      "raw" : "box(on: \"spending\", x: 20, y: 126, w: 101, h: 10, fill: \"tint\")"
+    },
+    {
+      "arrivedMS" : 11025,
+      "index" : 9,
+      "raw" : "text(on: \"spending\", x: 20, y: 162, text: \"Eating out\", size: 13)"
+    },
+    {
+      "arrivedMS" : 11394,
+      "index" : 10,
+      "raw" : "text(on: \"spending\", x: 400, y: 162, text: \"$310\", size: 13, align: \"right\")"
+    },
+    {
+      "arrivedMS" : 12218,
+      "index" : 11,
+      "raw" : "box(on: \"spending\", x: 20, y: 176, w: 74, h: 10, fill: \"tint\")"
+    },
+    {
+      "arrivedMS" : 12462,
+      "index" : 12,
+      "raw" : "text(on: \"spending\", x: 20, y: 212, text: \"Shopping\", size: 13)"
+    },
+    {
+      "arrivedMS" : 13028,
+      "index" : 13,
+      "raw" : "text(on: \"spending\", x: 400, y: 212, text: \"$260\", size: 13, align: \"right\")"
+    },
+    {
+      "arrivedMS" : 13631,
+      "index" : 14,
+      "raw" : "box(on: \"spending\", x: 20, y: 226, w: 62, h: 10, fill: \"tint\")"
+    },
+    {
+      "arrivedMS" : 14132,
+      "index" : 15,
+      "raw" : "text(on: \"spending\", x: 20, y: 262, text: \"Transport\", size: 13)"
+    },
+    {
+      "arrivedMS" : 14685,
+      "index" : 16,
+      "raw" : "text(on: \"spending\", x: 400, y: 262, text: \"$180\", size: 13, align: \"right\")"
+    },
+    {
+      "arrivedMS" : 15567,
+      "index" : 17,
+      "raw" : "box(on: \"spending\", x: 20, y: 276, w: 43, h: 10, fill: \"tint\")"
+    },
+    {
+      "arrivedMS" : 16384,
+      "index" : 18,
+      "raw" : "text(on: \"spending\", x: 20, y: 312, text: \"Utilities · $140   Subscriptions · $95   Other · $75\", size: 12, tone: \"muted\")"
+    },
+    {
+      "arrivedMS" : 16686,
+      "index" : 19,
+      "raw" : "say(\"After rent, groceries and eating out were the next biggest costs.\")"
+    }
+  ],
+  "taskId" : "09",
+  "taskTitle" : "Spending",
+  "totalMS" : 16828,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9666,
+    "outputTokens" : 814,
+    "reasoningTokens" : 203
+  },
+  "visibleText" : "$2,930 total"
+}

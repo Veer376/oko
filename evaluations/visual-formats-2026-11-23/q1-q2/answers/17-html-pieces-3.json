@@ -1,0 +1,74 @@
+{
+  "blocks" : [
+    "say(\"A browser turns HTML into a page in a few stages.\")\nhtml(\"render\", \"\"\"\n<style>\n  .flow { display: grid; gap: 8px; }\n  .step { padding: 9px 12px; border-radius: 9px; background: var(--tint); }\n  .arrow { color: var(--secondary); text-align: center; line-height: 10px; }\n  .note { color: var(--secondary); margin-top: 8px; }\n</style>\n<div class=\"flow\">\n  <div class=\"step\" id=\"html\"><b>1. HTML</b> — describes the content and its structure</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"dom\"><b>2. DOM</b> — the browser builds a tree of page elements</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"style\"><b>3. CSS</b> — determines how those elements look</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"layout\"><b>4. Layout</b> — calculates each element’s size and position</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"pixels\"><b>5. Paint</b> — draws the result as pixels on your screen</div>\n</div>\n<div class=\"note\">JavaScript can change the content or styles, prompting the browser to update the page.</div>\n\"\"\")\nsay(\"HTML gives the browser the page’s structure.\")\nring(on: \"render\", at: \"#html\", label: \"Page structure\")\nsay(\"The browser builds a tree called the DOM, then applies CSS rules.\")\nring(on: \"render\", at: \"#dom\", label: \"DOM tree\")\nring(on: \"render\", at: \"#style\", label: \"CSS styles\")\nsay(\"It works out where everything goes, then paints the final pixels.\")\nring(on: \"render\", at: \"#layout\", label: \"Size and position\")\nring(on: \"render\", at: \"#pixels\", label: \"Drawn on screen\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 3874,
+  "format" : "html-pieces",
+  "fullText" : "HTML to pixels\n\n```oko\nsay(\"A browser turns HTML into a page in a few stages.\")\nhtml(\"render\", \"\"\"\n<style>\n  .flow { display: grid; gap: 8px; }\n  .step { padding: 9px 12px; border-radius: 9px; background: var(--tint); }\n  .arrow { color: var(--secondary); text-align: center; line-height: 10px; }\n  .note { color: var(--secondary); margin-top: 8px; }\n</style>\n<div class=\"flow\">\n  <div class=\"step\" id=\"html\"><b>1. HTML</b> — describes the content and its structure</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"dom\"><b>2. DOM</b> — the browser builds a tree of page elements</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"style\"><b>3. CSS</b> — determines how those elements look</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"layout\"><b>4. Layout</b> — calculates each element’s size and position</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"pixels\"><b>5. Paint</b> — draws the result as pixels on your screen</div>\n</div>\n<div class=\"note\">JavaScript can change the content or styles, prompting the browser to update the page.</div>\n\"\"\")\nsay(\"HTML gives the browser the page’s structure.\")\nring(on: \"render\", at: \"#html\", label: \"Page structure\")\nsay(\"The browser builds a tree called the DOM, then applies CSS rules.\")\nring(on: \"render\", at: \"#dom\", label: \"DOM tree\")\nring(on: \"render\", at: \"#style\", label: \"CSS styles\")\nsay(\"It works out where everything goes, then paints the final pixels.\")\nring(on: \"render\", at: \"#layout\", label: \"Size and position\")\nring(on: \"render\", at: \"#pixels\", label: \"Drawn on screen\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 4283,
+      "index" : 0,
+      "raw" : "say(\"A browser turns HTML into a page in a few stages.\")"
+    },
+    {
+      "arrivedMS" : 9889,
+      "index" : 1,
+      "raw" : "html(\"render\", \"\"\"\n<style>\n  .flow { display: grid; gap: 8px; }\n  .step { padding: 9px 12px; border-radius: 9px; background: var(--tint); }\n  .arrow { color: var(--secondary); text-align: center; line-height: 10px; }\n  .note { color: var(--secondary); margin-top: 8px; }\n</style>\n<div class=\"flow\">\n  <div class=\"step\" id=\"html\"><b>1. HTML</b> — describes the content and its structure</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"dom\"><b>2. DOM</b> — the browser builds a tree of page elements</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"style\"><b>3. CSS</b> — determines how those elements look</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"layout\"><b>4. Layout</b> — calculates each element’s size and position</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"pixels\"><b>5. Paint</b> — draws the result as pixels on your screen</div>\n</div>\n<div class=\"note\">JavaScript can change the content or styles, prompting the browser to update the page.</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 10127,
+      "index" : 2,
+      "raw" : "say(\"HTML gives the browser the page’s structure.\")"
+    },
+    {
+      "arrivedMS" : 10391,
+      "index" : 3,
+      "raw" : "ring(on: \"render\", at: \"#html\", label: \"Page structure\")"
+    },
+    {
+      "arrivedMS" : 10650,
+      "index" : 4,
+      "raw" : "say(\"The browser builds a tree called the DOM, then applies CSS rules.\")"
+    },
+    {
+      "arrivedMS" : 10990,
+      "index" : 5,
+      "raw" : "ring(on: \"render\", at: \"#dom\", label: \"DOM tree\")"
+    },
+    {
+      "arrivedMS" : 11362,
+      "index" : 6,
+      "raw" : "ring(on: \"render\", at: \"#style\", label: \"CSS styles\")"
+    },
+    {
+      "arrivedMS" : 11612,
+      "index" : 7,
+      "raw" : "say(\"It works out where everything goes, then paints the final pixels.\")"
+    },
+    {
+      "arrivedMS" : 11868,
+      "index" : 8,
+      "raw" : "ring(on: \"render\", at: \"#layout\", label: \"Size and position\")"
+    },
+    {
+      "arrivedMS" : 12163,
+      "index" : 9,
+      "raw" : "ring(on: \"render\", at: \"#pixels\", label: \"Drawn on screen\")"
+    }
+  ],
+  "taskId" : "17",
+  "taskTitle" : "How HTML renders",
+  "totalMS" : 12219,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9423,
+    "outputTokens" : 603,
+    "reasoningTokens" : 124
+  },
+  "visibleText" : "HTML to pixels"
+}

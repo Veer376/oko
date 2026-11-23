@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2089,
+  "format" : "html-pieces",
+  "fullText" : "**MacBook Pro**\n\nFor video editing, the Pro’s stronger M4 Pro chip, more GPU cores, extra memory, and cooling fan make it the better fit for longer or demanding projects. The Air is a good value for lighter edits, but it has less headroom; choose it if portability and saving $1,000 matter more.",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+
+  ],
+  "taskId" : "05",
+  "taskTitle" : "A comparison",
+  "totalMS" : 3297,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9531,
+    "outputTokens" : 73,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "**MacBook Pro**\n\nFor video editing, the Pro’s stronger M4 Pro chip, more GPU cores, extra memory, and cooling fan make it the better fit for longer or demanding projects. The Air is a good value for lighter edits, but it has less headroom; choose it if portability and saving $1,000 matter more."
+}

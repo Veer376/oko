@@ -1,0 +1,74 @@
+{
+  "blocks" : [
+    "say(\"A request first reaches the CDN, which can serve a cached response right away.\")\nsvg(\"cdn-cache-flow\", \"\"\"\n<svg viewBox=\"0 0 420 440\">\n  <defs>\n    <marker id=\"arrow\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\">\n      <path d=\"M0,0 L8,4 L0,8 Z\" fill=\"var(--secondary)\"/>\n    </marker>\n  </defs>\n  <g font-family=\"sans-serif\">\n    <g id=\"cdn\"><rect x=\"145\" y=\"18\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"44\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">CDN</text></g>\n    <g id=\"lb\"><rect x=\"145\" y=\"92\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"118\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">Load balancer</text></g>\n    <g id=\"api\"><rect x=\"145\" y=\"166\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"192\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">API server</text></g>\n    <g id=\"redis\"><rect x=\"145\" y=\"240\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"266\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">Redis cache</text></g>\n    <g id=\"db\"><rect x=\"145\" y=\"350\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"376\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">Database</text></g>\n    <g stroke=\"var(--secondary)\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#arrow)\">\n      <path d=\"M210 60 V88\"/><path d=\"M210 134 V162\"/><path d=\"M210 208 V236\"/>\n      <path d=\"M210 282 V346\"/><path d=\"M145 261 H65 V187 H140\"/>\n      <path d=\"M275 187 H355 V39 H280\"/>\n      <path d=\"M145 187 H52 V39 H140\"/>\n      <path d=\"M275 261 H368 V39 H280\"/>\n    </g>\n    <g font-size=\"11\" fill=\"var(--secondary)\">\n      <text x=\"59\" y=\"28\">CDN hit: respond</text>\n      <text x=\"289\" y=\"30\">cache hit: respond</text>\n      <text x=\"284\" y=\"307\">miss: query</text>\n      <text x=\"69\" y=\"156\">response</text>\n      <text x=\"282\" y=\"160\">response</text>\n    </g>\n    <g font-size=\"11\" fill=\"var(--text)\">\n      <text x=\"287\" y=\"70\">CDN miss</text>\n      <text x=\"287\" y=\"220\">Redis miss</text>\n      <text x=\"287\" y=\"237\">DB result → Redis</text>\n    </g>\n  </g>\n</svg>\n\"\"\")\nsay(\"On a CDN miss, the load balancer picks an API server, which checks Redis.\")\nhighlight(on: \"cdn-cache-flow\", at: \"#lb\")\nhighlight(on: \"cdn-cache-flow\", at: \"#api\")\nhighlight(on: \"cdn-cache-flow\", at: \"#redis\")\nsay(\"A Redis hit returns the data. On a miss, the API reads the database, fills Redis, then responds.\")\nhighlight(on: \"cdn-cache-flow\", at: \"#db\")\nsay(\"The response travels back through the API and load balancer; the CDN may cache it for later.\")\nring(on: \"cdn-cache-flow\", at: \"#cdn\", label: \"CDN hit responds\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2385,
+  "format" : "svg",
+  "fullText" : "Here’s the request flow.\n\n```oko\nsay(\"A request first reaches the CDN, which can serve a cached response right away.\")\nsvg(\"cdn-cache-flow\", \"\"\"\n<svg viewBox=\"0 0 420 440\">\n  <defs>\n    <marker id=\"arrow\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\">\n      <path d=\"M0,0 L8,4 L0,8 Z\" fill=\"var(--secondary)\"/>\n    </marker>\n  </defs>\n  <g font-family=\"sans-serif\">\n    <g id=\"cdn\"><rect x=\"145\" y=\"18\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"44\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">CDN</text></g>\n    <g id=\"lb\"><rect x=\"145\" y=\"92\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"118\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">Load balancer</text></g>\n    <g id=\"api\"><rect x=\"145\" y=\"166\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"192\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">API server</text></g>\n    <g id=\"redis\"><rect x=\"145\" y=\"240\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"266\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">Redis cache</text></g>\n    <g id=\"db\"><rect x=\"145\" y=\"350\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"376\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">Database</text></g>\n    <g stroke=\"var(--secondary)\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#arrow)\">\n      <path d=\"M210 60 V88\"/><path d=\"M210 134 V162\"/><path d=\"M210 208 V236\"/>\n      <path d=\"M210 282 V346\"/><path d=\"M145 261 H65 V187 H140\"/>\n      <path d=\"M275 187 H355 V39 H280\"/>\n      <path d=\"M145 187 H52 V39 H140\"/>\n      <path d=\"M275 261 H368 V39 H280\"/>\n    </g>\n    <g font-size=\"11\" fill=\"var(--secondary)\">\n      <text x=\"59\" y=\"28\">CDN hit: respond</text>\n      <text x=\"289\" y=\"30\">cache hit: respond</text>\n      <text x=\"284\" y=\"307\">miss: query</text>\n      <text x=\"69\" y=\"156\">response</text>\n      <text x=\"282\" y=\"160\">response</text>\n    </g>\n    <g font-size=\"11\" fill=\"var(--text)\">\n      <text x=\"287\" y=\"70\">CDN miss</text>\n      <text x=\"287\" y=\"220\">Redis miss</text>\n      <text x=\"287\" y=\"237\">DB result → Redis</text>\n    </g>\n  </g>\n</svg>\n\"\"\")\nsay(\"On a CDN miss, the load balancer picks an API server, which checks Redis.\")\nhighlight(on: \"cdn-cache-flow\", at: \"#lb\")\nhighlight(on: \"cdn-cache-flow\", at: \"#api\")\nhighlight(on: \"cdn-cache-flow\", at: \"#redis\")\nsay(\"A Redis hit returns the data. On a miss, the API reads the database, fills Redis, then responds.\")\nhighlight(on: \"cdn-cache-flow\", at: \"#db\")\nsay(\"The response travels back through the API and load balancer; the CDN may cache it for later.\")\nring(on: \"cdn-cache-flow\", at: \"#cdn\", label: \"CDN hit responds\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 2728,
+      "index" : 0,
+      "raw" : "say(\"A request first reaches the CDN, which can serve a cached response right away.\")"
+    },
+    {
+      "arrivedMS" : 16331,
+      "index" : 1,
+      "raw" : "svg(\"cdn-cache-flow\", \"\"\"\n<svg viewBox=\"0 0 420 440\">\n  <defs>\n    <marker id=\"arrow\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\">\n      <path d=\"M0,0 L8,4 L0,8 Z\" fill=\"var(--secondary)\"/>\n    </marker>\n  </defs>\n  <g font-family=\"sans-serif\">\n    <g id=\"cdn\"><rect x=\"145\" y=\"18\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"44\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">CDN</text></g>\n    <g id=\"lb\"><rect x=\"145\" y=\"92\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"118\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">Load balancer</text></g>\n    <g id=\"api\"><rect x=\"145\" y=\"166\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"192\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">API server</text></g>\n    <g id=\"redis\"><rect x=\"145\" y=\"240\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"266\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">Redis cache</text></g>\n    <g id=\"db\"><rect x=\"145\" y=\"350\" width=\"130\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n      <text x=\"210\" y=\"376\" text-anchor=\"middle\" font-size=\"14\" fill=\"var(--text)\">Database</text></g>\n    <g stroke=\"var(--secondary)\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#arrow)\">\n      <path d=\"M210 60 V88\"/><path d=\"M210 134 V162\"/><path d=\"M210 208 V236\"/>\n      <path d=\"M210 282 V346\"/><path d=\"M145 261 H65 V187 H140\"/>\n      <path d=\"M275 187 H355 V39 H280\"/>\n      <path d=\"M145 187 H52 V39 H140\"/>\n      <path d=\"M275 261 H368 V39 H280\"/>\n    </g>\n    <g font-size=\"11\" fill=\"var(--secondary)\">\n      <text x=\"59\" y=\"28\">CDN hit: respond</text>\n      <text x=\"289\" y=\"30\">cache hit: respond</text>\n      <text x=\"284\" y=\"307\">miss: query</text>\n      <text x=\"69\" y=\"156\">response</text>\n      <text x=\"282\" y=\"160\">response</text>\n    </g>\n    <g font-size=\"11\" fill=\"var(--text)\">\n      <text x=\"287\" y=\"70\">CDN miss</text>\n      <text x=\"287\" y=\"220\">Redis miss</text>\n      <text x=\"287\" y=\"237\">DB result → Redis</text>\n    </g>\n  </g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 16724,
+      "index" : 2,
+      "raw" : "say(\"On a CDN miss, the load balancer picks an API server, which checks Redis.\")"
+    },
+    {
+      "arrivedMS" : 16897,
+      "index" : 3,
+      "raw" : "highlight(on: \"cdn-cache-flow\", at: \"#lb\")"
+    },
+    {
+      "arrivedMS" : 17093,
+      "index" : 4,
+      "raw" : "highlight(on: \"cdn-cache-flow\", at: \"#api\")"
+    },
+    {
+      "arrivedMS" : 17408,
+      "index" : 5,
+      "raw" : "highlight(on: \"cdn-cache-flow\", at: \"#redis\")"
+    },
+    {
+      "arrivedMS" : 17899,
+      "index" : 6,
+      "raw" : "say(\"A Redis hit returns the data. On a miss, the API reads the database, fills Redis, then responds.\")"
+    },
+    {
+      "arrivedMS" : 18198,
+      "index" : 7,
+      "raw" : "highlight(on: \"cdn-cache-flow\", at: \"#db\")"
+    },
+    {
+      "arrivedMS" : 18609,
+      "index" : 8,
+      "raw" : "say(\"The response travels back through the API and load balancer; the CDN may cache it for later.\")"
+    },
+    {
+      "arrivedMS" : 18916,
+      "index" : 9,
+      "raw" : "ring(on: \"cdn-cache-flow\", at: \"#cdn\", label: \"CDN hit responds\")"
+    }
+  ],
+  "taskId" : "25",
+  "taskTitle" : "Cache hit vs miss flow",
+  "totalMS" : 19096,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9569,
+    "outputTokens" : 938,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Here’s the request flow."
+}

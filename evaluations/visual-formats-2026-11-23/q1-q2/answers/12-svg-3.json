@@ -1,0 +1,54 @@
+{
+  "blocks" : [
+    "say(\"DNS turns a website name into the numerical address computers use to find it.\")\nsvg(\"dns\", \"\"\"\n<svg viewBox=\"0 0 420 270\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Finding a website</text>\n  <g id=\"request\">\n    <rect x=\"18\" y=\"52\" width=\"384\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"82\" font-size=\"13\" fill=\"var(--text)\">You enter: example.com</text>\n  </g>\n  <path d=\"M210 101 L210 123\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <g id=\"lookup\">\n    <rect x=\"18\" y=\"126\" width=\"384\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"156\" font-size=\"13\" fill=\"var(--text)\">DNS looks up its IP address</text>\n  </g>\n  <path d=\"M210 175 L210 197\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <g id=\"connect\">\n    <rect x=\"18\" y=\"200\" width=\"384\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"230\" font-size=\"13\" fill=\"var(--text)\">Your browser connects to that server</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"It’s like asking for a contact’s number before making the call.\")\nhighlight(on: \"dns\", at: \"#lookup\")\nsay(\"Once found, the address is often cached, so the lookup may not need repeating.\")\nhighlight(on: \"dns\", at: \"#connect\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2229,
+  "format" : "svg",
+  "fullText" : "DNS is the internet’s phonebook.\n\n```oko\nsay(\"DNS turns a website name into the numerical address computers use to find it.\")\nsvg(\"dns\", \"\"\"\n<svg viewBox=\"0 0 420 270\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Finding a website</text>\n  <g id=\"request\">\n    <rect x=\"18\" y=\"52\" width=\"384\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"82\" font-size=\"13\" fill=\"var(--text)\">You enter: example.com</text>\n  </g>\n  <path d=\"M210 101 L210 123\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <g id=\"lookup\">\n    <rect x=\"18\" y=\"126\" width=\"384\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"156\" font-size=\"13\" fill=\"var(--text)\">DNS looks up its IP address</text>\n  </g>\n  <path d=\"M210 175 L210 197\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <g id=\"connect\">\n    <rect x=\"18\" y=\"200\" width=\"384\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"230\" font-size=\"13\" fill=\"var(--text)\">Your browser connects to that server</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"It’s like asking for a contact’s number before making the call.\")\nhighlight(on: \"dns\", at: \"#lookup\")\nsay(\"Once found, the address is often cached, so the lookup may not need repeating.\")\nhighlight(on: \"dns\", at: \"#connect\")\n```\n\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 2778,
+      "index" : 0,
+      "raw" : "say(\"DNS turns a website name into the numerical address computers use to find it.\")"
+    },
+    {
+      "arrivedMS" : 8628,
+      "index" : 1,
+      "raw" : "svg(\"dns\", \"\"\"\n<svg viewBox=\"0 0 420 270\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Finding a website</text>\n  <g id=\"request\">\n    <rect x=\"18\" y=\"52\" width=\"384\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"82\" font-size=\"13\" fill=\"var(--text)\">You enter: example.com</text>\n  </g>\n  <path d=\"M210 101 L210 123\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <g id=\"lookup\">\n    <rect x=\"18\" y=\"126\" width=\"384\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"156\" font-size=\"13\" fill=\"var(--text)\">DNS looks up its IP address</text>\n  </g>\n  <path d=\"M210 175 L210 197\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <g id=\"connect\">\n    <rect x=\"18\" y=\"200\" width=\"384\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"230\" font-size=\"13\" fill=\"var(--text)\">Your browser connects to that server</text>\n  </g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 8845,
+      "index" : 2,
+      "raw" : "say(\"It’s like asking for a contact’s number before making the call.\")"
+    },
+    {
+      "arrivedMS" : 8914,
+      "index" : 3,
+      "raw" : "highlight(on: \"dns\", at: \"#lookup\")"
+    },
+    {
+      "arrivedMS" : 9266,
+      "index" : 4,
+      "raw" : "say(\"Once found, the address is often cached, so the lookup may not need repeating.\")"
+    },
+    {
+      "arrivedMS" : 9503,
+      "index" : 5,
+      "raw" : "highlight(on: \"dns\", at: \"#connect\")"
+    }
+  ],
+  "taskId" : "12",
+  "taskTitle" : "How it works",
+  "totalMS" : 9878,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9544,
+    "outputTokens" : 415,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "DNS is the internet’s phonebook."
+}

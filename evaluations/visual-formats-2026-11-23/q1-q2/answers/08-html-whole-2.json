@@ -1,0 +1,54 @@
+{
+  "blocks" : [
+    "say(\"Gold fell from your July purchase price of 3,200 dollars an ounce to 2,600 in November.\")\nhtml(\"gold\", \"\"\"\n<style>\n  .title{font-size:15px;font-weight:600;margin:0 0 8px}\n  .sub{color:var(--secondary);font-size:12px;margin-bottom:12px}\n  .stats{display:flex;gap:8px;margin-bottom:14px}\n  .card{flex:1;background:var(--tint);border-radius:9px;padding:10px}\n  .label{font-size:11px;color:var(--secondary)}\n  .value{font-size:16px;font-weight:600;margin-top:4px}\n  .loss{color:var(--error)}\n  .chart{width:100%;height:175px}\n  .note{font-size:12px;color:var(--secondary);margin-top:8px;line-height:1.4}\n</style>\n<p class=\"title\">Gold · monthly close, USD/oz</p>\n<div class=\"sub\">Dec 2025–Nov 2026 · your buy: Jul 2026</div>\n<div class=\"stats\">\n  <div class=\"card\"><div class=\"label\">November close</div><div class=\"value\">$2,600</div></div>\n  <div class=\"card\"><div class=\"label\">Loss per oz</div><div class=\"value loss\">−$600 · −18.8%</div></div>\n</div>\n<svg class=\"chart\" viewBox=\"0 0 390 175\" role=\"img\" aria-label=\"Gold price chart\">\n  <line x1=\"34\" y1=\"22\" x2=\"382\" y2=\"22\" stroke=\"var(--line)\"/>\n  <line x1=\"34\" y1=\"82\" x2=\"382\" y2=\"82\" stroke=\"var(--line)\"/>\n  <line x1=\"34\" y1=\"142\" x2=\"382\" y2=\"142\" stroke=\"var(--line)\"/>\n  <text x=\"0\" y=\"26\" fill=\"var(--secondary)\" font-size=\"10\">$3,200</text>\n  <text x=\"0\" y=\"86\" fill=\"var(--secondary)\" font-size=\"10\">$2,750</text>\n  <text x=\"0\" y=\"146\" fill=\"var(--secondary)\" font-size=\"10\">$2,300</text>\n  <polyline points=\"36,141 67,149 98,132 129,113 160,81 191,56 222,38 253,22 284,47 315,66 346,86 377,102\" fill=\"none\" stroke=\"var(--text)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <circle cx=\"253\" cy=\"22\" r=\"5\" fill=\"var(--warning)\"/>\n  <circle cx=\"377\" cy=\"102\" r=\"5\" fill=\"var(--error)\"/>\n  <text x=\"239\" y=\"14\" fill=\"var(--secondary)\" font-size=\"10\">Buy</text>\n  <text x=\"350\" y=\"119\" fill=\"var(--secondary)\" font-size=\"10\">Nov</text>\n  <text x=\"34\" y=\"168\" fill=\"var(--secondary)\" font-size=\"10\">Dec ’25</text>\n  <text x=\"360\" y=\"168\" fill=\"var(--secondary)\" font-size=\"10\">Nov ’26</text>\n</svg>\n<p class=\"note\">“How far it could fall” can’t be reliably predicted from this history alone. For perspective, a return to the December 2025 close of $2,310 would be another 11.2% below November.</p>\n\"\"\")\nsay(\"Your loss is six hundred dollars per ounce, or about 18.8 percent, before fees or other costs.\")\nhighlight(on: \"gold\", at: \".stats\", label: \"Current loss\")\nsay(\"A return to the December close would mean another 11.2 percent down from November—but that’s a reference point, not a forecast.\")\nhighlight(on: \"gold\", at: \".note\", label: \"Downside reference\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1535,
+  "format" : "html-whole",
+  "fullText" : "Gold is down 18.8%.\n\n```oko\nsay(\"Gold fell from your July purchase price of 3,200 dollars an ounce to 2,600 in November.\")\nhtml(\"gold\", \"\"\"\n<style>\n  .title{font-size:15px;font-weight:600;margin:0 0 8px}\n  .sub{color:var(--secondary);font-size:12px;margin-bottom:12px}\n  .stats{display:flex;gap:8px;margin-bottom:14px}\n  .card{flex:1;background:var(--tint);border-radius:9px;padding:10px}\n  .label{font-size:11px;color:var(--secondary)}\n  .value{font-size:16px;font-weight:600;margin-top:4px}\n  .loss{color:var(--error)}\n  .chart{width:100%;height:175px}\n  .note{font-size:12px;color:var(--secondary);margin-top:8px;line-height:1.4}\n</style>\n<p class=\"title\">Gold · monthly close, USD/oz</p>\n<div class=\"sub\">Dec 2025–Nov 2026 · your buy: Jul 2026</div>\n<div class=\"stats\">\n  <div class=\"card\"><div class=\"label\">November close</div><div class=\"value\">$2,600</div></div>\n  <div class=\"card\"><div class=\"label\">Loss per oz</div><div class=\"value loss\">−$600 · −18.8%</div></div>\n</div>\n<svg class=\"chart\" viewBox=\"0 0 390 175\" role=\"img\" aria-label=\"Gold price chart\">\n  <line x1=\"34\" y1=\"22\" x2=\"382\" y2=\"22\" stroke=\"var(--line)\"/>\n  <line x1=\"34\" y1=\"82\" x2=\"382\" y2=\"82\" stroke=\"var(--line)\"/>\n  <line x1=\"34\" y1=\"142\" x2=\"382\" y2=\"142\" stroke=\"var(--line)\"/>\n  <text x=\"0\" y=\"26\" fill=\"var(--secondary)\" font-size=\"10\">$3,200</text>\n  <text x=\"0\" y=\"86\" fill=\"var(--secondary)\" font-size=\"10\">$2,750</text>\n  <text x=\"0\" y=\"146\" fill=\"var(--secondary)\" font-size=\"10\">$2,300</text>\n  <polyline points=\"36,141 67,149 98,132 129,113 160,81 191,56 222,38 253,22 284,47 315,66 346,86 377,102\" fill=\"none\" stroke=\"var(--text)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <circle cx=\"253\" cy=\"22\" r=\"5\" fill=\"var(--warning)\"/>\n  <circle cx=\"377\" cy=\"102\" r=\"5\" fill=\"var(--error)\"/>\n  <text x=\"239\" y=\"14\" fill=\"var(--secondary)\" font-size=\"10\">Buy</text>\n  <text x=\"350\" y=\"119\" fill=\"var(--secondary)\" font-size=\"10\">Nov</text>\n  <text x=\"34\" y=\"168\" fill=\"var(--secondary)\" font-size=\"10\">Dec ’25</text>\n  <text x=\"360\" y=\"168\" fill=\"var(--secondary)\" font-size=\"10\">Nov ’26</text>\n</svg>\n<p class=\"note\">“How far it could fall” can’t be reliably predicted from this history alone. For perspective, a return to the December 2025 close of $2,310 would be another 11.2% below November.</p>\n\"\"\")\nsay(\"Your loss is six hundred dollars per ounce, or about 18.8 percent, before fees or other costs.\")\nhighlight(on: \"gold\", at: \".stats\", label: \"Current loss\")\nsay(\"A return to the December close would mean another 11.2 percent down from November—but that’s a reference point, not a forecast.\")\nhighlight(on: \"gold\", at: \".note\", label: \"Downside reference\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 2280,
+      "index" : 0,
+      "raw" : "say(\"Gold fell from your July purchase price of 3,200 dollars an ounce to 2,600 in November.\")"
+    },
+    {
+      "arrivedMS" : 16626,
+      "index" : 1,
+      "raw" : "html(\"gold\", \"\"\"\n<style>\n  .title{font-size:15px;font-weight:600;margin:0 0 8px}\n  .sub{color:var(--secondary);font-size:12px;margin-bottom:12px}\n  .stats{display:flex;gap:8px;margin-bottom:14px}\n  .card{flex:1;background:var(--tint);border-radius:9px;padding:10px}\n  .label{font-size:11px;color:var(--secondary)}\n  .value{font-size:16px;font-weight:600;margin-top:4px}\n  .loss{color:var(--error)}\n  .chart{width:100%;height:175px}\n  .note{font-size:12px;color:var(--secondary);margin-top:8px;line-height:1.4}\n</style>\n<p class=\"title\">Gold · monthly close, USD/oz</p>\n<div class=\"sub\">Dec 2025–Nov 2026 · your buy: Jul 2026</div>\n<div class=\"stats\">\n  <div class=\"card\"><div class=\"label\">November close</div><div class=\"value\">$2,600</div></div>\n  <div class=\"card\"><div class=\"label\">Loss per oz</div><div class=\"value loss\">−$600 · −18.8%</div></div>\n</div>\n<svg class=\"chart\" viewBox=\"0 0 390 175\" role=\"img\" aria-label=\"Gold price chart\">\n  <line x1=\"34\" y1=\"22\" x2=\"382\" y2=\"22\" stroke=\"var(--line)\"/>\n  <line x1=\"34\" y1=\"82\" x2=\"382\" y2=\"82\" stroke=\"var(--line)\"/>\n  <line x1=\"34\" y1=\"142\" x2=\"382\" y2=\"142\" stroke=\"var(--line)\"/>\n  <text x=\"0\" y=\"26\" fill=\"var(--secondary)\" font-size=\"10\">$3,200</text>\n  <text x=\"0\" y=\"86\" fill=\"var(--secondary)\" font-size=\"10\">$2,750</text>\n  <text x=\"0\" y=\"146\" fill=\"var(--secondary)\" font-size=\"10\">$2,300</text>\n  <polyline points=\"36,141 67,149 98,132 129,113 160,81 191,56 222,38 253,22 284,47 315,66 346,86 377,102\" fill=\"none\" stroke=\"var(--text)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <circle cx=\"253\" cy=\"22\" r=\"5\" fill=\"var(--warning)\"/>\n  <circle cx=\"377\" cy=\"102\" r=\"5\" fill=\"var(--error)\"/>\n  <text x=\"239\" y=\"14\" fill=\"var(--secondary)\" font-size=\"10\">Buy</text>\n  <text x=\"350\" y=\"119\" fill=\"var(--secondary)\" font-size=\"10\">Nov</text>\n  <text x=\"34\" y=\"168\" fill=\"var(--secondary)\" font-size=\"10\">Dec ’25</text>\n  <text x=\"360\" y=\"168\" fill=\"var(--secondary)\" font-size=\"10\">Nov ’26</text>\n</svg>\n<p class=\"note\">“How far it could fall” can’t be reliably predicted from this history alone. For perspective, a return to the December 2025 close of $2,310 would be another 11.2% below November.</p>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 16982,
+      "index" : 2,
+      "raw" : "say(\"Your loss is six hundred dollars per ounce, or about 18.8 percent, before fees or other costs.\")"
+    },
+    {
+      "arrivedMS" : 17393,
+      "index" : 3,
+      "raw" : "highlight(on: \"gold\", at: \".stats\", label: \"Current loss\")"
+    },
+    {
+      "arrivedMS" : 17868,
+      "index" : 4,
+      "raw" : "say(\"A return to the December close would mean another 11.2 percent down from November—but that’s a reference point, not a forecast.\")"
+    },
+    {
+      "arrivedMS" : 18363,
+      "index" : 5,
+      "raw" : "highlight(on: \"gold\", at: \".note\", label: \"Downside reference\")"
+    }
+  ],
+  "taskId" : "08",
+  "taskTitle" : "Gold",
+  "totalMS" : 18553,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 9589,
+    "outputTokens" : 918,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Gold is down 18.8%."
+}

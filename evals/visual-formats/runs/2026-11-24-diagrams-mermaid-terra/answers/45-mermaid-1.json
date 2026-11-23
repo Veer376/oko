@@ -1,0 +1,114 @@
+{
+  "answerText" : "The bank declined it.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1749,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 1782,
+      "text" : " bank",
+      "type" : "text"
+    },
+    {
+      "ms" : 1782,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1782,
+      "text" : " declined",
+      "type" : "text"
+    },
+    {
+      "ms" : 1782,
+      "text" : " bank",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1788,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 1789,
+      "text" : " declined",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1808,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1809,
+      "text" : " it.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2148,
+      "raw" : "say(\"The checkout reached the bank, which declined the authorization for insufficient funds.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2535,
+      "raw" : "canvas(id: \"checkout\", title: \"Checkout failure\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4486,
+      "raw" : "diagram(on: \"checkout\", id: \"flow\", text: \"\"\"\nsequenceDiagram\n  participant Browser\n  participant API\n  participant Stripe\n  participant Bank\n  Browser->>API: Checkout $84.20\n  API->>Stripe: Create PaymentIntent\n  Stripe->>Bank: Authorize $84.20\n  Bank-->>Stripe: Declined: insufficient funds\n  Stripe-->>API: payment_intent.payment_failed\n  API-->>Browser: 402: Something went wrong\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4656,
+      "raw" : "say(\"The failure then propagated back to the browser, but the page only showed a generic error.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4801,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2148,
+  "firstTextMS" : 1749,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6912,
+      "inputTokens" : 8537,
+      "outputTokens" : 168,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-diagrams-mermaid-terra",
+  "task" : "45",
+  "totalMS" : 4857,
+  "usage" : {
+    "cachedInputTokens" : 6912,
+    "inputTokens" : 8537,
+    "outputTokens" : 168,
+    "reasoningTokens" : 0
+  }
+}

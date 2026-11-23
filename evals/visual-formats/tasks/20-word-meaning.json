@@ -1,0 +1,15 @@
+{
+  "id": "20",
+  "title": "Meaning on screen",
+  "say": "What does 'idempotent' mean here?",
+  "screen": "reading-page",
+  "given": [],
+  "needs": [
+    "screen"
+  ],
+  "good_answer": "Rings or highlights the word 'idempotent' on the article in the browser and gives a crisp one-line spoken explanation with a quick example (retrying a payment request won't charge twice). No panel.",
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

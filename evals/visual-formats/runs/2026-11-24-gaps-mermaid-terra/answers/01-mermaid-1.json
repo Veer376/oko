@@ -1,0 +1,45 @@
+{
+  "answerText" : "432.",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3603,
+      "text" : "432",
+      "type" : "text"
+    },
+    {
+      "ms" : 3604,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 3631,
+      "text" : "432.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 3603,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4352,
+      "inputTokens" : 8485,
+      "outputTokens" : 6,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-gaps-mermaid-terra",
+  "task" : "01",
+  "totalMS" : 3631,
+  "usage" : {
+    "cachedInputTokens" : 4352,
+    "inputTokens" : 8485,
+    "outputTokens" : 6,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"A complicated wave can be built by adding simple waves, each with its own frequency and strength.\")\nsvg(\"fourier\", \"\"\"\n<svg viewBox=\"0 0 420 440\">\n  <text x=\"20\" y=\"28\" font-size=\"16\" font-weight=\"600\" fill=\"var(--text)\">Fourier transform: time → frequency</text>\n  <g id=\"wave\">\n    <rect x=\"18\" y=\"44\" width=\"384\" height=\"78\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"68\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Start with the wave</text>\n    <text x=\"34\" y=\"92\" font-size=\"12\" fill=\"var(--secondary)\">A changing signal x(t): sound, light, or vibration</text>\n  </g>\n  <g id=\"equation\">\n    <rect x=\"18\" y=\"134\" width=\"384\" height=\"112\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"158\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Test for each frequency</text>\n    <text x=\"34\" y=\"186\" font-size=\"16\" fill=\"var(--text)\">X(f) = ∫ x(t) e⁻ⁱ²πᶠᵗ dt</text>\n    <text x=\"34\" y=\"213\" font-size=\"12\" fill=\"var(--secondary)\">Match against a rotating wave; sum the overlap.</text>\n    <text x=\"34\" y=\"231\" font-size=\"12\" fill=\"var(--secondary)\">Magnitude = how much; angle = phase (timing).</text>\n  </g>\n  <g id=\"reverse\">\n    <rect x=\"18\" y=\"258\" width=\"384\" height=\"58\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"282\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Rebuild the original</text>\n    <text x=\"34\" y=\"303\" font-size=\"12\" fill=\"var(--secondary)\">Add all frequency waves back together: inverse transform.</text>\n  </g>\n  <g id=\"uses\">\n    <rect x=\"18\" y=\"328\" width=\"384\" height=\"92\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"352\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Why it’s useful</text>\n    <text x=\"34\" y=\"376\" font-size=\"12\" fill=\"var(--secondary)\">Audio: equalizers, noise reduction, compression</text>\n    <text x=\"34\" y=\"395\" font-size=\"12\" fill=\"var(--secondary)\">Medicine: MRI; engineering: vibration analysis</text>\n    <text x=\"34\" y=\"414\" font-size=\"12\" fill=\"var(--secondary)\">Images: filtering, sharpening, and data compression</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"Here’s the key idea: compare the wave against a pure wave at every possible frequency.\")\nhighlight(on: \"fourier\", at: \"#equation\", label: \"Frequency match\")\nsay(\"The exponential is a compact rotating wave. The integral adds up how well it lines up with the signal; the result gives that frequency’s strength and phase.\")\nring(on: \"fourier\", at: \"#reverse\", label: \"Rebuild\")\nsay(\"Then the inverse transform adds those frequency components back together to recover the original wave.\")\nhighlight(on: \"fourier\", at: \"#uses\", label: \"Applications\")\nsay(\"That’s why Fourier methods help analyze sound, medical scans, vibrations, and images.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 4991,
+  "format" : "svg",
+  "fullText" : "A wave, many frequencies\n\n```oko\nsay(\"A complicated wave can be built by adding simple waves, each with its own frequency and strength.\")\nsvg(\"fourier\", \"\"\"\n<svg viewBox=\"0 0 420 440\">\n  <text x=\"20\" y=\"28\" font-size=\"16\" font-weight=\"600\" fill=\"var(--text)\">Fourier transform: time → frequency</text>\n  <g id=\"wave\">\n    <rect x=\"18\" y=\"44\" width=\"384\" height=\"78\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"68\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Start with the wave</text>\n    <text x=\"34\" y=\"92\" font-size=\"12\" fill=\"var(--secondary)\">A changing signal x(t): sound, light, or vibration</text>\n  </g>\n  <g id=\"equation\">\n    <rect x=\"18\" y=\"134\" width=\"384\" height=\"112\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"158\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Test for each frequency</text>\n    <text x=\"34\" y=\"186\" font-size=\"16\" fill=\"var(--text)\">X(f) = ∫ x(t) e⁻ⁱ²πᶠᵗ dt</text>\n    <text x=\"34\" y=\"213\" font-size=\"12\" fill=\"var(--secondary)\">Match against a rotating wave; sum the overlap.</text>\n    <text x=\"34\" y=\"231\" font-size=\"12\" fill=\"var(--secondary)\">Magnitude = how much; angle = phase (timing).</text>\n  </g>\n  <g id=\"reverse\">\n    <rect x=\"18\" y=\"258\" width=\"384\" height=\"58\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"282\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Rebuild the original</text>\n    <text x=\"34\" y=\"303\" font-size=\"12\" fill=\"var(--secondary)\">Add all frequency waves back together: inverse transform.</text>\n  </g>\n  <g id=\"uses\">\n    <rect x=\"18\" y=\"328\" width=\"384\" height=\"92\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"352\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Why it’s useful</text>\n    <text x=\"34\" y=\"376\" font-size=\"12\" fill=\"var(--secondary)\">Audio: equalizers, noise reduction, compression</text>\n    <text x=\"34\" y=\"395\" font-size=\"12\" fill=\"var(--secondary)\">Medicine: MRI; engineering: vibration analysis</text>\n    <text x=\"34\" y=\"414\" font-size=\"12\" fill=\"var(--secondary)\">Images: filtering, sharpening, and data compression</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"Here’s the key idea: compare the wave against a pure wave at every possible frequency.\")\nhighlight(on: \"fourier\", at: \"#equation\", label: \"Frequency match\")\nsay(\"The exponential is a compact rotating wave. The integral adds up how well it lines up with the signal; the result gives that frequency’s strength and phase.\")\nring(on: \"fourier\", at: \"#reverse\", label: \"Rebuild\")\nsay(\"Then the inverse transform adds those frequency components back together to recover the original wave.\")\nhighlight(on: \"fourier\", at: \"#uses\", label: \"Applications\")\nsay(\"That’s why Fourier methods help analyze sound, medical scans, vibrations, and images.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 5525,
+      "index" : 0,
+      "raw" : "say(\"A complicated wave can be built by adding simple waves, each with its own frequency and strength.\")"
+    },
+    {
+      "arrivedMS" : 17097,
+      "index" : 1,
+      "raw" : "svg(\"fourier\", \"\"\"\n<svg viewBox=\"0 0 420 440\">\n  <text x=\"20\" y=\"28\" font-size=\"16\" font-weight=\"600\" fill=\"var(--text)\">Fourier transform: time → frequency</text>\n  <g id=\"wave\">\n    <rect x=\"18\" y=\"44\" width=\"384\" height=\"78\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"68\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Start with the wave</text>\n    <text x=\"34\" y=\"92\" font-size=\"12\" fill=\"var(--secondary)\">A changing signal x(t): sound, light, or vibration</text>\n  </g>\n  <g id=\"equation\">\n    <rect x=\"18\" y=\"134\" width=\"384\" height=\"112\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"158\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Test for each frequency</text>\n    <text x=\"34\" y=\"186\" font-size=\"16\" fill=\"var(--text)\">X(f) = ∫ x(t) e⁻ⁱ²πᶠᵗ dt</text>\n    <text x=\"34\" y=\"213\" font-size=\"12\" fill=\"var(--secondary)\">Match against a rotating wave; sum the overlap.</text>\n    <text x=\"34\" y=\"231\" font-size=\"12\" fill=\"var(--secondary)\">Magnitude = how much; angle = phase (timing).</text>\n  </g>\n  <g id=\"reverse\">\n    <rect x=\"18\" y=\"258\" width=\"384\" height=\"58\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"282\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Rebuild the original</text>\n    <text x=\"34\" y=\"303\" font-size=\"12\" fill=\"var(--secondary)\">Add all frequency waves back together: inverse transform.</text>\n  </g>\n  <g id=\"uses\">\n    <rect x=\"18\" y=\"328\" width=\"384\" height=\"92\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"34\" y=\"352\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Why it’s useful</text>\n    <text x=\"34\" y=\"376\" font-size=\"12\" fill=\"var(--secondary)\">Audio: equalizers, noise reduction, compression</text>\n    <text x=\"34\" y=\"395\" font-size=\"12\" fill=\"var(--secondary)\">Medicine: MRI; engineering: vibration analysis</text>\n    <text x=\"34\" y=\"414\" font-size=\"12\" fill=\"var(--secondary)\">Images: filtering, sharpening, and data compression</text>\n  </g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 17342,
+      "index" : 2,
+      "raw" : "say(\"Here’s the key idea: compare the wave against a pure wave at every possible frequency.\")"
+    },
+    {
+      "arrivedMS" : 17702,
+      "index" : 3,
+      "raw" : "highlight(on: \"fourier\", at: \"#equation\", label: \"Frequency match\")"
+    },
+    {
+      "arrivedMS" : 18352,
+      "index" : 4,
+      "raw" : "say(\"The exponential is a compact rotating wave. The integral adds up how well it lines up with the signal; the result gives that frequency’s strength and phase.\")"
+    },
+    {
+      "arrivedMS" : 19123,
+      "index" : 5,
+      "raw" : "ring(on: \"fourier\", at: \"#reverse\", label: \"Rebuild\")"
+    },
+    {
+      "arrivedMS" : 19128,
+      "index" : 6,
+      "raw" : "say(\"Then the inverse transform adds those frequency components back together to recover the original wave.\")"
+    },
+    {
+      "arrivedMS" : 19438,
+      "index" : 7,
+      "raw" : "highlight(on: \"fourier\", at: \"#uses\", label: \"Applications\")"
+    },
+    {
+      "arrivedMS" : 19850,
+      "index" : 8,
+      "raw" : "say(\"That’s why Fourier methods help analyze sound, medical scans, vibrations, and images.\")"
+    }
+  ],
+  "taskId" : "23",
+  "taskTitle" : "Fourier transform",
+  "totalMS" : 20363,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9560,
+    "outputTokens" : 1003,
+    "reasoningTokens" : 166
+  },
+  "visibleText" : "A wave, many frequencies"
+}

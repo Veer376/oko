@@ -1,0 +1,44 @@
+{
+  "blocks" : [
+    "say(\"You spent two thousand nine hundred thirty dollars in November.\")\nsvg(\"spending\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">November spending · $2,930</text>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"20\" y=\"62\">Rent</text><text x=\"20\" y=\"92\">Groceries</text>\n    <text x=\"20\" y=\"122\">Eating out</text><text x=\"20\" y=\"152\">Shopping</text>\n    <text x=\"20\" y=\"182\">Transport</text><text x=\"20\" y=\"212\">Utilities</text>\n    <text x=\"20\" y=\"242\">Subscriptions</text><text x=\"20\" y=\"272\">Other</text>\n  </g>\n  <g fill=\"var(--tint)\">\n    <rect x=\"120\" y=\"48\" width=\"220\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"78\" width=\"64\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"108\" width=\"47\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"138\" width=\"40\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"168\" width=\"27\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"198\" width=\"21\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"228\" width=\"14\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"258\" width=\"11\" height=\"18\" rx=\"5\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--text)\">\n    <text x=\"350\" y=\"62\">$1,450</text><text x=\"194\" y=\"92\">$420</text>\n    <text x=\"177\" y=\"122\">$310</text><text x=\"170\" y=\"152\">$260</text>\n    <text x=\"157\" y=\"182\">$180</text><text x=\"151\" y=\"212\">$140</text>\n    <text x=\"144\" y=\"242\">$95</text><text x=\"141\" y=\"272\">$75</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"Rent was your largest expense at one thousand four hundred fifty dollars.\")\nring(on: \"spending\", at: \"#\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 4044,
+  "format" : "svg",
+  "fullText" : "$2,930 total\n\nRent was the biggest expense, just under half your spending. Here’s the breakdown.\n\n```oko\nsay(\"You spent two thousand nine hundred thirty dollars in November.\")\nsvg(\"spending\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">November spending · $2,930</text>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"20\" y=\"62\">Rent</text><text x=\"20\" y=\"92\">Groceries</text>\n    <text x=\"20\" y=\"122\">Eating out</text><text x=\"20\" y=\"152\">Shopping</text>\n    <text x=\"20\" y=\"182\">Transport</text><text x=\"20\" y=\"212\">Utilities</text>\n    <text x=\"20\" y=\"242\">Subscriptions</text><text x=\"20\" y=\"272\">Other</text>\n  </g>\n  <g fill=\"var(--tint)\">\n    <rect x=\"120\" y=\"48\" width=\"220\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"78\" width=\"64\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"108\" width=\"47\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"138\" width=\"40\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"168\" width=\"27\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"198\" width=\"21\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"228\" width=\"14\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"258\" width=\"11\" height=\"18\" rx=\"5\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--text)\">\n    <text x=\"350\" y=\"62\">$1,450</text><text x=\"194\" y=\"92\">$420</text>\n    <text x=\"177\" y=\"122\">$310</text><text x=\"170\" y=\"152\">$260</text>\n    <text x=\"157\" y=\"182\">$180</text><text x=\"151\" y=\"212\">$140</text>\n    <text x=\"144\" y=\"242\">$95</text><text x=\"141\" y=\"272\">$75</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"Rent was your largest expense at one thousand four hundred fifty dollars.\")\nring(on: \"spending\", at: \"#\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 4479,
+      "index" : 0,
+      "raw" : "say(\"You spent two thousand nine hundred thirty dollars in November.\")"
+    },
+    {
+      "arrivedMS" : 15356,
+      "index" : 1,
+      "raw" : "svg(\"spending\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">November spending · $2,930</text>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"20\" y=\"62\">Rent</text><text x=\"20\" y=\"92\">Groceries</text>\n    <text x=\"20\" y=\"122\">Eating out</text><text x=\"20\" y=\"152\">Shopping</text>\n    <text x=\"20\" y=\"182\">Transport</text><text x=\"20\" y=\"212\">Utilities</text>\n    <text x=\"20\" y=\"242\">Subscriptions</text><text x=\"20\" y=\"272\">Other</text>\n  </g>\n  <g fill=\"var(--tint)\">\n    <rect x=\"120\" y=\"48\" width=\"220\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"78\" width=\"64\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"108\" width=\"47\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"138\" width=\"40\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"168\" width=\"27\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"198\" width=\"21\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"228\" width=\"14\" height=\"18\" rx=\"5\"/>\n    <rect x=\"120\" y=\"258\" width=\"11\" height=\"18\" rx=\"5\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--text)\">\n    <text x=\"350\" y=\"62\">$1,450</text><text x=\"194\" y=\"92\">$420</text>\n    <text x=\"177\" y=\"122\">$310</text><text x=\"170\" y=\"152\">$260</text>\n    <text x=\"157\" y=\"182\">$180</text><text x=\"151\" y=\"212\">$140</text>\n    <text x=\"144\" y=\"242\">$95</text><text x=\"141\" y=\"272\">$75</text>\n  </g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 15429,
+      "index" : 2,
+      "raw" : "say(\"Rent was your largest expense at one thousand four hundred fifty dollars.\")"
+    },
+    {
+      "arrivedMS" : 15431,
+      "index" : 3,
+      "raw" : "ring(on: \"spending\", at: \"#\")"
+    }
+  ],
+  "taskId" : "09",
+  "taskTitle" : "Spending",
+  "totalMS" : 15437,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9606,
+    "outputTokens" : 706,
+    "reasoningTokens" : 111
+  },
+  "visibleText" : "$2,930 total\n\nRent was the biggest expense, just under half your spending. Here’s the breakdown."
+}

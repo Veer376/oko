@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1919,
+  "format" : "collective",
+  "fullText" : "India overtook China around 2023.\n\nFrom 1975 to 2025, India’s population grew from 0.62 to 1.46 billion—an increase of 0.84 billion. China grew from 0.92 to about 1.41 billion, then edged down after peaking around 2020. India was smaller in 1975, nearly caught up by 2020, and is now slightly larger.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "11",
+  "taskTitle" : "Two series",
+  "totalMS" : 3617,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9544,
+    "outputTokens" : 95,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "India overtook China around 2023.\n\nFrom 1975 to 2025, India’s population grew from 0.62 to 1.46 billion—an increase of 0.84 billion. China grew from 0.92 to about 1.41 billion, then edged down after peaking around 2020. India was smaller in 1975, nearly caught up by 2020, and is now slightly larger."
+}

@@ -1,0 +1,236 @@
+{
+  "version": "canvas-1",
+  "about": "The functions the model can write in an oko block, with every argument and allowed value. docs/oko-alive/canvas.md explains what each one means. The renderer, the eval runner and the native port all read this table.",
+  "classes": {
+    "text": ["title", "small", "mono", "bold"],
+    "tone": ["muted", "accent", "success", "warning", "danger"],
+    "card": ["outline", "plain"],
+    "stroke": ["dashed", "dotted", "smooth"],
+    "screen": ["pill", "plain"]
+  },
+  "types": {
+    "string": "Text in quotes, or in triple quotes for several lines.",
+    "markdown": "Markdown text: paragraphs, lists, tables, code, **bold**, $math$. In the html-words format, an HTML fragment instead.",
+    "number": "A number.",
+    "bool": "true or false.",
+    "numbers": "A flat list of numbers, such as [x1, y1, x2, y2].",
+    "strings": "A list of strings, such as [\"~/a.pdf\", \"~/b.pdf\"].",
+    "id": "A short word: letters, digits, - and _. No dots or colons.",
+    "canvas": "The id of a canvas.",
+    "surface": "The id of a canvas, or the name of a chart for a level line. Leave it out for the screen.",
+    "name": "canvas.part, or canvas.part:words for something inside a part.",
+    "end": "A point [x, y] on the surface named by on, or a name.",
+    "class": "One or more class names separated by spaces."
+  },
+  "functions": {
+    "say": {"role": "speech", "args": {"text": {"type": "string", "required": true, "positional": true}}},
+    "canvas": {
+      "role": "container",
+      "args": {
+        "id": {"type": "id", "required": true},
+        "title": {"type": "string", "required": true},
+        "w": {"type": "number", "min": 320, "max": 640, "default": 420},
+        "keep": {"type": "bool", "default": false}
+      }
+    },
+    "card": {
+      "role": "part",
+      "args": {
+        "on": {"type": "canvas", "required": true},
+        "id": {"type": "id"},
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "w": {"type": "number"},
+        "h": {"type": "number"},
+        "text": {"type": "markdown", "required": true},
+        "class": {"type": "class", "classes": ["text", "tone", "card"]}
+      },
+      "together": [["x", "y"]]
+    },
+    "diagram": {
+      "role": "part",
+      "formats": ["mermaid"],
+      "about": "Mermaid source (flowchart, sequenceDiagram, gantt, mindmap, stateDiagram-v2, erDiagram…). Oko lays it out and styles it.",
+      "args": {
+        "on": {"type": "canvas", "required": true},
+        "id": {"type": "id"},
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "w": {"type": "number"},
+        "text": {"type": "string", "required": true}
+      },
+      "together": [["x", "y"]]
+    },
+    "add": {
+      "role": "part",
+      "args": {"to": {"type": "name", "required": true}, "text": {"type": "markdown", "required": true}}
+    },
+    "chart": {
+      "role": "part",
+      "args": {
+        "on": {"type": "canvas", "required": true},
+        "id": {"type": "id"},
+        "kind": {"type": "string", "required": true, "values": ["bar", "line"]},
+        "rows": {"type": "string", "required": true},
+        "title": {"type": "string"},
+        "unit": {"type": "string"},
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "w": {"type": "number"},
+        "h": {"type": "number"},
+        "class": {"type": "class", "classes": ["tone"]}
+      },
+      "together": [["x", "y"]]
+    },
+    "circle": {
+      "role": "part",
+      "args": {
+        "on": {"type": "canvas", "required": true},
+        "id": {"type": "id"},
+        "x": {"type": "number", "required": true},
+        "y": {"type": "number", "required": true},
+        "r": {"type": "number", "required": true},
+        "text": {"type": "string"},
+        "class": {"type": "class", "classes": ["text", "tone", "card"]}
+      }
+    },
+    "text": {
+      "role": "drawing",
+      "args": {
+        "on": {"type": "canvas"},
+        "id": {"type": "id"},
+        "x": {"type": "number", "required": true},
+        "y": {"type": "number", "required": true},
+        "text": {"type": "string", "required": true},
+        "align": {"type": "string", "values": ["left", "center", "right"], "default": "left"},
+        "class": {"type": "class", "classes": ["text", "tone", "screen"]}
+      }
+    },
+    "line": {
+      "role": "drawing",
+      "args": {
+        "on": {"type": "surface"},
+        "from": {"type": "end"},
+        "to": {"type": "end"},
+        "points": {"type": "numbers"},
+        "y": {"type": "number"},
+        "label": {"type": "string"},
+        "class": {"type": "class", "classes": ["tone", "stroke"]}
+      },
+      "oneOf": [["from", "to"], ["points"], ["y"]]
+    },
+    "arrow": {
+      "role": "drawing",
+      "args": {
+        "on": {"type": "canvas"},
+        "from": {"type": "end", "required": true},
+        "to": {"type": "end", "required": true},
+        "label": {"type": "string"},
+        "class": {"type": "class", "classes": ["tone", "stroke"]}
+      }
+    },
+    "dot": {
+      "role": "drawing",
+      "args": {
+        "on": {"type": "canvas"},
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "at": {"type": "name"},
+        "label": {"type": "string"},
+        "class": {"type": "class", "classes": ["tone"]}
+      },
+      "oneOf": [["x", "y"], ["at"]]
+    },
+    "ring": {
+      "role": "mark",
+      "args": {
+        "on": {"type": "canvas"},
+        "at": {"type": "name"},
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "w": {"type": "number"},
+        "h": {"type": "number"},
+        "label": {"type": "string"}
+      },
+      "oneOf": [["at"], ["x", "y", "w", "h"]]
+    },
+    "highlight": {
+      "role": "mark",
+      "args": {
+        "on": {"type": "canvas"},
+        "at": {"type": "name"},
+        "from": {"type": "name"},
+        "to": {"type": "name"},
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "w": {"type": "number"},
+        "h": {"type": "number"},
+        "label": {"type": "string"}
+      },
+      "oneOf": [["at"], ["from", "to"], ["x", "y", "w", "h"]]
+    },
+    "point_cursor": {
+      "role": "mark",
+      "args": {"x": {"type": "number"}, "y": {"type": "number"}, "at": {"type": "name"}, "label": {"type": "string"}},
+      "oneOf": [["x", "y"], ["at"]]
+    },
+    "clear": {"role": "mark", "args": {"on": {"type": "canvas"}}},
+    "wait_for": {
+      "role": "guide",
+      "args": {
+        "event": {"type": "string", "required": true, "values": ["click", "app_switch", "key", "submit"]},
+        "region": {"type": "numbers"},
+        "app": {"type": "string"},
+        "keys": {"type": "string"},
+        "id": {"type": "string"},
+        "timeout": {"type": "number"},
+        "label": {"type": "string"}
+      }
+    },
+    "point_on_screen": {
+      "role": "desktop",
+      "args": {
+        "x": {"type": "number", "required": true},
+        "y": {"type": "number", "required": true},
+        "label": {"type": "string"},
+        "id": {"type": "string"}
+      }
+    },
+    "click": {
+      "role": "desktop",
+      "args": {
+        "x": {"type": "number", "required": true},
+        "y": {"type": "number", "required": true},
+        "button": {"type": "string", "values": ["left", "right", "double"]},
+        "label": {"type": "string"}
+      }
+    },
+    "type_text": {
+      "role": "desktop",
+      "args": {
+        "text": {"type": "string", "required": true},
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "submit": {"type": "bool"},
+        "label": {"type": "string"}
+      }
+    },
+    "press_key": {"role": "desktop", "args": {"keys": {"type": "string", "required": true}, "label": {"type": "string"}}},
+    "insert_here": {
+      "role": "desktop",
+      "args": {"text": {"type": "string", "required": true}, "replace": {"type": "string", "values": ["all"]}}
+    },
+    "open": {"role": "desktop", "args": {"path": {"type": "string", "required": true}, "with": {"type": "string"}}},
+    "copy_to_clipboard": {
+      "role": "desktop",
+      "args": {"text": {"type": "string"}, "files": {"type": "strings"}},
+      "oneOf": [["text"], ["files"]]
+    }
+  },
+  "renamed": {"frame": "ring", "point": "dot"},
+  "formats": {
+    "canvas": {"file": "canvas.md", "cardText": "markdown"},
+    "html-words": {"file": "canvas.md", "patch": "html-words.md", "cardText": "html"},
+    "mermaid": {"file": "canvas.md", "patch": "mermaid.md", "cardText": "markdown"}
+  }
+}

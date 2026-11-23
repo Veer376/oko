@@ -1,0 +1,59 @@
+{
+  "blocks" : [
+    "say(\"Here are three compact layouts for your 30-by-40-foot plot.\")\nsvg(\"plans\", \"\"\"\n<svg viewBox=\"0 0 420 480\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Three layout concepts · not to scale</text>\n  <g id=\"courtyard\">\n    <rect x=\"18\" y=\"46\" width=\"384\" height=\"115\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"32\" y=\"69\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">1 · Courtyard — best fit</text>\n    <text x=\"32\" y=\"92\" font-size=\"12\" fill=\"var(--secondary)\">Living / dining + kitchen face a small open court</text>\n    <text x=\"32\" y=\"110\" font-size=\"12\" fill=\"var(--secondary)\">Bedrooms sit in a quieter wing; study by entry</text>\n    <text x=\"32\" y=\"135\" font-size=\"12\" fill=\"var(--secondary)\">Bright, private; costs some usable floor area</text>\n  </g>\n  <g id=\"zones\">\n    <rect x=\"18\" y=\"174\" width=\"384\" height=\"115\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"32\" y=\"197\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">2 · Split-wing zoning</text>\n    <text x=\"32\" y=\"220\" font-size=\"12\" fill=\"var(--secondary)\">Living spaces at front, bedrooms at rear</text>\n    <text x=\"32\" y=\"238\" font-size=\"12\" fill=\"var(--secondary)\">Study or baths create a buffer between zones</text>\n    <text x=\"32\" y=\"263\" font-size=\"12\" fill=\"var(--secondary)\">Simple and private; daylight depends on site edges</text>\n  </g>\n  <g id=\"linear\">\n    <rect x=\"18\" y=\"302\" width=\"384\" height=\"115\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"32\" y=\"325\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">3 · Linear plan</text>\n    <text x=\"32\" y=\"348\" font-size=\"12\" fill=\"var(--secondary)\">Rooms arranged along a central hall</text>\n    <text x=\"32\" y=\"366\" font-size=\"12\" fill=\"var(--secondary)\">Straightforward circulation and compact plumbing</text>\n    <text x=\"32\" y=\"391\" font-size=\"12\" fill=\"var(--secondary)\">Can feel corridor-heavy; less light reaches the middle</text>\n  </g>\n  <text x=\"20\" y=\"450\" font-size=\"11\" fill=\"var(--faint)\">Final fit depends on entry, street side, setbacks, and window rules.</text>\n  <text x=\"20\" y=\"468\" font-size=\"11\" fill=\"var(--faint)\">A local architect should verify dimensions and code.</text>\n</svg>\n\"\"\")\nsay(\"The courtyard option best balances daylight and bedroom privacy, if the site rules and budget allow it.\")\nhighlight(on: \"plans\", at: \"#courtyard\", label: \"Best match\")\nsay(\"A split-wing plan is a simpler alternative; the linear plan is easiest to organize, but may leave a dim center.\")\nring(on: \"plans\", at: \"#zones\", label: \"Simpler option\")\nring(on: \"plans\", at: \"#linear\", label: \"Compact option\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1595,
+  "format" : "svg",
+  "fullText" : "**Courtyard plan fits best.**\n\n```oko\nsay(\"Here are three compact layouts for your 30-by-40-foot plot.\")\nsvg(\"plans\", \"\"\"\n<svg viewBox=\"0 0 420 480\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Three layout concepts · not to scale</text>\n  <g id=\"courtyard\">\n    <rect x=\"18\" y=\"46\" width=\"384\" height=\"115\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"32\" y=\"69\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">1 · Courtyard — best fit</text>\n    <text x=\"32\" y=\"92\" font-size=\"12\" fill=\"var(--secondary)\">Living / dining + kitchen face a small open court</text>\n    <text x=\"32\" y=\"110\" font-size=\"12\" fill=\"var(--secondary)\">Bedrooms sit in a quieter wing; study by entry</text>\n    <text x=\"32\" y=\"135\" font-size=\"12\" fill=\"var(--secondary)\">Bright, private; costs some usable floor area</text>\n  </g>\n  <g id=\"zones\">\n    <rect x=\"18\" y=\"174\" width=\"384\" height=\"115\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"32\" y=\"197\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">2 · Split-wing zoning</text>\n    <text x=\"32\" y=\"220\" font-size=\"12\" fill=\"var(--secondary)\">Living spaces at front, bedrooms at rear</text>\n    <text x=\"32\" y=\"238\" font-size=\"12\" fill=\"var(--secondary)\">Study or baths create a buffer between zones</text>\n    <text x=\"32\" y=\"263\" font-size=\"12\" fill=\"var(--secondary)\">Simple and private; daylight depends on site edges</text>\n  </g>\n  <g id=\"linear\">\n    <rect x=\"18\" y=\"302\" width=\"384\" height=\"115\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"32\" y=\"325\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">3 · Linear plan</text>\n    <text x=\"32\" y=\"348\" font-size=\"12\" fill=\"var(--secondary)\">Rooms arranged along a central hall</text>\n    <text x=\"32\" y=\"366\" font-size=\"12\" fill=\"var(--secondary)\">Straightforward circulation and compact plumbing</text>\n    <text x=\"32\" y=\"391\" font-size=\"12\" fill=\"var(--secondary)\">Can feel corridor-heavy; less light reaches the middle</text>\n  </g>\n  <text x=\"20\" y=\"450\" font-size=\"11\" fill=\"var(--faint)\">Final fit depends on entry, street side, setbacks, and window rules.</text>\n  <text x=\"20\" y=\"468\" font-size=\"11\" fill=\"var(--faint)\">A local architect should verify dimensions and code.</text>\n</svg>\n\"\"\")\nsay(\"The courtyard option best balances daylight and bedroom privacy, if the site rules and budget allow it.\")\nhighlight(on: \"plans\", at: \"#courtyard\", label: \"Best match\")\nsay(\"A split-wing plan is a simpler alternative; the linear plan is easiest to organize, but may leave a dim center.\")\nring(on: \"plans\", at: \"#zones\", label: \"Simpler option\")\nring(on: \"plans\", at: \"#linear\", label: \"Compact option\")\n````",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 1973,
+      "index" : 0,
+      "raw" : "say(\"Here are three compact layouts for your 30-by-40-foot plot.\")"
+    },
+    {
+      "arrivedMS" : 14485,
+      "index" : 1,
+      "raw" : "svg(\"plans\", \"\"\"\n<svg viewBox=\"0 0 420 480\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Three layout concepts · not to scale</text>\n  <g id=\"courtyard\">\n    <rect x=\"18\" y=\"46\" width=\"384\" height=\"115\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"32\" y=\"69\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">1 · Courtyard — best fit</text>\n    <text x=\"32\" y=\"92\" font-size=\"12\" fill=\"var(--secondary)\">Living / dining + kitchen face a small open court</text>\n    <text x=\"32\" y=\"110\" font-size=\"12\" fill=\"var(--secondary)\">Bedrooms sit in a quieter wing; study by entry</text>\n    <text x=\"32\" y=\"135\" font-size=\"12\" fill=\"var(--secondary)\">Bright, private; costs some usable floor area</text>\n  </g>\n  <g id=\"zones\">\n    <rect x=\"18\" y=\"174\" width=\"384\" height=\"115\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"32\" y=\"197\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">2 · Split-wing zoning</text>\n    <text x=\"32\" y=\"220\" font-size=\"12\" fill=\"var(--secondary)\">Living spaces at front, bedrooms at rear</text>\n    <text x=\"32\" y=\"238\" font-size=\"12\" fill=\"var(--secondary)\">Study or baths create a buffer between zones</text>\n    <text x=\"32\" y=\"263\" font-size=\"12\" fill=\"var(--secondary)\">Simple and private; daylight depends on site edges</text>\n  </g>\n  <g id=\"linear\">\n    <rect x=\"18\" y=\"302\" width=\"384\" height=\"115\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"32\" y=\"325\" font-size=\"14\" font-weight=\"600\" fill=\"var(--text)\">3 · Linear plan</text>\n    <text x=\"32\" y=\"348\" font-size=\"12\" fill=\"var(--secondary)\">Rooms arranged along a central hall</text>\n    <text x=\"32\" y=\"366\" font-size=\"12\" fill=\"var(--secondary)\">Straightforward circulation and compact plumbing</text>\n    <text x=\"32\" y=\"391\" font-size=\"12\" fill=\"var(--secondary)\">Can feel corridor-heavy; less light reaches the middle</text>\n  </g>\n  <text x=\"20\" y=\"450\" font-size=\"11\" fill=\"var(--faint)\">Final fit depends on entry, street side, setbacks, and window rules.</text>\n  <text x=\"20\" y=\"468\" font-size=\"11\" fill=\"var(--faint)\">A local architect should verify dimensions and code.</text>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 14726,
+      "index" : 2,
+      "raw" : "say(\"The courtyard option best balances daylight and bedroom privacy, if the site rules and budget allow it.\")"
+    },
+    {
+      "arrivedMS" : 14945,
+      "index" : 3,
+      "raw" : "highlight(on: \"plans\", at: \"#courtyard\", label: \"Best match\")"
+    },
+    {
+      "arrivedMS" : 15377,
+      "index" : 4,
+      "raw" : "say(\"A split-wing plan is a simpler alternative; the linear plan is easiest to organize, but may leave a dim center.\")"
+    },
+    {
+      "arrivedMS" : 15630,
+      "index" : 5,
+      "raw" : "ring(on: \"plans\", at: \"#zones\", label: \"Simpler option\")"
+    },
+    {
+      "arrivedMS" : 15843,
+      "index" : 6,
+      "raw" : "ring(on: \"plans\", at: \"#linear\", label: \"Compact option\")"
+    }
+  ],
+  "taskId" : "19",
+  "taskTitle" : "Home floor plan options",
+  "totalMS" : 16206,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9610,
+    "outputTokens" : 802,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "**Courtyard plan fits best.**"
+}

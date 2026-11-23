@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1424,
+  "format" : "collective",
+  "fullText" : "Names to numbers\n\nDNS is the internet’s address book: it translates a name like `example.com` into the IP address computers use to find the right server. Your device asks a DNS resolver, which checks its cache or looks up the answer through the domain’s DNS servers, then saves it briefly so the next visit is faster.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "12",
+  "taskTitle" : "How it works",
+  "totalMS" : 2781,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9394,
+    "outputTokens" : 71,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Names to numbers\n\nDNS is the internet’s address book: it translates a name like `example.com` into the IP address computers use to find the right server. Your device asks a DNS resolver, which checks its cache or looks up the answer through the domain’s DNS servers, then saves it briefly so the next visit is faster."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "25",
+  "title": "Cache hit vs miss flow",
+  "say": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "connections"
+  ],
+  "good_answer": "A readable branching diagram (Browser -> CDN -> Load Balancer -> API -> Cache, branching to Hit return vs. Miss -> DB -> populate Cache) with no overlapping labels or tangled arrows.",
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

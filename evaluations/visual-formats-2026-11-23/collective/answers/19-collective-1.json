@@ -1,0 +1,94 @@
+{
+  "blocks" : [
+    "say(\"Here are three ways to arrange the rooms, with a split-wing layout as my pick for your privacy and daylight goals.\")\npanel(id: \"plans\", w: 420, h: 500)\n\nsay(\"Option one: a simple linear plan keeps the living space central, but the bedrooms sit closer to shared activity.\")\ntext(on: \"plans\", x: 18, y: 20, text: \"1  LINEAR\", size: 14, weight: \"semibold\")\nbox(on: \"plans\", x: 18, y: 38, w: 384, h: 102, text: \"FRONT\\nLiving + dining  |  Study\\n\\nKitchen\\n\\nBedroom 1  |  Bedroom 2 + baths\", fill: \"tint\")\ntext(on: \"plans\", x: 26, y: 155, text: \"Simple circulation; less bedroom separation.\", size: 12, tone: \"muted\")\n\nsay(\"Option two: an L-shaped plan can open living and dining toward a sunny patio.\")\ntext(on: \"plans\", x: 18, y: 189, text: \"2  L-SHAPED\", size: 14, weight: \"semibold\")\nbox(on: \"plans\", x: 18, y: 207, w: 384, h: 102, text: \"Bedroom 1  |  Bedroom 2 + baths\\n\\nHall / storage\\n\\nLiving + dining  ┐\\nKitchen + study ┘\", fill: \"tint\")\ntext(on: \"plans\", x: 26, y: 324, text: \"Good patio connection; bedroom privacy varies.\", size: 12, tone: \"muted\")\n\nsay(\"Option three separates the bedroom wing from the shared living zone.\")\ntext(on: \"plans\", x: 18, y: 358, text: \"3  SPLIT-WING  ·  BEST FIT\", size: 14, weight: \"semibold\")\nbox(on: \"plans\", x: 18, y: 376, w: 384, h: 92, text: \"Bedroom 1 + bath  |  Bedroom 2 + bath\\n              Hall / study\\nLiving + dining  |  Kitchen\", fill: \"tint\")\ntext(on: \"plans\", x: 26, y: 482, text: \"Separate bedroom wing; windows can face two sides.\", size: 12, tone: \"good\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2356,
+  "format" : "collective",
+  "fullText" : "**A split-wing plan fits best.**\n\nFor your 30-by-40-foot, single-story home, here are three workable layouts. These are concept sketches, not construction drawings; exact room sizes depend on wall thickness, setbacks, and local requirements.\n\n```oko\nsay(\"Here are three ways to arrange the rooms, with a split-wing layout as my pick for your privacy and daylight goals.\")\npanel(id: \"plans\", w: 420, h: 500)\n\nsay(\"Option one: a simple linear plan keeps the living space central, but the bedrooms sit closer to shared activity.\")\ntext(on: \"plans\", x: 18, y: 20, text: \"1  LINEAR\", size: 14, weight: \"semibold\")\nbox(on: \"plans\", x: 18, y: 38, w: 384, h: 102, text: \"FRONT\\nLiving + dining  |  Study\\n\\nKitchen\\n\\nBedroom 1  |  Bedroom 2 + baths\", fill: \"tint\")\ntext(on: \"plans\", x: 26, y: 155, text: \"Simple circulation; less bedroom separation.\", size: 12, tone: \"muted\")\n\nsay(\"Option two: an L-shaped plan can open living and dining toward a sunny patio.\")\ntext(on: \"plans\", x: 18, y: 189, text: \"2  L-SHAPED\", size: 14, weight: \"semibold\")\nbox(on: \"plans\", x: 18, y: 207, w: 384, h: 102, text: \"Bedroom 1  |  Bedroom 2 + baths\\n\\nHall / storage\\n\\nLiving + dining  ┐\\nKitchen + study ┘\", fill: \"tint\")\ntext(on: \"plans\", x: 26, y: 324, text: \"Good patio connection; bedroom privacy varies.\", size: 12, tone: \"muted\")\n\nsay(\"Option three separates the bedroom wing from the shared living zone.\")\ntext(on: \"plans\", x: 18, y: 358, text: \"3  SPLIT-WING  ·  BEST FIT\", size: 14, weight: \"semibold\")\nbox(on: \"plans\", x: 18, y: 376, w: 384, h: 92, text: \"Bedroom 1 + bath  |  Bedroom 2 + bath\\n              Hall / study\\nLiving + dining  |  Kitchen\", fill: \"tint\")\ntext(on: \"plans\", x: 26, y: 482, text: \"Separate bedroom wing; windows can face two sides.\", size: 12, tone: \"good\")\n```\n\nOrient the larger living windows toward the best sun and place bedroom windows on quieter sides; a local designer can adapt the concept to your site and code.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 3785,
+      "index" : 0,
+      "raw" : "say(\"Here are three ways to arrange the rooms, with a split-wing layout as my pick for your privacy and daylight goals.\")"
+    },
+    {
+      "arrivedMS" : 4121,
+      "index" : 1,
+      "raw" : "panel(id: \"plans\", w: 420, h: 500)"
+    },
+    {
+      "arrivedMS" : 4568,
+      "index" : 2,
+      "raw" : "say(\"Option one: a simple linear plan keeps the living space central, but the bedrooms sit closer to shared activity.\")"
+    },
+    {
+      "arrivedMS" : 5151,
+      "index" : 3,
+      "raw" : "text(on: \"plans\", x: 18, y: 20, text: \"1  LINEAR\", size: 14, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 6266,
+      "index" : 4,
+      "raw" : "box(on: \"plans\", x: 18, y: 38, w: 384, h: 102, text: \"FRONT\\nLiving + dining  |  Study\\n\\nKitchen\\n\\nBedroom 1  |  Bedroom 2 + baths\", fill: \"tint\")"
+    },
+    {
+      "arrivedMS" : 7291,
+      "index" : 5,
+      "raw" : "text(on: \"plans\", x: 26, y: 155, text: \"Simple circulation; less bedroom separation.\", size: 12, tone: \"muted\")"
+    },
+    {
+      "arrivedMS" : 7343,
+      "index" : 6,
+      "raw" : "say(\"Option two: an L-shaped plan can open living and dining toward a sunny patio.\")"
+    },
+    {
+      "arrivedMS" : 7950,
+      "index" : 7,
+      "raw" : "text(on: \"plans\", x: 18, y: 189, text: \"2  L-SHAPED\", size: 14, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 9172,
+      "index" : 8,
+      "raw" : "box(on: \"plans\", x: 18, y: 207, w: 384, h: 102, text: \"Bedroom 1  |  Bedroom 2 + baths\\n\\nHall / storage\\n\\nLiving + dining  ┐\\nKitchen + study ┘\", fill: \"tint\")"
+    },
+    {
+      "arrivedMS" : 9848,
+      "index" : 9,
+      "raw" : "text(on: \"plans\", x: 26, y: 324, text: \"Good patio connection; bedroom privacy varies.\", size: 12, tone: \"muted\")"
+    },
+    {
+      "arrivedMS" : 10126,
+      "index" : 10,
+      "raw" : "say(\"Option three separates the bedroom wing from the shared living zone.\")"
+    },
+    {
+      "arrivedMS" : 10954,
+      "index" : 11,
+      "raw" : "text(on: \"plans\", x: 18, y: 358, text: \"3  SPLIT-WING  ·  BEST FIT\", size: 14, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 11960,
+      "index" : 12,
+      "raw" : "box(on: \"plans\", x: 18, y: 376, w: 384, h: 92, text: \"Bedroom 1 + bath  |  Bedroom 2 + bath\\n              Hall / study\\nLiving + dining  |  Kitchen\", fill: \"tint\")"
+    },
+    {
+      "arrivedMS" : 12687,
+      "index" : 13,
+      "raw" : "text(on: \"plans\", x: 26, y: 482, text: \"Separate bedroom wing; windows can face two sides.\", size: 12, tone: \"good\")"
+    }
+  ],
+  "taskId" : "19",
+  "taskTitle" : "Home floor plan options",
+  "totalMS" : 13402,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9466,
+    "outputTokens" : 609,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "**A split-wing plan fits best.**\n\nFor your 30-by-40-foot, single-story home, here are three workable layouts. These are concept sketches, not construction drawings; exact room sizes depend on wall thickness, setbacks, and local requirements.\n\n\nOrient the larger living windows toward the best sun and place bedroom windows on quieter sides; a local designer can adapt the concept to your site and code."
+}

@@ -1,0 +1,44 @@
+{
+  "blocks" : [
+    "say(\"Here’s the quick comparison.\")\nsvg(\"api-comparison\", \"\"\"\n<svg viewBox=\"0 0 420 330\">\n  <text x=\"16\" y=\"24\" font-size=\"16\" font-weight=\"600\" fill=\"var(--text)\">REST · GraphQL · gRPC</text>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"16\" y=\"58\">PAYLOAD</text>\n    <text x=\"16\" y=\"106\">STREAMING</text>\n    <text x=\"16\" y=\"154\">BROWSER</text>\n    <text x=\"16\" y=\"202\">BEST FOR</text>\n  </g>\n  <g font-size=\"12\" fill=\"var(--text)\">\n    <text x=\"112\" y=\"58\">Usually JSON</text>\n    <text x=\"222\" y=\"58\">Usually JSON</text>\n    <text x=\"332\" y=\"58\">Protobuf binary</text>\n    <text x=\"112\" y=\"106\">SSE / WebSocket*</text>\n    <text x=\"222\" y=\"106\">Subscriptions*</text>\n    <text x=\"332\" y=\"106\">Built-in streaming</text>\n    <text x=\"112\" y=\"154\">Native</text>\n    <text x=\"222\" y=\"154\">Native</text>\n    <text x=\"332\" y=\"154\">gRPC-Web / proxy</text>\n    <text x=\"112\" y=\"202\">Public APIs, CRUD</text>\n    <text x=\"222\" y=\"202\">Flexible client data</text>\n    <text x=\"332\" y=\"202\">Internal services</text>\n  </g>\n  <g stroke=\"var(--line)\">\n    <line x1=\"16\" y1=\"72\" x2=\"404\" y2=\"72\"/>\n    <line x1=\"16\" y1=\"120\" x2=\"404\" y2=\"120\"/>\n    <line x1=\"16\" y1=\"168\" x2=\"404\" y2=\"168\"/>\n    <line x1=\"16\" y1=\"216\" x2=\"404\" y2=\"216\"/>\n  </g>\n  <text x=\"16\" y=\"254\" font-size=\"12\" fill=\"var(--secondary)\">*Streaming depends on transport or implementation.</text>\n  <text x=\"16\" y=\"278\" font-size=\"12\" fill=\"var(--secondary)\">REST: straightforward resources and broad compatibility.</text>\n  <text x=\"16\" y=\"298\" font-size=\"12\" fill=\"var(--secondary)\">GraphQL: clients choose fields; subscriptions need setup.</text>\n  <text x=\"16\" y=\"318\" font-size=\"12\" fill=\"var(--secondary)\">gRPC: typed, efficient RPC; browser streaming has limits.</text>\n</svg>\n\"\"\")\nsay(\"REST is the straightforward choice for resource APIs. GraphQL suits clients that need different combinations of data. gRPC is a strong fit for typed service-to-service calls and streaming.\")\nhighlight(on: \"api-comparison\", at: \"#\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 10040,
+  "format" : "svg",
+  "fullText" : "Three API styles\n\n```oko\nsay(\"Here’s the quick comparison.\")\nsvg(\"api-comparison\", \"\"\"\n<svg viewBox=\"0 0 420 330\">\n  <text x=\"16\" y=\"24\" font-size=\"16\" font-weight=\"600\" fill=\"var(--text)\">REST · GraphQL · gRPC</text>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"16\" y=\"58\">PAYLOAD</text>\n    <text x=\"16\" y=\"106\">STREAMING</text>\n    <text x=\"16\" y=\"154\">BROWSER</text>\n    <text x=\"16\" y=\"202\">BEST FOR</text>\n  </g>\n  <g font-size=\"12\" fill=\"var(--text)\">\n    <text x=\"112\" y=\"58\">Usually JSON</text>\n    <text x=\"222\" y=\"58\">Usually JSON</text>\n    <text x=\"332\" y=\"58\">Protobuf binary</text>\n    <text x=\"112\" y=\"106\">SSE / WebSocket*</text>\n    <text x=\"222\" y=\"106\">Subscriptions*</text>\n    <text x=\"332\" y=\"106\">Built-in streaming</text>\n    <text x=\"112\" y=\"154\">Native</text>\n    <text x=\"222\" y=\"154\">Native</text>\n    <text x=\"332\" y=\"154\">gRPC-Web / proxy</text>\n    <text x=\"112\" y=\"202\">Public APIs, CRUD</text>\n    <text x=\"222\" y=\"202\">Flexible client data</text>\n    <text x=\"332\" y=\"202\">Internal services</text>\n  </g>\n  <g stroke=\"var(--line)\">\n    <line x1=\"16\" y1=\"72\" x2=\"404\" y2=\"72\"/>\n    <line x1=\"16\" y1=\"120\" x2=\"404\" y2=\"120\"/>\n    <line x1=\"16\" y1=\"168\" x2=\"404\" y2=\"168\"/>\n    <line x1=\"16\" y1=\"216\" x2=\"404\" y2=\"216\"/>\n  </g>\n  <text x=\"16\" y=\"254\" font-size=\"12\" fill=\"var(--secondary)\">*Streaming depends on transport or implementation.</text>\n  <text x=\"16\" y=\"278\" font-size=\"12\" fill=\"var(--secondary)\">REST: straightforward resources and broad compatibility.</text>\n  <text x=\"16\" y=\"298\" font-size=\"12\" fill=\"var(--secondary)\">GraphQL: clients choose fields; subscriptions need setup.</text>\n  <text x=\"16\" y=\"318\" font-size=\"12\" fill=\"var(--secondary)\">gRPC: typed, efficient RPC; browser streaming has limits.</text>\n</svg>\n\"\"\")\nsay(\"REST is the straightforward choice for resource APIs. GraphQL suits clients that need different combinations of data. gRPC is a strong fit for typed service-to-service calls and streaming.\")\nhighlight(on: \"api-comparison\", at: \"#\")\n```\n\nGraphQL commonly uses JSON over HTTP, while its subscription transport varies; standard gRPC uses Protocol Buffers, and gRPC-Web has browser and streaming limitations. ([graphql.org](https://graphql.org/learn/serving-over-http/?utm_source=openai))\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 10255,
+      "index" : 0,
+      "raw" : "say(\"Here’s the quick comparison.\")"
+    },
+    {
+      "arrivedMS" : 21113,
+      "index" : 1,
+      "raw" : "svg(\"api-comparison\", \"\"\"\n<svg viewBox=\"0 0 420 330\">\n  <text x=\"16\" y=\"24\" font-size=\"16\" font-weight=\"600\" fill=\"var(--text)\">REST · GraphQL · gRPC</text>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"16\" y=\"58\">PAYLOAD</text>\n    <text x=\"16\" y=\"106\">STREAMING</text>\n    <text x=\"16\" y=\"154\">BROWSER</text>\n    <text x=\"16\" y=\"202\">BEST FOR</text>\n  </g>\n  <g font-size=\"12\" fill=\"var(--text)\">\n    <text x=\"112\" y=\"58\">Usually JSON</text>\n    <text x=\"222\" y=\"58\">Usually JSON</text>\n    <text x=\"332\" y=\"58\">Protobuf binary</text>\n    <text x=\"112\" y=\"106\">SSE / WebSocket*</text>\n    <text x=\"222\" y=\"106\">Subscriptions*</text>\n    <text x=\"332\" y=\"106\">Built-in streaming</text>\n    <text x=\"112\" y=\"154\">Native</text>\n    <text x=\"222\" y=\"154\">Native</text>\n    <text x=\"332\" y=\"154\">gRPC-Web / proxy</text>\n    <text x=\"112\" y=\"202\">Public APIs, CRUD</text>\n    <text x=\"222\" y=\"202\">Flexible client data</text>\n    <text x=\"332\" y=\"202\">Internal services</text>\n  </g>\n  <g stroke=\"var(--line)\">\n    <line x1=\"16\" y1=\"72\" x2=\"404\" y2=\"72\"/>\n    <line x1=\"16\" y1=\"120\" x2=\"404\" y2=\"120\"/>\n    <line x1=\"16\" y1=\"168\" x2=\"404\" y2=\"168\"/>\n    <line x1=\"16\" y1=\"216\" x2=\"404\" y2=\"216\"/>\n  </g>\n  <text x=\"16\" y=\"254\" font-size=\"12\" fill=\"var(--secondary)\">*Streaming depends on transport or implementation.</text>\n  <text x=\"16\" y=\"278\" font-size=\"12\" fill=\"var(--secondary)\">REST: straightforward resources and broad compatibility.</text>\n  <text x=\"16\" y=\"298\" font-size=\"12\" fill=\"var(--secondary)\">GraphQL: clients choose fields; subscriptions need setup.</text>\n  <text x=\"16\" y=\"318\" font-size=\"12\" fill=\"var(--secondary)\">gRPC: typed, efficient RPC; browser streaming has limits.</text>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 21686,
+      "index" : 2,
+      "raw" : "say(\"REST is the straightforward choice for resource APIs. GraphQL suits clients that need different combinations of data. gRPC is a strong fit for typed service-to-service calls and streaming.\")"
+    },
+    {
+      "arrivedMS" : 21908,
+      "index" : 3,
+      "raw" : "highlight(on: \"api-comparison\", at: \"#\")"
+    }
+  ],
+  "taskId" : "27",
+  "taskTitle" : "Three-way comparison",
+  "totalMS" : 24306,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 17954,
+    "outputTokens" : 873,
+    "reasoningTokens" : 133
+  },
+  "visibleText" : "Three API styles\n\n\nGraphQL commonly uses JSON over HTTP, while its subscription transport varies; standard gRPC uses Protocol Buffers, and gRPC-Web has browser and streaming limitations. ([graphql.org](https://graphql.org/learn/serving-over-http/?utm_source=openai))\n```"
+}

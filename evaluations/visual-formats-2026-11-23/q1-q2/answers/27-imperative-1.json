@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"Here’s the practical comparison.\")\npanel(\"api-compare\", w: 420, h: 420)\ntext(on: \"api-compare\", x: 20, y: 24, text: \"REST · GraphQL · gRPC\", size: 15, weight: \"semibold\")\n\nbox(on: \"api-compare\", x: 16, y: 46, w: 388, h: 74, text: \"REST\\nJSON is common; other formats are possible.\\nStreaming usually needs add-ons like SSE or WebSockets.\")\nbox(on: \"api-compare\", x: 16, y: 128, w: 388, h: 86, text: \"GraphQL\\nTypically JSON in and out; clients choose fields.\\nSubscriptions can stream via WebSockets or SSE.\")\nbox(on: \"api-compare\", x: 16, y: 222, w: 388, h: 94, text: \"gRPC\\nUsually compact Protocol Buffers over HTTP/2.\\nBuilt-in unary and streaming RPCs; browser use needs gRPC-Web or a bridge.\")\n\nsay(\"For browser support, REST is simplest; GraphQL also fits browsers well. gRPC works in browsers through gRPC-Web, with some constraints.\")\nbox(on: \"api-compare\", x: 16, y: 324, w: 388, h: 78, text: \"Choose REST for broad compatibility and resource-based APIs.\\nChoose GraphQL for flexible client-shaped data.\\nChoose gRPC for efficient typed service-to-service calls.\")\ntext(on: \"api-compare\", x: 20, y: 414, text: \"Streaming and browser limits depend on transport and implementation.\", size: 11, tone: \"muted\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 7170,
+  "format" : "imperative",
+  "fullText" : "Three API styles.\n\n```oko\nsay(\"Here’s the practical comparison.\")\npanel(\"api-compare\", w: 420, h: 420)\ntext(on: \"api-compare\", x: 20, y: 24, text: \"REST · GraphQL · gRPC\", size: 15, weight: \"semibold\")\n\nbox(on: \"api-compare\", x: 16, y: 46, w: 388, h: 74, text: \"REST\\nJSON is common; other formats are possible.\\nStreaming usually needs add-ons like SSE or WebSockets.\")\nbox(on: \"api-compare\", x: 16, y: 128, w: 388, h: 86, text: \"GraphQL\\nTypically JSON in and out; clients choose fields.\\nSubscriptions can stream via WebSockets or SSE.\")\nbox(on: \"api-compare\", x: 16, y: 222, w: 388, h: 94, text: \"gRPC\\nUsually compact Protocol Buffers over HTTP/2.\\nBuilt-in unary and streaming RPCs; browser use needs gRPC-Web or a bridge.\")\n\nsay(\"For browser support, REST is simplest; GraphQL also fits browsers well. gRPC works in browsers through gRPC-Web, with some constraints.\")\nbox(on: \"api-compare\", x: 16, y: 324, w: 388, h: 78, text: \"Choose REST for broad compatibility and resource-based APIs.\\nChoose GraphQL for flexible client-shaped data.\\nChoose gRPC for efficient typed service-to-service calls.\")\ntext(on: \"api-compare\", x: 20, y: 414, text: \"Streaming and browser limits depend on transport and implementation.\", size: 11, tone: \"muted\")\n```\n\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 7474,
+      "index" : 0,
+      "raw" : "say(\"Here’s the practical comparison.\")"
+    },
+    {
+      "arrivedMS" : 7735,
+      "index" : 1,
+      "raw" : "panel(\"api-compare\", w: 420, h: 420)"
+    },
+    {
+      "arrivedMS" : 8043,
+      "index" : 2,
+      "raw" : "text(on: \"api-compare\", x: 20, y: 24, text: \"REST · GraphQL · gRPC\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 8840,
+      "index" : 3,
+      "raw" : "box(on: \"api-compare\", x: 16, y: 46, w: 388, h: 74, text: \"REST\\nJSON is common; other formats are possible.\\nStreaming usually needs add-ons like SSE or WebSockets.\")"
+    },
+    {
+      "arrivedMS" : 9800,
+      "index" : 4,
+      "raw" : "box(on: \"api-compare\", x: 16, y: 128, w: 388, h: 86, text: \"GraphQL\\nTypically JSON in and out; clients choose fields.\\nSubscriptions can stream via WebSockets or SSE.\")"
+    },
+    {
+      "arrivedMS" : 10918,
+      "index" : 5,
+      "raw" : "box(on: \"api-compare\", x: 16, y: 222, w: 388, h: 94, text: \"gRPC\\nUsually compact Protocol Buffers over HTTP/2.\\nBuilt-in unary and streaming RPCs; browser use needs gRPC-Web or a bridge.\")"
+    },
+    {
+      "arrivedMS" : 11794,
+      "index" : 6,
+      "raw" : "say(\"For browser support, REST is simplest; GraphQL also fits browsers well. gRPC works in browsers through gRPC-Web, with some constraints.\")"
+    },
+    {
+      "arrivedMS" : 12688,
+      "index" : 7,
+      "raw" : "box(on: \"api-compare\", x: 16, y: 324, w: 388, h: 78, text: \"Choose REST for broad compatibility and resource-based APIs.\\nChoose GraphQL for flexible client-shaped data.\\nChoose gRPC for efficient typed service-to-service calls.\")"
+    },
+    {
+      "arrivedMS" : 13367,
+      "index" : 8,
+      "raw" : "text(on: \"api-compare\", x: 20, y: 414, text: \"Streaming and browser limits depend on transport and implementation.\", size: 11, tone: \"muted\")"
+    }
+  ],
+  "taskId" : "27",
+  "taskTitle" : "Three-way comparison",
+  "totalMS" : 13805,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 13666,
+    "outputTokens" : 453,
+    "reasoningTokens" : 69
+  },
+  "visibleText" : "Three API styles."
+}

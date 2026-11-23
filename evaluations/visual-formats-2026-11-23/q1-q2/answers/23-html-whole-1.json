@@ -1,0 +1,74 @@
+{
+  "blocks" : [
+    "say(\"A complicated signal can be understood as many simple waves added together.\")\nhtml(\"fourier\", \"\"\"\n<style>\n  .title{font-size:16px;font-weight:650;margin:0 0 10px}\n  .card{background:var(--tint);border-radius:10px;padding:11px 13px;margin:8px 0}\n  .formula{font-family:ui-monospace,monospace;font-size:14px;line-height:1.6}\n  .label{font-weight:600;margin-bottom:4px}\n  .small{color:var(--secondary);line-height:1.45}\n</style>\n<p class=\"title\">Fourier transform: signal → frequencies</p>\n<div class=\"card\" id=\"wave\"><div class=\"label\">Start with a pure wave</div>\n<div class=\"formula\">cos(2πft + φ)</div>\n<div class=\"small\">Frequency f sets how fast it wiggles; phase φ sets where it starts.</div></div>\n<div class=\"card\" id=\"measure\"><div class=\"label\">Measure how much of that wave is present</div>\n<div class=\"formula\">X(f) = ∫ x(t) e<sup>−i2πft</sup> dt</div>\n<div class=\"small\">Multiply the signal by a matching test wave and add over time. A strong match gives a large value; the complex value records strength and phase.</div></div>\n<div class=\"card\" id=\"rebuild\"><div class=\"label\">The inverse rebuilds the signal</div>\n<div class=\"formula\">x(t) = ∫ X(f) e<sup>i2πft</sup> df</div>\n<div class=\"small\">Add all the frequency waves back together.</div></div>\n<div class=\"card\" id=\"uses\"><div class=\"label\">Why it’s useful</div>\n<div class=\"small\">Audio: find or remove tones. Images: represent patterns at different scales. Medicine: MRI uses frequency data to reconstruct images. Communications: pack information into frequency bands.</div></div>\n\"\"\")\nhighlight(on: \"fourier\", at: \"#wave\")\nsay(\"To find one frequency, compare the signal against a wave at that frequency.\")\nhighlight(on: \"fourier\", at: \"#measure\")\nsay(\"That integral is the comparison: it accumulates the match across time.\")\nhighlight(on: \"fourier\", at: \"#rebuild\")\nsay(\"Do this for every frequency, and the inverse formula adds those waves back to recover the original.\")\nhighlight(on: \"fourier\", at: \"#uses\")\nsay(\"That’s why the same idea helps analyze sound, process images, reconstruct MRI scans, and transmit data.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 4345,
+  "format" : "html-whole",
+  "fullText" : "A wave-by-wave view.\n\n```oko\nsay(\"A complicated signal can be understood as many simple waves added together.\")\nhtml(\"fourier\", \"\"\"\n<style>\n  .title{font-size:16px;font-weight:650;margin:0 0 10px}\n  .card{background:var(--tint);border-radius:10px;padding:11px 13px;margin:8px 0}\n  .formula{font-family:ui-monospace,monospace;font-size:14px;line-height:1.6}\n  .label{font-weight:600;margin-bottom:4px}\n  .small{color:var(--secondary);line-height:1.45}\n</style>\n<p class=\"title\">Fourier transform: signal → frequencies</p>\n<div class=\"card\" id=\"wave\"><div class=\"label\">Start with a pure wave</div>\n<div class=\"formula\">cos(2πft + φ)</div>\n<div class=\"small\">Frequency f sets how fast it wiggles; phase φ sets where it starts.</div></div>\n<div class=\"card\" id=\"measure\"><div class=\"label\">Measure how much of that wave is present</div>\n<div class=\"formula\">X(f) = ∫ x(t) e<sup>−i2πft</sup> dt</div>\n<div class=\"small\">Multiply the signal by a matching test wave and add over time. A strong match gives a large value; the complex value records strength and phase.</div></div>\n<div class=\"card\" id=\"rebuild\"><div class=\"label\">The inverse rebuilds the signal</div>\n<div class=\"formula\">x(t) = ∫ X(f) e<sup>i2πft</sup> df</div>\n<div class=\"small\">Add all the frequency waves back together.</div></div>\n<div class=\"card\" id=\"uses\"><div class=\"label\">Why it’s useful</div>\n<div class=\"small\">Audio: find or remove tones. Images: represent patterns at different scales. Medicine: MRI uses frequency data to reconstruct images. Communications: pack information into frequency bands.</div></div>\n\"\"\")\nhighlight(on: \"fourier\", at: \"#wave\")\nsay(\"To find one frequency, compare the signal against a wave at that frequency.\")\nhighlight(on: \"fourier\", at: \"#measure\")\nsay(\"That integral is the comparison: it accumulates the match across time.\")\nhighlight(on: \"fourier\", at: \"#rebuild\")\nsay(\"Do this for every frequency, and the inverse formula adds those waves back to recover the original.\")\nhighlight(on: \"fourier\", at: \"#uses\")\nsay(\"That’s why the same idea helps analyze sound, process images, reconstruct MRI scans, and transmit data.\")\n```\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 4756,
+      "index" : 0,
+      "raw" : "say(\"A complicated signal can be understood as many simple waves added together.\")"
+    },
+    {
+      "arrivedMS" : 12818,
+      "index" : 1,
+      "raw" : "html(\"fourier\", \"\"\"\n<style>\n  .title{font-size:16px;font-weight:650;margin:0 0 10px}\n  .card{background:var(--tint);border-radius:10px;padding:11px 13px;margin:8px 0}\n  .formula{font-family:ui-monospace,monospace;font-size:14px;line-height:1.6}\n  .label{font-weight:600;margin-bottom:4px}\n  .small{color:var(--secondary);line-height:1.45}\n</style>\n<p class=\"title\">Fourier transform: signal → frequencies</p>\n<div class=\"card\" id=\"wave\"><div class=\"label\">Start with a pure wave</div>\n<div class=\"formula\">cos(2πft + φ)</div>\n<div class=\"small\">Frequency f sets how fast it wiggles; phase φ sets where it starts.</div></div>\n<div class=\"card\" id=\"measure\"><div class=\"label\">Measure how much of that wave is present</div>\n<div class=\"formula\">X(f) = ∫ x(t) e<sup>−i2πft</sup> dt</div>\n<div class=\"small\">Multiply the signal by a matching test wave and add over time. A strong match gives a large value; the complex value records strength and phase.</div></div>\n<div class=\"card\" id=\"rebuild\"><div class=\"label\">The inverse rebuilds the signal</div>\n<div class=\"formula\">x(t) = ∫ X(f) e<sup>i2πft</sup> df</div>\n<div class=\"small\">Add all the frequency waves back together.</div></div>\n<div class=\"card\" id=\"uses\"><div class=\"label\">Why it’s useful</div>\n<div class=\"small\">Audio: find or remove tones. Images: represent patterns at different scales. Medicine: MRI uses frequency data to reconstruct images. Communications: pack information into frequency bands.</div></div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 13059,
+      "index" : 2,
+      "raw" : "highlight(on: \"fourier\", at: \"#wave\")"
+    },
+    {
+      "arrivedMS" : 13283,
+      "index" : 3,
+      "raw" : "say(\"To find one frequency, compare the signal against a wave at that frequency.\")"
+    },
+    {
+      "arrivedMS" : 13411,
+      "index" : 4,
+      "raw" : "highlight(on: \"fourier\", at: \"#measure\")"
+    },
+    {
+      "arrivedMS" : 13692,
+      "index" : 5,
+      "raw" : "say(\"That integral is the comparison: it accumulates the match across time.\")"
+    },
+    {
+      "arrivedMS" : 13883,
+      "index" : 6,
+      "raw" : "highlight(on: \"fourier\", at: \"#rebuild\")"
+    },
+    {
+      "arrivedMS" : 14252,
+      "index" : 7,
+      "raw" : "say(\"Do this for every frequency, and the inverse formula adds those waves back to recover the original.\")"
+    },
+    {
+      "arrivedMS" : 14545,
+      "index" : 8,
+      "raw" : "highlight(on: \"fourier\", at: \"#uses\")"
+    },
+    {
+      "arrivedMS" : 15018,
+      "index" : 9,
+      "raw" : "say(\"That’s why the same idea helps analyze sound, process images, reconstruct MRI scans, and transmit data.\")"
+    }
+  ],
+  "taskId" : "23",
+  "taskTitle" : "Fourier transform",
+  "totalMS" : 15210,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9429,
+    "outputTokens" : 743,
+    "reasoningTokens" : 158
+  },
+  "visibleText" : "A wave-by-wave view."
+}

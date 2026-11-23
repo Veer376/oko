@@ -1,0 +1,381 @@
+{
+  "answerText" : "Here’s the flow.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1459,
+      "text" : "Here",
+      "type" : "text"
+    },
+    {
+      "ms" : 1459,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 1470,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1470,
+      "text" : "Here’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2073,
+      "text" : " flow",
+      "type" : "text"
+    },
+    {
+      "ms" : 2074,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2075,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2075,
+      "text" : " flow.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2275,
+      "raw" : "say(\"Three input values enter the network.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2326,
+      "raw" : "canvas(id: \"net\", title: \"A tiny neural network\", w: 600, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2584,
+      "raw" : "text(on: \"net\", x: 65, y: 20, text: \"Inputs\", class: \"bold\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3052,
+      "raw" : "text(on: \"net\", x: 275, y: 20, text: \"Hidden\", class: \"bold\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 3529,
+      "raw" : "text(on: \"net\", x: 490, y: 20, text: \"Outputs\", class: \"bold\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 4147,
+      "raw" : "circle(on: \"net\", id: \"i1\", x: 65, y: 85, r: 24, text: \"x₁\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 4731,
+      "raw" : "circle(on: \"net\", id: \"i2\", x: 65, y: 165, r: 24, text: \"x₂\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 5343,
+      "raw" : "circle(on: \"net\", id: \"i3\", x: 65, y: 245, r: 24, text: \"x₃\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 5713,
+      "raw" : "say(\"Each hidden unit combines all three inputs using weights and a bias, then applies an activation.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 6376,
+      "raw" : "circle(on: \"net\", id: \"h1\", x: 275, y: 65, r: 24, text: \"h₁\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 6921,
+      "raw" : "circle(on: \"net\", id: \"h2\", x: 275, y: 125, r: 24, text: \"h₂\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 7548,
+      "raw" : "circle(on: \"net\", id: \"h3\", x: 275, y: 185, r: 24, text: \"h₃\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 8140,
+      "raw" : "circle(on: \"net\", id: \"h4\", x: 275, y: 245, r: 24, text: \"h₄\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 8416,
+      "raw" : "arrow(from: \"net.i1\", to: \"net.h1\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 8671,
+      "raw" : "arrow(from: \"net.i1\", to: \"net.h2\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 8951,
+      "raw" : "arrow(from: \"net.i1\", to: \"net.h3\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 9227,
+      "raw" : "arrow(from: \"net.i1\", to: \"net.h4\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 17,
+      "ms" : 9524,
+      "raw" : "arrow(from: \"net.i2\", to: \"net.h1\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 18,
+      "ms" : 9785,
+      "raw" : "arrow(from: \"net.i2\", to: \"net.h2\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 19,
+      "ms" : 10035,
+      "raw" : "arrow(from: \"net.i2\", to: \"net.h3\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 20,
+      "ms" : 10306,
+      "raw" : "arrow(from: \"net.i2\", to: \"net.h4\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 21,
+      "ms" : 10566,
+      "raw" : "arrow(from: \"net.i3\", to: \"net.h1\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 22,
+      "ms" : 10838,
+      "raw" : "arrow(from: \"net.i3\", to: \"net.h2\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 23,
+      "ms" : 11116,
+      "raw" : "arrow(from: \"net.i3\", to: \"net.h3\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 24,
+      "ms" : 11371,
+      "raw" : "arrow(from: \"net.i3\", to: \"net.h4\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 25,
+      "ms" : 11762,
+      "raw" : "say(\"Each output combines all four hidden values into a score. The higher score can be the predicted class.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 26,
+      "ms" : 12377,
+      "raw" : "circle(on: \"net\", id: \"o1\", x: 490, y: 115, r: 24, text: \"y₁\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 27,
+      "ms" : 12989,
+      "raw" : "circle(on: \"net\", id: \"o2\", x: 490, y: 205, r: 24, text: \"y₂\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 28,
+      "ms" : 13245,
+      "raw" : "arrow(from: \"net.h1\", to: \"net.o1\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 29,
+      "ms" : 13526,
+      "raw" : "arrow(from: \"net.h1\", to: \"net.o2\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 30,
+      "ms" : 13785,
+      "raw" : "arrow(from: \"net.h2\", to: \"net.o1\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 31,
+      "ms" : 14055,
+      "raw" : "arrow(from: \"net.h2\", to: \"net.o2\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 32,
+      "ms" : 14326,
+      "raw" : "arrow(from: \"net.h3\", to: \"net.o1\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 33,
+      "ms" : 14621,
+      "raw" : "arrow(from: \"net.h3\", to: \"net.o2\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 34,
+      "ms" : 14866,
+      "raw" : "arrow(from: \"net.h4\", to: \"net.o1\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 35,
+      "ms" : 15144,
+      "raw" : "arrow(from: \"net.h4\", to: \"net.o2\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 36,
+      "ms" : 15455,
+      "raw" : "say(\"Training adjusts the weights and biases so the scores better match the right answers.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 37,
+      "ms" : 15962,
+      "raw" : "card(on: \"net\", text: \"Hidden: activation of weighted inputs + bias\\n\\nOutputs: weighted hidden values + bias → prediction\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 16147,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2275,
+  "firstTextMS" : 1459,
+  "format" : "canvas",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4096,
+      "inputTokens" : 8362,
+      "outputTokens" : 814,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-last10-terra",
+  "task" : "46",
+  "totalMS" : 16151,
+  "usage" : {
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 8362,
+    "outputTokens" : 814,
+    "reasoningTokens" : 0
+  }
+}

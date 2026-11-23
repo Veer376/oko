@@ -1,0 +1,15 @@
+{
+  "id": "18",
+  "title": "A diagram on screen",
+  "say": "Explain this architecture diagram to me.",
+  "screen": "arch-diagram",
+  "given": [],
+  "needs": [
+    "screen"
+  ],
+  "good_answer": "Walks through the visible diagram left-to-right (Client -> API Gateway -> Auth & Worker -> Database), ringing or pointing at each box already on screen while explaining it. No duplicate diagram panel.",
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

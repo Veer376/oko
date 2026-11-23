@@ -1,0 +1,659 @@
+{
+  "answerText" : "Launch on day 22.\n\nThat’s after 20 days of work, assuming each task starts the day after its dependencies finish. Design, backend, integration, and App Store review can’t slip without delaying launch.\n\n\nThe marketing site actually has **11 days of slack**: it can finish as late as day 20 without delaying launch.",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2331,
+      "text" : "Launch",
+      "type" : "text"
+    },
+    {
+      "ms" : 2505,
+      "text" : " on",
+      "type" : "text"
+    },
+    {
+      "ms" : 2506,
+      "text" : "Launch",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2515,
+      "text" : " day",
+      "type" : "text"
+    },
+    {
+      "ms" : 2516,
+      "text" : " on",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2516,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2516,
+      "text" : " day",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2520,
+      "text" : "22",
+      "type" : "text"
+    },
+    {
+      "ms" : 2521,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2522,
+      "text" : " 22.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2522,
+      "text" : "That",
+      "type" : "text"
+    },
+    {
+      "ms" : 2522,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 2523,
+      "text" : " after",
+      "type" : "text"
+    },
+    {
+      "ms" : 2523,
+      "text" : "That’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2523,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2523,
+      "text" : " after",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2523,
+      "text" : "20",
+      "type" : "text"
+    },
+    {
+      "ms" : 2546,
+      "text" : " days",
+      "type" : "text"
+    },
+    {
+      "ms" : 2547,
+      "text" : " 20",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2547,
+      "text" : " of",
+      "type" : "text"
+    },
+    {
+      "ms" : 2547,
+      "text" : " days",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2562,
+      "text" : " work",
+      "type" : "text"
+    },
+    {
+      "ms" : 2562,
+      "text" : " of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2562,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2585,
+      "text" : " assuming",
+      "type" : "text"
+    },
+    {
+      "ms" : 2585,
+      "text" : " work,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2610,
+      "text" : " each",
+      "type" : "text"
+    },
+    {
+      "ms" : 2611,
+      "text" : " assuming",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2628,
+      "text" : " task",
+      "type" : "text"
+    },
+    {
+      "ms" : 2629,
+      "text" : " each",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2655,
+      "text" : " starts",
+      "type" : "text"
+    },
+    {
+      "ms" : 2656,
+      "text" : " task",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2656,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2657,
+      "text" : " starts",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2677,
+      "text" : " day",
+      "type" : "text"
+    },
+    {
+      "ms" : 2678,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2698,
+      "text" : " after",
+      "type" : "text"
+    },
+    {
+      "ms" : 2699,
+      "text" : " day",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2718,
+      "text" : " its",
+      "type" : "text"
+    },
+    {
+      "ms" : 2720,
+      "text" : " after",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2741,
+      "text" : " dependencies",
+      "type" : "text"
+    },
+    {
+      "ms" : 2742,
+      "text" : " its",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2743,
+      "text" : " finish",
+      "type" : "text"
+    },
+    {
+      "ms" : 2744,
+      "text" : " dependencies",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2762,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2783,
+      "text" : " Design",
+      "type" : "text"
+    },
+    {
+      "ms" : 2784,
+      "text" : " finish.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2803,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2823,
+      "text" : " backend",
+      "type" : "text"
+    },
+    {
+      "ms" : 2824,
+      "text" : " Design,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2862,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2865,
+      "text" : " integration",
+      "type" : "text"
+    },
+    {
+      "ms" : 2866,
+      "text" : " backend,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2878,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2898,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 2900,
+      "text" : " integration,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2922,
+      "text" : " App",
+      "type" : "text"
+    },
+    {
+      "ms" : 2923,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2925,
+      "text" : " Store",
+      "type" : "text"
+    },
+    {
+      "ms" : 2925,
+      "text" : " App",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2942,
+      "text" : " review",
+      "type" : "text"
+    },
+    {
+      "ms" : 2943,
+      "text" : " Store",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2962,
+      "text" : " can",
+      "type" : "text"
+    },
+    {
+      "ms" : 2963,
+      "text" : " review",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2983,
+      "text" : "’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 3003,
+      "text" : " slip",
+      "type" : "text"
+    },
+    {
+      "ms" : 3004,
+      "text" : " can’t",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3025,
+      "text" : " without",
+      "type" : "text"
+    },
+    {
+      "ms" : 3026,
+      "text" : " slip",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3048,
+      "text" : " delaying",
+      "type" : "text"
+    },
+    {
+      "ms" : 3049,
+      "text" : " without",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3065,
+      "text" : " launch",
+      "type" : "text"
+    },
+    {
+      "ms" : 3066,
+      "text" : " delaying",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3088,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3089,
+      "text" : " launch.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3375,
+      "raw" : "say(\"The critical path runs through backend, integration, and review.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3682,
+      "raw" : "canvas(id: \"launch\", title: \"Launch dependencies\", w: 600)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5611,
+      "raw" : "diagram(on: \"launch\", id: \"plan\", text: \"\"\"\nflowchart LR\n  D[Design<br/>5 days] --> B[Backend<br/>8 days]\n  B --> I[Integration<br/>3 days]\n  D --> F[Frontend<br/>6 days]\n  F --> I\n  I --> R[App Store review<br/>4 days]\n  R --> L[Launch<br/>Day 22]\n  D --> M[Marketing site<br/>4 days]\n  M --> L\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6061,
+      "raw" : "say(\"Frontend has two days of slack. The marketing site has eleven days, as long as it finishes by day twenty.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6109,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6110,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 6119,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 6136,
+      "text" : " marketing",
+      "type" : "text"
+    },
+    {
+      "ms" : 6138,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6161,
+      "text" : " site",
+      "type" : "text"
+    },
+    {
+      "ms" : 6163,
+      "text" : " marketing",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6175,
+      "text" : " actually",
+      "type" : "text"
+    },
+    {
+      "ms" : 6177,
+      "text" : " site",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6198,
+      "text" : " has",
+      "type" : "text"
+    },
+    {
+      "ms" : 6200,
+      "text" : " actually",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6200,
+      "text" : " **",
+      "type" : "text"
+    },
+    {
+      "ms" : 6202,
+      "text" : " has",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6219,
+      "text" : "11",
+      "type" : "text"
+    },
+    {
+      "ms" : 6236,
+      "text" : " days",
+      "type" : "text"
+    },
+    {
+      "ms" : 6256,
+      "text" : " of",
+      "type" : "text"
+    },
+    {
+      "ms" : 6277,
+      "text" : " slack",
+      "type" : "text"
+    },
+    {
+      "ms" : 6295,
+      "text" : "**",
+      "type" : "text"
+    },
+    {
+      "ms" : 6390,
+      "text" : ":",
+      "type" : "text"
+    },
+    {
+      "ms" : 6392,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 6393,
+      "text" : " 11 days of slack:",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6393,
+      "text" : " can",
+      "type" : "text"
+    },
+    {
+      "ms" : 6394,
+      "text" : " it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6394,
+      "text" : " finish",
+      "type" : "text"
+    },
+    {
+      "ms" : 6395,
+      "text" : " can",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6590,
+      "text" : " as",
+      "type" : "text"
+    },
+    {
+      "ms" : 6592,
+      "text" : " finish",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6592,
+      "text" : " late",
+      "type" : "text"
+    },
+    {
+      "ms" : 6594,
+      "text" : " as",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6594,
+      "text" : " as",
+      "type" : "text"
+    },
+    {
+      "ms" : 6596,
+      "text" : " late",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6596,
+      "text" : " day",
+      "type" : "text"
+    },
+    {
+      "ms" : 6597,
+      "text" : " as",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6597,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 6599,
+      "text" : " day",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6599,
+      "text" : "20",
+      "type" : "text"
+    },
+    {
+      "ms" : 6601,
+      "text" : " without",
+      "type" : "text"
+    },
+    {
+      "ms" : 6603,
+      "text" : " 20",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6603,
+      "text" : " delaying",
+      "type" : "text"
+    },
+    {
+      "ms" : 6605,
+      "text" : " without",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6605,
+      "text" : " launch",
+      "type" : "text"
+    },
+    {
+      "ms" : 6607,
+      "text" : " delaying",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6607,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 6829,
+      "text" : " launch.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 3375,
+  "firstTextMS" : 2331,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6912,
+      "inputTokens" : 8495,
+      "outputTokens" : 278,
+      "reasoningTokens" : 36
+    }
+  ],
+  "run" : "2026-11-24-diagrams-mermaid-terra",
+  "task" : "49",
+  "totalMS" : 6829,
+  "usage" : {
+    "cachedInputTokens" : 6912,
+    "inputTokens" : 8495,
+    "outputTokens" : 278,
+    "reasoningTokens" : 36
+  }
+}

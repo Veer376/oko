@@ -1,0 +1,181 @@
+{
+  "answerText" : "Merge preserves history; rebase rewrites it.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1969,
+      "text" : "Merge",
+      "type" : "text"
+    },
+    {
+      "ms" : 1974,
+      "text" : " preserves",
+      "type" : "text"
+    },
+    {
+      "ms" : 1975,
+      "text" : "Merge",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1975,
+      "text" : " history",
+      "type" : "text"
+    },
+    {
+      "ms" : 1975,
+      "text" : " preserves",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1976,
+      "text" : ";",
+      "type" : "text"
+    },
+    {
+      "ms" : 1976,
+      "text" : " re",
+      "type" : "text"
+    },
+    {
+      "ms" : 1977,
+      "text" : " history;",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1977,
+      "text" : "base",
+      "type" : "text"
+    },
+    {
+      "ms" : 1977,
+      "text" : " rew",
+      "type" : "text"
+    },
+    {
+      "ms" : 1978,
+      "text" : " rebase",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1978,
+      "text" : "rites",
+      "type" : "text"
+    },
+    {
+      "ms" : 1978,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 1979,
+      "text" : " rewrites",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1979,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1979,
+      "text" : " it.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2393,
+      "raw" : "say(\"Starting from your branches, both options bring F into your feature work.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2608,
+      "raw" : "canvas(id: \"git\", title: \"Merge versus rebase\", w: 600)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3294,
+      "raw" : "diagram(on: \"git\", id: \"start\", text: \"\"\"\nflowchart LR\n  A --> B --> C\n  C --> F[\"F · main\"]\n  C --> D --> E[\"E · feature\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3703,
+      "raw" : "say(\"Merging main into feature keeps D and E unchanged and adds a merge commit with both histories as parents.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4527,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"\nflowchart LR\n  C --> F\n  C --> D --> E\n  F --> M[\"M · feature\"]\n  E --> M\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 4965,
+      "raw" : "say(\"Rebasing feature onto main replays your changes after F, creating new commits D prime and E prime.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5787,
+      "raw" : "diagram(on: \"git\", id: \"rebase\", text: \"\"\"\nflowchart LR\n  C --> F[\"F · main\"] --> D2[\"D′\"] --> E2[\"E′ · feature\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6218,
+      "raw" : "say(\"Rebase makes history linear, but avoid rewriting a shared branch without coordinating. Either approach can require conflict resolution.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6255,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2393,
+  "firstTextMS" : 1969,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6912,
+      "inputTokens" : 8430,
+      "outputTokens" : 264,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-diagrams-mermaid-terra",
+  "task" : "40",
+  "totalMS" : 6749,
+  "usage" : {
+    "cachedInputTokens" : 6912,
+    "inputTokens" : 8430,
+    "outputTokens" : 264,
+    "reasoningTokens" : 0
+  }
+}

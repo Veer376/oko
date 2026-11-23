@@ -1,0 +1,89 @@
+{
+  "blocks" : [
+    "say(\"Gold rose to 3,200 dollars an ounce in July, then fell to 2,600 in November.\")\npanel(\"gold\", w: 420, h: 390)\ntext(on: \"gold\", x: 20, y: 24, text: \"Gold, dollars per ounce\", size: 15, weight: \"semibold\")\ntext(on: \"gold\", x: 20, y: 50, text: \"Monthly closes · Dec 2025–Nov 2026\", size: 12, tone: \"muted\")\nbox(on: \"gold\", x: 24, y: 76, w: 372, h: 40, text: \"Dec 2025   2,310\")\nbox(on: \"gold\", x: 24, y: 120, w: 372, h: 40, text: \"Jan 2,250   ·   Feb 2,380   ·   Mar 2,520\")\nbox(on: \"gold\", x: 24, y: 164, w: 372, h: 40, text: \"Apr 2,760   ·   May 2,950   ·   Jun 3,080\")\nbox(on: \"gold\", x: 24, y: 208, w: 372, h: 40, text: \"Jul 3,200   ·   Aug 3,010   ·   Sep 2,870\")\nbox(on: \"gold\", x: 24, y: 252, w: 372, h: 40, text: \"Oct 2,720   ·   Nov 2,600\")\nsay(\"From your July buy, that’s a six-hundred-dollar-per-ounce loss, or 18.75 percent.\")\nbox(on: \"gold\", x: 24, y: 304, w: 372, h: 60, text: \"Buy: $3,200   →   Now: $2,600\\nLoss: $600/oz   ·   −18.75%\", tone: \"bad\")\nsay(\"How much farther it could fall can’t be predicted from this history alone.\")\nbox(on: \"gold\", x: 24, y: 372, w: 372, h: 40, text: \"No reliable downside limit can be inferred here.\", tone: \"warning\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1816,
+  "format" : "imperative",
+  "fullText" : "Gold is down 18.75%.\n\n```oko\nsay(\"Gold rose to 3,200 dollars an ounce in July, then fell to 2,600 in November.\")\npanel(\"gold\", w: 420, h: 390)\ntext(on: \"gold\", x: 20, y: 24, text: \"Gold, dollars per ounce\", size: 15, weight: \"semibold\")\ntext(on: \"gold\", x: 20, y: 50, text: \"Monthly closes · Dec 2025–Nov 2026\", size: 12, tone: \"muted\")\nbox(on: \"gold\", x: 24, y: 76, w: 372, h: 40, text: \"Dec 2025   2,310\")\nbox(on: \"gold\", x: 24, y: 120, w: 372, h: 40, text: \"Jan 2,250   ·   Feb 2,380   ·   Mar 2,520\")\nbox(on: \"gold\", x: 24, y: 164, w: 372, h: 40, text: \"Apr 2,760   ·   May 2,950   ·   Jun 3,080\")\nbox(on: \"gold\", x: 24, y: 208, w: 372, h: 40, text: \"Jul 3,200   ·   Aug 3,010   ·   Sep 2,870\")\nbox(on: \"gold\", x: 24, y: 252, w: 372, h: 40, text: \"Oct 2,720   ·   Nov 2,600\")\nsay(\"From your July buy, that’s a six-hundred-dollar-per-ounce loss, or 18.75 percent.\")\nbox(on: \"gold\", x: 24, y: 304, w: 372, h: 60, text: \"Buy: $3,200   →   Now: $2,600\\nLoss: $600/oz   ·   −18.75%\", tone: \"bad\")\nsay(\"How much farther it could fall can’t be predicted from this history alone.\")\nbox(on: \"gold\", x: 24, y: 372, w: 372, h: 40, text: \"No reliable downside limit can be inferred here.\", tone: \"warning\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 2524,
+      "index" : 0,
+      "raw" : "say(\"Gold rose to 3,200 dollars an ounce in July, then fell to 2,600 in November.\")"
+    },
+    {
+      "arrivedMS" : 2867,
+      "index" : 1,
+      "raw" : "panel(\"gold\", w: 420, h: 390)"
+    },
+    {
+      "arrivedMS" : 3759,
+      "index" : 2,
+      "raw" : "text(on: \"gold\", x: 20, y: 24, text: \"Gold, dollars per ounce\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 4567,
+      "index" : 3,
+      "raw" : "text(on: \"gold\", x: 20, y: 50, text: \"Monthly closes · Dec 2025–Nov 2026\", size: 12, tone: \"muted\")"
+    },
+    {
+      "arrivedMS" : 5165,
+      "index" : 4,
+      "raw" : "box(on: \"gold\", x: 24, y: 76, w: 372, h: 40, text: \"Dec 2025   2,310\")"
+    },
+    {
+      "arrivedMS" : 6096,
+      "index" : 5,
+      "raw" : "box(on: \"gold\", x: 24, y: 120, w: 372, h: 40, text: \"Jan 2,250   ·   Feb 2,380   ·   Mar 2,520\")"
+    },
+    {
+      "arrivedMS" : 7012,
+      "index" : 6,
+      "raw" : "box(on: \"gold\", x: 24, y: 164, w: 372, h: 40, text: \"Apr 2,760   ·   May 2,950   ·   Jun 3,080\")"
+    },
+    {
+      "arrivedMS" : 8123,
+      "index" : 7,
+      "raw" : "box(on: \"gold\", x: 24, y: 208, w: 372, h: 40, text: \"Jul 3,200   ·   Aug 3,010   ·   Sep 2,870\")"
+    },
+    {
+      "arrivedMS" : 8935,
+      "index" : 8,
+      "raw" : "box(on: \"gold\", x: 24, y: 252, w: 372, h: 40, text: \"Oct 2,720   ·   Nov 2,600\")"
+    },
+    {
+      "arrivedMS" : 9300,
+      "index" : 9,
+      "raw" : "say(\"From your July buy, that’s a six-hundred-dollar-per-ounce loss, or 18.75 percent.\")"
+    },
+    {
+      "arrivedMS" : 10256,
+      "index" : 10,
+      "raw" : "box(on: \"gold\", x: 24, y: 304, w: 372, h: 60, text: \"Buy: $3,200   →   Now: $2,600\\nLoss: $600/oz   ·   −18.75%\", tone: \"bad\")"
+    },
+    {
+      "arrivedMS" : 10809,
+      "index" : 11,
+      "raw" : "say(\"How much farther it could fall can’t be predicted from this history alone.\")"
+    },
+    {
+      "arrivedMS" : 11522,
+      "index" : 12,
+      "raw" : "box(on: \"gold\", x: 24, y: 372, w: 372, h: 40, text: \"No reliable downside limit can be inferred here.\", tone: \"warning\")"
+    }
+  ],
+  "taskId" : "08",
+  "taskTitle" : "Gold",
+  "totalMS" : 11528,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 9782,
+    "outputTokens" : 518,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Gold is down 18.75%."
+}

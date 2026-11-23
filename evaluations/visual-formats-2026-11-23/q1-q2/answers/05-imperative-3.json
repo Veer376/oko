@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1485,
+  "format" : "imperative",
+  "fullText" : "Pro for serious editing.\n\nThe fan-cooled M4 Pro, stronger GPU, and extra memory make it a better fit for long or demanding video projects. Choose the Air for lighter, occasional edits and a lower price.",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+
+  ],
+  "taskId" : "05",
+  "taskTitle" : "A comparison",
+  "totalMS" : 2765,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9713,
+    "outputTokens" : 48,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Pro for serious editing.\n\nThe fan-cooled M4 Pro, stronger GPU, and extra memory make it a better fit for long or demanding video projects. Choose the Air for lighter, occasional edits and a lower price."
+}

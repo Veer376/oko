@@ -1,0 +1,49 @@
+{
+  "blocks" : [
+    "say(\"Here’s a normal bell curve, centered on the average.\")\nsvg(\"bell-curve\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Normal distribution</text>\n  <path d=\"M40 210 C95 210 108 65 210 65 C312 65 325 210 380 210 L380 210 L40 210 Z\" fill=\"var(--tint)\"/>\n  <path d=\"M40 210 C95 210 108 65 210 65 C312 65 325 210 380 210\" fill=\"none\" stroke=\"var(--text)\" stroke-width=\"2\"/>\n  <line x1=\"210\" y1=\"58\" x2=\"210\" y2=\"220\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\"/>\n  <g stroke=\"var(--line)\" stroke-width=\"1\">\n    <line x1=\"72\" y1=\"190\" x2=\"72\" y2=\"218\"/><line x1=\"118\" y1=\"135\" x2=\"118\" y2=\"218\"/>\n    <line x1=\"164\" y1=\"84\" x2=\"164\" y2=\"218\"/><line x1=\"256\" y1=\"84\" x2=\"256\" y2=\"218\"/>\n    <line x1=\"302\" y1=\"135\" x2=\"302\" y2=\"218\"/><line x1=\"348\" y1=\"190\" x2=\"348\" y2=\"218\"/>\n  </g>\n  <line x1=\"40\" y1=\"218\" x2=\"380\" y2=\"218\" stroke=\"var(--secondary)\"/>\n  <g font-size=\"11\" fill=\"var(--secondary)\" text-anchor=\"middle\">\n    <text x=\"72\" y=\"238\">−3σ</text><text x=\"118\" y=\"238\">−2σ</text><text x=\"164\" y=\"238\">−1σ</text>\n    <text x=\"210\" y=\"238\">mean</text><text x=\"256\" y=\"238\">+1σ</text><text x=\"302\" y=\"238\">+2σ</text><text x=\"348\" y=\"238\">+3σ</text>\n  </g>\n  <text x=\"210\" y=\"270\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text)\">Within ±1σ: 68%   •   ±2σ: 95%   •   ±3σ: 99.7%</text>\n</svg>\n\"\"\")\nsay(\"One standard deviation is the typical spread from the average; about 68 percent fall within one on either side.\")\nring(on: \"bell-curve\", at: \"#\", label: \"±1σ: 68%\")\nsay(\"Two standard deviations cover about 95 percent, and three cover about 99.7 percent.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1555,
+  "format" : "svg",
+  "fullText" : "About 68, 95, 99.7 percent.  \n\n\n```oko\nsay(\"Here’s a normal bell curve, centered on the average.\")\nsvg(\"bell-curve\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Normal distribution</text>\n  <path d=\"M40 210 C95 210 108 65 210 65 C312 65 325 210 380 210 L380 210 L40 210 Z\" fill=\"var(--tint)\"/>\n  <path d=\"M40 210 C95 210 108 65 210 65 C312 65 325 210 380 210\" fill=\"none\" stroke=\"var(--text)\" stroke-width=\"2\"/>\n  <line x1=\"210\" y1=\"58\" x2=\"210\" y2=\"220\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\"/>\n  <g stroke=\"var(--line)\" stroke-width=\"1\">\n    <line x1=\"72\" y1=\"190\" x2=\"72\" y2=\"218\"/><line x1=\"118\" y1=\"135\" x2=\"118\" y2=\"218\"/>\n    <line x1=\"164\" y1=\"84\" x2=\"164\" y2=\"218\"/><line x1=\"256\" y1=\"84\" x2=\"256\" y2=\"218\"/>\n    <line x1=\"302\" y1=\"135\" x2=\"302\" y2=\"218\"/><line x1=\"348\" y1=\"190\" x2=\"348\" y2=\"218\"/>\n  </g>\n  <line x1=\"40\" y1=\"218\" x2=\"380\" y2=\"218\" stroke=\"var(--secondary)\"/>\n  <g font-size=\"11\" fill=\"var(--secondary)\" text-anchor=\"middle\">\n    <text x=\"72\" y=\"238\">−3σ</text><text x=\"118\" y=\"238\">−2σ</text><text x=\"164\" y=\"238\">−1σ</text>\n    <text x=\"210\" y=\"238\">mean</text><text x=\"256\" y=\"238\">+1σ</text><text x=\"302\" y=\"238\">+2σ</text><text x=\"348\" y=\"238\">+3σ</text>\n  </g>\n  <text x=\"210\" y=\"270\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text)\">Within ±1σ: 68%   •   ±2σ: 95%   •   ±3σ: 99.7%</text>\n</svg>\n\"\"\")\nsay(\"One standard deviation is the typical spread from the average; about 68 percent fall within one on either side.\")\nring(on: \"bell-curve\", at: \"#\", label: \"±1σ: 68%\")\nsay(\"Two standard deviations cover about 95 percent, and three cover about 99.7 percent.\")\n```\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 2089,
+      "index" : 0,
+      "raw" : "say(\"Here’s a normal bell curve, centered on the average.\")"
+    },
+    {
+      "arrivedMS" : 17159,
+      "index" : 1,
+      "raw" : "svg(\"bell-curve\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Normal distribution</text>\n  <path d=\"M40 210 C95 210 108 65 210 65 C312 65 325 210 380 210 L380 210 L40 210 Z\" fill=\"var(--tint)\"/>\n  <path d=\"M40 210 C95 210 108 65 210 65 C312 65 325 210 380 210\" fill=\"none\" stroke=\"var(--text)\" stroke-width=\"2\"/>\n  <line x1=\"210\" y1=\"58\" x2=\"210\" y2=\"220\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\"/>\n  <g stroke=\"var(--line)\" stroke-width=\"1\">\n    <line x1=\"72\" y1=\"190\" x2=\"72\" y2=\"218\"/><line x1=\"118\" y1=\"135\" x2=\"118\" y2=\"218\"/>\n    <line x1=\"164\" y1=\"84\" x2=\"164\" y2=\"218\"/><line x1=\"256\" y1=\"84\" x2=\"256\" y2=\"218\"/>\n    <line x1=\"302\" y1=\"135\" x2=\"302\" y2=\"218\"/><line x1=\"348\" y1=\"190\" x2=\"348\" y2=\"218\"/>\n  </g>\n  <line x1=\"40\" y1=\"218\" x2=\"380\" y2=\"218\" stroke=\"var(--secondary)\"/>\n  <g font-size=\"11\" fill=\"var(--secondary)\" text-anchor=\"middle\">\n    <text x=\"72\" y=\"238\">−3σ</text><text x=\"118\" y=\"238\">−2σ</text><text x=\"164\" y=\"238\">−1σ</text>\n    <text x=\"210\" y=\"238\">mean</text><text x=\"256\" y=\"238\">+1σ</text><text x=\"302\" y=\"238\">+2σ</text><text x=\"348\" y=\"238\">+3σ</text>\n  </g>\n  <text x=\"210\" y=\"270\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text)\">Within ±1σ: 68%   •   ±2σ: 95%   •   ±3σ: 99.7%</text>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 17164,
+      "index" : 2,
+      "raw" : "say(\"One standard deviation is the typical spread from the average; about 68 percent fall within one on either side.\")"
+    },
+    {
+      "arrivedMS" : 17169,
+      "index" : 3,
+      "raw" : "ring(on: \"bell-curve\", at: \"#\", label: \"±1σ: 68%\")"
+    },
+    {
+      "arrivedMS" : 17172,
+      "index" : 4,
+      "raw" : "say(\"Two standard deviations cover about 95 percent, and three cover about 99.7 percent.\")"
+    }
+  ],
+  "taskId" : "26",
+  "taskTitle" : "Normal distribution curve",
+  "totalMS" : 17177,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 9555,
+    "outputTokens" : 672,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "About 68, 95, 99.7 percent."
+}

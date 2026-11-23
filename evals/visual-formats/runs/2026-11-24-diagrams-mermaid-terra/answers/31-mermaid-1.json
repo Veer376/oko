@@ -1,0 +1,314 @@
+{
+  "answerText" : "Follow the keys.\n\n\"\"\")\nsay(\"If more than one user is named Asha, filter by her user ID or email instead.\")\n```",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1481,
+      "text" : "Follow",
+      "type" : "text"
+    },
+    {
+      "ms" : 1500,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1500,
+      "text" : "Follow",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1517,
+      "text" : " keys",
+      "type" : "text"
+    },
+    {
+      "ms" : 1517,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1531,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1532,
+      "text" : " keys.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2013,
+      "raw" : "say(\"Each user can have many orders, and each order can have many items. Each item points to a product.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2656,
+      "raw" : "canvas(id: \"schema\", title: \"From Asha to her products\", w: 600)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3551,
+      "raw" : "diagram(on: \"schema\", id: \"joins\", text: \"\"\"\nflowchart LR\n  U[users] -->|id = user_id| O[orders]\n  O -->|id = order_id| I[order_items]\n  I -->|product_id = id| P[products]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3972,
+      "raw" : "say(\"Join along those keys, then filter by Asha's name. Use the item's unit price for the price paid.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5806,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 5816,
+      "text" : "\"\"",
+      "type" : "text"
+    },
+    {
+      "ms" : 5825,
+      "text" : "\")\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5826,
+      "text" : "\"\"\")\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5845,
+      "text" : "say",
+      "type" : "text"
+    },
+    {
+      "ms" : 5877,
+      "text" : "(\"",
+      "type" : "text"
+    },
+    {
+      "ms" : 5889,
+      "text" : "If",
+      "type" : "text"
+    },
+    {
+      "ms" : 5915,
+      "text" : " more",
+      "type" : "text"
+    },
+    {
+      "ms" : 5916,
+      "text" : "say(\"If",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5931,
+      "text" : " than",
+      "type" : "text"
+    },
+    {
+      "ms" : 5932,
+      "text" : " more",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5955,
+      "text" : " one",
+      "type" : "text"
+    },
+    {
+      "ms" : 5956,
+      "text" : " than",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5964,
+      "text" : " user",
+      "type" : "text"
+    },
+    {
+      "ms" : 5965,
+      "text" : " one",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5984,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 5985,
+      "text" : " user",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6035,
+      "text" : " named",
+      "type" : "text"
+    },
+    {
+      "ms" : 6036,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6036,
+      "text" : " A",
+      "type" : "text"
+    },
+    {
+      "ms" : 6037,
+      "text" : " named",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6037,
+      "text" : "sha",
+      "type" : "text"
+    },
+    {
+      "ms" : 6047,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 6078,
+      "text" : " filter",
+      "type" : "text"
+    },
+    {
+      "ms" : 6080,
+      "text" : " Asha,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6091,
+      "text" : " by",
+      "type" : "text"
+    },
+    {
+      "ms" : 6093,
+      "text" : " filter",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6144,
+      "text" : " her",
+      "type" : "text"
+    },
+    {
+      "ms" : 6146,
+      "text" : " by",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6146,
+      "text" : " user",
+      "type" : "text"
+    },
+    {
+      "ms" : 6147,
+      "text" : " her",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6150,
+      "text" : " ID",
+      "type" : "text"
+    },
+    {
+      "ms" : 6150,
+      "text" : " user",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6165,
+      "text" : " or",
+      "type" : "text"
+    },
+    {
+      "ms" : 6166,
+      "text" : " ID",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6187,
+      "text" : " email",
+      "type" : "text"
+    },
+    {
+      "ms" : 6189,
+      "text" : " or",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6216,
+      "text" : " instead",
+      "type" : "text"
+    },
+    {
+      "ms" : 6218,
+      "text" : " email",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6218,
+      "text" : ".\")\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6220,
+      "text" : " instead.\")\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6373,
+      "text" : "```",
+      "type" : "text"
+    },
+    {
+      "ms" : 6462,
+      "text" : "See the code in the conversation.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 2013,
+  "firstTextMS" : 1481,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6912,
+      "inputTokens" : 8463,
+      "outputTokens" : 269,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-diagrams-mermaid-terra",
+  "task" : "31",
+  "totalMS" : 6462,
+  "usage" : {
+    "cachedInputTokens" : 6912,
+    "inputTokens" : 8463,
+    "outputTokens" : 269,
+    "reasoningTokens" : 0
+  }
+}

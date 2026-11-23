@@ -1,0 +1,29 @@
+{
+  "id": "45",
+  "title": "A failed checkout",
+  "say": "My test checkout failed. Show me where it broke.",
+  "screen": "desktop",
+  "given": [
+    "14:02:11.120 browser → api: POST /checkout, 3 items, $84.20",
+    "14:02:11.340 api → stripe: create PaymentIntent pi_3Nx",
+    "14:02:12.010 stripe → bank: authorize $84.20",
+    "14:02:13.900 bank → stripe: declined, insufficient_funds",
+    "14:02:13.950 stripe → api: webhook payment_intent.payment_failed",
+    "14:02:14.020 api → browser: 402, the page shows \"Something went wrong\""
+  ],
+  "needs": [
+    "connections"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A sequence diagram with four lanes (browser, your API, Stripe, the bank) and the six messages in time order, each appearing as it's said. The bank's decline is marked as where it broke. The last arrow is marked too: the page said \"Something went wrong\" instead of the real reason.",
+  "point_at": [
+    "declined, insufficient_funds",
+    "402"
+  ],
+  "used_in": [
+    "Q1",
+    "Q2"
+  ],
+  "how_often": null
+}

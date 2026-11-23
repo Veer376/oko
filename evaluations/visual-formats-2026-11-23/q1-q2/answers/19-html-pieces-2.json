@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 4020,
+  "format" : "html-pieces",
+  "fullText" : "**A split-bedroom plan fits best.**\n\nFor a 30-by-40-foot, single-story home, here are three layouts to consider:\n\n- **Split-bedroom:** Put the living, dining, and kitchen in the center, with one bedroom suite at each end. This gives the bedrooms the strongest separation from each other and from the main living space.\n- **Side-by-side bedrooms:** Place both bedrooms along one side, with the living area and kitchen on the other. It’s compact and can simplify plumbing, but offers less bedroom privacy.\n- **Courtyard plan:** Arrange rooms around a small open-air courtyard. It can bring daylight deeper into the home, but uses more floor area for circulation and the courtyard.\n\nI’d start with the **split-bedroom plan**: give the living/dining area generous windows, place the study near the entrance, and use a short hall or closets as buffers between the public space and bedrooms. The best orientation depends on which sides of the plot can have windows and where the entrance and neighboring buildings are.",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+
+  ],
+  "taskId" : "19",
+  "taskTitle" : "Home floor plan options",
+  "totalMS" : 5460,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9493,
+    "outputTokens" : 213,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "**A split-bedroom plan fits best.**\n\nFor a 30-by-40-foot, single-story home, here are three layouts to consider:\n\n- **Split-bedroom:** Put the living, dining, and kitchen in the center, with one bedroom suite at each end. This gives the bedrooms the strongest separation from each other and from the main living space.\n- **Side-by-side bedrooms:** Place both bedrooms along one side, with the living area and kitchen on the other. It’s compact and can simplify plumbing, but offers less bedroom privacy.\n- **Courtyard plan:** Arrange rooms around a small open-air courtyard. It can bring daylight deeper into the home, but uses more floor area for circulation and the courtyard.\n\nI’d start with the **split-bedroom plan**: give the living/dining area generous windows, place the study near the entrance, and use a short hall or closets as buffers between the public space and bedrooms. The best orientation depends on which sides of the plot can have windows and where the entrance and neighboring buildings are."
+}

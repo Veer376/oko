@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1983,
+  "format" : "html-pieces",
+  "fullText" : "Tiny, structured building block\n\nAn atom has a tiny central nucleus containing positively charged protons and neutral neutrons. Negatively charged electrons occupy the space around the nucleus in a cloud; they aren’t little planets following fixed paths. Most of an atom is empty space.",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+
+  ],
+  "taskId" : "21",
+  "taskTitle" : "Structure of an atom",
+  "totalMS" : 2903,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9435,
+    "outputTokens" : 58,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Tiny, structured building block\n\nAn atom has a tiny central nucleus containing positively charged protons and neutral neutrons. Negatively charged electrons occupy the space around the nucleus in a cloud; they aren’t little planets following fixed paths. Most of an atom is empty space."
+}

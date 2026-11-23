@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1856,
+  "format" : "html-whole",
+  "fullText" : "It’s a wave recipe.\n\nA Fourier transform asks how much of each pure wave is inside a signal. Imagine matching the signal against a sine wave at one frequency, then another, and another. A strong match means that frequency is a big ingredient; the match also tells you its phase—where the wave sits in its cycle.\n\nHere’s the core idea:\n\n```text\nA sine wave:       cos(2πft)\nA complex wave:    e^(−i2πft) = cos(2πft) − i sin(2πft)\n```\n\nThe complex wave is a handy two-part measuring tool: cosine checks one alignment, sine checks the other. Multiply the signal by that wave and add up the result over time. That “add up” is an integral:\n\n```text\nX(f) = ∫ x(t) e^(−i2πft) dt\n```\n\nIf the signal contains frequency `f`, the rotating parts line up enough to build a large result. If not, they mostly cancel out. So `X(f)` records the strength and phase of that frequency. The inverse transform adds all those weighted waves back together to reconstruct the original signal.\n\nIn practice, Fourier transforms help analyze and manipulate sound, sharpen or compress images, remove noise, study vibrations in machines, and reveal repeating patterns in scientific data. For computers, the discrete Fourier transform does this for sampled data; the fast Fourier transform, or FFT, is an efficient way to calculate it.",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+
+  ],
+  "taskId" : "23",
+  "taskTitle" : "Fourier transform",
+  "totalMS" : 7628,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9431,
+    "outputTokens" : 307,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "It’s a wave recipe.\n\nA Fourier transform asks how much of each pure wave is inside a signal. Imagine matching the signal against a sine wave at one frequency, then another, and another. A strong match means that frequency is a big ingredient; the match also tells you its phase—where the wave sits in its cycle.\n\nHere’s the core idea:\n\n```text\nA sine wave:       cos(2πft)\nA complex wave:    e^(−i2πft) = cos(2πft) − i sin(2πft)\n```\n\nThe complex wave is a handy two-part measuring tool: cosine checks one alignment, sine checks the other. Multiply the signal by that wave and add up the result over time. That “add up” is an integral:\n\n```text\nX(f) = ∫ x(t) e^(−i2πft) dt\n```\n\nIf the signal contains frequency `f`, the rotating parts line up enough to build a large result. If not, they mostly cancel out. So `X(f)` records the strength and phase of that frequency. The inverse transform adds all those weighted waves back together to reconstruct the original signal.\n\nIn practice, Fourier transforms help analyze and manipulate sound, sharpen or compress images, remove noise, study vibrations in machines, and reveal repeating patterns in scientific data. For computers, the discrete Fourier transform does this for sampled data; the fast Fourier transform, or FFT, is an efficient way to calculate it."
+}

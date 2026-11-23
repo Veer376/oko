@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 13842,
+  "format" : "collective",
+  "fullText" : "From waves to frequencies\n\nThe Fourier transform measures how much of each pure frequency is present in a signal. Think of testing the signal against one wave at a time: frequencies that match reinforce; mismatches mostly cancel. The complex result records both strength and phase.\n\nIn the formula, \\(X(f)=\\int x(t)e^{-i2\\pi ft}\\,dt\\), \\(x(t)\\) is the original signal. The exponential is a rotating wave; multiplying by its opposite rotation and summing across time reveals how strongly frequency \\(f\\) is present. The inverse transform adds the weighted waves back to reconstruct the signal.\n\nThat’s useful for analyzing and filtering audio, compressing images, and separating signals in communications.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "23",
+  "taskTitle" : "Fourier transform",
+  "totalMS" : 16660,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9415,
+    "outputTokens" : 830,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "From waves to frequencies\n\nThe Fourier transform measures how much of each pure frequency is present in a signal. Think of testing the signal against one wave at a time: frequencies that match reinforce; mismatches mostly cancel. The complex result records both strength and phase.\n\nIn the formula, \\(X(f)=\\int x(t)e^{-i2\\pi ft}\\,dt\\), \\(x(t)\\) is the original signal. The exponential is a rotating wave; multiplying by its opposite rotation and summing across time reveals how strongly frequency \\(f\\) is present. The inverse transform adds the weighted waves back to reconstruct the signal.\n\nThat’s useful for analyzing and filtering audio, compressing images, and separating signals in communications."
+}

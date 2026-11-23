@@ -1,0 +1,24 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "format" : "collective",
+  "fullText" : "",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "28",
+  "taskTitle" : "Summarize screen into note",
+  "totalMS" : 3383,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9407,
+    "outputTokens" : 56,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : ""
+}

@@ -1,0 +1,54 @@
+{
+  "blocks" : [
+    "say(\"An atom has a tiny central nucleus, with electrons around it.\")\nsvg(\"atom\", \"\"\"\n<svg viewBox=\"0 0 420 270\">\n  <text x=\"20\" y=\"29\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">A simple atom</text>\n  <ellipse cx=\"210\" cy=\"150\" rx=\"150\" ry=\"73\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <ellipse cx=\"210\" cy=\"150\" rx=\"150\" ry=\"73\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\" transform=\"rotate(60 210 150)\"/>\n  <ellipse cx=\"210\" cy=\"150\" rx=\"150\" ry=\"73\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\" transform=\"rotate(-60 210 150)\"/>\n  <g id=\"nucleus\">\n    <circle cx=\"200\" cy=\"145\" r=\"23\" fill=\"var(--tint)\"/>\n    <circle cx=\"221\" cy=\"145\" r=\"23\" fill=\"var(--tint)\"/>\n    <circle cx=\"200\" cy=\"166\" r=\"23\" fill=\"var(--tint)\"/>\n    <circle cx=\"221\" cy=\"166\" r=\"23\" fill=\"var(--tint)\"/>\n    <text x=\"200\" y=\"151\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">p+</text>\n    <text x=\"221\" y=\"151\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">n⁰</text>\n    <text x=\"200\" y=\"173\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">n⁰</text>\n    <text x=\"221\" y=\"173\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">p+</text>\n  </g>\n  <g id=\"electrons\" fill=\"var(--success)\">\n    <circle cx=\"359\" cy=\"150\" r=\"10\"/>\n    <circle cx=\"137\" cy=\"93\" r=\"10\"/>\n    <circle cx=\"137\" cy=\"207\" r=\"10\"/>\n  </g>\n  <text x=\"20\" y=\"255\" font-size=\"12\" fill=\"var(--secondary)\">Diagram is simplified; electrons occupy a cloud, not fixed tracks.</text>\n</svg>\n\"\"\")\nsay(\"The nucleus contains protons, which are positive, and neutrons, which are neutral.\")\nhighlight(on: \"atom\", at: \"#nucleus\", label: \"Protons + neutrons\")\nsay(\"Negative electrons occupy the space around the nucleus.\")\nhighlight(on: \"atom\", at: \"#electrons\", label: \"Electrons\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2235,
+  "format" : "svg",
+  "fullText" : "```oko\nsay(\"An atom has a tiny central nucleus, with electrons around it.\")\nsvg(\"atom\", \"\"\"\n<svg viewBox=\"0 0 420 270\">\n  <text x=\"20\" y=\"29\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">A simple atom</text>\n  <ellipse cx=\"210\" cy=\"150\" rx=\"150\" ry=\"73\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <ellipse cx=\"210\" cy=\"150\" rx=\"150\" ry=\"73\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\" transform=\"rotate(60 210 150)\"/>\n  <ellipse cx=\"210\" cy=\"150\" rx=\"150\" ry=\"73\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\" transform=\"rotate(-60 210 150)\"/>\n  <g id=\"nucleus\">\n    <circle cx=\"200\" cy=\"145\" r=\"23\" fill=\"var(--tint)\"/>\n    <circle cx=\"221\" cy=\"145\" r=\"23\" fill=\"var(--tint)\"/>\n    <circle cx=\"200\" cy=\"166\" r=\"23\" fill=\"var(--tint)\"/>\n    <circle cx=\"221\" cy=\"166\" r=\"23\" fill=\"var(--tint)\"/>\n    <text x=\"200\" y=\"151\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">p+</text>\n    <text x=\"221\" y=\"151\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">n⁰</text>\n    <text x=\"200\" y=\"173\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">n⁰</text>\n    <text x=\"221\" y=\"173\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">p+</text>\n  </g>\n  <g id=\"electrons\" fill=\"var(--success)\">\n    <circle cx=\"359\" cy=\"150\" r=\"10\"/>\n    <circle cx=\"137\" cy=\"93\" r=\"10\"/>\n    <circle cx=\"137\" cy=\"207\" r=\"10\"/>\n  </g>\n  <text x=\"20\" y=\"255\" font-size=\"12\" fill=\"var(--secondary)\">Diagram is simplified; electrons occupy a cloud, not fixed tracks.</text>\n</svg>\n\"\"\")\nsay(\"The nucleus contains protons, which are positive, and neutrons, which are neutral.\")\nhighlight(on: \"atom\", at: \"#nucleus\", label: \"Protons + neutrons\")\nsay(\"Negative electrons occupy the space around the nucleus.\")\nhighlight(on: \"atom\", at: \"#electrons\", label: \"Electrons\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 2405,
+      "index" : 0,
+      "raw" : "say(\"An atom has a tiny central nucleus, with electrons around it.\")"
+    },
+    {
+      "arrivedMS" : 12180,
+      "index" : 1,
+      "raw" : "svg(\"atom\", \"\"\"\n<svg viewBox=\"0 0 420 270\">\n  <text x=\"20\" y=\"29\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">A simple atom</text>\n  <ellipse cx=\"210\" cy=\"150\" rx=\"150\" ry=\"73\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <ellipse cx=\"210\" cy=\"150\" rx=\"150\" ry=\"73\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\" transform=\"rotate(60 210 150)\"/>\n  <ellipse cx=\"210\" cy=\"150\" rx=\"150\" ry=\"73\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\" transform=\"rotate(-60 210 150)\"/>\n  <g id=\"nucleus\">\n    <circle cx=\"200\" cy=\"145\" r=\"23\" fill=\"var(--tint)\"/>\n    <circle cx=\"221\" cy=\"145\" r=\"23\" fill=\"var(--tint)\"/>\n    <circle cx=\"200\" cy=\"166\" r=\"23\" fill=\"var(--tint)\"/>\n    <circle cx=\"221\" cy=\"166\" r=\"23\" fill=\"var(--tint)\"/>\n    <text x=\"200\" y=\"151\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">p+</text>\n    <text x=\"221\" y=\"151\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">n⁰</text>\n    <text x=\"200\" y=\"173\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">n⁰</text>\n    <text x=\"221\" y=\"173\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">p+</text>\n  </g>\n  <g id=\"electrons\" fill=\"var(--success)\">\n    <circle cx=\"359\" cy=\"150\" r=\"10\"/>\n    <circle cx=\"137\" cy=\"93\" r=\"10\"/>\n    <circle cx=\"137\" cy=\"207\" r=\"10\"/>\n  </g>\n  <text x=\"20\" y=\"255\" font-size=\"12\" fill=\"var(--secondary)\">Diagram is simplified; electrons occupy a cloud, not fixed tracks.</text>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 12256,
+      "index" : 2,
+      "raw" : "say(\"The nucleus contains protons, which are positive, and neutrons, which are neutral.\")"
+    },
+    {
+      "arrivedMS" : 12590,
+      "index" : 3,
+      "raw" : "highlight(on: \"atom\", at: \"#nucleus\", label: \"Protons + neutrons\")"
+    },
+    {
+      "arrivedMS" : 12850,
+      "index" : 4,
+      "raw" : "say(\"Negative electrons occupy the space around the nucleus.\")"
+    },
+    {
+      "arrivedMS" : 13240,
+      "index" : 5,
+      "raw" : "highlight(on: \"atom\", at: \"#electrons\", label: \"Electrons\")"
+    }
+  ],
+  "taskId" : "21",
+  "taskTitle" : "Structure of an atom",
+  "totalMS" : 13622,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9551,
+    "outputTokens" : 638,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : ""
+}

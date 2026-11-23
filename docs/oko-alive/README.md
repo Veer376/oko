@@ -1,6 +1,6 @@
 # Oko alive
 
-How the agent acts and shows things on the user's screen while it talks. A design discussion started on 20 November 2026. Nothing here is built yet.
+How the agent acts and shows things on the user's screen while it talks. A design discussion started on 20 November 2026. Nothing here is built yet. What the agent writes to build a visual is specified in [Canvas](canvas.md).
 
 ## The points
 
@@ -69,4 +69,4 @@ Left out for now: drawing over other apps. Neither the model's aim from a screen
 - How to pause a video reliably. The play/pause key only toggles, and since macOS 15.4 apps can't read what is playing. Fallback: draw on a still of the frame, laid over the video.
 - Which price data source to use for gold.
 - Calendar: the agent says the weekday itself. If it is wrong, the voice and the card disagree. Asking Oko first costs one more model call.
-- What the agent writes when Oko builds a visual: drawing with coordinates, SVG, HTML, or Oko's own cards and charts. The [visual formats eval](../../evals/visual-formats/README.md) compares them one question at a time.
+- What the agent writes when Oko builds a visual. The first runs ruled out SVG and showed drawing with coordinates streams fastest. The current answer is the [canvas functions](canvas.md): Oko's canvas, filled with cards, charts and arrows by name. The [visual formats eval](../../evals/visual-formats/README.md) tests them, and HTML for the words, before anything is built in Swift.

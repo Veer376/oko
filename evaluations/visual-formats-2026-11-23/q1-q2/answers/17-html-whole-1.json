@@ -1,0 +1,74 @@
+{
+  "blocks" : [
+    "say(\"A browser turns HTML instructions into the page you see.\")\nhtml(\"render\", \"\"\"\n<style>\n  .flow { display:flex; align-items:stretch; gap:8px; }\n  .stage { flex:1; min-height:76px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--tint); }\n  .stage b { display:block; margin-bottom:5px; }\n  .arrow { align-self:center; color:var(--secondary); }\n  .note { color:var(--secondary); margin:12px 0 0; }\n</style>\n<div class=\"flow\">\n  <div class=\"stage\" id=\"html\"><b>1. HTML</b>Structure and content</div>\n  <span class=\"arrow\">→</span>\n  <div class=\"stage\" id=\"dom\"><b>2. DOM</b>Browser builds a page tree</div>\n  <span class=\"arrow\">→</span>\n  <div class=\"stage\" id=\"style\"><b>3. Style and layout</b>CSS sets appearance and positions</div>\n  <span class=\"arrow\">→</span>\n  <div class=\"stage\" id=\"pixels\"><b>4. Paint</b>Pixels appear on screen</div>\n</div>\n<p class=\"note\" id=\"js\">JavaScript can update the page, triggering layout or painting again.</p>\n\"\"\")\nsay(\"First, the browser parses HTML into a tree of page elements.\")\nhighlight(on: \"render\", at: \"#html\")\nhighlight(on: \"render\", at: \"#dom\")\nsay(\"Then it applies CSS, calculates sizes and positions, and paints the pixels.\")\nhighlight(on: \"render\", at: \"#style\")\nhighlight(on: \"render\", at: \"#pixels\")\nsay(\"JavaScript can change the page, so the browser may recalculate and repaint.\")\nring(on: \"render\", at: \"#js\", label: \"Updates\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 9960,
+  "format" : "html-whole",
+  "fullText" : "From HTML to pixels\n\n```oko\nsay(\"A browser turns HTML instructions into the page you see.\")\nhtml(\"render\", \"\"\"\n<style>\n  .flow { display:flex; align-items:stretch; gap:8px; }\n  .stage { flex:1; min-height:76px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--tint); }\n  .stage b { display:block; margin-bottom:5px; }\n  .arrow { align-self:center; color:var(--secondary); }\n  .note { color:var(--secondary); margin:12px 0 0; }\n</style>\n<div class=\"flow\">\n  <div class=\"stage\" id=\"html\"><b>1. HTML</b>Structure and content</div>\n  <span class=\"arrow\">→</span>\n  <div class=\"stage\" id=\"dom\"><b>2. DOM</b>Browser builds a page tree</div>\n  <span class=\"arrow\">→</span>\n  <div class=\"stage\" id=\"style\"><b>3. Style and layout</b>CSS sets appearance and positions</div>\n  <span class=\"arrow\">→</span>\n  <div class=\"stage\" id=\"pixels\"><b>4. Paint</b>Pixels appear on screen</div>\n</div>\n<p class=\"note\" id=\"js\">JavaScript can update the page, triggering layout or painting again.</p>\n\"\"\")\nsay(\"First, the browser parses HTML into a tree of page elements.\")\nhighlight(on: \"render\", at: \"#html\")\nhighlight(on: \"render\", at: \"#dom\")\nsay(\"Then it applies CSS, calculates sizes and positions, and paints the pixels.\")\nhighlight(on: \"render\", at: \"#style\")\nhighlight(on: \"render\", at: \"#pixels\")\nsay(\"JavaScript can change the page, so the browser may recalculate and repaint.\")\nring(on: \"render\", at: \"#js\", label: \"Updates\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 10198,
+      "index" : 0,
+      "raw" : "say(\"A browser turns HTML instructions into the page you see.\")"
+    },
+    {
+      "arrivedMS" : 15552,
+      "index" : 1,
+      "raw" : "html(\"render\", \"\"\"\n<style>\n  .flow { display:flex; align-items:stretch; gap:8px; }\n  .stage { flex:1; min-height:76px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--tint); }\n  .stage b { display:block; margin-bottom:5px; }\n  .arrow { align-self:center; color:var(--secondary); }\n  .note { color:var(--secondary); margin:12px 0 0; }\n</style>\n<div class=\"flow\">\n  <div class=\"stage\" id=\"html\"><b>1. HTML</b>Structure and content</div>\n  <span class=\"arrow\">→</span>\n  <div class=\"stage\" id=\"dom\"><b>2. DOM</b>Browser builds a page tree</div>\n  <span class=\"arrow\">→</span>\n  <div class=\"stage\" id=\"style\"><b>3. Style and layout</b>CSS sets appearance and positions</div>\n  <span class=\"arrow\">→</span>\n  <div class=\"stage\" id=\"pixels\"><b>4. Paint</b>Pixels appear on screen</div>\n</div>\n<p class=\"note\" id=\"js\">JavaScript can update the page, triggering layout or painting again.</p>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 15847,
+      "index" : 2,
+      "raw" : "say(\"First, the browser parses HTML into a tree of page elements.\")"
+    },
+    {
+      "arrivedMS" : 15969,
+      "index" : 3,
+      "raw" : "highlight(on: \"render\", at: \"#html\")"
+    },
+    {
+      "arrivedMS" : 16091,
+      "index" : 4,
+      "raw" : "highlight(on: \"render\", at: \"#dom\")"
+    },
+    {
+      "arrivedMS" : 16332,
+      "index" : 5,
+      "raw" : "say(\"Then it applies CSS, calculates sizes and positions, and paints the pixels.\")"
+    },
+    {
+      "arrivedMS" : 16569,
+      "index" : 6,
+      "raw" : "highlight(on: \"render\", at: \"#style\")"
+    },
+    {
+      "arrivedMS" : 16856,
+      "index" : 7,
+      "raw" : "highlight(on: \"render\", at: \"#pixels\")"
+    },
+    {
+      "arrivedMS" : 17392,
+      "index" : 8,
+      "raw" : "say(\"JavaScript can change the page, so the browser may recalculate and repaint.\")"
+    },
+    {
+      "arrivedMS" : 17760,
+      "index" : 9,
+      "raw" : "ring(on: \"render\", at: \"#js\", label: \"Updates\")"
+    }
+  ],
+  "taskId" : "17",
+  "taskTitle" : "How HTML renders",
+  "totalMS" : 17930,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9412,
+    "outputTokens" : 871,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "From HTML to pixels"
+}

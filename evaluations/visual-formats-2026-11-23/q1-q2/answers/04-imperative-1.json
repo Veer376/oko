@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"Use one part coarsely ground coffee to eight parts cold water.\")\npanel(\"coldbrew\", w: 420, h: 250)\ntext(on: \"coldbrew\", x: 20, y: 28, text: \"Cold brew\", size: 16, weight: \"semibold\")\nbox(on: \"coldbrew\", x: 20, y: 52, w: 380, h: 48, text: \"1. Combine coarse coffee and cold water\")\nsay(\"Stir, cover, and steep in the fridge for twelve to eighteen hours.\")\nbox(on: \"coldbrew\", x: 20, y: 108, w: 380, h: 48, text: \"2. Cover and refrigerate 12–18 hours\")\nsay(\"Strain it, then serve over ice. Dilute to taste.\")\nbox(on: \"coldbrew\", x: 20, y: 164, w: 380, h: 48, text: \"3. Strain; pour over ice and dilute to taste\")\ntext(on: \"coldbrew\", x: 20, y: 232, text: \"Example: 1 cup coffee + 8 cups water\", size: 12, tone: \"muted\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 13388,
+  "format" : "imperative",
+  "fullText" : "Easy overnight brew.\n\n```oko\nsay(\"Use one part coarsely ground coffee to eight parts cold water.\")\npanel(\"coldbrew\", w: 420, h: 250)\ntext(on: \"coldbrew\", x: 20, y: 28, text: \"Cold brew\", size: 16, weight: \"semibold\")\nbox(on: \"coldbrew\", x: 20, y: 52, w: 380, h: 48, text: \"1. Combine coarse coffee and cold water\")\nsay(\"Stir, cover, and steep in the fridge for twelve to eighteen hours.\")\nbox(on: \"coldbrew\", x: 20, y: 108, w: 380, h: 48, text: \"2. Cover and refrigerate 12–18 hours\")\nsay(\"Strain it, then serve over ice. Dilute to taste.\")\nbox(on: \"coldbrew\", x: 20, y: 164, w: 380, h: 48, text: \"3. Strain; pour over ice and dilute to taste\")\ntext(on: \"coldbrew\", x: 20, y: 232, text: \"Example: 1 cup coffee + 8 cups water\", size: 12, tone: \"muted\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 13785,
+      "index" : 0,
+      "raw" : "say(\"Use one part coarsely ground coffee to eight parts cold water.\")"
+    },
+    {
+      "arrivedMS" : 14226,
+      "index" : 1,
+      "raw" : "panel(\"coldbrew\", w: 420, h: 250)"
+    },
+    {
+      "arrivedMS" : 14632,
+      "index" : 2,
+      "raw" : "text(on: \"coldbrew\", x: 20, y: 28, text: \"Cold brew\", size: 16, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 15175,
+      "index" : 3,
+      "raw" : "box(on: \"coldbrew\", x: 20, y: 52, w: 380, h: 48, text: \"1. Combine coarse coffee and cold water\")"
+    },
+    {
+      "arrivedMS" : 15465,
+      "index" : 4,
+      "raw" : "say(\"Stir, cover, and steep in the fridge for twelve to eighteen hours.\")"
+    },
+    {
+      "arrivedMS" : 16072,
+      "index" : 5,
+      "raw" : "box(on: \"coldbrew\", x: 20, y: 108, w: 380, h: 48, text: \"2. Cover and refrigerate 12–18 hours\")"
+    },
+    {
+      "arrivedMS" : 16370,
+      "index" : 6,
+      "raw" : "say(\"Strain it, then serve over ice. Dilute to taste.\")"
+    },
+    {
+      "arrivedMS" : 17149,
+      "index" : 7,
+      "raw" : "box(on: \"coldbrew\", x: 20, y: 164, w: 380, h: 48, text: \"3. Strain; pour over ice and dilute to taste\")"
+    },
+    {
+      "arrivedMS" : 18387,
+      "index" : 8,
+      "raw" : "text(on: \"coldbrew\", x: 20, y: 232, text: \"Example: 1 cup coffee + 8 cups water\", size: 12, tone: \"muted\")"
+    }
+  ],
+  "taskId" : "04",
+  "taskTitle" : "Steps",
+  "totalMS" : 18595,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 9602,
+    "outputTokens" : 278,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Easy overnight brew."
+}

@@ -1,0 +1,356 @@
+{
+  "answerText" : "A zoned layout fits best.\n\n\nWhich side faces the street, and which direction is north? That’ll help refine the windows and layout.",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2523,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 2548,
+      "text" : " zon",
+      "type" : "text"
+    },
+    {
+      "ms" : 2548,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2548,
+      "text" : "ed",
+      "type" : "text"
+    },
+    {
+      "ms" : 2559,
+      "text" : " layout",
+      "type" : "text"
+    },
+    {
+      "ms" : 2559,
+      "text" : " zoned",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2586,
+      "text" : " fits",
+      "type" : "text"
+    },
+    {
+      "ms" : 2587,
+      "text" : " layout",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2599,
+      "text" : " best",
+      "type" : "text"
+    },
+    {
+      "ms" : 2600,
+      "text" : " fits",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2627,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2628,
+      "text" : " best.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3066,
+      "raw" : "say(\"Here are three conceptual layouts. The zoned plan is my pick for balancing light and privacy.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3473,
+      "raw" : "canvas(id: \"plans\", title: \"Three single-story concepts\", w: 620, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4648,
+      "raw" : "card(on: \"plans\", id: \"zoned\", text: \"### 1. Zoned plan — best fit\\n**Front:** living / dining + study\\n**Middle:** kitchen + bathrooms\\n**Rear:** two bedrooms\\nA short hall separates the bedrooms from guests. Give the living area and both bedrooms exterior windows.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5032,
+      "raw" : "say(\"A courtyard plan can bring in more light, but it uses precious space on a small plot.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6737,
+      "raw" : "card(on: \"plans\", id: \"courtyard\", text: \"### 2. Courtyard plan\\n**Front:** living / dining + study\\n**Center:** small open-air light court + kitchen\\n**Rear:** two bedrooms + bathrooms\\nGood daylight and privacy, but the courtyard reduces indoor floor area.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6742,
+      "raw" : "say(\"A side-by-side plan is compact, though it needs careful screening between the living room and bedrooms.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7760,
+      "raw" : "card(on: \"plans\", id: \"side\", text: \"### 3. Side-by-side wings\\n**One side:** living / dining, kitchen, study\\n**Other side:** two bedrooms, two bathrooms\\nA hall or storage wall buffers the wings. Compact, but window placement depends heavily on side setbacks.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 8243,
+      "raw" : "say(\"These are starting concepts, not scaled plans. The buildable footprint may be smaller than the plot once setbacks are accounted for.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8279,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8280,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 8284,
+      "text" : "Which",
+      "type" : "text"
+    },
+    {
+      "ms" : 8315,
+      "text" : " side",
+      "type" : "text"
+    },
+    {
+      "ms" : 8316,
+      "text" : "Which",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8320,
+      "text" : " faces",
+      "type" : "text"
+    },
+    {
+      "ms" : 8322,
+      "text" : " side",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8334,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 8335,
+      "text" : " faces",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8354,
+      "text" : " street",
+      "type" : "text"
+    },
+    {
+      "ms" : 8355,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8378,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 8452,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 8452,
+      "text" : " street,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8452,
+      "text" : " which",
+      "type" : "text"
+    },
+    {
+      "ms" : 8453,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8453,
+      "text" : " direction",
+      "type" : "text"
+    },
+    {
+      "ms" : 8453,
+      "text" : " which",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8455,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 8456,
+      "text" : " direction",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8460,
+      "text" : " north",
+      "type" : "text"
+    },
+    {
+      "ms" : 8462,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8486,
+      "text" : "?",
+      "type" : "text"
+    },
+    {
+      "ms" : 8502,
+      "text" : " That",
+      "type" : "text"
+    },
+    {
+      "ms" : 8503,
+      "text" : " north?",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8522,
+      "text" : "’ll",
+      "type" : "text"
+    },
+    {
+      "ms" : 8543,
+      "text" : " help",
+      "type" : "text"
+    },
+    {
+      "ms" : 8544,
+      "text" : " That’ll",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8568,
+      "text" : " refine",
+      "type" : "text"
+    },
+    {
+      "ms" : 8569,
+      "text" : " help",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8591,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 8593,
+      "text" : " refine",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8604,
+      "text" : " windows",
+      "type" : "text"
+    },
+    {
+      "ms" : 8605,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8646,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 8647,
+      "text" : " windows",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8647,
+      "text" : " layout",
+      "type" : "text"
+    },
+    {
+      "ms" : 8648,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8648,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 8854,
+      "text" : " layout.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 3066,
+  "firstTextMS" : 2523,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6912,
+      "inputTokens" : 8471,
+      "outputTokens" : 361,
+      "reasoningTokens" : 13
+    }
+  ],
+  "run" : "2026-11-24-diagrams-mermaid-terra",
+  "task" : "19",
+  "totalMS" : 8854,
+  "usage" : {
+    "cachedInputTokens" : 6912,
+    "inputTokens" : 8471,
+    "outputTokens" : 361,
+    "reasoningTokens" : 13
+  }
+}

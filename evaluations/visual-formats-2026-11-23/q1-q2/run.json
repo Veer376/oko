@@ -1,0 +1,1717 @@
+{
+  "runName": "2026-11-23-q1-q2",
+  "date": "2026-11-23",
+  "question": "q1-q2",
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "formats": [
+    "imperative",
+    "svg",
+    "html-whole",
+    "html-pieces"
+  ],
+  "tasks": [
+    "04",
+    "05",
+    "08",
+    "09",
+    "12",
+    "17",
+    "19",
+    "21",
+    "22",
+    "23",
+    "25",
+    "26",
+    "27"
+  ],
+  "taskMeta": {
+    "04": {
+      "id": "04",
+      "title": "Steps",
+      "say": "How do I make cold brew?",
+      "screen": "desktop",
+      "needs": [
+        "words"
+      ]
+    },
+    "05": {
+      "id": "05",
+      "title": "A comparison",
+      "say": "MacBook Air or MacBook Pro for video editing?",
+      "screen": "desktop",
+      "needs": [
+        "words"
+      ]
+    },
+    "08": {
+      "id": "08",
+      "title": "Gold",
+      "say": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.",
+      "screen": "desktop",
+      "needs": [
+        "numbers"
+      ]
+    },
+    "09": {
+      "id": "09",
+      "title": "Spending",
+      "say": "Where did my money go this month?",
+      "screen": "desktop",
+      "needs": [
+        "numbers"
+      ]
+    },
+    "12": {
+      "id": "12",
+      "title": "How it works",
+      "say": "How does DNS work?",
+      "screen": "desktop",
+      "needs": [
+        "connections"
+      ]
+    },
+    "17": {
+      "id": "17",
+      "title": "How HTML renders",
+      "say": "Explain how HTML gets rendered on the screen.",
+      "screen": "desktop",
+      "needs": [
+        "connections",
+        "words"
+      ]
+    },
+    "19": {
+      "id": "19",
+      "title": "Home floor plan options",
+      "say": "Show me a few floor plan architectures I could use for my home and which one fits best.",
+      "screen": "desktop",
+      "needs": [
+        "connections",
+        "words"
+      ]
+    },
+    "21": {
+      "id": "21",
+      "title": "Structure of an atom",
+      "say": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screen": "desktop",
+      "needs": [
+        "connections",
+        "words"
+      ]
+    },
+    "22": {
+      "id": "22",
+      "title": "Step-by-step arithmetic",
+      "say": "Walk me through 347 times 28 step by step.",
+      "screen": "desktop",
+      "needs": [
+        "words"
+      ]
+    },
+    "23": {
+      "id": "23",
+      "title": "Fourier transform",
+      "say": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screen": "desktop",
+      "needs": [
+        "connections",
+        "words"
+      ]
+    },
+    "25": {
+      "id": "25",
+      "title": "Cache hit vs miss flow",
+      "say": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screen": "desktop",
+      "needs": [
+        "connections"
+      ]
+    },
+    "26": {
+      "id": "26",
+      "title": "Normal distribution curve",
+      "say": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screen": "desktop",
+      "needs": [
+        "numbers",
+        "connections"
+      ]
+    },
+    "27": {
+      "id": "27",
+      "title": "Three-way comparison",
+      "say": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screen": "desktop",
+      "needs": [
+        "words"
+      ]
+    }
+  },
+  "repeats": 3,
+  "jobs": [
+    {
+      "taskId": "04",
+      "taskTitle": "Steps",
+      "format": "imperative",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/04-imperative-1.json"
+    },
+    {
+      "taskId": "04",
+      "taskTitle": "Steps",
+      "format": "imperative",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/04-imperative-2.json"
+    },
+    {
+      "taskId": "04",
+      "taskTitle": "Steps",
+      "format": "imperative",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/04-imperative-3.json"
+    },
+    {
+      "taskId": "04",
+      "taskTitle": "Steps",
+      "format": "svg",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/04-svg-1.json"
+    },
+    {
+      "taskId": "04",
+      "taskTitle": "Steps",
+      "format": "svg",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/04-svg-2.json"
+    },
+    {
+      "taskId": "04",
+      "taskTitle": "Steps",
+      "format": "svg",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/04-svg-3.json"
+    },
+    {
+      "taskId": "04",
+      "taskTitle": "Steps",
+      "format": "html-whole",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/04-html-whole-1.json"
+    },
+    {
+      "taskId": "04",
+      "taskTitle": "Steps",
+      "format": "html-whole",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/04-html-whole-2.json"
+    },
+    {
+      "taskId": "04",
+      "taskTitle": "Steps",
+      "format": "html-whole",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/04-html-whole-3.json"
+    },
+    {
+      "taskId": "04",
+      "taskTitle": "Steps",
+      "format": "html-pieces",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/04-html-pieces-1.json"
+    },
+    {
+      "taskId": "04",
+      "taskTitle": "Steps",
+      "format": "html-pieces",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/04-html-pieces-2.json"
+    },
+    {
+      "taskId": "04",
+      "taskTitle": "Steps",
+      "format": "html-pieces",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/04-html-pieces-3.json"
+    },
+    {
+      "taskId": "05",
+      "taskTitle": "A comparison",
+      "format": "imperative",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/05-imperative-1.json"
+    },
+    {
+      "taskId": "05",
+      "taskTitle": "A comparison",
+      "format": "imperative",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/05-imperative-2.json"
+    },
+    {
+      "taskId": "05",
+      "taskTitle": "A comparison",
+      "format": "imperative",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/05-imperative-3.json"
+    },
+    {
+      "taskId": "05",
+      "taskTitle": "A comparison",
+      "format": "svg",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/05-svg-1.json"
+    },
+    {
+      "taskId": "05",
+      "taskTitle": "A comparison",
+      "format": "svg",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/05-svg-2.json"
+    },
+    {
+      "taskId": "05",
+      "taskTitle": "A comparison",
+      "format": "svg",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/05-svg-3.json"
+    },
+    {
+      "taskId": "05",
+      "taskTitle": "A comparison",
+      "format": "html-whole",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/05-html-whole-1.json"
+    },
+    {
+      "taskId": "05",
+      "taskTitle": "A comparison",
+      "format": "html-whole",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/05-html-whole-2.json"
+    },
+    {
+      "taskId": "05",
+      "taskTitle": "A comparison",
+      "format": "html-whole",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/05-html-whole-3.json"
+    },
+    {
+      "taskId": "05",
+      "taskTitle": "A comparison",
+      "format": "html-pieces",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/05-html-pieces-1.json"
+    },
+    {
+      "taskId": "05",
+      "taskTitle": "A comparison",
+      "format": "html-pieces",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/05-html-pieces-2.json"
+    },
+    {
+      "taskId": "05",
+      "taskTitle": "A comparison",
+      "format": "html-pieces",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/05-html-pieces-3.json"
+    },
+    {
+      "taskId": "08",
+      "taskTitle": "Gold",
+      "format": "imperative",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/08-imperative-1.json"
+    },
+    {
+      "taskId": "08",
+      "taskTitle": "Gold",
+      "format": "imperative",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/08-imperative-2.json"
+    },
+    {
+      "taskId": "08",
+      "taskTitle": "Gold",
+      "format": "imperative",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/08-imperative-3.json"
+    },
+    {
+      "taskId": "08",
+      "taskTitle": "Gold",
+      "format": "svg",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/08-svg-1.json"
+    },
+    {
+      "taskId": "08",
+      "taskTitle": "Gold",
+      "format": "svg",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/08-svg-2.json"
+    },
+    {
+      "taskId": "08",
+      "taskTitle": "Gold",
+      "format": "svg",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/08-svg-3.json"
+    },
+    {
+      "taskId": "08",
+      "taskTitle": "Gold",
+      "format": "html-whole",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/08-html-whole-1.json"
+    },
+    {
+      "taskId": "08",
+      "taskTitle": "Gold",
+      "format": "html-whole",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/08-html-whole-2.json"
+    },
+    {
+      "taskId": "08",
+      "taskTitle": "Gold",
+      "format": "html-whole",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/08-html-whole-3.json"
+    },
+    {
+      "taskId": "08",
+      "taskTitle": "Gold",
+      "format": "html-pieces",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/08-html-pieces-1.json"
+    },
+    {
+      "taskId": "08",
+      "taskTitle": "Gold",
+      "format": "html-pieces",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/08-html-pieces-2.json"
+    },
+    {
+      "taskId": "08",
+      "taskTitle": "Gold",
+      "format": "html-pieces",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/08-html-pieces-3.json"
+    },
+    {
+      "taskId": "09",
+      "taskTitle": "Spending",
+      "format": "imperative",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/09-imperative-1.json"
+    },
+    {
+      "taskId": "09",
+      "taskTitle": "Spending",
+      "format": "imperative",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/09-imperative-2.json"
+    },
+    {
+      "taskId": "09",
+      "taskTitle": "Spending",
+      "format": "imperative",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/09-imperative-3.json"
+    },
+    {
+      "taskId": "09",
+      "taskTitle": "Spending",
+      "format": "svg",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/09-svg-1.json"
+    },
+    {
+      "taskId": "09",
+      "taskTitle": "Spending",
+      "format": "svg",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/09-svg-2.json"
+    },
+    {
+      "taskId": "09",
+      "taskTitle": "Spending",
+      "format": "svg",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/09-svg-3.json"
+    },
+    {
+      "taskId": "09",
+      "taskTitle": "Spending",
+      "format": "html-whole",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/09-html-whole-1.json"
+    },
+    {
+      "taskId": "09",
+      "taskTitle": "Spending",
+      "format": "html-whole",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/09-html-whole-2.json"
+    },
+    {
+      "taskId": "09",
+      "taskTitle": "Spending",
+      "format": "html-whole",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/09-html-whole-3.json"
+    },
+    {
+      "taskId": "09",
+      "taskTitle": "Spending",
+      "format": "html-pieces",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/09-html-pieces-1.json"
+    },
+    {
+      "taskId": "09",
+      "taskTitle": "Spending",
+      "format": "html-pieces",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/09-html-pieces-2.json"
+    },
+    {
+      "taskId": "09",
+      "taskTitle": "Spending",
+      "format": "html-pieces",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/09-html-pieces-3.json"
+    },
+    {
+      "taskId": "12",
+      "taskTitle": "How it works",
+      "format": "imperative",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/12-imperative-1.json"
+    },
+    {
+      "taskId": "12",
+      "taskTitle": "How it works",
+      "format": "imperative",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/12-imperative-2.json"
+    },
+    {
+      "taskId": "12",
+      "taskTitle": "How it works",
+      "format": "imperative",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/12-imperative-3.json"
+    },
+    {
+      "taskId": "12",
+      "taskTitle": "How it works",
+      "format": "svg",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/12-svg-1.json"
+    },
+    {
+      "taskId": "12",
+      "taskTitle": "How it works",
+      "format": "svg",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/12-svg-2.json"
+    },
+    {
+      "taskId": "12",
+      "taskTitle": "How it works",
+      "format": "svg",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/12-svg-3.json"
+    },
+    {
+      "taskId": "12",
+      "taskTitle": "How it works",
+      "format": "html-whole",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/12-html-whole-1.json"
+    },
+    {
+      "taskId": "12",
+      "taskTitle": "How it works",
+      "format": "html-whole",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/12-html-whole-2.json"
+    },
+    {
+      "taskId": "12",
+      "taskTitle": "How it works",
+      "format": "html-whole",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/12-html-whole-3.json"
+    },
+    {
+      "taskId": "12",
+      "taskTitle": "How it works",
+      "format": "html-pieces",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/12-html-pieces-1.json"
+    },
+    {
+      "taskId": "12",
+      "taskTitle": "How it works",
+      "format": "html-pieces",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/12-html-pieces-2.json"
+    },
+    {
+      "taskId": "12",
+      "taskTitle": "How it works",
+      "format": "html-pieces",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/12-html-pieces-3.json"
+    },
+    {
+      "taskId": "17",
+      "taskTitle": "How HTML renders",
+      "format": "imperative",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/17-imperative-1.json"
+    },
+    {
+      "taskId": "17",
+      "taskTitle": "How HTML renders",
+      "format": "imperative",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/17-imperative-2.json"
+    },
+    {
+      "taskId": "17",
+      "taskTitle": "How HTML renders",
+      "format": "imperative",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/17-imperative-3.json"
+    },
+    {
+      "taskId": "17",
+      "taskTitle": "How HTML renders",
+      "format": "svg",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/17-svg-1.json"
+    },
+    {
+      "taskId": "17",
+      "taskTitle": "How HTML renders",
+      "format": "svg",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/17-svg-2.json"
+    },
+    {
+      "taskId": "17",
+      "taskTitle": "How HTML renders",
+      "format": "svg",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/17-svg-3.json"
+    },
+    {
+      "taskId": "17",
+      "taskTitle": "How HTML renders",
+      "format": "html-whole",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/17-html-whole-1.json"
+    },
+    {
+      "taskId": "17",
+      "taskTitle": "How HTML renders",
+      "format": "html-whole",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/17-html-whole-2.json"
+    },
+    {
+      "taskId": "17",
+      "taskTitle": "How HTML renders",
+      "format": "html-whole",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/17-html-whole-3.json"
+    },
+    {
+      "taskId": "17",
+      "taskTitle": "How HTML renders",
+      "format": "html-pieces",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/17-html-pieces-1.json"
+    },
+    {
+      "taskId": "17",
+      "taskTitle": "How HTML renders",
+      "format": "html-pieces",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/17-html-pieces-2.json"
+    },
+    {
+      "taskId": "17",
+      "taskTitle": "How HTML renders",
+      "format": "html-pieces",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/17-html-pieces-3.json"
+    },
+    {
+      "taskId": "19",
+      "taskTitle": "Home floor plan options",
+      "format": "imperative",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/19-imperative-1.json"
+    },
+    {
+      "taskId": "19",
+      "taskTitle": "Home floor plan options",
+      "format": "imperative",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/19-imperative-2.json"
+    },
+    {
+      "taskId": "19",
+      "taskTitle": "Home floor plan options",
+      "format": "imperative",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/19-imperative-3.json"
+    },
+    {
+      "taskId": "19",
+      "taskTitle": "Home floor plan options",
+      "format": "svg",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/19-svg-1.json"
+    },
+    {
+      "taskId": "19",
+      "taskTitle": "Home floor plan options",
+      "format": "svg",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/19-svg-2.json"
+    },
+    {
+      "taskId": "19",
+      "taskTitle": "Home floor plan options",
+      "format": "svg",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/19-svg-3.json"
+    },
+    {
+      "taskId": "19",
+      "taskTitle": "Home floor plan options",
+      "format": "html-whole",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/19-html-whole-1.json"
+    },
+    {
+      "taskId": "19",
+      "taskTitle": "Home floor plan options",
+      "format": "html-whole",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/19-html-whole-2.json"
+    },
+    {
+      "taskId": "19",
+      "taskTitle": "Home floor plan options",
+      "format": "html-whole",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/19-html-whole-3.json"
+    },
+    {
+      "taskId": "19",
+      "taskTitle": "Home floor plan options",
+      "format": "html-pieces",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/19-html-pieces-1.json"
+    },
+    {
+      "taskId": "19",
+      "taskTitle": "Home floor plan options",
+      "format": "html-pieces",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/19-html-pieces-2.json"
+    },
+    {
+      "taskId": "19",
+      "taskTitle": "Home floor plan options",
+      "format": "html-pieces",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/19-html-pieces-3.json"
+    },
+    {
+      "taskId": "21",
+      "taskTitle": "Structure of an atom",
+      "format": "imperative",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/21-imperative-1.json"
+    },
+    {
+      "taskId": "21",
+      "taskTitle": "Structure of an atom",
+      "format": "imperative",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/21-imperative-2.json"
+    },
+    {
+      "taskId": "21",
+      "taskTitle": "Structure of an atom",
+      "format": "imperative",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/21-imperative-3.json"
+    },
+    {
+      "taskId": "21",
+      "taskTitle": "Structure of an atom",
+      "format": "svg",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/21-svg-1.json"
+    },
+    {
+      "taskId": "21",
+      "taskTitle": "Structure of an atom",
+      "format": "svg",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/21-svg-2.json"
+    },
+    {
+      "taskId": "21",
+      "taskTitle": "Structure of an atom",
+      "format": "svg",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/21-svg-3.json"
+    },
+    {
+      "taskId": "21",
+      "taskTitle": "Structure of an atom",
+      "format": "html-whole",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/21-html-whole-1.json"
+    },
+    {
+      "taskId": "21",
+      "taskTitle": "Structure of an atom",
+      "format": "html-whole",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/21-html-whole-2.json"
+    },
+    {
+      "taskId": "21",
+      "taskTitle": "Structure of an atom",
+      "format": "html-whole",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/21-html-whole-3.json"
+    },
+    {
+      "taskId": "21",
+      "taskTitle": "Structure of an atom",
+      "format": "html-pieces",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/21-html-pieces-1.json"
+    },
+    {
+      "taskId": "21",
+      "taskTitle": "Structure of an atom",
+      "format": "html-pieces",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/21-html-pieces-2.json"
+    },
+    {
+      "taskId": "21",
+      "taskTitle": "Structure of an atom",
+      "format": "html-pieces",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/21-html-pieces-3.json"
+    },
+    {
+      "taskId": "22",
+      "taskTitle": "Step-by-step arithmetic",
+      "format": "imperative",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/22-imperative-1.json"
+    },
+    {
+      "taskId": "22",
+      "taskTitle": "Step-by-step arithmetic",
+      "format": "imperative",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/22-imperative-2.json"
+    },
+    {
+      "taskId": "22",
+      "taskTitle": "Step-by-step arithmetic",
+      "format": "imperative",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/22-imperative-3.json"
+    },
+    {
+      "taskId": "22",
+      "taskTitle": "Step-by-step arithmetic",
+      "format": "svg",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/22-svg-1.json"
+    },
+    {
+      "taskId": "22",
+      "taskTitle": "Step-by-step arithmetic",
+      "format": "svg",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/22-svg-2.json"
+    },
+    {
+      "taskId": "22",
+      "taskTitle": "Step-by-step arithmetic",
+      "format": "svg",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/22-svg-3.json"
+    },
+    {
+      "taskId": "22",
+      "taskTitle": "Step-by-step arithmetic",
+      "format": "html-whole",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/22-html-whole-1.json"
+    },
+    {
+      "taskId": "22",
+      "taskTitle": "Step-by-step arithmetic",
+      "format": "html-whole",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/22-html-whole-2.json"
+    },
+    {
+      "taskId": "22",
+      "taskTitle": "Step-by-step arithmetic",
+      "format": "html-whole",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/22-html-whole-3.json"
+    },
+    {
+      "taskId": "22",
+      "taskTitle": "Step-by-step arithmetic",
+      "format": "html-pieces",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/22-html-pieces-1.json"
+    },
+    {
+      "taskId": "22",
+      "taskTitle": "Step-by-step arithmetic",
+      "format": "html-pieces",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/22-html-pieces-2.json"
+    },
+    {
+      "taskId": "22",
+      "taskTitle": "Step-by-step arithmetic",
+      "format": "html-pieces",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/22-html-pieces-3.json"
+    },
+    {
+      "taskId": "23",
+      "taskTitle": "Fourier transform",
+      "format": "imperative",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/23-imperative-1.json"
+    },
+    {
+      "taskId": "23",
+      "taskTitle": "Fourier transform",
+      "format": "imperative",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/23-imperative-2.json"
+    },
+    {
+      "taskId": "23",
+      "taskTitle": "Fourier transform",
+      "format": "imperative",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/23-imperative-3.json"
+    },
+    {
+      "taskId": "23",
+      "taskTitle": "Fourier transform",
+      "format": "svg",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/23-svg-1.json"
+    },
+    {
+      "taskId": "23",
+      "taskTitle": "Fourier transform",
+      "format": "svg",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/23-svg-2.json"
+    },
+    {
+      "taskId": "23",
+      "taskTitle": "Fourier transform",
+      "format": "svg",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/23-svg-3.json"
+    },
+    {
+      "taskId": "23",
+      "taskTitle": "Fourier transform",
+      "format": "html-whole",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/23-html-whole-1.json"
+    },
+    {
+      "taskId": "23",
+      "taskTitle": "Fourier transform",
+      "format": "html-whole",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/23-html-whole-2.json"
+    },
+    {
+      "taskId": "23",
+      "taskTitle": "Fourier transform",
+      "format": "html-whole",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/23-html-whole-3.json"
+    },
+    {
+      "taskId": "23",
+      "taskTitle": "Fourier transform",
+      "format": "html-pieces",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/23-html-pieces-1.json"
+    },
+    {
+      "taskId": "23",
+      "taskTitle": "Fourier transform",
+      "format": "html-pieces",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/23-html-pieces-2.json"
+    },
+    {
+      "taskId": "23",
+      "taskTitle": "Fourier transform",
+      "format": "html-pieces",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/23-html-pieces-3.json"
+    },
+    {
+      "taskId": "25",
+      "taskTitle": "Cache hit vs miss flow",
+      "format": "imperative",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/25-imperative-1.json"
+    },
+    {
+      "taskId": "25",
+      "taskTitle": "Cache hit vs miss flow",
+      "format": "imperative",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/25-imperative-2.json"
+    },
+    {
+      "taskId": "25",
+      "taskTitle": "Cache hit vs miss flow",
+      "format": "imperative",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/25-imperative-3.json"
+    },
+    {
+      "taskId": "25",
+      "taskTitle": "Cache hit vs miss flow",
+      "format": "svg",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/25-svg-1.json"
+    },
+    {
+      "taskId": "25",
+      "taskTitle": "Cache hit vs miss flow",
+      "format": "svg",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/25-svg-2.json"
+    },
+    {
+      "taskId": "25",
+      "taskTitle": "Cache hit vs miss flow",
+      "format": "svg",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/25-svg-3.json"
+    },
+    {
+      "taskId": "25",
+      "taskTitle": "Cache hit vs miss flow",
+      "format": "html-whole",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/25-html-whole-1.json"
+    },
+    {
+      "taskId": "25",
+      "taskTitle": "Cache hit vs miss flow",
+      "format": "html-whole",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/25-html-whole-2.json"
+    },
+    {
+      "taskId": "25",
+      "taskTitle": "Cache hit vs miss flow",
+      "format": "html-whole",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/25-html-whole-3.json"
+    },
+    {
+      "taskId": "25",
+      "taskTitle": "Cache hit vs miss flow",
+      "format": "html-pieces",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/25-html-pieces-1.json"
+    },
+    {
+      "taskId": "25",
+      "taskTitle": "Cache hit vs miss flow",
+      "format": "html-pieces",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/25-html-pieces-2.json"
+    },
+    {
+      "taskId": "25",
+      "taskTitle": "Cache hit vs miss flow",
+      "format": "html-pieces",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/25-html-pieces-3.json"
+    },
+    {
+      "taskId": "26",
+      "taskTitle": "Normal distribution curve",
+      "format": "imperative",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/26-imperative-1.json"
+    },
+    {
+      "taskId": "26",
+      "taskTitle": "Normal distribution curve",
+      "format": "imperative",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/26-imperative-2.json"
+    },
+    {
+      "taskId": "26",
+      "taskTitle": "Normal distribution curve",
+      "format": "imperative",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/26-imperative-3.json"
+    },
+    {
+      "taskId": "26",
+      "taskTitle": "Normal distribution curve",
+      "format": "svg",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/26-svg-1.json"
+    },
+    {
+      "taskId": "26",
+      "taskTitle": "Normal distribution curve",
+      "format": "svg",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/26-svg-2.json"
+    },
+    {
+      "taskId": "26",
+      "taskTitle": "Normal distribution curve",
+      "format": "svg",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/26-svg-3.json"
+    },
+    {
+      "taskId": "26",
+      "taskTitle": "Normal distribution curve",
+      "format": "html-whole",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/26-html-whole-1.json"
+    },
+    {
+      "taskId": "26",
+      "taskTitle": "Normal distribution curve",
+      "format": "html-whole",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/26-html-whole-2.json"
+    },
+    {
+      "taskId": "26",
+      "taskTitle": "Normal distribution curve",
+      "format": "html-whole",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/26-html-whole-3.json"
+    },
+    {
+      "taskId": "26",
+      "taskTitle": "Normal distribution curve",
+      "format": "html-pieces",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/26-html-pieces-1.json"
+    },
+    {
+      "taskId": "26",
+      "taskTitle": "Normal distribution curve",
+      "format": "html-pieces",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/26-html-pieces-2.json"
+    },
+    {
+      "taskId": "26",
+      "taskTitle": "Normal distribution curve",
+      "format": "html-pieces",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/26-html-pieces-3.json"
+    },
+    {
+      "taskId": "27",
+      "taskTitle": "Three-way comparison",
+      "format": "imperative",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/27-imperative-1.json"
+    },
+    {
+      "taskId": "27",
+      "taskTitle": "Three-way comparison",
+      "format": "imperative",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/27-imperative-2.json"
+    },
+    {
+      "taskId": "27",
+      "taskTitle": "Three-way comparison",
+      "format": "imperative",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/imperative.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/27-imperative-3.json"
+    },
+    {
+      "taskId": "27",
+      "taskTitle": "Three-way comparison",
+      "format": "svg",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/27-svg-1.json"
+    },
+    {
+      "taskId": "27",
+      "taskTitle": "Three-way comparison",
+      "format": "svg",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/27-svg-2.json"
+    },
+    {
+      "taskId": "27",
+      "taskTitle": "Three-way comparison",
+      "format": "svg",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/svg.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/27-svg-3.json"
+    },
+    {
+      "taskId": "27",
+      "taskTitle": "Three-way comparison",
+      "format": "html-whole",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/27-html-whole-1.json"
+    },
+    {
+      "taskId": "27",
+      "taskTitle": "Three-way comparison",
+      "format": "html-whole",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/27-html-whole-2.json"
+    },
+    {
+      "taskId": "27",
+      "taskTitle": "Three-way comparison",
+      "format": "html-whole",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-whole.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/27-html-whole-3.json"
+    },
+    {
+      "taskId": "27",
+      "taskTitle": "Three-way comparison",
+      "format": "html-pieces",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/27-html-pieces-1.json"
+    },
+    {
+      "taskId": "27",
+      "taskTitle": "Three-way comparison",
+      "format": "html-pieces",
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/27-html-pieces-2.json"
+    },
+    {
+      "taskId": "27",
+      "taskTitle": "Three-way comparison",
+      "format": "html-pieces",
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/prompts/html-pieces.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-23-q1-q2/answers/27-html-pieces-3.json"
+    }
+  ],
+  "source": "api",
+  "runPath": "api/2026-11-23-q1-q2"
+}

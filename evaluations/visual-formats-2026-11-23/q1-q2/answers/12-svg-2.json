@@ -1,0 +1,54 @@
+{
+  "blocks" : [
+    "say(\"DNS is the internet’s address book: it turns a site name into the number computers use to find it.\")\nsvg(\"dns\", \"\"\"\n<svg viewBox=\"0 0 420 250\">\n  <text x=\"20\" y=\"29\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">A web request, in plain English</text>\n  <g id=\"name\"><rect x=\"20\" y=\"52\" width=\"112\" height=\"54\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"76\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text)\">You enter</text>\n    <text x=\"76\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">example.com</text></g>\n  <path d=\"M138 79 H174\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <path d=\"M168 73 L176 79 L168 85\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <g id=\"dns\"><rect x=\"183\" y=\"52\" width=\"98\" height=\"54\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"232\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text)\">DNS looks</text>\n    <text x=\"232\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">up the address</text></g>\n  <path d=\"M287 79 H323\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <path d=\"M317 73 L325 79 L317 85\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <g id=\"ip\"><rect x=\"332\" y=\"52\" width=\"68\" height=\"54\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"366\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text)\">IP</text>\n    <text x=\"366\" y=\"94\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--text)\">address</text></g>\n  <g id=\"cache\"><rect x=\"20\" y=\"132\" width=\"380\" height=\"72\" rx=\"10\" fill=\"none\" stroke=\"var(--line)\"/>\n    <text x=\"36\" y=\"158\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Often, it’s even quicker</text>\n    <text x=\"36\" y=\"181\" font-size=\"12\" fill=\"var(--secondary)\">Your device or network may remember the answer temporarily.</text></g>\n  <text x=\"20\" y=\"232\" font-size=\"12\" fill=\"var(--secondary)\">Then your browser connects to that address and loads the site.</text>\n</svg>\n\"\"\")\nsay(\"Your device or network may already have the answer saved, so DNS often doesn’t need a fresh lookup.\")\nhighlight(on: \"dns\", at: \"#cache\")\nsay(\"Once it has the IP address, your browser connects to the site.\")\nring(on: \"dns\", at: \"#ip\", label: \"Site address\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1911,
+  "format" : "svg",
+  "fullText" : "Names to numbers.\n\n```oko\nsay(\"DNS is the internet’s address book: it turns a site name into the number computers use to find it.\")\nsvg(\"dns\", \"\"\"\n<svg viewBox=\"0 0 420 250\">\n  <text x=\"20\" y=\"29\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">A web request, in plain English</text>\n  <g id=\"name\"><rect x=\"20\" y=\"52\" width=\"112\" height=\"54\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"76\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text)\">You enter</text>\n    <text x=\"76\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">example.com</text></g>\n  <path d=\"M138 79 H174\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <path d=\"M168 73 L176 79 L168 85\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <g id=\"dns\"><rect x=\"183\" y=\"52\" width=\"98\" height=\"54\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"232\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text)\">DNS looks</text>\n    <text x=\"232\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">up the address</text></g>\n  <path d=\"M287 79 H323\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <path d=\"M317 73 L325 79 L317 85\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <g id=\"ip\"><rect x=\"332\" y=\"52\" width=\"68\" height=\"54\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"366\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text)\">IP</text>\n    <text x=\"366\" y=\"94\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--text)\">address</text></g>\n  <g id=\"cache\"><rect x=\"20\" y=\"132\" width=\"380\" height=\"72\" rx=\"10\" fill=\"none\" stroke=\"var(--line)\"/>\n    <text x=\"36\" y=\"158\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Often, it’s even quicker</text>\n    <text x=\"36\" y=\"181\" font-size=\"12\" fill=\"var(--secondary)\">Your device or network may remember the answer temporarily.</text></g>\n  <text x=\"20\" y=\"232\" font-size=\"12\" fill=\"var(--secondary)\">Then your browser connects to that address and loads the site.</text>\n</svg>\n\"\"\")\nsay(\"Your device or network may already have the answer saved, so DNS often doesn’t need a fresh lookup.\")\nhighlight(on: \"dns\", at: \"#cache\")\nsay(\"Once it has the IP address, your browser connects to the site.\")\nring(on: \"dns\", at: \"#ip\", label: \"Site address\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 2405,
+      "index" : 0,
+      "raw" : "say(\"DNS is the internet’s address book: it turns a site name into the number computers use to find it.\")"
+    },
+    {
+      "arrivedMS" : 13709,
+      "index" : 1,
+      "raw" : "svg(\"dns\", \"\"\"\n<svg viewBox=\"0 0 420 250\">\n  <text x=\"20\" y=\"29\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">A web request, in plain English</text>\n  <g id=\"name\"><rect x=\"20\" y=\"52\" width=\"112\" height=\"54\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"76\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text)\">You enter</text>\n    <text x=\"76\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">example.com</text></g>\n  <path d=\"M138 79 H174\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <path d=\"M168 73 L176 79 L168 85\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <g id=\"dns\"><rect x=\"183\" y=\"52\" width=\"98\" height=\"54\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"232\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text)\">DNS looks</text>\n    <text x=\"232\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">up the address</text></g>\n  <path d=\"M287 79 H323\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <path d=\"M317 73 L325 79 L317 85\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <g id=\"ip\"><rect x=\"332\" y=\"52\" width=\"68\" height=\"54\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"366\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--text)\">IP</text>\n    <text x=\"366\" y=\"94\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"var(--text)\">address</text></g>\n  <g id=\"cache\"><rect x=\"20\" y=\"132\" width=\"380\" height=\"72\" rx=\"10\" fill=\"none\" stroke=\"var(--line)\"/>\n    <text x=\"36\" y=\"158\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Often, it’s even quicker</text>\n    <text x=\"36\" y=\"181\" font-size=\"12\" fill=\"var(--secondary)\">Your device or network may remember the answer temporarily.</text></g>\n  <text x=\"20\" y=\"232\" font-size=\"12\" fill=\"var(--secondary)\">Then your browser connects to that address and loads the site.</text>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 14013,
+      "index" : 2,
+      "raw" : "say(\"Your device or network may already have the answer saved, so DNS often doesn’t need a fresh lookup.\")"
+    },
+    {
+      "arrivedMS" : 14197,
+      "index" : 3,
+      "raw" : "highlight(on: \"dns\", at: \"#cache\")"
+    },
+    {
+      "arrivedMS" : 14518,
+      "index" : 4,
+      "raw" : "say(\"Once it has the IP address, your browser connects to the site.\")"
+    },
+    {
+      "arrivedMS" : 14929,
+      "index" : 5,
+      "raw" : "ring(on: \"dns\", at: \"#ip\", label: \"Site address\")"
+    }
+  ],
+  "taskId" : "12",
+  "taskTitle" : "How it works",
+  "totalMS" : 15209,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9540,
+    "outputTokens" : 742,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Names to numbers."
+}

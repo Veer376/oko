@@ -1,0 +1,54 @@
+{
+  "blocks" : [
+    "say(\"Here’s the practical difference across the four things you asked about.\")\nhtml(\"api-compare\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 650; margin: 0 0 10px; }\n  table { width: 100%; border-collapse: collapse; font-size: 12px; }\n  th, td { text-align: left; vertical-align: top; padding: 8px 7px; border-bottom: 1px solid var(--line); }\n  th { color: var(--secondary); font-weight: 600; }\n  td:first-child { font-weight: 650; white-space: nowrap; }\n  .note { color: var(--secondary); font-size: 11px; margin-top: 9px; line-height: 1.4; }\n</style>\n<p class=\"title\">REST vs. GraphQL vs. gRPC</p>\n<table>\n  <thead><tr><th>Style</th><th>Payload</th><th>Streaming</th><th>Browser support</th><th>Best fit</th></tr></thead>\n  <tbody>\n    <tr id=\"rest\"><td>REST</td><td>Usually JSON; resource-based URLs</td><td>Not built in; use SSE or WebSockets separately</td><td>Excellent: standard HTTP and browser APIs</td><td>Public APIs, CRUD, and simple web services</td></tr>\n    <tr id=\"graphql\"><td>GraphQL</td><td>Usually JSON; client selects fields</td><td>Subscriptions can use WebSockets or SSE</td><td>Excellent for queries and mutations; subscriptions need a supported transport</td><td>Apps needing flexible, joined data for varied clients</td></tr>\n    <tr id=\"grpc\"><td>gRPC</td><td>Usually compact Protocol Buffers, defined in .proto files</td><td>Four RPC patterns, including bidirectional streaming</td><td>Regular gRPC is limited; gRPC-Web uses a browser-compatible proxy and has streaming constraints</td><td>Efficient typed service-to-service calls and streaming</td></tr>\n  </tbody>\n</table>\n<p class=\"note\">Rule of thumb: REST for straightforward resources, GraphQL for client-shaped reads, gRPC for fast typed service communication. GraphQL subscriptions and browser gRPC need extra transport support.</p>\n\"\"\")\nsay(\"REST is the simplest default; GraphQL gives clients more control over which fields they fetch.\")\nhighlight(on: \"api-compare\", at: \"#graphql\", label: \"Flexible queries\")\nsay(\"gRPC stands out for compact typed messages and built-in streaming, but browser clients need gRPC-Web.\")\nhighlight(on: \"api-compare\", at: \"#grpc\", label: \"Service streaming\")\n```citeturn260818search3turn260818search0turn260818search8turn260818search11"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 6467,
+  "format" : "html-whole",
+  "fullText" : "Three API styles.\n\n```oko\nsay(\"Here’s the practical difference across the four things you asked about.\")\nhtml(\"api-compare\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 650; margin: 0 0 10px; }\n  table { width: 100%; border-collapse: collapse; font-size: 12px; }\n  th, td { text-align: left; vertical-align: top; padding: 8px 7px; border-bottom: 1px solid var(--line); }\n  th { color: var(--secondary); font-weight: 600; }\n  td:first-child { font-weight: 650; white-space: nowrap; }\n  .note { color: var(--secondary); font-size: 11px; margin-top: 9px; line-height: 1.4; }\n</style>\n<p class=\"title\">REST vs. GraphQL vs. gRPC</p>\n<table>\n  <thead><tr><th>Style</th><th>Payload</th><th>Streaming</th><th>Browser support</th><th>Best fit</th></tr></thead>\n  <tbody>\n    <tr id=\"rest\"><td>REST</td><td>Usually JSON; resource-based URLs</td><td>Not built in; use SSE or WebSockets separately</td><td>Excellent: standard HTTP and browser APIs</td><td>Public APIs, CRUD, and simple web services</td></tr>\n    <tr id=\"graphql\"><td>GraphQL</td><td>Usually JSON; client selects fields</td><td>Subscriptions can use WebSockets or SSE</td><td>Excellent for queries and mutations; subscriptions need a supported transport</td><td>Apps needing flexible, joined data for varied clients</td></tr>\n    <tr id=\"grpc\"><td>gRPC</td><td>Usually compact Protocol Buffers, defined in .proto files</td><td>Four RPC patterns, including bidirectional streaming</td><td>Regular gRPC is limited; gRPC-Web uses a browser-compatible proxy and has streaming constraints</td><td>Efficient typed service-to-service calls and streaming</td></tr>\n  </tbody>\n</table>\n<p class=\"note\">Rule of thumb: REST for straightforward resources, GraphQL for client-shaped reads, gRPC for fast typed service communication. GraphQL subscriptions and browser gRPC need extra transport support.</p>\n\"\"\")\nsay(\"REST is the simplest default; GraphQL gives clients more control over which fields they fetch.\")\nhighlight(on: \"api-compare\", at: \"#graphql\", label: \"Flexible queries\")\nsay(\"gRPC stands out for compact typed messages and built-in streaming, but browser clients need gRPC-Web.\")\nhighlight(on: \"api-compare\", at: \"#grpc\", label: \"Service streaming\")\n```citeturn260818search3turn260818search0turn260818search8turn260818search11",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 7153,
+      "index" : 0,
+      "raw" : "say(\"Here’s the practical difference across the four things you asked about.\")"
+    },
+    {
+      "arrivedMS" : 15956,
+      "index" : 1,
+      "raw" : "html(\"api-compare\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 650; margin: 0 0 10px; }\n  table { width: 100%; border-collapse: collapse; font-size: 12px; }\n  th, td { text-align: left; vertical-align: top; padding: 8px 7px; border-bottom: 1px solid var(--line); }\n  th { color: var(--secondary); font-weight: 600; }\n  td:first-child { font-weight: 650; white-space: nowrap; }\n  .note { color: var(--secondary); font-size: 11px; margin-top: 9px; line-height: 1.4; }\n</style>\n<p class=\"title\">REST vs. GraphQL vs. gRPC</p>\n<table>\n  <thead><tr><th>Style</th><th>Payload</th><th>Streaming</th><th>Browser support</th><th>Best fit</th></tr></thead>\n  <tbody>\n    <tr id=\"rest\"><td>REST</td><td>Usually JSON; resource-based URLs</td><td>Not built in; use SSE or WebSockets separately</td><td>Excellent: standard HTTP and browser APIs</td><td>Public APIs, CRUD, and simple web services</td></tr>\n    <tr id=\"graphql\"><td>GraphQL</td><td>Usually JSON; client selects fields</td><td>Subscriptions can use WebSockets or SSE</td><td>Excellent for queries and mutations; subscriptions need a supported transport</td><td>Apps needing flexible, joined data for varied clients</td></tr>\n    <tr id=\"grpc\"><td>gRPC</td><td>Usually compact Protocol Buffers, defined in .proto files</td><td>Four RPC patterns, including bidirectional streaming</td><td>Regular gRPC is limited; gRPC-Web uses a browser-compatible proxy and has streaming constraints</td><td>Efficient typed service-to-service calls and streaming</td></tr>\n  </tbody>\n</table>\n<p class=\"note\">Rule of thumb: REST for straightforward resources, GraphQL for client-shaped reads, gRPC for fast typed service communication. GraphQL subscriptions and browser gRPC need extra transport support.</p>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 16133,
+      "index" : 2,
+      "raw" : "say(\"REST is the simplest default; GraphQL gives clients more control over which fields they fetch.\")"
+    },
+    {
+      "arrivedMS" : 16379,
+      "index" : 3,
+      "raw" : "highlight(on: \"api-compare\", at: \"#graphql\", label: \"Flexible queries\")"
+    },
+    {
+      "arrivedMS" : 16834,
+      "index" : 4,
+      "raw" : "say(\"gRPC stands out for compact typed messages and built-in streaming, but browser clients need gRPC-Web.\")"
+    },
+    {
+      "arrivedMS" : 17235,
+      "index" : 5,
+      "raw" : "highlight(on: \"api-compare\", at: \"#grpc\", label: \"Service streaming\")"
+    }
+  ],
+  "taskId" : "27",
+  "taskTitle" : "Three-way comparison",
+  "totalMS" : 18185,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 13472,
+    "outputTokens" : 777,
+    "reasoningTokens" : 130
+  },
+  "visibleText" : "Three API styles."
+}

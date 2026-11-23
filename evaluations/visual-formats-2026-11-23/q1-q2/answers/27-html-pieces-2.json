@@ -1,0 +1,50 @@
+{
+  "blocks" : [
+    "say(\"Here’s how they differ on the four things you asked about.\")\nhtml(\"api-compare\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 700; margin: 0 0 10px; }\n  table { border-collapse: collapse; width: 100%; font-size: 12px; }\n  th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--line); }\n  th { color: var(--secondary); font-weight: 600; }\n  td:first-child { font-weight: 700; white-space: nowrap; }\n  .tip { margin-top: 10px; padding: 10px; background: var(--tint); border-radius: 8px; }\n</style>\n<p class=\"title\">REST vs. GraphQL vs. gRPC</p>\n<table>\n  <thead><tr><th>Approach</th><th>Payload</th><th>Streaming</th><th>Browser</th><th>Best fit</th></tr></thead>\n  <tbody>\n    <tr id=\"rest\"><td>REST</td><td>Usually JSON; can use other formats</td><td>Possible, but not its defining feature</td><td>Excellent: standard HTTP</td><td>Public APIs, CRUD, straightforward services</td></tr>\n    <tr id=\"graphql\"><td>GraphQL</td><td>Usually JSON; client selects fields</td><td>Subscriptions, commonly via WebSocket or SSE</td><td>Excellent: commonly HTTP; subscriptions need client/server support</td><td>Apps needing flexible, joined data in fewer requests</td></tr>\n    <tr id=\"grpc\"><td>gRPC</td><td>Usually compact binary Protocol Buffers</td><td>Built-in unary, server, client, and bidirectional streaming</td><td>Limited natively; gRPC-Web needs a compatible setup, and browser streaming is more constrained</td><td>Typed, efficient service-to-service communication</td></tr>\n  </tbody>\n</table>\n<div class=\"tip\" id=\"rule\"><b>Quick rule:</b> REST for simplicity; GraphQL for flexible reads; gRPC for efficient typed calls and streaming between services.</div>\n\"\"\")\nsay(\"REST and GraphQL are usually easiest to consume from browser apps; gRPC is strongest for service-to-service calls and streaming.\")\nring(on: \"api-compare\", at: \"#rule\", label: \"Quick rule\")",
+    "clear()"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 10056,
+  "format" : "html-pieces",
+  "fullText" : "**Here’s the comparison.**\n\n```oko\nsay(\"Here’s how they differ on the four things you asked about.\")\nhtml(\"api-compare\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 700; margin: 0 0 10px; }\n  table { border-collapse: collapse; width: 100%; font-size: 12px; }\n  th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--line); }\n  th { color: var(--secondary); font-weight: 600; }\n  td:first-child { font-weight: 700; white-space: nowrap; }\n  .tip { margin-top: 10px; padding: 10px; background: var(--tint); border-radius: 8px; }\n</style>\n<p class=\"title\">REST vs. GraphQL vs. gRPC</p>\n<table>\n  <thead><tr><th>Approach</th><th>Payload</th><th>Streaming</th><th>Browser</th><th>Best fit</th></tr></thead>\n  <tbody>\n    <tr id=\"rest\"><td>REST</td><td>Usually JSON; can use other formats</td><td>Possible, but not its defining feature</td><td>Excellent: standard HTTP</td><td>Public APIs, CRUD, straightforward services</td></tr>\n    <tr id=\"graphql\"><td>GraphQL</td><td>Usually JSON; client selects fields</td><td>Subscriptions, commonly via WebSocket or SSE</td><td>Excellent: commonly HTTP; subscriptions need client/server support</td><td>Apps needing flexible, joined data in fewer requests</td></tr>\n    <tr id=\"grpc\"><td>gRPC</td><td>Usually compact binary Protocol Buffers</td><td>Built-in unary, server, client, and bidirectional streaming</td><td>Limited natively; gRPC-Web needs a compatible setup, and browser streaming is more constrained</td><td>Typed, efficient service-to-service communication</td></tr>\n  </tbody>\n</table>\n<div class=\"tip\" id=\"rule\"><b>Quick rule:</b> REST for simplicity; GraphQL for flexible reads; gRPC for efficient typed calls and streaming between services.</div>\n\"\"\")\nsay(\"REST and GraphQL are usually easiest to consume from browser apps; gRPC is strongest for service-to-service calls and streaming.\")\nring(on: \"api-compare\", at: \"#rule\", label: \"Quick rule\")\n```\n\nOne nuance: REST and GraphQL can stream too, but streaming isn’t their main built-in strength in the way it is for gRPC. ([developer.salesforce.com](https://developer.salesforce.com/docs/platform/api-rest/guide/intro-rest-architecture.html?utm_source=openai))\n\n```oko\nclear()\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 10146,
+      "index" : 0,
+      "raw" : "say(\"Here’s how they differ on the four things you asked about.\")"
+    },
+    {
+      "arrivedMS" : 18813,
+      "index" : 1,
+      "raw" : "html(\"api-compare\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 700; margin: 0 0 10px; }\n  table { border-collapse: collapse; width: 100%; font-size: 12px; }\n  th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--line); }\n  th { color: var(--secondary); font-weight: 600; }\n  td:first-child { font-weight: 700; white-space: nowrap; }\n  .tip { margin-top: 10px; padding: 10px; background: var(--tint); border-radius: 8px; }\n</style>\n<p class=\"title\">REST vs. GraphQL vs. gRPC</p>\n<table>\n  <thead><tr><th>Approach</th><th>Payload</th><th>Streaming</th><th>Browser</th><th>Best fit</th></tr></thead>\n  <tbody>\n    <tr id=\"rest\"><td>REST</td><td>Usually JSON; can use other formats</td><td>Possible, but not its defining feature</td><td>Excellent: standard HTTP</td><td>Public APIs, CRUD, straightforward services</td></tr>\n    <tr id=\"graphql\"><td>GraphQL</td><td>Usually JSON; client selects fields</td><td>Subscriptions, commonly via WebSocket or SSE</td><td>Excellent: commonly HTTP; subscriptions need client/server support</td><td>Apps needing flexible, joined data in fewer requests</td></tr>\n    <tr id=\"grpc\"><td>gRPC</td><td>Usually compact binary Protocol Buffers</td><td>Built-in unary, server, client, and bidirectional streaming</td><td>Limited natively; gRPC-Web needs a compatible setup, and browser streaming is more constrained</td><td>Typed, efficient service-to-service communication</td></tr>\n  </tbody>\n</table>\n<div class=\"tip\" id=\"rule\"><b>Quick rule:</b> REST for simplicity; GraphQL for flexible reads; gRPC for efficient typed calls and streaming between services.</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 19303,
+      "index" : 2,
+      "raw" : "say(\"REST and GraphQL are usually easiest to consume from browser apps; gRPC is strongest for service-to-service calls and streaming.\")"
+    },
+    {
+      "arrivedMS" : 19657,
+      "index" : 3,
+      "raw" : "ring(on: \"api-compare\", at: \"#rule\", label: \"Quick rule\")"
+    },
+    {
+      "arrivedMS" : 21222,
+      "index" : 4,
+      "raw" : "clear()"
+    }
+  ],
+  "taskId" : "27",
+  "taskTitle" : "Three-way comparison",
+  "totalMS" : 21607,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 17811,
+    "outputTokens" : 749,
+    "reasoningTokens" : 106
+  },
+  "visibleText" : "**Here’s the comparison.**\n\n\nOne nuance: REST and GraphQL can stream too, but streaming isn’t their main built-in strength in the way it is for gRPC. ([developer.salesforce.com](https://developer.salesforce.com/docs/platform/api-rest/guide/intro-rest-architecture.html?utm_source=openai))"
+}

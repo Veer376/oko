@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2062,
+  "format" : "collective",
+  "fullText" : "**MacBook Pro for editing.**\n\nIts stronger M4 Pro, extra memory, and active cooling make it the better pick for long or demanding video projects. Choose the Air if you mostly edit short, lighter videos and want to save $1,000.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "05",
+  "taskTitle" : "A comparison",
+  "totalMS" : 3132,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9502,
+    "outputTokens" : 56,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "**MacBook Pro for editing.**\n\nIts stronger M4 Pro, extra memory, and active cooling make it the better pick for long or demanding video projects. Choose the Air if you mostly edit short, lighter videos and want to save $1,000."
+}

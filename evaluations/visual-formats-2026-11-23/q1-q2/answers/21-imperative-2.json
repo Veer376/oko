@@ -1,0 +1,114 @@
+{
+  "blocks" : [
+    "say(\"An atom has a tiny center called the nucleus, with electrons around it.\")\npanel(\"atom\", w: 420, h: 340)\ntext(on: \"atom\", x: 20, y: 24, text: \"A simple atom\", size: 15, weight: \"semibold\")\ndot(on: \"atom\", x: 210, y: 170)\ndot(on: \"atom\", x: 190, y: 155)\ndot(on: \"atom\", x: 230, y: 185)\ntext(on: \"atom\", x: 210, y: 220, text: \"Nucleus\", size: 13, align: \"center\", weight: \"semibold\")\ntext(on: \"atom\", x: 210, y: 244, text: \"Protons (+) and neutrons (0)\", size: 12, align: \"center\")\ndot(on: \"atom\", x: 90, y: 100)\ndot(on: \"atom\", x: 330, y: 100)\ndot(on: \"atom\", x: 90, y: 245)\ndot(on: \"atom\", x: 330, y: 245)\ntext(on: \"atom\", x: 90, y: 75, text: \"Electron (−)\", size: 12, align: \"center\")\ntext(on: \"atom\", x: 330, y: 75, text: \"Electron (−)\", size: 12, align: \"center\")\ntext(on: \"atom\", x: 90, y: 270, text: \"Electron (−)\", size: 12, align: \"center\")\ntext(on: \"atom\", x: 330, y: 270, text: \"Electron (−)\", size: 12, align: \"center\")\nsay(\"Protons are positive, neutrons have no charge, and electrons are negative.\")\nsay(\"Electrons occupy regions around the nucleus; this sketch is simplified and not to scale.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2544,
+  "format" : "imperative",
+  "fullText" : "Atoms have a tiny, dense center.\n\n```oko\nsay(\"An atom has a tiny center called the nucleus, with electrons around it.\")\npanel(\"atom\", w: 420, h: 340)\ntext(on: \"atom\", x: 20, y: 24, text: \"A simple atom\", size: 15, weight: \"semibold\")\ndot(on: \"atom\", x: 210, y: 170)\ndot(on: \"atom\", x: 190, y: 155)\ndot(on: \"atom\", x: 230, y: 185)\ntext(on: \"atom\", x: 210, y: 220, text: \"Nucleus\", size: 13, align: \"center\", weight: \"semibold\")\ntext(on: \"atom\", x: 210, y: 244, text: \"Protons (+) and neutrons (0)\", size: 12, align: \"center\")\ndot(on: \"atom\", x: 90, y: 100)\ndot(on: \"atom\", x: 330, y: 100)\ndot(on: \"atom\", x: 90, y: 245)\ndot(on: \"atom\", x: 330, y: 245)\ntext(on: \"atom\", x: 90, y: 75, text: \"Electron (−)\", size: 12, align: \"center\")\ntext(on: \"atom\", x: 330, y: 75, text: \"Electron (−)\", size: 12, align: \"center\")\ntext(on: \"atom\", x: 90, y: 270, text: \"Electron (−)\", size: 12, align: \"center\")\ntext(on: \"atom\", x: 330, y: 270, text: \"Electron (−)\", size: 12, align: \"center\")\nsay(\"Protons are positive, neutrons have no charge, and electrons are negative.\")\nsay(\"Electrons occupy regions around the nucleus; this sketch is simplified and not to scale.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 3047,
+      "index" : 0,
+      "raw" : "say(\"An atom has a tiny center called the nucleus, with electrons around it.\")"
+    },
+    {
+      "arrivedMS" : 4135,
+      "index" : 1,
+      "raw" : "panel(\"atom\", w: 420, h: 340)"
+    },
+    {
+      "arrivedMS" : 4463,
+      "index" : 2,
+      "raw" : "text(on: \"atom\", x: 20, y: 24, text: \"A simple atom\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 4904,
+      "index" : 3,
+      "raw" : "dot(on: \"atom\", x: 210, y: 170)"
+    },
+    {
+      "arrivedMS" : 4907,
+      "index" : 4,
+      "raw" : "dot(on: \"atom\", x: 190, y: 155)"
+    },
+    {
+      "arrivedMS" : 4909,
+      "index" : 5,
+      "raw" : "dot(on: \"atom\", x: 230, y: 185)"
+    },
+    {
+      "arrivedMS" : 6349,
+      "index" : 6,
+      "raw" : "text(on: \"atom\", x: 210, y: 220, text: \"Nucleus\", size: 13, align: \"center\", weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 6744,
+      "index" : 7,
+      "raw" : "text(on: \"atom\", x: 210, y: 244, text: \"Protons (+) and neutrons (0)\", size: 12, align: \"center\")"
+    },
+    {
+      "arrivedMS" : 7050,
+      "index" : 8,
+      "raw" : "dot(on: \"atom\", x: 90, y: 100)"
+    },
+    {
+      "arrivedMS" : 7056,
+      "index" : 9,
+      "raw" : "dot(on: \"atom\", x: 330, y: 100)"
+    },
+    {
+      "arrivedMS" : 7059,
+      "index" : 10,
+      "raw" : "dot(on: \"atom\", x: 90, y: 245)"
+    },
+    {
+      "arrivedMS" : 7063,
+      "index" : 11,
+      "raw" : "dot(on: \"atom\", x: 330, y: 245)"
+    },
+    {
+      "arrivedMS" : 7542,
+      "index" : 12,
+      "raw" : "text(on: \"atom\", x: 90, y: 75, text: \"Electron (−)\", size: 12, align: \"center\")"
+    },
+    {
+      "arrivedMS" : 8148,
+      "index" : 13,
+      "raw" : "text(on: \"atom\", x: 330, y: 75, text: \"Electron (−)\", size: 12, align: \"center\")"
+    },
+    {
+      "arrivedMS" : 8726,
+      "index" : 14,
+      "raw" : "text(on: \"atom\", x: 90, y: 270, text: \"Electron (−)\", size: 12, align: \"center\")"
+    },
+    {
+      "arrivedMS" : 9142,
+      "index" : 15,
+      "raw" : "text(on: \"atom\", x: 330, y: 270, text: \"Electron (−)\", size: 12, align: \"center\")"
+    },
+    {
+      "arrivedMS" : 9146,
+      "index" : 16,
+      "raw" : "say(\"Protons are positive, neutrons have no charge, and electrons are negative.\")"
+    },
+    {
+      "arrivedMS" : 9358,
+      "index" : 17,
+      "raw" : "say(\"Electrons occupy regions around the nucleus; this sketch is simplified and not to scale.\")"
+    }
+  ],
+  "taskId" : "21",
+  "taskTitle" : "Structure of an atom",
+  "totalMS" : 9579,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9616,
+    "outputTokens" : 439,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Atoms have a tiny, dense center."
+}

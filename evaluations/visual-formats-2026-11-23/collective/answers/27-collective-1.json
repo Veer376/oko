@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2626,
+  "format" : "collective",
+  "fullText" : "REST, GraphQL, and gRPC\n\nREST typically uses JSON over HTTP and is broadly supported in browsers. It’s a good fit for resource-based APIs and straightforward caching.\n\nGraphQL usually sends JSON queries over HTTP, letting clients request exactly the fields they need. It suits data-heavy apps with varied client needs; subscriptions can stream updates, but need extra transport support.\n\ngRPC uses Protocol Buffers over HTTP/2. It supports efficient unary calls and streaming in both directions, making it strong for service-to-service communication. Browsers need a proxy such as gRPC-Web.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "27",
+  "taskTitle" : "Three-way comparison",
+  "totalMS" : 4428,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9413,
+    "outputTokens" : 120,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "REST, GraphQL, and gRPC\n\nREST typically uses JSON over HTTP and is broadly supported in browsers. It’s a good fit for resource-based APIs and straightforward caching.\n\nGraphQL usually sends JSON queries over HTTP, letting clients request exactly the fields they need. It suits data-heavy apps with varied client needs; subscriptions can stream updates, but need extra transport support.\n\ngRPC uses Protocol Buffers over HTTP/2. It supports efficient unary calls and streaming in both directions, making it strong for service-to-service communication. Browsers need a proxy such as gRPC-Web."
+}

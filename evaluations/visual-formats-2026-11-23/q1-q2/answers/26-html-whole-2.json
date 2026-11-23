@@ -1,0 +1,64 @@
+{
+  "blocks" : [
+    "say(\"This curve shows how values cluster around the average, marked mu.\")\nhtml(\"curve\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 8px; }\n  .sub { color: var(--secondary); margin-bottom: 8px; }\n  .legend { display: flex; gap: 8px; margin-top: 10px; }\n  .item { flex: 1; padding: 9px; border-radius: 9px; background: var(--tint); }\n  .item b { display: block; margin-bottom: 4px; }\n  .small { color: var(--secondary); font-size: 12px; }\n</style>\n<p class=\"title\">Normal distribution</p>\n<div class=\"sub\">Most values are near the mean, μ.</div>\n<svg viewBox=\"0 0 380 175\" width=\"380\" height=\"175\" role=\"img\" aria-label=\"Bell curve with standard deviation markers\">\n  <line x1=\"25\" y1=\"145\" x2=\"355\" y2=\"145\" stroke=\"var(--line)\" />\n  <path d=\"M25 145 C80 143 105 132 130 98 C151 67 164 25 190 18 C216 25 229 67 250 98 C275 132 300 143 355 145\"\n        fill=\"none\" stroke=\"var(--text)\" stroke-width=\"3\"/>\n  <path d=\"M130 98 C151 67 164 25 190 18 C216 25 229 67 250 98 L250 145 L130 145 Z\"\n        fill=\"var(--tint)\" opacity=\".85\"/>\n  <g stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\">\n    <line x1=\"130\" y1=\"98\" x2=\"130\" y2=\"145\"/>\n    <line x1=\"155\" y1=\"53\" x2=\"155\" y2=\"145\"/>\n    <line x1=\"190\" y1=\"18\" x2=\"190\" y2=\"145\"/>\n    <line x1=\"225\" y1=\"53\" x2=\"225\" y2=\"145\"/>\n    <line x1=\"250\" y1=\"98\" x2=\"250\" y2=\"145\"/>\n  </g>\n  <g fill=\"var(--secondary)\" font-size=\"11\" text-anchor=\"middle\">\n    <text x=\"130\" y=\"163\">−2σ</text><text x=\"155\" y=\"137\">−1σ</text>\n    <text x=\"190\" y=\"163\">μ</text><text x=\"225\" y=\"137\">+1σ</text><text x=\"250\" y=\"163\">+2σ</text>\n  </g>\n</svg>\n<div class=\"legend\">\n  <div class=\"item\" id=\"one\"><b>±1σ</b><span class=\"small\">About 68%</span></div>\n  <div class=\"item\" id=\"two\"><b>±2σ</b><span class=\"small\">About 95%</span></div>\n  <div class=\"item\" id=\"three\"><b>±3σ</b><span class=\"small\">About 99.7%</span></div>\n</div>\n\"\"\")\nsay(\"One standard deviation is the typical spread from the average; about 68 percent fall within one.\")\nhighlight(on: \"curve\", at: \"#one\", label: \"68 percent\")\nsay(\"Within two standard deviations, about 95 percent of values fall.\")\nhighlight(on: \"curve\", at: \"#two\", label: \"95 percent\")\nsay(\"Within three, about 99.7 percent fall. Sigma means one standard deviation.\")\nhighlight(on: \"curve\", at: \"#three\", label: \"99.7 percent\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 3224,
+  "format" : "html-whole",
+  "fullText" : "A bell curve.\n\n```oko\nsay(\"This curve shows how values cluster around the average, marked mu.\")\nhtml(\"curve\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 8px; }\n  .sub { color: var(--secondary); margin-bottom: 8px; }\n  .legend { display: flex; gap: 8px; margin-top: 10px; }\n  .item { flex: 1; padding: 9px; border-radius: 9px; background: var(--tint); }\n  .item b { display: block; margin-bottom: 4px; }\n  .small { color: var(--secondary); font-size: 12px; }\n</style>\n<p class=\"title\">Normal distribution</p>\n<div class=\"sub\">Most values are near the mean, μ.</div>\n<svg viewBox=\"0 0 380 175\" width=\"380\" height=\"175\" role=\"img\" aria-label=\"Bell curve with standard deviation markers\">\n  <line x1=\"25\" y1=\"145\" x2=\"355\" y2=\"145\" stroke=\"var(--line)\" />\n  <path d=\"M25 145 C80 143 105 132 130 98 C151 67 164 25 190 18 C216 25 229 67 250 98 C275 132 300 143 355 145\"\n        fill=\"none\" stroke=\"var(--text)\" stroke-width=\"3\"/>\n  <path d=\"M130 98 C151 67 164 25 190 18 C216 25 229 67 250 98 L250 145 L130 145 Z\"\n        fill=\"var(--tint)\" opacity=\".85\"/>\n  <g stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\">\n    <line x1=\"130\" y1=\"98\" x2=\"130\" y2=\"145\"/>\n    <line x1=\"155\" y1=\"53\" x2=\"155\" y2=\"145\"/>\n    <line x1=\"190\" y1=\"18\" x2=\"190\" y2=\"145\"/>\n    <line x1=\"225\" y1=\"53\" x2=\"225\" y2=\"145\"/>\n    <line x1=\"250\" y1=\"98\" x2=\"250\" y2=\"145\"/>\n  </g>\n  <g fill=\"var(--secondary)\" font-size=\"11\" text-anchor=\"middle\">\n    <text x=\"130\" y=\"163\">−2σ</text><text x=\"155\" y=\"137\">−1σ</text>\n    <text x=\"190\" y=\"163\">μ</text><text x=\"225\" y=\"137\">+1σ</text><text x=\"250\" y=\"163\">+2σ</text>\n  </g>\n</svg>\n<div class=\"legend\">\n  <div class=\"item\" id=\"one\"><b>±1σ</b><span class=\"small\">About 68%</span></div>\n  <div class=\"item\" id=\"two\"><b>±2σ</b><span class=\"small\">About 95%</span></div>\n  <div class=\"item\" id=\"three\"><b>±3σ</b><span class=\"small\">About 99.7%</span></div>\n</div>\n\"\"\")\nsay(\"One standard deviation is the typical spread from the average; about 68 percent fall within one.\")\nhighlight(on: \"curve\", at: \"#one\", label: \"68 percent\")\nsay(\"Within two standard deviations, about 95 percent of values fall.\")\nhighlight(on: \"curve\", at: \"#two\", label: \"95 percent\")\nsay(\"Within three, about 99.7 percent fall. Sigma means one standard deviation.\")\nhighlight(on: \"curve\", at: \"#three\", label: \"99.7 percent\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 3703,
+      "index" : 0,
+      "raw" : "say(\"This curve shows how values cluster around the average, marked mu.\")"
+    },
+    {
+      "arrivedMS" : 16318,
+      "index" : 1,
+      "raw" : "html(\"curve\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 8px; }\n  .sub { color: var(--secondary); margin-bottom: 8px; }\n  .legend { display: flex; gap: 8px; margin-top: 10px; }\n  .item { flex: 1; padding: 9px; border-radius: 9px; background: var(--tint); }\n  .item b { display: block; margin-bottom: 4px; }\n  .small { color: var(--secondary); font-size: 12px; }\n</style>\n<p class=\"title\">Normal distribution</p>\n<div class=\"sub\">Most values are near the mean, μ.</div>\n<svg viewBox=\"0 0 380 175\" width=\"380\" height=\"175\" role=\"img\" aria-label=\"Bell curve with standard deviation markers\">\n  <line x1=\"25\" y1=\"145\" x2=\"355\" y2=\"145\" stroke=\"var(--line)\" />\n  <path d=\"M25 145 C80 143 105 132 130 98 C151 67 164 25 190 18 C216 25 229 67 250 98 C275 132 300 143 355 145\"\n        fill=\"none\" stroke=\"var(--text)\" stroke-width=\"3\"/>\n  <path d=\"M130 98 C151 67 164 25 190 18 C216 25 229 67 250 98 L250 145 L130 145 Z\"\n        fill=\"var(--tint)\" opacity=\".85\"/>\n  <g stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\">\n    <line x1=\"130\" y1=\"98\" x2=\"130\" y2=\"145\"/>\n    <line x1=\"155\" y1=\"53\" x2=\"155\" y2=\"145\"/>\n    <line x1=\"190\" y1=\"18\" x2=\"190\" y2=\"145\"/>\n    <line x1=\"225\" y1=\"53\" x2=\"225\" y2=\"145\"/>\n    <line x1=\"250\" y1=\"98\" x2=\"250\" y2=\"145\"/>\n  </g>\n  <g fill=\"var(--secondary)\" font-size=\"11\" text-anchor=\"middle\">\n    <text x=\"130\" y=\"163\">−2σ</text><text x=\"155\" y=\"137\">−1σ</text>\n    <text x=\"190\" y=\"163\">μ</text><text x=\"225\" y=\"137\">+1σ</text><text x=\"250\" y=\"163\">+2σ</text>\n  </g>\n</svg>\n<div class=\"legend\">\n  <div class=\"item\" id=\"one\"><b>±1σ</b><span class=\"small\">About 68%</span></div>\n  <div class=\"item\" id=\"two\"><b>±2σ</b><span class=\"small\">About 95%</span></div>\n  <div class=\"item\" id=\"three\"><b>±3σ</b><span class=\"small\">About 99.7%</span></div>\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 16810,
+      "index" : 2,
+      "raw" : "say(\"One standard deviation is the typical spread from the average; about 68 percent fall within one.\")"
+    },
+    {
+      "arrivedMS" : 17102,
+      "index" : 3,
+      "raw" : "highlight(on: \"curve\", at: \"#one\", label: \"68 percent\")"
+    },
+    {
+      "arrivedMS" : 17459,
+      "index" : 4,
+      "raw" : "say(\"Within two standard deviations, about 95 percent of values fall.\")"
+    },
+    {
+      "arrivedMS" : 17744,
+      "index" : 5,
+      "raw" : "highlight(on: \"curve\", at: \"#two\", label: \"95 percent\")"
+    },
+    {
+      "arrivedMS" : 17834,
+      "index" : 6,
+      "raw" : "say(\"Within three, about 99.7 percent fall. Sigma means one standard deviation.\")"
+    },
+    {
+      "arrivedMS" : 17990,
+      "index" : 7,
+      "raw" : "highlight(on: \"curve\", at: \"#three\", label: \"99.7 percent\")"
+    }
+  ],
+  "taskId" : "26",
+  "taskTitle" : "Normal distribution curve",
+  "totalMS" : 18373,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9427,
+    "outputTokens" : 939,
+    "reasoningTokens" : 91
+  },
+  "visibleText" : "A bell curve."
+}

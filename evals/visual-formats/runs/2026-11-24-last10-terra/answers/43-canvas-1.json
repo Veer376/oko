@@ -1,0 +1,455 @@
+{
+  "answerText" : "It predicts what comes next.\n\nThe formula means “the probability of the next word, given all the words before it.” For example, after “The cat sat on the,” the model might give “mat” a 41 percent probability.",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1471,
+      "text" : "It",
+      "type" : "text"
+    },
+    {
+      "ms" : 1471,
+      "text" : " predicts",
+      "type" : "text"
+    },
+    {
+      "ms" : 1472,
+      "text" : "It",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1472,
+      "text" : " what",
+      "type" : "text"
+    },
+    {
+      "ms" : 1472,
+      "text" : " predicts",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1479,
+      "text" : " comes",
+      "type" : "text"
+    },
+    {
+      "ms" : 1479,
+      "text" : " what",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1493,
+      "text" : " next",
+      "type" : "text"
+    },
+    {
+      "ms" : 1493,
+      "text" : " comes",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1519,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1519,
+      "text" : " next.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1519,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 1534,
+      "text" : " formula",
+      "type" : "text"
+    },
+    {
+      "ms" : 1535,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1554,
+      "text" : " means",
+      "type" : "text"
+    },
+    {
+      "ms" : 1555,
+      "text" : " formula",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1574,
+      "text" : " “",
+      "type" : "text"
+    },
+    {
+      "ms" : 1575,
+      "text" : " means",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1592,
+      "text" : "the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1611,
+      "text" : " probability",
+      "type" : "text"
+    },
+    {
+      "ms" : 1613,
+      "text" : " “the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1637,
+      "text" : " of",
+      "type" : "text"
+    },
+    {
+      "ms" : 1638,
+      "text" : " probability",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1650,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1651,
+      "text" : " of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1670,
+      "text" : " next",
+      "type" : "text"
+    },
+    {
+      "ms" : 1670,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1691,
+      "text" : " word",
+      "type" : "text"
+    },
+    {
+      "ms" : 1691,
+      "text" : " next",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1709,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1744,
+      "text" : " given",
+      "type" : "text"
+    },
+    {
+      "ms" : 1746,
+      "text" : " word,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1749,
+      "text" : " all",
+      "type" : "text"
+    },
+    {
+      "ms" : 1750,
+      "text" : " given",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1762,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1763,
+      "text" : " all",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1773,
+      "text" : " words",
+      "type" : "text"
+    },
+    {
+      "ms" : 1773,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1810,
+      "text" : " before",
+      "type" : "text"
+    },
+    {
+      "ms" : 1811,
+      "text" : " words",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1821,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 1823,
+      "text" : " before",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1830,
+      "text" : ".”",
+      "type" : "text"
+    },
+    {
+      "ms" : 1856,
+      "text" : " For",
+      "type" : "text"
+    },
+    {
+      "ms" : 1858,
+      "text" : " it.”",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1871,
+      "text" : " example",
+      "type" : "text"
+    },
+    {
+      "ms" : 1873,
+      "text" : " For",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1893,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1898,
+      "text" : " after",
+      "type" : "text"
+    },
+    {
+      "ms" : 1899,
+      "text" : " example,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1914,
+      "text" : " “",
+      "type" : "text"
+    },
+    {
+      "ms" : 1915,
+      "text" : " after",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1991,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 1993,
+      "text" : " cat",
+      "type" : "text"
+    },
+    {
+      "ms" : 1995,
+      "text" : " “The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1997,
+      "text" : " sat",
+      "type" : "text"
+    },
+    {
+      "ms" : 1998,
+      "text" : " cat",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1999,
+      "text" : " on",
+      "type" : "text"
+    },
+    {
+      "ms" : 2000,
+      "text" : " sat",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2005,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2007,
+      "text" : " on",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2026,
+      "text" : ",”",
+      "type" : "text"
+    },
+    {
+      "ms" : 2044,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2047,
+      "text" : " the,”",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2065,
+      "text" : " model",
+      "type" : "text"
+    },
+    {
+      "ms" : 2067,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2084,
+      "text" : " might",
+      "type" : "text"
+    },
+    {
+      "ms" : 2086,
+      "text" : " model",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2103,
+      "text" : " give",
+      "type" : "text"
+    },
+    {
+      "ms" : 2105,
+      "text" : " might",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2124,
+      "text" : " “",
+      "type" : "text"
+    },
+    {
+      "ms" : 2126,
+      "text" : " give",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2144,
+      "text" : "mat",
+      "type" : "text"
+    },
+    {
+      "ms" : 2149,
+      "text" : "”",
+      "type" : "text"
+    },
+    {
+      "ms" : 2293,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2295,
+      "text" : " “mat”",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2295,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2297,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2297,
+      "text" : "41",
+      "type" : "text"
+    },
+    {
+      "ms" : 2298,
+      "text" : " percent",
+      "type" : "text"
+    },
+    {
+      "ms" : 2299,
+      "text" : " 41",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2299,
+      "text" : " probability",
+      "type" : "text"
+    },
+    {
+      "ms" : 2300,
+      "text" : " percent",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2301,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2485,
+      "text" : " probability.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1471,
+  "format" : "canvas",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6912,
+      "inputTokens" : 8397,
+      "outputTokens" : 52,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-last10-terra",
+  "task" : "43",
+  "totalMS" : 2485,
+  "usage" : {
+    "cachedInputTokens" : 6912,
+    "inputTokens" : 8397,
+    "outputTokens" : 52,
+    "reasoningTokens" : 0
+  }
+}

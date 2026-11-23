@@ -1,0 +1,59 @@
+{
+  "blocks" : [
+    "say(\"Every request starts at the CDN.\")\nsvg(\"cdn-flow\", \"\"\"\n<svg viewBox=\"0 0 420 390\">\n  <defs>\n    <marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\">\n      <path d=\"M0,0 L0,6 L6,3 z\" fill=\"var(--secondary)\"/>\n    </marker>\n  </defs>\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Request flow: cache hit vs. miss</text>\n  <g font-size=\"12\" fill=\"var(--text)\" text-anchor=\"middle\">\n    <rect x=\"152\" y=\"43\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"65\">CDN</text>\n    <rect x=\"152\" y=\"97\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"119\">Load balancer</text>\n    <rect x=\"152\" y=\"151\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"173\">API server</text>\n    <rect x=\"152\" y=\"205\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"227\">Redis cache</text>\n    <rect x=\"152\" y=\"313\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"335\">Database</text>\n  </g>\n  <g stroke=\"var(--secondary)\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#arr)\">\n    <line x1=\"210\" y1=\"77\" x2=\"210\" y2=\"95\"/>\n    <line x1=\"210\" y1=\"131\" x2=\"210\" y2=\"149\"/>\n    <line x1=\"210\" y1=\"185\" x2=\"210\" y2=\"203\"/>\n    <path d=\"M152 222 H75 V168 H150\"/>\n    <path d=\"M268 222 H345 V330 H270\"/>\n    <path d=\"M152 330 H75 V168 H150\"/>\n  </g>\n  <g font-size=\"11\" fill=\"var(--secondary)\">\n    <text x=\"82\" y=\"211\">HIT: value</text>\n    <text x=\"278\" y=\"260\">MISS: query</text>\n    <text x=\"84\" y=\"315\">result</text>\n  </g>\n  <g font-size=\"11\" fill=\"var(--text)\">\n    <text x=\"20\" y=\"373\">Hit: Redis returns data to API → response travels back out.</text>\n    <text x=\"20\" y=\"388\">Miss: API reads DB → stores in Redis → returns response.</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"The load balancer picks an API server, which checks Redis.\")\nhighlight(on: \"cdn-flow\", at: \"#arr\")\nsay(\"On a hit, Redis returns the value and the API responds.\")\nsay(\"On a miss, the API queries the database, caches the result, then responds.\")\nring(on: \"cdn-flow\", at: \"#arr\", label: \"Hit and miss\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2370,
+  "format" : "svg",
+  "fullText" : "Two request paths.\n\n```oko\nsay(\"Every request starts at the CDN.\")\nsvg(\"cdn-flow\", \"\"\"\n<svg viewBox=\"0 0 420 390\">\n  <defs>\n    <marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\">\n      <path d=\"M0,0 L0,6 L6,3 z\" fill=\"var(--secondary)\"/>\n    </marker>\n  </defs>\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Request flow: cache hit vs. miss</text>\n  <g font-size=\"12\" fill=\"var(--text)\" text-anchor=\"middle\">\n    <rect x=\"152\" y=\"43\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"65\">CDN</text>\n    <rect x=\"152\" y=\"97\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"119\">Load balancer</text>\n    <rect x=\"152\" y=\"151\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"173\">API server</text>\n    <rect x=\"152\" y=\"205\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"227\">Redis cache</text>\n    <rect x=\"152\" y=\"313\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"335\">Database</text>\n  </g>\n  <g stroke=\"var(--secondary)\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#arr)\">\n    <line x1=\"210\" y1=\"77\" x2=\"210\" y2=\"95\"/>\n    <line x1=\"210\" y1=\"131\" x2=\"210\" y2=\"149\"/>\n    <line x1=\"210\" y1=\"185\" x2=\"210\" y2=\"203\"/>\n    <path d=\"M152 222 H75 V168 H150\"/>\n    <path d=\"M268 222 H345 V330 H270\"/>\n    <path d=\"M152 330 H75 V168 H150\"/>\n  </g>\n  <g font-size=\"11\" fill=\"var(--secondary)\">\n    <text x=\"82\" y=\"211\">HIT: value</text>\n    <text x=\"278\" y=\"260\">MISS: query</text>\n    <text x=\"84\" y=\"315\">result</text>\n  </g>\n  <g font-size=\"11\" fill=\"var(--text)\">\n    <text x=\"20\" y=\"373\">Hit: Redis returns data to API → response travels back out.</text>\n    <text x=\"20\" y=\"388\">Miss: API reads DB → stores in Redis → returns response.</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"The load balancer picks an API server, which checks Redis.\")\nhighlight(on: \"cdn-flow\", at: \"#arr\")\nsay(\"On a hit, Redis returns the value and the API responds.\")\nsay(\"On a miss, the API queries the database, caches the result, then responds.\")\nring(on: \"cdn-flow\", at: \"#arr\", label: \"Hit and miss\")\n```\n\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 2576,
+      "index" : 0,
+      "raw" : "say(\"Every request starts at the CDN.\")"
+    },
+    {
+      "arrivedMS" : 14694,
+      "index" : 1,
+      "raw" : "svg(\"cdn-flow\", \"\"\"\n<svg viewBox=\"0 0 420 390\">\n  <defs>\n    <marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\">\n      <path d=\"M0,0 L0,6 L6,3 z\" fill=\"var(--secondary)\"/>\n    </marker>\n  </defs>\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Request flow: cache hit vs. miss</text>\n  <g font-size=\"12\" fill=\"var(--text)\" text-anchor=\"middle\">\n    <rect x=\"152\" y=\"43\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"65\">CDN</text>\n    <rect x=\"152\" y=\"97\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"119\">Load balancer</text>\n    <rect x=\"152\" y=\"151\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"173\">API server</text>\n    <rect x=\"152\" y=\"205\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"227\">Redis cache</text>\n    <rect x=\"152\" y=\"313\" width=\"116\" height=\"34\" rx=\"9\" fill=\"var(--tint)\"/><text x=\"210\" y=\"335\">Database</text>\n  </g>\n  <g stroke=\"var(--secondary)\" stroke-width=\"1.5\" fill=\"none\" marker-end=\"url(#arr)\">\n    <line x1=\"210\" y1=\"77\" x2=\"210\" y2=\"95\"/>\n    <line x1=\"210\" y1=\"131\" x2=\"210\" y2=\"149\"/>\n    <line x1=\"210\" y1=\"185\" x2=\"210\" y2=\"203\"/>\n    <path d=\"M152 222 H75 V168 H150\"/>\n    <path d=\"M268 222 H345 V330 H270\"/>\n    <path d=\"M152 330 H75 V168 H150\"/>\n  </g>\n  <g font-size=\"11\" fill=\"var(--secondary)\">\n    <text x=\"82\" y=\"211\">HIT: value</text>\n    <text x=\"278\" y=\"260\">MISS: query</text>\n    <text x=\"84\" y=\"315\">result</text>\n  </g>\n  <g font-size=\"11\" fill=\"var(--text)\">\n    <text x=\"20\" y=\"373\">Hit: Redis returns data to API → response travels back out.</text>\n    <text x=\"20\" y=\"388\">Miss: API reads DB → stores in Redis → returns response.</text>\n  </g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 15039,
+      "index" : 2,
+      "raw" : "say(\"The load balancer picks an API server, which checks Redis.\")"
+    },
+    {
+      "arrivedMS" : 15311,
+      "index" : 3,
+      "raw" : "highlight(on: \"cdn-flow\", at: \"#arr\")"
+    },
+    {
+      "arrivedMS" : 15497,
+      "index" : 4,
+      "raw" : "say(\"On a hit, Redis returns the value and the API responds.\")"
+    },
+    {
+      "arrivedMS" : 15745,
+      "index" : 5,
+      "raw" : "say(\"On a miss, the API queries the database, caches the result, then responds.\")"
+    },
+    {
+      "arrivedMS" : 16108,
+      "index" : 6,
+      "raw" : "ring(on: \"cdn-flow\", at: \"#arr\", label: \"Hit and miss\")"
+    }
+  ],
+  "taskId" : "25",
+  "taskTitle" : "Cache hit vs miss flow",
+  "totalMS" : 16169,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9568,
+    "outputTokens" : 772,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Two request paths."
+}

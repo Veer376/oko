@@ -1,0 +1,64 @@
+{
+  "blocks" : [
+    "say(\"Use one part coarsely ground coffee to eight parts cold water.\")\nsvg(\"cold-brew\", \"\"\"\n<svg viewBox=\"0 0 420 250\">\n  <text x=\"20\" y=\"29\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Cold brew</text>\n  <g id=\"mix\">\n    <rect x=\"20\" y=\"48\" width=\"380\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"69\" font-size=\"13\" fill=\"var(--text)\">1. Mix coarse coffee + cold water</text>\n    <text x=\"36\" y=\"87\" font-size=\"12\" fill=\"var(--secondary)\">Try 1 cup coffee to 4 cups water</text>\n  </g>\n  <g id=\"steep\">\n    <rect x=\"20\" y=\"104\" width=\"380\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"130\" font-size=\"13\" fill=\"var(--text)\">2. Cover and steep in the fridge, 12–18 hours</text>\n  </g>\n  <g id=\"strain\">\n    <rect x=\"20\" y=\"154\" width=\"380\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"180\" font-size=\"13\" fill=\"var(--text)\">3. Strain through a fine filter</text>\n  </g>\n  <g id=\"serve\">\n    <rect x=\"20\" y=\"204\" width=\"380\" height=\"32\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"225\" font-size=\"13\" fill=\"var(--text)\">4. Pour over ice; dilute to taste</text>\n  </g>\n</svg>\n\"\"\")\nhighlight(on: \"cold-brew\", at: \"#mix\")\nsay(\"Cover it and steep in the fridge for twelve to eighteen hours.\")\nhighlight(on: \"cold-brew\", at: \"#steep\")\nsay(\"Strain it, then pour over ice and dilute to taste.\")\nhighlight(on: \"cold-brew\", at: \"#strain\")\nhighlight(on: \"cold-brew\", at: \"#serve\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1661,
+  "format" : "svg",
+  "fullText" : "Easy overnight brew.\n\n```oko\nsay(\"Use one part coarsely ground coffee to eight parts cold water.\")\nsvg(\"cold-brew\", \"\"\"\n<svg viewBox=\"0 0 420 250\">\n  <text x=\"20\" y=\"29\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Cold brew</text>\n  <g id=\"mix\">\n    <rect x=\"20\" y=\"48\" width=\"380\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"69\" font-size=\"13\" fill=\"var(--text)\">1. Mix coarse coffee + cold water</text>\n    <text x=\"36\" y=\"87\" font-size=\"12\" fill=\"var(--secondary)\">Try 1 cup coffee to 4 cups water</text>\n  </g>\n  <g id=\"steep\">\n    <rect x=\"20\" y=\"104\" width=\"380\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"130\" font-size=\"13\" fill=\"var(--text)\">2. Cover and steep in the fridge, 12–18 hours</text>\n  </g>\n  <g id=\"strain\">\n    <rect x=\"20\" y=\"154\" width=\"380\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"180\" font-size=\"13\" fill=\"var(--text)\">3. Strain through a fine filter</text>\n  </g>\n  <g id=\"serve\">\n    <rect x=\"20\" y=\"204\" width=\"380\" height=\"32\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"225\" font-size=\"13\" fill=\"var(--text)\">4. Pour over ice; dilute to taste</text>\n  </g>\n</svg>\n\"\"\")\nhighlight(on: \"cold-brew\", at: \"#mix\")\nsay(\"Cover it and steep in the fridge for twelve to eighteen hours.\")\nhighlight(on: \"cold-brew\", at: \"#steep\")\nsay(\"Strain it, then pour over ice and dilute to taste.\")\nhighlight(on: \"cold-brew\", at: \"#strain\")\nhighlight(on: \"cold-brew\", at: \"#serve\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 1918,
+      "index" : 0,
+      "raw" : "say(\"Use one part coarsely ground coffee to eight parts cold water.\")"
+    },
+    {
+      "arrivedMS" : 9473,
+      "index" : 1,
+      "raw" : "svg(\"cold-brew\", \"\"\"\n<svg viewBox=\"0 0 420 250\">\n  <text x=\"20\" y=\"29\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Cold brew</text>\n  <g id=\"mix\">\n    <rect x=\"20\" y=\"48\" width=\"380\" height=\"48\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"69\" font-size=\"13\" fill=\"var(--text)\">1. Mix coarse coffee + cold water</text>\n    <text x=\"36\" y=\"87\" font-size=\"12\" fill=\"var(--secondary)\">Try 1 cup coffee to 4 cups water</text>\n  </g>\n  <g id=\"steep\">\n    <rect x=\"20\" y=\"104\" width=\"380\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"130\" font-size=\"13\" fill=\"var(--text)\">2. Cover and steep in the fridge, 12–18 hours</text>\n  </g>\n  <g id=\"strain\">\n    <rect x=\"20\" y=\"154\" width=\"380\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"180\" font-size=\"13\" fill=\"var(--text)\">3. Strain through a fine filter</text>\n  </g>\n  <g id=\"serve\">\n    <rect x=\"20\" y=\"204\" width=\"380\" height=\"32\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"225\" font-size=\"13\" fill=\"var(--text)\">4. Pour over ice; dilute to taste</text>\n  </g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 9727,
+      "index" : 2,
+      "raw" : "highlight(on: \"cold-brew\", at: \"#mix\")"
+    },
+    {
+      "arrivedMS" : 9994,
+      "index" : 3,
+      "raw" : "say(\"Cover it and steep in the fridge for twelve to eighteen hours.\")"
+    },
+    {
+      "arrivedMS" : 10271,
+      "index" : 4,
+      "raw" : "highlight(on: \"cold-brew\", at: \"#steep\")"
+    },
+    {
+      "arrivedMS" : 10477,
+      "index" : 5,
+      "raw" : "say(\"Strain it, then pour over ice and dilute to taste.\")"
+    },
+    {
+      "arrivedMS" : 10701,
+      "index" : 6,
+      "raw" : "highlight(on: \"cold-brew\", at: \"#strain\")"
+    },
+    {
+      "arrivedMS" : 10881,
+      "index" : 7,
+      "raw" : "highlight(on: \"cold-brew\", at: \"#serve\")"
+    }
+  ],
+  "taskId" : "04",
+  "taskTitle" : "Steps",
+  "totalMS" : 11079,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9539,
+    "outputTokens" : 511,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Easy overnight brew."
+}

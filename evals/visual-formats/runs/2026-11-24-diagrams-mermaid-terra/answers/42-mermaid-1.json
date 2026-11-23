@@ -1,0 +1,138 @@
+{
+  "answerText" : "A safe payment retry.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1411,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 1434,
+      "text" : " safe",
+      "type" : "text"
+    },
+    {
+      "ms" : 1435,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1463,
+      "text" : " payment",
+      "type" : "text"
+    },
+    {
+      "ms" : 1463,
+      "text" : " safe",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1464,
+      "text" : " retry",
+      "type" : "text"
+    },
+    {
+      "ms" : 1464,
+      "text" : " payment",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1483,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1483,
+      "text" : " retry.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2003,
+      "raw" : "say(\"The client sends a payment with a unique request key. The server records the payment and its response in one atomic transaction.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2308,
+      "raw" : "canvas(id: \"retry\", title: \"Payment retry\", w: 600)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3797,
+      "raw" : "diagram(on: \"retry\", id: \"flow\", text: \"\"\"\nsequenceDiagram\n  participant C as Client\n  participant S as Payment API\n  participant D as Database\n  C->>S: Pay with key K\n  S->>D: Atomically save payment and response\n  D-->>S: Committed\n  S--xC: Response lost or times out\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4230,
+      "raw" : "say(\"If the response times out, the client retries with the same key, using exponential backoff and jitter.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5189,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  C->>S: Retry payment with key K\n  S->>D: Look up key K\n  D-->>S: Saved response\n  S-->>C: Return original response\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5830,
+      "raw" : "say(\"The saved response is retained for at least 24 hours, so the retry doesn't create another payment. For payment events, verify signatures and handle out-of-order delivery safely.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6518,
+      "raw" : "card(on: \"retry\", text: \"Same key → same response\\n\\nKeep keys and responses for at least 24 hours. Verify event signatures and safely handle out-of-order events.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6559,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2003,
+  "firstTextMS" : 1411,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6912,
+      "inputTokens" : 8407,
+      "outputTokens" : 291,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-diagrams-mermaid-terra",
+  "task" : "42",
+  "totalMS" : 7320,
+  "usage" : {
+    "cachedInputTokens" : 6912,
+    "inputTokens" : 8407,
+    "outputTokens" : 291,
+    "reasoningTokens" : 0
+  }
+}

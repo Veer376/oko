@@ -1,0 +1,168 @@
+{
+  "answerText" : "A frequency finder.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2028,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 2028,
+      "text" : " frequency",
+      "type" : "text"
+    },
+    {
+      "ms" : 2029,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2029,
+      "text" : " finder",
+      "type" : "text"
+    },
+    {
+      "ms" : 2029,
+      "text" : " frequency",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2029,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2030,
+      "text" : " finder.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2365,
+      "raw" : "say(\"The Fourier transform describes a signal as a combination of waves at different frequencies.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 4545,
+      "raw" : "canvas(id: \"fourier\", title: \"How the Fourier transform works\", w: 600, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4554,
+      "raw" : "card(on: \"fourier\", id: \"wave\", text: \"A pure wave:  A cos(2πft + φ)\\n\\nA is amplitude, f is frequency, and φ is phase.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4559,
+      "raw" : "say(\"Start with a pure wave. Its amplitude is its strength, its frequency is how fast it oscillates, and its phase tells us where it starts.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5408,
+      "raw" : "card(on: \"fourier\", id: \"formula\", text: \"X(f) = ∫₋∞∞ x(t)e⁻ⁱ²πft dt\\n\\nEuler’s formula: e⁻ⁱ²πft = cos(2πft) − i sin(2πft)\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6248,
+      "raw" : "say(\"To test for a frequency, multiply the signal by a wave at that frequency, then add the result over time. The exponential is a compact way to test both cosine and sine, so the answer captures phase as well as strength.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6969,
+      "raw" : "card(on: \"fourier\", id: \"matching\", text: \"Matching frequencies reinforce; different frequencies tend to cancel.\\n\\n|X(f)| gives strength; the angle of X(f) gives phase.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7595,
+      "raw" : "say(\"When the test wave matches a component, the contributions reinforce. When it doesn't, they tend to cancel. Repeating this for every frequency produces the spectrum.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8299,
+      "raw" : "card(on: \"fourier\", id: \"inverse\", text: \"Reconstruction:  x(t) = ∫₋∞∞ X(f)eⁱ²πft df\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 8572,
+      "raw" : "say(\"The inverse transform adds those frequency components back together to reconstruct the original signal.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 9219,
+      "raw" : "card(on: \"fourier\", id: \"uses\", text: \"Applications: audio equalizers and noise removal • MRI image reconstruction • radio and wireless signals • image processing\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 9652,
+      "raw" : "say(\"That makes it useful for separating musical tones, filtering noise, reconstructing MRI images, and encoding wireless signals.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9815,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2365,
+  "firstTextMS" : 2028,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7040,
+      "inputTokens" : 8502,
+      "outputTokens" : 435,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-gaps-mermaid-terra",
+  "task" : "23",
+  "totalMS" : 9877,
+  "usage" : {
+    "cachedInputTokens" : 7040,
+    "inputTokens" : 8502,
+    "outputTokens" : 435,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "blocks" : [
+    "say(\"REST usually sends JSON, GraphQL commonly sends JSON, and gRPC uses compact Protocol Buffers.\")\npanel(\"api-compare\", w: 420, h: 470)\ntext(on: \"api-compare\", x: 20, y: 24, text: \"REST · GraphQL · gRPC\", size: 15, weight: \"semibold\")\ntext(on: \"api-compare\", x: 20, y: 60, text: \"Payload format\", size: 12, weight: \"semibold\", tone: \"muted\")\nbox(on: \"api-compare\", x: 20, y: 74, w: 380, h: 60, text: \"REST — usually JSON; simple, resource-oriented endpoints\")\nbox(on: \"api-compare\", x: 20, y: 140, w: 380, h: 60, text: \"GraphQL — usually JSON; clients ask for specific fields\")\nbox(on: \"api-compare\", x: 20, y: 206, w: 380, h: 60, text: \"gRPC — Protocol Buffers by default; compact, typed messages\")\nsay(\"For streaming, REST is mostly request and response; GraphQL can stream with subscriptions, and gRPC supports streaming directly.\")\ntext(on: \"api-compare\", x: 20, y: 292, text: \"Streaming\", size: 12, weight: \"semibold\", tone: \"muted\")\nbox(on: \"api-compare\", x: 20, y: 306, w: 380, h: 50, text: \"REST — limited or added separately\")\nbox(on: \"api-compare\", x: 20, y: 362, w: 380, h: 50, text: \"GraphQL — subscriptions, often over WebSockets\")\nbox(on: \"api-compare\", x: 20, y: 418, w: 380, h: 50, text: \"gRPC — unary and client/server/bidirectional streams\")\nsay(\"REST and GraphQL work well in browsers; standard gRPC usually needs a proxy or gRPC-Web.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1508,
+  "format" : "imperative",
+  "fullText" : "Here’s the comparison.\n\n```oko\nsay(\"REST usually sends JSON, GraphQL commonly sends JSON, and gRPC uses compact Protocol Buffers.\")\npanel(\"api-compare\", w: 420, h: 470)\ntext(on: \"api-compare\", x: 20, y: 24, text: \"REST · GraphQL · gRPC\", size: 15, weight: \"semibold\")\ntext(on: \"api-compare\", x: 20, y: 60, text: \"Payload format\", size: 12, weight: \"semibold\", tone: \"muted\")\nbox(on: \"api-compare\", x: 20, y: 74, w: 380, h: 60, text: \"REST — usually JSON; simple, resource-oriented endpoints\")\nbox(on: \"api-compare\", x: 20, y: 140, w: 380, h: 60, text: \"GraphQL — usually JSON; clients ask for specific fields\")\nbox(on: \"api-compare\", x: 20, y: 206, w: 380, h: 60, text: \"gRPC — Protocol Buffers by default; compact, typed messages\")\nsay(\"For streaming, REST is mostly request and response; GraphQL can stream with subscriptions, and gRPC supports streaming directly.\")\ntext(on: \"api-compare\", x: 20, y: 292, text: \"Streaming\", size: 12, weight: \"semibold\", tone: \"muted\")\nbox(on: \"api-compare\", x: 20, y: 306, w: 380, h: 50, text: \"REST — limited or added separately\")\nbox(on: \"api-compare\", x: 20, y: 362, w: 380, h: 50, text: \"GraphQL — subscriptions, often over WebSockets\")\nbox(on: \"api-compare\", x: 20, y: 418, w: 380, h: 50, text: \"gRPC — unary and client/server/bidirectional streams\")\nsay(\"REST and GraphQL work well in browsers; standard gRPC usually needs a proxy or gRPC-Web.\")\n```\n\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 2040,
+      "index" : 0,
+      "raw" : "say(\"REST usually sends JSON, GraphQL commonly sends JSON, and gRPC uses compact Protocol Buffers.\")"
+    },
+    {
+      "arrivedMS" : 2322,
+      "index" : 1,
+      "raw" : "panel(\"api-compare\", w: 420, h: 470)"
+    },
+    {
+      "arrivedMS" : 3070,
+      "index" : 2,
+      "raw" : "text(on: \"api-compare\", x: 20, y: 24, text: \"REST · GraphQL · gRPC\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 3783,
+      "index" : 3,
+      "raw" : "text(on: \"api-compare\", x: 20, y: 60, text: \"Payload format\", size: 12, weight: \"semibold\", tone: \"muted\")"
+    },
+    {
+      "arrivedMS" : 4537,
+      "index" : 4,
+      "raw" : "box(on: \"api-compare\", x: 20, y: 74, w: 380, h: 60, text: \"REST — usually JSON; simple, resource-oriented endpoints\")"
+    },
+    {
+      "arrivedMS" : 5318,
+      "index" : 5,
+      "raw" : "box(on: \"api-compare\", x: 20, y: 140, w: 380, h: 60, text: \"GraphQL — usually JSON; clients ask for specific fields\")"
+    },
+    {
+      "arrivedMS" : 7158,
+      "index" : 6,
+      "raw" : "box(on: \"api-compare\", x: 20, y: 206, w: 380, h: 60, text: \"gRPC — Protocol Buffers by default; compact, typed messages\")"
+    },
+    {
+      "arrivedMS" : 7166,
+      "index" : 7,
+      "raw" : "say(\"For streaming, REST is mostly request and response; GraphQL can stream with subscriptions, and gRPC supports streaming directly.\")"
+    },
+    {
+      "arrivedMS" : 7346,
+      "index" : 8,
+      "raw" : "text(on: \"api-compare\", x: 20, y: 292, text: \"Streaming\", size: 12, weight: \"semibold\", tone: \"muted\")"
+    },
+    {
+      "arrivedMS" : 7988,
+      "index" : 9,
+      "raw" : "box(on: \"api-compare\", x: 20, y: 306, w: 380, h: 50, text: \"REST — limited or added separately\")"
+    },
+    {
+      "arrivedMS" : 8794,
+      "index" : 10,
+      "raw" : "box(on: \"api-compare\", x: 20, y: 362, w: 380, h: 50, text: \"GraphQL — subscriptions, often over WebSockets\")"
+    },
+    {
+      "arrivedMS" : 9584,
+      "index" : 11,
+      "raw" : "box(on: \"api-compare\", x: 20, y: 418, w: 380, h: 50, text: \"gRPC — unary and client/server/bidirectional streams\")"
+    },
+    {
+      "arrivedMS" : 9916,
+      "index" : 12,
+      "raw" : "say(\"REST and GraphQL work well in browsers; standard gRPC usually needs a proxy or gRPC-Web.\")"
+    }
+  ],
+  "taskId" : "27",
+  "taskTitle" : "Three-way comparison",
+  "totalMS" : 10164,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9622,
+    "outputTokens" : 474,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Here’s the comparison."
+}

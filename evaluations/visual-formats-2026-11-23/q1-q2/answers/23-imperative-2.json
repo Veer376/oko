@@ -1,0 +1,94 @@
+{
+  "blocks" : [
+    "say(\"A Fourier transform answers one question: which pure waves, and how much of each, make up this signal?\")\npanel(\"fourier\", w: 420, h: 470)\ntext(on: \"fourier\", x: 20, y: 24, text: \"Start with a wave\", size: 15, weight: \"semibold\")\nbox(on: \"fourier\", x: 20, y: 44, w: 380, h: 58, text: \"A signal is a value changing over time: x(t).\")\nsay(\"A pure tone is a sine wave. Its frequency says how quickly it repeats, and its phase says where in the cycle it starts.\")\nbox(on: \"fourier\", x: 20, y: 112, w: 380, h: 76, text: \"A cos(2πft) + B sin(2πft)\\nTwo shifted versions of the same frequency.\")\nsay(\"To test for frequency f, compare the signal with a matching rotating wave, written as e to the minus i two pi f t.\")\nbox(on: \"fourier\", x: 20, y: 198, w: 380, h: 68, text: \"X(f) = ∫ x(t)e^(−i2πft) dt\\nThe integral adds up the match over time.\")\nsay(\"If the signal lines up with that frequency, the contributions reinforce. If it doesn’t, they mostly cancel.\")\nbox(on: \"fourier\", x: 20, y: 276, w: 380, h: 74, text: \"X(f) is complex: its size gives strength; its angle gives phase. Sweeping f produces the frequency spectrum.\")\nsay(\"For sampled data, the integral becomes a sum. The discrete Fourier transform measures each frequency bin.\")\nbox(on: \"fourier\", x: 20, y: 360, w: 380, h: 48, text: \"X[k] = Σₙ x[n]e^(−i2πkn/N)\")\nsay(\"That’s why it’s useful: it reveals tones, patterns, and repeating structure that are hard to see in the raw signal.\")\nbox(on: \"fourier\", x: 20, y: 418, w: 380, h: 40, text: \"Audio equalizers • image compression • radio • vibration analysis\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1573,
+  "format" : "imperative",
+  "fullText" : "From waves to frequencies\n\n```oko\nsay(\"A Fourier transform answers one question: which pure waves, and how much of each, make up this signal?\")\npanel(\"fourier\", w: 420, h: 470)\ntext(on: \"fourier\", x: 20, y: 24, text: \"Start with a wave\", size: 15, weight: \"semibold\")\nbox(on: \"fourier\", x: 20, y: 44, w: 380, h: 58, text: \"A signal is a value changing over time: x(t).\")\nsay(\"A pure tone is a sine wave. Its frequency says how quickly it repeats, and its phase says where in the cycle it starts.\")\nbox(on: \"fourier\", x: 20, y: 112, w: 380, h: 76, text: \"A cos(2πft) + B sin(2πft)\\nTwo shifted versions of the same frequency.\")\nsay(\"To test for frequency f, compare the signal with a matching rotating wave, written as e to the minus i two pi f t.\")\nbox(on: \"fourier\", x: 20, y: 198, w: 380, h: 68, text: \"X(f) = ∫ x(t)e^(−i2πft) dt\\nThe integral adds up the match over time.\")\nsay(\"If the signal lines up with that frequency, the contributions reinforce. If it doesn’t, they mostly cancel.\")\nbox(on: \"fourier\", x: 20, y: 276, w: 380, h: 74, text: \"X(f) is complex: its size gives strength; its angle gives phase. Sweeping f produces the frequency spectrum.\")\nsay(\"For sampled data, the integral becomes a sum. The discrete Fourier transform measures each frequency bin.\")\nbox(on: \"fourier\", x: 20, y: 360, w: 380, h: 48, text: \"X[k] = Σₙ x[n]e^(−i2πkn/N)\")\nsay(\"That’s why it’s useful: it reveals tones, patterns, and repeating structure that are hard to see in the raw signal.\")\nbox(on: \"fourier\", x: 20, y: 418, w: 380, h: 40, text: \"Audio equalizers • image compression • radio • vibration analysis\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 2005,
+      "index" : 0,
+      "raw" : "say(\"A Fourier transform answers one question: which pure waves, and how much of each, make up this signal?\")"
+    },
+    {
+      "arrivedMS" : 2336,
+      "index" : 1,
+      "raw" : "panel(\"fourier\", w: 420, h: 470)"
+    },
+    {
+      "arrivedMS" : 3083,
+      "index" : 2,
+      "raw" : "text(on: \"fourier\", x: 20, y: 24, text: \"Start with a wave\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 3955,
+      "index" : 3,
+      "raw" : "box(on: \"fourier\", x: 20, y: 44, w: 380, h: 58, text: \"A signal is a value changing over time: x(t).\")"
+    },
+    {
+      "arrivedMS" : 4614,
+      "index" : 4,
+      "raw" : "say(\"A pure tone is a sine wave. Its frequency says how quickly it repeats, and its phase says where in the cycle it starts.\")"
+    },
+    {
+      "arrivedMS" : 5461,
+      "index" : 5,
+      "raw" : "box(on: \"fourier\", x: 20, y: 112, w: 380, h: 76, text: \"A cos(2πft) + B sin(2πft)\\nTwo shifted versions of the same frequency.\")"
+    },
+    {
+      "arrivedMS" : 6253,
+      "index" : 6,
+      "raw" : "say(\"To test for frequency f, compare the signal with a matching rotating wave, written as e to the minus i two pi f t.\")"
+    },
+    {
+      "arrivedMS" : 7006,
+      "index" : 7,
+      "raw" : "box(on: \"fourier\", x: 20, y: 198, w: 380, h: 68, text: \"X(f) = ∫ x(t)e^(−i2πft) dt\\nThe integral adds up the match over time.\")"
+    },
+    {
+      "arrivedMS" : 7511,
+      "index" : 8,
+      "raw" : "say(\"If the signal lines up with that frequency, the contributions reinforce. If it doesn’t, they mostly cancel.\")"
+    },
+    {
+      "arrivedMS" : 8123,
+      "index" : 9,
+      "raw" : "box(on: \"fourier\", x: 20, y: 276, w: 380, h: 74, text: \"X(f) is complex: its size gives strength; its angle gives phase. Sweeping f produces the frequency spectrum.\")"
+    },
+    {
+      "arrivedMS" : 8427,
+      "index" : 10,
+      "raw" : "say(\"For sampled data, the integral becomes a sum. The discrete Fourier transform measures each frequency bin.\")"
+    },
+    {
+      "arrivedMS" : 9447,
+      "index" : 11,
+      "raw" : "box(on: \"fourier\", x: 20, y: 360, w: 380, h: 48, text: \"X[k] = Σₙ x[n]e^(−i2πkn/N)\")"
+    },
+    {
+      "arrivedMS" : 10357,
+      "index" : 12,
+      "raw" : "say(\"That’s why it’s useful: it reveals tones, patterns, and repeating structure that are hard to see in the raw signal.\")"
+    },
+    {
+      "arrivedMS" : 11104,
+      "index" : 13,
+      "raw" : "box(on: \"fourier\", x: 20, y: 418, w: 380, h: 40, text: \"Audio equalizers • image compression • radio • vibration analysis\")"
+    }
+  ],
+  "taskId" : "23",
+  "taskTitle" : "Fourier transform",
+  "totalMS" : 11310,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9618,
+    "outputTokens" : 518,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "From waves to frequencies"
+}

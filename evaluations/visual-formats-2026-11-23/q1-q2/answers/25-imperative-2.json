@@ -1,0 +1,134 @@
+{
+  "blocks" : [
+    "say(\"A CDN hit can return the response right away; otherwise the request continues to the load balancer.\")\npanel(\"request-flow\", w: 420, h: 520)\ntext(on: \"request-flow\", x: 20, y: 22, text: \"Request path\", size: 15, weight: \"semibold\")\nbox(on: \"request-flow\", x: 20, y: 42, w: 380, h: 42, text: \"Client → CDN edge\")\narrow(on: \"request-flow\", from: [210, 84], to: [210, 103])\nbox(on: \"request-flow\", x: 20, y: 104, w: 380, h: 42, text: \"CDN miss → load balancer → API server\")\narrow(on: \"request-flow\", from: [210, 146], to: [210, 165])\nbox(on: \"request-flow\", x: 20, y: 166, w: 380, h: 42, text: \"API checks Redis\")\narrow(on: \"request-flow\", from: [210, 208], to: [210, 227])\nbox(on: \"request-flow\", x: 20, y: 228, w: 380, h: 42, text: \"Redis lookup\")\narrow(on: \"request-flow\", from: [210, 270], to: [210, 288])\ntext(on: \"request-flow\", x: 100, y: 301, text: \"HIT\", size: 12, weight: \"semibold\", tone: \"good\", align: \"center\")\ntext(on: \"request-flow\", x: 315, y: 301, text: \"MISS\", size: 12, weight: \"semibold\", tone: \"warning\", align: \"center\")\narrow(on: \"request-flow\", from: [110, 312], to: [110, 334])\narrow(on: \"request-flow\", from: [310, 312], to: [310, 334])\nbox(on: \"request-flow\", x: 20, y: 335, w: 180, h: 52, text: \"Return cached data\\nthrough API and CDN\", tone: \"good\")\nbox(on: \"request-flow\", x: 220, y: 335, w: 180, h: 52, text: \"API queries database\")\narrow(on: \"request-flow\", from: [310, 387], to: [310, 405])\nbox(on: \"request-flow\", x: 220, y: 406, w: 180, h: 52, text: \"Store result in Redis\")\narrow(on: \"request-flow\", from: [310, 458], to: [310, 476])\nbox(on: \"request-flow\", x: 20, y: 477, w: 380, h: 38, text: \"Return response to client; CDN may cache it\")\nsay(\"A Redis hit skips the database. A miss fetches from the database, fills Redis, then returns the result.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 7571,
+  "format" : "imperative",
+  "fullText" : "Here’s the request flow.\n\n```oko\nsay(\"A CDN hit can return the response right away; otherwise the request continues to the load balancer.\")\npanel(\"request-flow\", w: 420, h: 520)\ntext(on: \"request-flow\", x: 20, y: 22, text: \"Request path\", size: 15, weight: \"semibold\")\nbox(on: \"request-flow\", x: 20, y: 42, w: 380, h: 42, text: \"Client → CDN edge\")\narrow(on: \"request-flow\", from: [210, 84], to: [210, 103])\nbox(on: \"request-flow\", x: 20, y: 104, w: 380, h: 42, text: \"CDN miss → load balancer → API server\")\narrow(on: \"request-flow\", from: [210, 146], to: [210, 165])\nbox(on: \"request-flow\", x: 20, y: 166, w: 380, h: 42, text: \"API checks Redis\")\narrow(on: \"request-flow\", from: [210, 208], to: [210, 227])\nbox(on: \"request-flow\", x: 20, y: 228, w: 380, h: 42, text: \"Redis lookup\")\narrow(on: \"request-flow\", from: [210, 270], to: [210, 288])\ntext(on: \"request-flow\", x: 100, y: 301, text: \"HIT\", size: 12, weight: \"semibold\", tone: \"good\", align: \"center\")\ntext(on: \"request-flow\", x: 315, y: 301, text: \"MISS\", size: 12, weight: \"semibold\", tone: \"warning\", align: \"center\")\narrow(on: \"request-flow\", from: [110, 312], to: [110, 334])\narrow(on: \"request-flow\", from: [310, 312], to: [310, 334])\nbox(on: \"request-flow\", x: 20, y: 335, w: 180, h: 52, text: \"Return cached data\\nthrough API and CDN\", tone: \"good\")\nbox(on: \"request-flow\", x: 220, y: 335, w: 180, h: 52, text: \"API queries database\")\narrow(on: \"request-flow\", from: [310, 387], to: [310, 405])\nbox(on: \"request-flow\", x: 220, y: 406, w: 180, h: 52, text: \"Store result in Redis\")\narrow(on: \"request-flow\", from: [310, 458], to: [310, 476])\nbox(on: \"request-flow\", x: 20, y: 477, w: 380, h: 38, text: \"Return response to client; CDN may cache it\")\nsay(\"A Redis hit skips the database. A miss fetches from the database, fills Redis, then returns the result.\")\n```\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 7984,
+      "index" : 0,
+      "raw" : "say(\"A CDN hit can return the response right away; otherwise the request continues to the load balancer.\")"
+    },
+    {
+      "arrivedMS" : 8294,
+      "index" : 1,
+      "raw" : "panel(\"request-flow\", w: 420, h: 520)"
+    },
+    {
+      "arrivedMS" : 9067,
+      "index" : 2,
+      "raw" : "text(on: \"request-flow\", x: 20, y: 22, text: \"Request path\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 9720,
+      "index" : 3,
+      "raw" : "box(on: \"request-flow\", x: 20, y: 42, w: 380, h: 42, text: \"Client → CDN edge\")"
+    },
+    {
+      "arrivedMS" : 10169,
+      "index" : 4,
+      "raw" : "arrow(on: \"request-flow\", from: [210, 84], to: [210, 103])"
+    },
+    {
+      "arrivedMS" : 11208,
+      "index" : 5,
+      "raw" : "box(on: \"request-flow\", x: 20, y: 104, w: 380, h: 42, text: \"CDN miss → load balancer → API server\")"
+    },
+    {
+      "arrivedMS" : 11729,
+      "index" : 6,
+      "raw" : "arrow(on: \"request-flow\", from: [210, 146], to: [210, 165])"
+    },
+    {
+      "arrivedMS" : 13160,
+      "index" : 7,
+      "raw" : "box(on: \"request-flow\", x: 20, y: 166, w: 380, h: 42, text: \"API checks Redis\")"
+    },
+    {
+      "arrivedMS" : 13163,
+      "index" : 8,
+      "raw" : "arrow(on: \"request-flow\", from: [210, 208], to: [210, 227])"
+    },
+    {
+      "arrivedMS" : 14104,
+      "index" : 9,
+      "raw" : "box(on: \"request-flow\", x: 20, y: 228, w: 380, h: 42, text: \"Redis lookup\")"
+    },
+    {
+      "arrivedMS" : 14478,
+      "index" : 10,
+      "raw" : "arrow(on: \"request-flow\", from: [210, 270], to: [210, 288])"
+    },
+    {
+      "arrivedMS" : 14555,
+      "index" : 11,
+      "raw" : "text(on: \"request-flow\", x: 100, y: 301, text: \"HIT\", size: 12, weight: \"semibold\", tone: \"good\", align: \"center\")"
+    },
+    {
+      "arrivedMS" : 14854,
+      "index" : 12,
+      "raw" : "text(on: \"request-flow\", x: 315, y: 301, text: \"MISS\", size: 12, weight: \"semibold\", tone: \"warning\", align: \"center\")"
+    },
+    {
+      "arrivedMS" : 15359,
+      "index" : 13,
+      "raw" : "arrow(on: \"request-flow\", from: [110, 312], to: [110, 334])"
+    },
+    {
+      "arrivedMS" : 15903,
+      "index" : 14,
+      "raw" : "arrow(on: \"request-flow\", from: [310, 312], to: [310, 334])"
+    },
+    {
+      "arrivedMS" : 16839,
+      "index" : 15,
+      "raw" : "box(on: \"request-flow\", x: 20, y: 335, w: 180, h: 52, text: \"Return cached data\\nthrough API and CDN\", tone: \"good\")"
+    },
+    {
+      "arrivedMS" : 18597,
+      "index" : 16,
+      "raw" : "box(on: \"request-flow\", x: 220, y: 335, w: 180, h: 52, text: \"API queries database\")"
+    },
+    {
+      "arrivedMS" : 19043,
+      "index" : 17,
+      "raw" : "arrow(on: \"request-flow\", from: [310, 387], to: [310, 405])"
+    },
+    {
+      "arrivedMS" : 19087,
+      "index" : 18,
+      "raw" : "box(on: \"request-flow\", x: 220, y: 406, w: 180, h: 52, text: \"Store result in Redis\")"
+    },
+    {
+      "arrivedMS" : 19092,
+      "index" : 19,
+      "raw" : "arrow(on: \"request-flow\", from: [310, 458], to: [310, 476])"
+    },
+    {
+      "arrivedMS" : 19099,
+      "index" : 20,
+      "raw" : "box(on: \"request-flow\", x: 20, y: 477, w: 380, h: 38, text: \"Return response to client; CDN may cache it\")"
+    },
+    {
+      "arrivedMS" : 19145,
+      "index" : 21,
+      "raw" : "say(\"A Redis hit skips the database. A miss fetches from the database, fills Redis, then returns the result.\")"
+    }
+  ],
+  "taskId" : "25",
+  "taskTitle" : "Cache hit vs miss flow",
+  "totalMS" : 19414,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9633,
+    "outputTokens" : 988,
+    "reasoningTokens" : 308
+  },
+  "visibleText" : "Here’s the request flow."
+}

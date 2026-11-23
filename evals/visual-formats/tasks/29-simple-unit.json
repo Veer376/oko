@@ -1,0 +1,15 @@
+{
+  "id": "29",
+  "title": "Quick unit conversion",
+  "say": "Convert 72 degrees Fahrenheit to Celsius.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "none"
+  ],
+  "good_answer": "First line and spoken answer only (~22.2 °C). No panel and no screen marks.",
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

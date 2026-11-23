@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1201,
+  "format" : "html-pieces",
+  "fullText" : "**MacBook Pro** for serious video editing.\n\nThe Pro’s stronger M4 Pro chip, more memory, and active cooling suit longer, demanding editing sessions. The Air is a better-value pick for occasional or lighter editing, but its fanless design may slow down during sustained workloads.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "05",
+  "taskTitle" : "A comparison",
+  "totalMS" : 2661,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9532,
+    "outputTokens" : 61,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "**MacBook Pro** for serious video editing.\n\nThe Pro’s stronger M4 Pro chip, more memory, and active cooling suit longer, demanding editing sessions. The Air is a better-value pick for occasional or lighter editing, but its fanless design may slow down during sustained workloads."
+}

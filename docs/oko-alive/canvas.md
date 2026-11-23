@@ -1,0 +1,113 @@
+# Canvas
+
+What the model writes when Oko shows something that isn't on the screen, and what each function means. This is the spec the eval prompt, the [renderer](../../Design/present/canvas/README.md) and the native port follow. [spec.json](../../Design/present/canvas/spec.json) lists every function, argument and allowed value; this page explains them.
+
+**Status, 23 November 2026:** version `canvas-1`, under test in the [visual formats eval](../../evals/visual-formats/README.md). Not in the app yet.
+
+## The idea
+
+A **canvas** is a panel Oko places beside the user's work. Oko owns where it goes, its paper, colours and title bar (title, minimise, close). The model fills it with **parts**: cards of words, charts, circles, lines and arrows. Screen marks (`ring`, `highlight`, `arrow` and so on) keep working on the screen, and the same functions work on a canvas.
+
+All arguments are named (`x: 20`), except the sentence in `say("…")`.
+
+## Surfaces and coordinates
+
+`on:` says which surface the numbers in a statement belong to:
+
+| `on:` | Numbers mean |
+| --- | --- |
+| Left out | The screen, 0 to 1000 on both axes, as today |
+| A canvas id | Points from the top-left of the canvas body (below its title bar) |
+| A chart's name, for `line` only | Values on the chart: `line(on: "gold.price", y: 2250)` is a level at 2,250 |
+
+A canvas is `w` points wide (default 420, from 320 to 640) and as tall as its content. It has a 16-point margin: place parts between x = 16 and x = w − 16.
+
+## Names
+
+Every part can have an id. A **name** is `canvas.part`, like a folder and a file. After a colon, a name can point inside a part:
+
+- `db.orders` is the card `orders` on the canvas `db`.
+- `db.orders:user_id` is the line, list item or table row in that card that contains "user_id".
+- `sleep.chart:Thu` is the row labelled Thu in that chart.
+
+A name carries its own surface, so a statement that uses only names needs no `on:`. Ids are short words: letters, digits, `-` and `_`.
+
+## Functions
+
+| Function | Draws | Notes |
+| --- | --- | --- |
+| `canvas(id, title, w?, keep?)` | A canvas | The same id later means the same canvas |
+| `card(on, id?, x?, y?, w?, h?, text, class?)` | A rounded rectangle with Markdown text | With x and y it sits there, like a node in a diagram. Without them it stacks. Its height fits its text; `h` is a minimum |
+| `add(to, text)` | More Markdown at the end of a card | Use it to reveal a card one piece per sentence |
+| `chart(on, id?, kind, rows, title?, unit?, x?, y?, w?, h?, class?)` | A bar or line chart | `rows` has one `label,value` line per row. For several series, start with a header line such as `year,India,China` |
+| `circle(on, id?, x, y, r, text?, class?)` | A circle around x, y | |
+| `text(on?, x, y, text, align?, class?)` | One line of text | x is where the line starts and y its middle. `align: "center"` or `"right"` puts that point on x instead. It doesn't wrap |
+| `line(on?, from, to, label?, class?)` | A line | Also `line(on, points: [x1, y1, x2, y2, …])` for a path, and `line(on: chart, y:)` for a level |
+| `arrow(on?, from, to, label?, class?)` | A line with a head at `to` | Each end is a point `[x, y]` or a name. Oko attaches a name's end to the edge of that part |
+| `dot(on?, x, y, label?, class?)` or `dot(at, label?)` | A small dot | |
+| `ring(at, label?)` or `ring(on?, x, y, w, h, label?)` | An outline around an area | Oko draws a ring around a small thing and a frame around a large one |
+| `highlight(at, label?)`, `highlight(from, to, label?)` or `highlight(on?, x, y, w, h, label?)` | A soft wash over an area | `from` and `to` cover a run of chart rows or card lines |
+| `point_cursor(x, y, label?)` or `point_cursor(at, label?)` | Oko's cursor glides there | |
+| `clear(on?)` | Clears the screen marks, or empties a canvas | |
+| `say(text)` | A spoken sentence | |
+
+`wait_for` and the desktop actions (`open`, `copy_to_clipboard`, `point_on_screen`, `click`, `type_text`, `press_key`, `insert_here`) are unchanged. Today's `frame` is now `ring`, and `point` is now `dot`.
+
+## Classes
+
+How something looks is set with one `class` argument, a list of names separated by spaces: `class: "title muted"`. Only these exist:
+
+| Group | Classes |
+| --- | --- |
+| Text | `title`, `small`, `mono`, `bold` (plain body text is the default) |
+| Colour | `muted`, `accent`, `success`, `warning`, `danger` |
+| Cards and circles | `outline` (a frame, no fill), `plain` (no frame and no fill: words straight on the canvas) |
+| Lines and arrows | `dashed`, `dotted`, `smooth` (a curve through `points`) |
+| Text on the screen | `pill` (the default there) or `plain` |
+
+## Layout
+
+- **Anchors.** A card's x and y are its top-left corner. A line of text starts at x with y at its middle. A circle's and a dot's x and y are their centre.
+- **Sizes.** The model gives widths. Cards and canvases are as tall as their content. A placed card without `w` fits its text up to 220 points. Text sizes come from classes.
+- **Stacking.** A card or chart without x and y goes below everything drawn so far, full width, with a 10-point gap. That's how a card lands under a diagram.
+- **Text alignment.** A placed card holding one short paragraph is centred. Everything else is left-aligned. A line break in a card's text is kept.
+- **Overflow.** A canvas taller than the screen allows scrolls as a whole. A wide table or a long code line scrolls sideways inside its card. Oko never moves a part the model placed. A part that runs off its canvas or overlaps another is drawn as placed and reported.
+- **Order.** Later parts sit on top of earlier ones.
+
+## Placement on screen
+
+Oko, not the model, places canvases: in a column beside the window the user is working in, on the side with more room. If neither side has room, the column overlaps that side of the window. Several canvases stack top to bottom in the column; when it's full, a second column goes next to it.
+
+## Time
+
+- `say("…")` starts a spoken sentence. The parts and marks after it appear as that sentence starts, staggered a little.
+- Parts and marks before the first `say()` appear at once.
+- Text written outside the `oko` block is spoken too, in the order it arrives.
+- **What fades:** marks (`ring`, `highlight`, `point_cursor`) and anything drawn on the screen, including an arrow from a canvas to the screen, fade as the voice moves on: full strength for the current sentence, 0.84 one sentence back, 0.34 two back, gone after three. Parts, drawings on a canvas, and lines or arrows between parts of canvases stay with the canvases.
+
+## Lifecycle
+
+A canvas stays for the answer, then fades a few seconds after the voice ends, unless the model wrote `keep: true` or the user pinned it. The user closes it with ×. Writing a part again with the same id replaces it.
+
+## Code, tables and equations in the answer
+
+Code blocks, tables and display equations the model writes in its answer text, outside any `oko` block, aren't read aloud. Oko shows them as cards on a canvas titled "Answer" when the voice reaches them. The rest of the answer is spoken as today.
+
+## What Oko reports
+
+Oko draws what it can and reports the rest. The eval's viewer shows each report in red:
+
+| The model wrote | Oko |
+| --- | --- |
+| A function that doesn't exist | Skips the statement |
+| An argument that doesn't exist, or a value outside its list | Ignores that argument |
+| A class that doesn't exist | Ignores that class |
+| A name that doesn't resolve | Skips the mark |
+| An argument without a name (except in `say`) | Skips the statement |
+| An `oko` block in a commentary message | Ignores the block, as Oko does today |
+
+## Not decided yet
+
+- Remembering canvases across turns: the next request would need to tell the model which canvases are open, with their ids and contents.
+- Moving overlapping parts automatically.
+- A shorter form with values in order for required arguments.

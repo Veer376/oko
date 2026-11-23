@@ -1,0 +1,64 @@
+{
+  "blocks" : [
+    "say(\"For a smooth, classic cold brew, use one cup of coarsely ground coffee for four cups of cold water.\")\npanel(\"coldbrew\", w: 420, h: 250)\ntext(on: \"coldbrew\", x: 20, y: 24, text: \"Cold brew\", size: 15, weight: \"semibold\")\nbox(on: \"coldbrew\", x: 20, y: 48, w: 380, h: 42, text: \"1. Combine 1 cup coarse coffee + 4 cups cold water\")\nsay(\"Cover it and steep in the fridge for about twelve to eighteen hours.\")\nbox(on: \"coldbrew\", x: 20, y: 100, w: 380, h: 42, text: \"2. Cover and refrigerate 12–18 hours\")\nsay(\"Strain through a fine sieve or coffee filter, then pour over ice and dilute to taste.\")\nbox(on: \"coldbrew\", x: 20, y: 152, w: 380, h: 60, text: \"3. Strain well. Serve over ice; add water or milk to taste.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1847,
+  "format" : "imperative",
+  "fullText" : "Steep, then strain.\n\n```oko\nsay(\"For a smooth, classic cold brew, use one cup of coarsely ground coffee for four cups of cold water.\")\npanel(\"coldbrew\", w: 420, h: 250)\ntext(on: \"coldbrew\", x: 20, y: 24, text: \"Cold brew\", size: 15, weight: \"semibold\")\nbox(on: \"coldbrew\", x: 20, y: 48, w: 380, h: 42, text: \"1. Combine 1 cup coarse coffee + 4 cups cold water\")\nsay(\"Cover it and steep in the fridge for about twelve to eighteen hours.\")\nbox(on: \"coldbrew\", x: 20, y: 100, w: 380, h: 42, text: \"2. Cover and refrigerate 12–18 hours\")\nsay(\"Strain through a fine sieve or coffee filter, then pour over ice and dilute to taste.\")\nbox(on: \"coldbrew\", x: 20, y: 152, w: 380, h: 60, text: \"3. Strain well. Serve over ice; add water or milk to taste.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 2507,
+      "index" : 0,
+      "raw" : "say(\"For a smooth, classic cold brew, use one cup of coarsely ground coffee for four cups of cold water.\")"
+    },
+    {
+      "arrivedMS" : 2787,
+      "index" : 1,
+      "raw" : "panel(\"coldbrew\", w: 420, h: 250)"
+    },
+    {
+      "arrivedMS" : 3205,
+      "index" : 2,
+      "raw" : "text(on: \"coldbrew\", x: 20, y: 24, text: \"Cold brew\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 4005,
+      "index" : 3,
+      "raw" : "box(on: \"coldbrew\", x: 20, y: 48, w: 380, h: 42, text: \"1. Combine 1 cup coarse coffee + 4 cups cold water\")"
+    },
+    {
+      "arrivedMS" : 4470,
+      "index" : 4,
+      "raw" : "say(\"Cover it and steep in the fridge for about twelve to eighteen hours.\")"
+    },
+    {
+      "arrivedMS" : 5406,
+      "index" : 5,
+      "raw" : "box(on: \"coldbrew\", x: 20, y: 100, w: 380, h: 42, text: \"2. Cover and refrigerate 12–18 hours\")"
+    },
+    {
+      "arrivedMS" : 5566,
+      "index" : 6,
+      "raw" : "say(\"Strain through a fine sieve or coffee filter, then pour over ice and dilute to taste.\")"
+    },
+    {
+      "arrivedMS" : 7013,
+      "index" : 7,
+      "raw" : "box(on: \"coldbrew\", x: 20, y: 152, w: 380, h: 60, text: \"3. Strain well. Serve over ice; add water or milk to taste.\")"
+    }
+  ],
+  "taskId" : "04",
+  "taskTitle" : "Steps",
+  "totalMS" : 7052,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9601,
+    "outputTokens" : 260,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Steep, then strain."
+}

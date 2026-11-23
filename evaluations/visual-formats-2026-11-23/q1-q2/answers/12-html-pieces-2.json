@@ -1,0 +1,49 @@
+{
+  "blocks" : [
+    "say(\"DNS is like the internet’s address book: it finds the server for a name like example.com.\")\nhtml(\"dns\", \"\"\"\n<style>\n  .flow { display:flex; align-items:stretch; gap:7px; margin-top:10px; }\n  .box { flex:1; padding:10px 8px; background:var(--tint); border-radius:9px; text-align:center; }\n  .arrow { align-self:center; color:var(--secondary); }\n  .small { color:var(--secondary); font-size:12px; margin-top:4px; }\n</style>\n<div class=\"flow\">\n  <div class=\"box\"><b>Browser</b><div class=\"small\">example.com?</div></div>\n  <div class=\"arrow\">→</div>\n  <div class=\"box\"><b>DNS</b><div class=\"small\">finds its address</div></div>\n  <div class=\"arrow\">→</div>\n  <div class=\"box\"><b>Website</b><div class=\"small\">server IP</div></div>\n</div>\n\"\"\")\nsay(\"Your device asks a DNS resolver, which looks up the matching address and sends it back.\")\nadd(\"dns\", \"\"\"<p style=\"margin:12px 0 0;color:var(--secondary)\">Your browser can reuse a saved answer for a while, so it doesn’t need to look it up every time.</p>\"\"\")\nsay(\"Then your browser connects to that address and loads the site.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1953,
+  "format" : "html-pieces",
+  "fullText" : "DNS translates website names into IP addresses.\n\n```oko\nsay(\"DNS is like the internet’s address book: it finds the server for a name like example.com.\")\nhtml(\"dns\", \"\"\"\n<style>\n  .flow { display:flex; align-items:stretch; gap:7px; margin-top:10px; }\n  .box { flex:1; padding:10px 8px; background:var(--tint); border-radius:9px; text-align:center; }\n  .arrow { align-self:center; color:var(--secondary); }\n  .small { color:var(--secondary); font-size:12px; margin-top:4px; }\n</style>\n<div class=\"flow\">\n  <div class=\"box\"><b>Browser</b><div class=\"small\">example.com?</div></div>\n  <div class=\"arrow\">→</div>\n  <div class=\"box\"><b>DNS</b><div class=\"small\">finds its address</div></div>\n  <div class=\"arrow\">→</div>\n  <div class=\"box\"><b>Website</b><div class=\"small\">server IP</div></div>\n</div>\n\"\"\")\nsay(\"Your device asks a DNS resolver, which looks up the matching address and sends it back.\")\nadd(\"dns\", \"\"\"<p style=\"margin:12px 0 0;color:var(--secondary)\">Your browser can reuse a saved answer for a while, so it doesn’t need to look it up every time.</p>\"\"\")\nsay(\"Then your browser connects to that address and loads the site.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 2782,
+      "index" : 0,
+      "raw" : "say(\"DNS is like the internet’s address book: it finds the server for a name like example.com.\")"
+    },
+    {
+      "arrivedMS" : 6466,
+      "index" : 1,
+      "raw" : "html(\"dns\", \"\"\"\n<style>\n  .flow { display:flex; align-items:stretch; gap:7px; margin-top:10px; }\n  .box { flex:1; padding:10px 8px; background:var(--tint); border-radius:9px; text-align:center; }\n  .arrow { align-self:center; color:var(--secondary); }\n  .small { color:var(--secondary); font-size:12px; margin-top:4px; }\n</style>\n<div class=\"flow\">\n  <div class=\"box\"><b>Browser</b><div class=\"small\">example.com?</div></div>\n  <div class=\"arrow\">→</div>\n  <div class=\"box\"><b>DNS</b><div class=\"small\">finds its address</div></div>\n  <div class=\"arrow\">→</div>\n  <div class=\"box\"><b>Website</b><div class=\"small\">server IP</div></div>\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 6996,
+      "index" : 2,
+      "raw" : "say(\"Your device asks a DNS resolver, which looks up the matching address and sends it back.\")"
+    },
+    {
+      "arrivedMS" : 7796,
+      "index" : 3,
+      "raw" : "add(\"dns\", \"\"\"<p style=\"margin:12px 0 0;color:var(--secondary)\">Your browser can reuse a saved answer for a while, so it doesn’t need to look it up every time.</p>\"\"\")"
+    },
+    {
+      "arrivedMS" : 8015,
+      "index" : 4,
+      "raw" : "say(\"Then your browser connects to that address and loads the site.\")"
+    }
+  ],
+  "taskId" : "12",
+  "taskTitle" : "How it works",
+  "totalMS" : 8279,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9420,
+    "outputTokens" : 337,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "DNS translates website names into IP addresses."
+}

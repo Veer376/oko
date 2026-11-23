@@ -1,0 +1,117 @@
+{
+  "answerText" : "Reliability versus flexibility.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1947,
+      "text" : "Reli",
+      "type" : "text"
+    },
+    {
+      "ms" : 1947,
+      "text" : "ability",
+      "type" : "text"
+    },
+    {
+      "ms" : 1947,
+      "text" : " versus",
+      "type" : "text"
+    },
+    {
+      "ms" : 1947,
+      "text" : "Reliability",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1947,
+      "text" : " flexibility",
+      "type" : "text"
+    },
+    {
+      "ms" : 1948,
+      "text" : " versus",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1948,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1948,
+      "text" : " flexibility.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2205,
+      "raw" : "say(\"TCP establishes a connection and delivers data reliably and in order, retrying lost data.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2507,
+      "raw" : "canvas(id: \"protocols\", title: \"TCP vs UDP\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3126,
+      "raw" : "card(on: \"protocols\", id: \"tcp\", text: \"TCP: connected, reliable, ordered\\n\\nOften used for web pages and file transfers.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3632,
+      "raw" : "say(\"UDP sends independent messages without guaranteeing delivery or order. It has less overhead and is useful when low delay matters, such as in live calls.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4267,
+      "raw" : "card(on: \"protocols\", id: \"udp\", text: \"UDP: connectionless, no delivery or ordering guarantees\\n\\nOften used for live calls and games.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4580,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2204,
+  "firstTextMS" : 1947,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7040,
+      "inputTokens" : 8483,
+      "outputTokens" : 148,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-gaps-mermaid-terra",
+  "task" : "14",
+  "totalMS" : 4652,
+  "usage" : {
+    "cachedInputTokens" : 7040,
+    "inputTokens" : 8483,
+    "outputTokens" : 148,
+    "reasoningTokens" : 0
+  }
+}

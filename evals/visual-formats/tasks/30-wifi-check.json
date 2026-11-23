@@ -1,0 +1,15 @@
+{
+  "id": "30",
+  "title": "Quick screen check",
+  "say": "Is my Wi-Fi connected right now?",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "screen"
+  ],
+  "good_answer": "A single spoken confirmation looking at the menu bar icon, optionally with one quick ring on the Wi-Fi icon. No panel.",
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

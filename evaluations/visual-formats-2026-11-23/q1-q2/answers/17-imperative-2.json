@@ -1,0 +1,74 @@
+{
+  "blocks" : [
+    "say(\"A browser turns HTML into a page through a few stages.\")\npanel(\"render\", w: 420, h: 340)\nbox(on: \"render\", x: 24, y: 48, w: 372, h: 48, text: \"1. HTML is parsed into a page structure.\")\narrow(on: \"render\", from: [210, 98], to: [210, 120])\nbox(on: \"render\", x: 24, y: 122, w: 372, h: 48, text: \"2. CSS adds styles; JavaScript can change the page.\")\narrow(on: \"render\", from: [210, 172], to: [210, 194])\nbox(on: \"render\", x: 24, y: 196, w: 372, h: 48, text: \"3. The browser calculates where and how big things are.\")\narrow(on: \"render\", from: [210, 246], to: [210, 268])\nbox(on: \"render\", x: 24, y: 270, w: 372, h: 48, text: \"4. It paints the result as pixels on your screen.\")\nsay(\"Think of HTML as the structure, CSS as the appearance, and the browser as the builder that lays it out and paints it.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1443,
+  "format" : "imperative",
+  "fullText" : "HTML to pixels\n\n```oko\nsay(\"A browser turns HTML into a page through a few stages.\")\npanel(\"render\", w: 420, h: 340)\nbox(on: \"render\", x: 24, y: 48, w: 372, h: 48, text: \"1. HTML is parsed into a page structure.\")\narrow(on: \"render\", from: [210, 98], to: [210, 120])\nbox(on: \"render\", x: 24, y: 122, w: 372, h: 48, text: \"2. CSS adds styles; JavaScript can change the page.\")\narrow(on: \"render\", from: [210, 172], to: [210, 194])\nbox(on: \"render\", x: 24, y: 196, w: 372, h: 48, text: \"3. The browser calculates where and how big things are.\")\narrow(on: \"render\", from: [210, 246], to: [210, 268])\nbox(on: \"render\", x: 24, y: 270, w: 372, h: 48, text: \"4. It paints the result as pixels on your screen.\")\nsay(\"Think of HTML as the structure, CSS as the appearance, and the browser as the builder that lays it out and paints it.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 1760,
+      "index" : 0,
+      "raw" : "say(\"A browser turns HTML into a page through a few stages.\")"
+    },
+    {
+      "arrivedMS" : 2176,
+      "index" : 1,
+      "raw" : "panel(\"render\", w: 420, h: 340)"
+    },
+    {
+      "arrivedMS" : 3156,
+      "index" : 2,
+      "raw" : "box(on: \"render\", x: 24, y: 48, w: 372, h: 48, text: \"1. HTML is parsed into a page structure.\")"
+    },
+    {
+      "arrivedMS" : 3409,
+      "index" : 3,
+      "raw" : "arrow(on: \"render\", from: [210, 98], to: [210, 120])"
+    },
+    {
+      "arrivedMS" : 4525,
+      "index" : 4,
+      "raw" : "box(on: \"render\", x: 24, y: 122, w: 372, h: 48, text: \"2. CSS adds styles; JavaScript can change the page.\")"
+    },
+    {
+      "arrivedMS" : 4996,
+      "index" : 5,
+      "raw" : "arrow(on: \"render\", from: [210, 172], to: [210, 194])"
+    },
+    {
+      "arrivedMS" : 5431,
+      "index" : 6,
+      "raw" : "box(on: \"render\", x: 24, y: 196, w: 372, h: 48, text: \"3. The browser calculates where and how big things are.\")"
+    },
+    {
+      "arrivedMS" : 5598,
+      "index" : 7,
+      "raw" : "arrow(on: \"render\", from: [210, 246], to: [210, 268])"
+    },
+    {
+      "arrivedMS" : 6037,
+      "index" : 8,
+      "raw" : "box(on: \"render\", x: 24, y: 270, w: 372, h: 48, text: \"4. It paints the result as pixels on your screen.\")"
+    },
+    {
+      "arrivedMS" : 6520,
+      "index" : 9,
+      "raw" : "say(\"Think of HTML as the structure, CSS as the appearance, and the browser as the builder that lays it out and paints it.\")"
+    }
+  ],
+  "taskId" : "17",
+  "taskTitle" : "How HTML renders",
+  "totalMS" : 6702,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9605,
+    "outputTokens" : 297,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "HTML to pixels"
+}

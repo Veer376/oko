@@ -1,0 +1,64 @@
+{
+  "blocks" : [
+    "say(\"First, split twenty-eight into twenty and eight.\")\nhtml(\"multiply\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n  .step { background: var(--tint); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }\n  .answer { font-weight: 600; }\n</style>\n<p class=\"title\">347 × 28</p>\n<div class=\"step\" id=\"one\">347 × 20 = 6,940</div>\n<div class=\"step\" id=\"two\">347 × 8 = 2,776</div>\n<div class=\"step answer\" id=\"three\">6,940 + 2,776 = 9,716</div>\n\"\"\")\nhighlight(on: \"multiply\", at: \"#one\")\nsay(\"Twenty times three hundred forty-seven is six thousand nine hundred forty.\")\nhighlight(on: \"multiply\", at: \"#two\")\nsay(\"Eight times three hundred forty-seven is two thousand seven hundred seventy-six.\")\nhighlight(on: \"multiply\", at: \"#three\")\nsay(\"Add those partial products: the answer is nine thousand seven hundred sixteen.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1548,
+  "format" : "html-whole",
+  "fullText" : "Let’s multiply.\n\n```oko\nsay(\"First, split twenty-eight into twenty and eight.\")\nhtml(\"multiply\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n  .step { background: var(--tint); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }\n  .answer { font-weight: 600; }\n</style>\n<p class=\"title\">347 × 28</p>\n<div class=\"step\" id=\"one\">347 × 20 = 6,940</div>\n<div class=\"step\" id=\"two\">347 × 8 = 2,776</div>\n<div class=\"step answer\" id=\"three\">6,940 + 2,776 = 9,716</div>\n\"\"\")\nhighlight(on: \"multiply\", at: \"#one\")\nsay(\"Twenty times three hundred forty-seven is six thousand nine hundred forty.\")\nhighlight(on: \"multiply\", at: \"#two\")\nsay(\"Eight times three hundred forty-seven is two thousand seven hundred seventy-six.\")\nhighlight(on: \"multiply\", at: \"#three\")\nsay(\"Add those partial products: the answer is nine thousand seven hundred sixteen.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 1789,
+      "index" : 0,
+      "raw" : "say(\"First, split twenty-eight into twenty and eight.\")"
+    },
+    {
+      "arrivedMS" : 4763,
+      "index" : 1,
+      "raw" : "html(\"multiply\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n  .step { background: var(--tint); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }\n  .answer { font-weight: 600; }\n</style>\n<p class=\"title\">347 × 28</p>\n<div class=\"step\" id=\"one\">347 × 20 = 6,940</div>\n<div class=\"step\" id=\"two\">347 × 8 = 2,776</div>\n<div class=\"step answer\" id=\"three\">6,940 + 2,776 = 9,716</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 4796,
+      "index" : 2,
+      "raw" : "highlight(on: \"multiply\", at: \"#one\")"
+    },
+    {
+      "arrivedMS" : 5082,
+      "index" : 3,
+      "raw" : "say(\"Twenty times three hundred forty-seven is six thousand nine hundred forty.\")"
+    },
+    {
+      "arrivedMS" : 5477,
+      "index" : 4,
+      "raw" : "highlight(on: \"multiply\", at: \"#two\")"
+    },
+    {
+      "arrivedMS" : 5961,
+      "index" : 5,
+      "raw" : "say(\"Eight times three hundred forty-seven is two thousand seven hundred seventy-six.\")"
+    },
+    {
+      "arrivedMS" : 6140,
+      "index" : 6,
+      "raw" : "highlight(on: \"multiply\", at: \"#three\")"
+    },
+    {
+      "arrivedMS" : 6374,
+      "index" : 7,
+      "raw" : "say(\"Add those partial products: the answer is nine thousand seven hundred sixteen.\")"
+    }
+  ],
+  "taskId" : "22",
+  "taskTitle" : "Step-by-step arithmetic",
+  "totalMS" : 6585,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9418,
+    "outputTokens" : 270,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Let’s multiply."
+}

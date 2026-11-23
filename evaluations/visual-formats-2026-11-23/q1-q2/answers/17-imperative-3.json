@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1881,
+  "format" : "imperative",
+  "fullText" : "HTML becomes a page.\n\n```око\nsay(\"The browser reads HTML and builds a tree of the page’s elements.\")\npanel(\"render\", w: 420, h: 390)\ntext(on: \"render\", x: 20, y: 24, text: \"From code to pixels\", size: 16, weight: \"semibold\")\nbox(on: \"render\", x: 20, y: 48, w: 380, h: 54, text: \"HTML describes content and structure\")\narrow(on: \"render\", from: [210, 104], to: [210, 126])\nsay(\"CSS adds the visual rules, like colors, spacing, and fonts.\")\nbox(on: \"render\", x: 20, y: 126, w: 380, h: 54, text: \"CSS styles the elements\")\narrow(on: \"render\", from: [210, 182], to: [210, 204])\nsay(\"The browser calculates where everything goes, then paints the result.\")\nbox(on: \"render\", x: 20, y: 204, w: 380, h: 54, text: \"Layout calculates sizes and positions\")\narrow(on: \"render\", from: [210, 260], to: [210, 282])\nbox(on: \"render\", x: 20, y: 282, w: 380, h: 54, text: \"Paint draws text, colors, borders, and images\")\narrow(on: \"render\", from: [210, 338], to: [210, 358])\nbox(on: \"render\", x: 20, y: 358, w: 380, h: 28, text: \"The screen shows the finished pixels\")\n```\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+
+  ],
+  "taskId" : "17",
+  "taskTitle" : "How HTML renders",
+  "totalMS" : 8795,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9607,
+    "outputTokens" : 377,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "HTML becomes a page.\n\n```око\nsay(\"The browser reads HTML and builds a tree of the page’s elements.\")\npanel(\"render\", w: 420, h: 390)\ntext(on: \"render\", x: 20, y: 24, text: \"From code to pixels\", size: 16, weight: \"semibold\")\nbox(on: \"render\", x: 20, y: 48, w: 380, h: 54, text: \"HTML describes content and structure\")\narrow(on: \"render\", from: [210, 104], to: [210, 126])\nsay(\"CSS adds the visual rules, like colors, spacing, and fonts.\")\nbox(on: \"render\", x: 20, y: 126, w: 380, h: 54, text: \"CSS styles the elements\")\narrow(on: \"render\", from: [210, 182], to: [210, 204])\nsay(\"The browser calculates where everything goes, then paints the result.\")\nbox(on: \"render\", x: 20, y: 204, w: 380, h: 54, text: \"Layout calculates sizes and positions\")\narrow(on: \"render\", from: [210, 260], to: [210, 282])\nbox(on: \"render\", x: 20, y: 282, w: 380, h: 54, text: \"Paint draws text, colors, borders, and images\")\narrow(on: \"render\", from: [210, 338], to: [210, 358])\nbox(on: \"render\", x: 20, y: 358, w: 380, h: 28, text: \"The screen shows the finished pixels\")\n```"
+}

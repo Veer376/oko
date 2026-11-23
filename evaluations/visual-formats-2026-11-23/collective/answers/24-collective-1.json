@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1446,
+  "format" : "collective",
+  "fullText" : "Docstrings explain code.\n\nAn example: a docstring is a string right after a function’s `def` line. Python makes it available as documentation through `help()` or `function.__doc__`. Since there isn’t a code editor open, here’s a short example:\n\n```python\ndef greet(name):\n    \"\"\"Return a friendly greeting for name.\"\"\"\n    return f\"Hello, {name}!\"\n\nprint(greet.__doc__)\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "24",
+  "taskTitle" : "Code with triple quotes",
+  "totalMS" : 3293,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9403,
+    "outputTokens" : 93,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Docstrings explain code.\n\nAn example: a docstring is a string right after a function’s `def` line. Python makes it available as documentation through `help()` or `function.__doc__`. Since there isn’t a code editor open, here’s a short example:\n\n```python\ndef greet(name):\n    \"\"\"Return a friendly greeting for name.\"\"\"\n    return f\"Hello, {name}!\"\n\nprint(greet.__doc__)\n```"
+}

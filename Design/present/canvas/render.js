@@ -1,0 +1,894 @@
+// The canvas renderer: draws a stream of oko statements over a 1280 × 800 screen the way
+// docs/oko-alive/canvas.md says Oko should. The eval viewer and the specimen page both use it.
+//
+//   stage.reset()
+//   stage.apply(raw, { index, beat, fresh })   one statement, checked against spec.json
+//   stage.lift(markdown, { index, fresh })     a code block, table or equation from the answer's prose
+//   stage.render({ beat })                     lays out canvases and parts, then draws marks
+//
+//   render ──► build each canvas: parts in order; a part without x/y stacks below everything so far
+//          ──► place canvases in a column beside the focused window
+//          ──► draw lines, arrows and dots inside canvases (names resolve to part rects)
+//          ──► draw the ink layer: screen drawings, links between canvases, marks (faded by beat age)
+//
+// Coordinates: the screen is 0–1000 on both axes; a canvas is points from the top-left of its body.
+// Every size here is in stage pixels, which are points at product size.
+import { check, parseName } from './spec.js';
+import { renderMarkdown, escapeHtml } from './markdown.js';
+import { diagramSvg } from './diagram.js';
+import { handLoop, roundRect } from '../ideas/hand.js';
+import { PEN_DEFAULTS, INK } from '../ideas/pen.js';
+
+export const SCREEN = Object.freeze({ w: 1280, h: 800 });
+
+/** Loads the canvas fonts before anything is measured; card sizes depend on them. */
+export async function fontsReady() {
+  if (typeof document === 'undefined' || !document.fonts) return;
+  await Promise.allSettled(['400 14px Geist', '500 14px Geist', '600 14px Geist', '400 13px "Geist Mono"'].map((f) => document.fonts.load(f)));
+}
+const MARGIN = 16;        // canvas margin; stacked parts sit inside it
+const GAP = 10;           // between stacked parts
+const BAR = 34;           // canvas title bar
+const TOP = 40;           // first canvas, below the menu bar
+const CANVAS_GAP = 12;    // between canvases in a column
+const COLUMN_GAP = 14;    // between columns
+const PLACED_MAX = 220;   // a placed card without w fits its text up to this width
+const FADE = [1, 0.84, 0.34]; // StagePacer's beat ages; gone after three
+const HIGHLIGHT = ['#ffc423', '#ff532d', '#ff349d', '#884bff']; // the default pointer palette
+const SVG = 'http://www.w3.org/2000/svg';
+const ROLE_DESKTOP = new Set(['open', 'copy_to_clipboard', 'click', 'type_text', 'press_key', 'insert_here', 'wait_for']);
+
+const el = (tag, cls, parent) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (parent) parent.append(n);
+  return n;
+};
+const svg = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== null) n.setAttribute(k, v);
+  if (parent) parent.append(n);
+  return n;
+};
+const classList = (classes = []) => classes.map((c) => `is-${c}`);
+const pathD = (pts, close = false) => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('') + (close ? 'Z' : '');
+const center = (r) => [r.x + r.w / 2, r.y + r.h / 2];
+const fromScreen = ([x, y]) => [(x / 1000) * SCREEN.w, (y / 1000) * SCREEN.h];
+
+/** Where a line from a rect's centre towards `toward` leaves the rect, plus a gap. */
+const area = (e) => { const r = e.getBoundingClientRect(); return r.width * r.height; };
+
+function edgePoint(r, toward, gap = 0) {
+  const [cx, cy] = center(r);
+  const dx = toward[0] - cx, dy = toward[1] - cy;
+  if (!dx && !dy) return [cx, cy];
+  const tx = dx ? (r.w / 2) / Math.abs(dx) : Infinity;
+  const ty = dy ? (r.h / 2) / Math.abs(dy) : Infinity;
+  const t = Math.min(tx, ty);
+  const len = Math.hypot(dx, dy);
+  return [cx + dx * t + (dx / len) * gap, cy + dy * t + (dy / len) * gap];
+}
+
+/** Smooth path through points (Catmull–Rom as cubic Béziers). */
+function smoothD(pts) {
+  if (pts.length < 3) return pathD(pts);
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += `C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+const pairs = (flat) => { const out = []; for (let i = 0; i + 1 < flat.length; i += 2) out.push([flat[i], flat[i + 1]]); return out; };
+
+function niceTicks(min, max, count = 4) {
+  if (min === max) { max = min + 1; }
+  const span = max - min;
+  const step0 = span / count;
+  const mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => span / s <= count) || 10 * mag;
+  const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step;
+  const ticks = [];
+  for (let v = lo; v <= hi + step / 2; v += step) ticks.push(+v.toFixed(10));
+  return ticks;
+}
+const fmt = (v) => (Math.abs(v) >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 1 }) : `${+v.toFixed(2)}`);
+
+/** Removes anything active from model HTML: scripts, embeds, handlers, links and images. */
+function sanitize(html) {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
+  doc.querySelectorAll('script, iframe, object, embed, link, meta, img, video, audio, form, input, button, textarea, select, base').forEach((n) => n.remove());
+  doc.querySelectorAll('*').forEach((n) => {
+    for (const a of [...n.attributes]) if (/^on/i.test(a.name) || ['href', 'src', 'srcset', 'action', 'formaction'].includes(a.name.toLowerCase())) n.removeAttribute(a.name);
+  });
+  return doc.body.innerHTML;
+}
+const HTML_BASE = `:host{display:block;color:var(--oko-text);font:14px/1.45 var(--oko-font);
+--text:var(--oko-text);--secondary:var(--oko-secondary);--faint:var(--oko-faint);--line:var(--oko-line);
+--tint:var(--oko-tint);--success:var(--oko-success);--error:var(--oko-error);--warning:var(--oko-warning);--accent:var(--oko-accent)}
+*{box-sizing:border-box}`;
+
+export class Stage {
+  constructor(host, { spec, format = 'canvas' } = {}) {
+    this.spec = spec;
+    this.format = format;
+    this.root = el('div', 'oko-stage', host);
+    this.img = el('img', 'oko-screen', this.root);
+    this.img.alt = '';
+    this.canvasLayer = el('div', 'oko-canvases', this.root);
+    this.ink = svg('svg', { class: 'oko-ink', viewBox: `0 0 ${SCREEN.w} ${SCREEN.h}` }, this.root);
+    this.labels = el('div', 'oko-labels', this.root);
+    this.screen = { src: null, window: { x: 0, y: 0, w: SCREEN.w, h: SCREEN.h } };
+    this.luma = null;
+    this.setTheme('light');
+    this.reset();
+  }
+
+  setScreen({ src, window }) {
+    this.screen = { src, window: window || { x: 0, y: 0, w: SCREEN.w, h: SCREEN.h } };
+    this.luma = null;
+    if (!src) { this.img.removeAttribute('src'); return Promise.resolve(); }
+    return new Promise((resolve) => {
+      this.img.onload = () => { this.sampleScreen(); resolve(); };
+      this.img.onerror = () => resolve();
+      this.img.src = src;
+    });
+  }
+
+  setTheme(theme) {
+    this.theme = theme;
+    this.canvasLayer.dataset.okoTheme = theme;
+  }
+
+  /** Scales the 1280 × 800 stage to a pixel width; returns the height it now takes. */
+  scaleTo(width) {
+    this.scale = width / SCREEN.w;
+    this.root.style.transform = `scale(${this.scale})`;
+    return SCREEN.h * this.scale;
+  }
+
+  reset() {
+    this.canvases = new Map();
+    this.drawings = [];   // lines, arrows and dots without on: screen drawings, links and cross arrows
+    this.marks = [];      // ring, highlight, point_cursor, point_on_screen
+    this.actions = [];    // desktop actions and wait_for, shown as chips
+    this.issues = [];     // statement problems, as Oko would report them
+    this.layoutIssues = [];
+    this.order = 0;
+  }
+
+  issue(meta, level, message, raw) {
+    this.issues.push({ index: meta.index, level, message, raw });
+  }
+
+  canvasFor(id, meta, raw) {
+    let c = this.canvases.get(id);
+    if (!c) {
+      this.issue(meta, 'adjusted', `drew on "${id}" before canvas() opened it`, raw);
+      c = { id, title: '', w: 420, keep: false, parts: [], fresh: meta.fresh, index: meta.index };
+      this.canvases.set(id, c);
+    }
+    return c;
+  }
+
+  /** Applies one statement. Returns the check result so callers can list issues per statement. */
+  apply(raw, meta = {}) {
+    const result = check(raw, this.spec, this.format);
+    for (const i of result.issues) this.issue(meta, i.level, i.message, raw);
+    if (result.skip || !result.call) return result;
+    const { name, args } = result.call;
+    const item = { name, args, raw, beat: meta.beat ?? 0, fresh: !!meta.fresh, index: meta.index, order: this.order++ };
+
+    switch (name) {
+      case 'say':
+        break;
+      case 'canvas': {
+        const c = this.canvases.get(args.id);
+        if (c) Object.assign(c, { title: args.title, w: args.w, keep: args.keep });
+        else this.canvases.set(args.id, { id: args.id, title: args.title, w: args.w, keep: args.keep, parts: [], fresh: item.fresh, index: item.index });
+        break;
+      }
+      case 'card': case 'chart': case 'circle': case 'diagram':
+        this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: name, text: args.text });
+        break;
+      case 'text':
+        if (args.on) this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: 'text', text: args.text });
+        else this.drawings.push({ ...item, kind: 'text' });
+        break;
+      case 'line': case 'arrow': case 'dot': {
+        const on = args.on;
+        const chart = on && parseName(on);
+        if (chart) {
+          const c = this.canvasFor(chart.canvas, meta, raw);
+          c.parts.push({ ...item, kind: name, drawing: true, chart: chart.part });
+        } else if (on) {
+          this.canvasFor(on, meta, raw).parts.push({ ...item, kind: name, drawing: true });
+        } else {
+          this.drawings.push({ ...item, kind: name });
+        }
+        break;
+      }
+      case 'add': {
+        const n = parseName(args.to);
+        const c = n && this.canvases.get(n.canvas);
+        const part = c?.parts.find((p) => p.args.id === n.part && (p.kind === 'card' || p.kind === 'diagram'));
+        if (!part) { this.issue(meta, 'skipped', `add(): no card or diagram "${args.to}"`, raw); break; }
+        // A card gains a paragraph; a diagram gains Mermaid lines and is laid out again.
+        part.text = part.kind === 'diagram' ? `${part.text}\n${args.text}` : `${part.text}\n\n${args.text}`;
+        part.fresh = part.fresh || item.fresh;
+        break;
+      }
+      case 'ring': case 'highlight': case 'point_cursor': case 'point_on_screen':
+        this.marks.push(item);
+        break;
+      case 'clear':
+        if (args.on) { const c = this.canvases.get(args.on); if (c) c.parts = []; }
+        else { this.marks = []; this.drawings = this.drawings.filter((d) => d.kind !== 'text' && this.isLink(d)); }
+        break;
+      default:
+        if (ROLE_DESKTOP.has(name)) this.actions.push(item);
+    }
+    return result;
+  }
+
+  addPart(c, part) {
+    const id = part.args.id;
+    const at = id ? c.parts.findIndex((p) => !p.drawing && p.args.id === id) : -1;
+    if (at >= 0) c.parts[at] = part; // the same id replaces the part, in its place
+    else c.parts.push(part);
+  }
+
+  /** A code block, table or equation from the answer's prose, shown on the "answer" canvas. */
+  lift(markdown, meta = {}) {
+    let c = this.canvases.get('answer');
+    if (!c) {
+      c = { id: 'answer', title: 'Answer', w: 420, keep: false, parts: [], fresh: meta.fresh, index: meta.index, lifted: true };
+      this.canvases.set('answer', c);
+    }
+    c.parts.push({ kind: 'card', args: { class: [] }, text: markdown, fresh: !!meta.fresh, index: meta.index, lifted: true, beat: meta.beat ?? 0 });
+  }
+
+  isLink(d) {
+    const ends = [d.args.from, d.args.to, d.args.at].filter((e) => e !== undefined);
+    return ends.length > 0 && ends.every((e) => typeof e === 'string');
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────────
+
+  render({ beat } = {}) {
+    this.lastRender = { beat };
+    this.layoutIssues = [];
+    this.canvasLayer.replaceChildren();
+    this.ink.replaceChildren();
+    this.labels.replaceChildren();
+    this.beat = beat;
+    const defs = svg('defs', {}, this.ink);
+    const grad = svg('linearGradient', { id: 'oko-highlight', x1: 0, x2: 1, y1: 0, y2: 0 }, defs);
+    HIGHLIGHT.forEach((c, i) => svg('stop', { offset: i / (HIGHLIGHT.length - 1), 'stop-color': c }, grad));
+    for (const c of this.canvases.values()) this.buildCanvas(c);
+    this.placeCanvases();
+    for (const c of this.canvases.values()) this.drawCanvasDrawings(c);
+    // A line or arrow whose ends are both parts of one canvas is drawn in that canvas, so it
+    // scrolls with it; everything else without on: goes on the ink layer.
+    this.inkDrawings = [];
+    for (const d of this.drawings) {
+      const ends = [d.args.from, d.args.to];
+      const canvases = ends.map((e) => (typeof e === 'string' ? this.resolveInCanvas(e)?.canvas : null));
+      if ((d.kind === 'line' || d.kind === 'arrow') && canvases[0] && canvases[0] === canvases[1]) {
+        this.drawCanvasDrawings(canvases[0], [{ ...d, drawing: true }]);
+      } else {
+        this.inkDrawings.push(d);
+      }
+    }
+    this.drawInk();
+    this.drawActions();
+  }
+
+  buildCanvas(c) {
+    const W = c.w;
+    const section = el('section', `oko-canvas${c.fresh ? ' oko-enter' : ''}`, this.canvasLayer);
+    section.style.width = `${W + 2}px`;
+    section.dataset.id = c.id;
+    const bar = el('header', 'oko-bar', section);
+    el('span', 'oko-canvas-title', bar).textContent = c.title || c.id;
+    el('span', 'oko-canvas-controls', bar).innerHTML = `${c.keep ? '<span title="Kept">●</span>' : ''}<span>–</span><span>×</span>`;
+    const body = el('div', 'oko-body', section);
+    const content = el('div', 'oko-content', body);
+    content.style.width = `${W}px`;
+    const draw = svg('svg', { class: 'oko-draw', width: W }, body);
+    Object.assign(c, { el: section, body, content, draw, rects: new Map(), boxes: [] });
+
+    let bottom = 0;
+    for (const p of c.parts) {
+      if (p.drawing) { bottom = Math.max(bottom, this.drawingBottom(p)); continue; }
+      const node = this.buildPart(c, p);
+      const r = this.positionPart(c, p, node, bottom);
+      p.rect = r;
+      p.node = node;
+      if (p.args.id) c.rects.set(p.args.id, p);
+      c.boxes.push(p);
+      bottom = Math.max(bottom, r.y + r.h);
+      if (r.x < -0.5 || r.x + r.w > W + 0.5 || r.y < -0.5) this.layoutIssues.push({ index: p.index, message: `${p.kind}${p.args.id ? ` "${p.args.id}"` : ''} runs off the canvas` });
+    }
+    this.checkOverlaps(c);
+    c.bodyH = Math.max(bottom + MARGIN, 48);
+    content.style.height = `${c.bodyH}px`;
+    draw.setAttribute('height', c.bodyH);
+  }
+
+  drawingBottom(p) {
+    const a = p.args;
+    const ys = [];
+    if (Array.isArray(a.from)) ys.push(a.from[1]);
+    if (Array.isArray(a.to)) ys.push(a.to[1]);
+    if (a.points) pairs(a.points).forEach((q) => ys.push(q[1]));
+    if (p.kind === 'dot' && a.y !== undefined && !p.chart) ys.push(a.y + 6);
+    return ys.length ? Math.max(...ys) + 6 : 0;
+  }
+
+  buildPart(c, p) {
+    const a = p.args;
+    const node = el('div', `oko-part oko-${p.kind}`, c.content);
+    node.classList.add(...classList(a.class));
+    if (p.fresh) node.classList.add('oko-enter');
+    node.dataset.index = p.index ?? '';
+    if (p.kind === 'card' && this.format === 'html-words' && !p.lifted) {
+      // The comparison format: the model writes the card's text as HTML and styles it itself.
+      const shadow = node.attachShadow({ mode: 'open' });
+      shadow.innerHTML = `<style>${HTML_BASE}</style>${sanitize(p.text)}`;
+    } else if (p.kind === 'card') {
+      node.innerHTML = renderMarkdown(p.text);
+    } else if (p.kind === 'diagram') {
+      const d = diagramSvg(p.text, this.theme, () => this.redrawSoon());
+      if (d?.svg) node.innerHTML = d.svg;
+      else if (d?.error) { node.classList.add('is-error'); node.textContent = `Diagram didn't parse: ${d.error}`; this.layoutIssues.push({ index: p.index, message: `diagram${a.id ? ` "${a.id}"` : ''} didn't parse: ${d.error}` }); }
+      else { node.classList.add('is-pending'); node.textContent = 'Drawing…'; }
+    } else if (p.kind === 'circle') {
+      el('span', 'oko-circle-text', node).textContent = a.text || '';
+    } else if (p.kind === 'text') {
+      node.textContent = a.text;
+    }
+    return node;
+  }
+
+  positionPart(c, p, node, bottom) {
+    const a = p.args;
+    const W = c.w;
+    const placed = a.x !== undefined && a.y !== undefined;
+    const stackTop = bottom === 0 ? MARGIN : bottom + GAP;
+    const s = node.style;
+    if (p.kind === 'circle') {
+      Object.assign(s, { left: `${a.x - a.r}px`, top: `${a.y - a.r}px`, width: `${2 * a.r}px`, height: `${2 * a.r}px` });
+      return { x: a.x - a.r, y: a.y - a.r, w: 2 * a.r, h: 2 * a.r };
+    }
+    if (p.kind === 'text') {
+      Object.assign(s, { left: '0px', top: '0px' });
+      const w = node.offsetWidth, h = node.offsetHeight;
+      const x = a.align === 'center' ? a.x - w / 2 : a.align === 'right' ? a.x - w : a.x;
+      Object.assign(s, { left: `${x}px`, top: `${a.y - h / 2}px` });
+      return { x, y: a.y - h / 2, w, h };
+    }
+    const x = placed ? a.x : MARGIN;
+    const y = placed ? a.y : stackTop;
+    Object.assign(s, { left: `${x}px`, top: `${y}px` });
+    if (p.kind === 'chart') {
+      const w = a.w ?? (placed ? 280 : W - 2 * MARGIN);
+      const h = a.h ?? 200;
+      Object.assign(s, { width: `${w}px`, height: `${h}px` });
+      this.buildChart(node, p, w, h);
+      return { x, y, w, h };
+    }
+    if (p.kind === 'diagram') {
+      // Mermaid's own size, shrunk to fit the canvas; never stretched past it.
+      const svgEl = node.querySelector('svg');
+      const room = a.w ?? (placed ? W - x - MARGIN : W - 2 * MARGIN);
+      if (svgEl) {
+        const vb = svgEl.viewBox.baseVal;
+        const natural = vb && vb.width ? vb.width : room;
+        const w = Math.min(natural, room);
+        Object.assign(svgEl.style, { maxWidth: 'none', width: `${w}px`, height: vb && vb.width ? `${(w * vb.height) / vb.width}px` : 'auto', display: 'block', margin: placed ? '0' : '0 auto' });
+        svgEl.removeAttribute('height');
+      }
+      s.width = `${placed ? Math.min(room, node.querySelector('svg') ? parseFloat(svgEl.style.width) : room) : room}px`;
+      return { x, y, w: node.offsetWidth, h: node.offsetHeight };
+    }
+    // card
+    if (a.w !== undefined) s.width = `${a.w}px`;
+    else if (placed) { s.width = 'max-content'; s.maxWidth = `${PLACED_MAX}px`; }
+    else s.width = `${W - 2 * MARGIN}px`;
+    if (a.h !== undefined) s.minHeight = `${a.h}px`;
+    if (placed && p.kind === 'card') {
+      const blocks = node.children;
+      if (blocks.length === 1 && blocks[0].tagName === 'P' && node.textContent.trim().length <= 60) node.classList.add('is-centered');
+    }
+    // offsetWidth rounds down; a fitted card one fraction narrower than its text would wrap.
+    const scale = this.root.getBoundingClientRect().width / SCREEN.w || 1;
+    const w = placed && a.w === undefined ? Math.ceil(node.getBoundingClientRect().width / scale + 0.5) : node.offsetWidth;
+    if (placed && a.w === undefined) { s.width = `${w}px`; s.maxWidth = ''; }
+    return { x, y, w, h: node.offsetHeight };
+  }
+
+  checkOverlaps(c) {
+    const boxes = c.boxes.filter((p) => p.rect);
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i].rect, b = boxes[j].rect;
+        const ix = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+        const iy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+        if (ix <= 6 || iy <= 6) continue;
+        const inside = (p, q) => p.x >= q.x - 1 && p.y >= q.y - 1 && p.x + p.w <= q.x + q.w + 1 && p.y + p.h <= q.y + q.h + 1;
+        // A label laid wholly inside a box was put there on purpose.
+        if ((boxes[i].kind === 'text' && inside(a, b)) || (boxes[j].kind === 'text' && inside(b, a))) continue;
+        const name = (p) => `${p.kind}${p.args.id ? ` "${p.args.id}"` : ''}`;
+        this.layoutIssues.push({ index: boxes[j].index, message: `${name(boxes[j])} overlaps ${name(boxes[i])}` });
+      }
+    }
+  }
+
+  buildChart(node, p, width, height) {
+    const a = p.args;
+    const lines = String(a.rows).trim().split('\n').map((l) => l.split(',').map((s) => s.trim())).filter((r) => r.length && r[0] !== '');
+    const num = (v) => parseFloat(String(v).replace(/[$€£%\s]/g, ''));
+    let series = ['value'];
+    let data = lines;
+    if (lines.length && lines[0].slice(1).some((v) => Number.isNaN(num(v)))) { series = lines[0].slice(1); data = lines.slice(1); }
+    const rows = data.map((r) => {
+      if (r.length - 1 > series.length) this.layoutIssues.push({ index: p.index, message: `chart row "${r[0]}" has extra values (write numbers without commas)` });
+      return { label: r[0], values: series.map((_, k) => num(r[k + 1])) };
+    });
+    const all = rows.flatMap((r) => r.values).filter((v) => Number.isFinite(v));
+    const s = svg('svg', { width, height, class: 'oko-chart-svg' }, node);
+    p.geometry = { rows: new Map(), plot: null, y: () => 0 };
+    if (!rows.length || !all.length) { svg('text', { x: 8, y: 20, class: 'oko-chart-empty' }, s).textContent = 'No data'; return; }
+
+    const unit = a.unit ? (a.unit.length <= 2 ? a.unit : ` ${a.unit}`) : '';
+    let lo = Math.min(...all), hi = Math.max(...all);
+    if (a.kind === 'bar') { lo = Math.min(0, lo); hi = Math.max(0, hi); } else { const pad = (hi - lo || Math.abs(hi) || 1) * 0.08; lo -= pad; hi += pad; }
+    const ticks = niceTicks(lo, hi, 4);
+    lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+    const tickWidth = Math.max(...ticks.map((t) => `${fmt(t)}${unit}`.length)) * 6.4 + 10;
+    const top = a.title ? 28 : 12;
+    const legend = series.length > 1 ? 18 : 0;
+    const plot = { x: tickWidth, y: top + legend, w: width - tickWidth - 8, h: height - top - legend - 24 };
+    const Y = (v) => plot.y + plot.h - ((v - lo) / (hi - lo)) * plot.h;
+    p.geometry.plot = plot;
+    p.geometry.y = Y;
+
+    if (a.title) svg('text', { x: 0, y: 15, class: 'oko-chart-title' }, s).textContent = a.title;
+    series.forEach((name, k) => {
+      if (series.length < 2) return;
+      const lx = plot.x + k * 96;
+      svg('rect', { x: lx, y: top + 3, width: 10, height: 10, rx: 2, class: `oko-series-${k % 4}` }, s);
+      svg('text', { x: lx + 14, y: top + 12, class: 'oko-chart-legend' }, s).textContent = name;
+    });
+    for (const t of ticks) {
+      const y = Y(t);
+      svg('line', { x1: plot.x, x2: plot.x + plot.w, y1: y, y2: y, class: t === 0 && a.kind === 'bar' ? 'oko-chart-base' : 'oko-chart-grid' }, s);
+      svg('text', { x: plot.x - 6, y: y + 4, 'text-anchor': 'end', class: 'oko-chart-tick' }, s).textContent = `${fmt(t)}${unit}`;
+    }
+    const band = plot.w / rows.length;
+    const every = Math.max(1, Math.ceil(36 / band));
+    const showValues = series.length === 1 && rows.length <= 12;
+    const points = series.map(() => []);
+    rows.forEach((r, i) => {
+      const g = svg('g', { 'data-row': r.label }, s);
+      const bx = plot.x + i * band;
+      let rect;
+      if (a.kind === 'bar') {
+        const inner = band * 0.62, bw = inner / series.length;
+        r.values.forEach((v, k) => {
+          if (!Number.isFinite(v)) return;
+          const y0 = Y(Math.max(0, v)), y1 = Y(Math.min(0, v));
+          const x = bx + (band - inner) / 2 + k * bw;
+          svg('rect', { x, y: y0, width: Math.max(1, bw - (series.length > 1 ? 2 : 0)), height: Math.max(1, y1 - y0), rx: 3, class: `oko-series-${k % 4}` }, g);
+          if (showValues) svg('text', { x: x + bw / 2, y: y0 - 5, 'text-anchor': 'middle', class: 'oko-chart-value' }, g).textContent = `${fmt(v)}${unit}`;
+        });
+        // The row is its bars plus their value and label, so a ring encloses all three.
+        const top = Math.min(...r.values.filter(Number.isFinite).map((v) => Y(Math.max(0, v)))) - (showValues ? 15 : 2);
+        rect = { x: bx + (band - inner) / 2, y: top, w: inner, h: plot.y + plot.h + 20 - top };
+      } else {
+        r.values.forEach((v, k) => { if (Number.isFinite(v)) points[k].push([bx + band / 2, Y(v), i]); });
+        const ys = r.values.filter(Number.isFinite).map(Y);
+        rect = { x: bx + band / 2 - 8, y: Math.min(...ys) - 8, w: 16, h: Math.max(...ys) - Math.min(...ys) + 16 };
+      }
+      if (i % every === 0) svg('text', { x: bx + band / 2, y: plot.y + plot.h + 16, 'text-anchor': 'middle', class: 'oko-chart-label' }, g).textContent = r.label;
+      p.geometry.rows.set(r.label.toLowerCase(), { rect, band: { x: bx, y: plot.y, w: band, h: plot.h } });
+    });
+    if (a.kind === 'line') {
+      points.forEach((pts, k) => {
+        svg('path', { d: pathD(pts.map((q) => [q[0], q[1]])), class: `oko-chart-line oko-stroke-${k % 4}` }, s);
+        // A line labels its ends and extremes only; a value on every point crowds the curve.
+        const ys = pts.map((q) => q[1]);
+        const labelled = new Set([0, pts.length - 1, ys.indexOf(Math.min(...ys)), ys.indexOf(Math.max(...ys))]);
+        pts.forEach((q, j) => {
+          const g = s.querySelector(`g[data-row="${CSS.escape(rows[q[2]].label)}"]`);
+          svg('circle', { cx: q[0], cy: q[1], r: 3.2, class: `oko-series-${k % 4}` }, g);
+          if (showValues && labelled.has(j)) svg('text', { x: q[0], y: q[1] - 8, 'text-anchor': 'middle', class: 'oko-chart-value' }, g).textContent = `${fmt(rows[q[2]].values[k])}${unit}`;
+        });
+      });
+    }
+  }
+
+  placeCanvases() {
+    const win = this.screen.window;
+    const side = SCREEN.w - (win.x + win.w) >= win.x ? 'right' : 'left';
+    const maxH = SCREEN.h - TOP - MARGIN;
+    let edge = side === 'right' ? SCREEN.w - MARGIN : MARGIN;
+    let column = 0, y = TOP;
+    for (const c of this.canvases.values()) {
+      const full = BAR + 2 + c.bodyH;
+      const h = Math.min(full, maxH);
+      if (y > TOP && y + h > SCREEN.h - MARGIN) {
+        edge = side === 'right' ? edge - column - COLUMN_GAP : edge + column + COLUMN_GAP;
+        y = TOP;
+        column = 0;
+      }
+      c.x = side === 'right' ? edge - (c.w + 2) : edge;
+      c.y = y;
+      Object.assign(c.el.style, { left: `${c.x}px`, top: `${c.y}px` });
+      c.body.style.height = `${h - BAR - 2}px`;
+      c.body.onscroll = () => this.drawInk();
+      column = Math.max(column, c.w + 2);
+      y += h + CANVAS_GAP;
+    }
+  }
+
+  // ── Names ─────────────────────────────────────────────────────────────────
+
+  /** A name → { canvas, rect in that canvas's body } or null. */
+  resolveInCanvas(name) {
+    const n = parseName(name);
+    if (!n) return null;
+    const c = this.canvases.get(n.canvas);
+    const p = c?.rects.get(n.part);
+    if (!p) return null;
+    let rect = p.rect;
+    if (n.inside) {
+      if (p.kind === 'chart') {
+        const row = p.geometry?.rows.get(n.inside.toLowerCase());
+        if (!row) return null;
+        rect = { x: p.rect.x + row.rect.x, y: p.rect.y + row.rect.y, w: row.rect.w, h: row.rect.h };
+      } else {
+        const sub = this.findWords(p.node, n.inside);
+        if (!sub) return null;
+        rect = { x: p.rect.x + sub.x, y: p.rect.y + sub.y, w: sub.w, h: sub.h };
+      }
+    }
+    return { canvas: c, part: p, rect, inside: n.inside };
+  }
+
+  /** The smallest line, list item, table row or heading in a part that contains the words. */
+  findWords(node, words) {
+    const want = words.toLowerCase();
+    const scope = node.shadowRoot || node;
+    if (node.classList.contains('oko-diagram')) return this.findInDiagram(node, want);
+    const candidates = [...scope.querySelectorAll('.ln, li, tr, h1, h2, h3, h4, h5, h6, p, td, th, div, span')]
+      .filter((e) => e.textContent.toLowerCase().includes(want));
+    if (!candidates.length) return null;
+    candidates.sort((x, y) => x.textContent.length - y.textContent.length);
+    let best = candidates[0];
+    if (best.tagName === 'TD' || best.tagName === 'TH') best = best.closest('tr') || best;
+    const scale = this.root.getBoundingClientRect().width / SCREEN.w || 1;
+    const nb = node.getBoundingClientRect(), bb = best.getBoundingClientRect();
+    return { x: (bb.left - nb.left) / scale, y: (bb.top - nb.top) / scale, w: bb.width / scale, h: bb.height / scale };
+  }
+
+  /** A Mermaid node, actor, task or label in a diagram: by its id (`A`) or by words in its label. */
+  findInDiagram(node, want) {
+    const shapes = [...node.querySelectorAll('g.node, g.mindmap-node, g.actor, rect.actor, g.task, rect.task, .taskText, g.statediagram-state, g.er.entityBox, g[id^="entity-"], .messageText, text.actor, g.label, text')];
+    const byId = shapes.find((e) => e.id && new RegExp(`(^|-)${want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(-\\d+)?$`, 'i').test(e.id));
+    const byText = shapes.filter((e) => e.textContent.toLowerCase().includes(want))
+      .sort((a, b) => a.textContent.length - b.textContent.length || area(b) - area(a));
+    const best = byId || byText[0];
+    if (!best) return null;
+    // Prefer the whole shape a label sits in, so arrows meet its edge.
+    const shape = best.closest('g.node, g.mindmap-node, g.actor, g.statediagram-state, g[id^="entity-"]') || best;
+    const scale = this.root.getBoundingClientRect().width / SCREEN.w || 1;
+    const nb = node.getBoundingClientRect(), bb = shape.getBoundingClientRect();
+    return { x: (bb.left - nb.left) / scale, y: (bb.top - nb.top) / scale, w: bb.width / scale, h: bb.height / scale };
+  }
+
+  /** Re-renders once a diagram finishes drawing, then tells the page (its issues may have changed). */
+  redrawSoon() {
+    if (this.redrawQueued) return;
+    this.redrawQueued = true;
+    requestAnimationFrame(() => {
+      this.redrawQueued = false;
+      if (!this.lastRender) return;
+      this.render(this.lastRender);
+      this.onRedraw?.();
+    });
+  }
+
+  /** A canvas body rect → stage coordinates. */
+  toStage(c, r) {
+    const ox = c.x + 1, oy = c.y + 1 + BAR - (c.body.scrollTop || 0);
+    return { x: r.x + ox, y: r.y + oy, w: r.w, h: r.h };
+  }
+
+  /** An end of a line or arrow: a name, a canvas point or a screen point, in stage coordinates. */
+  stageEnd(end, on) {
+    if (typeof end === 'string') {
+      const r = this.resolveInCanvas(end);
+      return r ? { rect: this.toStage(r.canvas, r.rect), canvas: r.canvas } : null;
+    }
+    if (on) {
+      const c = this.canvases.get(on);
+      if (!c) return null;
+      const p = this.toStage(c, { x: end[0], y: end[1], w: 0, h: 0 });
+      return { point: [p.x, p.y], canvas: c };
+    }
+    return { point: fromScreen(end), canvas: null };
+  }
+
+  // ── Drawings inside a canvas ──────────────────────────────────────────────
+
+  drawCanvasDrawings(c, drawings = c.parts.filter((q) => q.drawing)) {
+    for (const p of drawings) {
+      const a = p.args;
+      const g = svg('g', { class: [`oko-${p.kind}`, ...classList(a.class), p.fresh ? 'oko-enter' : ''].join(' '), 'data-index': p.index ?? '' }, c.draw);
+      if (p.chart) {
+        const chart = c.rects.get(p.chart);
+        if (!chart?.geometry?.plot || a.y === undefined) { this.layoutIssues.push({ index: p.index, message: `no chart "${c.id}.${p.chart}" to draw on` }); continue; }
+        const plot = chart.geometry.plot;
+        const y = chart.rect.y + chart.geometry.y(a.y);
+        const x0 = chart.rect.x + plot.x, x1 = x0 + plot.w;
+        svg('path', { d: `M${x0},${y}L${x1},${y}`, class: 'oko-path' }, g);
+        if (a.label) this.svgLabel(g, a.label, x1, y - 6, 'end');
+        continue;
+      }
+      if (p.kind === 'dot') {
+        const pt = a.at ? this.endInCanvas(c, a.at, p) : [a.x, a.y];
+        if (!pt) continue;
+        svg('circle', { cx: pt[0], cy: pt[1], r: 4, class: 'oko-dot-fill' }, g);
+        if (a.label) this.svgLabel(g, a.label, pt[0] + 8, pt[1] + 4, 'start');
+        continue;
+      }
+      let pts;
+      if (a.points) pts = pairs(a.points);
+      else {
+        const from = this.endRect(c, a.from, p), to = this.endRect(c, a.to, p);
+        if (!from || !to) continue;
+        const fc = from.point || center(from.rect), tc = to.point || center(to.rect);
+        pts = [from.point || edgePoint(from.rect, tc, 3), to.point || edgePoint(to.rect, fc, p.kind === 'arrow' ? 5 : 3)];
+      }
+      const d = a.class?.includes('smooth') ? smoothD(pts) : pathD(pts);
+      svg('path', { d, class: 'oko-path' }, g);
+      if (p.kind === 'arrow') this.arrowHead(g, pts[pts.length - 2], pts[pts.length - 1], 'oko-head');
+      if (a.label) this.sideLabel(g, a.label, pts);
+    }
+  }
+
+  endRect(c, end, p) {
+    if (Array.isArray(end)) return { point: end };
+    const r = this.resolveInCanvas(end);
+    if (!r) { this.layoutIssues.push({ index: p.index, message: `name "${end}" doesn't resolve` }); return null; }
+    if (r.canvas !== c) { this.layoutIssues.push({ index: p.index, message: `"${end}" is on another canvas; leave out on: to link canvases` }); return null; }
+    return { rect: r.rect };
+  }
+
+  endInCanvas(c, name, p) {
+    const r = this.endRect(c, name, p);
+    return r ? center(r.rect) : null;
+  }
+
+  /** A label beside the middle of a line: above a flat line, to the right of a steep one. */
+  sideLabel(g, text, pts) {
+    const i = Math.max(0, Math.floor((pts.length - 1) / 2));
+    const p0 = pts[i], p1 = pts[Math.min(pts.length - 1, i + 1)];
+    const m = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2];
+    const steep = Math.abs(p1[1] - p0[1]) > Math.abs(p1[0] - p0[0]);
+    if (steep) this.svgLabel(g, text, m[0] + 7, m[1] + 4, 'start');
+    else this.svgLabel(g, text, m[0], m[1] - 7, 'middle');
+  }
+
+  svgLabel(g, text, x, y, anchor) {
+    svg('text', { x, y, 'text-anchor': anchor, class: 'oko-svg-label' }, g).textContent = text;
+  }
+
+  arrowHead(g, from, to, cls) {
+    const ang = Math.atan2(to[1] - from[1], to[0] - from[0]);
+    const len = 8, spread = 0.45;
+    const a = [to[0] - len * Math.cos(ang - spread), to[1] - len * Math.sin(ang - spread)];
+    const b = [to[0] - len * Math.cos(ang + spread), to[1] - len * Math.sin(ang + spread)];
+    svg('path', { d: `M${a[0]},${a[1]}L${to[0]},${to[1]}L${b[0]},${b[1]}`, class: cls }, g);
+  }
+
+  // ── Ink: screen drawings, links between canvases, and marks ──────────────
+
+  sampleScreen() {
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = 128; cv.height = 80;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(this.img, 0, 0, 128, 80);
+      const d = ctx.getImageData(0, 0, 128, 80).data;
+      this.luma = new Float32Array(128 * 80);
+      for (let i = 0; i < this.luma.length; i++) this.luma[i] = (0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]) / 255;
+    } catch { this.luma = null; }
+  }
+
+  /** Light ink on dark backdrops, dark ink on light: sampled from the screenshot, or the canvas theme. */
+  inkAt(r, onCanvas) {
+    if (onCanvas) return this.theme === 'dark' ? INK.onDark : INK.onLight;
+    if (!this.luma) return INK.onLight;
+    const x0 = Math.max(0, Math.floor((r.x / SCREEN.w) * 128)), x1 = Math.min(127, Math.ceil(((r.x + r.w) / SCREEN.w) * 128));
+    const y0 = Math.max(0, Math.floor((r.y / SCREEN.h) * 80)), y1 = Math.min(79, Math.ceil(((r.y + r.h) / SCREEN.h) * 80));
+    let sum = 0, n = 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { sum += this.luma[y * 128 + x]; n++; }
+    return n && sum / n < 0.45 ? INK.onDark : INK.onLight;
+  }
+
+  opacityFor(item) {
+    if (this.beat === undefined || this.beat === null) return 1;
+    const age = this.beat - (item.beat ?? 0);
+    return age < 0 ? 0 : FADE[age] ?? 0;
+  }
+
+  inkGroup(item, ink) {
+    const g = svg('g', { class: `oko-ink-item${item.fresh ? ' oko-draw-in' : ''}`, 'data-index': item.index ?? '' }, this.ink);
+    g.style.opacity = this.opacityFor(item);
+    g.style.setProperty('--ink', ink.ink);
+    g.style.setProperty('--counter', ink.counter);
+    return g;
+  }
+
+  stroke(g, d) {
+    // pathLength = 1 lets the draw-in animate any length; dashes need real lengths instead.
+    const length = g.closest('.oko-pen-dashed, .oko-pen-dotted') ? null : 1;
+    svg('path', { d, class: 'oko-pen-halo', pathLength: length }, g);
+    svg('path', { d, class: 'oko-pen', pathLength: length }, g);
+  }
+
+  pill(text, x, y, ink, opacity, { align = 'left', plain = false, index } = {}) {
+    const n = el('div', plain ? 'oko-ink-text' : 'oko-pill', this.labels);
+    n.textContent = text;
+    n.style.left = `${x}px`;
+    n.style.top = `${y}px`;
+    n.style.opacity = opacity;
+    n.style.setProperty('--ink', ink.ink);
+    n.style.setProperty('--counter', ink.counter);
+    n.style.setProperty('--glass', ink.glass);
+    n.style.transform = `translate(${align === 'center' ? '-50%' : align === 'right' ? '-100%' : '0'}, -50%)`;
+    if (index !== undefined) n.dataset.index = index;
+    return n;
+  }
+
+  /** A mark's target area in stage coordinates. */
+  markRect(item) {
+    const a = item.args;
+    if (a.at) {
+      const r = this.resolveInCanvas(a.at);
+      if (!r) { this.layoutIssues.push({ index: item.index, message: `name "${a.at}" doesn't resolve` }); return null; }
+      return { rect: this.toStage(r.canvas, r.rect), canvas: r.canvas };
+    }
+    if (a.from && a.to) {
+      const f = this.resolveInCanvas(a.from), t = this.resolveInCanvas(a.to);
+      if (!f || !t) { this.layoutIssues.push({ index: item.index, message: `"${!f ? a.from : a.to}" doesn't resolve` }); return null; }
+      const band = (r) => {
+        const row = r.part.kind === 'chart' && r.inside ? r.part.geometry.rows.get(r.inside.toLowerCase()) : null;
+        return row ? { x: r.part.rect.x + row.band.x, y: r.part.rect.y + row.band.y, w: row.band.w, h: row.band.h } : r.rect;
+      };
+      const A = this.toStage(f.canvas, band(f)), B = this.toStage(t.canvas, band(t));
+      const x = Math.min(A.x, B.x), y = Math.min(A.y, B.y);
+      return { rect: { x, y, w: Math.max(A.x + A.w, B.x + B.w) - x, h: Math.max(A.y + A.h, B.y + B.h) - y }, canvas: f.canvas };
+    }
+    if (a.on) {
+      const c = this.canvases.get(a.on);
+      if (!c) return null;
+      return { rect: this.toStage(c, { x: a.x, y: a.y, w: a.w ?? 0, h: a.h ?? 0 }), canvas: c };
+    }
+    const [x, y] = fromScreen([a.x, a.y]);
+    const [x2, y2] = fromScreen([a.x + (a.w ?? 0), a.y + (a.h ?? 0)]);
+    return { rect: { x, y, w: x2 - x, h: y2 - y }, canvas: null };
+  }
+
+  drawInk() {
+    for (const n of [...this.ink.querySelectorAll('.oko-ink-item')]) n.remove();
+    for (const n of [...this.labels.querySelectorAll('[data-ink]')]) n.remove();
+    const pen = PEN_DEFAULTS;
+
+    for (const d of this.inkDrawings || []) {
+      const a = d.args;
+      const persistent = this.isLink(d) ? { ...d, beat: this.beat ?? d.beat } : d; // links between canvas parts don't fade
+      if (d.kind === 'text') {
+        const [x, y] = fromScreen([a.x, a.y]);
+        const ink = this.inkAt({ x, y: y - 10, w: 120, h: 20 }, false);
+        const plain = a.class?.includes('plain');
+        this.pill(a.text, x, y, ink, this.opacityFor(d), { align: a.align, plain, index: d.index }).dataset.ink = '1';
+        continue;
+      }
+      if (d.kind === 'dot') {
+        const end = a.at ? this.stageEnd(a.at) : this.stageEnd([a.x, a.y]);
+        if (!end) { this.layoutIssues.push({ index: d.index, message: `name "${a.at}" doesn't resolve` }); continue; }
+        const [x, y] = end.point || center(end.rect);
+        const ink = this.inkAt({ x: x - 6, y: y - 6, w: 12, h: 12 }, !!end.canvas);
+        const g = this.inkGroup(persistent, ink);
+        svg('circle', { cx: x, cy: y, r: 6.5, class: 'oko-pen-dot-halo' }, g);
+        svg('circle', { cx: x, cy: y, r: 4, class: 'oko-pen-dot' }, g);
+        if (a.label) this.pill(a.label, x + 12, y, ink, g.style.opacity, { index: d.index }).dataset.ink = '1';
+        continue;
+      }
+      // line or arrow across surfaces, or between canvases
+      let pts;
+      if (a.points) pts = pairs(a.points).map(fromScreen);
+      else {
+        const from = this.stageEnd(a.from), to = this.stageEnd(a.to);
+        if (!from || !to) { this.layoutIssues.push({ index: d.index, message: `"${!from ? a.from : a.to}" doesn't resolve` }); continue; }
+        const fc = from.point || center(from.rect), tc = to.point || center(to.rect);
+        pts = [from.point || edgePoint(from.rect, tc, 4), to.point || edgePoint(to.rect, fc, 6)];
+      }
+      const item = persistent;
+      const box = { x: Math.min(...pts.map((p) => p[0])), y: Math.min(...pts.map((p) => p[1])), w: 1, h: 1 };
+      const ink = this.inkAt(box, this.isLink(d)); // a link between canvases sits on canvas paper
+      const g = this.inkGroup(item, ink);
+      const dashed = a.class?.includes('dashed') ? ' oko-pen-dashed' : a.class?.includes('dotted') ? ' oko-pen-dotted' : '';
+      g.setAttribute('class', g.getAttribute('class') + dashed);
+      const dpath = a.class?.includes('smooth') ? smoothD(pts) : pathD(pts);
+      this.stroke(g, dpath);
+      if (d.kind === 'arrow') {
+        const head = svg('g', {}, g);
+        const from = pts[pts.length - 2], to = pts[pts.length - 1];
+        const ang = Math.atan2(to[1] - from[1], to[0] - from[0]);
+        const len = 10, spread = 0.46;
+        const p1 = [to[0] - len * Math.cos(ang - spread), to[1] - len * Math.sin(ang - spread)];
+        const p2 = [to[0] - len * Math.cos(ang + spread), to[1] - len * Math.sin(ang + spread)];
+        this.stroke(head, `M${p1[0]},${p1[1]}L${to[0]},${to[1]}L${p2[0]},${p2[1]}`);
+      }
+      if (a.label) {
+        const p0 = pts[0], p1 = pts[pts.length - 1];
+        const m = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2];
+        const steep = Math.abs(p1[1] - p0[1]) > Math.abs(p1[0] - p0[0]);
+        this.pill(a.label, steep ? m[0] + 10 : m[0], steep ? m[1] : m[1] - 16, ink, g.style.opacity, { align: steep ? 'left' : 'center', index: d.index }).dataset.ink = '1';
+      }
+    }
+
+    for (const m of this.marks) {
+      const a = m.args;
+      if (m.name === 'point_cursor' || m.name === 'point_on_screen') {
+        const end = a.at ? this.stageEnd(a.at) : this.stageEnd([a.x, a.y]);
+        if (!end) { this.layoutIssues.push({ index: m.index, message: `name "${a.at}" doesn't resolve` }); continue; }
+        const [x, y] = end.point || center(end.rect);
+        const ink = this.inkAt({ x, y, w: 20, h: 20 }, !!end.canvas);
+        const g = this.inkGroup(m, ink);
+        const k = 22 / 24;
+        svg('path', { d: `M${x},${y}L${x + 24 * k},${y + 12.7 * k}L${x + 11.8 * k},${y + 14.8 * k}L${x + 4.1 * k},${y + 24 * k}Z`, class: 'oko-pointer' }, g);
+        if (a.label) this.pill(a.label, x + 26, y + 18, ink, g.style.opacity, { index: m.index }).dataset.ink = '1';
+        continue;
+      }
+      const target = this.markRect(m);
+      if (!target) continue;
+      const r = target.rect;
+      const ink = this.inkAt(r, !!target.canvas);
+      const g = this.inkGroup(m, ink);
+      if (m.name === 'highlight') {
+        const pad = { x: r.x - 3, y: r.y - 2, w: r.w + 6, h: r.h + 4 };
+        svg('rect', { ...{ x: pad.x, y: pad.y, width: Math.max(2, pad.w), height: Math.max(2, pad.h) }, rx: Math.min(4, pad.h * 0.25), class: 'oko-highlight', fill: 'url(#oko-highlight)' }, g);
+        if (a.label) this.pill(a.label, pad.x, pad.y - 14, ink, g.style.opacity, { index: m.index }).dataset.ink = '1';
+        continue;
+      }
+      // ring: a hand loop around a small thing, a frame around a large one
+      const small = r.w <= 260 && r.h <= 160;
+      const pts = small
+        ? handLoop(r.x + r.w / 2, r.y + r.h / 2, r.w / 2 + pen.padX, r.h / 2 + pen.padY, pen)
+        : roundRect(r.x - 6, r.y - 6, r.w + 12, r.h + 12, 10).concat([[r.x - 6 + 10, r.y - 6]]);
+      this.stroke(g, pathD(pts));
+      if (a.label) {
+        const top = small ? r.y - pen.padY - 14 : r.y - 22;
+        this.pill(a.label, small ? r.x - pen.padX + 6 : r.x - 6, top, ink, g.style.opacity, { index: m.index }).dataset.ink = '1';
+      }
+    }
+  }
+
+  drawActions() {
+    if (!this.actions.length) return;
+    const list = el('div', 'oko-actions', this.labels);
+    for (const a of this.actions) {
+      const chip = el('div', 'oko-action', list);
+      const args = a.args;
+      const what = args.path || args.text || args.keys || args.label || args.event || (args.files || []).join(', ') || '';
+      chip.innerHTML = `<b>${escapeHtml(a.name)}</b> ${escapeHtml(String(what)).slice(0, 80)}`;
+      chip.dataset.index = a.index ?? '';
+    }
+  }
+}

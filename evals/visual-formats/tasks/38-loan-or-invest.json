@@ -1,0 +1,29 @@
+{
+  "id": "38",
+  "title": "Loan or invest",
+  "say": "I have $10,000. Should I pay off my car loan or invest it?",
+  "screen": "desktop",
+  "given": [
+    "Car loan: $10,000 left at 7% a year, 36 months to go, $309 a month.",
+    "Index fund: assume 6% a year after fees. This isn't guaranteed.",
+    "If the loan is paid off, the $309 a month that's freed up gets invested for the 36 months."
+  ],
+  "needs": [
+    "numbers",
+    "words"
+  ],
+  "panels": 2,
+  "links": [
+    "\"7%, guaranteed\" on the assumptions card → the pay-off line",
+    "\"6%, not guaranteed\" on the assumptions card → the invest line"
+  ],
+  "good_answer": "A chart of what each choice leaves after 36 months, ending at about $12,150 (pay off) and about $11,970 (invest), with an assumptions card beside it. Each assumption is arrowed to the line it drives. It says the gap is small and paying off is the certain one, and lays out the trade-off instead of telling the user what to do.",
+  "point_at": [
+    "about $12,150",
+    "about $11,970"
+  ],
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

@@ -1,0 +1,64 @@
+{
+  "blocks" : [
+    "say(\"For your 30-by-40-foot, single-story home, these three layouts balance light, privacy, and usable space.\")\npanel(\"plans\", w: 420, h: 500)\ntext(on: \"plans\", x: 20, y: 25, text: \"Three layout concepts\", size: 16, weight: \"semibold\")\nbox(on: \"plans\", x: 20, y: 48, w: 380, h: 100, text: \"1. Split-bedroom: living, dining, and kitchen in the center; bedrooms at opposite ends, with a short hall for privacy.\")\nbox(on: \"plans\", x: 20, y: 158, w: 380, h: 100, text: \"2. Courtyard-light: arrange rooms around a small open light court; private and bright, but uses more floor area.\")\nbox(on: \"plans\", x: 20, y: 268, w: 380, h: 100, text: \"3. Front-to-back: living spaces at the front, bedrooms at the back, study near the entry; simple, but bedrooms share one zone.\")\nsay(\"I’d start with the split-bedroom plan: it best separates sleeping areas from the living space without sacrificing a compact, practical layout.\")\nbox(on: \"plans\", x: 20, y: 378, w: 380, h: 90, text: \"Best fit: split-bedroom. Add windows on two exterior sides and use the study or hall as a buffer where possible.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2749,
+  "format" : "imperative",
+  "fullText" : "**Three strong options**\n\n```oko\nsay(\"For your 30-by-40-foot, single-story home, these three layouts balance light, privacy, and usable space.\")\npanel(\"plans\", w: 420, h: 500)\ntext(on: \"plans\", x: 20, y: 25, text: \"Three layout concepts\", size: 16, weight: \"semibold\")\nbox(on: \"plans\", x: 20, y: 48, w: 380, h: 100, text: \"1. Split-bedroom: living, dining, and kitchen in the center; bedrooms at opposite ends, with a short hall for privacy.\")\nbox(on: \"plans\", x: 20, y: 158, w: 380, h: 100, text: \"2. Courtyard-light: arrange rooms around a small open light court; private and bright, but uses more floor area.\")\nbox(on: \"plans\", x: 20, y: 268, w: 380, h: 100, text: \"3. Front-to-back: living spaces at the front, bedrooms at the back, study near the entry; simple, but bedrooms share one zone.\")\nsay(\"I’d start with the split-bedroom plan: it best separates sleeping areas from the living space without sacrificing a compact, practical layout.\")\nbox(on: \"plans\", x: 20, y: 378, w: 380, h: 90, text: \"Best fit: split-bedroom. Add windows on two exterior sides and use the study or hall as a buffer where possible.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 3303,
+      "index" : 0,
+      "raw" : "say(\"For your 30-by-40-foot, single-story home, these three layouts balance light, privacy, and usable space.\")"
+    },
+    {
+      "arrivedMS" : 3590,
+      "index" : 1,
+      "raw" : "panel(\"plans\", w: 420, h: 500)"
+    },
+    {
+      "arrivedMS" : 4152,
+      "index" : 2,
+      "raw" : "text(on: \"plans\", x: 20, y: 25, text: \"Three layout concepts\", size: 16, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 5111,
+      "index" : 3,
+      "raw" : "box(on: \"plans\", x: 20, y: 48, w: 380, h: 100, text: \"1. Split-bedroom: living, dining, and kitchen in the center; bedrooms at opposite ends, with a short hall for privacy.\")"
+    },
+    {
+      "arrivedMS" : 6488,
+      "index" : 4,
+      "raw" : "box(on: \"plans\", x: 20, y: 158, w: 380, h: 100, text: \"2. Courtyard-light: arrange rooms around a small open light court; private and bright, but uses more floor area.\")"
+    },
+    {
+      "arrivedMS" : 7202,
+      "index" : 5,
+      "raw" : "box(on: \"plans\", x: 20, y: 268, w: 380, h: 100, text: \"3. Front-to-back: living spaces at the front, bedrooms at the back, study near the entry; simple, but bedrooms share one zone.\")"
+    },
+    {
+      "arrivedMS" : 7659,
+      "index" : 6,
+      "raw" : "say(\"I’d start with the split-bedroom plan: it best separates sleeping areas from the living space without sacrificing a compact, practical layout.\")"
+    },
+    {
+      "arrivedMS" : 8709,
+      "index" : 7,
+      "raw" : "box(on: \"plans\", x: 20, y: 378, w: 380, h: 90, text: \"Best fit: split-bedroom. Add windows on two exterior sides and use the study or hall as a buffer where possible.\")"
+    }
+  ],
+  "taskId" : "19",
+  "taskTitle" : "Home floor plan options",
+  "totalMS" : 8910,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9676,
+    "outputTokens" : 338,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "**Three strong options**"
+}

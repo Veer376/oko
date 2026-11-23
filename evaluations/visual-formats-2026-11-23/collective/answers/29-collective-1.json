@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2912,
+  "format" : "collective",
+  "fullText" : "22.2°C\n\n72°F is approximately 22.2 degrees Celsius.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "29",
+  "taskTitle" : "Quick unit conversion",
+  "totalMS" : 3164,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9395,
+    "outputTokens" : 20,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "22.2°C\n\n72°F is approximately 22.2 degrees Celsius."
+}

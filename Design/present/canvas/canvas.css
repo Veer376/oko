@@ -1,0 +1,225 @@
+/* Canvas renderer. Colours come from Design/oko.css (generated from tokens.json), so a canvas
+   follows the app's light and dark palettes; screen marks use the pen's ink (ideas/pen.js). */
+
+@font-face { font-family: "Geist"; font-weight: 400; src: url("/Website/assets/fonts/Geist-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Geist"; font-weight: 500; src: url("/Website/assets/fonts/Geist-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Geist"; font-weight: 600; src: url("/Website/assets/fonts/Geist-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Geist Mono"; font-weight: 400; src: url("/Website/assets/fonts/GeistMono-Regular.ttf") format("truetype"); }
+
+.oko-stage {
+  position: relative;
+  width: 1280px;
+  height: 800px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: #d9d8d3;
+  font-family: var(--oko-font);
+  -webkit-font-smoothing: antialiased;
+}
+.oko-screen { position: absolute; inset: 0; width: 1280px; height: 800px; display: block; user-select: none; }
+.oko-canvases { position: absolute; inset: 0; pointer-events: none; }
+.oko-ink { position: absolute; inset: 0; width: 1280px; height: 800px; overflow: visible; pointer-events: none; }
+.oko-labels { position: absolute; inset: 0; pointer-events: none; }
+
+/* ── Canvas ─────────────────────────────────────────────────────────────── */
+
+.oko-canvas {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: auto;
+  color: var(--oko-text);
+  background: var(--oko-surface);
+  border: 1px solid color-mix(in srgb, var(--oko-border) 85%, transparent);
+  border-radius: 14px;
+  box-shadow: 0 22px 48px -18px rgb(0 0 0 / 0.28), 0 2px 6px rgb(0 0 0 / 0.07);
+  font: 14px/1.45 var(--oko-font);
+}
+.oko-bar {
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 12px 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--oko-line);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+.oko-canvas-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.oko-canvas-controls { display: flex; gap: 11px; color: var(--oko-faint); font-weight: 500; font-size: 13px; }
+.oko-body { position: relative; overflow-x: hidden; overflow-y: auto; }
+.oko-content { position: relative; }
+.oko-draw { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.oko-part { position: absolute; box-sizing: border-box; }
+
+/* ── Cards ──────────────────────────────────────────────────────────────── */
+
+.oko-card {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--oko-tint);
+  border: 1px solid var(--oko-line);
+  overflow-wrap: break-word;
+  overflow-x: auto;
+}
+.oko-card.is-centered { text-align: center; }
+.oko-card.is-outline { background: transparent; border-color: var(--oko-border); }
+.oko-card.is-plain { background: transparent; border-color: transparent; padding: 0; }
+.oko-card > :first-child { margin-top: 0; }
+.oko-card > :last-child { margin-bottom: 0; }
+.oko-card p { margin: 0 0 6px; }
+.oko-card h1, .oko-card h2, .oko-card h3, .oko-card h4, .oko-card h5, .oko-card h6 { margin: 0 0 6px; line-height: 1.3; font-weight: 600; }
+.oko-card h1 { font-size: 17px; letter-spacing: -0.01em; }
+.oko-card h2 { font-size: 15.5px; }
+.oko-card h3 { font-size: 14.5px; }
+.oko-card h4, .oko-card h5, .oko-card h6 { font-size: 12px; color: var(--oko-secondary); letter-spacing: 0.02em; }
+.oko-card ul, .oko-card ol { margin: 0 0 6px; padding-left: 20px; }
+.oko-card li { margin: 2px 0; }
+.oko-card li::marker { color: var(--oko-faint); }
+.oko-card li:has(> input[type="checkbox"]) { list-style: none; margin-left: -20px; }
+.oko-card input[type="checkbox"] { margin: 0 7px 0 0; accent-color: var(--oko-text); vertical-align: -1px; }
+.oko-card strong { font-weight: 600; }
+.oko-card code { font: 12.5px/1.4 var(--oko-font-mono); padding: 1px 4px; border-radius: 4px; background: color-mix(in srgb, var(--oko-text) 7%, transparent); }
+.oko-card pre.oko-code { margin: 4px 0 6px; padding: 8px 10px; border-radius: 8px; overflow-x: auto; background: color-mix(in srgb, var(--oko-text) 5%, transparent); }
+.oko-card pre.oko-code code { padding: 0; background: none; white-space: pre; display: block; }
+.oko-card table { width: 100%; margin: 2px 0 6px; border-collapse: collapse; font-size: 13px; }
+.oko-card th { text-align: left; font-weight: 600; font-size: 12px; color: var(--oko-secondary); }
+.oko-card th, .oko-card td { padding: 5px 8px; border-bottom: 1px solid var(--oko-line); vertical-align: top; }
+.oko-card tr:last-child td { border-bottom: 0; }
+.oko-card blockquote { margin: 0 0 6px; padding-left: 10px; border-left: 2px solid var(--oko-border); color: var(--oko-secondary); }
+.oko-card hr { border: 0; border-top: 1px solid var(--oko-line); margin: 8px 0; }
+.oko-card .oko-link { text-decoration: underline; text-decoration-color: var(--oko-faint); }
+.oko-math-block { margin: 4px 0 6px; overflow-x: auto; overflow-y: hidden; }
+.oko-math-source { font-family: var(--oko-font-mono); }
+.oko-card .katex { font-size: 1.06em; }
+
+/* ── Circles and text ───────────────────────────────────────────────────── */
+
+.oko-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 50%;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.25;
+  background: var(--oko-tint);
+  border: 1px solid var(--oko-border);
+}
+.oko-circle.is-outline { background: transparent; }
+.oko-circle.is-plain { background: transparent; border-color: transparent; }
+.oko-text { white-space: nowrap; font-size: 14px; line-height: 1.3; }
+
+/* ── Classes ────────────────────────────────────────────────────────────── */
+
+.oko-part.is-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+.oko-part.is-small { font-size: 12px; line-height: 1.4; }
+.oko-part.is-mono { font-family: var(--oko-font-mono); font-size: 12.5px; }
+.oko-part.is-bold { font-weight: 600; }
+.oko-text.is-muted, .oko-circle.is-muted, .oko-card.is-muted { color: var(--oko-secondary); }
+.oko-text.is-accent, .oko-circle.is-accent .oko-circle-text { color: var(--oko-accent); font-weight: 600; }
+.oko-text.is-success, .oko-circle.is-success .oko-circle-text { color: var(--oko-success); }
+.oko-text.is-warning, .oko-circle.is-warning .oko-circle-text { color: var(--oko-warning); }
+.oko-text.is-danger, .oko-circle.is-danger .oko-circle-text { color: var(--oko-error); }
+.oko-card.is-accent, .oko-circle.is-accent { border-color: var(--oko-accent); }
+.oko-card.is-success, .oko-circle.is-success { border-color: color-mix(in srgb, var(--oko-success) 60%, transparent); background: color-mix(in srgb, var(--oko-success) 9%, var(--oko-surface)); }
+.oko-card.is-warning, .oko-circle.is-warning { border-color: color-mix(in srgb, var(--oko-warning) 60%, transparent); background: color-mix(in srgb, var(--oko-warning) 10%, var(--oko-surface)); }
+.oko-card.is-danger, .oko-circle.is-danger { border-color: color-mix(in srgb, var(--oko-error) 60%, transparent); background: color-mix(in srgb, var(--oko-error) 8%, var(--oko-surface)); }
+.oko-card.is-outline.is-success, .oko-card.is-outline.is-warning, .oko-card.is-outline.is-danger { background: transparent; }
+
+/* ── Charts ─────────────────────────────────────────────────────────────── */
+
+.oko-chart svg { display: block; overflow: visible; }
+.oko-chart text { font: 11px var(--oko-font); fill: var(--oko-secondary); font-variant-numeric: tabular-nums; }
+.oko-chart .oko-chart-title { font-size: 13px; font-weight: 600; fill: var(--oko-text); }
+.oko-chart .oko-chart-value { font-size: 10.5px; fill: var(--oko-text); }
+.oko-chart .oko-chart-legend { fill: var(--oko-text); }
+.oko-chart-grid { stroke: var(--oko-line); }
+.oko-chart-base { stroke: var(--oko-border); }
+.oko-chart-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.oko-series-0 { fill: var(--oko-text); }
+.oko-series-1 { fill: var(--oko-warning); }
+.oko-series-2 { fill: var(--oko-success); }
+.oko-series-3 { fill: var(--oko-error); }
+.oko-stroke-0 { stroke: var(--oko-text); }
+.oko-stroke-1 { stroke: var(--oko-warning); }
+.oko-stroke-2 { stroke: var(--oko-success); }
+.oko-stroke-3 { stroke: var(--oko-error); }
+.oko-chart rect.oko-series-0 { fill: var(--oko-secondary); }
+.oko-chart.is-success .oko-series-0 { fill: var(--oko-success); } .oko-chart.is-success .oko-stroke-0 { stroke: var(--oko-success); }
+.oko-chart.is-warning .oko-series-0 { fill: var(--oko-warning); } .oko-chart.is-warning .oko-stroke-0 { stroke: var(--oko-warning); }
+.oko-chart.is-danger .oko-series-0 { fill: var(--oko-error); } .oko-chart.is-danger .oko-stroke-0 { stroke: var(--oko-error); }
+.oko-chart.is-muted .oko-series-0 { fill: var(--oko-faint); } .oko-chart.is-muted .oko-stroke-0 { stroke: var(--oko-faint); }
+
+/* ── Lines, arrows and dots on a canvas ─────────────────────────────────── */
+
+.oko-draw .oko-path, .oko-draw .oko-head { fill: none; stroke: var(--oko-secondary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.oko-draw .oko-dot-fill { fill: var(--oko-text); }
+.oko-draw .is-accent .oko-path, .oko-draw .is-accent .oko-head { stroke: var(--oko-text); }
+.oko-draw .is-muted .oko-path, .oko-draw .is-muted .oko-head { stroke: var(--oko-faint); }
+.oko-draw .is-success .oko-path, .oko-draw .is-success .oko-head { stroke: var(--oko-success); } .oko-draw .is-success .oko-dot-fill { fill: var(--oko-success); }
+.oko-draw .is-warning .oko-path, .oko-draw .is-warning .oko-head { stroke: var(--oko-warning); } .oko-draw .is-warning .oko-dot-fill { fill: var(--oko-warning); }
+.oko-draw .is-danger .oko-path, .oko-draw .is-danger .oko-head { stroke: var(--oko-error); } .oko-draw .is-danger .oko-dot-fill { fill: var(--oko-error); }
+.oko-draw .is-dashed .oko-path { stroke-dasharray: 5 4; }
+.oko-draw .is-dotted .oko-path { stroke-dasharray: 0.1 4.5; stroke-width: 2.2; }
+.oko-svg-label { font: 500 11.5px var(--oko-font); fill: var(--oko-secondary); paint-order: stroke; stroke: var(--oko-surface); stroke-width: 4px; stroke-linejoin: round; }
+
+/* ── Ink: marks and drawings on the screen ──────────────────────────────── */
+
+.oko-pen, .oko-pen-halo { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.oko-pen { stroke: var(--ink); stroke-width: 1.8; }
+.oko-pen-halo { stroke: var(--counter); stroke-width: 7; }
+.oko-pen-dashed .oko-pen, .oko-pen-dashed .oko-pen-halo { stroke-dasharray: 7 6; }
+.oko-pen-dotted .oko-pen, .oko-pen-dotted .oko-pen-halo { stroke-dasharray: 0.1 6; }
+.oko-pen-dot { fill: var(--ink); }
+.oko-pen-dot-halo { fill: var(--counter); }
+.oko-pointer { fill: var(--ink); stroke: var(--counter); stroke-width: 2.5; paint-order: stroke; stroke-linejoin: round; }
+.oko-highlight { opacity: 0.3; }
+.oko-ink-item { transition: opacity 240ms ease; }
+.oko-pill, .oko-ink-text { position: absolute; white-space: nowrap; transition: opacity 240ms ease; }
+.oko-pill {
+  padding: 5px 9px;
+  border-radius: 999px;
+  font: 600 12px/1 var(--oko-font);
+  color: var(--ink);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ink) 20%, transparent), 0 4px 12px rgb(0 0 0 / 0.12);
+}
+.oko-ink-text { font: 600 14px/1.2 var(--oko-font); color: var(--ink); text-shadow: 0 0 3px var(--counter), 0 0 7px var(--counter); }
+.oko-actions { position: absolute; left: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+.oko-action {
+  max-width: 560px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 12px/1.3 var(--oko-font-mono);
+  color: #f4f3ee;
+  background: rgb(18 19 23 / 0.8);
+}
+
+/* ── Arrival ────────────────────────────────────────────────────────────── */
+
+@keyframes oko-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes oko-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes oko-draw { to { stroke-dashoffset: 0; } }
+.oko-canvas.oko-enter, .oko-part.oko-enter { animation: oko-enter 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.oko-draw g.oko-enter { animation: oko-fade 280ms ease both; }
+.oko-draw-in:not(.oko-pen-dashed):not(.oko-pen-dotted) .oko-pen,
+.oko-draw-in:not(.oko-pen-dashed):not(.oko-pen-dotted) .oko-pen-halo { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: oko-draw 620ms cubic-bezier(0.3, 0.6, 0.2, 1) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .oko-enter, .oko-draw-in .oko-pen, .oko-draw-in .oko-pen-halo { animation: none !important; stroke-dashoffset: 0 !important; }
+}
+
+/* Diagrams: Mermaid SVG straight on the canvas, styled by diagram.js from the same tokens. */
+.oko-diagram { color: var(--oko-text); }
+.oko-diagram svg { overflow: visible; }
+.oko-diagram.is-pending { min-height: 60px; color: var(--oko-faint); font-size: 12px; display: grid; place-items: center; }
+.oko-diagram.is-error { padding: 9px 12px; border-radius: 10px; border: 1px dashed var(--oko-error); color: var(--oko-error); font-size: 12px; }

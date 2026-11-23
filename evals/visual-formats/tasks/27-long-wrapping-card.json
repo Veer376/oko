@@ -1,0 +1,16 @@
+{
+  "id": "27",
+  "title": "Three-way comparison",
+  "say": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "words"
+  ],
+  "good_answer": "A scannable 3-column comparison table or stacked cards with wrapped text that fits cleanly inside the 420pt panel without clipping.",
+  "used_in": [
+    "Q1",
+    "Q2"
+  ],
+  "how_often": null
+}

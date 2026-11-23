@@ -1,0 +1,26 @@
+{
+  "id": "40",
+  "title": "Merge or rebase",
+  "say": "What's the difference between merging and rebasing my feature branch?",
+  "screen": "desktop",
+  "given": [
+    "main: A → B → C → F",
+    "feature, branched from C: D → E"
+  ],
+  "needs": [
+    "connections"
+  ],
+  "panels": 3,
+  "links": [
+    "D and E before → D′ and E′ after the rebase"
+  ],
+  "good_answer": "Three small commit graphs. Before: feature (D, E) branches off C, and main has moved on to F. After a merge: a merge commit M whose parents are E and F. After a rebase: D′ and E′ replayed on top of F in a straight line. Arrows show D and E becoming D′ and E′, and it says those are new commits.",
+  "point_at": [
+    "the merge commit M",
+    "D′ and E′"
+  ],
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"This bell curve shows a normal distribution, centered on the average.\")\nsvg(\"bell\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Normal distribution</text>\n  <path d=\"M35 220 C95 220 105 72 210 52 C315 72 325 220 385 220 L385 220 L35 220 Z\" fill=\"var(--tint)\"/>\n  <path d=\"M35 220 C95 220 105 72 210 52 C315 72 325 220 385 220\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"3\"/>\n  <line x1=\"35\" y1=\"220\" x2=\"385\" y2=\"220\" stroke=\"var(--line)\" stroke-width=\"1.5\"/>\n  <g stroke=\"var(--line)\" stroke-dasharray=\"4 4\">\n    <line x1=\"92\" y1=\"166\" x2=\"92\" y2=\"225\"/><line x1=\"151\" y1=\"91\" x2=\"151\" y2=\"225\"/>\n    <line x1=\"210\" y1=\"52\" x2=\"210\" y2=\"225\"/><line x1=\"269\" y1=\"91\" x2=\"269\" y2=\"225\"/>\n    <line x1=\"328\" y1=\"166\" x2=\"328\" y2=\"225\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--secondary)\" text-anchor=\"middle\">\n    <text x=\"92\" y=\"245\">−2σ</text><text x=\"151\" y=\"245\">−1σ</text><text x=\"210\" y=\"245\">mean</text>\n    <text x=\"269\" y=\"245\">+1σ</text><text x=\"328\" y=\"245\">+2σ</text>\n  </g>\n  <text x=\"20\" y=\"274\" font-size=\"12\" fill=\"var(--secondary)\">σ (sigma) = one standard deviation from the mean</text>\n</svg>\n\"\"\")\nsay(\"One standard deviation from the average includes about sixty-eight percent of values.\")\ntext(x: 210, y: 286, text: \"±1σ: 68%\")\nsay(\"Two standard deviations include about ninety-five percent.\")\ntext(x: 210, y: 286, text: \"±2σ: 95%\")\nsay(\"Three standard deviations include about ninety-nine point seven percent.\")\ntext(x: 210, y: 286, text: \"±3σ: 99.7%\")\nsay(\"These percentages mean the share of values falling within that distance on either side of the mean.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1727,
+  "format" : "svg",
+  "fullText" : "A normal bell curve\n\n```oko\nsay(\"This bell curve shows a normal distribution, centered on the average.\")\nsvg(\"bell\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Normal distribution</text>\n  <path d=\"M35 220 C95 220 105 72 210 52 C315 72 325 220 385 220 L385 220 L35 220 Z\" fill=\"var(--tint)\"/>\n  <path d=\"M35 220 C95 220 105 72 210 52 C315 72 325 220 385 220\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"3\"/>\n  <line x1=\"35\" y1=\"220\" x2=\"385\" y2=\"220\" stroke=\"var(--line)\" stroke-width=\"1.5\"/>\n  <g stroke=\"var(--line)\" stroke-dasharray=\"4 4\">\n    <line x1=\"92\" y1=\"166\" x2=\"92\" y2=\"225\"/><line x1=\"151\" y1=\"91\" x2=\"151\" y2=\"225\"/>\n    <line x1=\"210\" y1=\"52\" x2=\"210\" y2=\"225\"/><line x1=\"269\" y1=\"91\" x2=\"269\" y2=\"225\"/>\n    <line x1=\"328\" y1=\"166\" x2=\"328\" y2=\"225\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--secondary)\" text-anchor=\"middle\">\n    <text x=\"92\" y=\"245\">−2σ</text><text x=\"151\" y=\"245\">−1σ</text><text x=\"210\" y=\"245\">mean</text>\n    <text x=\"269\" y=\"245\">+1σ</text><text x=\"328\" y=\"245\">+2σ</text>\n  </g>\n  <text x=\"20\" y=\"274\" font-size=\"12\" fill=\"var(--secondary)\">σ (sigma) = one standard deviation from the mean</text>\n</svg>\n\"\"\")\nsay(\"One standard deviation from the average includes about sixty-eight percent of values.\")\ntext(x: 210, y: 286, text: \"±1σ: 68%\")\nsay(\"Two standard deviations include about ninety-five percent.\")\ntext(x: 210, y: 286, text: \"±2σ: 95%\")\nsay(\"Three standard deviations include about ninety-nine point seven percent.\")\ntext(x: 210, y: 286, text: \"±3σ: 99.7%\")\nsay(\"These percentages mean the share of values falling within that distance on either side of the mean.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 2193,
+      "index" : 0,
+      "raw" : "say(\"This bell curve shows a normal distribution, centered on the average.\")"
+    },
+    {
+      "arrivedMS" : 10209,
+      "index" : 1,
+      "raw" : "svg(\"bell\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Normal distribution</text>\n  <path d=\"M35 220 C95 220 105 72 210 52 C315 72 325 220 385 220 L385 220 L35 220 Z\" fill=\"var(--tint)\"/>\n  <path d=\"M35 220 C95 220 105 72 210 52 C315 72 325 220 385 220\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"3\"/>\n  <line x1=\"35\" y1=\"220\" x2=\"385\" y2=\"220\" stroke=\"var(--line)\" stroke-width=\"1.5\"/>\n  <g stroke=\"var(--line)\" stroke-dasharray=\"4 4\">\n    <line x1=\"92\" y1=\"166\" x2=\"92\" y2=\"225\"/><line x1=\"151\" y1=\"91\" x2=\"151\" y2=\"225\"/>\n    <line x1=\"210\" y1=\"52\" x2=\"210\" y2=\"225\"/><line x1=\"269\" y1=\"91\" x2=\"269\" y2=\"225\"/>\n    <line x1=\"328\" y1=\"166\" x2=\"328\" y2=\"225\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--secondary)\" text-anchor=\"middle\">\n    <text x=\"92\" y=\"245\">−2σ</text><text x=\"151\" y=\"245\">−1σ</text><text x=\"210\" y=\"245\">mean</text>\n    <text x=\"269\" y=\"245\">+1σ</text><text x=\"328\" y=\"245\">+2σ</text>\n  </g>\n  <text x=\"20\" y=\"274\" font-size=\"12\" fill=\"var(--secondary)\">σ (sigma) = one standard deviation from the mean</text>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 10505,
+      "index" : 2,
+      "raw" : "say(\"One standard deviation from the average includes about sixty-eight percent of values.\")"
+    },
+    {
+      "arrivedMS" : 10891,
+      "index" : 3,
+      "raw" : "text(x: 210, y: 286, text: \"±1σ: 68%\")"
+    },
+    {
+      "arrivedMS" : 11101,
+      "index" : 4,
+      "raw" : "say(\"Two standard deviations include about ninety-five percent.\")"
+    },
+    {
+      "arrivedMS" : 11487,
+      "index" : 5,
+      "raw" : "text(x: 210, y: 286, text: \"±2σ: 95%\")"
+    },
+    {
+      "arrivedMS" : 11734,
+      "index" : 6,
+      "raw" : "say(\"Three standard deviations include about ninety-nine point seven percent.\")"
+    },
+    {
+      "arrivedMS" : 12160,
+      "index" : 7,
+      "raw" : "text(x: 210, y: 286, text: \"±3σ: 99.7%\")"
+    },
+    {
+      "arrivedMS" : 12538,
+      "index" : 8,
+      "raw" : "say(\"These percentages mean the share of values falling within that distance on either side of the mean.\")"
+    }
+  ],
+  "taskId" : "26",
+  "taskTitle" : "Normal distribution curve",
+  "totalMS" : 12728,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9556,
+    "outputTokens" : 618,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "A normal bell curve"
+}

@@ -1,0 +1,59 @@
+{
+  "blocks" : [
+    "say(\"Here’s the practical comparison.\")\npanel(\"api-compare\", w: 420, h: 440)\ntext(on: \"api-compare\", x: 20, y: 24, text: \"REST · GraphQL · gRPC\", size: 15, weight: \"semibold\")\n\nbox(on: \"api-compare\", x: 16, y: 44, w: 388, h: 112, text: \"REST\\nPayload: usually JSON; the format is flexible.\\nStreaming: possible, but typically added separately.\\nBrowser: straightforward with standard HTTP.\")\nbox(on: \"api-compare\", x: 16, y: 164, w: 388, h: 112, text: \"GraphQL\\nPayload: usually JSON; clients request selected fields.\\nStreaming: subscriptions, often over WebSockets or SSE.\\nBrowser: straightforward over HTTP.\")\nbox(on: \"api-compare\", x: 16, y: 284, w: 388, h: 136, text: \"gRPC\\nPayload: usually compact binary Protocol Buffers.\\nStreaming: built in—client, server, or both.\\nBrowser: use gRPC-Web; it has streaming limits.\")\nsay(\"Choose REST for simple, resource-based APIs; GraphQL when clients need flexible data selection; and gRPC for efficient, strongly typed service-to-service calls or streaming.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 8992,
+  "format" : "imperative",
+  "fullText" : "**Three API styles**\n\n```oko\nsay(\"Here’s the practical comparison.\")\npanel(\"api-compare\", w: 420, h: 440)\ntext(on: \"api-compare\", x: 20, y: 24, text: \"REST · GraphQL · gRPC\", size: 15, weight: \"semibold\")\n\nbox(on: \"api-compare\", x: 16, y: 44, w: 388, h: 112, text: \"REST\\nPayload: usually JSON; the format is flexible.\\nStreaming: possible, but typically added separately.\\nBrowser: straightforward with standard HTTP.\")\nbox(on: \"api-compare\", x: 16, y: 164, w: 388, h: 112, text: \"GraphQL\\nPayload: usually JSON; clients request selected fields.\\nStreaming: subscriptions, often over WebSockets or SSE.\\nBrowser: straightforward over HTTP.\")\nbox(on: \"api-compare\", x: 16, y: 284, w: 388, h: 136, text: \"gRPC\\nPayload: usually compact binary Protocol Buffers.\\nStreaming: built in—client, server, or both.\\nBrowser: use gRPC-Web; it has streaming limits.\")\nsay(\"Choose REST for simple, resource-based APIs; GraphQL when clients need flexible data selection; and gRPC for efficient, strongly typed service-to-service calls or streaming.\")\n```\n\nGraphQL commonly uses JSON over HTTP, while subscriptions need a separate transport such as WebSockets or SSE. gRPC uses Protocol Buffers by default and supports four streaming patterns; browser clients generally need gRPC-Web, which has limitations compared with native gRPC. ([graphql.org](https://graphql.org/learn/serving-over-http/?utm_source=openai))",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 9199,
+      "index" : 0,
+      "raw" : "say(\"Here’s the practical comparison.\")"
+    },
+    {
+      "arrivedMS" : 9542,
+      "index" : 1,
+      "raw" : "panel(\"api-compare\", w: 420, h: 440)"
+    },
+    {
+      "arrivedMS" : 10259,
+      "index" : 2,
+      "raw" : "text(on: \"api-compare\", x: 20, y: 24, text: \"REST · GraphQL · gRPC\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 11328,
+      "index" : 3,
+      "raw" : "box(on: \"api-compare\", x: 16, y: 44, w: 388, h: 112, text: \"REST\\nPayload: usually JSON; the format is flexible.\\nStreaming: possible, but typically added separately.\\nBrowser: straightforward with standard HTTP.\")"
+    },
+    {
+      "arrivedMS" : 12591,
+      "index" : 4,
+      "raw" : "box(on: \"api-compare\", x: 16, y: 164, w: 388, h: 112, text: \"GraphQL\\nPayload: usually JSON; clients request selected fields.\\nStreaming: subscriptions, often over WebSockets or SSE.\\nBrowser: straightforward over HTTP.\")"
+    },
+    {
+      "arrivedMS" : 13710,
+      "index" : 5,
+      "raw" : "box(on: \"api-compare\", x: 16, y: 284, w: 388, h: 136, text: \"gRPC\\nPayload: usually compact binary Protocol Buffers.\\nStreaming: built in—client, server, or both.\\nBrowser: use gRPC-Web; it has streaming limits.\")"
+    },
+    {
+      "arrivedMS" : 14490,
+      "index" : 6,
+      "raw" : "say(\"Choose REST for simple, resource-based APIs; GraphQL when clients need flexible data selection; and gRPC for efficient, strongly typed service-to-service calls or streaming.\")"
+    }
+  ],
+  "taskId" : "27",
+  "taskTitle" : "Three-way comparison",
+  "totalMS" : 16282,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 13740,
+    "outputTokens" : 584,
+    "reasoningTokens" : 185
+  },
+  "visibleText" : "**Three API styles**\n\n\nGraphQL commonly uses JSON over HTTP, while subscriptions need a separate transport such as WebSockets or SSE. gRPC uses Protocol Buffers by default and supports four streaming patterns; browser clients generally need gRPC-Web, which has limitations compared with native gRPC. ([graphql.org](https://graphql.org/learn/serving-over-http/?utm_source=openai))"
+}

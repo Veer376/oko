@@ -1,0 +1,128 @@
+{
+  "answerText" : "The bell curve.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3771,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 3771,
+      "text" : " bell",
+      "type" : "text"
+    },
+    {
+      "ms" : 3771,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3771,
+      "text" : " curve",
+      "type" : "text"
+    },
+    {
+      "ms" : 3772,
+      "text" : " bell",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3772,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3772,
+      "text" : " curve.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 4008,
+      "raw" : "say(\"This curve shows a normal distribution. The center is the mean, and a standard deviation measures distance from that center.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 4310,
+      "raw" : "canvas(id: \"bell\", title: \"The normal distribution\", w: 600)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6940,
+      "raw" : "chart(on: \"bell\", id: \"curve\", kind: \"line\", title: \"Distance from the mean\", rows: \"\"\"\nStandard deviations,Density\n-3,0.0044\n-2.5,0.0175\n-2,0.0540\n-1.5,0.1295\n-1,0.2420\n-0.5,0.3521\n0,0.3989\n0.5,0.3521\n1,0.2420\n1.5,0.1295\n2,0.0540\n2.5,0.0175\n3,0.0044\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7309,
+      "raw" : "say(\"About 68 percent of values lie within one standard deviation of the mean, counting both sides.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7727,
+      "raw" : "card(on: \"bell\", id: \"ranges\", text: \"Within ±1 standard deviation: **68%**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 8062,
+      "raw" : "say(\"About 95 percent lie within two, and 99.7 percent within three.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8647,
+      "raw" : "add(to: \"bell.ranges\", text: \"Within ±2: **95%**\\n\\nWithin ±3: **99.7%**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8783,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 4008,
+  "firstTextMS" : 3771,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6912,
+      "inputTokens" : 8411,
+      "outputTokens" : 327,
+      "reasoningTokens" : 29
+    }
+  ],
+  "run" : "2026-11-24-diagrams-mermaid-terra",
+  "task" : "26",
+  "totalMS" : 8857,
+  "usage" : {
+    "cachedInputTokens" : 6912,
+    "inputTokens" : 8411,
+    "outputTokens" : 327,
+    "reasoningTokens" : 29
+  }
+}

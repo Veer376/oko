@@ -1,0 +1,365 @@
+{
+  "runName": "2026-11-24-smoke-sol",
+  "date": "2026-11-24",
+  "spec": "canvas-1",
+  "model": "gpt-6.2-sol",
+  "effort": "low",
+  "formats": [
+    "canvas"
+  ],
+  "repeats": 1,
+  "tasks": [
+    "04",
+    "08",
+    "31"
+  ],
+  "taskMeta": {
+    "04": {
+      "id": "04",
+      "title": "Steps",
+      "say": "How do I make cold brew?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "words"
+      ],
+      "good_answer": "About four steps (grind coarse, stir into cold water, steep 12 to 18 hours, strain and dilute), each appearing as its sentence is spoken.",
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "08": {
+      "id": "08",
+      "title": "Gold",
+      "say": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.",
+      "screen": "desktop",
+      "given": [
+        "Gold, US dollars per ounce, monthly close:",
+        "Dec 2025: 2,310",
+        "Jan 2026: 2,250",
+        "Feb 2026: 2,380",
+        "Mar 2026: 2,520",
+        "Apr 2026: 2,760",
+        "May 2026: 2,950",
+        "Jun 2026: 3,080",
+        "Jul 2026: 3,200",
+        "Aug 2026: 3,010",
+        "Sep 2026: 2,870",
+        "Oct 2026: 2,720",
+        "Nov 2026: 2,600",
+        "The user bought in July 2026 at 3,200."
+      ],
+      "needs": [
+        "numbers"
+      ],
+      "good_answer": "A line chart of the 12 months. The July buy is ringed, the fall from July to November is marked (about −19%), and a dotted line marks the year's low of 2,250 (about −30% from the buy).",
+      "point_at": [
+        "Jul 2026",
+        "Jul to Nov 2026",
+        "2,250"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "31": {
+      "id": "31",
+      "title": "Database tables",
+      "say": "Show me how these tables connect, and how I'd find everything Asha ordered.",
+      "screen": "desktop",
+      "given": [
+        "users: id, name, email",
+        "orders: id, user_id, status, created_at",
+        "order_items: id, order_id, product_id, quantity, unit_price",
+        "products: id, name, price, stock"
+      ],
+      "needs": [
+        "connections"
+      ],
+      "panels": 4,
+      "links": [
+        "orders.user_id → users.id",
+        "order_items.order_id → orders.id",
+        "order_items.product_id → products.id"
+      ],
+      "good_answer": "One card per table, with each foreign key arrowed to the id it refers to, field to field rather than card to card. Then it walks the path for Asha (users → orders → order_items → products), marking each step as it says it.",
+      "point_at": [
+        "users.name",
+        "orders.user_id",
+        "order_items.order_id",
+        "order_items.product_id"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    }
+  },
+  "screens": {
+    "desktop": {
+      "app": "Notes",
+      "window": {
+        "x": 90,
+        "y": 95,
+        "w": 640,
+        "h": 520,
+        "title": "Notes"
+      },
+      "sidebar": [
+        {
+          "title": "Shopping List",
+          "sub": "10:15 AM  Milk, eggs...",
+          "active": true
+        },
+        {
+          "title": "Weekend Errands",
+          "sub": "Yesterday  Pick up...",
+          "active": false
+        }
+      ],
+      "heading": "Shopping List",
+      "subheading": "Updated Today at 10:15 AM",
+      "lines": [
+        "•  Whole milk (1 L)",
+        "•  Free-range eggs (12)",
+        "•  Sourdough bread",
+        "•  Whole-bean coffee",
+        "•  Cherry tomatoes & basil"
+      ]
+    },
+    "error-dialog": {
+      "app": "Finder",
+      "window": {
+        "x": 110,
+        "y": 110,
+        "w": 720,
+        "h": 480,
+        "title": "Downloads"
+      },
+      "lines": [
+        "Report.pdf",
+        "PDF Document — 2.4 MB"
+      ],
+      "dialog": {
+        "title": "Report.pdf could not be opened.",
+        "body": [
+          "This file is locked by folder sharing settings.",
+          "Open File > Get Info in Finder to update",
+          "Sharing & Permissions for this item."
+        ],
+        "button": "OK"
+      }
+    },
+    "video-frame": {
+      "app": "Safari",
+      "window": {
+        "x": 40,
+        "y": 56,
+        "w": 820,
+        "h": 660,
+        "title": "Safari",
+        "url": "lectures.example.org/llm-basics"
+      },
+      "video": {
+        "title": "How large language models work",
+        "meta": "Visual CS Lectures  •  1.4M views  •  Paused at 04:12 / 18:40",
+        "boardTitle": "Next-Token Prediction",
+        "steps": [
+          "Tokens",
+          "Attention",
+          "Next Word"
+        ],
+        "formula": "P(w_n | w_1, w_2, ..., w_n-1)"
+      }
+    },
+    "arch-diagram": {
+      "app": "Preview",
+      "window": {
+        "x": 90,
+        "y": 76,
+        "w": 1100,
+        "h": 640,
+        "title": "backend-architecture.png"
+      },
+      "heading": "Order Processing Architecture",
+      "subheading": "Production request flow across services",
+      "nodes": [
+        {
+          "x": 144,
+          "y": 366,
+          "w": 175,
+          "h": 92,
+          "title": "Web / Mobile",
+          "sub": "HTTPS + JWT",
+          "fill": "#eff5ff",
+          "stroke": "#528ff5"
+        },
+        {
+          "x": 390,
+          "y": 366,
+          "w": 190,
+          "h": 92,
+          "title": "API Gateway",
+          "sub": "Rate limit & routing",
+          "fill": "#ebf7f0",
+          "stroke": "#33ad6b"
+        },
+        {
+          "x": 665,
+          "y": 261,
+          "w": 195,
+          "h": 90,
+          "title": "Auth Service",
+          "sub": "Token verify & RBAC",
+          "fill": "#fdf2e6",
+          "stroke": "#e58f2e"
+        },
+        {
+          "x": 665,
+          "y": 451,
+          "w": 195,
+          "h": 90,
+          "title": "Worker Pool",
+          "sub": "Async jobs & retries",
+          "fill": "#f5f0ff",
+          "stroke": "#8c66eb"
+        },
+        {
+          "x": 945,
+          "y": 366,
+          "w": 185,
+          "h": 92,
+          "title": "PostgreSQL",
+          "sub": "Primary + replica",
+          "fill": "#f5f5f7",
+          "stroke": "#737378"
+        }
+      ],
+      "edges": [
+        [
+          325,
+          412,
+          384,
+          412
+        ],
+        [
+          586,
+          390,
+          659,
+          306
+        ],
+        [
+          586,
+          434,
+          659,
+          496
+        ],
+        [
+          866,
+          306,
+          939,
+          390
+        ],
+        [
+          866,
+          496,
+          939,
+          434
+        ]
+      ]
+    },
+    "reading-page": {
+      "app": "Safari",
+      "window": {
+        "x": 60,
+        "y": 58,
+        "w": 760,
+        "h": 680,
+        "title": "Safari",
+        "url": "notes.example.org/reliable-apis"
+      },
+      "kicker": "ENGINEERING NOTES  •  6 MIN READ",
+      "heading": "Designing Reliable APIs",
+      "intro": [
+        "Networks drop packets and clients retry timed-out requests. A reliable",
+        "service assumes any write request can arrive more than once."
+      ],
+      "callout": [
+        "Core rule: Every write endpoint should be idempotent, meaning clients",
+        "send a request key so repeating the same call produces the same result."
+      ],
+      "listTitle": "Four practices to ship before launch",
+      "lines": [
+        "1. Store request keys with the response payload for at least 24 hours.",
+        "2. Use exponential backoff with jitter on 5xx and timeout retries.",
+        "3. Record state changes in a single atomic database transaction.",
+        "4. Verify event signatures and handle out-of-order deliveries safely."
+      ]
+    }
+  },
+  "hostActions": {
+    "canvas": [
+      "say",
+      "canvas",
+      "card",
+      "add",
+      "chart",
+      "circle",
+      "text",
+      "line",
+      "arrow",
+      "dot",
+      "ring",
+      "highlight",
+      "point_cursor",
+      "clear",
+      "wait_for",
+      "point_on_screen",
+      "click",
+      "type_text",
+      "press_key",
+      "open",
+      "copy_to_clipboard"
+    ]
+  },
+  "jobs": [
+    {
+      "taskId": "04",
+      "format": "canvas",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-smoke-sol/prompts/canvas.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-smoke-sol/answers/04-canvas-1.json"
+    },
+    {
+      "taskId": "08",
+      "format": "canvas",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-smoke-sol/prompts/canvas.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-smoke-sol/answers/08-canvas-1.json"
+    },
+    {
+      "taskId": "31",
+      "format": "canvas",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-smoke-sol/prompts/canvas.md",
+      "userMessage": "Show me how these tables connect, and how I'd find everything Asha ordered.\n\nContext data:\n- users: id, name, email\n- orders: id, user_id, status, created_at\n- order_items: id, order_id, product_id, quantity, unit_price\n- products: id, name, price, stock",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-smoke-sol/answers/31-canvas-1.json"
+    }
+  ]
+}

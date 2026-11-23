@@ -1,0 +1,54 @@
+{
+  "blocks" : [
+    "say(\"First, split 28 into 20 and 8.\")\nsvg(\"multiply\", \"\"\"\n<svg viewBox=\"0 0 420 180\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">347 × 28</text>\n  <g id=\"split\"><rect x=\"20\" y=\"48\" width=\"380\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"75\" font-size=\"14\" fill=\"var(--text)\">28 = 20 + 8</text></g>\n  <g id=\"partial\"><rect x=\"20\" y=\"100\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"124\" font-size=\"13\" fill=\"var(--secondary)\">Next: 347 × 8, then 347 × 20</text>\n    <text x=\"36\" y=\"145\" font-size=\"13\" fill=\"var(--secondary)\">Add the two results.</text></g>\n</svg>\n\"\"\")\nhighlight(on: \"multiply\", at: \"#split\")\nsay(\"Now multiply 347 by 8: that’s 2,776.\")\nhighlight(on: \"multiply\", at: \"#partial\")\nsay(\"Then 347 times 20 is 6,940. Add them for 9,716.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1957,
+  "format" : "svg",
+  "fullText" : "Sure—let’s break it down.\n\n```oko\nsay(\"First, split 28 into 20 and 8.\")\nsvg(\"multiply\", \"\"\"\n<svg viewBox=\"0 0 420 180\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">347 × 28</text>\n  <g id=\"split\"><rect x=\"20\" y=\"48\" width=\"380\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"75\" font-size=\"14\" fill=\"var(--text)\">28 = 20 + 8</text></g>\n  <g id=\"partial\"><rect x=\"20\" y=\"100\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"124\" font-size=\"13\" fill=\"var(--secondary)\">Next: 347 × 8, then 347 × 20</text>\n    <text x=\"36\" y=\"145\" font-size=\"13\" fill=\"var(--secondary)\">Add the two results.</text></g>\n</svg>\n\"\"\")\nhighlight(on: \"multiply\", at: \"#split\")\nsay(\"Now multiply 347 by 8: that’s 2,776.\")\nhighlight(on: \"multiply\", at: \"#partial\")\nsay(\"Then 347 times 20 is 6,940. Add them for 9,716.\")\n```\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 2340,
+      "index" : 0,
+      "raw" : "say(\"First, split 28 into 20 and 8.\")"
+    },
+    {
+      "arrivedMS" : 6646,
+      "index" : 1,
+      "raw" : "svg(\"multiply\", \"\"\"\n<svg viewBox=\"0 0 420 180\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">347 × 28</text>\n  <g id=\"split\"><rect x=\"20\" y=\"48\" width=\"380\" height=\"42\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"75\" font-size=\"14\" fill=\"var(--text)\">28 = 20 + 8</text></g>\n  <g id=\"partial\"><rect x=\"20\" y=\"100\" width=\"380\" height=\"56\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"124\" font-size=\"13\" fill=\"var(--secondary)\">Next: 347 × 8, then 347 × 20</text>\n    <text x=\"36\" y=\"145\" font-size=\"13\" fill=\"var(--secondary)\">Add the two results.</text></g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 6841,
+      "index" : 2,
+      "raw" : "highlight(on: \"multiply\", at: \"#split\")"
+    },
+    {
+      "arrivedMS" : 7088,
+      "index" : 3,
+      "raw" : "say(\"Now multiply 347 by 8: that’s 2,776.\")"
+    },
+    {
+      "arrivedMS" : 7272,
+      "index" : 4,
+      "raw" : "highlight(on: \"multiply\", at: \"#partial\")"
+    },
+    {
+      "arrivedMS" : 7642,
+      "index" : 5,
+      "raw" : "say(\"Then 347 times 20 is 6,940. Add them for 9,716.\")"
+    }
+  ],
+  "taskId" : "22",
+  "taskTitle" : "Step-by-step arithmetic",
+  "totalMS" : 7791,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 9546,
+    "outputTokens" : 325,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Sure—let’s break it down."
+}

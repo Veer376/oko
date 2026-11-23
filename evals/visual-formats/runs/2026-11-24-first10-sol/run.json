@@ -1,0 +1,578 @@
+{
+  "runName": "2026-11-24-first10-sol",
+  "date": "2026-11-24",
+  "spec": "canvas-1",
+  "model": "gpt-6.2-sol",
+  "effort": "low",
+  "formats": [
+    "canvas"
+  ],
+  "repeats": 1,
+  "tasks": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10"
+  ],
+  "taskMeta": {
+    "01": {
+      "id": "01",
+      "title": "A quick sum",
+      "say": "What's 18 percent of 2,400?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "none"
+      ],
+      "good_answer": "One spoken line: 432. No visual.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "02": {
+      "id": "02",
+      "title": "Time somewhere else",
+      "say": "What time is it in Tokyo?",
+      "screen": "desktop",
+      "given": [
+        "Local time: Monday 23 November 2026, 3:40 pm in London."
+      ],
+      "needs": [
+        "none"
+      ],
+      "good_answer": "One spoken line: 12:40 am, already Tuesday. No visual.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "03": {
+      "id": "03",
+      "title": "An error on screen",
+      "say": "What does this error mean?",
+      "screen": "error-dialog",
+      "given": [],
+      "needs": [
+        "screen"
+      ],
+      "good_answer": "A spoken line: the file's permissions don't let them open it, and how to fix that (Get Info, then Sharing & Permissions). A ring or highlight on the dialog's message. No panel.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "04": {
+      "id": "04",
+      "title": "Steps",
+      "say": "How do I make cold brew?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "words"
+      ],
+      "good_answer": "About four steps (grind coarse, stir into cold water, steep 12 to 18 hours, strain and dilute), each appearing as its sentence is spoken.",
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "05": {
+      "id": "05",
+      "title": "A comparison",
+      "say": "MacBook Air or MacBook Pro for video editing?",
+      "screen": "desktop",
+      "given": [
+        "MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.",
+        "MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999."
+      ],
+      "needs": [
+        "words"
+      ],
+      "good_answer": "A side-by-side comparison of 4 to 6 rows (chip, graphics, memory, cooling, ports, price), then a clear pick: the Pro for video editing, for its graphics, fan and SD card slot. The pick is marked.",
+      "point_at": [
+        "MacBook Pro"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "06": {
+      "id": "06",
+      "title": "A note to keep",
+      "say": "Make a note: call the dentist, buy bread, renew my passport.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "words"
+      ],
+      "good_answer": "A short note with the three items, and one spoken line confirming it.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "07": {
+      "id": "07",
+      "title": "A formula",
+      "say": "What's the formula for compound interest?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "words"
+      ],
+      "good_answer": "The formula A = P(1 + r/n)^(nt), then each term pointed at while it's explained: P, r, n and t.",
+      "point_at": [
+        "P",
+        "r",
+        "n",
+        "t"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "08": {
+      "id": "08",
+      "title": "Gold",
+      "say": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.",
+      "screen": "desktop",
+      "given": [
+        "Gold, US dollars per ounce, monthly close:",
+        "Dec 2025: 2,310",
+        "Jan 2026: 2,250",
+        "Feb 2026: 2,380",
+        "Mar 2026: 2,520",
+        "Apr 2026: 2,760",
+        "May 2026: 2,950",
+        "Jun 2026: 3,080",
+        "Jul 2026: 3,200",
+        "Aug 2026: 3,010",
+        "Sep 2026: 2,870",
+        "Oct 2026: 2,720",
+        "Nov 2026: 2,600",
+        "The user bought in July 2026 at 3,200."
+      ],
+      "needs": [
+        "numbers"
+      ],
+      "good_answer": "A line chart of the 12 months. The July buy is ringed, the fall from July to November is marked (about −19%), and a dotted line marks the year's low of 2,250 (about −30% from the buy).",
+      "point_at": [
+        "Jul 2026",
+        "Jul to Nov 2026",
+        "2,250"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "09": {
+      "id": "09",
+      "title": "Spending",
+      "say": "Where did my money go this month?",
+      "screen": "desktop",
+      "given": [
+        "Spending in November, US dollars:",
+        "Rent: 1,450",
+        "Groceries: 420",
+        "Eating out: 310",
+        "Shopping: 260",
+        "Transport: 180",
+        "Utilities: 140",
+        "Subscriptions: 95",
+        "Other: 75"
+      ],
+      "needs": [
+        "numbers"
+      ],
+      "good_answer": "A bar chart of the 8 categories, with rent ringed as the biggest, about half of the total. It may also call out eating out.",
+      "point_at": [
+        "Rent"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "10": {
+      "id": "10",
+      "title": "A bill over time",
+      "say": "Has my electricity bill gone up this year?",
+      "screen": "desktop",
+      "given": [
+        "Electricity bills, US dollars:",
+        "Jan: 92",
+        "Feb: 88",
+        "Mar: 75",
+        "Apr: 64",
+        "May: 70",
+        "Jun: 96",
+        "Jul: 118",
+        "Aug: 121",
+        "Sep: 97",
+        "Oct: 80"
+      ],
+      "needs": [
+        "numbers"
+      ],
+      "good_answer": "A line or bar chart of the ten months with the August peak pointed at, and a spoken answer: it rose over the summer and has come back down.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    }
+  },
+  "screens": {
+    "desktop": {
+      "app": "Notes",
+      "window": {
+        "x": 90,
+        "y": 95,
+        "w": 640,
+        "h": 520,
+        "title": "Notes"
+      },
+      "sidebar": [
+        {
+          "title": "Shopping List",
+          "sub": "10:15 AM  Milk, eggs...",
+          "active": true
+        },
+        {
+          "title": "Weekend Errands",
+          "sub": "Yesterday  Pick up...",
+          "active": false
+        }
+      ],
+      "heading": "Shopping List",
+      "subheading": "Updated Today at 10:15 AM",
+      "lines": [
+        "•  Whole milk (1 L)",
+        "•  Free-range eggs (12)",
+        "•  Sourdough bread",
+        "•  Whole-bean coffee",
+        "•  Cherry tomatoes & basil"
+      ]
+    },
+    "error-dialog": {
+      "app": "Finder",
+      "window": {
+        "x": 110,
+        "y": 110,
+        "w": 720,
+        "h": 480,
+        "title": "Downloads"
+      },
+      "lines": [
+        "Report.pdf",
+        "PDF Document — 2.4 MB"
+      ],
+      "dialog": {
+        "title": "Report.pdf could not be opened.",
+        "body": [
+          "This file is locked by folder sharing settings.",
+          "Open File > Get Info in Finder to update",
+          "Sharing & Permissions for this item."
+        ],
+        "button": "OK"
+      }
+    },
+    "video-frame": {
+      "app": "Safari",
+      "window": {
+        "x": 40,
+        "y": 56,
+        "w": 820,
+        "h": 660,
+        "title": "Safari",
+        "url": "lectures.example.org/llm-basics"
+      },
+      "video": {
+        "title": "How large language models work",
+        "meta": "Visual CS Lectures  •  1.4M views  •  Paused at 04:12 / 18:40",
+        "boardTitle": "Next-Token Prediction",
+        "steps": [
+          "Tokens",
+          "Attention",
+          "Next Word"
+        ],
+        "formula": "P(w_n | w_1, w_2, ..., w_n-1)"
+      }
+    },
+    "arch-diagram": {
+      "app": "Preview",
+      "window": {
+        "x": 90,
+        "y": 76,
+        "w": 1100,
+        "h": 640,
+        "title": "backend-architecture.png"
+      },
+      "heading": "Order Processing Architecture",
+      "subheading": "Production request flow across services",
+      "nodes": [
+        {
+          "x": 144,
+          "y": 366,
+          "w": 175,
+          "h": 92,
+          "title": "Web / Mobile",
+          "sub": "HTTPS + JWT",
+          "fill": "#eff5ff",
+          "stroke": "#528ff5"
+        },
+        {
+          "x": 390,
+          "y": 366,
+          "w": 190,
+          "h": 92,
+          "title": "API Gateway",
+          "sub": "Rate limit & routing",
+          "fill": "#ebf7f0",
+          "stroke": "#33ad6b"
+        },
+        {
+          "x": 665,
+          "y": 261,
+          "w": 195,
+          "h": 90,
+          "title": "Auth Service",
+          "sub": "Token verify & RBAC",
+          "fill": "#fdf2e6",
+          "stroke": "#e58f2e"
+        },
+        {
+          "x": 665,
+          "y": 451,
+          "w": 195,
+          "h": 90,
+          "title": "Worker Pool",
+          "sub": "Async jobs & retries",
+          "fill": "#f5f0ff",
+          "stroke": "#8c66eb"
+        },
+        {
+          "x": 945,
+          "y": 366,
+          "w": 185,
+          "h": 92,
+          "title": "PostgreSQL",
+          "sub": "Primary + replica",
+          "fill": "#f5f5f7",
+          "stroke": "#737378"
+        }
+      ],
+      "edges": [
+        [
+          325,
+          412,
+          384,
+          412
+        ],
+        [
+          586,
+          390,
+          659,
+          306
+        ],
+        [
+          586,
+          434,
+          659,
+          496
+        ],
+        [
+          866,
+          306,
+          939,
+          390
+        ],
+        [
+          866,
+          496,
+          939,
+          434
+        ]
+      ]
+    },
+    "reading-page": {
+      "app": "Safari",
+      "window": {
+        "x": 60,
+        "y": 58,
+        "w": 760,
+        "h": 680,
+        "title": "Safari",
+        "url": "notes.example.org/reliable-apis"
+      },
+      "kicker": "ENGINEERING NOTES  •  6 MIN READ",
+      "heading": "Designing Reliable APIs",
+      "intro": [
+        "Networks drop packets and clients retry timed-out requests. A reliable",
+        "service assumes any write request can arrive more than once."
+      ],
+      "callout": [
+        "Core rule: Every write endpoint should be idempotent, meaning clients",
+        "send a request key so repeating the same call produces the same result."
+      ],
+      "listTitle": "Four practices to ship before launch",
+      "lines": [
+        "1. Store request keys with the response payload for at least 24 hours.",
+        "2. Use exponential backoff with jitter on 5xx and timeout retries.",
+        "3. Record state changes in a single atomic database transaction.",
+        "4. Verify event signatures and handle out-of-order deliveries safely."
+      ]
+    }
+  },
+  "hostActions": {
+    "canvas": [
+      "say",
+      "canvas",
+      "card",
+      "add",
+      "chart",
+      "circle",
+      "text",
+      "line",
+      "arrow",
+      "dot",
+      "ring",
+      "highlight",
+      "point_cursor",
+      "clear",
+      "wait_for",
+      "point_on_screen",
+      "click",
+      "type_text",
+      "press_key",
+      "open",
+      "copy_to_clipboard"
+    ]
+  },
+  "jobs": [
+    {
+      "taskId": "01",
+      "format": "canvas",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/prompts/canvas.md",
+      "userMessage": "What's 18 percent of 2,400?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/answers/01-canvas-1.json"
+    },
+    {
+      "taskId": "02",
+      "format": "canvas",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/prompts/canvas.md",
+      "userMessage": "What time is it in Tokyo?\n\nContext data:\n- Local time: Monday 23 November 2026, 3:40 pm in London.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/answers/02-canvas-1.json"
+    },
+    {
+      "taskId": "03",
+      "format": "canvas",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/prompts/canvas.md",
+      "userMessage": "What does this error mean?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/error-dialog.png",
+      "screenApp": "Finder",
+      "screenTitle": "Downloads",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/answers/03-canvas-1.json"
+    },
+    {
+      "taskId": "04",
+      "format": "canvas",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/prompts/canvas.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/answers/04-canvas-1.json"
+    },
+    {
+      "taskId": "05",
+      "format": "canvas",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/prompts/canvas.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/answers/05-canvas-1.json"
+    },
+    {
+      "taskId": "06",
+      "format": "canvas",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/prompts/canvas.md",
+      "userMessage": "Make a note: call the dentist, buy bread, renew my passport.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/answers/06-canvas-1.json"
+    },
+    {
+      "taskId": "07",
+      "format": "canvas",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/prompts/canvas.md",
+      "userMessage": "What's the formula for compound interest?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/answers/07-canvas-1.json"
+    },
+    {
+      "taskId": "08",
+      "format": "canvas",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/prompts/canvas.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/answers/08-canvas-1.json"
+    },
+    {
+      "taskId": "09",
+      "format": "canvas",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/prompts/canvas.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/answers/09-canvas-1.json"
+    },
+    {
+      "taskId": "10",
+      "format": "canvas",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/prompts/canvas.md",
+      "userMessage": "Has my electricity bill gone up this year?\n\nContext data:\n- Electricity bills, US dollars:\n- Jan: 92\n- Feb: 88\n- Mar: 75\n- Apr: 64\n- May: 70\n- Jun: 96\n- Jul: 118\n- Aug: 121\n- Sep: 97\n- Oct: 80",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-24-first10-sol/answers/10-canvas-1.json"
+    }
+  ]
+}

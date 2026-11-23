@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"First, split 28 into 20 and 8.\")\npanel(\"multiply\", w: 420, h: 210)\ntext(on: \"multiply\", x: 20, y: 28, text: \"347 × 28\", size: 18, weight: \"semibold\")\nbox(on: \"multiply\", x: 20, y: 55, w: 180, h: 48, text: \"347 × 20 = 6,940\")\nbox(on: \"multiply\", x: 220, y: 55, w: 180, h: 48, text: \"347 × 8 = 2,776\")\nsay(\"Now add the partial products: 6,940 plus 2,776.\")\nbox(on: \"multiply\", x: 20, y: 120, w: 380, h: 48, text: \"6,940 + 2,776 = 9,716\", tone: \"good\")\nsay(\"So, 347 times 28 equals 9,716.\")\nring(on: \"multiply\", x: 20, y: 120, w: 380, h: 48, label: \"Answer\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2151,
+  "format" : "imperative",
+  "fullText" : "Let’s multiply it.\n\n```oko\nsay(\"First, split 28 into 20 and 8.\")\npanel(\"multiply\", w: 420, h: 210)\ntext(on: \"multiply\", x: 20, y: 28, text: \"347 × 28\", size: 18, weight: \"semibold\")\nbox(on: \"multiply\", x: 20, y: 55, w: 180, h: 48, text: \"347 × 20 = 6,940\")\nbox(on: \"multiply\", x: 220, y: 55, w: 180, h: 48, text: \"347 × 8 = 2,776\")\nsay(\"Now add the partial products: 6,940 plus 2,776.\")\nbox(on: \"multiply\", x: 20, y: 120, w: 380, h: 48, text: \"6,940 + 2,776 = 9,716\", tone: \"good\")\nsay(\"So, 347 times 28 equals 9,716.\")\nring(on: \"multiply\", x: 20, y: 120, w: 380, h: 48, label: \"Answer\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 2385,
+      "index" : 0,
+      "raw" : "say(\"First, split 28 into 20 and 8.\")"
+    },
+    {
+      "arrivedMS" : 2638,
+      "index" : 1,
+      "raw" : "panel(\"multiply\", w: 420, h: 210)"
+    },
+    {
+      "arrivedMS" : 3255,
+      "index" : 2,
+      "raw" : "text(on: \"multiply\", x: 20, y: 28, text: \"347 × 28\", size: 18, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 4173,
+      "index" : 3,
+      "raw" : "box(on: \"multiply\", x: 20, y: 55, w: 180, h: 48, text: \"347 × 20 = 6,940\")"
+    },
+    {
+      "arrivedMS" : 4910,
+      "index" : 4,
+      "raw" : "box(on: \"multiply\", x: 220, y: 55, w: 180, h: 48, text: \"347 × 8 = 2,776\")"
+    },
+    {
+      "arrivedMS" : 5240,
+      "index" : 5,
+      "raw" : "say(\"Now add the partial products: 6,940 plus 2,776.\")"
+    },
+    {
+      "arrivedMS" : 6131,
+      "index" : 6,
+      "raw" : "box(on: \"multiply\", x: 20, y: 120, w: 380, h: 48, text: \"6,940 + 2,776 = 9,716\", tone: \"good\")"
+    },
+    {
+      "arrivedMS" : 6464,
+      "index" : 7,
+      "raw" : "say(\"So, 347 times 28 equals 9,716.\")"
+    },
+    {
+      "arrivedMS" : 6790,
+      "index" : 8,
+      "raw" : "ring(on: \"multiply\", x: 20, y: 120, w: 380, h: 48, label: \"Answer\")"
+    }
+  ],
+  "taskId" : "22",
+  "taskTitle" : "Step-by-step arithmetic",
+  "totalMS" : 7123,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9609,
+    "outputTokens" : 266,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Let’s multiply it."
+}

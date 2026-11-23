@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"An atom has a tiny center called the nucleus.\")\nhtml(\"atom\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin: 0 0 12px; }\n  .diagram { position: relative; width: 300px; height: 220px; margin: 8px auto 14px; }\n  .orbit { position: absolute; left: 42px; top: 18px; width: 216px; height: 176px; border: 1px solid var(--line); border-radius: 50%; }\n  .nucleus { position: absolute; left: 116px; top: 75px; width: 68px; height: 68px; border-radius: 50%; background: var(--tint); display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 4px; }\n  .particle { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; }\n  .p { background: var(--error); color: white; }\n  .n { background: var(--secondary); color: white; }\n  .e { position: absolute; background: var(--success); color: white; width: 22px; height: 22px; }\n  .e1 { left: 36px; top: 91px; } .e2 { right: 34px; top: 91px; }\n  .key { display: grid; gap: 6px; color: var(--secondary); }\n  .key b { color: var(--text); }\n</style>\n<p class=\"title\">A simple atom</p>\n<div class=\"diagram\">\n  <div class=\"orbit\"></div>\n  <div class=\"nucleus\" id=\"nucleus\">\n    <div class=\"particle p\">+</div><div class=\"particle n\">0</div>\n    <div class=\"particle p\">+</div><div class=\"particle n\">0</div>\n  </div>\n  <div class=\"particle e e1\">−</div><div class=\"particle e e2\">−</div>\n</div>\n<div class=\"key\">\n  <div id=\"protons\"><b>Protons (+):</b> positive particles in the nucleus.</div>\n  <div id=\"neutrons\"><b>Neutrons (0):</b> neutral particles in the nucleus.</div>\n  <div id=\"electrons\"><b>Electrons (−):</b> negative particles in the surrounding electron cloud.</div>\n</div>\n\"\"\")\nring(on: \"atom\", at: \"#nucleus\", label: \"Nucleus\")\nsay(\"The nucleus contains protons, which are positive, and neutrons, which have no charge.\")\nhighlight(on: \"atom\", at: \"#protons\")\nhighlight(on: \"atom\", at: \"#neutrons\")\nsay(\"Electrons are negative and occupy the space around the nucleus.\")\nhighlight(on: \"atom\", at: \"#electrons\")\nsay(\"This diagram is simplified; electrons are better described as a cloud of likely locations, not little planets on fixed paths.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2012,
+  "format" : "html-whole",
+  "fullText" : "Atoms have a tiny, dense nucleus.\n\n```oko\nsay(\"An atom has a tiny center called the nucleus.\")\nhtml(\"atom\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin: 0 0 12px; }\n  .diagram { position: relative; width: 300px; height: 220px; margin: 8px auto 14px; }\n  .orbit { position: absolute; left: 42px; top: 18px; width: 216px; height: 176px; border: 1px solid var(--line); border-radius: 50%; }\n  .nucleus { position: absolute; left: 116px; top: 75px; width: 68px; height: 68px; border-radius: 50%; background: var(--tint); display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 4px; }\n  .particle { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; }\n  .p { background: var(--error); color: white; }\n  .n { background: var(--secondary); color: white; }\n  .e { position: absolute; background: var(--success); color: white; width: 22px; height: 22px; }\n  .e1 { left: 36px; top: 91px; } .e2 { right: 34px; top: 91px; }\n  .key { display: grid; gap: 6px; color: var(--secondary); }\n  .key b { color: var(--text); }\n</style>\n<p class=\"title\">A simple atom</p>\n<div class=\"diagram\">\n  <div class=\"orbit\"></div>\n  <div class=\"nucleus\" id=\"nucleus\">\n    <div class=\"particle p\">+</div><div class=\"particle n\">0</div>\n    <div class=\"particle p\">+</div><div class=\"particle n\">0</div>\n  </div>\n  <div class=\"particle e e1\">−</div><div class=\"particle e e2\">−</div>\n</div>\n<div class=\"key\">\n  <div id=\"protons\"><b>Protons (+):</b> positive particles in the nucleus.</div>\n  <div id=\"neutrons\"><b>Neutrons (0):</b> neutral particles in the nucleus.</div>\n  <div id=\"electrons\"><b>Electrons (−):</b> negative particles in the surrounding electron cloud.</div>\n</div>\n\"\"\")\nring(on: \"atom\", at: \"#nucleus\", label: \"Nucleus\")\nsay(\"The nucleus contains protons, which are positive, and neutrons, which have no charge.\")\nhighlight(on: \"atom\", at: \"#protons\")\nhighlight(on: \"atom\", at: \"#neutrons\")\nsay(\"Electrons are negative and occupy the space around the nucleus.\")\nhighlight(on: \"atom\", at: \"#electrons\")\nsay(\"This diagram is simplified; electrons are better described as a cloud of likely locations, not little planets on fixed paths.\")\n```\n\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 2236,
+      "index" : 0,
+      "raw" : "say(\"An atom has a tiny center called the nucleus.\")"
+    },
+    {
+      "arrivedMS" : 12316,
+      "index" : 1,
+      "raw" : "html(\"atom\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin: 0 0 12px; }\n  .diagram { position: relative; width: 300px; height: 220px; margin: 8px auto 14px; }\n  .orbit { position: absolute; left: 42px; top: 18px; width: 216px; height: 176px; border: 1px solid var(--line); border-radius: 50%; }\n  .nucleus { position: absolute; left: 116px; top: 75px; width: 68px; height: 68px; border-radius: 50%; background: var(--tint); display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 4px; }\n  .particle { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; }\n  .p { background: var(--error); color: white; }\n  .n { background: var(--secondary); color: white; }\n  .e { position: absolute; background: var(--success); color: white; width: 22px; height: 22px; }\n  .e1 { left: 36px; top: 91px; } .e2 { right: 34px; top: 91px; }\n  .key { display: grid; gap: 6px; color: var(--secondary); }\n  .key b { color: var(--text); }\n</style>\n<p class=\"title\">A simple atom</p>\n<div class=\"diagram\">\n  <div class=\"orbit\"></div>\n  <div class=\"nucleus\" id=\"nucleus\">\n    <div class=\"particle p\">+</div><div class=\"particle n\">0</div>\n    <div class=\"particle p\">+</div><div class=\"particle n\">0</div>\n  </div>\n  <div class=\"particle e e1\">−</div><div class=\"particle e e2\">−</div>\n</div>\n<div class=\"key\">\n  <div id=\"protons\"><b>Protons (+):</b> positive particles in the nucleus.</div>\n  <div id=\"neutrons\"><b>Neutrons (0):</b> neutral particles in the nucleus.</div>\n  <div id=\"electrons\"><b>Electrons (−):</b> negative particles in the surrounding electron cloud.</div>\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 12829,
+      "index" : 2,
+      "raw" : "ring(on: \"atom\", at: \"#nucleus\", label: \"Nucleus\")"
+    },
+    {
+      "arrivedMS" : 13126,
+      "index" : 3,
+      "raw" : "say(\"The nucleus contains protons, which are positive, and neutrons, which have no charge.\")"
+    },
+    {
+      "arrivedMS" : 13352,
+      "index" : 4,
+      "raw" : "highlight(on: \"atom\", at: \"#protons\")"
+    },
+    {
+      "arrivedMS" : 13584,
+      "index" : 5,
+      "raw" : "highlight(on: \"atom\", at: \"#neutrons\")"
+    },
+    {
+      "arrivedMS" : 13865,
+      "index" : 6,
+      "raw" : "say(\"Electrons are negative and occupy the space around the nucleus.\")"
+    },
+    {
+      "arrivedMS" : 14026,
+      "index" : 7,
+      "raw" : "highlight(on: \"atom\", at: \"#electrons\")"
+    },
+    {
+      "arrivedMS" : 14448,
+      "index" : 8,
+      "raw" : "say(\"This diagram is simplified; electrons are better described as a cloud of likely locations, not little planets on fixed paths.\")"
+    }
+  ],
+  "taskId" : "21",
+  "taskTitle" : "Structure of an atom",
+  "totalMS" : 14733,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9425,
+    "outputTokens" : 712,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Atoms have a tiny, dense nucleus."
+}

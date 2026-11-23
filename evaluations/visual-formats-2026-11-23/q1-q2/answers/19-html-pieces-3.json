@@ -1,0 +1,44 @@
+{
+  "blocks" : [
+    "say(\"Here are three workable layouts for your thirty-by-forty-foot plot, assuming the 30-foot side faces the street.\")\nhtml(\"plans\", \"\"\"\n<style>\n.title{font-size:15px;font-weight:600;margin:0 0 10px}\n.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--tint)}\n.name{font-weight:600;margin-bottom:4px}\np{margin:3px 0;color:var(--secondary)}\n.best{color:var(--success);font-weight:600}\n</style>\n<p class=\"title\">Three single-story concepts · 30 × 40 ft</p>\n<div class=\"card\">\n<div class=\"name\">1. Split-bedroom · best fit</div>\n<p>Bedrooms at opposite ends; living/dining in the middle; kitchen beside dining; study near the entry.</p>\n<p class=\"best\">Strong privacy + balanced daylight</p>\n</div>\n<div class=\"card\">\n<div class=\"name\">2. Side-courtyard plan</div>\n<p>Rooms wrap a small open courtyard; bedrooms sit behind a short hall.</p>\n<p>Best for daylight and airflow; uses more area for circulation.</p>\n</div>\n<div class=\"card\">\n<div class=\"name\">3. Front-to-back zones</div>\n<p>Living/dining at the front, kitchen central, bedrooms at the rear, study near the entry.</p>\n<p>Simple layout; bedroom privacy depends on a well-screened hall.</p>\n</div>\n\"\"\")\nsay(\"I’d start with the split-bedroom plan: it separates sleeping rooms from the shared area without sacrificing windows on the outer walls.\")\nadd(\"plans\", \"\"\"<div class=\"card\"><div class=\"name\">Planning notes</div><p>Place larger windows on two sides where possible; use a short bedroom hall and avoid bedroom doors opening directly into living/dining.</p><p>Exact fit depends on setbacks, entry, sun direction, and local code.</p></div>\"\"\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1369,
+  "format" : "html-pieces",
+  "fullText" : "A split-bedroom plan\n\n```oko\nsay(\"Here are three workable layouts for your thirty-by-forty-foot plot, assuming the 30-foot side faces the street.\")\nhtml(\"plans\", \"\"\"\n<style>\n.title{font-size:15px;font-weight:600;margin:0 0 10px}\n.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--tint)}\n.name{font-weight:600;margin-bottom:4px}\np{margin:3px 0;color:var(--secondary)}\n.best{color:var(--success);font-weight:600}\n</style>\n<p class=\"title\">Three single-story concepts · 30 × 40 ft</p>\n<div class=\"card\">\n<div class=\"name\">1. Split-bedroom · best fit</div>\n<p>Bedrooms at opposite ends; living/dining in the middle; kitchen beside dining; study near the entry.</p>\n<p class=\"best\">Strong privacy + balanced daylight</p>\n</div>\n<div class=\"card\">\n<div class=\"name\">2. Side-courtyard plan</div>\n<p>Rooms wrap a small open courtyard; bedrooms sit behind a short hall.</p>\n<p>Best for daylight and airflow; uses more area for circulation.</p>\n</div>\n<div class=\"card\">\n<div class=\"name\">3. Front-to-back zones</div>\n<p>Living/dining at the front, kitchen central, bedrooms at the rear, study near the entry.</p>\n<p>Simple layout; bedroom privacy depends on a well-screened hall.</p>\n</div>\n\"\"\")\nsay(\"I’d start with the split-bedroom plan: it separates sleeping rooms from the shared area without sacrificing windows on the outer walls.\")\nadd(\"plans\", \"\"\"<div class=\"card\"><div class=\"name\">Planning notes</div><p>Place larger windows on two sides where possible; use a short bedroom hall and avoid bedroom doors opening directly into living/dining.</p><p>Exact fit depends on setbacks, entry, sun direction, and local code.</p></div>\"\"\")\n```\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 1942,
+      "index" : 0,
+      "raw" : "say(\"Here are three workable layouts for your thirty-by-forty-foot plot, assuming the 30-foot side faces the street.\")"
+    },
+    {
+      "arrivedMS" : 7426,
+      "index" : 1,
+      "raw" : "html(\"plans\", \"\"\"\n<style>\n.title{font-size:15px;font-weight:600;margin:0 0 10px}\n.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--tint)}\n.name{font-weight:600;margin-bottom:4px}\np{margin:3px 0;color:var(--secondary)}\n.best{color:var(--success);font-weight:600}\n</style>\n<p class=\"title\">Three single-story concepts · 30 × 40 ft</p>\n<div class=\"card\">\n<div class=\"name\">1. Split-bedroom · best fit</div>\n<p>Bedrooms at opposite ends; living/dining in the middle; kitchen beside dining; study near the entry.</p>\n<p class=\"best\">Strong privacy + balanced daylight</p>\n</div>\n<div class=\"card\">\n<div class=\"name\">2. Side-courtyard plan</div>\n<p>Rooms wrap a small open courtyard; bedrooms sit behind a short hall.</p>\n<p>Best for daylight and airflow; uses more area for circulation.</p>\n</div>\n<div class=\"card\">\n<div class=\"name\">3. Front-to-back zones</div>\n<p>Living/dining at the front, kitchen central, bedrooms at the rear, study near the entry.</p>\n<p>Simple layout; bedroom privacy depends on a well-screened hall.</p>\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 8075,
+      "index" : 2,
+      "raw" : "say(\"I’d start with the split-bedroom plan: it separates sleeping rooms from the shared area without sacrificing windows on the outer walls.\")"
+    },
+    {
+      "arrivedMS" : 9946,
+      "index" : 3,
+      "raw" : "add(\"plans\", \"\"\"<div class=\"card\"><div class=\"name\">Planning notes</div><p>Place larger windows on two sides where possible; use a short bedroom hall and avoid bedroom doors opening directly into living/dining.</p><p>Exact fit depends on setbacks, entry, sun direction, and local code.</p></div>\"\"\")"
+    }
+  ],
+  "taskId" : "19",
+  "taskTitle" : "Home floor plan options",
+  "totalMS" : 9973,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9493,
+    "outputTokens" : 448,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "A split-bedroom plan"
+}

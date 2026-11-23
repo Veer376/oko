@@ -1,0 +1,54 @@
+{
+  "blocks" : [
+    "say(\"An atom has a tiny center called the nucleus.\")\nsvg(\"atom\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">A simple atom</text>\n  <ellipse cx=\"210\" cy=\"160\" rx=\"145\" ry=\"88\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <ellipse cx=\"210\" cy=\"160\" rx=\"145\" ry=\"88\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\" transform=\"rotate(60 210 160)\"/>\n  <g id=\"nucleus\">\n    <circle cx=\"198\" cy=\"153\" r=\"22\" fill=\"var(--tint)\"/>\n    <circle cx=\"222\" cy=\"153\" r=\"22\" fill=\"var(--tint)\"/>\n    <circle cx=\"198\" cy=\"177\" r=\"22\" fill=\"var(--tint)\"/>\n    <circle cx=\"222\" cy=\"177\" r=\"22\" fill=\"var(--tint)\"/>\n    <text x=\"198\" y=\"158\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">p+</text>\n    <text x=\"222\" y=\"158\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">n</text>\n    <text x=\"198\" y=\"182\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">n</text>\n    <text x=\"222\" y=\"182\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">p+</text>\n  </g>\n  <g id=\"electrons\" fill=\"var(--success)\">\n    <circle cx=\"355\" cy=\"160\" r=\"12\"/><circle cx=\"137\" cy=\"97\" r=\"12\"/><circle cx=\"137\" cy=\"223\" r=\"12\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"20\" y=\"270\">p+ proton</text><text x=\"125\" y=\"270\">n neutron</text><text x=\"245\" y=\"270\">green: electron</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"The nucleus contains protons, which are positive, and neutrons, which have no charge.\")\nhighlight(on: \"atom\", at: \"#nucleus\", label: \"Protons + neutrons\")\nsay(\"Electrons are negative and occupy the space around the nucleus; this drawing isn’t to scale.\")\nhighlight(on: \"atom\", at: \"#electrons\", label: \"Electrons\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1944,
+  "format" : "svg",
+  "fullText" : "Tiny nucleus, surrounding electrons.\n\n```oko\nsay(\"An atom has a tiny center called the nucleus.\")\nsvg(\"atom\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">A simple atom</text>\n  <ellipse cx=\"210\" cy=\"160\" rx=\"145\" ry=\"88\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <ellipse cx=\"210\" cy=\"160\" rx=\"145\" ry=\"88\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\" transform=\"rotate(60 210 160)\"/>\n  <g id=\"nucleus\">\n    <circle cx=\"198\" cy=\"153\" r=\"22\" fill=\"var(--tint)\"/>\n    <circle cx=\"222\" cy=\"153\" r=\"22\" fill=\"var(--tint)\"/>\n    <circle cx=\"198\" cy=\"177\" r=\"22\" fill=\"var(--tint)\"/>\n    <circle cx=\"222\" cy=\"177\" r=\"22\" fill=\"var(--tint)\"/>\n    <text x=\"198\" y=\"158\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">p+</text>\n    <text x=\"222\" y=\"158\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">n</text>\n    <text x=\"198\" y=\"182\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">n</text>\n    <text x=\"222\" y=\"182\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">p+</text>\n  </g>\n  <g id=\"electrons\" fill=\"var(--success)\">\n    <circle cx=\"355\" cy=\"160\" r=\"12\"/><circle cx=\"137\" cy=\"97\" r=\"12\"/><circle cx=\"137\" cy=\"223\" r=\"12\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"20\" y=\"270\">p+ proton</text><text x=\"125\" y=\"270\">n neutron</text><text x=\"245\" y=\"270\">green: electron</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"The nucleus contains protons, which are positive, and neutrons, which have no charge.\")\nhighlight(on: \"atom\", at: \"#nucleus\", label: \"Protons + neutrons\")\nsay(\"Electrons are negative and occupy the space around the nucleus; this drawing isn’t to scale.\")\nhighlight(on: \"atom\", at: \"#electrons\", label: \"Electrons\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 2265,
+      "index" : 0,
+      "raw" : "say(\"An atom has a tiny center called the nucleus.\")"
+    },
+    {
+      "arrivedMS" : 11972,
+      "index" : 1,
+      "raw" : "svg(\"atom\", \"\"\"\n<svg viewBox=\"0 0 420 300\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">A simple atom</text>\n  <ellipse cx=\"210\" cy=\"160\" rx=\"145\" ry=\"88\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n  <ellipse cx=\"210\" cy=\"160\" rx=\"145\" ry=\"88\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\" transform=\"rotate(60 210 160)\"/>\n  <g id=\"nucleus\">\n    <circle cx=\"198\" cy=\"153\" r=\"22\" fill=\"var(--tint)\"/>\n    <circle cx=\"222\" cy=\"153\" r=\"22\" fill=\"var(--tint)\"/>\n    <circle cx=\"198\" cy=\"177\" r=\"22\" fill=\"var(--tint)\"/>\n    <circle cx=\"222\" cy=\"177\" r=\"22\" fill=\"var(--tint)\"/>\n    <text x=\"198\" y=\"158\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">p+</text>\n    <text x=\"222\" y=\"158\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">n</text>\n    <text x=\"198\" y=\"182\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">n</text>\n    <text x=\"222\" y=\"182\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">p+</text>\n  </g>\n  <g id=\"electrons\" fill=\"var(--success)\">\n    <circle cx=\"355\" cy=\"160\" r=\"12\"/><circle cx=\"137\" cy=\"97\" r=\"12\"/><circle cx=\"137\" cy=\"223\" r=\"12\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"20\" y=\"270\">p+ proton</text><text x=\"125\" y=\"270\">n neutron</text><text x=\"245\" y=\"270\">green: electron</text>\n  </g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 12337,
+      "index" : 2,
+      "raw" : "say(\"The nucleus contains protons, which are positive, and neutrons, which have no charge.\")"
+    },
+    {
+      "arrivedMS" : 12699,
+      "index" : 3,
+      "raw" : "highlight(on: \"atom\", at: \"#nucleus\", label: \"Protons + neutrons\")"
+    },
+    {
+      "arrivedMS" : 13149,
+      "index" : 4,
+      "raw" : "say(\"Electrons are negative and occupy the space around the nucleus; this drawing isn’t to scale.\")"
+    },
+    {
+      "arrivedMS" : 13640,
+      "index" : 5,
+      "raw" : "highlight(on: \"atom\", at: \"#electrons\", label: \"Electrons\")"
+    }
+  ],
+  "taskId" : "21",
+  "taskTitle" : "Structure of an atom",
+  "totalMS" : 13895,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9553,
+    "outputTokens" : 646,
+    "reasoningTokens" : 29
+  },
+  "visibleText" : "Tiny nucleus, surrounding electrons."
+}

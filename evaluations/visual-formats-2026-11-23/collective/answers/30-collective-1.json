@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1398,
+  "format" : "collective",
+  "fullText" : "Yes, the Wi-Fi icon shows a connection.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "30",
+  "taskTitle" : "Quick screen check",
+  "totalMS" : 1778,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9401,
+    "outputTokens" : 14,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Yes, the Wi-Fi icon shows a connection."
+}

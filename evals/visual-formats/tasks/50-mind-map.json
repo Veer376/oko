@@ -1,0 +1,21 @@
+{
+  "id": "50",
+  "title": "Talk ideas",
+  "say": "Help me brainstorm a 10-minute talk on working remotely.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "connections",
+    "words"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A mind map with the topic in the middle and 4 to 6 branches (such as communication, focus, tools, culture and health), each with 2 or 3 short leaves. A branch appears with each sentence, and leaves don't overlap or run off the panel. It ends by marking the branch it suggests opening with.",
+  "point_at": [
+    "the branch to open with"
+  ],
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

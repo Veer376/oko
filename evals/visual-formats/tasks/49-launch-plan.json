@@ -1,0 +1,31 @@
+{
+  "id": "49",
+  "title": "Launch plan",
+  "say": "Here's my app launch plan. When's the earliest we can launch, and what can't slip?",
+  "screen": "desktop",
+  "given": [
+    "Design: 5 days, starts on day 1",
+    "Backend: 8 days, after Design",
+    "Frontend: 6 days, after Design",
+    "Integration: 3 days, after Backend and Frontend",
+    "App Store review: 4 days, after Integration",
+    "Marketing site: 4 days, after Design",
+    "Launch: after App Store review and the marketing site"
+  ],
+  "needs": [
+    "numbers",
+    "connections"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A timeline with a bar per task and an arrow for each dependency. The critical path (Design, Backend, Integration, App Store review: 20 days) is marked, so the earliest launch is day 21. Frontend has 2 days of slack and the marketing site has 11.",
+  "point_at": [
+    "Backend",
+    "day 21",
+    "Frontend's 2 days of slack"
+  ],
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

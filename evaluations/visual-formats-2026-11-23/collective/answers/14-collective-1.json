@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1360,
+  "format" : "collective",
+  "fullText" : "TCP checks delivery; UDP prioritizes speed.\n\nTCP ensures data arrives in order and retransmits missing pieces, but adds overhead and delay. UDP sends without those guarantees, so it’s faster and lighter—useful for live calls or games, where a tiny loss is often better than waiting.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "14",
+  "taskTitle" : "Either kind",
+  "totalMS" : 2590,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9395,
+    "outputTokens" : 62,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "TCP checks delivery; UDP prioritizes speed.\n\nTCP ensures data arrives in order and retransmits missing pieces, but adds overhead and delay. UDP sends without those guarantees, so it’s faster and lighter—useful for live calls or games, where a tiny loss is often better than waiting."
+}

@@ -1,0 +1,64 @@
+{
+  "blocks" : [
+    "say(\"Use coarse-ground coffee and cold water, about one part coffee to eight parts water.\")\nhtml(\"coldbrew\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n  .step { background: var(--tint); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }\n</style>\n<p class=\"title\">Cold brew</p>\n<div class=\"step\" id=\"s1\">1. Combine 1 cup coarse coffee with 4 cups cold water</div>\n<div class=\"step\" id=\"s2\">2. Cover and steep 12–18 hours in the fridge</div>\n<div class=\"step\" id=\"s3\">3. Strain through a fine sieve or coffee filter</div>\n<div class=\"step\" id=\"s4\">4. Pour over ice; dilute with water or milk to taste</div>\n\"\"\")\nhighlight(on: \"coldbrew\", at: \"#s1\")\nsay(\"Let it steep in the fridge for twelve to eighteen hours.\")\nhighlight(on: \"coldbrew\", at: \"#s2\")\nsay(\"Strain it well, then pour over ice and dilute to taste.\")\nhighlight(on: \"coldbrew\", at: \"#s3\")\nhighlight(on: \"coldbrew\", at: \"#s4\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2418,
+  "format" : "html-whole",
+  "fullText" : "Easy overnight method.\n\n```oko\nsay(\"Use coarse-ground coffee and cold water, about one part coffee to eight parts water.\")\nhtml(\"coldbrew\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n  .step { background: var(--tint); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }\n</style>\n<p class=\"title\">Cold brew</p>\n<div class=\"step\" id=\"s1\">1. Combine 1 cup coarse coffee with 4 cups cold water</div>\n<div class=\"step\" id=\"s2\">2. Cover and steep 12–18 hours in the fridge</div>\n<div class=\"step\" id=\"s3\">3. Strain through a fine sieve or coffee filter</div>\n<div class=\"step\" id=\"s4\">4. Pour over ice; dilute with water or milk to taste</div>\n\"\"\")\nhighlight(on: \"coldbrew\", at: \"#s1\")\nsay(\"Let it steep in the fridge for twelve to eighteen hours.\")\nhighlight(on: \"coldbrew\", at: \"#s2\")\nsay(\"Strain it well, then pour over ice and dilute to taste.\")\nhighlight(on: \"coldbrew\", at: \"#s3\")\nhighlight(on: \"coldbrew\", at: \"#s4\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 2809,
+      "index" : 0,
+      "raw" : "say(\"Use coarse-ground coffee and cold water, about one part coffee to eight parts water.\")"
+    },
+    {
+      "arrivedMS" : 6486,
+      "index" : 1,
+      "raw" : "html(\"coldbrew\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n  .step { background: var(--tint); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }\n</style>\n<p class=\"title\">Cold brew</p>\n<div class=\"step\" id=\"s1\">1. Combine 1 cup coarse coffee with 4 cups cold water</div>\n<div class=\"step\" id=\"s2\">2. Cover and steep 12–18 hours in the fridge</div>\n<div class=\"step\" id=\"s3\">3. Strain through a fine sieve or coffee filter</div>\n<div class=\"step\" id=\"s4\">4. Pour over ice; dilute with water or milk to taste</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 6499,
+      "index" : 2,
+      "raw" : "highlight(on: \"coldbrew\", at: \"#s1\")"
+    },
+    {
+      "arrivedMS" : 6716,
+      "index" : 3,
+      "raw" : "say(\"Let it steep in the fridge for twelve to eighteen hours.\")"
+    },
+    {
+      "arrivedMS" : 6908,
+      "index" : 4,
+      "raw" : "highlight(on: \"coldbrew\", at: \"#s2\")"
+    },
+    {
+      "arrivedMS" : 7204,
+      "index" : 5,
+      "raw" : "say(\"Strain it well, then pour over ice and dilute to taste.\")"
+    },
+    {
+      "arrivedMS" : 7389,
+      "index" : 6,
+      "raw" : "highlight(on: \"coldbrew\", at: \"#s3\")"
+    },
+    {
+      "arrivedMS" : 7582,
+      "index" : 7,
+      "raw" : "highlight(on: \"coldbrew\", at: \"#s4\")"
+    }
+  ],
+  "taskId" : "04",
+  "taskTitle" : "Steps",
+  "totalMS" : 7941,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 9410,
+    "outputTokens" : 352,
+    "reasoningTokens" : 48
+  },
+  "visibleText" : "Easy overnight method."
+}

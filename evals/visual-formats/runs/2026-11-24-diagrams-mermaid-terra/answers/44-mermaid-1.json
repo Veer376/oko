@@ -1,0 +1,530 @@
+{
+  "answerText" : "Almost!\n\nYour list has eggs, cherry tomatoes, and sourdough for serving. For a more traditional shakshuka, add onion, garlic, bell pepper, olive oil, cumin, and paprika, if you don’t already have them. Canned tomatoes can help make a saucier base.",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1385,
+      "text" : "Almost",
+      "type" : "text"
+    },
+    {
+      "ms" : 1412,
+      "text" : "!\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1412,
+      "text" : "Almost!\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1435,
+      "text" : "Your",
+      "type" : "text"
+    },
+    {
+      "ms" : 1441,
+      "text" : " list",
+      "type" : "text"
+    },
+    {
+      "ms" : 1441,
+      "text" : "Your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1457,
+      "text" : " has",
+      "type" : "text"
+    },
+    {
+      "ms" : 1458,
+      "text" : " list",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1478,
+      "text" : " eggs",
+      "type" : "text"
+    },
+    {
+      "ms" : 1479,
+      "text" : " has",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1497,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1517,
+      "text" : " cherry",
+      "type" : "text"
+    },
+    {
+      "ms" : 1518,
+      "text" : " eggs,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1540,
+      "text" : " tomatoes",
+      "type" : "text"
+    },
+    {
+      "ms" : 1541,
+      "text" : " cherry",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1545,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1556,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 1557,
+      "text" : " tomatoes,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1578,
+      "text" : " sour",
+      "type" : "text"
+    },
+    {
+      "ms" : 1579,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1600,
+      "text" : "d",
+      "type" : "text"
+    },
+    {
+      "ms" : 1620,
+      "text" : "ough",
+      "type" : "text"
+    },
+    {
+      "ms" : 1665,
+      "text" : " for",
+      "type" : "text"
+    },
+    {
+      "ms" : 1666,
+      "text" : " sourdough",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1666,
+      "text" : " serving",
+      "type" : "text"
+    },
+    {
+      "ms" : 1667,
+      "text" : " for",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1675,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 1729,
+      "text" : " For",
+      "type" : "text"
+    },
+    {
+      "ms" : 1730,
+      "text" : " serving.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1730,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 1730,
+      "text" : " For",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1739,
+      "text" : " more",
+      "type" : "text"
+    },
+    {
+      "ms" : 1739,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1753,
+      "text" : " traditional",
+      "type" : "text"
+    },
+    {
+      "ms" : 1753,
+      "text" : " more",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1756,
+      "text" : " shak",
+      "type" : "text"
+    },
+    {
+      "ms" : 1757,
+      "text" : " traditional",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1773,
+      "text" : "sh",
+      "type" : "text"
+    },
+    {
+      "ms" : 1803,
+      "text" : "uka",
+      "type" : "text"
+    },
+    {
+      "ms" : 1814,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1835,
+      "text" : " add",
+      "type" : "text"
+    },
+    {
+      "ms" : 1836,
+      "text" : " shakshuka,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1858,
+      "text" : " onion",
+      "type" : "text"
+    },
+    {
+      "ms" : 1859,
+      "text" : " add",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1873,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1891,
+      "text" : " garlic",
+      "type" : "text"
+    },
+    {
+      "ms" : 1893,
+      "text" : " onion,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1916,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1941,
+      "text" : " bell",
+      "type" : "text"
+    },
+    {
+      "ms" : 1943,
+      "text" : " garlic,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1943,
+      "text" : " pepper",
+      "type" : "text"
+    },
+    {
+      "ms" : 1944,
+      "text" : " bell",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1962,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1974,
+      "text" : " olive",
+      "type" : "text"
+    },
+    {
+      "ms" : 1975,
+      "text" : " pepper,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1996,
+      "text" : " oil",
+      "type" : "text"
+    },
+    {
+      "ms" : 1997,
+      "text" : " olive",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2029,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2041,
+      "text" : " cumin",
+      "type" : "text"
+    },
+    {
+      "ms" : 2042,
+      "text" : " oil,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2057,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2118,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 2119,
+      "text" : " cumin,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2119,
+      "text" : " paprika",
+      "type" : "text"
+    },
+    {
+      "ms" : 2120,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2120,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2132,
+      "text" : " if",
+      "type" : "text"
+    },
+    {
+      "ms" : 2133,
+      "text" : " paprika,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2187,
+      "text" : " you",
+      "type" : "text"
+    },
+    {
+      "ms" : 2188,
+      "text" : " if",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2188,
+      "text" : " don",
+      "type" : "text"
+    },
+    {
+      "ms" : 2188,
+      "text" : " you",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2192,
+      "text" : "’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 2199,
+      "text" : " already",
+      "type" : "text"
+    },
+    {
+      "ms" : 2201,
+      "text" : " don’t",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2234,
+      "text" : " have",
+      "type" : "text"
+    },
+    {
+      "ms" : 2235,
+      "text" : " already",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2238,
+      "text" : " them",
+      "type" : "text"
+    },
+    {
+      "ms" : 2240,
+      "text" : " have",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2246,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2264,
+      "text" : " C",
+      "type" : "text"
+    },
+    {
+      "ms" : 2266,
+      "text" : " them.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2283,
+      "text" : "anned",
+      "type" : "text"
+    },
+    {
+      "ms" : 2298,
+      "text" : " tomatoes",
+      "type" : "text"
+    },
+    {
+      "ms" : 2300,
+      "text" : " Canned",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2329,
+      "text" : " can",
+      "type" : "text"
+    },
+    {
+      "ms" : 2330,
+      "text" : " tomatoes",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2338,
+      "text" : " help",
+      "type" : "text"
+    },
+    {
+      "ms" : 2339,
+      "text" : " can",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2358,
+      "text" : " make",
+      "type" : "text"
+    },
+    {
+      "ms" : 2361,
+      "text" : " help",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2377,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2380,
+      "text" : " make",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2397,
+      "text" : " sau",
+      "type" : "text"
+    },
+    {
+      "ms" : 2398,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2418,
+      "text" : "cier",
+      "type" : "text"
+    },
+    {
+      "ms" : 2444,
+      "text" : " base",
+      "type" : "text"
+    },
+    {
+      "ms" : 2446,
+      "text" : " saucier",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2447,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 3300,
+      "text" : " base.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1385,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6912,
+      "inputTokens" : 8408,
+      "outputTokens" : 64,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-diagrams-mermaid-terra",
+  "task" : "44",
+  "totalMS" : 3300,
+  "usage" : {
+    "cachedInputTokens" : 6912,
+    "inputTokens" : 8408,
+    "outputTokens" : 64,
+    "reasoningTokens" : 0
+  }
+}

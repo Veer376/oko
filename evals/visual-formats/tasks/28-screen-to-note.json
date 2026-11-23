@@ -1,0 +1,16 @@
+{
+  "id": "28",
+  "title": "Summarize screen into note",
+  "say": "Summarize the key points from this article on screen into a checklist I can keep.",
+  "screen": "reading-page",
+  "given": [],
+  "needs": [
+    "screen",
+    "words"
+  ],
+  "good_answer": "Reads the visible article and builds a clean, persistent 3–5 item checklist panel beside it.",
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

@@ -1,0 +1,29 @@
+{
+  "id": "42",
+  "title": "Retries and the article",
+  "say": "Show me what happens when a payment request gets retried, using these practices.",
+  "screen": "reading-page",
+  "given": [],
+  "needs": [
+    "screen",
+    "connections"
+  ],
+  "panels": 1,
+  "links": [
+    "the step that saves the request key → practice 1 on screen",
+    "the wait-and-retry step → practice 2",
+    "the single-transaction step → practice 3",
+    "the duplicate-webhook step → practice 4"
+  ],
+  "good_answer": "A flow of one retried payment: the first try times out, the client waits and retries with the same key, and the server finds the key and returns the saved result instead of charging twice. Each step is arrowed to the practice on screen it relies on, 1 to 4. The flow sits beside the article without covering the list.",
+  "point_at": [
+    "practice 1",
+    "practice 2",
+    "practice 3",
+    "practice 4"
+  ],
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

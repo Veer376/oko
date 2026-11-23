@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"Break twenty-eight into twenty plus eight.\")\nsvg(\"multiply\", \"\"\"\n<svg viewBox=\"0 0 420 230\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">347 × 28</text>\n  <g id=\"split\">\n    <rect x=\"20\" y=\"48\" width=\"380\" height=\"42\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"75\" font-size=\"14\" fill=\"var(--text)\">28 = 20 + 8</text>\n  </g>\n  <g id=\"twenty\">\n    <rect x=\"20\" y=\"98\" width=\"380\" height=\"42\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"125\" font-size=\"14\" fill=\"var(--text)\">347 × 20 = 6,940</text>\n  </g>\n  <g id=\"eight\">\n    <rect x=\"20\" y=\"148\" width=\"380\" height=\"42\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"175\" font-size=\"14\" fill=\"var(--text)\">347 × 8 = 2,776</text>\n  </g>\n  <g id=\"total\">\n    <text x=\"36\" y=\"218\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">6,940 + 2,776 = 9,716</text>\n  </g>\n</svg>\n\"\"\")\nhighlight(on: \"multiply\", at: \"#split\")\nsay(\"First, multiply three hundred forty-seven by twenty: six thousand nine hundred forty.\")\nhighlight(on: \"multiply\", at: \"#twenty\")\nsay(\"Then multiply it by eight: two thousand seven hundred seventy-six.\")\nhighlight(on: \"multiply\", at: \"#eight\")\nsay(\"Add those two products. Three hundred forty-seven times twenty-eight is nine thousand seven hundred sixteen.\")\nhighlight(on: \"multiply\", at: \"#total\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 3630,
+  "format" : "svg",
+  "fullText" : "Let’s multiply it.\n\n```oko\nsay(\"Break twenty-eight into twenty plus eight.\")\nsvg(\"multiply\", \"\"\"\n<svg viewBox=\"0 0 420 230\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">347 × 28</text>\n  <g id=\"split\">\n    <rect x=\"20\" y=\"48\" width=\"380\" height=\"42\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"75\" font-size=\"14\" fill=\"var(--text)\">28 = 20 + 8</text>\n  </g>\n  <g id=\"twenty\">\n    <rect x=\"20\" y=\"98\" width=\"380\" height=\"42\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"125\" font-size=\"14\" fill=\"var(--text)\">347 × 20 = 6,940</text>\n  </g>\n  <g id=\"eight\">\n    <rect x=\"20\" y=\"148\" width=\"380\" height=\"42\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"175\" font-size=\"14\" fill=\"var(--text)\">347 × 8 = 2,776</text>\n  </g>\n  <g id=\"total\">\n    <text x=\"36\" y=\"218\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">6,940 + 2,776 = 9,716</text>\n  </g>\n</svg>\n\"\"\")\nhighlight(on: \"multiply\", at: \"#split\")\nsay(\"First, multiply three hundred forty-seven by twenty: six thousand nine hundred forty.\")\nhighlight(on: \"multiply\", at: \"#twenty\")\nsay(\"Then multiply it by eight: two thousand seven hundred seventy-six.\")\nhighlight(on: \"multiply\", at: \"#eight\")\nsay(\"Add those two products. Three hundred forty-seven times twenty-eight is nine thousand seven hundred sixteen.\")\nhighlight(on: \"multiply\", at: \"#total\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 4064,
+      "index" : 0,
+      "raw" : "say(\"Break twenty-eight into twenty plus eight.\")"
+    },
+    {
+      "arrivedMS" : 10190,
+      "index" : 1,
+      "raw" : "svg(\"multiply\", \"\"\"\n<svg viewBox=\"0 0 420 230\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">347 × 28</text>\n  <g id=\"split\">\n    <rect x=\"20\" y=\"48\" width=\"380\" height=\"42\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"75\" font-size=\"14\" fill=\"var(--text)\">28 = 20 + 8</text>\n  </g>\n  <g id=\"twenty\">\n    <rect x=\"20\" y=\"98\" width=\"380\" height=\"42\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"125\" font-size=\"14\" fill=\"var(--text)\">347 × 20 = 6,940</text>\n  </g>\n  <g id=\"eight\">\n    <rect x=\"20\" y=\"148\" width=\"380\" height=\"42\" rx=\"9\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"175\" font-size=\"14\" fill=\"var(--text)\">347 × 8 = 2,776</text>\n  </g>\n  <g id=\"total\">\n    <text x=\"36\" y=\"218\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">6,940 + 2,776 = 9,716</text>\n  </g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 10286,
+      "index" : 2,
+      "raw" : "highlight(on: \"multiply\", at: \"#split\")"
+    },
+    {
+      "arrivedMS" : 10597,
+      "index" : 3,
+      "raw" : "say(\"First, multiply three hundred forty-seven by twenty: six thousand nine hundred forty.\")"
+    },
+    {
+      "arrivedMS" : 10804,
+      "index" : 4,
+      "raw" : "highlight(on: \"multiply\", at: \"#twenty\")"
+    },
+    {
+      "arrivedMS" : 11080,
+      "index" : 5,
+      "raw" : "say(\"Then multiply it by eight: two thousand seven hundred seventy-six.\")"
+    },
+    {
+      "arrivedMS" : 11206,
+      "index" : 6,
+      "raw" : "highlight(on: \"multiply\", at: \"#eight\")"
+    },
+    {
+      "arrivedMS" : 11820,
+      "index" : 7,
+      "raw" : "say(\"Add those two products. Three hundred forty-seven times twenty-eight is nine thousand seven hundred sixteen.\")"
+    },
+    {
+      "arrivedMS" : 11822,
+      "index" : 8,
+      "raw" : "highlight(on: \"multiply\", at: \"#total\")"
+    }
+  ],
+  "taskId" : "22",
+  "taskTitle" : "Step-by-step arithmetic",
+  "totalMS" : 12075,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9549,
+    "outputTokens" : 580,
+    "reasoningTokens" : 118
+  },
+  "visibleText" : "Let’s multiply it."
+}

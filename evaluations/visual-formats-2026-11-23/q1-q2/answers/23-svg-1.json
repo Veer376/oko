@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"A wave is a pattern that changes over time. A pure tone is a sine wave; real signals are often mixtures of many tones.\")\nsvg(\"fourier\", \"\"\"\n<svg viewBox=\"0 0 420 410\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">From wave to frequencies</text>\n  <g id=\"wave\">\n    <rect x=\"20\" y=\"44\" width=\"380\" height=\"72\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"68\" font-size=\"13\" fill=\"var(--text)\">Signal: a mixture of waves</text>\n    <path d=\"M36 91 C48 65,60 65,72 91 S96 117,108 91 S132 65,144 91 S168 117,180 91 S204 65,216 91 S240 117,252 91 S276 65,288 91 S312 117,324 91 S348 65,360 91 S384 117,396 91\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  </g>\n  <g id=\"formula\">\n    <rect x=\"20\" y=\"128\" width=\"380\" height=\"93\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"153\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Fourier transform</text>\n    <text x=\"36\" y=\"183\" font-size=\"17\" fill=\"var(--text)\">X(f) = ∫ x(t) e⁻²πⁱᶠᵗ dt</text>\n    <text x=\"36\" y=\"206\" font-size=\"11\" fill=\"var(--secondary)\">Complex output: strength and phase at each f</text>\n  </g>\n  <g id=\"derive\">\n    <rect x=\"20\" y=\"233\" width=\"380\" height=\"75\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"258\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Why this formula?</text>\n    <text x=\"36\" y=\"282\" font-size=\"12\" fill=\"var(--text)\">Compare the signal with each candidate wave,</text>\n    <text x=\"36\" y=\"299\" font-size=\"12\" fill=\"var(--text)\">then add the match over all time.</text>\n  </g>\n  <g id=\"uses\">\n    <rect x=\"20\" y=\"320\" width=\"380\" height=\"72\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"344\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Where it’s used</text>\n    <text x=\"36\" y=\"367\" font-size=\"12\" fill=\"var(--text)\">Audio • image processing • communications</text>\n    <text x=\"36\" y=\"384\" font-size=\"12\" fill=\"var(--text)\">Medical imaging • vibration analysis</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"The formula comes from asking: how much of each frequency is in the signal? Multiply by a matching rotating wave, then integrate across time. Matching frequencies add up; mismatched ones mostly cancel.\")\nhighlight(on: \"fourier\", at: \"#formula\")\nsay(\"That rotating wave is written with a complex exponential. Its real and imaginary parts track cosine and sine, so the result records both the amount and the phase of each frequency.\")\nhighlight(on: \"fourier\", at: \"#derive\")\nsay(\"The inverse transform combines those frequency ingredients to rebuild the original wave.\")\nsay(\"That’s useful for spotting or changing sound frequencies, compressing images, carrying data over radio, reconstructing MRI scans, and finding faults in vibrating machines.\")\nhighlight(on: \"fourier\", at: \"#uses\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1673,
+  "format" : "svg",
+  "fullText" : "A signal’s frequency recipe\n\n```oko\nsay(\"A wave is a pattern that changes over time. A pure tone is a sine wave; real signals are often mixtures of many tones.\")\nsvg(\"fourier\", \"\"\"\n<svg viewBox=\"0 0 420 410\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">From wave to frequencies</text>\n  <g id=\"wave\">\n    <rect x=\"20\" y=\"44\" width=\"380\" height=\"72\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"68\" font-size=\"13\" fill=\"var(--text)\">Signal: a mixture of waves</text>\n    <path d=\"M36 91 C48 65,60 65,72 91 S96 117,108 91 S132 65,144 91 S168 117,180 91 S204 65,216 91 S240 117,252 91 S276 65,288 91 S312 117,324 91 S348 65,360 91 S384 117,396 91\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  </g>\n  <g id=\"formula\">\n    <rect x=\"20\" y=\"128\" width=\"380\" height=\"93\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"153\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Fourier transform</text>\n    <text x=\"36\" y=\"183\" font-size=\"17\" fill=\"var(--text)\">X(f) = ∫ x(t) e⁻²πⁱᶠᵗ dt</text>\n    <text x=\"36\" y=\"206\" font-size=\"11\" fill=\"var(--secondary)\">Complex output: strength and phase at each f</text>\n  </g>\n  <g id=\"derive\">\n    <rect x=\"20\" y=\"233\" width=\"380\" height=\"75\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"258\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Why this formula?</text>\n    <text x=\"36\" y=\"282\" font-size=\"12\" fill=\"var(--text)\">Compare the signal with each candidate wave,</text>\n    <text x=\"36\" y=\"299\" font-size=\"12\" fill=\"var(--text)\">then add the match over all time.</text>\n  </g>\n  <g id=\"uses\">\n    <rect x=\"20\" y=\"320\" width=\"380\" height=\"72\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"344\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Where it’s used</text>\n    <text x=\"36\" y=\"367\" font-size=\"12\" fill=\"var(--text)\">Audio • image processing • communications</text>\n    <text x=\"36\" y=\"384\" font-size=\"12\" fill=\"var(--text)\">Medical imaging • vibration analysis</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"The formula comes from asking: how much of each frequency is in the signal? Multiply by a matching rotating wave, then integrate across time. Matching frequencies add up; mismatched ones mostly cancel.\")\nhighlight(on: \"fourier\", at: \"#formula\")\nsay(\"That rotating wave is written with a complex exponential. Its real and imaginary parts track cosine and sine, so the result records both the amount and the phase of each frequency.\")\nhighlight(on: \"fourier\", at: \"#derive\")\nsay(\"The inverse transform combines those frequency ingredients to rebuild the original wave.\")\nsay(\"That’s useful for spotting or changing sound frequencies, compressing images, carrying data over radio, reconstructing MRI scans, and finding faults in vibrating machines.\")\nhighlight(on: \"fourier\", at: \"#uses\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 2268,
+      "index" : 0,
+      "raw" : "say(\"A wave is a pattern that changes over time. A pure tone is a sine wave; real signals are often mixtures of many tones.\")"
+    },
+    {
+      "arrivedMS" : 14594,
+      "index" : 1,
+      "raw" : "svg(\"fourier\", \"\"\"\n<svg viewBox=\"0 0 420 410\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">From wave to frequencies</text>\n  <g id=\"wave\">\n    <rect x=\"20\" y=\"44\" width=\"380\" height=\"72\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"68\" font-size=\"13\" fill=\"var(--text)\">Signal: a mixture of waves</text>\n    <path d=\"M36 91 C48 65,60 65,72 91 S96 117,108 91 S132 65,144 91 S168 117,180 91 S204 65,216 91 S240 117,252 91 S276 65,288 91 S312 117,324 91 S348 65,360 91 S384 117,396 91\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  </g>\n  <g id=\"formula\">\n    <rect x=\"20\" y=\"128\" width=\"380\" height=\"93\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"153\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Fourier transform</text>\n    <text x=\"36\" y=\"183\" font-size=\"17\" fill=\"var(--text)\">X(f) = ∫ x(t) e⁻²πⁱᶠᵗ dt</text>\n    <text x=\"36\" y=\"206\" font-size=\"11\" fill=\"var(--secondary)\">Complex output: strength and phase at each f</text>\n  </g>\n  <g id=\"derive\">\n    <rect x=\"20\" y=\"233\" width=\"380\" height=\"75\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"258\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Why this formula?</text>\n    <text x=\"36\" y=\"282\" font-size=\"12\" fill=\"var(--text)\">Compare the signal with each candidate wave,</text>\n    <text x=\"36\" y=\"299\" font-size=\"12\" fill=\"var(--text)\">then add the match over all time.</text>\n  </g>\n  <g id=\"uses\">\n    <rect x=\"20\" y=\"320\" width=\"380\" height=\"72\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"36\" y=\"344\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Where it’s used</text>\n    <text x=\"36\" y=\"367\" font-size=\"12\" fill=\"var(--text)\">Audio • image processing • communications</text>\n    <text x=\"36\" y=\"384\" font-size=\"12\" fill=\"var(--text)\">Medical imaging • vibration analysis</text>\n  </g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 15203,
+      "index" : 2,
+      "raw" : "say(\"The formula comes from asking: how much of each frequency is in the signal? Multiply by a matching rotating wave, then integrate across time. Matching frequencies add up; mismatched ones mostly cancel.\")"
+    },
+    {
+      "arrivedMS" : 15367,
+      "index" : 3,
+      "raw" : "highlight(on: \"fourier\", at: \"#formula\")"
+    },
+    {
+      "arrivedMS" : 16034,
+      "index" : 4,
+      "raw" : "say(\"That rotating wave is written with a complex exponential. Its real and imaginary parts track cosine and sine, so the result records both the amount and the phase of each frequency.\")"
+    },
+    {
+      "arrivedMS" : 16239,
+      "index" : 5,
+      "raw" : "highlight(on: \"fourier\", at: \"#derive\")"
+    },
+    {
+      "arrivedMS" : 16513,
+      "index" : 6,
+      "raw" : "say(\"The inverse transform combines those frequency ingredients to rebuild the original wave.\")"
+    },
+    {
+      "arrivedMS" : 17065,
+      "index" : 7,
+      "raw" : "say(\"That’s useful for spotting or changing sound frequencies, compressing images, carrying data over radio, reconstructing MRI scans, and finding faults in vibrating machines.\")"
+    },
+    {
+      "arrivedMS" : 17276,
+      "index" : 8,
+      "raw" : "highlight(on: \"fourier\", at: \"#uses\")"
+    }
+  ],
+  "taskId" : "23",
+  "taskTitle" : "Fourier transform",
+  "totalMS" : 17432,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9558,
+    "outputTokens" : 878,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "A signal’s frequency recipe"
+}

@@ -1,0 +1,64 @@
+{
+  "blocks" : [
+    "say(\"Use one cup of coarsely ground coffee for four cups of cold water.\")\nhtml(\"coldbrew\", \"\"\"\n<style>\n.title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n.step { background: var(--tint); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }\n</style>\n<p class=\"title\">Cold brew</p>\n<div class=\"step\" id=\"mix\">1. Stir coarse grounds into cold water</div>\n<div class=\"step\" id=\"steep\">2. Cover and steep 12–18 hours in the fridge</div>\n<div class=\"step\" id=\"strain\">3. Strain through a fine sieve or coffee filter</div>\n<div class=\"step\" id=\"serve\">4. Pour over ice; dilute to taste with water or milk</div>\n\"\"\")\nhighlight(on: \"coldbrew\", at: \"#mix\")\nsay(\"Cover it and let it steep in the fridge overnight.\")\nhighlight(on: \"coldbrew\", at: \"#steep\")\nsay(\"Strain it, then serve over ice and dilute to taste.\")\nhighlight(on: \"coldbrew\", at: \"#strain\")\nhighlight(on: \"coldbrew\", at: \"#serve\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1790,
+  "format" : "html-whole",
+  "fullText" : "Easy overnight steep.\n\n```oko\nsay(\"Use one cup of coarsely ground coffee for four cups of cold water.\")\nhtml(\"coldbrew\", \"\"\"\n<style>\n.title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n.step { background: var(--tint); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }\n</style>\n<p class=\"title\">Cold brew</p>\n<div class=\"step\" id=\"mix\">1. Stir coarse grounds into cold water</div>\n<div class=\"step\" id=\"steep\">2. Cover and steep 12–18 hours in the fridge</div>\n<div class=\"step\" id=\"strain\">3. Strain through a fine sieve or coffee filter</div>\n<div class=\"step\" id=\"serve\">4. Pour over ice; dilute to taste with water or milk</div>\n\"\"\")\nhighlight(on: \"coldbrew\", at: \"#mix\")\nsay(\"Cover it and let it steep in the fridge overnight.\")\nhighlight(on: \"coldbrew\", at: \"#steep\")\nsay(\"Strain it, then serve over ice and dilute to taste.\")\nhighlight(on: \"coldbrew\", at: \"#strain\")\nhighlight(on: \"coldbrew\", at: \"#serve\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 2000,
+      "index" : 0,
+      "raw" : "say(\"Use one cup of coarsely ground coffee for four cups of cold water.\")"
+    },
+    {
+      "arrivedMS" : 5449,
+      "index" : 1,
+      "raw" : "html(\"coldbrew\", \"\"\"\n<style>\n.title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n.step { background: var(--tint); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }\n</style>\n<p class=\"title\">Cold brew</p>\n<div class=\"step\" id=\"mix\">1. Stir coarse grounds into cold water</div>\n<div class=\"step\" id=\"steep\">2. Cover and steep 12–18 hours in the fridge</div>\n<div class=\"step\" id=\"strain\">3. Strain through a fine sieve or coffee filter</div>\n<div class=\"step\" id=\"serve\">4. Pour over ice; dilute to taste with water or milk</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 5596,
+      "index" : 2,
+      "raw" : "highlight(on: \"coldbrew\", at: \"#mix\")"
+    },
+    {
+      "arrivedMS" : 5738,
+      "index" : 3,
+      "raw" : "say(\"Cover it and let it steep in the fridge overnight.\")"
+    },
+    {
+      "arrivedMS" : 5888,
+      "index" : 4,
+      "raw" : "highlight(on: \"coldbrew\", at: \"#steep\")"
+    },
+    {
+      "arrivedMS" : 6216,
+      "index" : 5,
+      "raw" : "say(\"Strain it, then serve over ice and dilute to taste.\")"
+    },
+    {
+      "arrivedMS" : 6354,
+      "index" : 6,
+      "raw" : "highlight(on: \"coldbrew\", at: \"#strain\")"
+    },
+    {
+      "arrivedMS" : 6580,
+      "index" : 7,
+      "raw" : "highlight(on: \"coldbrew\", at: \"#serve\")"
+    }
+  ],
+  "taskId" : "04",
+  "taskTitle" : "Steps",
+  "totalMS" : 6742,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 9404,
+    "outputTokens" : 283,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Easy overnight steep."
+}

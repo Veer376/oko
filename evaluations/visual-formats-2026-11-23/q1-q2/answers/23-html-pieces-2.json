@@ -1,0 +1,59 @@
+{
+  "blocks" : [
+    "say(\"A Fourier transform asks how much of each pure wave is hiding inside a signal.\")\nhtml(\"fourier\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 650; margin: 0 0 10px; }\n  .card { border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; margin: 8px 0; }\n  .eq { font-family: ui-monospace, monospace; font-size: 15px; text-align: center; padding: 10px 4px; }\n  .muted { color: var(--secondary); margin-top: 5px; }\n</style>\n<p class=\"title\">From wave to spectrum</p>\n<div class=\"card\" id=\"wave\">A signal is a changing value: sound pressure, light, voltage, or something else.</div>\n<div class=\"card\" id=\"probe\">Imagine testing one frequency at a time with a matching sine wave. Multiply the signal by it, then add over time. Matching rhythm adds up; mismatched rhythms mostly cancel.</div>\n<div class=\"card\" id=\"formula\"><div class=\"eq\">X(f) = ∫ x(t) e<sup>−i2πft</sup> dt</div><div class=\"muted\">The complex wave is a compact sine-and-cosine probe. The result X(f) gives that frequency’s strength and phase.</div></div>\n\"\"\")\nsay(\"The integral is the continuous version of adding up all those tiny comparisons.\")\nadd(\"fourier\", \"\"\"<div class=\"card\" id=\"inverse\"><div class=\"eq\">x(t) = ∫ X(f) e<sup>i2πft</sup> df</div><div class=\"muted\">The inverse transform rebuilds the original signal by adding its frequency waves back together.</div></div>\"\"\")\nsay(\"In practice, Fourier analysis helps inspect and manipulate sound, images, radio signals, and measurements.\")\nadd(\"fourier\", \"\"\"<div class=\"card\" id=\"uses\"><b>Everyday uses</b><br>Audio: equalizers and noise reduction<br>Images: compression and blur detection<br>Radio and Wi‑Fi: separating channels<br>Science: spotting cycles in data</div>\"\"\")\nring(on: \"fourier\", at: \"#formula\", label: \"The transform\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1959,
+  "format" : "html-pieces",
+  "fullText" : "A signal’s frequency recipe.\n\n```oko\nsay(\"A Fourier transform asks how much of each pure wave is hiding inside a signal.\")\nhtml(\"fourier\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 650; margin: 0 0 10px; }\n  .card { border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; margin: 8px 0; }\n  .eq { font-family: ui-monospace, monospace; font-size: 15px; text-align: center; padding: 10px 4px; }\n  .muted { color: var(--secondary); margin-top: 5px; }\n</style>\n<p class=\"title\">From wave to spectrum</p>\n<div class=\"card\" id=\"wave\">A signal is a changing value: sound pressure, light, voltage, or something else.</div>\n<div class=\"card\" id=\"probe\">Imagine testing one frequency at a time with a matching sine wave. Multiply the signal by it, then add over time. Matching rhythm adds up; mismatched rhythms mostly cancel.</div>\n<div class=\"card\" id=\"formula\"><div class=\"eq\">X(f) = ∫ x(t) e<sup>−i2πft</sup> dt</div><div class=\"muted\">The complex wave is a compact sine-and-cosine probe. The result X(f) gives that frequency’s strength and phase.</div></div>\n\"\"\")\nsay(\"The integral is the continuous version of adding up all those tiny comparisons.\")\nadd(\"fourier\", \"\"\"<div class=\"card\" id=\"inverse\"><div class=\"eq\">x(t) = ∫ X(f) e<sup>i2πft</sup> df</div><div class=\"muted\">The inverse transform rebuilds the original signal by adding its frequency waves back together.</div></div>\"\"\")\nsay(\"In practice, Fourier analysis helps inspect and manipulate sound, images, radio signals, and measurements.\")\nadd(\"fourier\", \"\"\"<div class=\"card\" id=\"uses\"><b>Everyday uses</b><br>Audio: equalizers and noise reduction<br>Images: compression and blur detection<br>Radio and Wi‑Fi: separating channels<br>Science: spotting cycles in data</div>\"\"\")\nring(on: \"fourier\", at: \"#formula\", label: \"The transform\")\n```\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 2283,
+      "index" : 0,
+      "raw" : "say(\"A Fourier transform asks how much of each pure wave is hiding inside a signal.\")"
+    },
+    {
+      "arrivedMS" : 7635,
+      "index" : 1,
+      "raw" : "html(\"fourier\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 650; margin: 0 0 10px; }\n  .card { border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; margin: 8px 0; }\n  .eq { font-family: ui-monospace, monospace; font-size: 15px; text-align: center; padding: 10px 4px; }\n  .muted { color: var(--secondary); margin-top: 5px; }\n</style>\n<p class=\"title\">From wave to spectrum</p>\n<div class=\"card\" id=\"wave\">A signal is a changing value: sound pressure, light, voltage, or something else.</div>\n<div class=\"card\" id=\"probe\">Imagine testing one frequency at a time with a matching sine wave. Multiply the signal by it, then add over time. Matching rhythm adds up; mismatched rhythms mostly cancel.</div>\n<div class=\"card\" id=\"formula\"><div class=\"eq\">X(f) = ∫ x(t) e<sup>−i2πft</sup> dt</div><div class=\"muted\">The complex wave is a compact sine-and-cosine probe. The result X(f) gives that frequency’s strength and phase.</div></div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 7988,
+      "index" : 2,
+      "raw" : "say(\"The integral is the continuous version of adding up all those tiny comparisons.\")"
+    },
+    {
+      "arrivedMS" : 9590,
+      "index" : 3,
+      "raw" : "add(\"fourier\", \"\"\"<div class=\"card\" id=\"inverse\"><div class=\"eq\">x(t) = ∫ X(f) e<sup>i2πft</sup> df</div><div class=\"muted\">The inverse transform rebuilds the original signal by adding its frequency waves back together.</div></div>\"\"\")"
+    },
+    {
+      "arrivedMS" : 10008,
+      "index" : 4,
+      "raw" : "say(\"In practice, Fourier analysis helps inspect and manipulate sound, images, radio signals, and measurements.\")"
+    },
+    {
+      "arrivedMS" : 11244,
+      "index" : 5,
+      "raw" : "add(\"fourier\", \"\"\"<div class=\"card\" id=\"uses\"><b>Everyday uses</b><br>Audio: equalizers and noise reduction<br>Images: compression and blur detection<br>Radio and Wi‑Fi: separating channels<br>Science: spotting cycles in data</div>\"\"\")"
+    },
+    {
+      "arrivedMS" : 11492,
+      "index" : 6,
+      "raw" : "ring(on: \"fourier\", at: \"#formula\", label: \"The transform\")"
+    }
+  ],
+  "taskId" : "23",
+  "taskTitle" : "Fourier transform",
+  "totalMS" : 11758,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9440,
+    "outputTokens" : 523,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "A signal’s frequency recipe."
+}

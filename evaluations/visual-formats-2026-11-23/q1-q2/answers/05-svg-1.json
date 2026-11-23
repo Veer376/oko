@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1743,
+  "format" : "svg",
+  "fullText" : "**MacBook Pro.**\n\nFor frequent or demanding video editing, its M4 Pro, stronger GPU, extra memory, and fan cooling make it the better fit for sustained workloads. The Air is a good pick for lighter edits and saving $1,000; it’s fanless, so long, intensive exports may take longer.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "05",
+  "taskTitle" : "A comparison",
+  "totalMS" : 3211,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9652,
+    "outputTokens" : 70,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "**MacBook Pro.**\n\nFor frequent or demanding video editing, its M4 Pro, stronger GPU, extra memory, and fan cooling make it the better fit for sustained workloads. The Air is a good pick for lighter edits and saving $1,000; it’s fanless, so long, intensive exports may take longer."
+}

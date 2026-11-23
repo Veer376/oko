@@ -1,0 +1,21 @@
+{
+  "id": "48",
+  "title": "How a bill becomes law",
+  "say": "How does a bill become a law in the US?",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "connections"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A flowchart from introduction through committee, the House vote and the Senate vote, a conference if the two versions differ, then the President. It has decision points (passes or fails, signs or vetoes) and the loop for a veto override by two-thirds of both chambers. Labels don't collide, and the loop arrow doesn't cut through boxes.",
+  "point_at": [
+    "the veto",
+    "the two-thirds override"
+  ],
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

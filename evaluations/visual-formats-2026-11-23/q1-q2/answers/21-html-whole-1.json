@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"An atom has a tiny, dense center called the nucleus.\")\nhtml(\"atom\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }\n  .diagram { position: relative; height: 190px; margin: 8px 10px 14px; }\n  .orbit { position: absolute; left: 92px; top: 10px; width: 180px; height: 150px; border: 2px solid var(--line); border-radius: 50%; }\n  .nucleus { position: absolute; left: 145px; top: 62px; width: 76px; height: 54px; border-radius: 50%; background: var(--tint); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3px; padding: 4px; box-sizing: border-box; }\n  .p, .n { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; }\n  .p { background: var(--error); color: white; }\n  .n { background: var(--secondary); color: white; }\n  .e { position: absolute; left: 273px; top: 77px; width: 22px; height: 22px; border-radius: 50%; background: var(--success); color: white; display: grid; place-items: center; font-weight: 700; }\n  .key { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\n  .item { background: var(--tint); border-radius: 9px; padding: 9px 10px; }\n  .item b { display: block; margin-bottom: 3px; }\n  .note { color: var(--secondary); margin-top: 10px; font-size: 12px; }\n</style>\n<div class=\"title\">A simple atom model</div>\n<div class=\"diagram\">\n  <div class=\"orbit\"></div>\n  <div class=\"nucleus\"><span class=\"p\">p⁺</span><span class=\"n\">n⁰</span><span class=\"p\">p⁺</span><span class=\"n\">n⁰</span></div>\n  <div class=\"e\">e⁻</div>\n</div>\n<div class=\"key\">\n  <div class=\"item\" id=\"protons\"><b>Protons</b>Positive; in the nucleus.</div>\n  <div class=\"item\" id=\"neutrons\"><b>Neutrons</b>No charge; in the nucleus.</div>\n  <div class=\"item\" id=\"electrons\"><b>Electrons</b>Negative; found around the nucleus.</div>\n  <div class=\"item\" id=\"nucleus\"><b>Nucleus</b>Contains nearly all the atom’s mass.</div>\n</div>\n<div class=\"note\">The drawing is simplified and not to scale. Electrons don’t travel in neat little planet-like paths.</div>\n\"\"\")\nsay(\"The nucleus contains protons, which are positive, and neutrons, which have no charge.\")\nhighlight(on: \"atom\", at: \"#protons\", label: \"Positive\")\nhighlight(on: \"atom\", at: \"#neutrons\", label: \"Neutral\")\nsay(\"Electrons are negative and occupy the space around the nucleus.\")\nhighlight(on: \"atom\", at: \"#electrons\", label: \"Negative\")\nsay(\"This sketch is simplified; atoms are mostly space, and electrons don’t follow little planet-like tracks.\")\nring(on: \"atom\", at: \"#nucleus\", label: \"Dense center\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2261,
+  "format" : "html-whole",
+  "fullText" : "Atoms have a tiny, dense nucleus.\n\n```oko\nsay(\"An atom has a tiny, dense center called the nucleus.\")\nhtml(\"atom\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }\n  .diagram { position: relative; height: 190px; margin: 8px 10px 14px; }\n  .orbit { position: absolute; left: 92px; top: 10px; width: 180px; height: 150px; border: 2px solid var(--line); border-radius: 50%; }\n  .nucleus { position: absolute; left: 145px; top: 62px; width: 76px; height: 54px; border-radius: 50%; background: var(--tint); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3px; padding: 4px; box-sizing: border-box; }\n  .p, .n { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; }\n  .p { background: var(--error); color: white; }\n  .n { background: var(--secondary); color: white; }\n  .e { position: absolute; left: 273px; top: 77px; width: 22px; height: 22px; border-radius: 50%; background: var(--success); color: white; display: grid; place-items: center; font-weight: 700; }\n  .key { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\n  .item { background: var(--tint); border-radius: 9px; padding: 9px 10px; }\n  .item b { display: block; margin-bottom: 3px; }\n  .note { color: var(--secondary); margin-top: 10px; font-size: 12px; }\n</style>\n<div class=\"title\">A simple atom model</div>\n<div class=\"diagram\">\n  <div class=\"orbit\"></div>\n  <div class=\"nucleus\"><span class=\"p\">p⁺</span><span class=\"n\">n⁰</span><span class=\"p\">p⁺</span><span class=\"n\">n⁰</span></div>\n  <div class=\"e\">e⁻</div>\n</div>\n<div class=\"key\">\n  <div class=\"item\" id=\"protons\"><b>Protons</b>Positive; in the nucleus.</div>\n  <div class=\"item\" id=\"neutrons\"><b>Neutrons</b>No charge; in the nucleus.</div>\n  <div class=\"item\" id=\"electrons\"><b>Electrons</b>Negative; found around the nucleus.</div>\n  <div class=\"item\" id=\"nucleus\"><b>Nucleus</b>Contains nearly all the atom’s mass.</div>\n</div>\n<div class=\"note\">The drawing is simplified and not to scale. Electrons don’t travel in neat little planet-like paths.</div>\n\"\"\")\nsay(\"The nucleus contains protons, which are positive, and neutrons, which have no charge.\")\nhighlight(on: \"atom\", at: \"#protons\", label: \"Positive\")\nhighlight(on: \"atom\", at: \"#neutrons\", label: \"Neutral\")\nsay(\"Electrons are negative and occupy the space around the nucleus.\")\nhighlight(on: \"atom\", at: \"#electrons\", label: \"Negative\")\nsay(\"This sketch is simplified; atoms are mostly space, and electrons don’t follow little planet-like tracks.\")\nring(on: \"atom\", at: \"#nucleus\", label: \"Dense center\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 2637,
+      "index" : 0,
+      "raw" : "say(\"An atom has a tiny, dense center called the nucleus.\")"
+    },
+    {
+      "arrivedMS" : 14961,
+      "index" : 1,
+      "raw" : "html(\"atom\", \"\"\"\n<style>\n  .title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }\n  .diagram { position: relative; height: 190px; margin: 8px 10px 14px; }\n  .orbit { position: absolute; left: 92px; top: 10px; width: 180px; height: 150px; border: 2px solid var(--line); border-radius: 50%; }\n  .nucleus { position: absolute; left: 145px; top: 62px; width: 76px; height: 54px; border-radius: 50%; background: var(--tint); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3px; padding: 4px; box-sizing: border-box; }\n  .p, .n { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; }\n  .p { background: var(--error); color: white; }\n  .n { background: var(--secondary); color: white; }\n  .e { position: absolute; left: 273px; top: 77px; width: 22px; height: 22px; border-radius: 50%; background: var(--success); color: white; display: grid; place-items: center; font-weight: 700; }\n  .key { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\n  .item { background: var(--tint); border-radius: 9px; padding: 9px 10px; }\n  .item b { display: block; margin-bottom: 3px; }\n  .note { color: var(--secondary); margin-top: 10px; font-size: 12px; }\n</style>\n<div class=\"title\">A simple atom model</div>\n<div class=\"diagram\">\n  <div class=\"orbit\"></div>\n  <div class=\"nucleus\"><span class=\"p\">p⁺</span><span class=\"n\">n⁰</span><span class=\"p\">p⁺</span><span class=\"n\">n⁰</span></div>\n  <div class=\"e\">e⁻</div>\n</div>\n<div class=\"key\">\n  <div class=\"item\" id=\"protons\"><b>Protons</b>Positive; in the nucleus.</div>\n  <div class=\"item\" id=\"neutrons\"><b>Neutrons</b>No charge; in the nucleus.</div>\n  <div class=\"item\" id=\"electrons\"><b>Electrons</b>Negative; found around the nucleus.</div>\n  <div class=\"item\" id=\"nucleus\"><b>Nucleus</b>Contains nearly all the atom’s mass.</div>\n</div>\n<div class=\"note\">The drawing is simplified and not to scale. Electrons don’t travel in neat little planet-like paths.</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 16263,
+      "index" : 2,
+      "raw" : "say(\"The nucleus contains protons, which are positive, and neutrons, which have no charge.\")"
+    },
+    {
+      "arrivedMS" : 16267,
+      "index" : 3,
+      "raw" : "highlight(on: \"atom\", at: \"#protons\", label: \"Positive\")"
+    },
+    {
+      "arrivedMS" : 16329,
+      "index" : 4,
+      "raw" : "highlight(on: \"atom\", at: \"#neutrons\", label: \"Neutral\")"
+    },
+    {
+      "arrivedMS" : 16331,
+      "index" : 5,
+      "raw" : "say(\"Electrons are negative and occupy the space around the nucleus.\")"
+    },
+    {
+      "arrivedMS" : 16333,
+      "index" : 6,
+      "raw" : "highlight(on: \"atom\", at: \"#electrons\", label: \"Negative\")"
+    },
+    {
+      "arrivedMS" : 16336,
+      "index" : 7,
+      "raw" : "say(\"This sketch is simplified; atoms are mostly space, and electrons don’t follow little planet-like tracks.\")"
+    },
+    {
+      "arrivedMS" : 16339,
+      "index" : 8,
+      "raw" : "ring(on: \"atom\", at: \"#nucleus\", label: \"Dense center\")"
+    }
+  ],
+  "taskId" : "21",
+  "taskTitle" : "Structure of an atom",
+  "totalMS" : 16674,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9425,
+    "outputTokens" : 836,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Atoms have a tiny, dense nucleus."
+}

@@ -1,0 +1,24 @@
+{
+  "id": "33",
+  "title": "Two equations",
+  "say": "Solve 2x + y = 7 and x − y = 2, and show me what the answer means on a graph.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "words",
+    "numbers"
+  ],
+  "panels": 2,
+  "links": [
+    "the step x = 3, y = 1 → the point where the two lines cross"
+  ],
+  "good_answer": "A card with the steps (add the equations, 3x = 9, so x = 3, then y = 1) and a graph of both lines crossing at (3, 1). The last step is arrowed to the crossing point while it says that point is the answer.",
+  "point_at": [
+    "3x = 9",
+    "(3, 1)"
+  ],
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

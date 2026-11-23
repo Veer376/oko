@@ -1,0 +1,17 @@
+{
+  "id": "17",
+  "title": "How HTML renders",
+  "say": "Explain how HTML gets rendered on the screen.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "connections",
+    "words"
+  ],
+  "good_answer": "A clear step-by-step pipeline (HTML bytes -> DOM tree + CSSOM -> Render Tree -> Layout -> Paint & Composite), with each stage explained as it appears.",
+  "used_in": [
+    "Q1",
+    "Q2"
+  ],
+  "how_often": null
+}

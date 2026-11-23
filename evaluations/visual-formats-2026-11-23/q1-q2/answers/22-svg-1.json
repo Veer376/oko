@@ -1,0 +1,64 @@
+{
+  "blocks" : [
+    "say(\"First, split twenty-eight into twenty plus eight.\")\ntext(x: 640, y: 340, text: \"347 × 28 = 347 × 20 + 347 × 8\")\nsay(\"347 times 20 is 6,940.\")\ntext(x: 640, y: 385, text: \"347 × 20 = 6,940\")\nsay(\"347 times 8 is 2,776.\")\ntext(x: 640, y: 430, text: \"347 × 8 = 2,776\")\nsay(\"Add those partial products: 6,940 plus 2,776 equals 9,716.\")\ntext(x: 640, y: 475, text: \"6,940 + 2,776 = 9,716\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1540,
+  "format" : "svg",
+  "fullText" : "Let’s multiply by place value.\n\n```oko\nsay(\"First, split twenty-eight into twenty plus eight.\")\ntext(x: 640, y: 340, text: \"347 × 28 = 347 × 20 + 347 × 8\")\nsay(\"347 times 20 is 6,940.\")\ntext(x: 640, y: 385, text: \"347 × 20 = 6,940\")\nsay(\"347 times 8 is 2,776.\")\ntext(x: 640, y: 430, text: \"347 × 8 = 2,776\")\nsay(\"Add those partial products: 6,940 plus 2,776 equals 9,716.\")\ntext(x: 640, y: 475, text: \"6,940 + 2,776 = 9,716\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 2008,
+      "index" : 0,
+      "raw" : "say(\"First, split twenty-eight into twenty plus eight.\")"
+    },
+    {
+      "arrivedMS" : 2499,
+      "index" : 1,
+      "raw" : "text(x: 640, y: 340, text: \"347 × 28 = 347 × 20 + 347 × 8\")"
+    },
+    {
+      "arrivedMS" : 2674,
+      "index" : 2,
+      "raw" : "say(\"347 times 20 is 6,940.\")"
+    },
+    {
+      "arrivedMS" : 3108,
+      "index" : 3,
+      "raw" : "text(x: 640, y: 385, text: \"347 × 20 = 6,940\")"
+    },
+    {
+      "arrivedMS" : 3297,
+      "index" : 4,
+      "raw" : "say(\"347 times 8 is 2,776.\")"
+    },
+    {
+      "arrivedMS" : 3620,
+      "index" : 5,
+      "raw" : "text(x: 640, y: 430, text: \"347 × 8 = 2,776\")"
+    },
+    {
+      "arrivedMS" : 3783,
+      "index" : 6,
+      "raw" : "say(\"Add those partial products: 6,940 plus 2,776 equals 9,716.\")"
+    },
+    {
+      "arrivedMS" : 4386,
+      "index" : 7,
+      "raw" : "text(x: 640, y: 475, text: \"6,940 + 2,776 = 9,716\")"
+    }
+  ],
+  "taskId" : "22",
+  "taskTitle" : "Step-by-step arithmetic",
+  "totalMS" : 4706,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9548,
+    "outputTokens" : 180,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Let’s multiply by place value."
+}

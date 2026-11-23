@@ -1,0 +1,45 @@
+{
+  "answerText" : "Saturday.",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1494,
+      "text" : "Saturday",
+      "type" : "text"
+    },
+    {
+      "ms" : 1494,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 1661,
+      "text" : "Saturday.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1494,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7040,
+      "inputTokens" : 8489,
+      "outputTokens" : 6,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-gaps-mermaid-terra",
+  "task" : "15",
+  "totalMS" : 1661,
+  "usage" : {
+    "cachedInputTokens" : 7040,
+    "inputTokens" : 8489,
+    "outputTokens" : 6,
+    "reasoningTokens" : 0
+  }
+}

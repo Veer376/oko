@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1533,
+  "format" : "html-whole",
+  "fullText" : "MacBook Pro for editing.\n\nThe M4 Pro’s stronger GPU, extra memory, and fan cooling make it the better fit for long or demanding video projects. The Air is a good value for lighter edits and occasional work, but it may slow down during sustained heavy exports; you’d save $1,000.",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+
+  ],
+  "taskId" : "05",
+  "taskTitle" : "A comparison",
+  "totalMS" : 2972,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9519,
+    "outputTokens" : 67,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "MacBook Pro for editing.\n\nThe M4 Pro’s stronger GPU, extra memory, and fan cooling make it the better fit for long or demanding video projects. The Air is a good value for lighter edits and occasional work, but it may slow down during sustained heavy exports; you’d save $1,000."
+}

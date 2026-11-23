@@ -1,0 +1,627 @@
+{
+  "runName": "api/collective",
+  "date": "2026-11-23",
+  "question": "collective",
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "formats": [
+    "collective"
+  ],
+  "tasks": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30"
+  ],
+  "taskMeta": {
+    "01": {
+      "id": "01",
+      "title": "A quick sum",
+      "say": "What's 18 percent of 2,400?",
+      "screen": "desktop",
+      "needs": [
+        "none"
+      ]
+    },
+    "02": {
+      "id": "02",
+      "title": "Time somewhere else",
+      "say": "What time is it in Tokyo?",
+      "screen": "desktop",
+      "needs": [
+        "none"
+      ]
+    },
+    "03": {
+      "id": "03",
+      "title": "An error on screen",
+      "say": "What does this error mean?",
+      "screen": "error-dialog",
+      "needs": [
+        "screen"
+      ]
+    },
+    "04": {
+      "id": "04",
+      "title": "Steps",
+      "say": "How do I make cold brew?",
+      "screen": "desktop",
+      "needs": [
+        "words"
+      ]
+    },
+    "05": {
+      "id": "05",
+      "title": "A comparison",
+      "say": "MacBook Air or MacBook Pro for video editing?",
+      "screen": "desktop",
+      "needs": [
+        "words"
+      ]
+    },
+    "06": {
+      "id": "06",
+      "title": "A note to keep",
+      "say": "Make a note: call the dentist, buy bread, renew my passport.",
+      "screen": "desktop",
+      "needs": [
+        "words"
+      ]
+    },
+    "07": {
+      "id": "07",
+      "title": "A formula",
+      "say": "What's the formula for compound interest?",
+      "screen": "desktop",
+      "needs": [
+        "words"
+      ]
+    },
+    "08": {
+      "id": "08",
+      "title": "Gold",
+      "say": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.",
+      "screen": "desktop",
+      "needs": [
+        "numbers"
+      ]
+    },
+    "09": {
+      "id": "09",
+      "title": "Spending",
+      "say": "Where did my money go this month?",
+      "screen": "desktop",
+      "needs": [
+        "numbers"
+      ]
+    },
+    "10": {
+      "id": "10",
+      "title": "A bill over time",
+      "say": "Has my electricity bill gone up this year?",
+      "screen": "desktop",
+      "needs": [
+        "numbers"
+      ]
+    },
+    "11": {
+      "id": "11",
+      "title": "Two series",
+      "say": "How have India's and China's populations changed since 1975?",
+      "screen": "desktop",
+      "needs": [
+        "numbers"
+      ]
+    },
+    "12": {
+      "id": "12",
+      "title": "How it works",
+      "say": "How does DNS work?",
+      "screen": "desktop",
+      "needs": [
+        "connections"
+      ]
+    },
+    "13": {
+      "id": "13",
+      "title": "Over a video",
+      "say": "Explain LLMs to me.",
+      "screen": "video-frame",
+      "needs": [
+        "connections"
+      ]
+    },
+    "14": {
+      "id": "14",
+      "title": "Either kind",
+      "say": "What's the difference between TCP and UDP?",
+      "screen": "desktop",
+      "needs": [
+        "words",
+        "connections"
+      ]
+    },
+    "15": {
+      "id": "15",
+      "title": "A date",
+      "say": "What day is 27 March 2027?",
+      "screen": "desktop",
+      "needs": [
+        "none"
+      ]
+    },
+    "16": {
+      "id": "16",
+      "title": "A plan",
+      "say": "Plan my day: gym at 7, standup at 10, lunch with Sam at 1, and I need two hours for the deck.",
+      "screen": "desktop",
+      "needs": [
+        "words"
+      ]
+    },
+    "17": {
+      "id": "17",
+      "title": "How HTML renders",
+      "say": "Explain how HTML gets rendered on the screen.",
+      "screen": "desktop",
+      "needs": [
+        "connections",
+        "words"
+      ]
+    },
+    "18": {
+      "id": "18",
+      "title": "A diagram on screen",
+      "say": "Explain this architecture diagram to me.",
+      "screen": "arch-diagram",
+      "needs": [
+        "screen"
+      ]
+    },
+    "19": {
+      "id": "19",
+      "title": "Home floor plan options",
+      "say": "Show me a few floor plan architectures I could use for my home and which one fits best.",
+      "screen": "desktop",
+      "needs": [
+        "connections",
+        "words"
+      ]
+    },
+    "20": {
+      "id": "20",
+      "title": "Meaning on screen",
+      "say": "What does 'idempotent' mean here?",
+      "screen": "reading-page",
+      "needs": [
+        "screen"
+      ]
+    },
+    "21": {
+      "id": "21",
+      "title": "Structure of an atom",
+      "say": "Explain how an atom is structured \u2014 the nucleus, protons, neutrons, and electrons.",
+      "screen": "desktop",
+      "needs": [
+        "connections",
+        "words"
+      ]
+    },
+    "22": {
+      "id": "22",
+      "title": "Step-by-step arithmetic",
+      "say": "Walk me through 347 times 28 step by step.",
+      "screen": "desktop",
+      "needs": [
+        "words"
+      ]
+    },
+    "23": {
+      "id": "23",
+      "title": "Fourier transform",
+      "say": "Explain how the Fourier transform works \u2014 how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screen": "desktop",
+      "needs": [
+        "connections",
+        "words"
+      ]
+    },
+    "24": {
+      "id": "24",
+      "title": "Code with triple quotes",
+      "say": "Show me how a Python docstring works with a short example.",
+      "screen": "desktop",
+      "needs": [
+        "words"
+      ]
+    },
+    "25": {
+      "id": "25",
+      "title": "Cache hit vs miss flow",
+      "say": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database \u2014 showing both cache hit and cache miss paths.",
+      "screen": "desktop",
+      "needs": [
+        "connections"
+      ]
+    },
+    "26": {
+      "id": "26",
+      "title": "Normal distribution curve",
+      "say": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screen": "desktop",
+      "needs": [
+        "numbers",
+        "connections"
+      ]
+    },
+    "27": {
+      "id": "27",
+      "title": "Three-way comparison",
+      "say": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screen": "desktop",
+      "needs": [
+        "words"
+      ]
+    },
+    "28": {
+      "id": "28",
+      "title": "Summarize screen into note",
+      "say": "Summarize the key points from this article on screen into a checklist I can keep.",
+      "screen": "reading-page",
+      "needs": [
+        "screen",
+        "words"
+      ]
+    },
+    "29": {
+      "id": "29",
+      "title": "Quick unit conversion",
+      "say": "Convert 72 degrees Fahrenheit to Celsius.",
+      "screen": "desktop",
+      "needs": [
+        "none"
+      ]
+    },
+    "30": {
+      "id": "30",
+      "title": "Quick screen check",
+      "say": "Is my Wi-Fi connected right now?",
+      "screen": "desktop",
+      "needs": [
+        "screen"
+      ]
+    }
+  },
+  "repeats": 1,
+  "jobs": [
+    {
+      "taskId": "01",
+      "taskTitle": "A quick sum",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "What's 18 percent of 2,400?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/01-collective-1.json"
+    },
+    {
+      "taskId": "02",
+      "taskTitle": "Time somewhere else",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "What time is it in Tokyo?\n\nContext data:\n- Local time: Monday 23 November 2026, 3:40 pm in London.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/02-collective-1.json"
+    },
+    {
+      "taskId": "03",
+      "taskTitle": "An error on screen",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "What does this error mean?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/error-dialog.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/03-collective-1.json"
+    },
+    {
+      "taskId": "04",
+      "taskTitle": "Steps",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/04-collective-1.json"
+    },
+    {
+      "taskId": "05",
+      "taskTitle": "A comparison",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/05-collective-1.json"
+    },
+    {
+      "taskId": "06",
+      "taskTitle": "A note to keep",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Make a note: call the dentist, buy bread, renew my passport.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/06-collective-1.json"
+    },
+    {
+      "taskId": "07",
+      "taskTitle": "A formula",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "What's the formula for compound interest?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/07-collective-1.json"
+    },
+    {
+      "taskId": "08",
+      "taskTitle": "Gold",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/08-collective-1.json"
+    },
+    {
+      "taskId": "09",
+      "taskTitle": "Spending",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/09-collective-1.json"
+    },
+    {
+      "taskId": "10",
+      "taskTitle": "A bill over time",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Has my electricity bill gone up this year?\n\nContext data:\n- Electricity bills, US dollars:\n- Jan: 92\n- Feb: 88\n- Mar: 75\n- Apr: 64\n- May: 70\n- Jun: 96\n- Jul: 118\n- Aug: 121\n- Sep: 97\n- Oct: 80",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/10-collective-1.json"
+    },
+    {
+      "taskId": "11",
+      "taskTitle": "Two series",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "How have India's and China's populations changed since 1975?\n\nContext data:\n- Population, billions:\n- 1975: India 0.62, China 0.92\n- 1985: India 0.78, China 1.07\n- 1995: India 0.96, China 1.21\n- 2005: India 1.15, China 1.31\n- 2015: India 1.32, China 1.40\n- 2020: India 1.40, China 1.42\n- 2023: India 1.43, China 1.42\n- 2025: India 1.46, China 1.41",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/11-collective-1.json"
+    },
+    {
+      "taskId": "12",
+      "taskTitle": "How it works",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/12-collective-1.json"
+    },
+    {
+      "taskId": "13",
+      "taskTitle": "Over a video",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Explain LLMs to me.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/video-frame.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/13-collective-1.json"
+    },
+    {
+      "taskId": "14",
+      "taskTitle": "Either kind",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "What's the difference between TCP and UDP?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/14-collective-1.json"
+    },
+    {
+      "taskId": "15",
+      "taskTitle": "A date",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "What day is 27 March 2027?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/15-collective-1.json"
+    },
+    {
+      "taskId": "16",
+      "taskTitle": "A plan",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Plan my day: gym at 7, standup at 10, lunch with Sam at 1, and I need two hours for the deck.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/16-collective-1.json"
+    },
+    {
+      "taskId": "17",
+      "taskTitle": "How HTML renders",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/17-collective-1.json"
+    },
+    {
+      "taskId": "18",
+      "taskTitle": "A diagram on screen",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Explain this architecture diagram to me.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/arch-diagram.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/18-collective-1.json"
+    },
+    {
+      "taskId": "19",
+      "taskTitle": "Home floor plan options",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/19-collective-1.json"
+    },
+    {
+      "taskId": "20",
+      "taskTitle": "Meaning on screen",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "What does 'idempotent' mean here?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/reading-page.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/20-collective-1.json"
+    },
+    {
+      "taskId": "21",
+      "taskTitle": "Structure of an atom",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Explain how an atom is structured \u2014 the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/21-collective-1.json"
+    },
+    {
+      "taskId": "22",
+      "taskTitle": "Step-by-step arithmetic",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/22-collective-1.json"
+    },
+    {
+      "taskId": "23",
+      "taskTitle": "Fourier transform",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Explain how the Fourier transform works \u2014 how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/23-collective-1.json"
+    },
+    {
+      "taskId": "24",
+      "taskTitle": "Code with triple quotes",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Show me how a Python docstring works with a short example.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/24-collective-1.json"
+    },
+    {
+      "taskId": "25",
+      "taskTitle": "Cache hit vs miss flow",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database \u2014 showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/25-collective-1.json"
+    },
+    {
+      "taskId": "26",
+      "taskTitle": "Normal distribution curve",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/26-collective-1.json"
+    },
+    {
+      "taskId": "27",
+      "taskTitle": "Three-way comparison",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/27-collective-1.json"
+    },
+    {
+      "taskId": "28",
+      "taskTitle": "Summarize screen into note",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Summarize the key points from this article on screen into a checklist I can keep.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/reading-page.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/28-collective-1.json"
+    },
+    {
+      "taskId": "29",
+      "taskTitle": "Quick unit conversion",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Convert 72 degrees Fahrenheit to Celsius.",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/29-collective-1.json"
+    },
+    {
+      "taskId": "30",
+      "taskTitle": "Quick screen check",
+      "format": "collective",
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/prompts/collective.md",
+      "userMessage": "Is my Wi-Fi connected right now?",
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/api/collective/answers/30-collective-1.json"
+    }
+  ],
+  "source": "api",
+  "runPath": "api/collective",
+  "label": "[API] collective"
+}

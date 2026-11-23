@@ -1,0 +1,44 @@
+{
+  "blocks" : [
+    "say(\"DNS turns a website name into the numerical address computers use.\")\nsvg(\"dns\", \"\"\"\n<svg viewBox=\"0 0 420 250\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Finding a website</text>\n  <g id=\"name\">\n    <rect x=\"20\" y=\"55\" width=\"110\" height=\"58\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"75\" y=\"80\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">You enter</text>\n    <text x=\"75\" y=\"99\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">example.com</text>\n  </g>\n  <g id=\"lookup\">\n    <rect x=\"155\" y=\"55\" width=\"110\" height=\"58\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"210\" y=\"80\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">DNS looks</text>\n    <text x=\"210\" y=\"99\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">up its address</text>\n  </g>\n  <g id=\"address\">\n    <rect x=\"290\" y=\"55\" width=\"110\" height=\"58\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"345\" y=\"80\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">IP address</text>\n    <text x=\"345\" y=\"99\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">203.0.113.10</text>\n  </g>\n  <path d=\"M130 84 H150 M265 84 H285\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <text x=\"20\" y=\"155\" font-size=\"13\" fill=\"var(--secondary)\">Your browser uses that address to contact the website.</text>\n  <text x=\"20\" y=\"181\" font-size=\"13\" fill=\"var(--secondary)\">Results are often cached, so repeat visits are faster.</text>\n</svg>\n\"\"\")\nsay(\"Your browser then contacts the site at that address. DNS results are often cached, so the lookup may already be saved.\")\nhighlight(on: \"dns\", at: \"#lookup\", label: \"Name to address\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1687,
+  "format" : "svg",
+  "fullText" : "DNS is the internet’s address book.\n\n```oko\nsay(\"DNS turns a website name into the numerical address computers use.\")\nsvg(\"dns\", \"\"\"\n<svg viewBox=\"0 0 420 250\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Finding a website</text>\n  <g id=\"name\">\n    <rect x=\"20\" y=\"55\" width=\"110\" height=\"58\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"75\" y=\"80\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">You enter</text>\n    <text x=\"75\" y=\"99\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">example.com</text>\n  </g>\n  <g id=\"lookup\">\n    <rect x=\"155\" y=\"55\" width=\"110\" height=\"58\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"210\" y=\"80\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">DNS looks</text>\n    <text x=\"210\" y=\"99\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">up its address</text>\n  </g>\n  <g id=\"address\">\n    <rect x=\"290\" y=\"55\" width=\"110\" height=\"58\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"345\" y=\"80\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">IP address</text>\n    <text x=\"345\" y=\"99\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">203.0.113.10</text>\n  </g>\n  <path d=\"M130 84 H150 M265 84 H285\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <text x=\"20\" y=\"155\" font-size=\"13\" fill=\"var(--secondary)\">Your browser uses that address to contact the website.</text>\n  <text x=\"20\" y=\"181\" font-size=\"13\" fill=\"var(--secondary)\">Results are often cached, so repeat visits are faster.</text>\n</svg>\n\"\"\")\nsay(\"Your browser then contacts the site at that address. DNS results are often cached, so the lookup may already be saved.\")\nhighlight(on: \"dns\", at: \"#lookup\", label: \"Name to address\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 2050,
+      "index" : 0,
+      "raw" : "say(\"DNS turns a website name into the numerical address computers use.\")"
+    },
+    {
+      "arrivedMS" : 10632,
+      "index" : 1,
+      "raw" : "svg(\"dns\", \"\"\"\n<svg viewBox=\"0 0 420 250\">\n  <text x=\"20\" y=\"30\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">Finding a website</text>\n  <g id=\"name\">\n    <rect x=\"20\" y=\"55\" width=\"110\" height=\"58\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"75\" y=\"80\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">You enter</text>\n    <text x=\"75\" y=\"99\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">example.com</text>\n  </g>\n  <g id=\"lookup\">\n    <rect x=\"155\" y=\"55\" width=\"110\" height=\"58\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"210\" y=\"80\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">DNS looks</text>\n    <text x=\"210\" y=\"99\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">up its address</text>\n  </g>\n  <g id=\"address\">\n    <rect x=\"290\" y=\"55\" width=\"110\" height=\"58\" rx=\"10\" fill=\"var(--tint)\"/>\n    <text x=\"345\" y=\"80\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">IP address</text>\n    <text x=\"345\" y=\"99\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">203.0.113.10</text>\n  </g>\n  <path d=\"M130 84 H150 M265 84 H285\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  <text x=\"20\" y=\"155\" font-size=\"13\" fill=\"var(--secondary)\">Your browser uses that address to contact the website.</text>\n  <text x=\"20\" y=\"181\" font-size=\"13\" fill=\"var(--secondary)\">Results are often cached, so repeat visits are faster.</text>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 11276,
+      "index" : 2,
+      "raw" : "say(\"Your browser then contacts the site at that address. DNS results are often cached, so the lookup may already be saved.\")"
+    },
+    {
+      "arrivedMS" : 11870,
+      "index" : 3,
+      "raw" : "highlight(on: \"dns\", at: \"#lookup\", label: \"Name to address\")"
+    }
+  ],
+  "taskId" : "12",
+  "taskTitle" : "How it works",
+  "totalMS" : 12147,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9540,
+    "outputTokens" : 552,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "DNS is the internet’s address book."
+}

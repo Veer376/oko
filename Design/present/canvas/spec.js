@@ -1,0 +1,370 @@
+// Statements and the spec they're checked against. No DOM: the renderer, the viewer and
+// check.mjs (node) all import this file.
+//
+//   raw statement ──parseStatement──► { name, args: [{ name, value: { type, value } }] }
+//                 ──validate(spec)──► { call: { name, args: { key: plain value } }, issues, skip }
+//
+// parseStatement is a line-for-line port of Sources/OkoActions/OkoActionParser.swift, so a
+// statement parses here exactly as it does in Oko. fixtures/statements.json pins that down from
+// both sides (check.mjs here, OkoCanvasFixtureTests in Swift).
+
+const isIdentStart = (c) => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c === '_';
+const isDigit = (c) => c >= '0' && c <= '9';
+const isIdentContinue = (c) => isIdentStart(c) || isDigit(c);
+
+class Cursor {
+  constructor(text) {
+    this.s = Array.from(text); // Unicode scalars, as in Swift
+    this.i = 0;
+    this.line = 1;
+  }
+  get atEnd() { return this.i >= this.s.length; }
+  get cur() { return this.atEnd ? undefined : this.s[this.i]; }
+  peek(n) { return this.s[this.i + n]; }
+  clone() { const c = new Cursor(''); c.s = this.s; c.i = this.i; c.line = this.line; return c; }
+  restore(c) { this.i = c.i; this.line = c.line; }
+  get atLineEndOrComment() {
+    const c = this.cur;
+    if (c === undefined) return true;
+    if (c === '\n' || c === '\r') return true;
+    return c === '/' && this.peek(1) === '/';
+  }
+  skipInlineWhitespace() { while (this.cur === ' ' || this.cur === '\t' || this.cur === '\r') this.i++; }
+  skipWhitespaceAndComments() {
+    for (;;) {
+      const c = this.cur;
+      if (c === ' ' || c === '\t' || c === '\r') this.i++;
+      else if (c === '\n') { this.i++; this.line++; }
+      else if (c === '/' && this.peek(1) === '/') { this.i += 2; while (this.cur !== undefined && this.cur !== '\n') this.i++; }
+      else break;
+    }
+  }
+  consume(ch) {
+    if (this.cur !== ch) return false;
+    this.i++;
+    if (ch === '\n') this.line++;
+    return true;
+  }
+  readIdentifier() {
+    if (this.cur === undefined || !isIdentStart(this.cur)) return null;
+    const start = this.i++;
+    while (this.cur !== undefined && isIdentContinue(this.cur)) this.i++;
+    return this.s.slice(start, this.i).join('');
+  }
+  readValue() {
+    const c = this.cur;
+    if (c === undefined) return null;
+    if (c === '"') {
+      if (this.peek(1) === '"' && this.peek(2) === '"') {
+        const t = this.readTriple();
+        return t === null ? null : { type: 'string', value: t };
+      }
+      const t = this.readString();
+      return t === null ? null : { type: 'string', value: t };
+    }
+    if (c === '[') return this.readArray();
+    if (c === '-' || isDigit(c)) return this.readNumber();
+    if (isIdentStart(c)) {
+      const saved = this.i;
+      const ident = this.readIdentifier();
+      if (ident === 'true') return { type: 'bool', value: true };
+      if (ident === 'false') return { type: 'bool', value: false };
+      this.i = saved;
+      return null;
+    }
+    return null;
+  }
+  readArray() {
+    if (!this.consume('[')) return null;
+    this.skipWhitespaceAndComments();
+    if (this.consume(']')) return { type: 'stringArray', value: [] };
+    if (this.cur === '-' || isDigit(this.cur ?? '')) {
+      const numbers = [];
+      for (;;) {
+        this.skipWhitespaceAndComments();
+        const v = this.readNumber();
+        if (!v) return null;
+        numbers.push(v.value);
+        this.skipWhitespaceAndComments();
+        if (this.consume(']')) return { type: 'numberArray', value: numbers };
+        if (!this.consume(',')) return null;
+        this.skipWhitespaceAndComments();
+        if (this.consume(']')) return { type: 'numberArray', value: numbers };
+      }
+    }
+    const items = [];
+    for (;;) {
+      this.skipWhitespaceAndComments();
+      const item = (this.cur === '"' && this.peek(1) === '"' && this.peek(2) === '"') ? this.readTriple() : this.readString();
+      if (item === null) return null;
+      items.push(item);
+      this.skipWhitespaceAndComments();
+      if (this.consume(']')) return { type: 'stringArray', value: items };
+      if (!this.consume(',')) return null;
+      this.skipWhitespaceAndComments();
+      if (this.consume(']')) return { type: 'stringArray', value: items };
+    }
+  }
+  readTriple() {
+    if (!(this.cur === '"' && this.peek(1) === '"' && this.peek(2) === '"')) return null;
+    this.i += 3;
+    if (this.cur === '\r' && this.peek(1) === '\n') { this.i += 2; this.line++; }
+    else if (this.cur === '\n') { this.i++; this.line++; }
+    const out = [];
+    while (this.cur !== undefined) {
+      const c = this.cur;
+      if (c === '"' && this.peek(1) === '"' && this.peek(2) === '"') {
+        this.i += 3;
+        if (out[out.length - 1] === '\n') {
+          out.pop();
+          if (out[out.length - 1] === '\r') out.pop();
+        }
+        return out.join('');
+      }
+      this.i++;
+      if (c === '\n') this.line++;
+      out.push(c);
+    }
+    return null;
+  }
+  readString() {
+    if (!this.consume('"')) return null;
+    let out = '';
+    while (this.cur !== undefined) {
+      const c = this.cur;
+      if (c === '\n') return null;
+      this.i++;
+      if (c === '"') return out;
+      if (c === '\\') {
+        const e = this.cur;
+        if (e === undefined) return null;
+        this.i++;
+        out += e === 'n' ? '\n' : e === 't' ? '\t' : e; // \" and \\ map to themselves, as does any other escape
+      } else {
+        out += c;
+      }
+    }
+    return null;
+  }
+  readNumber() {
+    const start = this.i;
+    if (this.cur === '-') this.i++;
+    const digitsStart = this.i;
+    while (this.cur !== undefined && isDigit(this.cur)) this.i++;
+    if (this.i === digitsStart) { this.i = start; return null; }
+    let isFloat = false;
+    if (this.cur === '.') {
+      isFloat = true;
+      this.i++;
+      const fracStart = this.i;
+      while (this.cur !== undefined && isDigit(this.cur)) this.i++;
+      if (this.i === fracStart) { this.i = start; return null; }
+    }
+    const text = this.s.slice(start, this.i).join('');
+    const value = Number(text);
+    if (!Number.isFinite(value)) return null;
+    return { type: isFloat ? 'number' : 'integer', value };
+  }
+}
+
+function parseAction(cur) {
+  const startLine = cur.line;
+  const name = cur.readIdentifier();
+  if (!name) return { error: { line: startLine, reason: 'Expected function name' } };
+  cur.skipInlineWhitespace();
+  if (!cur.consume('(')) return { error: { line: cur.line, reason: `Expected '(' after ${name}` } };
+  const args = [];
+  cur.skipWhitespaceAndComments();
+  if (!cur.consume(')')) {
+    for (;;) {
+      cur.skipWhitespaceAndComments();
+      const saved = cur.clone();
+      let argName = null;
+      const ident = cur.readIdentifier();
+      if (ident !== null) {
+        cur.skipInlineWhitespace();
+        if (cur.consume(':')) { argName = ident; cur.skipWhitespaceAndComments(); }
+        else cur.restore(saved);
+      }
+      const value = cur.readValue();
+      if (!value) return { error: { line: cur.line, reason: 'Invalid argument value' } };
+      args.push({ name: argName, value });
+      cur.skipWhitespaceAndComments();
+      if (cur.consume(')')) break;
+      if (!cur.consume(',')) return { error: { line: cur.line, reason: "Expected ',' or ')'" } };
+      cur.skipWhitespaceAndComments();
+      if (cur.consume(')')) break;
+    }
+  }
+  cur.skipInlineWhitespace();
+  cur.consume(';');
+  cur.skipInlineWhitespace();
+  if (!cur.atEnd && !cur.atLineEndOrComment) return { error: { line: cur.line, reason: 'Unexpected trailing characters' } };
+  return { action: { name, args } };
+}
+
+/** Every statement in a block body, or the first syntax error. */
+export function parseBlock(body) {
+  const cur = new Cursor(body);
+  const actions = [];
+  for (;;) {
+    cur.skipWhitespaceAndComments();
+    if (cur.atEnd) break;
+    const r = parseAction(cur);
+    if (r.error) return { error: r.error, actions };
+    actions.push(r.action);
+  }
+  if (!actions.length) return { error: { line: 1, reason: 'Empty block' }, actions };
+  return { actions };
+}
+
+/** One statement, as the runner records it. */
+export function parseStatement(raw) {
+  const r = parseBlock(raw);
+  if (r.error) return { error: r.error };
+  if (r.actions.length !== 1) return { error: { line: 1, reason: 'Expected one statement' } };
+  return { action: r.actions[0] };
+}
+
+/** The statements of every ```oko block in a piece of Markdown, such as a format file's examples. */
+export function okoBlocks(markdown) {
+  const blocks = [];
+  const re = /^( {0,3})(`{3,}|~{3,})oko[ \t]*\n([\s\S]*?)\n\1?\2[ \t]*$/gm;
+  for (const m of markdown.matchAll(re)) blocks.push(m[3]);
+  return blocks;
+}
+
+// ── Names ─────────────────────────────────────────────────────────────────
+
+const ID = /^[A-Za-z][A-Za-z0-9_-]*$/;
+
+/** "db.orders:user_id" → { canvas: "db", part: "orders", inside: "user_id" } */
+export function parseName(text) {
+  if (typeof text !== 'string') return null;
+  const colon = text.indexOf(':');
+  const head = colon < 0 ? text : text.slice(0, colon);
+  const inside = colon < 0 ? null : text.slice(colon + 1).trim();
+  const dot = head.indexOf('.');
+  if (dot < 0) return null;
+  const canvas = head.slice(0, dot).trim();
+  const part = head.slice(dot + 1).trim();
+  if (!ID.test(canvas) || !ID.test(part)) return null;
+  if (inside !== null && !inside) return null;
+  return { canvas, part, inside };
+}
+
+// ── Checking against the spec ───────────────────────────────────────────────
+
+function checkType(argSpec, v, spec, issues, key) {
+  const t = argSpec.type;
+  const bad = (what) => { issues.push({ level: 'ignored', message: `${key}: ${what}` }); return undefined; };
+  switch (t) {
+    case 'number':
+      if (v.type !== 'integer' && v.type !== 'number') return bad('expected a number');
+      if (argSpec.min !== undefined && v.value < argSpec.min) { issues.push({ level: 'adjusted', message: `${key}: ${v.value} is below ${argSpec.min}` }); return argSpec.min; }
+      if (argSpec.max !== undefined && v.value > argSpec.max) { issues.push({ level: 'adjusted', message: `${key}: ${v.value} is above ${argSpec.max}` }); return argSpec.max; }
+      return v.value;
+    case 'bool':
+      return v.type === 'bool' ? v.value : bad('expected true or false');
+    case 'numbers':
+      if (v.type === 'numberArray') return v.value;
+      if (v.type === 'stringArray' && v.value.length === 0) return [];
+      return bad('expected a list of numbers');
+    case 'strings':
+      return v.type === 'stringArray' ? v.value : bad('expected a list of strings');
+    case 'end':
+      if (v.type === 'numberArray') return v.value.length === 2 ? v.value : bad('a point is [x, y]');
+      if (v.type === 'string') return parseName(v.value) ? v.value : bad(`"${v.value}" isn't a name like canvas.part`);
+      return bad('expected [x, y] or a name');
+    case 'id':
+    case 'canvas':
+      if (v.type !== 'string') return bad('expected an id in quotes');
+      return ID.test(v.value) ? v.value : bad(`"${v.value}" isn't an id (letters, digits, - and _)`);
+    case 'surface':
+      if (v.type !== 'string') return bad('expected a canvas id or a chart name');
+      return (ID.test(v.value) || parseName(v.value)) ? v.value : bad(`"${v.value}" isn't a canvas id or a chart name`);
+    case 'name':
+      if (v.type !== 'string') return bad('expected a name in quotes');
+      return parseName(v.value) ? v.value : bad(`"${v.value}" isn't a name like canvas.part`);
+    case 'class': {
+      if (v.type !== 'string') return bad('expected class names in quotes');
+      const allowed = new Set((argSpec.classes || Object.keys(spec.classes)).flatMap((g) => spec.classes[g] || []));
+      const kept = [];
+      for (const c of v.value.split(/\s+/).filter(Boolean)) {
+        if (allowed.has(c)) kept.push(c);
+        else issues.push({ level: 'ignored', message: `class "${c}" doesn't exist here` });
+      }
+      return kept;
+    }
+    default: // string, markdown, html
+      if (v.type !== 'string') return bad('expected text in quotes');
+      if (argSpec.values && !argSpec.values.includes(v.value)) return bad(`"${v.value}" isn't one of ${argSpec.values.join(', ')}`);
+      return v.value;
+  }
+}
+
+/**
+ * Checks one parsed statement against spec.json for a format.
+ * Returns the call with plain values, the issues found, and whether Oko would skip it.
+ */
+export function validate(action, spec, format = 'canvas') {
+  const issues = [];
+  const fn = spec.functions[action.name];
+  if (!fn) {
+    const renamed = spec.renamed?.[action.name];
+    issues.push({ level: 'skipped', message: renamed ? `${action.name}() is now ${renamed}()` : `${action.name}() doesn't exist` });
+    return { call: null, issues, skip: true };
+  }
+  if (fn.formats && !fn.formats.includes(format)) {
+    issues.push({ level: 'skipped', message: `${action.name}() isn't part of the ${format} format` });
+    return { call: null, issues, skip: true };
+  }
+  const args = {};
+  const positional = Object.entries(fn.args).filter(([, a]) => a.positional).map(([k]) => k);
+  let position = 0;
+  for (const arg of action.args) {
+    let key = arg.name;
+    if (key === null) {
+      key = positional[position++];
+      if (!key) {
+        issues.push({ level: 'skipped', message: 'an argument has no name (write name: value)' });
+        return { call: null, issues, skip: true };
+      }
+    }
+    const argSpec = fn.args[key];
+    if (!argSpec) { issues.push({ level: 'ignored', message: `${key}: no such argument` }); continue; }
+    if (key in args) { issues.push({ level: 'ignored', message: `${key}: given twice` }); continue; }
+    const value = checkType(argSpec, arg.value, spec, issues, key);
+    if (value !== undefined) args[key] = value;
+  }
+  for (const group of fn.together || []) {
+    const present = group.filter((k) => k in args);
+    if (present.length && present.length < group.length) {
+      issues.push({ level: 'ignored', message: `${group.join(' and ')} go together` });
+      for (const k of present) delete args[k];
+    }
+  }
+  const missing = Object.entries(fn.args).filter(([k, a]) => a.required && !(k in args)).map(([k]) => k);
+  if (missing.length) {
+    issues.push({ level: 'skipped', message: `missing ${missing.join(', ')}` });
+    return { call: null, issues, skip: true };
+  }
+  if (fn.oneOf && !fn.oneOf.some((g) => g.every((k) => k in args))) {
+    issues.push({ level: 'skipped', message: `needs ${fn.oneOf.map((g) => g.join(' + ')).join(', or ')}` });
+    return { call: null, issues, skip: true };
+  }
+  for (const [k, a] of Object.entries(fn.args)) if (a.default !== undefined && !(k in args)) args[k] = a.default;
+  return { call: { name: action.name, role: fn.role, args }, issues, skip: false };
+}
+
+/** Parses and checks a raw statement in one step. */
+export function check(raw, spec, format) {
+  const parsed = parseStatement(raw);
+  if (parsed.error) return { call: null, issues: [{ level: 'skipped', message: `syntax: ${parsed.error.reason} (line ${parsed.error.line})` }], skip: true };
+  return validate(parsed.action, spec, format);
+}
+
+/** The function names a format offers, for Oko's host_actions list. */
+export function functionNames(spec, format) {
+  return Object.entries(spec.functions).filter(([, f]) => !f.formats || f.formats.includes(format)).map(([k]) => k);
+}

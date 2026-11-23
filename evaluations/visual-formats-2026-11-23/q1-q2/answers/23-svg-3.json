@@ -1,0 +1,74 @@
+{
+  "blocks" : [
+    "say(\"A Fourier transform asks how much of each pure wave is hiding inside a signal.\")\nsvg(\"fourier\", \"\"\"\n<svg viewBox=\"0 0 420 460\">\n  <text x=\"20\" y=\"28\" font-size=\"16\" font-weight=\"600\" fill=\"var(--text)\">From a wave to its frequencies</text>\n\n  <g id=\"wave\">\n    <rect x=\"16\" y=\"44\" width=\"388\" height=\"90\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"30\" y=\"68\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">1. Start with the signal</text>\n    <path d=\"M30 102 C42 78,54 78,66 102 S90 126,102 102 S126 78,138 102 S162 126,174 102 S198 78,210 102 S234 126,246 102 S270 78,282 102 S306 126,318 102 S342 78,354 102 S378 126,390 102\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  </g>\n\n  <g id=\"probe\">\n    <rect x=\"16\" y=\"144\" width=\"388\" height=\"112\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"30\" y=\"168\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">2. Compare it with a test wave</text>\n    <text x=\"30\" y=\"196\" font-size=\"14\" fill=\"var(--text)\">F(f) = ∫ x(t) e⁻ⁱ²πft dt</text>\n    <text x=\"30\" y=\"220\" font-size=\"12\" fill=\"var(--secondary)\">Match at frequency f across all time; add the results.</text>\n    <text x=\"30\" y=\"240\" font-size=\"12\" fill=\"var(--secondary)\">The complex result gives that frequency’s strength and phase.</text>\n  </g>\n\n  <g id=\"rebuild\">\n    <rect x=\"16\" y=\"266\" width=\"388\" height=\"74\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"30\" y=\"290\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">3. The wave is the sum of its parts</text>\n    <text x=\"30\" y=\"318\" font-size=\"13\" fill=\"var(--text)\">x(t) = ∫ F(f) eⁱ²πft df</text>\n  </g>\n\n  <g id=\"uses\">\n    <rect x=\"16\" y=\"350\" width=\"388\" height=\"94\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"30\" y=\"374\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Where it’s useful</text>\n    <text x=\"30\" y=\"398\" font-size=\"12\" fill=\"var(--secondary)\">Audio: analyze pitch, equalize, remove noise</text>\n    <text x=\"30\" y=\"418\" font-size=\"12\" fill=\"var(--secondary)\">Images: sharpen or compress; radio: send data</text>\n    <text x=\"30\" y=\"436\" font-size=\"12\" fill=\"var(--secondary)\">Science: reveal cycles in measured signals</text>\n  </g>\n</svg>\n\"\"\")\nhighlight(on: \"fourier\", at: \"#wave\")\nsay(\"A pure sine wave is a frequency probe. Multiply the signal by a matching wave, then average over time: a strong match adds up; a mismatch tends to cancel out.\")\nhighlight(on: \"fourier\", at: \"#probe\")\nsay(\"The exponential is compact notation for sine and cosine together. The integral checks every instant, and its complex answer stores both strength and timing, called phase.\")\nhighlight(on: \"fourier\", at: \"#rebuild\")\nsay(\"The inverse equation puts all those weighted waves back together. That’s why the transform is a change of description, not a change to the signal.\")\nhighlight(on: \"fourier\", at: \"#uses\")\nsay(\"That frequency view helps engineers analyze sound, process images, transmit radio signals, and spot repeating patterns in scientific measurements.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 6716,
+  "format" : "svg",
+  "fullText" : "A signal’s frequency recipe\n\n```oko\nsay(\"A Fourier transform asks how much of each pure wave is hiding inside a signal.\")\nsvg(\"fourier\", \"\"\"\n<svg viewBox=\"0 0 420 460\">\n  <text x=\"20\" y=\"28\" font-size=\"16\" font-weight=\"600\" fill=\"var(--text)\">From a wave to its frequencies</text>\n\n  <g id=\"wave\">\n    <rect x=\"16\" y=\"44\" width=\"388\" height=\"90\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"30\" y=\"68\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">1. Start with the signal</text>\n    <path d=\"M30 102 C42 78,54 78,66 102 S90 126,102 102 S126 78,138 102 S162 126,174 102 S198 78,210 102 S234 126,246 102 S270 78,282 102 S306 126,318 102 S342 78,354 102 S378 126,390 102\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  </g>\n\n  <g id=\"probe\">\n    <rect x=\"16\" y=\"144\" width=\"388\" height=\"112\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"30\" y=\"168\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">2. Compare it with a test wave</text>\n    <text x=\"30\" y=\"196\" font-size=\"14\" fill=\"var(--text)\">F(f) = ∫ x(t) e⁻ⁱ²πft dt</text>\n    <text x=\"30\" y=\"220\" font-size=\"12\" fill=\"var(--secondary)\">Match at frequency f across all time; add the results.</text>\n    <text x=\"30\" y=\"240\" font-size=\"12\" fill=\"var(--secondary)\">The complex result gives that frequency’s strength and phase.</text>\n  </g>\n\n  <g id=\"rebuild\">\n    <rect x=\"16\" y=\"266\" width=\"388\" height=\"74\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"30\" y=\"290\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">3. The wave is the sum of its parts</text>\n    <text x=\"30\" y=\"318\" font-size=\"13\" fill=\"var(--text)\">x(t) = ∫ F(f) eⁱ²πft df</text>\n  </g>\n\n  <g id=\"uses\">\n    <rect x=\"16\" y=\"350\" width=\"388\" height=\"94\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"30\" y=\"374\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Where it’s useful</text>\n    <text x=\"30\" y=\"398\" font-size=\"12\" fill=\"var(--secondary)\">Audio: analyze pitch, equalize, remove noise</text>\n    <text x=\"30\" y=\"418\" font-size=\"12\" fill=\"var(--secondary)\">Images: sharpen or compress; radio: send data</text>\n    <text x=\"30\" y=\"436\" font-size=\"12\" fill=\"var(--secondary)\">Science: reveal cycles in measured signals</text>\n  </g>\n</svg>\n\"\"\")\nhighlight(on: \"fourier\", at: \"#wave\")\nsay(\"A pure sine wave is a frequency probe. Multiply the signal by a matching wave, then average over time: a strong match adds up; a mismatch tends to cancel out.\")\nhighlight(on: \"fourier\", at: \"#probe\")\nsay(\"The exponential is compact notation for sine and cosine together. The integral checks every instant, and its complex answer stores both strength and timing, called phase.\")\nhighlight(on: \"fourier\", at: \"#rebuild\")\nsay(\"The inverse equation puts all those weighted waves back together. That’s why the transform is a change of description, not a change to the signal.\")\nhighlight(on: \"fourier\", at: \"#uses\")\nsay(\"That frequency view helps engineers analyze sound, process images, transmit radio signals, and spot repeating patterns in scientific measurements.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 7234,
+      "index" : 0,
+      "raw" : "say(\"A Fourier transform asks how much of each pure wave is hiding inside a signal.\")"
+    },
+    {
+      "arrivedMS" : 20722,
+      "index" : 1,
+      "raw" : "svg(\"fourier\", \"\"\"\n<svg viewBox=\"0 0 420 460\">\n  <text x=\"20\" y=\"28\" font-size=\"16\" font-weight=\"600\" fill=\"var(--text)\">From a wave to its frequencies</text>\n\n  <g id=\"wave\">\n    <rect x=\"16\" y=\"44\" width=\"388\" height=\"90\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"30\" y=\"68\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">1. Start with the signal</text>\n    <path d=\"M30 102 C42 78,54 78,66 102 S90 126,102 102 S126 78,138 102 S162 126,174 102 S198 78,210 102 S234 126,246 102 S270 78,282 102 S306 126,318 102 S342 78,354 102 S378 126,390 102\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n  </g>\n\n  <g id=\"probe\">\n    <rect x=\"16\" y=\"144\" width=\"388\" height=\"112\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"30\" y=\"168\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">2. Compare it with a test wave</text>\n    <text x=\"30\" y=\"196\" font-size=\"14\" fill=\"var(--text)\">F(f) = ∫ x(t) e⁻ⁱ²πft dt</text>\n    <text x=\"30\" y=\"220\" font-size=\"12\" fill=\"var(--secondary)\">Match at frequency f across all time; add the results.</text>\n    <text x=\"30\" y=\"240\" font-size=\"12\" fill=\"var(--secondary)\">The complex result gives that frequency’s strength and phase.</text>\n  </g>\n\n  <g id=\"rebuild\">\n    <rect x=\"16\" y=\"266\" width=\"388\" height=\"74\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"30\" y=\"290\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">3. The wave is the sum of its parts</text>\n    <text x=\"30\" y=\"318\" font-size=\"13\" fill=\"var(--text)\">x(t) = ∫ F(f) eⁱ²πft df</text>\n  </g>\n\n  <g id=\"uses\">\n    <rect x=\"16\" y=\"350\" width=\"388\" height=\"94\" rx=\"12\" fill=\"var(--tint)\"/>\n    <text x=\"30\" y=\"374\" font-size=\"13\" font-weight=\"600\" fill=\"var(--text)\">Where it’s useful</text>\n    <text x=\"30\" y=\"398\" font-size=\"12\" fill=\"var(--secondary)\">Audio: analyze pitch, equalize, remove noise</text>\n    <text x=\"30\" y=\"418\" font-size=\"12\" fill=\"var(--secondary)\">Images: sharpen or compress; radio: send data</text>\n    <text x=\"30\" y=\"436\" font-size=\"12\" fill=\"var(--secondary)\">Science: reveal cycles in measured signals</text>\n  </g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 20919,
+      "index" : 2,
+      "raw" : "highlight(on: \"fourier\", at: \"#wave\")"
+    },
+    {
+      "arrivedMS" : 21486,
+      "index" : 3,
+      "raw" : "say(\"A pure sine wave is a frequency probe. Multiply the signal by a matching wave, then average over time: a strong match adds up; a mismatch tends to cancel out.\")"
+    },
+    {
+      "arrivedMS" : 21793,
+      "index" : 4,
+      "raw" : "highlight(on: \"fourier\", at: \"#probe\")"
+    },
+    {
+      "arrivedMS" : 22335,
+      "index" : 5,
+      "raw" : "say(\"The exponential is compact notation for sine and cosine together. The integral checks every instant, and its complex answer stores both strength and timing, called phase.\")"
+    },
+    {
+      "arrivedMS" : 22582,
+      "index" : 6,
+      "raw" : "highlight(on: \"fourier\", at: \"#rebuild\")"
+    },
+    {
+      "arrivedMS" : 23116,
+      "index" : 7,
+      "raw" : "say(\"The inverse equation puts all those weighted waves back together. That’s why the transform is a change of description, not a change to the signal.\")"
+    },
+    {
+      "arrivedMS" : 23333,
+      "index" : 8,
+      "raw" : "highlight(on: \"fourier\", at: \"#uses\")"
+    },
+    {
+      "arrivedMS" : 23792,
+      "index" : 9,
+      "raw" : "say(\"That frequency view helps engineers analyze sound, process images, transmit radio signals, and spot repeating patterns in scientific measurements.\")"
+    }
+  ],
+  "taskId" : "23",
+  "taskTitle" : "Fourier transform",
+  "totalMS" : 24047,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9558,
+    "outputTokens" : 1193,
+    "reasoningTokens" : 242
+  },
+  "visibleText" : "A signal’s frequency recipe"
+}

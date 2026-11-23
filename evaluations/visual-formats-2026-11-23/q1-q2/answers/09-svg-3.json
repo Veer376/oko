@@ -1,0 +1,44 @@
+{
+  "blocks" : [
+    "say(\"Rent was your biggest expense, at fourteen-fifty.\")\nsvg(\"spending\", \"\"\"\n<svg viewBox=\"0 0 420 330\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">November spending · $2,930</text>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"20\" y=\"64\">Rent</text><text x=\"20\" y=\"96\">Groceries</text>\n    <text x=\"20\" y=\"128\">Eating out</text><text x=\"20\" y=\"160\">Shopping</text>\n    <text x=\"20\" y=\"192\">Transport</text><text x=\"20\" y=\"224\">Utilities</text>\n    <text x=\"20\" y=\"256\">Subscriptions</text><text x=\"20\" y=\"288\">Other</text>\n  </g>\n  <g fill=\"var(--tint)\">\n    <rect id=\"rent\" x=\"130\" y=\"50\" width=\"220\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"82\" width=\"64\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"114\" width=\"47\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"146\" width=\"39\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"178\" width=\"27\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"210\" width=\"21\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"242\" width=\"14\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"274\" width=\"11\" height=\"18\" rx=\"6\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--text)\">\n    <text x=\"360\" y=\"64\">$1,450</text><text x=\"204\" y=\"96\">$420</text>\n    <text x=\"187\" y=\"128\">$310</text><text x=\"179\" y=\"160\">$260</text>\n    <text x=\"167\" y=\"192\">$180</text><text x=\"161\" y=\"224\">$140</text>\n    <text x=\"154\" y=\"256\">$95</text><text x=\"151\" y=\"288\">$75</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"Rent was about half your spending; groceries and eating out were next.\")\nring(on: \"spending\", at: \"#rent\", label: \"About half\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 6252,
+  "format" : "svg",
+  "fullText" : "$2,930 total\n\n```oko\nsay(\"Rent was your biggest expense, at fourteen-fifty.\")\nsvg(\"spending\", \"\"\"\n<svg viewBox=\"0 0 420 330\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">November spending · $2,930</text>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"20\" y=\"64\">Rent</text><text x=\"20\" y=\"96\">Groceries</text>\n    <text x=\"20\" y=\"128\">Eating out</text><text x=\"20\" y=\"160\">Shopping</text>\n    <text x=\"20\" y=\"192\">Transport</text><text x=\"20\" y=\"224\">Utilities</text>\n    <text x=\"20\" y=\"256\">Subscriptions</text><text x=\"20\" y=\"288\">Other</text>\n  </g>\n  <g fill=\"var(--tint)\">\n    <rect id=\"rent\" x=\"130\" y=\"50\" width=\"220\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"82\" width=\"64\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"114\" width=\"47\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"146\" width=\"39\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"178\" width=\"27\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"210\" width=\"21\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"242\" width=\"14\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"274\" width=\"11\" height=\"18\" rx=\"6\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--text)\">\n    <text x=\"360\" y=\"64\">$1,450</text><text x=\"204\" y=\"96\">$420</text>\n    <text x=\"187\" y=\"128\">$310</text><text x=\"179\" y=\"160\">$260</text>\n    <text x=\"167\" y=\"192\">$180</text><text x=\"161\" y=\"224\">$140</text>\n    <text x=\"154\" y=\"256\">$95</text><text x=\"151\" y=\"288\">$75</text>\n  </g>\n</svg>\n\"\"\")\nsay(\"Rent was about half your spending; groceries and eating out were next.\")\nring(on: \"spending\", at: \"#rent\", label: \"About half\")\n```\n",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 6492,
+      "index" : 0,
+      "raw" : "say(\"Rent was your biggest expense, at fourteen-fifty.\")"
+    },
+    {
+      "arrivedMS" : 15885,
+      "index" : 1,
+      "raw" : "svg(\"spending\", \"\"\"\n<svg viewBox=\"0 0 420 330\">\n  <text x=\"20\" y=\"28\" font-size=\"15\" font-weight=\"600\" fill=\"var(--text)\">November spending · $2,930</text>\n  <g font-size=\"12\" fill=\"var(--secondary)\">\n    <text x=\"20\" y=\"64\">Rent</text><text x=\"20\" y=\"96\">Groceries</text>\n    <text x=\"20\" y=\"128\">Eating out</text><text x=\"20\" y=\"160\">Shopping</text>\n    <text x=\"20\" y=\"192\">Transport</text><text x=\"20\" y=\"224\">Utilities</text>\n    <text x=\"20\" y=\"256\">Subscriptions</text><text x=\"20\" y=\"288\">Other</text>\n  </g>\n  <g fill=\"var(--tint)\">\n    <rect id=\"rent\" x=\"130\" y=\"50\" width=\"220\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"82\" width=\"64\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"114\" width=\"47\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"146\" width=\"39\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"178\" width=\"27\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"210\" width=\"21\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"242\" width=\"14\" height=\"18\" rx=\"6\"/>\n    <rect x=\"130\" y=\"274\" width=\"11\" height=\"18\" rx=\"6\"/>\n  </g>\n  <g font-size=\"12\" fill=\"var(--text)\">\n    <text x=\"360\" y=\"64\">$1,450</text><text x=\"204\" y=\"96\">$420</text>\n    <text x=\"187\" y=\"128\">$310</text><text x=\"179\" y=\"160\">$260</text>\n    <text x=\"167\" y=\"192\">$180</text><text x=\"161\" y=\"224\">$140</text>\n    <text x=\"154\" y=\"256\">$95</text><text x=\"151\" y=\"288\">$75</text>\n  </g>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 16177,
+      "index" : 2,
+      "raw" : "say(\"Rent was about half your spending; groceries and eating out were next.\")"
+    },
+    {
+      "arrivedMS" : 16586,
+      "index" : 3,
+      "raw" : "ring(on: \"spending\", at: \"#rent\", label: \"About half\")"
+    }
+  ],
+  "taskId" : "09",
+  "taskTitle" : "Spending",
+  "totalMS" : 16792,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8064,
+    "inputTokens" : 9605,
+    "outputTokens" : 823,
+    "reasoningTokens" : 232
+  },
+  "visibleText" : "$2,930 total"
+}

@@ -1,0 +1,44 @@
+{
+  "blocks" : [
+    "say(\"A bell curve shows how values cluster around the average.\")\nhtml(\"bell\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 6px; }\n  .sub { color: var(--secondary); margin-bottom: 8px; }\n  svg { width: 100%; height: 178px; overflow: visible; }\n  .axis { stroke: var(--line); stroke-width: 1.5; }\n  .curve { fill: none; stroke: var(--text); stroke-width: 3; }\n  .tick { stroke: var(--secondary); stroke-width: 1.5; }\n  .label { fill: var(--secondary); font: 11px sans-serif; text-anchor: middle; }\n  .pct { fill: var(--text); font: 11px sans-serif; text-anchor: middle; }\n  .band1 { fill: var(--tint); opacity: .9; }\n  .band2 { fill: var(--success); opacity: .15; }\n  .band3 { fill: var(--warning); opacity: .16; }\n</style>\n<p class=\"title\">Normal distribution</p>\n<p class=\"sub\">About 68% · 95% · 99.7% fall within 1 · 2 · 3 standard deviations</p>\n<svg viewBox=\"0 0 400 178\" role=\"img\" aria-label=\"Bell curve with standard deviation markers\">\n  <defs>\n    <clipPath id=\"under\"><path d=\"M20 145 C75 145 94 130 120 82 C145 34 164 18 200 18 C236 18 255 34 280 82 C306 130 325 145 380 145 L380 145 L20 145 Z\"/></clipPath>\n  </defs>\n  <rect class=\"band3\" x=\"20\" y=\"0\" width=\"360\" height=\"145\" clip-path=\"url(#under)\"/>\n  <rect class=\"band2\" x=\"80\" y=\"0\" width=\"240\" height=\"145\" clip-path=\"url(#under)\"/>\n  <rect class=\"band1\" x=\"140\" y=\"0\" width=\"120\" height=\"145\" clip-path=\"url(#under)\"/>\n  <path class=\"axis\" d=\"M20 145 H380\"/>\n  <path class=\"curve\" d=\"M20 145 C75 145 94 130 120 82 C145 34 164 18 200 18 C236 18 255 34 280 82 C306 130 325 145 380 145\"/>\n  <g class=\"tick\">\n    <path d=\"M80 142 V151\"/><path d=\"M140 142 V151\"/><path d=\"M200 142 V153\"/>\n    <path d=\"M260 142 V151\"/><path d=\"M320 142 V151\"/>\n  </g>\n  <g class=\"label\">\n    <text x=\"80\" y=\"168\">−2σ</text><text x=\"140\" y=\"168\">−1σ</text>\n    <text x=\"200\" y=\"168\">mean</text><text x=\"260\" y=\"168\">+1σ</text><text x=\"320\" y=\"168\">+2σ</text>\n  </g>\n  <text class=\"pct\" x=\"200\" y=\"78\">≈68% within ±1σ</text>\n  <text class=\"pct\" x=\"200\" y=\"103\">≈95% within ±2σ</text>\n  <text class=\"pct\" x=\"200\" y=\"126\">≈99.7% within ±3σ</text>\n</svg>\n\"\"\")\nsay(\"One standard deviation is the typical distance from the average; for a normal curve, about sixty-eight percent of values are within one standard deviation.\")\nsay(\"Within two, it's about ninety-five percent; within three, about ninety-nine point seven percent. Sigma means standard deviation, and the percentages assume a normal distribution.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2627,
+  "format" : "html-pieces",
+  "fullText" : "Most values cluster near the average.\n\n```oko\nsay(\"A bell curve shows how values cluster around the average.\")\nhtml(\"bell\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 6px; }\n  .sub { color: var(--secondary); margin-bottom: 8px; }\n  svg { width: 100%; height: 178px; overflow: visible; }\n  .axis { stroke: var(--line); stroke-width: 1.5; }\n  .curve { fill: none; stroke: var(--text); stroke-width: 3; }\n  .tick { stroke: var(--secondary); stroke-width: 1.5; }\n  .label { fill: var(--secondary); font: 11px sans-serif; text-anchor: middle; }\n  .pct { fill: var(--text); font: 11px sans-serif; text-anchor: middle; }\n  .band1 { fill: var(--tint); opacity: .9; }\n  .band2 { fill: var(--success); opacity: .15; }\n  .band3 { fill: var(--warning); opacity: .16; }\n</style>\n<p class=\"title\">Normal distribution</p>\n<p class=\"sub\">About 68% · 95% · 99.7% fall within 1 · 2 · 3 standard deviations</p>\n<svg viewBox=\"0 0 400 178\" role=\"img\" aria-label=\"Bell curve with standard deviation markers\">\n  <defs>\n    <clipPath id=\"under\"><path d=\"M20 145 C75 145 94 130 120 82 C145 34 164 18 200 18 C236 18 255 34 280 82 C306 130 325 145 380 145 L380 145 L20 145 Z\"/></clipPath>\n  </defs>\n  <rect class=\"band3\" x=\"20\" y=\"0\" width=\"360\" height=\"145\" clip-path=\"url(#under)\"/>\n  <rect class=\"band2\" x=\"80\" y=\"0\" width=\"240\" height=\"145\" clip-path=\"url(#under)\"/>\n  <rect class=\"band1\" x=\"140\" y=\"0\" width=\"120\" height=\"145\" clip-path=\"url(#under)\"/>\n  <path class=\"axis\" d=\"M20 145 H380\"/>\n  <path class=\"curve\" d=\"M20 145 C75 145 94 130 120 82 C145 34 164 18 200 18 C236 18 255 34 280 82 C306 130 325 145 380 145\"/>\n  <g class=\"tick\">\n    <path d=\"M80 142 V151\"/><path d=\"M140 142 V151\"/><path d=\"M200 142 V153\"/>\n    <path d=\"M260 142 V151\"/><path d=\"M320 142 V151\"/>\n  </g>\n  <g class=\"label\">\n    <text x=\"80\" y=\"168\">−2σ</text><text x=\"140\" y=\"168\">−1σ</text>\n    <text x=\"200\" y=\"168\">mean</text><text x=\"260\" y=\"168\">+1σ</text><text x=\"320\" y=\"168\">+2σ</text>\n  </g>\n  <text class=\"pct\" x=\"200\" y=\"78\">≈68% within ±1σ</text>\n  <text class=\"pct\" x=\"200\" y=\"103\">≈95% within ±2σ</text>\n  <text class=\"pct\" x=\"200\" y=\"126\">≈99.7% within ±3σ</text>\n</svg>\n\"\"\")\nsay(\"One standard deviation is the typical distance from the average; for a normal curve, about sixty-eight percent of values are within one standard deviation.\")\nsay(\"Within two, it's about ninety-five percent; within three, about ninety-nine point seven percent. Sigma means standard deviation, and the percentages assume a normal distribution.\")\n````",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 3053,
+      "index" : 0,
+      "raw" : "say(\"A bell curve shows how values cluster around the average.\")"
+    },
+    {
+      "arrivedMS" : 17474,
+      "index" : 1,
+      "raw" : "html(\"bell\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 6px; }\n  .sub { color: var(--secondary); margin-bottom: 8px; }\n  svg { width: 100%; height: 178px; overflow: visible; }\n  .axis { stroke: var(--line); stroke-width: 1.5; }\n  .curve { fill: none; stroke: var(--text); stroke-width: 3; }\n  .tick { stroke: var(--secondary); stroke-width: 1.5; }\n  .label { fill: var(--secondary); font: 11px sans-serif; text-anchor: middle; }\n  .pct { fill: var(--text); font: 11px sans-serif; text-anchor: middle; }\n  .band1 { fill: var(--tint); opacity: .9; }\n  .band2 { fill: var(--success); opacity: .15; }\n  .band3 { fill: var(--warning); opacity: .16; }\n</style>\n<p class=\"title\">Normal distribution</p>\n<p class=\"sub\">About 68% · 95% · 99.7% fall within 1 · 2 · 3 standard deviations</p>\n<svg viewBox=\"0 0 400 178\" role=\"img\" aria-label=\"Bell curve with standard deviation markers\">\n  <defs>\n    <clipPath id=\"under\"><path d=\"M20 145 C75 145 94 130 120 82 C145 34 164 18 200 18 C236 18 255 34 280 82 C306 130 325 145 380 145 L380 145 L20 145 Z\"/></clipPath>\n  </defs>\n  <rect class=\"band3\" x=\"20\" y=\"0\" width=\"360\" height=\"145\" clip-path=\"url(#under)\"/>\n  <rect class=\"band2\" x=\"80\" y=\"0\" width=\"240\" height=\"145\" clip-path=\"url(#under)\"/>\n  <rect class=\"band1\" x=\"140\" y=\"0\" width=\"120\" height=\"145\" clip-path=\"url(#under)\"/>\n  <path class=\"axis\" d=\"M20 145 H380\"/>\n  <path class=\"curve\" d=\"M20 145 C75 145 94 130 120 82 C145 34 164 18 200 18 C236 18 255 34 280 82 C306 130 325 145 380 145\"/>\n  <g class=\"tick\">\n    <path d=\"M80 142 V151\"/><path d=\"M140 142 V151\"/><path d=\"M200 142 V153\"/>\n    <path d=\"M260 142 V151\"/><path d=\"M320 142 V151\"/>\n  </g>\n  <g class=\"label\">\n    <text x=\"80\" y=\"168\">−2σ</text><text x=\"140\" y=\"168\">−1σ</text>\n    <text x=\"200\" y=\"168\">mean</text><text x=\"260\" y=\"168\">+1σ</text><text x=\"320\" y=\"168\">+2σ</text>\n  </g>\n  <text class=\"pct\" x=\"200\" y=\"78\">≈68% within ±1σ</text>\n  <text class=\"pct\" x=\"200\" y=\"103\">≈95% within ±2σ</text>\n  <text class=\"pct\" x=\"200\" y=\"126\">≈99.7% within ±3σ</text>\n</svg>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 18173,
+      "index" : 2,
+      "raw" : "say(\"One standard deviation is the typical distance from the average; for a normal curve, about sixty-eight percent of values are within one standard deviation.\")"
+    },
+    {
+      "arrivedMS" : 18691,
+      "index" : 3,
+      "raw" : "say(\"Within two, it's about ninety-five percent; within three, about ninety-nine point seven percent. Sigma means standard deviation, and the percentages assume a normal distribution.\")"
+    }
+  ],
+  "taskId" : "26",
+  "taskTitle" : "Normal distribution curve",
+  "totalMS" : 18934,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9436,
+    "outputTokens" : 894,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Most values cluster near the average."
+}

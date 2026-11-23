@@ -1,0 +1,39 @@
+{
+  "blocks" : [
+    "say(\"The request enters at the CDN, then passes to the load balancer and API server.\")\nhtml(\"cdn-flow\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }\n  .row { display: flex; align-items: center; gap: 7px; margin: 8px 0; flex-wrap: wrap; }\n  .node { border: 1px solid var(--line); background: var(--tint); border-radius: 8px; padding: 7px 9px; text-align: center; }\n  .arrow { color: var(--secondary); }\n  .label { color: var(--secondary); font-size: 12px; margin: 3px 0 0; }\n  .hit { color: var(--success); font-weight: 600; }\n  .miss { color: var(--warning); font-weight: 600; }\n  .branch { border-left: 2px solid var(--line); padding-left: 12px; margin: 12px 0 0 8px; }\n</style>\n<p class=\"title\">Request path</p>\n<div class=\"row\">\n  <span class=\"node\">Client</span><span class=\"arrow\">→</span><span class=\"node\">CDN</span><span class=\"arrow\">→</span><span class=\"node\">Load balancer</span><span class=\"arrow\">→</span><span class=\"node\">API server</span>\n</div>\n<p class=\"label\">Assume the CDN doesn’t have the response cached, so it forwards the request.</p>\n<div class=\"branch\">\n  <div class=\"row\"><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Redis</span><span class=\"hit\">HIT</span><span class=\"arrow\">→</span><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Client</span></div>\n  <p class=\"label\">Redis returns the cached value. The API responds without querying the database.</p>\n  <div class=\"row\"><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Redis</span><span class=\"miss\">MISS</span><span class=\"arrow\">→</span><span class=\"node\">Database</span></div>\n  <div class=\"row\"><span class=\"node\">Database</span><span class=\"arrow\">→</span><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Redis</span><span class=\"arrow\">→</span><span class=\"node\">Client</span></div>\n  <p class=\"label\">On a miss, the API fetches from the database, stores the result in Redis, then responds.</p>\n</div>\n\"\"\")\nsay(\"A Redis hit skips the database; a miss fetches the data, fills the cache, and returns it.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 3021,
+  "format" : "html-pieces",
+  "fullText" : "Request flow\n\n```oko\nsay(\"The request enters at the CDN, then passes to the load balancer and API server.\")\nhtml(\"cdn-flow\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }\n  .row { display: flex; align-items: center; gap: 7px; margin: 8px 0; flex-wrap: wrap; }\n  .node { border: 1px solid var(--line); background: var(--tint); border-radius: 8px; padding: 7px 9px; text-align: center; }\n  .arrow { color: var(--secondary); }\n  .label { color: var(--secondary); font-size: 12px; margin: 3px 0 0; }\n  .hit { color: var(--success); font-weight: 600; }\n  .miss { color: var(--warning); font-weight: 600; }\n  .branch { border-left: 2px solid var(--line); padding-left: 12px; margin: 12px 0 0 8px; }\n</style>\n<p class=\"title\">Request path</p>\n<div class=\"row\">\n  <span class=\"node\">Client</span><span class=\"arrow\">→</span><span class=\"node\">CDN</span><span class=\"arrow\">→</span><span class=\"node\">Load balancer</span><span class=\"arrow\">→</span><span class=\"node\">API server</span>\n</div>\n<p class=\"label\">Assume the CDN doesn’t have the response cached, so it forwards the request.</p>\n<div class=\"branch\">\n  <div class=\"row\"><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Redis</span><span class=\"hit\">HIT</span><span class=\"arrow\">→</span><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Client</span></div>\n  <p class=\"label\">Redis returns the cached value. The API responds without querying the database.</p>\n  <div class=\"row\"><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Redis</span><span class=\"miss\">MISS</span><span class=\"arrow\">→</span><span class=\"node\">Database</span></div>\n  <div class=\"row\"><span class=\"node\">Database</span><span class=\"arrow\">→</span><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Redis</span><span class=\"arrow\">→</span><span class=\"node\">Client</span></div>\n  <p class=\"label\">On a miss, the API fetches from the database, stores the result in Redis, then responds.</p>\n</div>\n\"\"\")\nsay(\"A Redis hit skips the database; a miss fetches the data, fills the cache, and returns it.\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 3660,
+      "index" : 0,
+      "raw" : "say(\"The request enters at the CDN, then passes to the load balancer and API server.\")"
+    },
+    {
+      "arrivedMS" : 14616,
+      "index" : 1,
+      "raw" : "html(\"cdn-flow\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }\n  .row { display: flex; align-items: center; gap: 7px; margin: 8px 0; flex-wrap: wrap; }\n  .node { border: 1px solid var(--line); background: var(--tint); border-radius: 8px; padding: 7px 9px; text-align: center; }\n  .arrow { color: var(--secondary); }\n  .label { color: var(--secondary); font-size: 12px; margin: 3px 0 0; }\n  .hit { color: var(--success); font-weight: 600; }\n  .miss { color: var(--warning); font-weight: 600; }\n  .branch { border-left: 2px solid var(--line); padding-left: 12px; margin: 12px 0 0 8px; }\n</style>\n<p class=\"title\">Request path</p>\n<div class=\"row\">\n  <span class=\"node\">Client</span><span class=\"arrow\">→</span><span class=\"node\">CDN</span><span class=\"arrow\">→</span><span class=\"node\">Load balancer</span><span class=\"arrow\">→</span><span class=\"node\">API server</span>\n</div>\n<p class=\"label\">Assume the CDN doesn’t have the response cached, so it forwards the request.</p>\n<div class=\"branch\">\n  <div class=\"row\"><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Redis</span><span class=\"hit\">HIT</span><span class=\"arrow\">→</span><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Client</span></div>\n  <p class=\"label\">Redis returns the cached value. The API responds without querying the database.</p>\n  <div class=\"row\"><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Redis</span><span class=\"miss\">MISS</span><span class=\"arrow\">→</span><span class=\"node\">Database</span></div>\n  <div class=\"row\"><span class=\"node\">Database</span><span class=\"arrow\">→</span><span class=\"node\">API server</span><span class=\"arrow\">→</span><span class=\"node\">Redis</span><span class=\"arrow\">→</span><span class=\"node\">Client</span></div>\n  <p class=\"label\">On a miss, the API fetches from the database, stores the result in Redis, then responds.</p>\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 15205,
+      "index" : 2,
+      "raw" : "say(\"A Redis hit skips the database; a miss fetches the data, fills the cache, and returns it.\")"
+    }
+  ],
+  "taskId" : "25",
+  "taskTitle" : "Cache hit vs miss flow",
+  "totalMS" : 16144,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9450,
+    "outputTokens" : 675,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Request flow"
+}

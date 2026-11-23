@@ -1,0 +1,35 @@
+# Mermaid diagrams
+
+The comparison format for structure. It is canvas.md with each `<!-- swap:NAME -->` block below swapped in: flows, sequences, trees, timelines and mind maps are written as Mermaid inside `diagram()`, and Oko lays them out. Cards, charts, marks and everything else are unchanged. `run.py` refuses to build the prompt if this file swaps a block canvas.md doesn't mark.
+
+<!-- swap:build -->
+**When to build:** Quick fact, yes/no or one-line answer → say it, no canvas. Explaining → a canvas (mode 3). Only pointing at what's on screen → screen marks. Requested code, table, or equation → Markdown in your answer (shown beside user, unspoken). On a canvas: steps/notes/comparisons → cards (`keep: true` to keep); numbers over time/categories → `chart` (given/fetched data only—never invent numbers); anything with connections (flows, sequences between parties, trees, timelines with dependencies, mind maps, states, tables and keys) → `diagram`; separate items → several canvases linked by arrows.
+<!-- /swap:build -->
+
+<!-- swap:reference -->
+- **Cards:** `card(on,id?,x?,y?,w?,h?,class?,text)` (Markdown; `h` min); `add(to,text)` (appends per beat).
+- **Diagrams:** `diagram(on,id?,x?,y?,w?,text)`: Mermaid source in `"""` (`flowchart`, `sequenceDiagram`, `gantt`, `mindmap`, `stateDiagram-v2`, `erDiagram`, …). Oko lays it out and styles it; skip `style`, `classDef` and `%%{init}`. `add(to: "canvas.diagram", text)` appends Mermaid lines, so a diagram can grow with each `say`. Name a node by its label: `"loop.flow:Heater"`.
+<!-- /swap:reference -->
+
+<!-- swap:loop -->
+````
+A feedback loop.
+
+```oko
+say("Controller fires the heater below 21 degrees.")
+canvas(id: "loop", title: "Thermostat", w: 440)
+diagram(on: "loop", id: "flow", text: """
+flowchart LR
+  C[Controller<br>Target 21 °C] -->|on/off| H[Heater]
+""")
+say("Heat warms the room and feeds back.")
+add(to: "loop.flow", text: """
+  H -->|heat| R((Room))
+  R -.->|temperature| C
+""")
+say("Matches the setpoint on screen.")
+ring(x: 412, y: 318, w: 120, h: 28, label: "Setpoint")
+arrow(from: "loop.flow:Controller", to: [472, 332])
+```
+````
+<!-- /swap:loop -->

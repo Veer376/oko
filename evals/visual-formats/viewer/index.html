@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual formats review</title>
+<link rel="stylesheet" href="/Design/oko.css">
+<link rel="stylesheet" href="/Design/present/canvas/canvas.css">
+<link rel="stylesheet" href="./viewer.css">
+</head>
+<body>
+<header class="top">
+  <select id="run" aria-label="Run"></select>
+  <div class="seg" id="mode" role="tablist" aria-label="Format"></div>
+  <div class="seg" id="repeat" role="tablist" aria-label="Repeat"></div>
+  <span class="spacer"></span>
+  <label class="toggle"><input type="checkbox" id="fade" checked> Fade like Oko</label>
+  <select id="theme" aria-label="Canvas theme"><option value="light">Light canvas</option><option value="dark">Dark canvas</option></select>
+  <button id="help" class="ghost" aria-label="Keyboard shortcuts">?</button>
+</header>
+<div class="layout">
+  <nav class="tasks">
+    <div class="seg small" id="filter"></div>
+    <ol id="taskList"></ol>
+  </nav>
+  <main class="center">
+    <div class="stages" id="stages"></div>
+    <div class="caption" id="caption">&nbsp;</div>
+    <div class="transport">
+      <button id="play" class="primary" aria-label="Play">Play</button>
+      <button id="toStart" class="ghost" aria-label="Start">⇤</button>
+      <button id="toEnd" class="ghost" aria-label="End">⇥</button>
+      <div class="scrub">
+        <svg id="track" preserveAspectRatio="none"></svg>
+        <input type="range" id="time" min="0" max="1000" value="1000" step="1" aria-label="Time">
+      </div>
+      <span class="clock" id="clock">0.0 s</span>
+    </div>
+  </main>
+  <aside class="side" id="side"></aside>
+</div>
+<dialog id="keys">
+  <h3>Keys</h3>
+  <dl>
+    <dt>Space</dt><dd>Play or pause</dd>
+    <dt>← →</dt><dd>Previous or next statement</dd>
+    <dt>Home End</dt><dd>Start or end</dd>
+    <dt>J K</dt><dd>Next or previous task</dd>
+    <dt>1 2 3</dt><dd>Repeat</dd>
+    <dt>Y N</dt><dd>Works or broken (A, S, B when comparing)</dd>
+  </dl>
+  <form method="dialog"><button class="primary">Close</button></form>
+</dialog>
+<script type="module" src="./viewer.js"></script>
+</body>
+</html>

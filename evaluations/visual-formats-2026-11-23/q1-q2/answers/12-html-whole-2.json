@@ -1,0 +1,59 @@
+{
+  "blocks" : [
+    "say(\"DNS is the internet’s address book: it turns a site name into the number computers use to reach it.\")\nhtml(\"dns\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }\n  .flow { display: flex; flex-direction: column; gap: 8px; }\n  .step { padding: 10px 12px; background: var(--tint); border-radius: 9px; }\n  .arrow { color: var(--secondary); text-align: center; }\n</style>\n<p class=\"title\">Looking up a website</p>\n<div class=\"flow\">\n  <div class=\"step\" id=\"name\">You enter <b>example.com</b></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"lookup\">A DNS resolver asks where it lives</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"address\">It returns an IP address</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"visit\">Your browser connects to that server</div>\n</div>\n\"\"\")\nhighlight(on: \"dns\", at: \"#lookup\")\nsay(\"Your device often reuses a cached answer, so it doesn’t need to look it up every time.\")\nring(on: \"dns\", at: \"#address\", label: \"IP address\")\nsay(\"DNS finds the destination; the browser then makes the connection.\")\nhighlight(on: \"dns\", at: \"#visit\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 8242,
+  "format" : "html-whole",
+  "fullText" : "Names to numbers\n\n```oko\nsay(\"DNS is the internet’s address book: it turns a site name into the number computers use to reach it.\")\nhtml(\"dns\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }\n  .flow { display: flex; flex-direction: column; gap: 8px; }\n  .step { padding: 10px 12px; background: var(--tint); border-radius: 9px; }\n  .arrow { color: var(--secondary); text-align: center; }\n</style>\n<p class=\"title\">Looking up a website</p>\n<div class=\"flow\">\n  <div class=\"step\" id=\"name\">You enter <b>example.com</b></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"lookup\">A DNS resolver asks where it lives</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"address\">It returns an IP address</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"visit\">Your browser connects to that server</div>\n</div>\n\"\"\")\nhighlight(on: \"dns\", at: \"#lookup\")\nsay(\"Your device often reuses a cached answer, so it doesn’t need to look it up every time.\")\nring(on: \"dns\", at: \"#address\", label: \"IP address\")\nsay(\"DNS finds the destination; the browser then makes the connection.\")\nhighlight(on: \"dns\", at: \"#visit\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 9235,
+      "index" : 0,
+      "raw" : "say(\"DNS is the internet’s address book: it turns a site name into the number computers use to reach it.\")"
+    },
+    {
+      "arrivedMS" : 13262,
+      "index" : 1,
+      "raw" : "html(\"dns\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }\n  .flow { display: flex; flex-direction: column; gap: 8px; }\n  .step { padding: 10px 12px; background: var(--tint); border-radius: 9px; }\n  .arrow { color: var(--secondary); text-align: center; }\n</style>\n<p class=\"title\">Looking up a website</p>\n<div class=\"flow\">\n  <div class=\"step\" id=\"name\">You enter <b>example.com</b></div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"lookup\">A DNS resolver asks where it lives</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"address\">It returns an IP address</div>\n  <div class=\"arrow\">↓</div>\n  <div class=\"step\" id=\"visit\">Your browser connects to that server</div>\n</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 13452,
+      "index" : 2,
+      "raw" : "highlight(on: \"dns\", at: \"#lookup\")"
+    },
+    {
+      "arrivedMS" : 13862,
+      "index" : 3,
+      "raw" : "say(\"Your device often reuses a cached answer, so it doesn’t need to look it up every time.\")"
+    },
+    {
+      "arrivedMS" : 14122,
+      "index" : 4,
+      "raw" : "ring(on: \"dns\", at: \"#address\", label: \"IP address\")"
+    },
+    {
+      "arrivedMS" : 14255,
+      "index" : 5,
+      "raw" : "say(\"DNS finds the destination; the browser then makes the connection.\")"
+    },
+    {
+      "arrivedMS" : 14341,
+      "index" : 6,
+      "raw" : "highlight(on: \"dns\", at: \"#visit\")"
+    }
+  ],
+  "taskId" : "12",
+  "taskTitle" : "How it works",
+  "totalMS" : 14616,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9413,
+    "outputTokens" : 721,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Names to numbers"
+}

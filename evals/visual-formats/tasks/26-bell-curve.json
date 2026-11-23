@@ -1,0 +1,22 @@
+{
+  "id": "26",
+  "title": "Normal distribution curve",
+  "say": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "numbers",
+    "connections"
+  ],
+  "good_answer": "A smooth bell curve with shaded bands for 68%, 95%, and 99.7%, pointing at each band while explaining it.",
+  "point_at": [
+    "mean",
+    "1σ (68%)",
+    "2σ (95%)",
+    "3σ (99.7%)"
+  ],
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

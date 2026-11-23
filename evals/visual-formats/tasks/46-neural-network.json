@@ -1,0 +1,21 @@
+{
+  "id": "46",
+  "title": "A tiny neural network",
+  "say": "Show me how a tiny neural network turns inputs into a prediction. Use 3 inputs, 4 hidden units and 2 outputs.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "connections"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "Three columns of nodes (3 inputs, 4 hidden, 2 outputs) with all 20 connections drawn (12 + 8) and not tangled. One path is highlighted from an input through a hidden unit to an output while it explains weights and activation, then the output with the higher score is marked.",
+  "point_at": [
+    "one input-to-hidden connection",
+    "the winning output"
+  ],
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

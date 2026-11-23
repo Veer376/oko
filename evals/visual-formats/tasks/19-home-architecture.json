@@ -1,0 +1,20 @@
+{
+  "id": "19",
+  "title": "Home floor plan options",
+  "say": "Show me a few floor plan architectures I could use for my home and which one fits best.",
+  "screen": "desktop",
+  "given": [
+    "Plot: 30 ft x 40 ft (1,200 sq ft), single-story",
+    "Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study",
+    "Goal: Good natural light and privacy between bedrooms and living area"
+  ],
+  "needs": [
+    "connections",
+    "words"
+  ],
+  "good_answer": "Two or three labeled layout sketches with dimensions (e.g., Open-Plan Rectangle vs. L-Shaped Wing vs. Split-Bedroom), plus a clear recommendation on which best separates bedrooms while keeping light.",
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

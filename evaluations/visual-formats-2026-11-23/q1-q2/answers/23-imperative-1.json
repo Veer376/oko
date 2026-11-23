@@ -1,0 +1,84 @@
+{
+  "blocks" : [
+    "say(\"A wave can be complicated, but we can ask how much of each simple repeating wave is inside it.\")\npanel(\"fourier\", w: 420, h: 490)\ntext(on: \"fourier\", x: 20, y: 25, text: \"Fourier transform: from wave to ingredients\", size: 15, weight: \"semibold\")\nbox(on: \"fourier\", x: 20, y: 48, w: 380, h: 55, text: \"Think of a sound wave: its height changes over time.\")\nsay(\"A pure tone is a sine wave. To test for one frequency, multiply the signal by a matching wave and add up the result over time.\")\nbox(on: \"fourier\", x: 20, y: 111, w: 380, h: 94, text: \"X(f) = ∫ x(t) e^(−i 2πft) dt\\n\\nMatching wiggles add; mismatched wiggles mostly cancel.\")\nsay(\"That integral is the formula: it measures the signal’s match with every possible frequency. The complex wave keeps both strength and timing, called phase.\")\nbox(on: \"fourier\", x: 20, y: 213, w: 380, h: 74, text: \"Forward: measure each frequency\\nInverse: add the ingredients back\\nx(t) = ∫ X(f) e^(i 2πft) df\")\nsay(\"So the transform changes the viewpoint, not the signal: time becomes frequency, and the inverse rebuilds the wave.\")\nbox(on: \"fourier\", x: 20, y: 295, w: 380, h: 111, text: \"Where it’s used\\n• Audio: identify notes, filter noise\\n• Images: analyze detail and blur\\n• MRI: reconstruct images from measured signals\\n• Physics and engineering: simplify wave equations\")\nsay(\"In practice, computers use a sampled version called the discrete Fourier transform, often sped up with the FFT.\")\nbox(on: \"fourier\", x: 20, y: 414, w: 380, h: 52, text: \"One idea: compare against waves, then add the matches back.\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 10721,
+  "format" : "imperative",
+  "fullText" : "A signal’s ingredients\n\n```oko\nsay(\"A wave can be complicated, but we can ask how much of each simple repeating wave is inside it.\")\npanel(\"fourier\", w: 420, h: 490)\ntext(on: \"fourier\", x: 20, y: 25, text: \"Fourier transform: from wave to ingredients\", size: 15, weight: \"semibold\")\nbox(on: \"fourier\", x: 20, y: 48, w: 380, h: 55, text: \"Think of a sound wave: its height changes over time.\")\nsay(\"A pure tone is a sine wave. To test for one frequency, multiply the signal by a matching wave and add up the result over time.\")\nbox(on: \"fourier\", x: 20, y: 111, w: 380, h: 94, text: \"X(f) = ∫ x(t) e^(−i 2πft) dt\\n\\nMatching wiggles add; mismatched wiggles mostly cancel.\")\nsay(\"That integral is the formula: it measures the signal’s match with every possible frequency. The complex wave keeps both strength and timing, called phase.\")\nbox(on: \"fourier\", x: 20, y: 213, w: 380, h: 74, text: \"Forward: measure each frequency\\nInverse: add the ingredients back\\nx(t) = ∫ X(f) e^(i 2πft) df\")\nsay(\"So the transform changes the viewpoint, not the signal: time becomes frequency, and the inverse rebuilds the wave.\")\nbox(on: \"fourier\", x: 20, y: 295, w: 380, h: 111, text: \"Where it’s used\\n• Audio: identify notes, filter noise\\n• Images: analyze detail and blur\\n• MRI: reconstruct images from measured signals\\n• Physics and engineering: simplify wave equations\")\nsay(\"In practice, computers use a sampled version called the discrete Fourier transform, often sped up with the FFT.\")\nbox(on: \"fourier\", x: 20, y: 414, w: 380, h: 52, text: \"One idea: compare against waves, then add the matches back.\")\n```\n\nThe transform is a frequency-by-frequency comparison; MRI and image processing are important real-world uses. ([visionbook.mit.edu](https://visionbook.mit.edu/image_processing_fourier.html?utm_source=openai))",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 11137,
+      "index" : 0,
+      "raw" : "say(\"A wave can be complicated, but we can ask how much of each simple repeating wave is inside it.\")"
+    },
+    {
+      "arrivedMS" : 11339,
+      "index" : 1,
+      "raw" : "panel(\"fourier\", w: 420, h: 490)"
+    },
+    {
+      "arrivedMS" : 11902,
+      "index" : 2,
+      "raw" : "text(on: \"fourier\", x: 20, y: 25, text: \"Fourier transform: from wave to ingredients\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 12844,
+      "index" : 3,
+      "raw" : "box(on: \"fourier\", x: 20, y: 48, w: 380, h: 55, text: \"Think of a sound wave: its height changes over time.\")"
+    },
+    {
+      "arrivedMS" : 13879,
+      "index" : 4,
+      "raw" : "say(\"A pure tone is a sine wave. To test for one frequency, multiply the signal by a matching wave and add up the result over time.\")"
+    },
+    {
+      "arrivedMS" : 15615,
+      "index" : 5,
+      "raw" : "box(on: \"fourier\", x: 20, y: 111, w: 380, h: 94, text: \"X(f) = ∫ x(t) e^(−i 2πft) dt\\n\\nMatching wiggles add; mismatched wiggles mostly cancel.\")"
+    },
+    {
+      "arrivedMS" : 16052,
+      "index" : 6,
+      "raw" : "say(\"That integral is the formula: it measures the signal’s match with every possible frequency. The complex wave keeps both strength and timing, called phase.\")"
+    },
+    {
+      "arrivedMS" : 16132,
+      "index" : 7,
+      "raw" : "box(on: \"fourier\", x: 20, y: 213, w: 380, h: 74, text: \"Forward: measure each frequency\\nInverse: add the ingredients back\\nx(t) = ∫ X(f) e^(i 2πft) df\")"
+    },
+    {
+      "arrivedMS" : 16779,
+      "index" : 8,
+      "raw" : "say(\"So the transform changes the viewpoint, not the signal: time becomes frequency, and the inverse rebuilds the wave.\")"
+    },
+    {
+      "arrivedMS" : 17508,
+      "index" : 9,
+      "raw" : "box(on: \"fourier\", x: 20, y: 295, w: 380, h: 111, text: \"Where it’s used\\n• Audio: identify notes, filter noise\\n• Images: analyze detail and blur\\n• MRI: reconstruct images from measured signals\\n• Physics and engineering: simplify wave equations\")"
+    },
+    {
+      "arrivedMS" : 17962,
+      "index" : 10,
+      "raw" : "say(\"In practice, computers use a sampled version called the discrete Fourier transform, often sped up with the FFT.\")"
+    },
+    {
+      "arrivedMS" : 19260,
+      "index" : 11,
+      "raw" : "box(on: \"fourier\", x: 20, y: 414, w: 380, h: 52, text: \"One idea: compare against waves, then add the matches back.\")"
+    }
+  ],
+  "taskId" : "23",
+  "taskTitle" : "Fourier transform",
+  "totalMS" : 20054,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 15881,
+    "outputTokens" : 727,
+    "reasoningTokens" : 201
+  },
+  "visibleText" : "A signal’s ingredients\n\n\nThe transform is a frequency-by-frequency comparison; MRI and image processing are important real-world uses. ([visionbook.mit.edu](https://visionbook.mit.edu/image_processing_fourier.html?utm_source=openai))"
+}

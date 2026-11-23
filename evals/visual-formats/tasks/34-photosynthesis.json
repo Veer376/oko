@@ -1,0 +1,24 @@
+{
+  "id": "34",
+  "title": "Photosynthesis and respiration",
+  "say": "How are photosynthesis and respiration connected?",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "connections"
+  ],
+  "panels": 2,
+  "links": [
+    "glucose and oxygen: chloroplast → mitochondrion",
+    "carbon dioxide and water: mitochondrion → chloroplast"
+  ],
+  "good_answer": "Two parts, the chloroplast (photosynthesis) and the mitochondrion (respiration). Arrows carry glucose and oxygen one way and carbon dioxide and water back, so the loop is visible. Sunlight goes in on one side and usable energy (ATP) comes out on the other. Each arrow appears as it's said.",
+  "point_at": [
+    "the glucose and oxygen arrow",
+    "the carbon dioxide and water arrow"
+  ],
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

@@ -1,0 +1,133 @@
+{
+  "answerText" : "Steep it overnight.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 4983,
+      "text" : "Ste",
+      "type" : "text"
+    },
+    {
+      "ms" : 5003,
+      "text" : "ep",
+      "type" : "text"
+    },
+    {
+      "ms" : 5111,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 5114,
+      "text" : "Steep",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5115,
+      "text" : " overnight",
+      "type" : "text"
+    },
+    {
+      "ms" : 5115,
+      "text" : " it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5115,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5115,
+      "text" : " overnight.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5599,
+      "raw" : "say(\"Coarsely grind the whole beans on your list. Stir one cup of grounds into four cups of cold water.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 5932,
+      "raw" : "canvas(id: \"brew\", title: \"Cold brew\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6481,
+      "raw" : "card(on: \"brew\", id: \"recipe\", text: \"**Mix:** 1 cup coarse grounds + 4 cups cold water\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6734,
+      "raw" : "say(\"Cover and refrigerate for twelve to eighteen hours.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7256,
+      "raw" : "add(to: \"brew.recipe\", text: \"\\n\\n**Steep:** Cover and refrigerate for 12–18 hours.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7811,
+      "raw" : "say(\"Strain through a coffee filter and serve over ice. If it’s too strong, add a splash of water or milk.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8394,
+      "raw" : "add(to: \"brew.recipe\", text: \"\\n\\n**Serve:** Filter out the grounds, pour over ice, and dilute to taste.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8527,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5599,
+  "firstTextMS" : 4983,
+  "format" : "canvas",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 3968,
+      "inputTokens" : 8350,
+      "outputTokens" : 177,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-smoke-sol",
+  "task" : "04",
+  "totalMS" : 8623,
+  "usage" : {
+    "cachedInputTokens" : 3968,
+    "inputTokens" : 8350,
+    "outputTokens" : 177,
+    "reasoningTokens" : 0
+  }
+}

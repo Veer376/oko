@@ -1,0 +1,25 @@
+{
+  "id": "35",
+  "title": "Slow Fibonacci",
+  "say": "Why is the simple recursive Fibonacci so slow, and how does memoization fix it?",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "connections",
+    "words"
+  ],
+  "panels": 2,
+  "links": [
+    "the repeated fib(3) and fib(2) calls → their rows in the memo table"
+  ],
+  "good_answer": "The call tree for fib(5), all 15 calls, with the repeats marked: fib(3) twice and fib(2) three times. A memo table beside it fills in fib(0) to fib(5) as 0, 1, 1, 2, 3, 5, and arrows show the repeated calls reading from the table instead of branching again.",
+  "point_at": [
+    "the second fib(3) call",
+    "the fib(2) calls",
+    "the memo row fib(3) = 2"
+  ],
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}

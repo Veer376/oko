@@ -21,6 +21,12 @@
       "port": 4177
     },
     {
+      "name": "evals",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["evals/visual-formats/serve.py", "--port", "4178"],
+      "port": 4178
+    },
+    {
       "name": "website",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--prefix", "Website", "--", "--host", "127.0.0.1", "--port", "4174", "--strictPort"],

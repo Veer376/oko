@@ -1,0 +1,196 @@
+{
+  "answerText" : "From bill to law.\n\nFor a federal law, a member of Congress introduces a bill. It usually goes through a committee, then the House and Senate must both pass the exact same version. ([congress.gov](https://www.congress.gov/crs_external_products/R/PDF/R42843/R42843.21.pdf?utm_source=openai))\n\nThe president can sign it into law or veto it. Congress can override a veto with a two-thirds vote in each chamber. A bill can also become law without a signature in some circumstances. ([congress.gov](https://www.congress.gov/crs_external_products/R/PDF/R42843/R42843.21.pdf?utm_source=openai))\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2316,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2316,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2929,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5470,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5651,
+      "text" : "From bill to law",
+      "type" : "text"
+    },
+    {
+      "ms" : 5651,
+      "text" : "From bill to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6065,
+      "text" : ".\n\nFor a federal law, a member",
+      "type" : "text"
+    },
+    {
+      "ms" : 6066,
+      "text" : " law.\nFor a federal law, a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6241,
+      "text" : " of Congress introduces a bill. It usually goes through a committee, then the House and Senate must both pass the",
+      "type" : "text"
+    },
+    {
+      "ms" : 6242,
+      "text" : " member of Congress introduces a bill. It usually goes through a committee, then the House and Senate must both pass",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6615,
+      "text" : " exact same version. ",
+      "type" : "text"
+    },
+    {
+      "ms" : 6616,
+      "text" : " the exact same version.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6617,
+      "text" : "([congress.gov](https://www.congress.gov/crs_external_products/R/PDF/R42843/R42843.21.pdf?utm_source=openai))\n\nThe",
+      "type" : "text"
+    },
+    {
+      "ms" : 6619,
+      "text" : " (the congress dot G O V file, linked in the conversation)\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6829,
+      "text" : " president can sign it into law or veto it.",
+      "type" : "text"
+    },
+    {
+      "ms" : 6831,
+      "text" : "The president can sign it into law or veto",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6891,
+      "text" : " Congress can override a veto with a two-thirds vote in each",
+      "type" : "text"
+    },
+    {
+      "ms" : 6893,
+      "text" : " it. Congress can override a veto with a two-thirds vote in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7026,
+      "text" : " chamber. A bill can also become",
+      "type" : "text"
+    },
+    {
+      "ms" : 7029,
+      "text" : " each chamber. A bill can also",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7132,
+      "text" : " law without a signature in some circumstances.",
+      "type" : "text"
+    },
+    {
+      "ms" : 7134,
+      "text" : " become law without a signature in some",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7208,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 7211,
+      "text" : " circumstances.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7422,
+      "text" : "([congress.gov](https://www.congress.gov/crs_external_products/R/PDF/R42843/R42843.21.pdf?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 7591,
+      "text" : ")\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 7595,
+      "text" : " (the congress dot G O V file, linked in the conversation)\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 8007,
+      "raw" : "say(\"Here’s the usual path for a federal bill.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 8383,
+      "raw" : "canvas(id: \"bill\", title: \"How a federal bill becomes law\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9751,
+      "raw" : "diagram(on: \"bill\", id: \"path\", text: \"\"\"\nflowchart TD\n  A[Bill introduced] --> B[Committee review]\n  B --> C[House and Senate pass identical text]\n  C --> D[President]\n  D -->|Signs| E[Law]\n  D -->|Vetoes| F[Congress may override by two-thirds in each chamber]\n  F --> E\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10068,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 8007,
+  "firstTextMS" : 5651,
+  "format" : "mermaid",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6912,
+      "inputTokens" : 12378,
+      "outputTokens" : 304,
+      "reasoningTokens" : 66
+    }
+  ],
+  "run" : "2026-11-24-diagrams-mermaid-terra",
+  "task" : "48",
+  "totalMS" : 10138,
+  "usage" : {
+    "cachedInputTokens" : 6912,
+    "inputTokens" : 12378,
+    "outputTokens" : 304,
+    "reasoningTokens" : 66
+  }
+}

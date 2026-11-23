@@ -1,0 +1,94 @@
+{
+  "blocks" : [
+    "say(\"An atom has a tiny, dense nucleus at its center.\")\npanel(\"atom\", w: 420, h: 300)\ntext(on: \"atom\", x: 20, y: 24, text: \"Structure of an atom\", size: 15, weight: \"semibold\")\ndot(on: \"atom\", x: 210, y: 145)\ntext(on: \"atom\", x: 210, y: 175, text: \"Nucleus\", size: 13, align: \"center\", weight: \"semibold\")\nsay(\"The nucleus contains protons, which are positive, and neutrons, which have no charge.\")\nbox(on: \"atom\", x: 20, y: 218, w: 180, h: 54, text: \"Protons  +  positive\", tone: \"good\")\nbox(on: \"atom\", x: 220, y: 218, w: 180, h: 54, text: \"Neutrons  0  neutral\", tone: \"muted\")\nsay(\"Electrons are negative and occupy a cloud around the nucleus; atoms are mostly empty space.\")\ndot(on: \"atom\", x: 70, y: 90)\ndot(on: \"atom\", x: 350, y: 100)\ndot(on: \"atom\", x: 85, y: 185)\ndot(on: \"atom\", x: 335, y: 195)\ntext(on: \"atom\", x: 210, y: 65, text: \"Electron cloud  −\", size: 13, align: \"center\", tone: \"muted\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1536,
+  "format" : "imperative",
+  "fullText" : "Atoms have a dense center and a surrounding electron cloud.\n\n```oko\nsay(\"An atom has a tiny, dense nucleus at its center.\")\npanel(\"atom\", w: 420, h: 300)\ntext(on: \"atom\", x: 20, y: 24, text: \"Structure of an atom\", size: 15, weight: \"semibold\")\ndot(on: \"atom\", x: 210, y: 145)\ntext(on: \"atom\", x: 210, y: 175, text: \"Nucleus\", size: 13, align: \"center\", weight: \"semibold\")\nsay(\"The nucleus contains protons, which are positive, and neutrons, which have no charge.\")\nbox(on: \"atom\", x: 20, y: 218, w: 180, h: 54, text: \"Protons  +  positive\", tone: \"good\")\nbox(on: \"atom\", x: 220, y: 218, w: 180, h: 54, text: \"Neutrons  0  neutral\", tone: \"muted\")\nsay(\"Electrons are negative and occupy a cloud around the nucleus; atoms are mostly empty space.\")\ndot(on: \"atom\", x: 70, y: 90)\ndot(on: \"atom\", x: 350, y: 100)\ndot(on: \"atom\", x: 85, y: 185)\ndot(on: \"atom\", x: 335, y: 195)\ntext(on: \"atom\", x: 210, y: 65, text: \"Electron cloud  −\", size: 13, align: \"center\", tone: \"muted\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+    {
+      "arrivedMS" : 2010,
+      "index" : 0,
+      "raw" : "say(\"An atom has a tiny, dense nucleus at its center.\")"
+    },
+    {
+      "arrivedMS" : 2191,
+      "index" : 1,
+      "raw" : "panel(\"atom\", w: 420, h: 300)"
+    },
+    {
+      "arrivedMS" : 2839,
+      "index" : 2,
+      "raw" : "text(on: \"atom\", x: 20, y: 24, text: \"Structure of an atom\", size: 15, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 3188,
+      "index" : 3,
+      "raw" : "dot(on: \"atom\", x: 210, y: 145)"
+    },
+    {
+      "arrivedMS" : 3840,
+      "index" : 4,
+      "raw" : "text(on: \"atom\", x: 210, y: 175, text: \"Nucleus\", size: 13, align: \"center\", weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 4179,
+      "index" : 5,
+      "raw" : "say(\"The nucleus contains protons, which are positive, and neutrons, which have no charge.\")"
+    },
+    {
+      "arrivedMS" : 5109,
+      "index" : 6,
+      "raw" : "box(on: \"atom\", x: 20, y: 218, w: 180, h: 54, text: \"Protons  +  positive\", tone: \"good\")"
+    },
+    {
+      "arrivedMS" : 5890,
+      "index" : 7,
+      "raw" : "box(on: \"atom\", x: 220, y: 218, w: 180, h: 54, text: \"Neutrons  0  neutral\", tone: \"muted\")"
+    },
+    {
+      "arrivedMS" : 6340,
+      "index" : 8,
+      "raw" : "say(\"Electrons are negative and occupy a cloud around the nucleus; atoms are mostly empty space.\")"
+    },
+    {
+      "arrivedMS" : 6584,
+      "index" : 9,
+      "raw" : "dot(on: \"atom\", x: 70, y: 90)"
+    },
+    {
+      "arrivedMS" : 6819,
+      "index" : 10,
+      "raw" : "dot(on: \"atom\", x: 350, y: 100)"
+    },
+    {
+      "arrivedMS" : 7037,
+      "index" : 11,
+      "raw" : "dot(on: \"atom\", x: 85, y: 185)"
+    },
+    {
+      "arrivedMS" : 7286,
+      "index" : 12,
+      "raw" : "dot(on: \"atom\", x: 335, y: 195)"
+    },
+    {
+      "arrivedMS" : 9016,
+      "index" : 13,
+      "raw" : "text(on: \"atom\", x: 210, y: 65, text: \"Electron cloud  −\", size: 13, align: \"center\", tone: \"muted\")"
+    }
+  ],
+  "taskId" : "21",
+  "taskTitle" : "Structure of an atom",
+  "totalMS" : 9023,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9616,
+    "outputTokens" : 366,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Atoms have a dense center and a surrounding electron cloud."
+}

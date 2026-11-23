@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2156,
+  "format" : "html-whole",
+  "fullText" : "DNS is the internet’s address book.\n\nWhen you enter a site name, your device asks a DNS resolver for its numerical IP address. The resolver finds the answer—often from a saved copy—and your browser uses that address to connect to the site.",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "statements" : [
+
+  ],
+  "taskId" : "12",
+  "taskTitle" : "How it works",
+  "totalMS" : 3913,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9406,
+    "outputTokens" : 54,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "DNS is the internet’s address book.\n\nWhen you enter a site name, your device asks a DNS resolver for its numerical IP address. The resolver finds the answer—often from a saved copy—and your browser uses that address to connect to the site."
+}

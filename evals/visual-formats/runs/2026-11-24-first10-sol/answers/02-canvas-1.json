@@ -1,0 +1,260 @@
+{
+  "answerText" : "12:40 a.m. in Tokyo\n\nThat’s Tuesday, November 24. Tokyo is nine hours ahead of London on that date.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2235,
+      "text" : "12",
+      "type" : "text"
+    },
+    {
+      "ms" : 2235,
+      "text" : ":",
+      "type" : "text"
+    },
+    {
+      "ms" : 2235,
+      "text" : "40",
+      "type" : "text"
+    },
+    {
+      "ms" : 2235,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2236,
+      "text" : "12:40",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2236,
+      "text" : ".m",
+      "type" : "text"
+    },
+    {
+      "ms" : 2236,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2243,
+      "text" : " in",
+      "type" : "text"
+    },
+    {
+      "ms" : 2244,
+      "text" : " a.m.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2263,
+      "text" : " Tokyo",
+      "type" : "text"
+    },
+    {
+      "ms" : 2264,
+      "text" : " in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2328,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2328,
+      "text" : " Tokyo\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2336,
+      "text" : "That",
+      "type" : "text"
+    },
+    {
+      "ms" : 2338,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 2380,
+      "text" : " Tuesday",
+      "type" : "text"
+    },
+    {
+      "ms" : 2381,
+      "text" : "That’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2383,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2384,
+      "text" : " November",
+      "type" : "text"
+    },
+    {
+      "ms" : 2385,
+      "text" : " Tuesday,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2404,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2405,
+      "text" : " November",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2430,
+      "text" : "24",
+      "type" : "text"
+    },
+    {
+      "ms" : 2574,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2575,
+      "text" : " Tokyo",
+      "type" : "text"
+    },
+    {
+      "ms" : 2576,
+      "text" : " 24.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2578,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 2580,
+      "text" : " Tokyo",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2580,
+      "text" : " nine",
+      "type" : "text"
+    },
+    {
+      "ms" : 2581,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2581,
+      "text" : " hours",
+      "type" : "text"
+    },
+    {
+      "ms" : 2582,
+      "text" : " nine",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2583,
+      "text" : " ahead",
+      "type" : "text"
+    },
+    {
+      "ms" : 2584,
+      "text" : " hours",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2593,
+      "text" : " of",
+      "type" : "text"
+    },
+    {
+      "ms" : 2594,
+      "text" : " ahead",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2594,
+      "text" : " London",
+      "type" : "text"
+    },
+    {
+      "ms" : 2594,
+      "text" : " of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2622,
+      "text" : " on",
+      "type" : "text"
+    },
+    {
+      "ms" : 2623,
+      "text" : " London",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2633,
+      "text" : " that",
+      "type" : "text"
+    },
+    {
+      "ms" : 2634,
+      "text" : " on",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2672,
+      "text" : " date",
+      "type" : "text"
+    },
+    {
+      "ms" : 2673,
+      "text" : " that",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2682,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2941,
+      "text" : " date.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 2235,
+  "format" : "canvas",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 3968,
+      "inputTokens" : 8364,
+      "outputTokens" : 42,
+      "reasoningTokens" : 8
+    }
+  ],
+  "run" : "2026-11-24-first10-sol",
+  "task" : "02",
+  "totalMS" : 2941,
+  "usage" : {
+    "cachedInputTokens" : 3968,
+    "inputTokens" : 8364,
+    "outputTokens" : 42,
+    "reasoningTokens" : 8
+  }
+}

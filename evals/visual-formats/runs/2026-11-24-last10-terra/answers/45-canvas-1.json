@@ -1,0 +1,130 @@
+{
+  "answerText" : "The bank declined it.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1632,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 1656,
+      "text" : " bank",
+      "type" : "text"
+    },
+    {
+      "ms" : 1657,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1681,
+      "text" : " declined",
+      "type" : "text"
+    },
+    {
+      "ms" : 1682,
+      "text" : " bank",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1689,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 1690,
+      "text" : " declined",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1726,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1726,
+      "text" : " it.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2049,
+      "raw" : "say(\"The checkout reached the bank, which declined the authorization for insufficient funds.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2274,
+      "raw" : "canvas(id: \"checkout\", title: \"Checkout failure\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2799,
+      "raw" : "card(on: \"checkout\", id: \"request\", text: \"Browser → API → Stripe\\nPaymentIntent created for $84.20\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4118,
+      "raw" : "card(on: \"checkout\", id: \"decline\", class: \"danger\", text: \"14:02:13.900 — Bank declined\\ninsufficient_funds\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4127,
+      "raw" : "card(on: \"checkout\", id: \"result\", text: \"Stripe sent payment_failed → API returned 402\\nThe browser showed a generic error.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 4320,
+      "raw" : "say(\"The failure was at authorization. Separately, the page didn't explain the decline.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4482,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2049,
+  "firstTextMS" : 1632,
+  "format" : "canvas",
+  "model" : "gpt-6.1-terra",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6912,
+      "inputTokens" : 8482,
+      "outputTokens" : 155,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-last10-terra",
+  "task" : "45",
+  "totalMS" : 4580,
+  "usage" : {
+    "cachedInputTokens" : 6912,
+    "inputTokens" : 8482,
+    "outputTokens" : 155,
+    "reasoningTokens" : 0
+  }
+}

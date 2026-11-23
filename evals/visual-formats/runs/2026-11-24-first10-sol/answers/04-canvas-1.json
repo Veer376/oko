@@ -1,0 +1,117 @@
+{
+  "answerText" : "Steep it overnight.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2041,
+      "text" : "Ste",
+      "type" : "text"
+    },
+    {
+      "ms" : 2041,
+      "text" : "ep",
+      "type" : "text"
+    },
+    {
+      "ms" : 2133,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 2133,
+      "text" : "Steep",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2136,
+      "text" : " overnight",
+      "type" : "text"
+    },
+    {
+      "ms" : 2136,
+      "text" : " it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2138,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2138,
+      "text" : " overnight.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2765,
+      "raw" : "say(\"Coarsely grind the whole beans on your list, then stir half a cup of grounds into four cups of cold water.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2979,
+      "raw" : "canvas(id: \"brew\", title: \"Cold brew\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3551,
+      "raw" : "card(on: \"brew\", id: \"recipe\", text: \"Mix **½ cup coarsely ground coffee** with **4 cups cold water**.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4126,
+      "raw" : "say(\"Cover it and refrigerate for 12 to 18 hours, then strain it through a coffee filter and serve over ice.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4800,
+      "raw" : "add(to: \"brew.recipe\", text: \"\\n\\nCover and refrigerate **12–18 hours**. Strain through a coffee filter and serve over ice.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4915,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2765,
+  "firstTextMS" : 2041,
+  "format" : "canvas",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8349,
+      "outputTokens" : 149,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-first10-sol",
+  "task" : "04",
+  "totalMS" : 4980,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8349,
+    "outputTokens" : 149,
+    "reasoningTokens" : 0
+  }
+}

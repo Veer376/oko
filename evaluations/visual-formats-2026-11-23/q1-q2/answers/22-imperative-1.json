@@ -1,0 +1,54 @@
+{
+  "blocks" : [
+    "say(\"First, split 28 into 20 and 8.\")\npanel(\"math\", w: 420, h: 180)\ntext(on: \"math\", x: 20, y: 28, text: \"347 × 28\", size: 18, weight: \"semibold\")\nbox(on: \"math\", x: 20, y: 52, w: 380, h: 48, text: \"347 × 20 = 6,940\")\nsay(\"Now multiply by 8.\")\nbox(on: \"math\", x: 20, y: 108, w: 380, h: 48, text: \"347 × 8 = 2,776\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 4665,
+  "format" : "imperative",
+  "fullText" : "Let’s multiply it.\n\n```oko\nsay(\"First, split 28 into 20 and 8.\")\npanel(\"math\", w: 420, h: 180)\ntext(on: \"math\", x: 20, y: 28, text: \"347 × 28\", size: 18, weight: \"semibold\")\nbox(on: \"math\", x: 20, y: 52, w: 380, h: 48, text: \"347 × 20 = 6,940\")\nsay(\"Now multiply by 8.\")\nbox(on: \"math\", x: 20, y: 108, w: 380, h: 48, text: \"347 × 8 = 2,776\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 5017,
+      "index" : 0,
+      "raw" : "say(\"First, split 28 into 20 and 8.\")"
+    },
+    {
+      "arrivedMS" : 5282,
+      "index" : 1,
+      "raw" : "panel(\"math\", w: 420, h: 180)"
+    },
+    {
+      "arrivedMS" : 5872,
+      "index" : 2,
+      "raw" : "text(on: \"math\", x: 20, y: 28, text: \"347 × 28\", size: 18, weight: \"semibold\")"
+    },
+    {
+      "arrivedMS" : 6493,
+      "index" : 3,
+      "raw" : "box(on: \"math\", x: 20, y: 52, w: 380, h: 48, text: \"347 × 20 = 6,940\")"
+    },
+    {
+      "arrivedMS" : 6647,
+      "index" : 4,
+      "raw" : "say(\"Now multiply by 8.\")"
+    },
+    {
+      "arrivedMS" : 7270,
+      "index" : 5,
+      "raw" : "box(on: \"math\", x: 20, y: 108, w: 380, h: 48, text: \"347 × 8 = 2,776\")"
+    }
+  ],
+  "taskId" : "22",
+  "taskTitle" : "Step-by-step arithmetic",
+  "totalMS" : 7533,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 9610,
+    "outputTokens" : 328,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Let’s multiply it."
+}

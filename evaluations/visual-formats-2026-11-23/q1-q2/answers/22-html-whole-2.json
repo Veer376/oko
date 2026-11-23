@@ -1,0 +1,54 @@
+{
+  "blocks" : [
+    "say(\"First, multiply 347 by 8.\")\ntext(x: 640, y: 400, text: \"347 × 8 = 2,776\")\nsay(\"Now multiply 347 by 20: that’s 6,940.\")\ntext(x: 640, y: 450, text: \"347 × 20 = 6,940\")\nsay(\"Add the partial products: 2,776 plus 6,940 equals 9,716.\")\ntext(x: 640, y: 500, text: \"2,776 + 6,940 = 9,716\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 2343,
+  "format" : "html-whole",
+  "fullText" : "Let’s multiply it.\n\n```oko\nsay(\"First, multiply 347 by 8.\")\ntext(x: 640, y: 400, text: \"347 × 8 = 2,776\")\nsay(\"Now multiply 347 by 20: that’s 6,940.\")\ntext(x: 640, y: 450, text: \"347 × 20 = 6,940\")\nsay(\"Add the partial products: 2,776 plus 6,940 equals 9,716.\")\ntext(x: 640, y: 500, text: \"2,776 + 6,940 = 9,716\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "statements" : [
+    {
+      "arrivedMS" : 2706,
+      "index" : 0,
+      "raw" : "say(\"First, multiply 347 by 8.\")"
+    },
+    {
+      "arrivedMS" : 3066,
+      "index" : 1,
+      "raw" : "text(x: 640, y: 400, text: \"347 × 8 = 2,776\")"
+    },
+    {
+      "arrivedMS" : 3355,
+      "index" : 2,
+      "raw" : "say(\"Now multiply 347 by 20: that’s 6,940.\")"
+    },
+    {
+      "arrivedMS" : 3674,
+      "index" : 3,
+      "raw" : "text(x: 640, y: 450, text: \"347 × 20 = 6,940\")"
+    },
+    {
+      "arrivedMS" : 4216,
+      "index" : 4,
+      "raw" : "say(\"Add the partial products: 2,776 plus 6,940 equals 9,716.\")"
+    },
+    {
+      "arrivedMS" : 4881,
+      "index" : 5,
+      "raw" : "text(x: 640, y: 500, text: \"2,776 + 6,940 = 9,716\")"
+    }
+  ],
+  "taskId" : "22",
+  "taskTitle" : "Step-by-step arithmetic",
+  "totalMS" : 5054,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9414,
+    "outputTokens" : 139,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Let’s multiply it."
+}

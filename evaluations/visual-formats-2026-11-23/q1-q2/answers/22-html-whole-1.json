@@ -1,0 +1,69 @@
+{
+  "blocks" : [
+    "say(\"Split twenty-eight into twenty and eight.\")\nhtml(\"multiply\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n  .step { background: var(--tint); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }\n  .answer { font-weight: 600; }\n</style>\n<p class=\"title\">347 × 28</p>\n<div class=\"step\" id=\"split\">347 × 28 = 347 × (20 + 8)</div>\n<div class=\"step\" id=\"twenty\">347 × 20 = 6,940</div>\n<div class=\"step\" id=\"eight\">347 × 8 = 2,776</div>\n<div class=\"step answer\" id=\"sum\">6,940 + 2,776 = 9,716</div>\n\"\"\")\nhighlight(on: \"multiply\", at: \"#split\")\nsay(\"First, multiply three hundred forty-seven by twenty. That’s six thousand nine hundred forty.\")\nhighlight(on: \"multiply\", at: \"#twenty\")\nsay(\"Next, multiply three hundred forty-seven by eight. That’s two thousand seven hundred seventy-six.\")\nhighlight(on: \"multiply\", at: \"#eight\")\nsay(\"Add those partial products together. The answer is nine thousand seven hundred sixteen.\")\nhighlight(on: \"multiply\", at: \"#sum\")"
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 5996,
+  "format" : "html-whole",
+  "fullText" : "Let’s multiply it.\n\n```oko\nsay(\"Split twenty-eight into twenty and eight.\")\nhtml(\"multiply\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n  .step { background: var(--tint); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }\n  .answer { font-weight: 600; }\n</style>\n<p class=\"title\">347 × 28</p>\n<div class=\"step\" id=\"split\">347 × 28 = 347 × (20 + 8)</div>\n<div class=\"step\" id=\"twenty\">347 × 20 = 6,940</div>\n<div class=\"step\" id=\"eight\">347 × 8 = 2,776</div>\n<div class=\"step answer\" id=\"sum\">6,940 + 2,776 = 9,716</div>\n\"\"\")\nhighlight(on: \"multiply\", at: \"#split\")\nsay(\"First, multiply three hundred forty-seven by twenty. That’s six thousand nine hundred forty.\")\nhighlight(on: \"multiply\", at: \"#twenty\")\nsay(\"Next, multiply three hundred forty-seven by eight. That’s two thousand seven hundred seventy-six.\")\nhighlight(on: \"multiply\", at: \"#eight\")\nsay(\"Add those partial products together. The answer is nine thousand seven hundred sixteen.\")\nhighlight(on: \"multiply\", at: \"#sum\")\n```",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+    {
+      "arrivedMS" : 6284,
+      "index" : 0,
+      "raw" : "say(\"Split twenty-eight into twenty and eight.\")"
+    },
+    {
+      "arrivedMS" : 9527,
+      "index" : 1,
+      "raw" : "html(\"multiply\", \"\"\"\n<style>\n  .title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }\n  .step { background: var(--tint); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }\n  .answer { font-weight: 600; }\n</style>\n<p class=\"title\">347 × 28</p>\n<div class=\"step\" id=\"split\">347 × 28 = 347 × (20 + 8)</div>\n<div class=\"step\" id=\"twenty\">347 × 20 = 6,940</div>\n<div class=\"step\" id=\"eight\">347 × 8 = 2,776</div>\n<div class=\"step answer\" id=\"sum\">6,940 + 2,776 = 9,716</div>\n\"\"\")"
+    },
+    {
+      "arrivedMS" : 9964,
+      "index" : 2,
+      "raw" : "highlight(on: \"multiply\", at: \"#split\")"
+    },
+    {
+      "arrivedMS" : 10440,
+      "index" : 3,
+      "raw" : "say(\"First, multiply three hundred forty-seven by twenty. That’s six thousand nine hundred forty.\")"
+    },
+    {
+      "arrivedMS" : 10627,
+      "index" : 4,
+      "raw" : "highlight(on: \"multiply\", at: \"#twenty\")"
+    },
+    {
+      "arrivedMS" : 10815,
+      "index" : 5,
+      "raw" : "say(\"Next, multiply three hundred forty-seven by eight. That’s two thousand seven hundred seventy-six.\")"
+    },
+    {
+      "arrivedMS" : 10817,
+      "index" : 6,
+      "raw" : "highlight(on: \"multiply\", at: \"#eight\")"
+    },
+    {
+      "arrivedMS" : 10915,
+      "index" : 7,
+      "raw" : "say(\"Add those partial products together. The answer is nine thousand seven hundred sixteen.\")"
+    },
+    {
+      "arrivedMS" : 11131,
+      "index" : 8,
+      "raw" : "highlight(on: \"multiply\", at: \"#sum\")"
+    }
+  ],
+  "taskId" : "22",
+  "taskTitle" : "Step-by-step arithmetic",
+  "totalMS" : 11467,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9417,
+    "outputTokens" : 536,
+    "reasoningTokens" : 216
+  },
+  "visibleText" : "Let’s multiply it."
+}

@@ -1,0 +1,25 @@
+{
+  "blocks" : [
+
+  ],
+  "effort" : "low",
+  "firstTokenMS" : 1456,
+  "format" : "collective",
+  "fullText" : "Next-word prediction\n\nAn LLM turns text into small chunks called tokens, then repeatedly predicts which token is likely to come next. The diagram shows the basic loop: attention helps the model use earlier tokens as context; the model picks a next token, adds it, and predicts again.",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "statements" : [
+
+  ],
+  "taskId" : "13",
+  "taskTitle" : "Over a video",
+  "totalMS" : 2626,
+  "usage" : {
+    "cacheWriteInputTokens" : 0,
+    "cachedInputTokens" : 7936,
+    "inputTokens" : 9394,
+    "outputTokens" : 61,
+    "reasoningTokens" : 0
+  },
+  "visibleText" : "Next-word prediction\n\nAn LLM turns text into small chunks called tokens, then repeatedly predicts which token is likely to come next. The diagram shows the basic loop: attention helps the model use earlier tokens as context; the model picks a next token, adds it, and predicts again."
+}

@@ -1,0 +1,33 @@
+{
+  "id": "31",
+  "title": "Database tables",
+  "say": "Show me how these tables connect, and how I'd find everything Asha ordered.",
+  "screen": "desktop",
+  "given": [
+    "users: id, name, email",
+    "orders: id, user_id, status, created_at",
+    "order_items: id, order_id, product_id, quantity, unit_price",
+    "products: id, name, price, stock"
+  ],
+  "needs": [
+    "connections"
+  ],
+  "panels": 4,
+  "links": [
+    "orders.user_id → users.id",
+    "order_items.order_id → orders.id",
+    "order_items.product_id → products.id"
+  ],
+  "good_answer": "One card per table, with each foreign key arrowed to the id it refers to, field to field rather than card to card. Then it walks the path for Asha (users → orders → order_items → products), marking each step as it says it.",
+  "point_at": [
+    "users.name",
+    "orders.user_id",
+    "order_items.order_id",
+    "order_items.product_id"
+  ],
+  "used_in": [
+    "Q1",
+    "Q2"
+  ],
+  "how_often": null
+}
