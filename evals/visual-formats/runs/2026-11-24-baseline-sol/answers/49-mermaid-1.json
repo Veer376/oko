@@ -1,0 +1,115 @@
+{
+  "answerText" : "Day 21\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3806,
+      "text" : "Day",
+      "type" : "text"
+    },
+    {
+      "ms" : 3829,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 3829,
+      "text" : "Day",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3848,
+      "text" : "21",
+      "type" : "text"
+    },
+    {
+      "ms" : 3859,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3860,
+      "text" : " 21\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 4344,
+      "raw" : "say(\"You can launch on day 21, after App Store review wraps up on day 20.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 4784,
+      "raw" : "canvas(id: \"launch\", title: \"Earliest launch · Day 21\", w: 560)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5322,
+      "raw" : "say(\"Design, backend, integration, and App Store review are on the critical path. If any of them slips, launch slips.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6941,
+      "raw" : "diagram(on: \"launch\", id: \"flow\", text: \"\"\"\nflowchart TD\n  D[\"Design · Days 1–5\"] --> B[\"Backend · Days 6–13\"]\n  B --> I[\"Integration · Days 14–16\"]\n  I --> R[\"App Store review · Days 17–20\"]\n  R --> L[\"Launch · Day 21\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7387,
+      "raw" : "say(\"Frontend can slip by two days, and the marketing site can slip by eleven, without moving launch.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 8611,
+      "raw" : "add(to: \"launch.flow\", text: \"\"\"\n  D --> F[\"Frontend · Days 6–11 · 2 days of slack\"]\n  F --> I\n  D --> M[\"Marketing site · Days 6–9 · 11 days of slack\"]\n  M --> L\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8742,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 4344,
+  "firstTextMS" : 3806,
+  "format" : "mermaid",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8580,
+      "outputTokens" : 246,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline-sol",
+  "task" : "49",
+  "totalMS" : 8824,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8580,
+    "outputTokens" : 246,
+    "reasoningTokens" : 0
+  }
+}

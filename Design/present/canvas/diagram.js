@@ -8,6 +8,7 @@
 // Mermaid is pinned and loaded from jsDelivr on first use. The model's own styling
 // (style, classDef, %%{init}) is dropped so every diagram looks like Oko.
 
+export const FONT = '13px/1.3 Geist, -apple-system, system-ui, sans-serif';
 const MERMAID = 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
 
 // Oko's tokens per theme (Design/oko.css), as Mermaid theme variables.
@@ -81,6 +82,17 @@ export function cleanSource(text) {
     .trim();
 }
 
+let box = null;
+function measuringBox() {
+  if (!box) {
+    box = document.createElement('div');
+    box.className = 'oko-diagram-measure';
+    box.style.cssText = `position:absolute;left:-10000px;top:0;width:1400px;visibility:hidden;font:${FONT}`;
+    document.body.append(box);
+  }
+  return box;
+}
+
 export function diagramSvg(text, theme, onReady) {
   const key = `${theme}\n${text}`;
   if (cache.has(key)) return cache.get(key);
@@ -90,12 +102,14 @@ export function diagramSvg(text, theme, onReady) {
       try {
         const mermaid = await load();
         mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables: variables(theme), securityLevel: 'strict', suppressErrorRendering: true, flowchart: { htmlLabels: true, curve: 'basis' }, gantt: { useWidth: 560, barHeight: 18, barGap: 6, topPadding: 36, leftPadding: 90, fontSize: 12, sectionFontSize: 12 } });
-        const { svg } = await mermaid.render(`oko-diagram-${++counter}`, cleanSource(text));
+        // Measure labels in the same font the canvas draws them in (.oko-diagram), or they clip.
+        const { svg } = await mermaid.render(`oko-diagram-${++counter}`, cleanSource(text), measuringBox());
         cache.set(key, { svg });
       } catch (e) {
         cache.set(key, { error: String(e?.message || e).split('\n')[0].slice(0, 160) });
       } finally {
         document.getElementById(`doko-diagram-${counter}`)?.remove();
+        box?.replaceChildren();
         pending.delete(key);
       }
     });

@@ -1,0 +1,151 @@
+{
+  "answerText" : "Predicting what comes next.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2924,
+      "text" : "Predict",
+      "type" : "text"
+    },
+    {
+      "ms" : 2924,
+      "text" : "ing",
+      "type" : "text"
+    },
+    {
+      "ms" : 2945,
+      "text" : " what",
+      "type" : "text"
+    },
+    {
+      "ms" : 2946,
+      "text" : "Predicting",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2947,
+      "text" : " comes",
+      "type" : "text"
+    },
+    {
+      "ms" : 2948,
+      "text" : " what",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2948,
+      "text" : " next",
+      "type" : "text"
+    },
+    {
+      "ms" : 2949,
+      "text" : " comes",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2951,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2951,
+      "text" : " next.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3746,
+      "raw" : "say(\"The vertical bar means ‘given.’ On the left is a possible next token, and on the right are all the tokens the model has seen so far.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3984,
+      "raw" : "canvas(id: \"next\", title: \"Next-token prediction\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4673,
+      "raw" : "card(on: \"next\", id: \"meaning\", text: \"**P(next token | earlier tokens)**\\n\\nHow likely is this next piece of text, given what came before?\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4912,
+      "raw" : "say(\"That’s what the formula on the board is asking.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5329,
+      "raw" : "ring(x: 252, y: 421, w: 232, h: 34)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5664,
+      "raw" : "arrow(from: \"next.meaning\", to: [484, 438])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6375,
+      "raw" : "say(\"After ‘The cat sat on the,’ ‘mat’ is the most likely option in this example, at 41 percent. It’s a prediction, not a certainty.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7486,
+      "raw" : "chart(on: \"next\", kind: \"bar\", title: \"After “The cat sat on the”\", unit: \"%\", rows: \"\"\"\nmat,41\nfloor,22\nsofa,14\nroof,8\nEverything else combined,15\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7625,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3746,
+  "firstTextMS" : 2924,
+  "format" : "mermaid",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 3968,
+      "inputTokens" : 8535,
+      "outputTokens" : 239,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline-sol",
+  "task" : "43",
+  "totalMS" : 7693,
+  "usage" : {
+    "cachedInputTokens" : 3968,
+    "inputTokens" : 8535,
+    "outputTokens" : 239,
+    "reasoningTokens" : 0
+  }
+}

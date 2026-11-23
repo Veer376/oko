@@ -1,0 +1,156 @@
+{
+  "answerText" : "On the order read path.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2153,
+      "text" : "On",
+      "type" : "text"
+    },
+    {
+      "ms" : 2158,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2158,
+      "text" : "On",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2164,
+      "text" : " order",
+      "type" : "text"
+    },
+    {
+      "ms" : 2164,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2164,
+      "text" : " read",
+      "type" : "text"
+    },
+    {
+      "ms" : 2165,
+      "text" : " order",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2165,
+      "text" : " path",
+      "type" : "text"
+    },
+    {
+      "ms" : 2165,
+      "text" : " read",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2178,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2178,
+      "text" : " path.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3050,
+      "raw" : "say(\"Put the cache beside the code that reads orders, after authorization. That code isn’t shown separately here, so start with whichever component actually issues the order query.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3260,
+      "raw" : "canvas(id: \"orders\", title: \"Order lookup\", w: 480)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4580,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart LR\n  R[Authorized order lookup] --> C{Check cache}\n  C -->|Hit| O[Return order]\n  C -->|Miss| P[Read PostgreSQL]\n  P --> F[Fill cache and return]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5074,
+      "raw" : "say(\"A cache hit skips PostgreSQL. On a miss, read the database and save the result for the next lookup.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5636,
+      "raw" : "ring(x: 738, y: 457, w: 147, h: 117, label: \"PostgreSQL\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6024,
+      "raw" : "arrow(from: \"orders.flow:Read PostgreSQL\", to: [810, 514])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6376,
+      "raw" : "say(\"Start with a short expiration, and invalidate the cached order after an update commits.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6949,
+      "raw" : "card(on: \"orders\", text: \"Use a short TTL. Invalidate after committed order updates. Scope cache keys by tenant if applicable.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7106,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3050,
+  "firstTextMS" : 2153,
+  "format" : "mermaid",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8496,
+      "outputTokens" : 250,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline-sol",
+  "task" : "41",
+  "totalMS" : 7186,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8496,
+    "outputTokens" : 250,
+    "reasoningTokens" : 0
+  }
+}

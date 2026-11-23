@@ -1,0 +1,179 @@
+{
+  "answerText" : "The 68–95–99.7 rule\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 5394,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 5475,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 5478,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5478,
+      "text" : "68",
+      "type" : "text"
+    },
+    {
+      "ms" : 5479,
+      "text" : "–",
+      "type" : "text"
+    },
+    {
+      "ms" : 5479,
+      "text" : "95",
+      "type" : "text"
+    },
+    {
+      "ms" : 5480,
+      "text" : "–",
+      "type" : "text"
+    },
+    {
+      "ms" : 5480,
+      "text" : "99",
+      "type" : "text"
+    },
+    {
+      "ms" : 5533,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 5535,
+      "text" : "7",
+      "type" : "text"
+    },
+    {
+      "ms" : 5535,
+      "text" : " rule",
+      "type" : "text"
+    },
+    {
+      "ms" : 5536,
+      "text" : " 68–95–99.7",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5558,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5558,
+      "text" : " rule\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6144,
+      "raw" : "say(\"The peak is the mean, or average. A standard deviation is a unit of distance from that center.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6518,
+      "raw" : "canvas(id: \"bell\", title: \"The normal distribution\", w: 560, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10189,
+      "raw" : "chart(on: \"bell\", id: \"curve\", kind: \"line\", title: \"Distance from the mean, in standard deviations\", rows: \"\"\"\n−4,0.00013\n−3.5,0.00087\n−3,0.00443\n−2.5,0.01753\n−2,0.05399\n−1.5,0.12952\n−1,0.24197\n−0.5,0.35207\n0,0.39894\n+0.5,0.35207\n+1,0.24197\n+1.5,0.12952\n+2,0.05399\n+2.5,0.01753\n+3,0.00443\n+3.5,0.00087\n+4,0.00013\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10641,
+      "raw" : "say(\"Go one standard deviation in either direction, and that middle stretch contains about 68 percent of the values.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11162,
+      "raw" : "card(on: \"bell\", id: \"ranges\", text: \"**−1 to +1:** about **68%**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 11522,
+      "raw" : "say(\"Go two in either direction, and the wider stretch includes about 95 percent.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11991,
+      "raw" : "add(to: \"bell.ranges\", text: \"**−2 to +2:** about **95%**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 12636,
+      "raw" : "say(\"Go three in either direction, and you get about 99.7 percent. Only about three in a thousand fall beyond that, counting both tails.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 13130,
+      "raw" : "add(to: \"bell.ranges\", text: \"**−3 to +3:** about **99.7%**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13509,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6144,
+  "firstTextMS" : 5394,
+  "format" : "mermaid",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 3968,
+      "inputTokens" : 8493,
+      "outputTokens" : 395,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline-sol",
+  "task" : "26",
+  "totalMS" : 13512,
+  "usage" : {
+    "cachedInputTokens" : 3968,
+    "inputTokens" : 8493,
+    "outputTokens" : 395,
+    "reasoningTokens" : 0
+  }
+}

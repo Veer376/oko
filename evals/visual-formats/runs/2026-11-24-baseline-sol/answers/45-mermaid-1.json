@@ -1,0 +1,122 @@
+{
+  "answerText" : "The bank declined it.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1642,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 1643,
+      "text" : " bank",
+      "type" : "text"
+    },
+    {
+      "ms" : 1643,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1652,
+      "text" : " declined",
+      "type" : "text"
+    },
+    {
+      "ms" : 1653,
+      "text" : " bank",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1656,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 1657,
+      "text" : " declined",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1671,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1671,
+      "text" : " it.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2443,
+      "raw" : "say(\"The checkout broke at bank authorization. At 14:02:13.900, the bank declined the 84-dollar-and-20-cent payment for insufficient funds.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2807,
+      "raw" : "canvas(id: \"checkout\", title: \"Test checkout trace\", w: 580)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5948,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n  participant B as Browser\n  participant A as API\n  participant S as Stripe\n  participant K as Bank\n  B->>A: POST /checkout\n  A->>S: Create PaymentIntent pi_3Nx\n  S->>K: Authorize $84.20\n  K-->>S: DECLINED · insufficient_funds\n  Note over S,K: Failure point · 14:02:13.900\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6022,
+      "raw" : "say(\"Stripe then notified your API, which returned a 402. The page showed a generic error instead of the decline reason.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6453,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"\n  S-->>A: payment_intent.payment_failed\n  A-->>B: HTTP 402\n  Note over B: Something went wrong\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6617,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2443,
+  "firstTextMS" : 1642,
+  "format" : "mermaid",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8620,
+      "outputTokens" : 247,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline-sol",
+  "task" : "45",
+  "totalMS" : 6741,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8620,
+    "outputTokens" : 247,
+    "reasoningTokens" : 0
+  }
+}

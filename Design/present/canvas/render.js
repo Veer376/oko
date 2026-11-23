@@ -142,9 +142,38 @@ export class Stage {
 
   /** Scales the 1280 × 800 stage to a pixel width; returns the height it now takes. */
   scaleTo(width) {
-    this.scale = width / SCREEN.w;
-    this.root.style.transform = `scale(${this.scale})`;
-    return SCREEN.h * this.scale;
+    return this.showRegion({ x: 0, y: 0, w: SCREEN.w, h: SCREEN.h }, width);
+  }
+
+  /** Shows only a region of the stage (stage pixels), scaled to a pixel width; returns its height. */
+  showRegion(region, width) {
+    this.scale = width / region.w;
+    this.root.style.transform = `scale(${this.scale}) translate(${-region.x}px, ${-region.y}px)`;
+    return region.h * this.scale;
+  }
+
+  /**
+   * The part of the stage the answer drew on: canvases, marks, screen drawings and their labels,
+   * padded and kept inside the screen. Null when the answer drew nothing.
+   */
+  drawnRegion(pad = 24) {
+    const base = this.root.getBoundingClientRect();
+    const s = this.scale || 1;
+    const boxes = [
+      ...this.canvasLayer.querySelectorAll('.oko-canvas'),
+      ...[...this.ink.children].filter((e) => e.tagName !== 'defs'),
+      ...this.labels.children,
+    ].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+    if (!boxes.length) return null;
+    const x0 = Math.max(0, Math.min(...boxes.map((r) => (r.left - base.left) / s)) - pad);
+    const y0 = Math.max(0, Math.min(...boxes.map((r) => (r.top - base.top) / s)) - pad);
+    const x1 = Math.min(SCREEN.w, Math.max(...boxes.map((r) => (r.right - base.left) / s)) + pad);
+    const y1 = Math.min(SCREEN.h, Math.max(...boxes.map((r) => (r.bottom - base.top) / s)) + pad);
+    // Never narrower than a canvas column, so a lone small mark still has context around it.
+    const w = Math.max(x1 - x0, 360), h = Math.max(y1 - y0, 240);
+    const x = Math.min(Math.max(0, x0 - (w - (x1 - x0)) / 2), SCREEN.w - w);
+    const y = Math.min(Math.max(0, y0 - (h - (y1 - y0)) / 2), SCREEN.h - h);
+    return { x, y, w, h };
   }
 
   reset() {

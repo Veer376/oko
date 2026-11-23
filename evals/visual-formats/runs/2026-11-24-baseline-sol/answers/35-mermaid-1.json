@@ -1,0 +1,117 @@
+{
+  "answerText" : "Same work, repeated.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3569,
+      "text" : "Same",
+      "type" : "text"
+    },
+    {
+      "ms" : 3569,
+      "text" : " work",
+      "type" : "text"
+    },
+    {
+      "ms" : 3569,
+      "text" : "Same",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3569,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 3579,
+      "text" : " repeated",
+      "type" : "text"
+    },
+    {
+      "ms" : 3580,
+      "text" : " work,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3602,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3603,
+      "text" : " repeated.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 4188,
+      "raw" : "say(\"To compute Fib five, plain recursion asks for Fib four and Fib three. But Fib four asks for Fib three again.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 4559,
+      "raw" : "canvas(id: \"fib\", title: \"Why recursive Fibonacci repeats work\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5718,
+      "raw" : "diagram(on: \"fib\", id: \"calls\", text: \"\"\"\nflowchart TD\n  A[Fib 5] --> B[Fib 4]\n  A --> C[Fib 3]\n  B --> D[Fib 3]\n  B --> E[Fib 2]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6243,
+      "raw" : "say(\"Memoization saves each answer the first time, so the second request for Fib three uses the saved value instead of branching again.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6989,
+      "raw" : "card(on: \"fib\", text: \"**Plain recursion:** exponentially many calls\\n\\n**With memoization:** linear time and linear space, assuming constant-time arithmetic and cache lookups\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7125,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 4188,
+  "firstTextMS" : 3569,
+  "format" : "mermaid",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8490,
+      "outputTokens" : 179,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline-sol",
+  "task" : "35",
+  "totalMS" : 7231,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8490,
+    "outputTokens" : 179,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "answerText" : "Line 21 crashed.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2784,
+      "text" : "Line",
+      "type" : "text"
+    },
+    {
+      "ms" : 2784,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2785,
+      "text" : "Line",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2785,
+      "text" : "21",
+      "type" : "text"
+    },
+    {
+      "ms" : 2785,
+      "text" : " crashed",
+      "type" : "text"
+    },
+    {
+      "ms" : 2786,
+      "text" : " 21",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2786,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2786,
+      "text" : " crashed.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3185,
+      "raw" : "say(\"The crash is in report dot py. Line 19 filters out all 14 rows because every amount is negative.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3480,
+      "raw" : "canvas(id: \"crash\", title: \"report.py · summarize\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4471,
+      "raw" : "card(on: \"crash\", text: \"**Line 19:** `items = [r for r in rows if r['amount'] > 0]`\\n\\nAll 14 rows are refunds, so `items` is empty.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4854,
+      "raw" : "say(\"Then line 21 tries to divide by the number of remaining items, which is zero.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5829,
+      "raw" : "card(on: \"crash\", class: \"danger\", text: \"**Line 21:** `avg = total / len(items)`\\n\\n`0 / 0` raises `ZeroDivisionError`.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6100,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3185,
+  "firstTextMS" : 2784,
+  "format" : "mermaid",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8673,
+      "outputTokens" : 165,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline-sol",
+  "task" : "36",
+  "totalMS" : 6197,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8673,
+    "outputTokens" : 165,
+    "reasoningTokens" : 0
+  }
+}

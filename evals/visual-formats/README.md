@@ -57,6 +57,10 @@ The viewer opens each answer at its end state. Play replays it at Oko's pace: ea
 - Verdicts save to `runs/<run>/review.json` as you go.
 - Keys: Space plays, ← → step, J K change task, 1 2 3 change repeat, Y N mark, A S B pick. Press ? in the viewer for the list.
 
+## Baseline set
+
+Ten visual-heavy tasks, kept fixed so runs on different prompts or models can be compared: **26, 31, 35, 36, 39, 40, 41, 43, 45, 49**. Between them they need a chart with a diagram, linked visuals, a tree, a call stack, a kept list, a before/after, links to the screen, lanes and a timeline. The first baseline is `2026-11-24-baseline-sol`: the Mermaid prompt on gpt-6.2-sol at low effort.
+
 ## Predictions
 
 Written on 23 November 2026, before any run:

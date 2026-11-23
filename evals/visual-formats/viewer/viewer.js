@@ -23,7 +23,7 @@ await fontsReady();
 const state = {
   runs: [], name: null, run: null, files: new Set(), key: {}, review: { answers: {}, compare: {} },
   mode: null, repeat: 1, task: null, filter: 'all', t: 0, playing: false,
-  fade: true, theme: 'light', cache: new Map(),
+  fade: true, theme: 'light', zoom: 'canvases', cache: new Map(),
 };
 let views = [];
 let duration = 1;
@@ -74,6 +74,7 @@ function renderHeader() {
   const modes = formats.map((f) => [f, f]);
   if (formats.length > 1) modes.push(['compare', 'Blind A/B']);
   seg($('#mode'), modes, state.mode, (m) => { state.mode = m; renderHeader(); showTask(); });
+  seg($('#zoom'), [['canvases', 'Canvases'], ['screen', 'Screen']], state.zoom, (z) => { state.zoom = z; renderHeader(); writeHash(); layoutStages(); drawAt(state.t); });
   seg($('#repeat'), Array.from({ length: state.run.repeats }, (_, i) => [i + 1, `${i + 1}`]), state.repeat, (r) => { state.repeat = r; renderHeader(); showTask(); });
   seg($('#filter'), [['all', `All ${state.run.tasks.length}`], ['q2', 'Words 16']], state.filter, (f) => { state.filter = f; renderHeader(); renderTaskList(); });
 }
@@ -118,7 +119,7 @@ async function showTask() {
     const wrap = document.createElement('div');
     wrap.className = 'stage-wrap';
     const label = document.createElement('div');
-    label.className = 'label';
+    label.className = 'stage-label';
     const frame = document.createElement('div');
     frame.className = 'frame';
     wrap.append(label, frame);
@@ -127,6 +128,8 @@ async function showTask() {
     stage.setTheme(state.theme);
     // A diagram draws a moment after the stage; refresh the labels and the issue list then.
     stage.onRedraw = () => {
+      // A diagram's size changes the drawn region, so the zoom is measured again at the end state.
+      if (state.t >= duration - 1e-6) { measureRegions(); layoutStages(); drawAt(state.t); }
       for (const v of views) v.label.innerHTML = labelFor(v);
       if (!$('#side').contains(document.activeElement)) renderSide(); // never under a note being typed
     };
@@ -140,19 +143,40 @@ async function showTask() {
   state.t = duration;
   lastDrawKey = '';
   drawAt(state.t);
+  // Zoom to what the finished answer drew, so the frame holds still while it plays.
+  measureRegions();
+  layoutStages();
+  drawAt(state.t);
   renderTrack();
   renderSide();
 }
 
+const FULL = { x: 0, y: 0, w: 1280, h: 800 };
+const GAP = 12, LABEL = 28, MAX_ZOOM = 2.2;
+
+/** The region each view shows: everything it drew, in the Canvases zoom; the whole screen otherwise. */
+function measureRegions() {
+  for (const v of views) v.region = v.stage.drawnRegion() || FULL;
+}
+
+/** Sizes the frames as large as the space allows: side by side or stacked, whichever is bigger. */
 function layoutStages() {
   const host = $('#stages');
   const n = Math.max(1, views.length);
-  const width = Math.min((host.clientWidth - 12 * (n - 1)) / n, ((host.clientHeight - 28) * 1280) / 800);
-  for (const v of views) {
-    v.frame.style.width = `${width}px`;
-    v.frame.style.height = `${v.stage.scaleTo(width)}px`;
-    v.wrap.style.width = `${width}px`;
-  }
+  const regions = views.map((v) => (state.zoom === 'canvases' && v.region ? v.region : FULL));
+  const W = host.clientWidth, H = host.clientHeight;
+  const fit = (w, h) => Math.min(MAX_ZOOM, ...regions.map((r) => Math.min(w / r.w, (h - LABEL) / r.h)));
+  const row = fit((W - GAP * (n - 1)) / n, H);
+  const column = fit(W, (H - GAP * (n - 1)) / n);
+  const stacked = n > 1 && column > row;
+  host.classList.toggle('stacked', stacked);
+  const scale = stacked ? column : row;
+  views.forEach((v, i) => {
+    const r = regions[i];
+    v.frame.style.width = `${r.w * scale}px`;
+    v.frame.style.height = `${v.stage.showRegion(r, r.w * scale)}px`;
+    v.wrap.style.width = `${r.w * scale}px`;
+  });
   lastDrawKey = '';
 }
 
@@ -436,7 +460,7 @@ function step(direction) {
 // ── Wiring ─────────────────────────────────────────────────────────────────
 
 function writeHash() {
-  const p = new URLSearchParams({ run: state.name, task: state.task, mode: state.mode, repeat: state.repeat });
+  const p = new URLSearchParams({ run: state.name, task: state.task, mode: state.mode, repeat: state.repeat, zoom: state.zoom });
   history.replaceState(null, '', `#${p}`);
 }
 
@@ -450,6 +474,7 @@ async function openRun(name) {
   state.mode = fromHash && [...state.run.formats, 'compare'].includes(hash.get('mode')) ? hash.get('mode') : state.run.formats[0];
   state.repeat = fromHash ? Math.min(state.run.repeats, Number(hash.get('repeat')) || 1) : 1;
   state.task = fromHash && state.run.tasks.includes(hash.get('task')) ? hash.get('task') : state.run.tasks[0];
+  if (['canvases', 'screen'].includes(hash.get('zoom'))) state.zoom = hash.get('zoom');
   renderHeader();
   renderTaskList();
   await showTask();
@@ -485,6 +510,7 @@ addEventListener('keydown', (e) => {
   const go = (i) => { if (ids[i]) { state.task = ids[i]; renderTaskList(); showTask(); } };
   switch (e.key) {
     case ' ': e.preventDefault(); play(); break;
+    case 'z': state.zoom = state.zoom === 'canvases' ? 'screen' : 'canvases'; renderHeader(); writeHash(); layoutStages(); drawAt(state.t); break;
     case 'ArrowRight': e.preventDefault(); step(1); break;
     case 'ArrowLeft': e.preventDefault(); step(-1); break;
     case 'Home': seek(0); break;
