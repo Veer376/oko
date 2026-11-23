@@ -42,6 +42,7 @@
 		1A13599B7EF52AB4E125932A /* SidePanelMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0E9157BD98916FB1EF10024 /* SidePanelMedia.swift */; };
 		1A2C89C0BBF083BADF7AB37A /* ComputerUseAPIAcceptanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 695033EA1948D556D09BE6A1 /* ComputerUseAPIAcceptanceTests.swift */; };
 		1C9EC0F28342C73EFFE98E04 /* QuickActionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE34994E17F9E31DEFD2947A /* QuickActionCoordinator.swift */; };
+		1D6D6547F24FB56D9AD4F0D1 /* VisualFormatEvalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E86DD9780138B0C6098AA20F /* VisualFormatEvalTests.swift */; };
 		1E7B3079C8AF55443BB8C12C /* StagePacer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4789BCAE97990ECA47ABA34 /* StagePacer.swift */; };
 		1E8C458E3B68B83AE1CB4B81 /* OpenHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80FC079B3FC84F40D9DC68D3 /* OpenHandler.swift */; };
 		1FA2A59872F7695C71AF837A /* ModelSocketTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69754FE9D32D000256649191 /* ModelSocketTests.swift */; };
@@ -320,20 +321,20 @@
 		E1471F439B14DDA49D084EE1 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = Agent/Skills;
+			dstPath = Agent;
 			dstSubfolderSpec = 7;
 			files = (
-				2495874908A9A899D44B34F9 /* prompts.md in CopyFiles */,
+				2175705076352AAD71B41DAA /* prompts.md in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E22A490C9D2A6067FE87C149 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = Agent;
+			dstPath = Agent/Skills;
 			dstSubfolderSpec = 7;
 			files = (
-				2175705076352AAD71B41DAA /* prompts.md in CopyFiles */,
+				2495874908A9A899D44B34F9 /* prompts.md in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -589,6 +590,7 @@
 		E1F54065D1CD914CFD47CDAF /* StagePenRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StagePenRendererTests.swift; sourceTree = "<group>"; };
 		E2F777465A498BC8D5E6EB5A /* ComposerInserter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerInserter.swift; sourceTree = "<group>"; };
 		E7261BEE5E3DFB221742F21D /* VoiceToAgentIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceToAgentIntegrationTests.swift; sourceTree = "<group>"; };
+		E86DD9780138B0C6098AA20F /* VisualFormatEvalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualFormatEvalTests.swift; sourceTree = "<group>"; };
 		E8914BD91FD6CB60622E494F /* ModelSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelSocket.swift; sourceTree = "<group>"; };
 		E8DEC94ADA8F3E947F76B952 /* CommandOutput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandOutput.swift; sourceTree = "<group>"; };
 		EA75A830AA29D895D0A4F4A0 /* JSONValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONValue.swift; sourceTree = "<group>"; };
@@ -859,6 +861,7 @@
 				8E11BBFBF1C50EE0A6E804D6 /* ComputerControl */,
 				7BBE1A6AD48AFF3529ACA235 /* Context */,
 				C6C65F8A65018B6CF84A3B2B /* Diagnostics */,
+				67AF4A3A9AA1073E32364CA8 /* Evals */,
 				2418A5D64C45B3B2343A213C /* Fixtures */,
 				15ED49E2689CA01D3C2CE4D4 /* HostActions */,
 				77772966F1C0944FB35B02FE /* Markdown */,
@@ -964,6 +967,14 @@
 				C830392185AA3D1910F5D1EA /* Transport */,
 			);
 			path = Agent;
+			sourceTree = "<group>";
+		};
+		67AF4A3A9AA1073E32364CA8 /* Evals */ = {
+			isa = PBXGroup;
+			children = (
+				E86DD9780138B0C6098AA20F /* VisualFormatEvalTests.swift */,
+			);
+			path = Evals;
 			sourceTree = "<group>";
 		};
 		70AE28C941DB8457D8E7C6BB /* Open */ = {
@@ -2005,6 +2016,7 @@
 				4E5441911DF69DF60BE3031D /* StreamingVoiceControllerTests.swift in Sources */,
 				0A5CB1D6CFF4EE09C9A7B755 /* StubModelProtocol.swift in Sources */,
 				D985A9AD22E3D1027A346CEB /* TestPaths.swift in Sources */,
+				1D6D6547F24FB56D9AD4F0D1 /* VisualFormatEvalTests.swift in Sources */,
 				6EDC5D7C572A7A4F11306889 /* VoiceCaptureLifecycleTests.swift in Sources */,
 				BAF8A0210CB61A5779A22191 /* VoiceModelDownloadTests.swift in Sources */,
 				221BDB3314261A9BCEE89277 /* VoiceModelInstallerTests.swift in Sources */,
