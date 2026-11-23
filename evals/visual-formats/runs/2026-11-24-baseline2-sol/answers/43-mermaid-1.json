@@ -1,0 +1,143 @@
+{
+  "answerText" : "Predicting what comes next\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1539,
+      "text" : "Predict",
+      "type" : "text"
+    },
+    {
+      "ms" : 1539,
+      "text" : "ing",
+      "type" : "text"
+    },
+    {
+      "ms" : 1581,
+      "text" : " what",
+      "type" : "text"
+    },
+    {
+      "ms" : 1582,
+      "text" : "Predicting",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1587,
+      "text" : " comes",
+      "type" : "text"
+    },
+    {
+      "ms" : 1588,
+      "text" : " what",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1588,
+      "text" : " next",
+      "type" : "text"
+    },
+    {
+      "ms" : 1589,
+      "text" : " comes",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1589,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1589,
+      "text" : " next\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2265,
+      "raw" : "say(\"It asks: how likely is this next token, given the tokens that came before it?\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2394,
+      "raw" : "canvas(id: \"prediction\", title: \"Next-token prediction\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3500,
+      "raw" : "card(on: \"prediction\", id: \"formula\", text: \"**P(wₙ | w₁, …, wₙ₋₁)**\\n\\nLeft of the bar: the next token. Right of the bar: the tokens so far. The bar means **given**.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3933,
+      "raw" : "ring(x: 367, y: 437, w: 232, h: 32)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4238,
+      "raw" : "arrow(from: \"prediction.formula\", to: [367, 437])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5014,
+      "raw" : "say(\"After ‘The cat sat on the,’ the model gives ‘mat’ a 41 percent chance. It’s the most likely option here, but it’s not a sure thing.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6142,
+      "raw" : "chart(on: \"prediction\", id: \"example\", kind: \"bar\", title: \"The cat sat on the …\", unit: \"%\", rows: \"\"\"\nmat,41\nfloor,22\nsofa,14\nroof,8\neverything else,15\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6305,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2265,
+  "firstTextMS" : 1539,
+  "format" : "mermaid",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8532,
+      "outputTokens" : 241,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline2-sol",
+  "task" : "43",
+  "totalMS" : 6343,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8532,
+    "outputTokens" : 241,
+    "reasoningTokens" : 0
+  }
+}

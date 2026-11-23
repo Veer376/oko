@@ -37,7 +37,7 @@ Drafts. Replace them with what you actually ask Oko, and fill in `how_often` for
 
 ### Several visuals and arrows between them
 
-Tasks 31–50 push past one visual: several visuals linked by arrows, a visual linked to what's on screen, and single visuals dense enough to break a careless layout. A good answer needs at least the number of visuals in the Visuals column.
+Tasks 31–51 push past one visual: several visuals linked by arrows, a visual linked to what's on screen, and single visuals dense enough to break a careless layout. A good answer needs at least the number of visuals in the Visuals column.
 
 | Task | The user says | Needs | Visuals | Used in |
 | --- | --- | --- | --- | --- |
@@ -61,6 +61,7 @@ Tasks 31–50 push past one visual: several visuals linked by arrows, a visual l
 | [48](48-bill-to-law.json) | How does a bill become a law in the US? | Diagram | 1, with a loop back | Q1 |
 | [49](49-launch-plan.json) | Here's my app launch plan. When's the earliest we can launch, and what can't slip? | Chart + diagram | 1, timeline with dependencies | Q1 |
 | [50](50-mind-map.json) | Help me brainstorm a 10-minute talk on working remotely. | Diagram + words | 1, mind map | Q1 |
+| [51](51-bubble-sort-animation.json) | Explain bubble sort to me in an animation. | Chart, changing with each sentence | 1, redrawn per step | Q1 |
 
 ## Fields
 

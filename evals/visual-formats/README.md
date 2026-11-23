@@ -59,7 +59,10 @@ The viewer opens each answer at its end state. Play replays it at Oko's pace: ea
 
 ## Baseline set
 
-Ten visual-heavy tasks, kept fixed so runs on different prompts or models can be compared: **26, 31, 35, 36, 39, 40, 41, 43, 45, 49**. Between them they need a chart with a diagram, linked visuals, a tree, a call stack, a kept list, a before/after, links to the screen, lanes and a timeline. The first baseline is `2026-11-24-baseline-sol`: the Mermaid prompt on gpt-6.2-sol at low effort.
+Ten visual-heavy tasks, kept fixed so runs on different prompts or models can be compared: **08, 17, 21, 31, 36, 39, 41, 43, 45, 51**. Between them they need a chart from given data, an explanation built step by step, a structure, linked tables, a crash, a kept list, links to the screen, lanes and an animation driven by the voice.
+
+- `2026-11-24-baseline-sol`: the first set (26, 31, 35, 36, 39, 40, 41, 43, 45, 49), Mermaid prompt, gpt-6.2-sol low.
+- `2026-11-24-baseline2-sol`: the current set, same prompt and model. 08, 17, 21 and 51 replaced 26, 35, 40 and 49.
 
 ## Predictions
 

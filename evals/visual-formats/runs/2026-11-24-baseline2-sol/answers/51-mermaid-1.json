@@ -1,0 +1,164 @@
+{
+  "answerText" : "Watch the biggest bubble up.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2104,
+      "text" : "Watch",
+      "type" : "text"
+    },
+    {
+      "ms" : 2105,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2105,
+      "text" : "Watch",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2105,
+      "text" : " biggest",
+      "type" : "text"
+    },
+    {
+      "ms" : 2106,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2106,
+      "text" : " bubble",
+      "type" : "text"
+    },
+    {
+      "ms" : 2106,
+      "text" : " biggest",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2106,
+      "text" : " up",
+      "type" : "text"
+    },
+    {
+      "ms" : 2107,
+      "text" : " bubble",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2107,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2108,
+      "text" : " up.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2445,
+      "raw" : "say(\"Bubble sort compares neighbors from left to right. If the left number is bigger, they swap.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2598,
+      "raw" : "canvas(id: \"bubble\", title: \"Bubble sort in motion\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3248,
+      "raw" : "diagram(on: \"bubble\", id: \"sort\", text: \"\"\"\nflowchart TB\n  A[\"Start:  4 · 2 · 3\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3483,
+      "raw" : "say(\"Four is bigger than two, so they trade places.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4147,
+      "raw" : "add(to: \"bubble.sort\", text: \"\"\"\n  A -->|Swap 4 and 2| B[\"2 · 4 · 3\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 4512,
+      "raw" : "say(\"Now four meets three. They swap too, and four lands in its final spot.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5207,
+      "raw" : "add(to: \"bubble.sort\", text: \"\"\"\n  B -->|Swap 4 and 3| C[\"2 · 3 · 4 ✓\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 5669,
+      "raw" : "say(\"On the next pass, two and three are already in order. A pass with no swaps means we're done.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 6442,
+      "raw" : "add(to: \"bubble.sort\", text: \"\"\"\n  C -->|2 and 3 stay put| D[\"Sorted:  2 · 3 · 4\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6596,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2445,
+  "firstTextMS" : 2104,
+  "format" : "mermaid",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 6784,
+      "inputTokens" : 8485,
+      "outputTokens" : 244,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-baseline2-sol",
+  "task" : "51",
+  "totalMS" : 6651,
+  "usage" : {
+    "cachedInputTokens" : 6784,
+    "inputTokens" : 8485,
+    "outputTokens" : 244,
+    "reasoningTokens" : 0
+  }
+}

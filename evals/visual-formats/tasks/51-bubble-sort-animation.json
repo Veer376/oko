@@ -1,0 +1,21 @@
+{
+  "id": "51",
+  "title": "Bubble sort, animated",
+  "say": "Explain bubble sort to me in an animation.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "numbers"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A small unsorted list, such as 5, 1, 4, 2, 8, drawn as bars or boxes that change with the voice. Each sentence compares one pair, which is marked; when they swap, the same part is redrawn (same id) so the order visibly changes, rather than a new card per step. Each pass ends with the largest unsorted value settled at the right, marked as done, and the last beat shows the sorted list. Short enough to follow: one pass in full, then the remaining passes faster.",
+  "point_at": [
+    "the pair being compared",
+    "the sorted tail after each pass"
+  ],
+  "used_in": [
+    "Q1"
+  ],
+  "how_often": null
+}
