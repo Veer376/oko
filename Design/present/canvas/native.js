@@ -45,8 +45,17 @@ class NativeStage extends Stage {
     // viewer's way, a full render, which rebuilds every canvas around the part mid-transition.
     this.settle = 'measure';
     const build = this.htmlParts.build.bind(this.htmlParts);
-    this.htmlParts.build = (key, chunks, container, onSettle) =>
-      build(key, chunks, container, () => (this.settle === 'render' ? onSettle() : this.report()));
+    this.htmlParts.build = (key, chunks, container, onSettle, options) =>
+      build(key, chunks, container, () => (this.settle === 'render' ? onSettle() : this.report()), options);
+    this.onCanvasClose = (id, section) => {
+      this.playLeave(section).then(() => {
+        this.canvases.delete(id);
+        this.canvasNodes.delete(id);
+        section.remove();
+        post({ type: 'dismiss', id });
+        this.report();
+      });
+    };
   }
 
   /** Sets data-canvas-style on the stage root ('paper' or 'glass-paper'; removed for default glass). */
@@ -147,8 +156,17 @@ globalThis.okoCanvas = {
 
   resolve: (name) => stage.resolve(name),
 
+  /** Plays .oko-leave on open canvases, clears them, and posts { type: 'left' } before Swift calls orderOut. */
+  async dismiss() {
+    if (!stage) { post({ type: 'left' }); return; }
+    await stage.leaveAll();
+    stage.report();
+    post({ type: 'left' });
+  },
+
   reset() {
     stage.reset();
+    stage.clearDomCache();
     stage.render({});
   },
 };

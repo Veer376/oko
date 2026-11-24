@@ -35,11 +35,12 @@ const DEFAULT_VIEWER_TASKS = [
 ];
 
 function parseArgs(argv) {
-  const out = { outDir: '/tmp/oko-canvas-engines-diff', run: null, tasks: null };
+  const out = { outDir: '/tmp/oko-canvas-engines-diff', run: null, tasks: null, motion: false };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--out' && argv[i + 1]) out.outDir = argv[++i];
     else if (argv[i] === '--run' && argv[i + 1]) out.run = argv[++i];
     else if (argv[i] === '--tasks' && argv[i + 1]) out.tasks = argv[++i];
+    else if (argv[i] === '--motion') out.motion = true;
   }
   return out;
 }
@@ -277,12 +278,40 @@ async function main() {
     : DEFAULT_VIEWER_TASKS;
 
   const pw = loadPlaywright();
-  const py = findPythonWithPil();
   const port = await freePort();
   const srv = await startServePy(port);
   const baseUrl = `http://127.0.0.1:${port}`;
 
   try {
+    if (args.motion) {
+      const results = {};
+      let failed = false;
+      for (const engine of ['chromium', 'webkit']) {
+        const browser = await launchBrowser(pw, engine);
+        const context = await browser.newContext({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1 });
+        const page = await context.newPage();
+        const pageErrors = [];
+        page.on('pageerror', (e) => pageErrors.push(String(e)));
+        await page.goto(`${baseUrl}/Design/present/canvas/test-motion-browser.html`, { waitUntil: 'networkidle' });
+        const resEl = page.locator('#oko-motion-result');
+        await resEl.waitFor({ state: 'attached', timeout: 30000 });
+        const data = JSON.parse(await resEl.innerText());
+        await browser.close();
+        const s = data.studyResult || {};
+        const e = data.engineChecks || {};
+        const ok = !data.error && pageErrors.length === 0 && s.frameCount > 30 && s.canvasSettled && s.cardSettled && !s.canvasUnexpectedDrop && !s.cardUnexpectedDrop && s.finalHasA === false && s.finalCapText === 'Everyone moves up' && s.arrowPathLength === '1' && e.sameNodesAt100ms && e.restartCount === 0 && e.arrivalsFinished && e.inPlaceIdKept && e.item1Removed && e.siblingMovedUp && e.c2Leaving && e.c2Gone && e.missingReported && e.reduceOk;
+        if (!ok) failed = true;
+        results[engine] = { ok, pageErrors, ...data };
+        console.log(`\n=== ${engine.toUpperCase()} (${ok ? 'PASS' : 'FAIL'}) ===`);
+        console.log('pageErrors:', pageErrors.length);
+        console.log('studyResult:', JSON.stringify(s));
+        console.log('engineChecks:', JSON.stringify(e));
+      }
+      fs.writeFileSync(path.join(args.outDir, 'motion-report.json'), JSON.stringify(results, null, 2) + '\n');
+      if (failed) process.exitCode = 1;
+      return;
+    }
+    const py = findPythonWithPil();
     const specCap = await captureSpecimens(pw, baseUrl, args.outDir);
     const viewCap = await captureViewer(pw, baseUrl, args.outDir, targets);
 

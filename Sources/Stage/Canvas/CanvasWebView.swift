@@ -238,6 +238,11 @@ final class CanvasWebView: NSObject {
         _ = try await call("okoCanvas.reset()", [:])
     }
 
+    /// Plays `.oko-leave` on open canvases and resolves once the leave animation finishes.
+    func dismiss() async throws {
+        _ = try await call("return await okoCanvas.dismiss()", [:])
+    }
+
     /// Runs JavaScript in the renderer's world; for probes and measurements.
     func call(_ body: String, _ arguments: [String: Any]) async throws -> Any? {
         try await webView.callAsyncJavaScript(body, arguments: arguments, in: nil, contentWorld: world)

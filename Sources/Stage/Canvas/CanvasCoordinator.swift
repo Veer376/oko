@@ -58,10 +58,15 @@ protocol CanvasWebSurface: AnyObject {
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied
     func setStyle(_ style: CanvasStyle) async throws
     func reset() async throws
+    func dismiss() async throws
     func showPanel()
     func hidePanel()
     func placePanel(width: Double, height: Double, canvases: [CGRect], workWindow: CGRect?)
     func close()
+}
+
+extension CanvasWebSurface {
+    func dismiss() async throws { try await reset() }
 }
 
 /// Production `CanvasWebSurface` backed by `CanvasWebView` + `CanvasPanel`.
@@ -99,6 +104,10 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
 
     func reset() async throws {
         try await web.reset()
+    }
+
+    func dismiss() async throws {
+        try await web.dismiss()
     }
 
     func showPanel() {
@@ -230,10 +239,12 @@ final class CanvasCoordinator: CanvasPresenting {
         pinnedByUser = false
         hasShownCanvas = false
         guard let surface else { return }
-        surface.hidePanel()
+        let currentGen = generation
         Task { @MainActor [weak self] in
-            try? await surface.reset()
-            self?.scheduleIdleTeardown()
+            try? await surface.dismiss()
+            guard let self, self.generation == currentGen else { return }
+            surface.hidePanel()
+            self.scheduleIdleTeardown()
         }
     }
 

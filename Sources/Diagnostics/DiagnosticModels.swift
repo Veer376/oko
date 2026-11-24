@@ -118,7 +118,7 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
 /// SVG, and rendered words never enter diagnostics.
 struct CanvasDiagnostic: Codable, Sendable, Equatable {
     enum Action: String, Codable, Sendable {
-        case canvas, card, chart, diagram, html, add, clear, line, arrow, dot, ring, highlight, text, other
+        case canvas, card, chart, diagram, html, add, remove, clear, line, arrow, dot, ring, highlight, text, other
     }
     var action: Action?
     var beat: Int?
