@@ -56,8 +56,14 @@ export function buildTimeline(answer, { lift, seconds } = {}) {
   // 1. One speech queue: prose sentences and say() beats, in arrival order.
   const speech = sentences(proseEvents).map((s) => ({ ...s, kind: 'prose' }));
   const statements = [];
+  const partials = [];
   let beat = -1;
   for (const e of events) {
+    if (e.type === 'partialStatement') {
+      if (e.source && e.source !== 'answer') continue;
+      partials.push({ ...e, beat: Math.max(0, beat), arrival: e.ms / 1000 });
+      continue;
+    }
     if (e.type !== 'statement') continue;
     const isSay = /^\s*say\s*\(/.test(e.raw);
     if (e.source && e.source !== 'answer') { statements.push({ ...e, ignored: true, arrival: e.ms / 1000 }); continue; }
@@ -100,6 +106,13 @@ export function buildTimeline(answer, { lift, seconds } = {}) {
     }
     items.push({ t, kind: 'statement', raw: st.raw, index: st.index ?? st.seq, beat: Math.max(0, st.beat), isSay: st.isSay, arrival: st.arrival });
   }
+  // Attach recorded partial statements before their completed statement arrives.
+  const completedAt = new Map(items.filter((i) => i.kind === 'statement').map((i) => [i.index, i.t]));
+  for (const p of partials) {
+    const done = completedAt.get(p.index);
+    if (done !== undefined && p.arrival >= done) continue;
+    items.push({ t: p.arrival, kind: 'partial', raw: p.raw, index: p.index, beat: Math.max(0, p.beat), isSay: false, arrival: p.arrival });
+  }
 
   // 4. Lifted prose blocks appear once the voice has reached them.
   if (lift) {
@@ -117,11 +130,13 @@ export function buildTimeline(answer, { lift, seconds } = {}) {
   }
   items.sort((a, b) => a.t - b.t || (a.arrival ?? 0) - (b.arrival ?? 0));
 
-  const parts = items.filter((i) => !i.isSay);
+  const parts = items.filter((i) => !i.isSay && i.kind !== 'partial');
+  const partialItems = items.filter((i) => i.kind === 'partial');
   const duration = Math.max(cursor, ...items.map((i) => i.t), 0) + 1;
   const facts = {
     firstSound: speech.length ? speech[0].start : null,
     firstPart: parts.length ? parts[0].t : null,
+    firstPartial: partialItems.length ? partialItems[0].t : null,
     speechEnd: cursor,
     waits: waits.length,
     waitSeconds: waits.reduce((s, w) => s + (w.to - w.from), 0),

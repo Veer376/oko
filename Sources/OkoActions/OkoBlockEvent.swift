@@ -16,6 +16,8 @@ struct OkoBlockEvent: Equatable, Sendable {
     enum Stage: Equatable, Sendable {
         /// The ```oko fence opened; no body has been buffered yet.
         case opened
+        /// One in-flight partial action call streamed before its closing `)` arrived.
+        case partialCall(index: Int)
         /// One complete action call streamed before the closing fence arrived.
         case call(index: Int)
         /// The fence closed, or the message ended inside it (`block.closed` is false).

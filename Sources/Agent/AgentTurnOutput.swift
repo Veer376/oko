@@ -29,7 +29,13 @@ struct AgentTurnOutput {
     private var searches: [String: ModelWebSearch] = [:]
     private var completedSearches: Set<String> = []
 
-    init(turnID: String) { self.turnID = turnID }
+    /// Opt-in flag to emit `.partialCall` block events while statements are still streaming.
+    var emitPartialCalls = false
+
+    init(turnID: String, emitPartialCalls: Bool = false) {
+        self.turnID = turnID
+        self.emitPartialCalls = emitPartialCalls
+    }
 
     func validateCompletion(previousCalls: Set<String>) throws {
         guard open.isEmpty, searches.keys.allSatisfy({ completedSearches.contains($0) }) else { throw ModelError.streamEndedEarly }
@@ -83,8 +89,12 @@ struct AgentTurnOutput {
                     open[id]!.callCountsByBlock[blockPosition] = callIndex + 1
                     events.append(blockEvent(.init(body: rawCall, closed: false), id: id,
                         phase: phase, position: blockPosition, stage: .call(index: callIndex)))
-                case .partialCall:
-                    break
+                case .partialCall(let rawCall):
+                    guard emitPartialCalls else { break }
+                    let blockPosition = max(0, open[id]!.openedBlocks - 1)
+                    let callIndex = open[id]!.callCountsByBlock[blockPosition, default: 0]
+                    events.append(blockEvent(.init(body: rawCall, closed: false), id: id,
+                        phase: phase, position: blockPosition, stage: .partialCall(index: callIndex)))
                 case .block(let block):
                     events.append(blockEvent(block, id: id, phase: phase,
                         position: open[id]!.finishedBlocks, stage: .finished))
@@ -154,7 +164,9 @@ struct AgentTurnOutput {
         if let message = open[id] {
             guard message.phase == phase else { throw ModelError.malformedEvent }
         } else {
-            open[id] = .init(phase: phase); order.append(id)
+            var msg = Message(phase: phase)
+            msg.scanner.emitPartialCalls = emitPartialCalls
+            open[id] = msg; order.append(id)
             events.append(.item(turnID: turnID, value: messageItem(id, phase: phase, text: ""), completed: false))
         }
     }

@@ -201,11 +201,20 @@ function drawAt(t, { animate = false } = {}) {
         continue;
       }
       v.stage.reset();
-      for (const item of v.tl.items) {
-        if (item.t > t) break;
+      const visibleItems = v.tl.items.filter((item) => item.t <= t);
+      const completedIndices = new Set(visibleItems.filter((item) => item.kind === 'statement').map((item) => item.index));
+      const latestPartialByIndex = new Map();
+      for (const item of visibleItems) {
+        if (item.kind === 'partial' && !completedIndices.has(item.index)) latestPartialByIndex.set(item.index, item);
+      }
+      for (const item of visibleItems) {
         const meta = { ...item, fresh: animate && item.t > t - 0.4 };
         if (item.kind === 'lift') v.stage.lift(item.markdown, meta);
-        else v.stage.apply(item.raw, meta);
+        else if (item.kind === 'partial') {
+          if (latestPartialByIndex.get(item.index) === item) v.stage.applyPartial(item.raw, meta);
+        } else {
+          v.stage.apply(item.raw, meta);
+        }
       }
       v.stage.render({ beat: state.fade ? v.tl.beatAt(t) : undefined });
     }
