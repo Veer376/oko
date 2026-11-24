@@ -82,7 +82,7 @@ struct OkoBlockScanner {
         for output in scanner.feed(whole) + scanner.finish() {
             switch output {
             case .text(let text): visible += text
-            case .opened, .blockCall: break
+            case .opened, .blockCall, .partialCall: break
             case .block(let block): blocks.append(block)
             }
         }

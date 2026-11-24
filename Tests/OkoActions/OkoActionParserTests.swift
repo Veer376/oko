@@ -106,9 +106,11 @@ final class OkoActionParserTests: XCTestCase {
         XCTAssertEqual(Set(OkoActionKind.stageCases).union(OkoActionKind.desktopCases), Set(OkoActionKind.allCases))
         XCTAssertTrue(Set(OkoActionKind.stageCases).isDisjoint(with: Set(OkoActionKind.desktopCases)))
 
-        // Guard against prompt drift: every action in OkoActionKind must be documented in prompts.md.
+        // Guard against prompt drift: every non-canvas action in OkoActionKind must be documented
+        // in Sources/Agent/prompts.md; canvas actions are documented by the canvas skill and spec.json.
+        let canvasSkillActions: Set<OkoActionKind> = [.canvas, .card, .chart, .diagram, .html, .add, .dot]
         let mainPrompt = try AgentPrompts.main
-        for kind in OkoActionKind.allCases {
+        for kind in OkoActionKind.allCases where !canvasSkillActions.contains(kind) {
             XCTAssertTrue(mainPrompt.contains(kind.rawValue),
                           "Action '\(kind.rawValue)' is in OkoActionKind but missing from Sources/Agent/prompts.md")
         }

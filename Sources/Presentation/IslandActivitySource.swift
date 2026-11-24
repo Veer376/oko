@@ -204,7 +204,8 @@ private extension OkoActionKind {
         case .quickClick: ("Clicked", "Check click", "Couldn’t click", true, "cursorarrow.click")
         case .quickTypeText: ("Typed", "Check text", "Couldn’t type", true, "keyboard")
         case .quickPressKey: ("Pressed key", "Check shortcut", "Couldn’t press key", true, "command")
-        case .say, .ring, .frame, .arrow, .highlight, .line, .text, .waitFor, .clear: ("Shown", "Check overlay", "Couldn’t show", false, "pencil.tip")
+        case .say, .ring, .frame, .arrow, .dot, .highlight, .line, .text, .waitFor, .clear,
+             .canvas, .card, .chart, .diagram, .html, .add: ("Shown", "Check overlay", "Couldn’t show", false, "pencil.tip")
         }
     }
 }

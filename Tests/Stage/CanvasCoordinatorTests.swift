@@ -13,7 +13,7 @@ final class CanvasCoordinatorTests: XCTestCase {
             var cancelled = false
             func cancel() { cancelled = true }
         }
-        struct Scheduled {
+        private struct Scheduled {
             let fireAt: Double
             let token: Token
             let action: @MainActor () -> Void
@@ -57,13 +57,15 @@ final class CanvasCoordinatorTests: XCTestCase {
         func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied {
             appliedStatements.append((raw, index, beat))
             let layout = CanvasLayout(
+                seq: index + 1,
                 width: 420,
                 height: 280,
-                canvases: [CanvasLayout.CanvasBox(id: "c", rect: CGRect(x: 0, y: 0, width: 420, height: 280))]
+                canvases: [CanvasLayout.Canvas(id: "c", x: 0, y: 0, w: 420, h: 280, parts: [], ids: [])],
+                issues: []
             )
             latestLayout = layout
             onLayout?(layout)
-            return CanvasApplied(index: index, beat: beat, issues: [], ms: 4.0)
+            return CanvasApplied(seq: index + 1, ms: 4.0, issues: [])
         }
 
         func reset() async throws {
@@ -245,7 +247,7 @@ final class CanvasCoordinatorTests: XCTestCase {
             .appendingPathComponent("oko-canvas-diag-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: dir) }
 
-        let store = DiagnosticStore(root: dir, launchKind: .testHost)
+        let store = DiagnosticStore(directory: dir)
         let surface = FakeSurface()
         let coordinator = CanvasCoordinator(
             clock: ManualClock(),
@@ -304,10 +306,10 @@ final class CanvasCoordinatorTests: XCTestCase {
         try "secret".write(to: root.appendingPathComponent("outside.txt"), atomically: true, encoding: .utf8)
 
         let files = CanvasAppFiles(bundle: bundle)
-        let ok = files.resolve(URL(string: "oko-canvas://app/native.html")!)
+        let ok = files.file(for: CanvasAppFiles.page)
         XCTAssertEqual(ok?.lastPathComponent, "native.html")
-        XCTAssertNil(files.resolve(URL(string: "oko-canvas://app/../outside.txt")!))
-        XCTAssertNil(files.resolve(URL(string: "oko-canvas://app/unknown.js")!))
-        XCTAssertNil(files.resolve(URL(string: "https://example.com/native.html")!))
+        XCTAssertNil(files.file(for: URL(string: "oko-canvas://app/../outside.txt")!))
+        XCTAssertNil(files.file(for: URL(string: "oko-canvas://app/unknown.js")!))
+        XCTAssertNil(files.file(for: URL(string: "https://example.com/native.html")!))
     }
 }
