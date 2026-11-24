@@ -1,0 +1,20 @@
+{
+  "id": "55",
+  "title": "Compound vs simple interest, animated",
+  "say": "Show how compound interest pulls away from simple interest over 30 years.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "numbers"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "Paired bars or rising tracks for $10k at 8% simple vs compound interest, advancing in place through Year 1, Year 10, Year 20, and Year 30 via add() style transitions. Early years look close; by Year 30 the compound bar visually towers over the linear simple bar, with the interest-on-interest gap labeled.",
+  "point_at": [
+    "the widening gap between compound and simple at year 30"
+  ],
+  "used_in": [
+    "draft-animation"
+  ],
+  "how_often": null
+}

@@ -1,0 +1,22 @@
+{
+  "id": "52",
+  "title": "Binary search, animated",
+  "say": "Show me how binary search finds 23 in a sorted list.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "numbers"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A sorted row of 7-9 numbers (e.g. 4, 8, 12, 16, 23, 31, 42, 56) drawn once in an html() part. Each beat updates via add() in place: highlights the middle element, dims the discarded half, and moves the low/mid/high markers until 23 is found in 3 checks.",
+  "point_at": [
+    "the middle element being checked",
+    "the discarded half",
+    "the found target 23"
+  ],
+  "used_in": [
+    "draft-animation"
+  ],
+  "how_often": null
+}

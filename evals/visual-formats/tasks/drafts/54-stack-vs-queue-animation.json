@@ -1,0 +1,21 @@
+{
+  "id": "54",
+  "title": "Stack vs queue, animated",
+  "say": "Show me the difference between a stack and a queue as items go in and come out.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "comparison"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "Side-by-side Stack (LIFO) and Queue (FIFO) containers in one html() part. Beats push/enqueue A, B, C into both containers, then a final beat pops C from the top of the Stack while dequeuing A from the front of the Queue so the opposite exit order is unmistakable.",
+  "point_at": [
+    "top of stack popping C",
+    "front of queue dequeuing A"
+  ],
+  "used_in": [
+    "draft-animation"
+  ],
+  "how_often": null
+}

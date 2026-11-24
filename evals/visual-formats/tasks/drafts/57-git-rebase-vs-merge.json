@@ -1,0 +1,21 @@
+{
+  "id": "57",
+  "title": "Git merge vs rebase, animated",
+  "say": "Animate the difference between git merge and git rebase on a feature branch.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "connections"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A commit graph with main (A-B-C) and feature (B-D-E) in one html() part. Beat 1 shows the diverged branches; beat 2 animates git merge adding merge commit M tying C and E; beat 3 resets/contrasts with git rebase sliding D' and E' linearly onto the tip of C.",
+  "point_at": [
+    "the merge commit with two parents",
+    "rebased commits D' and E' replayed on C"
+  ],
+  "used_in": [
+    "draft-animation"
+  ],
+  "how_often": null
+}
