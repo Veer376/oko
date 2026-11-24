@@ -2,7 +2,7 @@
 
 What the model writes when Oko shows something that isn't on the screen, and what each function means. This is the spec the eval prompt and the [renderer](../../Design/present/canvas/README.md) follow; native Oko draws with that same renderer (see [How native Oko draws it](#how-native-oko-draws-it)). [spec.json](../../Design/present/canvas/spec.json) lists every function, argument and allowed value; this page explains them.
 
-**Status, 24 November 2026:** version `canvas-1`, integrated into native Oko on `canvas-eng` (`Sources/Stage/Canvas/`) and under test in the [visual formats eval](../../evals/visual-formats/README.md).
+**Status, 24 November 2026:** version `canvas-1`, drawn by native Oko (`Sources/Stage/Canvas/`) and under test in the [visual formats eval](../../evals/visual-formats/README.md). The app prompt's "Show, guide, and act on screen" section is the eval's `html` format, word for word, so what the eval measures is what the app sends.
 
 ## The idea
 
