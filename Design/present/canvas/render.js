@@ -212,7 +212,7 @@ export class Stage {
         break;
       }
       case 'card': case 'chart': case 'circle': case 'diagram': case 'html':
-        this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: name, text: args.text, chunks: [args.text] });
+        this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: name, text: args.text, chunks: [{ text: args.text, index: item.index }] });
         break;
       case 'text':
         if (args.on) this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: 'text', text: args.text });
@@ -236,7 +236,10 @@ export class Stage {
         const c = n && this.canvases.get(n.canvas);
         const part = c?.parts.find((p) => p.args.id === n.part && ['card', 'diagram', 'html'].includes(p.kind));
         if (!part) { this.issue(meta, 'skipped', `add(): no card, diagram or html part "${args.to}"`, raw); break; }
-        part.chunks = [...(part.chunks || [part.text]), args.text];
+        // Inside an HTML part, "canvas.part:#id" appends inside that element.
+        const into = part.kind === 'html' && n.inside?.startsWith('#') ? n.inside.slice(1) : undefined;
+        if (n.inside && !into) this.issue(meta, 'adjusted', `add(): "${n.inside}" isn't an element id (#id) in an html part; added to the whole part`, raw);
+        part.chunks = [...part.chunks, { text: args.text, into, index: item.index }];
         // A card gains a paragraph; a diagram gains Mermaid lines and is laid out again.
         part.text = part.kind === 'diagram' ? `${part.text}\n${args.text}` : `${part.text}\n\n${args.text}`;
         part.fresh = part.fresh || item.fresh;
@@ -352,9 +355,14 @@ export class Stage {
 
   buildPart(c, p) {
     const a = p.args;
-    const node = p.kind === 'html'
-      ? this.htmlParts.build(`${c.id}.${a.id ?? `#${p.index}`}`, p.chunks, c.content)
-      : el('div', '', c.content);
+    let node;
+    if (p.kind === 'html') {
+      const built = this.htmlParts.build(`${c.id}.${a.id ?? `#${p.index}`}`, p.chunks, c.content, () => this.redrawSoon());
+      node = built.node;
+      for (const m of built.missing) this.layoutIssues.push({ index: m.index, message: `add(): no element "#${m.into}" in ${c.id}.${a.id ?? 'html'}, so it went at the end` });
+    } else {
+      node = el('div', '', c.content);
+    }
     node.className = `oko-part oko-${p.kind}`;
     node.classList.add(...classList(a.class));
     if (p.fresh) node.classList.add('oko-enter');

@@ -35,7 +35,7 @@
     },
     "card": {
       "role": "part",
-      "formats": ["canvas", "html-words", "mermaid", "mermaid-html"],
+      "formats": ["canvas", "html-words", "mermaid", "mermaid-html", "html"],
       "args": {
         "on": {"type": "canvas", "required": true},
         "id": {"type": "id"},
@@ -51,7 +51,7 @@
     "html": {
       "role": "part",
       "formats": ["html"],
-      "about": "An HTML fragment with inline SVG and <style>, sanitized and shown inside Oko's base stylesheet. add() appends to it; a later <style> overrides earlier rules and Oko animates the change.",
+      "about": "An HTML fragment with inline SVG and <style>, sanitized and shown inside Oko's base stylesheet, for what cards, charts and diagrams can't show. add() appends to it, or inside an element named \"canvas.part:#id\"; a top-level element whose id is already shown replaces it; a later add()'s <style> wins over earlier rules and inline styles, and Oko animates the change.",
       "args": {
         "on": {"type": "canvas", "required": true},
         "id": {"type": "id"},
@@ -64,7 +64,7 @@
     },
     "diagram": {
       "role": "part",
-      "formats": ["mermaid", "mermaid-html"],
+      "formats": ["mermaid", "mermaid-html", "html"],
       "about": "Mermaid source (flowchart, sequenceDiagram, gantt, mindmap, stateDiagram-v2, erDiagram…). Oko lays it out and styles it.",
       "args": {
         "on": {"type": "canvas", "required": true},
@@ -82,7 +82,7 @@
     },
     "chart": {
       "role": "part",
-      "formats": ["canvas", "html-words", "mermaid", "mermaid-html"],
+      "formats": ["canvas", "html-words", "mermaid", "mermaid-html", "html"],
       "args": {
         "on": {"type": "canvas", "required": true},
         "id": {"type": "id"},
@@ -100,7 +100,7 @@
     },
     "circle": {
       "role": "part",
-      "formats": ["canvas", "html-words", "mermaid", "mermaid-html"],
+      "formats": ["canvas", "html-words", "mermaid", "mermaid-html", "html"],
       "args": {
         "on": {"type": "canvas", "required": true},
         "id": {"type": "id"},
@@ -250,6 +250,6 @@
     "html-words": {"file": "canvas.md", "patch": "html-words.md", "cardText": "html"},
     "mermaid": {"file": "canvas.md", "patch": "mermaid.md", "cardText": "markdown"},
     "mermaid-html": {"file": "canvas.md", "patch": ["html-words.md", "mermaid.md"], "cardText": "html"},
-    "html": {"file": "canvas.md", "patch": "html.md", "cardText": "html"}
+    "html": {"file": "canvas.md", "patch": ["mermaid.md", "html.md"], "cardText": "markdown"}
   }
 }

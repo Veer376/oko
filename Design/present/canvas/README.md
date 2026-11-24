@@ -16,6 +16,8 @@ Then open `http://127.0.0.1:4178/Design/present/canvas/` for the specimens: ever
 | `spec.js` | The statement parser, a line-for-line port of `OkoActionParser.swift`, and the checker for `spec.json`. No DOM |
 | `render.js` | `Stage`: lays out canvases and parts, resolves names, draws lines, arrows and marks |
 | `markdown.js` | Card text: GFM with Oko's math rules, via marked and KaTeX (pinned, from jsDelivr) |
+| `diagram.js` | `diagram()` parts: Mermaid source laid out and themed by Mermaid (pinned, from jsDelivr) |
+| `html.js` | `html()` parts: the sanitizer, Oko's base stylesheet for a part, and how `add()` grows one: inside `"canvas.part:#id"`, replacing a top-level element whose id is shown, and with a later `<style>` marked `!important` so it beats earlier rules and inline styles. A part is kept between renders so changes animate, and marks are measured again when a transition ends |
 | `timeline.js` | Replays a recorded answer at Oko's pace: reading time, beats, waits |
 | `canvas.css` | The look, from Oko's tokens in `Design/oko.css` |
 | `fixtures/statements.json` | Statements and their exact parse. `check.mjs` and `OkoCanvasFixtureTests` both run them, so the two parsers agree |

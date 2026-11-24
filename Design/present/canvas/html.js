@@ -2,15 +2,22 @@
 // add(). Oko supplies the base stylesheet, so the model writes only its own layout, and animates
 // every change a later add() makes:
 //
-//   html(on: "sort", id: "bars", text: "<style>#b1{left:0}</style><div id=b1>…")
-//   add(to: "sort.bars", text: "<style>#b1{left:80px}</style>")     a later rule wins; b1 slides
+//   html(on: "sun", id: "pic", text: "<style>#earth{left:0}</style><div id=earth>…<p id=note>Day</p>")
+//   add(to: "sun.pic", text: "<style>#earth{left:80px}</style>")   a later add() wins; earth slides
+//   add(to: "sun.pic", text: "<p id=note>Night</p>")               an element with a shown id replaces it
+//   add(to: "sun.pic:#list", text: "<li>…</li>")                    appends inside #list
 //
-//   parts.build(key, chunks, container)
+//   parts.build(key, chunks, container, onSettle)     chunks: [{ text, into?, index? }, …]
 //     same key, chunks extend what's shown → the node is kept and only the new chunks are appended
 //     anything else (first build, seeking back, a replaced part) → a fresh node
 //
 // Keeping the node is what lets CSS transitions run: a node rebuilt from scratch has no earlier
-// style to transition from. Native Oko does the same with insertAdjacentHTML in one web view.
+// style to transition from. onSettle runs when a transition ends, so marks named by #id can be
+// measured again where the element came to rest. Native Oko does the same in one web view.
+//
+// Every declaration in a later add()'s <style> is marked !important, so it also beats an inline
+// style="…" from an earlier chunk; transitions still run. Rules inside @keyframes are left as they
+// are, since !important is invalid there.
 
 /** Oko's look inside an HTML part: tokens, type, defaults, a few classes, and transitions. */
 export const HTML_PART_BASE = `
@@ -60,34 +67,95 @@ function cssSafe(css) {
   return css.replace(/@import[^;]*;?/gi, '').replace(/url\(\s*(['"]?)(?!#)[^)]*\)/gi, 'none');
 }
 
+/**
+ * The same CSS with every declaration of its style rules marked !important, including rules nested
+ * in @media, @supports or other rules. Custom properties too, so `--x: 2` beats `style="--x:0"`.
+ * CSS the browser can't read comes back unchanged.
+ */
+export function importantCss(css) {
+  const sheet = new CSSStyleSheet();
+  try { sheet.replaceSync(css); } catch { return css; }
+  const mark = (rules) => {
+    for (const r of rules) {
+      if (r instanceof CSSStyleRule && r.style.length) {
+        // cssText keeps shorthands whole (background: var(--warning)); their longhands would read as empty.
+        r.style.cssText = declarations(r.style.cssText).map((d) => (/!\s*important$/i.test(d) ? d : `${d} !important`)).join('; ');
+      }
+      if (r.cssRules && !(r instanceof CSSKeyframesRule)) mark(r.cssRules);
+    }
+  };
+  mark(sheet.cssRules);
+  return [...sheet.cssRules].map((r) => r.cssText).join('\n');
+}
+
+/** The declarations of a serialized declaration block, split on semicolons outside quotes and brackets. */
+function declarations(text) {
+  const out = [];
+  let depth = 0, quote = '', buf = '';
+  for (const c of text) {
+    if (quote) { if (c === quote) quote = ''; buf += c; continue; }
+    if (c === '"' || c === "'") quote = c;
+    else if (c === '(' || c === '[') depth++;
+    else if (c === ')' || c === ']') depth--;
+    else if (c === ';' && depth === 0) { if (buf.trim()) out.push(buf.trim()); buf = ''; continue; }
+    buf += c;
+  }
+  if (buf.trim()) out.push(buf.trim());
+  return out;
+}
+
+const sameChunk = (a, b) => a.text === b.text && a.into === b.into;
+
 export class HtmlParts {
   constructor() {
     this.cache = new Map();
   }
 
-  /** The node for an HTML part, appended to container; reused and extended when it can be. */
-  build(key, chunks, container) {
+  /**
+   * The node for an HTML part, appended to container; reused and extended when it can be.
+   * Returns { node, missing }: missing lists the chunks whose `into` id wasn't shown, which were
+   * appended to the end of the part instead.
+   */
+  build(key, chunks, container, onSettle) {
     const kept = this.cache.get(key);
-    const extends_ = kept && kept.chunks.length <= chunks.length && kept.chunks.every((c, i) => c === chunks[i]);
+    const extends_ = kept && kept.chunks.length <= chunks.length && kept.chunks.every((c, i) => sameChunk(c, chunks[i]));
     if (extends_) {
       container.append(kept.node);
+      kept.onSettle = onSettle;
       void kept.node.offsetHeight; // settle the current style first, so the new rules transition from it
-      for (const chunk of chunks.slice(kept.chunks.length)) append(kept.shadow, chunk);
+      chunks.slice(kept.chunks.length).forEach((chunk, i) => {
+        if (!append(kept.shadow, chunk, kept.chunks.length + i > 0)) kept.missing.push(chunk);
+      });
       kept.chunks = [...chunks];
-      return kept.node;
+      return { node: kept.node, missing: kept.missing };
     }
     const node = document.createElement('div');
     container.append(node);
     const shadow = node.attachShadow({ mode: 'open' });
     shadow.innerHTML = `<style>${HTML_PART_BASE}</style>`;
-    for (const chunk of chunks) append(shadow, chunk);
-    this.cache.set(key, { node, shadow, chunks: [...chunks] });
-    return node;
+    const entry = { node, shadow, chunks: [...chunks], missing: [], onSettle };
+    shadow.addEventListener('transitionend', () => entry.onSettle?.());
+    chunks.forEach((chunk, i) => { if (!append(shadow, chunk, i > 0)) entry.missing.push(chunk); });
+    this.cache.set(key, entry);
+    return { node, missing: entry.missing };
   }
 }
 
-function append(shadow, chunk) {
+/**
+ * Appends one chunk: a top-level element whose id is already shown takes that element's place, and
+ * the rest goes inside `into` (an element id) or at the end of the part. Returns false when `into`
+ * isn't shown; the chunk is then appended at the end.
+ */
+function append(shadow, { text, into }, later) {
   const t = document.createElement('template');
-  t.innerHTML = sanitizeHtml(chunk);
-  shadow.append(t.content);
+  t.innerHTML = sanitizeHtml(text);
+  const frag = t.content;
+  if (later) frag.querySelectorAll('style').forEach((s) => { s.textContent = importantCss(s.textContent); });
+  for (const e of [...frag.children]) {
+    const shown = e.id && shadow.getElementById(e.id);
+    if (shown) shown.replaceWith(e);
+  }
+  const target = into ? shadow.getElementById(into) : null;
+  (target || shadow).append(frag);
+  return !into || !!target;
 }

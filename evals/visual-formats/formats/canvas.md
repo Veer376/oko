@@ -24,6 +24,8 @@ With a display screenshot (`scope: "display"`), **prefer showing on screen over 
 <!-- /swap:reference -->
 <!-- swap:diagrams -->
 <!-- /swap:diagrams -->
+<!-- swap:html -->
+<!-- /swap:html -->
 <!-- swap:parts -->
 - **Parts:** `canvas(id,title,w?,keep?)`; `chart(on,id?,x?,y?,w?,h?,kind:"bar"|"line",title?,unit?,rows)` (CSV; header for multi-series); `circle(on,id?,x,y,r,class?,text?)` (centre `x`/`y`); `text(on?,x,y,text,align?,class?)` (canvas line or screen pill/`plain`); `line(on?,y?,points?,from?,to?,label?,class?)` (chart level, polyline `[x1,y1,...]`, or segment); `arrow(from,to,label?,class?)` (`[x,y]` or `"canvas.part[:target]"`); `dot(on?,x,y,label?)`.
 <!-- /swap:parts -->
@@ -91,3 +93,5 @@ arrow(from: "loop.control", to: [472, 332])
 ```
 ````
 <!-- /swap:loop -->
+<!-- swap:more -->
+<!-- /swap:more -->
