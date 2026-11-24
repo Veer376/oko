@@ -430,6 +430,32 @@
           }
         ]
       }
+    },
+    {
+      "raw": "html(on: \"plans\", id: \"sketch\", text: \"\"\"\n<div id=\"fp\">Room</div>\n\"\"\"",
+      "expect": {
+        "name": "html",
+        "arguments": [
+          {
+            "name": "on",
+            "value": {
+              "string": "plans"
+            }
+          },
+          {
+            "name": "id",
+            "value": {
+              "string": "sketch"
+            }
+          },
+          {
+            "name": "text",
+            "value": {
+              "string": "<div id=\"fp\">Room</div>"
+            }
+          }
+        ]
+      }
     }
   ],
   "partialCases": [

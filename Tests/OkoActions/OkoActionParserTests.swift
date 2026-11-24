@@ -117,6 +117,25 @@ final class OkoActionParserTests: XCTestCase {
         }
     }
 
+    func testParsesTripleQuotedStatementMissingClosingParenBeforeNewStatement() throws {
+        let block = """
+            html(on: "plans", id: "sketch", text: \"\"\"
+            <div id="fp">Room 1</div>
+            \"\"\"
+            say("Next option.")
+            add(to: "plans.sketch:#fp", text: \"\"\"
+            <div>Room 2</div>
+            \"\"\"
+            card(on: "plans", text: "Summary")
+            """
+        let actions = try OkoActionParser.parse(block).get()
+        XCTAssertEqual(actions.map(\.name), ["html", "say", "add", "card"])
+        XCTAssertEqual(actions[0].argument(named: "text")?.stringValue, "<div id=\"fp\">Room 1</div>")
+        XCTAssertEqual(actions[1].argument(named: "text", positionalIndex: 0)?.stringValue, "Next option.")
+        XCTAssertEqual(actions[2].argument(named: "text")?.stringValue, "<div>Room 2</div>")
+        XCTAssertEqual(actions[3].argument(named: "text")?.stringValue, "Summary")
+    }
+
     @MainActor
     func testOkoActionRouterDeduplicatesStreamingActionsOnBlockFinish() {
         final class Recorder: OkoActionHandler {

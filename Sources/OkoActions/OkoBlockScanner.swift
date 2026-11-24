@@ -71,7 +71,12 @@ struct OkoBlockScanner {
     mutating func finish() -> [Output] {
         var sink = Sink()
         if !line.isEmpty { endLine(terminated: false, into: &sink) }
-        if case .block(let open) = mode { sink.append(.block(Self.block(open, closed: false))) }
+        if case .block(var open) = mode {
+            for rawCall in open.callFramer.finish() {
+                sink.append(.blockCall(rawCall))
+            }
+            sink.append(.block(Self.block(open, closed: false)))
+        }
         mode = .text
         return sink.finished()
     }
@@ -107,6 +112,9 @@ struct OkoBlockScanner {
             sink.text(line[released...], lineBreak: terminated)
         case .block(var open):
             if let fence = Fence(line), fence.closes(marker: open.marker, length: open.length) {
+                for rawCall in open.callFramer.finish() {
+                    sink.append(.blockCall(rawCall))
+                }
                 mode = .text
                 sink.append(.block(Self.block(open, closed: true)))
                 return
@@ -214,10 +222,26 @@ struct OkoBlockScanner {
         private var escaping = false
         private var parenDepth = 0
         private var sawOpenParen = false
+        /// Set when a line ends right after closing `"""` while still inside one open `(`.
+        /// If the next non-blank/non-comment line starts a new statement (`ident(`), the
+        /// previous statement closes implicitly instead of swallowing the rest of the block.
+        private var awaitingCloseAfterTriple = false
 
         mutating func feedLine(_ line: ArraySlice<Unicode.Scalar>) -> [String] {
             var emitted: [String] = []
             let scalars = Array(line)
+            if awaitingCloseAfterTriple {
+                if Self.isBlankOrComment(scalars) {
+                    buffer.append("\n")
+                    return emitted
+                }
+                awaitingCloseAfterTriple = false
+                if Self.startsNewStatement(scalars) {
+                    parenDepth = 0
+                    flush(into: &emitted)
+                }
+            }
+            var closedTripleOnLine = false
             var i = 0
             while i < scalars.count {
                 let s = scalars[i]
@@ -227,6 +251,7 @@ struct OkoBlockScanner {
                         buffer.append(scalars[i + 1])
                         buffer.append(scalars[i + 2])
                         inTripleString = false
+                        closedTripleOnLine = true
                         i += 3
                         continue
                     }
@@ -247,6 +272,9 @@ struct OkoBlockScanner {
                 }
                 if s == "/", i + 1 < scalars.count, scalars[i + 1] == "/" {
                     break
+                }
+                if s != " " && s != "\t" && s != "\r" {
+                    closedTripleOnLine = false
                 }
                 if s == "\"" {
                     if i + 2 < scalars.count, scalars[i + 1] == "\"", scalars[i + 2] == "\"" {
@@ -287,8 +315,21 @@ struct OkoBlockScanner {
                 buffer.append("\n")
             } else if sawOpenParen && parenDepth == 0 {
                 flush(into: &emitted)
+            } else if closedTripleOnLine && sawOpenParen && parenDepth == 1 {
+                awaitingCloseAfterTriple = true
+                buffer.append("\n")
             } else if !buffer.isEmpty {
                 buffer.append("\n")
+            }
+            return emitted
+        }
+
+        mutating func finish() -> [String] {
+            var emitted: [String] = []
+            if awaitingCloseAfterTriple {
+                awaitingCloseAfterTriple = false
+                parenDepth = 0
+                flush(into: &emitted)
             }
             return emitted
         }
@@ -303,7 +344,33 @@ struct OkoBlockScanner {
             let raw = String(String.UnicodeScalarView(buffer)).trimmingCharacters(in: .whitespacesAndNewlines)
             buffer.removeAll(keepingCapacity: true)
             sawOpenParen = false
+            awaitingCloseAfterTriple = false
             if !raw.isEmpty { emitted.append(raw) }
+        }
+
+        private static func isBlankOrComment(_ scalars: [Unicode.Scalar]) -> Bool {
+            var i = 0
+            while i < scalars.count, scalars[i] == " " || scalars[i] == "\t" || scalars[i] == "\r" { i += 1 }
+            if i >= scalars.count { return true }
+            return scalars[i] == "/" && i + 1 < scalars.count && scalars[i + 1] == "/"
+        }
+
+        private static func startsNewStatement(_ scalars: [Unicode.Scalar]) -> Bool {
+            var i = 0
+            while i < scalars.count, scalars[i] == " " || scalars[i] == "\t" || scalars[i] == "\r" { i += 1 }
+            guard i < scalars.count, isIdentStart(scalars[i]) else { return false }
+            i += 1
+            while i < scalars.count, isIdentContinue(scalars[i]) { i += 1 }
+            while i < scalars.count, scalars[i] == " " || scalars[i] == "\t" || scalars[i] == "\r" { i += 1 }
+            return i < scalars.count && scalars[i] == "("
+        }
+
+        private static func isIdentStart(_ s: Unicode.Scalar) -> Bool {
+            (s >= "a" && s <= "z") || (s >= "A" && s <= "Z") || s == "_"
+        }
+
+        private static func isIdentContinue(_ s: Unicode.Scalar) -> Bool {
+            isIdentStart(s) || (s >= "0" && s <= "9")
         }
     }
 }

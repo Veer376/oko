@@ -146,6 +146,16 @@ class Cursor {
     }
     return null;
   }
+  get isTripleQuoteStart() {
+    return this.cur === '"' && this.peek(1) === '"' && this.peek(2) === '"';
+  }
+  looksLikeStatementStart() {
+    const saved = this.clone();
+    const ident = saved.readIdentifier();
+    if (!ident) return false;
+    saved.skipInlineWhitespace();
+    return saved.cur === '(';
+  }
   readNumber() {
     const start = this.i;
     if (this.cur === '-') this.i++;
@@ -186,11 +196,17 @@ function parseAction(cur) {
         if (cur.consume(':')) { argName = ident; cur.skipWhitespaceAndComments(); }
         else cur.restore(saved);
       }
+      const wasTriple = cur.isTripleQuoteStart;
       const value = cur.readValue();
       if (!value) return { error: { line: cur.line, reason: 'Invalid argument value' } };
       args.push({ name: argName, value });
+      const afterValue = cur.clone();
       cur.skipWhitespaceAndComments();
       if (cur.consume(')')) break;
+      if (wasTriple && (cur.atEnd || (cur.line > afterValue.line && cur.looksLikeStatementStart()))) {
+        cur.restore(afterValue);
+        break;
+      }
       if (!cur.consume(',')) return { error: { line: cur.line, reason: "Expected ',' or ')'" } };
       cur.skipWhitespaceAndComments();
       if (cur.consume(')')) break;

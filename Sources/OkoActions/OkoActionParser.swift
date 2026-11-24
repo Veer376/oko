@@ -202,12 +202,18 @@ enum OkoActionParser {
                         cursor = saved
                     }
                 }
+                let wasTriple = cursor.isTripleQuoteStart
                 guard let value = cursor.readValue() else {
                     return .failure(.invalidSyntax(line: cursor.line, reason: "Invalid argument value"))
                 }
                 args.append(.init(name: argName, value: value))
+                let afterValue = cursor
                 cursor.skipWhitespaceAndComments()
                 if cursor.consume(")") { break }
+                if wasTriple && (cursor.isAtEnd || (cursor.line > afterValue.line && cursor.looksLikeStatementStart())) {
+                    cursor = afterValue
+                    break
+                }
                 guard cursor.consume(",") else {
                     return .failure(.invalidSyntax(line: cursor.line, reason: "Expected ',' or ')'"))
                 }
@@ -235,6 +241,13 @@ enum OkoActionParser {
         init(_ text: String) { self.scalars = Array(text.unicodeScalars) }
         var offset: Int { index }
         var isAtEnd: Bool { index >= scalars.count }
+        var isTripleQuoteStart: Bool { current == "\"" && peek(1) == "\"" && peek(2) == "\"" }
+        func looksLikeStatementStart() -> Bool {
+            var copy = self
+            guard copy.readIdentifier() != nil else { return false }
+            copy.skipInlineWhitespace()
+            return copy.current == "("
+        }
         func slice(from start: Int, to end: Int) -> String {
             let clampedStart = max(0, min(start, scalars.count))
             let clampedEnd = max(clampedStart, min(end, scalars.count))

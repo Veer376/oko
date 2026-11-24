@@ -200,6 +200,37 @@ final class OkoBlockScannerTests: XCTestCase {
             .block(.init(body: "say(\"First\")\nring(x: 100,\n  y: 120, w: 200, h: 80)")),
         ])
     }
+
+    func testTripleQuotedStatementMissingClosingParenEndsBeforeNextStatementAndBlockClose() throws {
+        let message = """
+            ```oko
+            canvas(id: "plans", title: "Plans")
+            html(on: "plans", id: "sketch", text: \"\"\"
+            <div id="fp">Room 1</div>
+            \"\"\"
+            say("Next option.")
+            add(to: "plans.sketch:#fp", text: \"\"\"
+            <div>Room 2</div>
+            \"\"\"
+            ```
+            """
+        let calls = run([message]).compactMap { output -> String? in
+            if case .blockCall(let raw) = output { return raw }
+            return nil
+        }
+        XCTAssertEqual(calls.count, 4)
+        XCTAssertTrue(calls[0].hasPrefix("canvas("))
+        XCTAssertTrue(calls[1].hasPrefix("html("))
+        XCTAssertEqual(calls[2], "say(\"Next option.\")")
+        XCTAssertTrue(calls[3].hasPrefix("add("))
+        for raw in calls {
+            let parsed = try OkoActionParser.parse(raw).get()
+            XCTAssertEqual(parsed.count, 1)
+        }
+        // Chunk-invariance check
+        let scalars = Array(message.unicodeScalars)
+        XCTAssertEqual(run(scalars.map { String($0) }), run([message]))
+    }
 }
 
 @MainActor
