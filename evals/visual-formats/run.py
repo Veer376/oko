@@ -11,9 +11,11 @@ prepare writes runs/<date>-<name>/:
                  on screen" section swapped for formats/canvas.md, plus the skills prompt, as Oko joins them
     key.json     letters for blind review
     answers/     filled by `run`, one JSON file per job
+    voice/       filled after `run` by voice.py: each spoken sentence as audio, and index.json
 
 run builds Oko's test bundle and runs Tests/Evals/VisualFormatEvalTests, which sends each job the
 way Oko sends a turn and records every event with its time. It skips answers already written.
+Then voice.py speaks every answer with Oko's Phonon voice into voice/, so the viewer plays it.
 """
 from __future__ import annotations
 
@@ -209,6 +211,8 @@ def run(args: argparse.Namespace) -> int:
     finally:
         temp_plan.unlink(missing_ok=True)
     status(argparse.Namespace(run_dir=str(run_dir)))
+    print("Speaking the answers with Oko's Phonon voice, for the viewer…")
+    subprocess.call([sys.executable, str(EVAL / "voice.py"), str(run_dir)], cwd=ROOT)
     return code
 
 

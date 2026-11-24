@@ -9,7 +9,8 @@
 // Pacing follows Oko: each sentence lasts words ÷ 2.5 seconds, clamped to 1.2–4.5 s (StagePacer's
 // reading estimate); a say() starts when it has arrived and the sentence before it has finished;
 // parts after a say() appear when that sentence starts, a little apart; parts before any say()
-// appear as they arrive. A lifted block appears once the voice has reached it.
+// appear as they arrive. A lifted block appears once the voice has reached it. With a recorded
+// voice (options.seconds, from a run's voice/index.json), a sentence lasts as long as its clip.
 import { parseStatement } from './spec.js';
 
 export const readingSeconds = (text) => Math.min(4.5, Math.max(1.2, String(text).trim().split(/\s+/).filter(Boolean).length / 2.5));
@@ -45,8 +46,9 @@ function sentences(events) {
 /**
  * @param answer  a recorded answer ({ events })
  * @param options.lift  liftableBlocks from markdown.js, to time code, tables and equations in the prose
+ * @param options.seconds  (text) → a sentence's spoken length, or undefined to estimate it
  */
-export function buildTimeline(answer, { lift } = {}) {
+export function buildTimeline(answer, { lift, seconds } = {}) {
   const events = (answer.events || []).map((e, seq) => ({ ...e, seq }));
   const spokenEvents = events.filter((e) => e.type === 'spoken');
   const proseEvents = spokenEvents.length ? spokenEvents : events.filter((e) => e.type === 'text');
@@ -76,7 +78,7 @@ export function buildTimeline(answer, { lift } = {}) {
     const start = Math.max(s.arrival, cursor);
     if (cursor > 0 && start - cursor > WAIT) waits.push({ from: cursor, to: start });
     s.start = start;
-    s.end = start + readingSeconds(s.text);
+    s.end = start + (seconds?.(s.text) ?? readingSeconds(s.text));
     cursor = s.end;
     if (s.kind === 'say') beats[s.beat] = s;
   }

@@ -8,6 +8,7 @@ One folder per run, named `<date>-<name>`, written by `run.py prepare` and fille
 | `prompts/<format>.md` | The developer prompt each format sent, exactly as sent |
 | `key.json` | Which format is A and which is B, for blind review. Open it only after reviewing |
 | `answers/<task>-<format>-<repeat>.json` | One answer each |
+| `voice/` | Each spoken sentence in Oko's Phonon voice (`<hash>.m4a`) and `index.json` (sentence → clip, seconds). Written by `voice.py` when a run finishes; the viewer plays it and times sentences by it |
 | `review.json` | Your verdicts, saved by the viewer |
 | `analysis-prompt.md`, `analysis.md` | When a run is analysed by an agent: the brief it was given, and its report |
 

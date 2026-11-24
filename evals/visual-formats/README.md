@@ -52,7 +52,7 @@ The runner also records, for every answer, when the voice starts, when the first
 
 ## Reviewing
 
-The viewer opens each answer at its end state. Play replays it at Oko's pace: each sentence takes its words ÷ 2.5 seconds, and parts appear with the sentence before them. The bar under the screen shows speech in grey, waits in red, and a tick for each part.
+The viewer opens each answer at its end state. Play replays it at Oko's pace, in Oko's own Phonon voice: each sentence lasts as long as its clip, and parts appear with the sentence before them. `run.py run` records the voice when the jobs finish; for an older run, `python3 evals/visual-formats/voice.py runs/<run>` (about a minute for 51 answers). A run without voice falls back to words ÷ 2.5 seconds. V turns the voice off, or picks the side that speaks when comparing. The bar under the screen shows speech in grey, waits in red, and a tick for each part.
 
 - The panel on the right shows the task, a good answer, its links and points, and what Oko would report about the answer, in red. Click a report or a statement to jump to it.
 - For Q1, pick `canvas` and mark ✓ or ✗ with tags. For Q2, pick Blind A/B; the formats are hidden until you open `key.json`.
@@ -90,6 +90,7 @@ Each gets a dated line here and goes into [Oko alive](../../docs/oko-alive/READM
 | [screens/](screens/README.md) | The made-up screenshots tasks are sent with |
 | [runs/](runs/README.md) | One folder per run |
 | `run.py` | Prepares and runs |
+| `voice.py` | Speaks a run's answers with Oko's Phonon voice, for the viewer |
 | `serve.py`, [viewer/](viewer/) | The review viewer |
 | [Tests/Evals/VisualFormatEvalTests.swift](../../Tests/Evals/VisualFormatEvalTests.swift) | The live runner inside Oko's test host |
 | [Design/present/canvas/](../../Design/present/canvas/README.md) | The renderer and spec table the viewer draws with |

@@ -1,5 +1,5 @@
 // Review viewer for evals/visual-formats runs. Draws each answer with the canvas renderer, replays it
-// at Oko's pace, lists what Oko would report, and saves your verdicts to runs/<run>/review.json
+// at Oko's pace with the run's recorded voice (voice.py) when it has one, lists what Oko would report, and saves your verdicts to runs/<run>/review.json
 // through serve.py. Nothing here scores an answer; the numbers shown are what the runner recorded.
 import { Stage, fontsReady } from '/Design/present/canvas/render.js';
 import { ready, liftableBlocks, escapeHtml } from '/Design/present/canvas/markdown.js';
@@ -24,7 +24,10 @@ const state = {
   runs: [], name: null, run: null, files: new Set(), key: {}, review: { answers: {}, compare: {} },
   mode: null, repeat: 1, task: null, filter: 'all', t: 0, playing: false,
   fade: true, theme: 'light', zoom: 'canvases', cache: new Map(),
+  voice: null, speak: true, speaker: 0,
 };
+const voiceEl = new Audio();
+let voiceAt = null;
 let views = [];
 let duration = 1;
 let lastDrawKey = '';
@@ -134,7 +137,8 @@ async function showTask() {
       if (!$('#side').contains(document.activeElement)) renderSide(); // never under a note being typed
     };
     const answer = await loadAnswer(state.task, format, state.repeat);
-    const tl = answer ? buildTimeline(answer, { lift: liftableBlocks }) : null;
+    const seconds = state.voice ? (text) => state.voice[text]?.seconds : undefined;
+    const tl = answer ? buildTimeline(answer, { lift: liftableBlocks, seconds }) : null;
     views.push({ letter, format, stage, frame, wrap, label, answer, tl });
     await stage.setScreen({ src: `/evals/visual-formats/screens/${task.screen}.png`, window: screen && { x: screen.x, y: screen.y, w: screen.w, h: screen.h } });
   }
@@ -149,6 +153,7 @@ async function showTask() {
   drawAt(state.t);
   renderTrack();
   renderSide();
+  renderVoice();
 }
 
 const FULL = { x: 0, y: 0, w: 1280, h: 800 };
@@ -433,14 +438,37 @@ function play() {
   const tick = (now) => {
     state.t = Math.min(duration, (now - t0) / 1000);
     drawAt(state.t, { animate: true });
+    speakAt(state.t);
     if (state.t < duration && state.playing) raf = requestAnimationFrame(tick);
     else stop();
   };
   raf = requestAnimationFrame(tick);
 }
 
+/** Plays the sentence the speaking view is on, from where the playhead is in it. */
+function speakAt(t) {
+  const v = views[state.speaker] || views[0];
+  const s = state.speak && state.voice && v?.tl ? v.tl.captionAt(t) : null;
+  const clip = s && state.voice[s.text];
+  if (!clip) { voiceEl.pause(); voiceAt = null; return; }
+  if (voiceAt === s) return;
+  voiceAt = s;
+  voiceEl.src = `/evals/visual-formats/runs/${state.name}/voice/${clip.file}`;
+  voiceEl.currentTime = Math.max(0, t - s.start);
+  voiceEl.play().catch(() => {});
+}
+
+function renderVoice() {
+  const toggle = $('#voiceToggle');
+  toggle.hidden = !state.voice;
+  $('#voice').checked = state.speak;
+  toggle.lastChild.textContent = views.length > 1 ? ` Voice ${views[state.speaker]?.letter ?? 'A'}` : ' Voice';
+}
+
 function stop() {
   state.playing = false;
+  voiceEl.pause();
+  voiceAt = null;
   cancelAnimationFrame(raf);
   $('#play').textContent = 'Play';
 }
@@ -466,7 +494,7 @@ function writeHash() {
 
 async function openRun(name) {
   const data = await getJSON(`/api/run?name=${encodeURIComponent(name)}`);
-  Object.assign(state, { name, run: data.run, files: new Set(data.answers), key: data.key || {}, review: data.review || { answers: {}, compare: {} }, cache: new Map() });
+  Object.assign(state, { name, run: data.run, files: new Set(data.answers), key: data.key || {}, review: data.review || { answers: {}, compare: {} }, cache: new Map(), voice: data.voice || null });
   state.review.answers ||= {};
   state.review.compare ||= {};
   const hash = new URLSearchParams(location.hash.slice(1));
@@ -499,6 +527,7 @@ $('#play').onclick = play;
 $('#toStart').onclick = () => seek(0);
 $('#toEnd').onclick = () => seek(duration);
 $('#time').oninput = (e) => seek((Number(e.target.value) / 1000) * duration);
+$('#voice').onchange = (e) => { state.speak = e.target.checked; voiceAt = null; if (state.playing) speakAt(state.t); };
 $('#fade').onchange = (e) => { state.fade = e.target.checked; lastDrawKey = ''; drawAt(state.t); };
 $('#theme').onchange = (e) => { state.theme = e.target.value; for (const v of views) v.stage.setTheme(state.theme); lastDrawKey = ''; drawAt(state.t); };
 $('#help').onclick = () => $('#keys').showModal();
@@ -510,6 +539,12 @@ addEventListener('keydown', (e) => {
   const go = (i) => { if (ids[i]) { state.task = ids[i]; renderTaskList(); showTask(); } };
   switch (e.key) {
     case ' ': e.preventDefault(); play(); break;
+    case 'v':
+      // One view: on/off. Two: A, then B, then off.
+      if (views.length > 1 && state.speak && state.speaker < views.length - 1) state.speaker++;
+      else if (state.speak) { state.speak = false; state.speaker = 0; } else state.speak = true;
+      voiceAt = null; renderVoice(); if (state.playing) speakAt(state.t);
+      break;
     case 'z': state.zoom = state.zoom === 'canvases' ? 'screen' : 'canvases'; renderHeader(); writeHash(); layoutStages(); drawAt(state.t); break;
     case 'ArrowRight': e.preventDefault(); step(1); break;
     case 'ArrowLeft': e.preventDefault(); step(-1); break;
