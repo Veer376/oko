@@ -1,6 +1,16 @@
 // Browser-side test suite for HtmlParts update engine & recorded HTML replay.
 import { HtmlParts } from './html.js';
 
+/** Waits for every running CSS transition/animation inside a shadow root to finish. */
+async function waitForTransitions(shadowRoot) {
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const anims = typeof shadowRoot.getAnimations === 'function' ? shadowRoot.getAnimations() : [];
+  if (anims.length) {
+    await Promise.allSettled(anims.map((a) => a.finished));
+  }
+  await new Promise((r) => requestAnimationFrame(r));
+}
+
 export async function runUnitChecks(stage) {
   const results = [];
   const check = (name, ok, detail = '') => results.push({ name, ok: !!ok, detail: String(detail) });
@@ -16,16 +26,19 @@ export async function runUnitChecks(stage) {
       },
     ];
     let res = parts.build('k1', chunks, stage);
+    await waitForTransitions(res.node.shadowRoot);
+
     chunks.push({
       text: '<style>#box .item.hi { color: rgb(0, 0, 255); opacity: 0.5; background-color: rgb(20, 20, 20); }</style>',
       into: null,
     });
     res = parts.build('k1', chunks, stage);
+    await waitForTransitions(res.node.shadowRoot);
     const el1 = res.node.shadowRoot.getElementById('t');
     const cs1 = getComputedStyle(el1);
     check(
       'add1-beats-inline-and-c0',
-      cs1.color === 'rgb(0, 0, 255)' && cs1.opacity === '0.5',
+      cs1.color === 'rgb(0, 0, 255)' && Number(cs1.opacity) === 0.5,
       `color=${cs1.color} opacity=${cs1.opacity}`,
     );
 
@@ -35,10 +48,11 @@ export async function runUnitChecks(stage) {
       into: null,
     });
     res = parts.build('k1', chunks, stage);
+    await waitForTransitions(res.node.shadowRoot);
     const cs2 = getComputedStyle(el1);
     check(
       'add2-low-specificity-beats-add1-high-specificity',
-      cs2.color === 'rgb(0, 128, 0)' && cs2.opacity === '1' && cs2.backgroundColor === 'rgb(30, 40, 50)',
+      cs2.color === 'rgb(0, 128, 0)' && Number(cs2.opacity) === 1 && cs2.backgroundColor === 'rgb(30, 40, 50)',
       `color=${cs2.color} opacity=${cs2.opacity} bg=${cs2.backgroundColor}`,
     );
   }
@@ -92,8 +106,8 @@ export async function runUnitChecks(stage) {
     parts.build('k4', chunks, stage, () => { settled++; });
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     chunks.push({ text: '<style>#ball { transform: translateX(80px); }</style>', into: null });
-    parts.build('k4', chunks, stage, () => { settled++; });
-    await new Promise((r) => setTimeout(r, 140));
+    const res = parts.build('k4', chunks, stage, () => { settled++; });
+    await waitForTransitions(res.node.shadowRoot);
     check('transitionend-fires-on-add', settled >= 1, `settled=${settled}`);
   }
 

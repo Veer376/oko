@@ -13,17 +13,17 @@ Then open `http://127.0.0.1:4178/Design/present/canvas/` for the specimens: ever
 | File | What |
 | --- | --- |
 | `spec.json` | Every function, argument and allowed value. The renderer, `run.py` and the native port read it |
-| `spec.js` | The statement parser, a line-for-line port of `OkoActionParser.swift`, and the checker for `spec.json`. No DOM |
-| `render.js` | `Stage`: lays out canvases and parts, resolves names, draws lines, arrows and marks |
-| `markdown.js` | Card text: GFM with Oko's math rules, via marked and KaTeX (pinned, from jsDelivr) |
-| `diagram.js` | `diagram()` parts: Mermaid source laid out and themed by Mermaid (pinned, from jsDelivr) |
+| `spec.js` | The statement parser (`parseStatement` and streaming `parsePartialStatement` + `safeStreamingHtmlPrefix`), a line-for-line port of `OkoActionParser.swift`, and the checker for `spec.json`. No DOM |
+| `render.js` | `Stage`: lays out canvases and parts, supports progressive `applyPartial`, resolves names, draws lines, arrows and marks, and re-measures on `settleSoon()` without full DOM rebuilds |
+| `markdown.js` | Card text: GFM with Oko's math rules, via marked and KaTeX (bundled in `CanvasWeb/vendor/` for native Oko) |
+| `diagram.js` | `diagram()` parts: Mermaid source laid out and themed by Mermaid (injected lazily on first `diagram()` in native Oko) |
 | `html-base.js` | The look of an `html()` part: Oko's colours (ink, fills, focus, the four data colours, meaning), type, the classes the model may use (`card`, `pill`, `box`, `big`, `row`, `col`, `cols` and a class per colour), and the transitions a later `add()` animates with. Picture defaults sit on the `<svg>` and are inherited, so a fill, stroke or `font-size` the model writes always wins |
-| `html.js` | `html()` parts: the sanitizer, and how `add()` grows one: inside `"canvas.part:#id"`, replacing a top-level element whose id is shown, and with a later `<style>` marked `!important` so it beats earlier rules and inline styles. A part is kept between renders so changes animate, and marks are measured again when a transition ends |
+| `html.js` | `html()` parts: inert-document sanitizer (`inertDoc`), CSS Cascade Layers (`@layer base, cN, ..., c1, c0`) so later `add()` `<style>` chunks always beat earlier specificity and inline styles while keeping transitions and `@keyframes`, and in-place replacement by `#id` anywhere in a chunk (pruning empty wrappers) |
 | `timeline.js` | Replays a recorded answer at Oko's pace: reading time, beats, waits |
 | `canvas.css` | The look, from Oko's tokens in `Design/oko.css`, in three canvas styles. A host sets `data-canvas-style="paper"` or `"glass-paper"` on `.oko-stage`; without it a canvas is glass. Every style keeps the 34 px title bar that `render.js` and `native.js` place marks with (`BAR`). Mermaid diagrams take their colours from the style through CSS, so changing style or appearance needs no redraw. Chart series are ink, then blue, pink and violet (`tokens.json`). The motion tokens (`--canvas-enter`, `--canvas-move`, `--canvas-spring` and the rest) live here too, with Reduce Motion's set; a host can also ask for it with `data-motion="reduce"` |
 | `motion.js` | `arrive(el, order)` and `leave(el)` for elements inside a part, played from script because a browser restarts CSS animations each time a render re-attaches a part. Timing comes from the motion tokens |
 | `studies/styles/` | The three styles side by side on five recorded answers, light and dark, replayed with the recorded voice |
-| `studies/motion/` | The five moves on a scripted queue and on four recorded answers and the canvas skill's examples (read from the skill), with the voice, a quarter-speed view and Reduce Motion. Its `EngineStandIn` shows what the engine should mark; it goes once `render.js` and `html.js` do it |
+| `studies/motion/` | The five moves on a scripted queue and on four recorded answers and the canvas skill's examples (read from the skill), with the voice, a quarter-speed view and Reduce Motion. It runs on the real engine |
 | `../../../Resources/Skills/canvas/SKILL.md` | The canvas skill: the contract for animations and pictures the model draws in `html()`, read only before those. `check.mjs` checks its examples |
 | `fixtures/statements.json` | Statements and their exact parse. `check.mjs` and `OkoCanvasFixtureTests` both run them, so the two parsers agree |
 | `check.mjs` | `node Design/present/canvas/check.mjs` checks the fixture and every example in the eval's prompts |
@@ -42,12 +42,13 @@ StagePenRenderer ◄── where parts and #ids landed ── content height, se
 panel placement, lifecycle, focus
 ```
 
-Before it ships:
-- Bundle Mermaid, marked and KaTeX; they load from jsDelivr today.
-- Block every load from outside the app bundle in WebKit itself (a content security policy and a content rule list), run the renderer with page scripts off, and keep no website data. The sanitizer in `html.js` is the second layer, not the only one.
-- Check every change in WebKit, not only Chromium. Shape morphing with CSS `d: path()`, for one, works in Chromium and not in WebKit.
-- Keep one web view warm so the first canvas isn't slow. A closed web view's process outlived it by at least 30 s ([the proof](../../../evaluations/canvas-webview-proof-2026-11-24/REPORT.md)), so check what holds it before relying on closing it when idle.
-- Let clicks beside a canvas through on purpose: a transparent web view's empty margin takes clicks unless the panel ignores the mouse away from its canvases.
-- When a transition settles, only measure again. `native.js` does; the viewer's full re-render makes animated `add()`s jump in WebKit.
+Native architecture (`Sources/Stage/Canvas/`):
+- **Bundling:** `project.yml` runs `node Design/present/canvas/bundle.mjs` in the `Bundle canvas web renderer` build phase and copies `renderer.js`, `vendor/` (marked, KaTeX, Mermaid), `native.html`, `canvas.css`, `oko.css`, `spec.json`, and `Geist-*.ttf` into `Oko.app/Contents/Resources/CanvasWeb/`. Mermaid stays lazy-injected on first `diagram()`.
+- **Lockdown:** `CanvasWebView` runs with `allowsContentJavaScript = false`, a `WKContentRuleList` blocking everything outside `oko-canvas://app/`, CSP header + meta tag, `WKWebsiteDataStore.nonPersistent()` with a dead-loopback `ProxyConfiguration` (blocking speculative preconnects), and `CanvasAppFiles` path allowlist + traversal refusal.
+- **Lifecycle (`CanvasCoordinator`):** One warm web view is created lazily on first canvas, queues statements during cold start, auto-fades non-`keep` unpinned canvases 8 s after turn completion, tears down after 60 s idle, and on `interrupt()` drops pending statements while keeping shown canvases on screen. `ScreenPointerStaleWatch` expires screen marks only. Diagnostics (`CanvasDiagnostic`) log allowlisted action/count metadata only.
+- **Pass-through & placement (`CanvasPanel`):** `.outsideCanvases` default ignores mouse and scroll-wheel events outside canvas rects; `columnTopLeft` places canvases beside the frontmost work window on the side with more room.
+- **Canvas style:** `okoCanvas.start({ style })` and live `okoCanvas.setStyle(style)` set `data-canvas-style` (`"paper"` or `"glass-paper"`, removed for default `glass`) on `.oko-stage`, driven by Settings → General → **Canvas style** (`Companion.canvasStyle`), preserving `BAR = 34`.
+- **Streaming:** `OkoBlockScanner` (opt-in `emitPartialCalls`), `OkoActionParser.parsePartial`, `spec.js` `parsePartialStatement` + `safeStreamingHtmlPrefix`, and `Stage.applyPartial` support progressive rendering of in-flight `html()`, `card()`, and `diagram()` calls.
+- **Bundled skills:** `SkillCatalog.standard` includes `Resources/Skills/` (`scope: "bundled"`).
 
-`native.js` is the web view's side of this, `native.html` its page, and `bundle.mjs` packs both, with the vendored libraries, into what the web view injects (`build/canvas-web/`). `scripts/test-integration.sh native-canvas` measures it.
+`native.js` is the web view's side of this, `native.html` its page, and `bundle.mjs` packs both, with the vendored libraries, into `build/canvas-web/` (and `Oko.app/Contents/Resources/CanvasWeb/`). `scripts/test-integration.sh native-canvas` measures it.

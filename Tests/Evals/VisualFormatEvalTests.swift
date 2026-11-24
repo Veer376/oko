@@ -31,12 +31,97 @@ final class VisualFormatEvalTests: XCTestCase {
         let runName: String
         let model: String
         let effort: String
+        let bundledSkillsRoot: String?
         let hostActions: [String: [String]]
         let jobs: [Job]
     }
 
-    private static let maximumRounds = 3
-    private static let toolReply = "Not available in this test. Answer without tools."
+    private static let maximumRounds = 5
+    private static let maximumSkillReadBytes = 128_000
+    private static let refusedToolReply = "Refused: only reads of bundled skill files are allowed in this eval."
+
+    struct SkillReadOutcome: Equatable {
+        let allowed: Bool
+        let reply: String
+        let recordedPath: String?
+        let bytes: Int
+    }
+
+    /// Serves read-only access strictly to regular files inside `skillsRoot`; refuses all other tools and paths.
+    static func serveBundledSkillRead(call: HarnessFunctionCall, skillsRoot: URL?) -> SkillReadOutcome {
+        guard let skillsRoot else {
+            return SkillReadOutcome(allowed: false, reply: refusedToolReply, recordedPath: nil, bytes: 0)
+        }
+        guard let data = call.arguments.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return SkillReadOutcome(allowed: false, reply: refusedToolReply, recordedPath: nil, bytes: 0)
+        }
+        let candidatePath: String?
+        if let p = json["path"] as? String { candidatePath = p }
+        else if let p = json["file_path"] as? String { candidatePath = p }
+        else if let cmd = json["command"] as? String { candidatePath = extractReadOnlyPath(from: cmd) }
+        else { candidatePath = nil }
+
+        guard let rawPath = candidatePath?.trimmingCharacters(in: .whitespacesAndNewlines), !rawPath.isEmpty else {
+            return SkillReadOutcome(allowed: false, reply: refusedToolReply, recordedPath: nil, bytes: 0)
+        }
+        let rootResolved = skillsRoot.standardizedFileURL.resolvingSymlinksInPath()
+        let targetURL = (rawPath.hasPrefix("/")
+            ? URL(fileURLWithPath: rawPath)
+            : rootResolved.appendingPathComponent(rawPath)).standardizedFileURL.resolvingSymlinksInPath()
+        guard targetURL.path.hasPrefix(rootResolved.path + "/") else {
+            return SkillReadOutcome(allowed: false, reply: refusedToolReply, recordedPath: rawPath, bytes: 0)
+        }
+        let relative = String(targetURL.path.dropFirst(rootResolved.path.count + 1))
+        guard let fileData = try? Data(contentsOf: targetURL),
+              fileData.count <= maximumSkillReadBytes,
+              let text = String(data: fileData, encoding: .utf8) else {
+            return SkillReadOutcome(allowed: false, reply: refusedToolReply, recordedPath: relative, bytes: 0)
+        }
+        return SkillReadOutcome(allowed: true, reply: text, recordedPath: relative, bytes: fileData.count)
+    }
+
+    /// Extracts a single file path from simple read-only shell commands (`cat`, `head`, `sed -n`).
+    private static func extractReadOnlyPath(from command: String) -> String? {
+        let trimmed = command.trimmingCharacters(in: .whitespacesAndNewlines)
+        let forbidden = [";", "|", "&", ">", "<", "`", "$("]
+        guard !forbidden.contains(where: { trimmed.contains($0) }) else { return nil }
+        let tokens = trimmed.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        guard tokens.count == 2, ["cat", "head"].contains(tokens[0]) else { return nil }
+        return tokens[1].trimmingCharacters(in: CharacterSet(charactersIn: "\"'"))
+    }
+
+    func testServeBundledSkillReadAllowsOnlyBundledSkillFiles() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("oko-skill-eval-\(UUID().uuidString)", isDirectory: true)
+        let skills = root.appendingPathComponent("Skills", isDirectory: true)
+        let canvas = skills.appendingPathComponent("canvas", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: canvas, withIntermediateDirectories: true)
+        let skillFile = canvas.appendingPathComponent("SKILL.md")
+        try "# Canvas Skill".write(to: skillFile, atomically: true, encoding: .utf8)
+        let outside = root.appendingPathComponent("secret.txt")
+        try "nope".write(to: outside, atomically: true, encoding: .utf8)
+
+        let ok = Self.serveBundledSkillRead(
+            call: .init(id: "1", name: "read_file", arguments: #"{"path":"canvas/SKILL.md"}"#),
+            skillsRoot: skills
+        )
+        XCTAssertTrue(ok.allowed)
+        XCTAssertEqual(ok.reply, "# Canvas Skill")
+        XCTAssertEqual(ok.recordedPath, "canvas/SKILL.md")
+
+        let deniedOutside = Self.serveBundledSkillRead(
+            call: .init(id: "2", name: "read_file", arguments: "{\"path\":\"\(outside.path)\"}"),
+            skillsRoot: skills
+        )
+        XCTAssertFalse(deniedOutside.allowed)
+
+        let deniedExec = Self.serveBundledSkillRead(
+            call: .init(id: "3", name: "run_command", arguments: #"{"command":"cat canvas/SKILL.md && id"}"#),
+            skillsRoot: skills
+        )
+        XCTAssertFalse(deniedExec.allowed)
+    }
 
     func testRunVisualFormatEval() async throws {
         let env = ProcessInfo.processInfo.environment
@@ -104,11 +189,14 @@ final class VisualFormatEvalTests: XCTestCase {
             let thread = "eval-\(UUID().uuidString.lowercased())"
             var commentaryItems = Set<String>()
 
+            let skillsRoot: URL? = manifest.bundledSkillsRoot.map { URL(fileURLWithPath: $0, isDirectory: true) }
+                ?? SkillCatalog.bundledDirectory()
+
             for round in 1...Self.maximumRounds {
                 if round > 1 { record("request", ["round": .integer(round)]) }
                 let body = try await HarnessTurnInput.body(history: history, instructions: instructions, thread: thread,
                                                            model: manifest.model, effort: manifest.effort, computerUse: false)
-                var output = AgentTurnOutput(turnID: thread)
+                var output = AgentTurnOutput(turnID: thread, emitPartialCalls: true)
                 let stream = client.stream(body: body)
                 var finished = false
                 for try await event in stream {
@@ -131,6 +219,9 @@ final class VisualFormatEvalTests: XCTestCase {
                             record("commentary", ["text": .string(delta)])
                         case .block(let block):
                             switch block.stage {
+                            case .partialCall:
+                                record("partialStatement", ["raw": .string(block.block.body), "index": .integer(statementCount),
+                                                            "block": .integer(block.position), "source": .string(block.source.rawValue)])
                             case .call:
                                 if firstStatementMS == nil { firstStatementMS = ms() }
                                 record("statement", ["raw": .string(block.block.body), "index": .integer(statementCount),
@@ -151,11 +242,25 @@ final class VisualFormatEvalTests: XCTestCase {
                 }
                 guard finished else { throw ModelError.streamEndedEarly }
                 if output.calls.isEmpty { break }
+                var replies: [JSONValue] = []
                 for call in output.calls {
-                    record("toolCall", ["name": .string(call.name), "arguments": .string(call.arguments)])
+                    let outcome = Self.serveBundledSkillRead(call: call, skillsRoot: skillsRoot)
+                    record("toolCall", [
+                        "name": .string(call.name),
+                        "arguments": .string(call.arguments),
+                        "allowed": .bool(outcome.allowed),
+                    ])
+                    if let path = outcome.recordedPath {
+                        record("skillRead", [
+                            "path": .string(path),
+                            "allowed": .bool(outcome.allowed),
+                            "bytes": .integer(outcome.bytes),
+                        ])
+                    }
+                    replies.append(call.response(outcome.reply))
                 }
                 if round == Self.maximumRounds { failure = "Still calling tools after \(round) requests."; break }
-                history += output.raw + output.calls.map { $0.response(Self.toolReply) }
+                history += output.raw + replies
             }
             let said = spoken.complete()
             if !said.isEmpty { record("spoken", ["text": .string(said)]) }

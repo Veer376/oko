@@ -39,11 +39,12 @@ enum OkoActionKind: String, CaseIterable, Sendable {
     case diagram
     case html
     case add
+    case remove
 
     var category: Category {
         switch self {
         case .say, .ring, .frame, .arrow, .pointCursor, .point, .dot, .highlight, .line, .text, .waitFor, .clear,
-             .canvas, .card, .chart, .diagram, .html, .add:
+             .canvas, .card, .chart, .diagram, .html, .add, .remove:
             return .stage
         case .insertHere, .open, .copyToClipboard, .pointOnScreen, .quickClick, .quickTypeText, .quickPressKey:
             return .desktop

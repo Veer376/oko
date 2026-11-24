@@ -21,6 +21,7 @@
 
 export { HTML_PART_BASE } from './html-base.js';
 import { HTML_PART_BASE } from './html-base.js';
+import { arrive, leave } from './motion.js';
 
 /** SVG elements that may point at another element of the same part, by `href="#id"` only. */
 const SAME_PART_REFS = new Set(['use', 'textpath', 'lineargradient', 'radialgradient', 'pattern', 'mpath', 'feimage']);
@@ -95,9 +96,13 @@ function reachesOut(text) {
 let inertDoc;
 function safeDeclarations(css) {
   if (!reachesOut(css)) return css;
+  // Drop reaching-out declarations before WebKit's CSS parser sees them so image-set()/url()
+  // cannot trigger speculative preconnects even on an inert document.
+  const kept = declarations(css).filter((d) => !reachesOut(d)).join('; ');
+  if (!kept) return '';
   inertDoc ??= document.implementation.createHTMLDocument('');
   const style = inertDoc.createElement('div').style;
-  style.cssText = css;
+  style.cssText = kept;
   for (const prop of [...style]) if (reachesOut(style.getPropertyValue(prop))) style.removeProperty(prop);
   return style.cssText;
 }
@@ -160,7 +165,7 @@ function declarations(text) {
   return out;
 }
 
-const sameChunk = (a, b) => a.text === b.text && a.into === b.into;
+const sameChunk = (a, b) => a.text === b.text && a.into === b.into && a.remove === b.remove;
 
 /**
  * Declares cascade layers so base < c0 for normal rules, while for !important rules (every later
@@ -180,32 +185,139 @@ function wrapLayer(name, css) {
   return `@layer ${name} {\n${css}\n}`;
 }
 
+function token(el, name, fallback) {
+  const value = getComputedStyle(el).getPropertyValue(name).trim();
+  return value || fallback;
+}
+
+function durationMs(el, name, fallback) {
+  const value = token(el, name, '');
+  if (value.endsWith('ms')) return parseFloat(value);
+  if (value.endsWith('s')) return parseFloat(value) * 1000;
+  return fallback;
+}
+
+/** Updates an existing DOM element in place so CSS transitions run on class/style changes. */
+function updateElementInPlace(shown, incoming, animate, seen) {
+  const oldText = shown.textContent;
+  for (const attr of [...shown.attributes]) {
+    if (attr.name !== 'id' && !incoming.hasAttribute(attr.name)) {
+      shown.removeAttribute(attr.name);
+    }
+  }
+  for (const attr of [...incoming.attributes]) {
+    if (shown.getAttribute(attr.name) !== attr.value) {
+      shown.setAttribute(attr.name, attr.value);
+    }
+  }
+  if (incoming.children.length === 0 && shown.children.length === 0) {
+    if (shown.textContent !== incoming.textContent) shown.textContent = incoming.textContent;
+  } else {
+    const newChildren = [];
+    for (const child of [...incoming.childNodes]) {
+      if (child.nodeType === 1 && child.id) {
+        const existingChild = shown.querySelector(`#${CSS.escape(child.id)}`);
+        if (existingChild && existingChild.tagName === child.tagName && existingChild.namespaceURI === child.namespaceURI) {
+          updateElementInPlace(existingChild, child, animate, seen);
+          newChildren.push(existingChild);
+          continue;
+        }
+      }
+      newChildren.push(child);
+    }
+    shown.replaceChildren(...newChildren);
+  }
+  seen.add(shown);
+  for (const d of shown.querySelectorAll('*')) seen.add(d);
+  if (animate && shown.textContent !== oldText) {
+    arrive(shown, 0);
+  }
+}
+
+/** Removes an element from an HTML part, playing leave() and gliding flow siblings into place. */
+function removeElement(shadow, id, animate, onSettle) {
+  const target = shadow.getElementById(id);
+  if (!target) return false;
+  const parent = target.parentElement;
+  const measureFlowSiblings = () => {
+    const map = new Map();
+    if (!parent) return map;
+    for (const sib of parent.children) {
+      if (sib === target || sib.tagName === 'STYLE') continue;
+      const pos = getComputedStyle(sib).position;
+      if (pos === 'absolute' || pos === 'fixed') continue;
+      map.set(sib, sib.getBoundingClientRect());
+    }
+    return map;
+  };
+  const finishRemoval = () => {
+    const before = animate ? measureFlowSiblings() : null;
+    target.remove();
+    if (before && before.size && parent?.isConnected) {
+      const dur = durationMs(parent, '--canvas-move', 520);
+      const easing = token(parent, '--canvas-spring', 'cubic-bezier(0.2, 0.7, 0.2, 1)');
+      if (dur > 0) {
+        for (const [sib, r0] of before) {
+          if (!sib.isConnected) continue;
+          const r1 = sib.getBoundingClientRect();
+          const dx = r0.left - r1.left;
+          const dy = r0.top - r1.top;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            sib.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }], { duration: dur, easing });
+          }
+        }
+      }
+    }
+    onSettle?.();
+  };
+  if (!animate) {
+    finishRemoval();
+    return true;
+  }
+  leave(target).then(finishRemoval);
+  return true;
+}
+
+/** Marks newly added elements in `seen` and plays arrive() on outermost new ones when animating. */
+function animateNewElements(shadow, seen, animate) {
+  const fresh = [...shadow.querySelectorAll('*')].filter((e) => e.tagName !== 'STYLE' && !seen.has(e));
+  const outermost = fresh.filter((e) => !e.parentElement || seen.has(e.parentElement));
+  fresh.forEach((e) => seen.add(e));
+  if (animate) outermost.forEach((e, i) => arrive(e, i));
+}
+
 export class HtmlParts {
   constructor() {
     this.cache = new Map();
   }
 
   /**
-   * The node for an HTML part, appended to container; reused and extended when it can be.
-   * Returns { node, missing }: missing lists the chunks whose `into` id wasn't shown, which were
-   * appended to the end of the part instead.
+   * The node for an HTML part, attached to container; reused and extended when it can be
+   * without re-attaching an already-connected node (so CSS animations never restart).
+   * Returns { node, missing }: missing lists chunks whose `into` or `remove` target wasn't shown.
    */
-  build(key, chunks, container, onSettle) {
+  build(key, chunks, container, onSettle, { animate = false } = {}) {
     const kept = this.cache.get(key);
     const extends_ = kept && kept.chunks.length <= chunks.length && kept.chunks.every((c, i) => sameChunk(c, chunks[i]));
     if (extends_) {
-      container.append(kept.node);
+      if (kept.node.parentElement !== container) container.append(kept.node);
       kept.onSettle = onSettle;
-      void kept.node.offsetHeight; // settle the current style first, so the new rules transition from it
-      const maxIdx = Math.max(kept.maxChunkIndex, chunks.length - 1);
-      if (maxIdx > kept.maxChunkIndex) {
-        kept.maxChunkIndex = maxIdx;
-        kept.layersEl.textContent = layerOrderDeclaration(maxIdx);
+      if (chunks.length > kept.chunks.length) {
+        void kept.node.offsetHeight; // settle the current style first, so the new rules transition from it
+        const maxIdx = Math.max(kept.maxChunkIndex, chunks.length - 1);
+        if (maxIdx > kept.maxChunkIndex) {
+          kept.maxChunkIndex = maxIdx;
+          kept.layersEl.textContent = layerOrderDeclaration(maxIdx);
+        }
+        chunks.slice(kept.chunks.length).forEach((chunk, i) => {
+          const ok = chunk.remove
+            ? removeElement(kept.shadow, chunk.remove, animate, () => kept.onSettle?.())
+            : append(kept.shadow, chunk, kept.chunks.length + i, animate, kept.seen);
+          if (!ok) kept.missing.push(chunk);
+        });
+        animateNewElements(kept.shadow, kept.seen, animate);
+        kept.chunks = [...chunks];
       }
-      chunks.slice(kept.chunks.length).forEach((chunk, i) => {
-        if (!append(kept.shadow, chunk, kept.chunks.length + i)) kept.missing.push(chunk);
-      });
-      kept.chunks = [...chunks];
       return { node: kept.node, missing: kept.missing };
     }
     const node = document.createElement('div');
@@ -218,45 +330,62 @@ export class HtmlParts {
     const baseEl = document.createElement('style');
     baseEl.textContent = wrapLayer('base', HTML_PART_BASE);
     shadow.append(layersEl, baseEl);
-    const entry = { node, shadow, layersEl, maxChunkIndex, chunks: [...chunks], missing: [], onSettle };
+    const seen = new WeakSet();
+    const entry = { node, shadow, layersEl, maxChunkIndex, chunks: [...chunks], missing: [], onSettle, seen };
     shadow.addEventListener('transitionend', () => entry.onSettle?.());
-    chunks.forEach((chunk, i) => { if (!append(shadow, chunk, i)) entry.missing.push(chunk); });
+    chunks.forEach((chunk, i) => {
+      const ok = chunk.remove
+        ? removeElement(shadow, chunk.remove, animate && i === chunks.length - 1, () => entry.onSettle?.())
+        : append(shadow, chunk, i, animate && i === chunks.length - 1, seen);
+      if (!ok) entry.missing.push(chunk);
+    });
+    animateNewElements(shadow, seen, animate);
     this.cache.set(key, entry);
     return { node, missing: entry.missing };
   }
 }
 
 /**
- * Appends one chunk: any element (top-level or nested) whose id is already shown takes that
- * element's place in-place, pruning any plain wrapper left empty; the rest goes inside `into`
- * (an element id) or at the end of the part. Returns false when `into` isn't shown; the chunk is
- * then appended at the end.
+ * Appends one chunk: any element (top-level or nested) whose id is already shown is updated
+ * in place (same node, updated attributes/children, arrive() if text changed), pruning any
+ * plain wrapper left empty; the rest goes inside `into` (an element id) or at the end of the part.
  */
-function append(shadow, { text, into }, chunkIndex) {
+function append(shadow, { text, into }, chunkIndex, animate = false, seen = new WeakSet()) {
   const frag = sanitizeFragment(text);
   const layerName = `c${chunkIndex}`;
   frag.querySelectorAll('style').forEach((s) => {
     const body = chunkIndex > 0 ? importantCss(s.textContent) : s.textContent;
     s.textContent = wrapLayer(layerName, body);
   });
-  // First replace top-level matching ids so entire subtrees move cleanly.
-  for (const e of [...frag.children]) {
-    const shown = e.id && shadow.getElementById(e.id);
-    if (shown) shown.replaceWith(e);
-  }
-  // Then replace any nested element whose id is already shown in the shadow root.
-  for (const d of [...frag.querySelectorAll('[id]')]) {
-    if (!frag.contains(d)) continue;
-    const shown = d.id && shadow.getElementById(d.id);
-    if (!shown) continue;
-    let parent = d.parentElement;
-    shown.replaceWith(d);
+  const pruneEmptyWrappers = (parent) => {
     while (parent && frag.contains(parent) && !parent.id && parent.attributes.length === 0
            && parent.children.length === 0 && !parent.textContent.trim()) {
       const next = parent.parentElement;
       parent.remove();
       parent = next;
     }
+  };
+  const applyIdMatch = (el) => {
+    const shown = el.id && shadow.getElementById(el.id);
+    if (!shown) return false;
+    const parent = el.parentElement;
+    if (shown.tagName === el.tagName && shown.namespaceURI === el.namespaceURI) {
+      updateElementInPlace(shown, el, animate, seen);
+      el.remove();
+    } else {
+      shown.replaceWith(el);
+    }
+    pruneEmptyWrappers(parent);
+    return true;
+  };
+  // First update top-level matching ids so entire subtrees reconcile cleanly.
+  for (const e of [...frag.children]) {
+    if (e.id) applyIdMatch(e);
+  }
+  // Then update any nested element whose id is already shown in the shadow root.
+  for (const d of [...frag.querySelectorAll('[id]')]) {
+    if (!frag.contains(d)) continue;
+    applyIdMatch(d);
   }
   const target = into ? shadow.getElementById(into) : null;
   (target || shadow).append(frag);

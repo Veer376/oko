@@ -1,17 +1,14 @@
 // Canvas motion: the five moves (arrive, change, emphasise, leave, draw) on a scripted answer and on
 // recorded answers with Oko's recorded voice. Serve the repository root (evals/visual-formats/serve.py).
 //
-//   answer ──► buildTimeline ──► Stage.apply per item ──► render ──► EngineStandIn.afterRender
-//   canvas.css, html-base.js and motion.js say how each move looks; EngineStandIn decides what moves,
-//   which is the engine's job in render.js and html.js once it's ported there.
+//   answer ──► buildTimeline ──► Stage.apply per item ──► Stage.render({ beat, animate })
+//   canvas.css, html-base.js and motion.js say how each move looks; render.js and html.js drive it.
 //
 //   Slow plays the clock and every motion token at a quarter speed, without the voice.
 //   Reduce sets data-motion="reduce", the tokens Reduce Motion uses.
 import { Stage, SCREEN, fontsReady } from '../../render.js';
 import { ready, liftableBlocks } from '../../markdown.js';
 import { buildTimeline, exampleAnswer } from '../../timeline.js';
-import { parseName } from '../../spec.js';
-import { arrive, leave } from '../../motion.js';
 
 const RUN = '2026-11-24-all51-html-sol';
 const MOVES = {
@@ -59,78 +56,10 @@ await ready();
 await fontsReady();
 const voice = run.voice || {};
 
-/**
- * What the engine will do, done here after each render so the moves can be seen now:
- * 1. Elements of an html part that weren't shown before arrive (motion.js): the outermost new
- *    ones, in document order, --canvas-stagger apart. The part itself doesn't arrive.
- * 2. A card that was already shown doesn't arrive again on add(): only its new blocks do.
- * 3. A line or arrow on a canvas gets pathLength="1", so it draws itself.
- * 4. remove(at) plays the element's leave (motion.js) and then takes it out.
- */
-class EngineStandIn {
-  constructor(stage) {
-    this.stage = stage;
-    this.restart();
-  }
-
-  restart() {
-    this.seen = new WeakSet();
-    this.blocks = new Map();
-    this.removed = new Set();
-    this.stage.htmlParts.cache.clear();
-  }
-
-  afterRender(animate) {
-    for (const c of this.stage.canvases.values()) {
-      for (const p of c.parts) {
-        if (p.kind === 'html' && p.node?.shadowRoot) this.html(p.node, animate);
-        else if (p.kind === 'card' && p.node) this.card(c, p, animate);
-      }
-    }
-    if (!animate) return;
-    for (const g of this.stage.canvasLayer.querySelectorAll('.oko-draw g.oko-enter:not(.is-dashed, .is-dotted)')) {
-      for (const path of g.querySelectorAll('.oko-path')) path.setAttribute('pathLength', '1');
-    }
-  }
-
-  html(node, animate) {
-    node.classList.remove('oko-enter');
-    const fresh = [...node.shadowRoot.querySelectorAll('*')].filter((e) => e.tagName !== 'STYLE' && !this.seen.has(e));
-    const outermost = fresh.filter((e) => !e.parentElement || this.seen.has(e.parentElement));
-    fresh.forEach((e) => this.seen.add(e));
-    if (animate) outermost.forEach((e, i) => arrive(e, i));
-  }
-
-  card(c, p, animate) {
-    const key = `${c.id}.${p.args.id ?? p.index}`;
-    const blocks = [...p.node.children];
-    const before = this.blocks.get(key);
-    this.blocks.set(key, blocks.length);
-    if (before === undefined) return; // a new card arrives whole, as .oko-enter
-    p.node.classList.remove('oko-enter');
-    if (animate) blocks.slice(before).forEach((e, i) => arrive(e, i));
-  }
-
-  /** remove(at): the element leaves, then is taken out. Without animation it's taken out at once. */
-  remove(item, animate) {
-    const key = `${item.t}:${item.raw}`;
-    if (this.removed.has(key)) return;
-    this.removed.add(key);
-    const at = /at:\s*"([^"]+)"/.exec(item.raw)?.[1];
-    const n = at && parseName(at);
-    const part = n && this.stage.canvases.get(n.canvas)?.parts.find((q) => q.args.id === n.part);
-    const el = part?.node?.shadowRoot?.getElementById(n.inside?.replace(/^#/, ''));
-    if (!el) return;
-    if (!animate) { el.remove(); return; }
-    leave(el).then(() => el.remove());
-  }
-}
-
 // ── The stage ────────────────────────────────────────────────────────────
 
 const frameEl = $('#frame');
 const stage = new Stage(frameEl, { spec, format: 'html' });
-const engine = new EngineStandIn(stage);
 let theme = 'light';
 
 const darkScreens = new Map();
@@ -186,9 +115,7 @@ function drawAt(time, { animate = false } = {}) {
       if (item.kind === 'lift') stage.lift(item.markdown, meta);
       else stage.apply(item.raw, meta);
     }
-    stage.render({ beat: tl.beatAt(time) });
-    engine.afterRender(animate);
-    for (const item of due) if (/^\s*remove\(/.test(item.raw || '')) engine.remove(item, animate);
+    stage.render({ beat: tl.beatAt(time), animate });
   }
   const line = tl.captionAt(time);
   $('#caption').textContent = line ? `“${line.text}”` : '';
@@ -197,7 +124,7 @@ function drawAt(time, { animate = false } = {}) {
 
 /** Frames the stage on everything the answer draws by its end. */
 function frame() {
-  engine.restart();
+  stage.clearDomCache();
   lastKey = '';
   drawAt(duration);
   const r = stage.drawnRegion() || { x: 0, y: 0, w: SCREEN.w, h: SCREEN.h };
@@ -239,7 +166,7 @@ function speak() {
 
 function play() {
   if (playing) return stop();
-  if (t >= duration - 0.05) { t = 0; engine.restart(); lastKey = ''; }
+  if (t >= duration - 0.05) { t = 0; stage.clearDomCache(); lastKey = ''; }
   playing = true;
   $('#play').textContent = 'Pause';
   let last = performance.now();
@@ -286,7 +213,6 @@ addEventListener('keydown', (e) => {
 addEventListener('resize', () => { if (tl && !playing) frame(); });
 
 await showTask(location.hash.slice(1) || 'moves');
-
 /** The statements of an oko block, one string each, split where the parser would end them. */
 function splitStatements(body) {
   const out = [];

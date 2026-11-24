@@ -17,6 +17,7 @@ import { check, parseName, parsePartialStatement, safeStreamingHtmlPrefix, valid
 import { renderMarkdown, escapeHtml } from './markdown.js';
 import { diagramSvg } from './diagram.js';
 import { HtmlParts, sanitizeHtml } from './html.js';
+import { arrive } from './motion.js';
 import { handLoop, roundRect } from '../ideas/hand.js';
 import { PEN_DEFAULTS, INK } from '../ideas/pen.js';
 
@@ -114,8 +115,18 @@ export class Stage {
     this.screen = { src: null, window: { x: 0, y: 0, w: SCREEN.w, h: SCREEN.h } };
     this.luma = null;
     this.htmlParts = new HtmlParts(); // outlives reset(), so add() can animate an HTML part in place
+    this.canvasNodes = new Map();     // keeps shown canvas/part/drawing DOM nodes across renders
+    this.leavingParts = new Set();
     this.setTheme('light');
     this.reset();
+  }
+
+  /** Drops all cached DOM nodes (use when rewinding or switching answers). */
+  clearDomCache() {
+    this.htmlParts.cache.clear();
+    this.canvasNodes.clear();
+    this.leavingParts.clear();
+    this.canvasLayer.replaceChildren();
   }
 
   setScreen({ src, window }) {
@@ -279,6 +290,24 @@ export class Stage {
         part.fresh = part.fresh || item.fresh;
         break;
       }
+      case 'remove': {
+        const n = parseName(args.at);
+        const c = n && this.canvases.get(n.canvas);
+        const p = c?.parts.find((q) => !q.drawing && q.args.id === n.part);
+        if (!c || !p) { this.issue(meta, 'skipped', `remove(): no target "${args.at}"`, raw); break; }
+        if (n.inside) {
+          if (p.kind !== 'html' || !n.inside.startsWith('#')) {
+            this.issue(meta, 'skipped', `remove(): "${args.at}" must target an #id inside an html part`, raw);
+            break;
+          }
+          p.chunks = [...p.chunks, { remove: n.inside.slice(1), index: item.index }];
+          p.fresh = p.fresh || item.fresh;
+        } else {
+          if (item.fresh) this.leavingParts.add(`${c.id}.${p.kind}:${p.args.id ?? `#${p.index}`}`);
+          c.parts = c.parts.filter((q) => q !== p);
+        }
+        break;
+      }
       case 'ring': case 'highlight': case 'point_cursor': case 'point_on_screen':
         this.marks.push(item);
         break;
@@ -316,19 +345,27 @@ export class Stage {
 
   // ── Render ────────────────────────────────────────────────────────────────
 
-  render({ beat } = {}) {
-    this.lastRender = { beat };
+  render({ beat, animate } = {}) {
+    this.lastRender = { beat, animate };
     this.layoutIssues = [];
-    this.canvasLayer.replaceChildren();
     this.ink.replaceChildren();
     this.labels.replaceChildren();
     this.beat = beat;
+    this.staggerByBeat = new Map();
+    const anyFresh = animate ?? ([...this.canvases.values()].some((c) => c.fresh || c.parts.some((p) => p.fresh)) || this.drawings.some((d) => d.fresh));
+    this.animating = !!anyFresh;
     const defs = svg('defs', {}, this.ink);
     const grad = svg('linearGradient', { id: 'oko-highlight', x1: 0, x2: 1, y1: 0, y2: 0 }, defs);
     HIGHLIGHT.forEach((c, i) => svg('stop', { offset: i / (HIGHLIGHT.length - 1), 'stop-color': c }, grad));
+    for (const [id, cached] of [...this.canvasNodes.entries()]) {
+      if (!this.canvases.has(id)) {
+        cached.section.remove();
+        this.canvasNodes.delete(id);
+      }
+    }
     for (const c of this.canvases.values()) this.buildCanvas(c);
     this.placeCanvases();
-    for (const c of this.canvases.values()) this.drawCanvasDrawings(c);
+    const canvasDrawingsMap = new Map([...this.canvases.values()].map((c) => [c.id, c.parts.filter((q) => q.drawing)]));
     // A line or arrow whose ends are both parts of one canvas is drawn in that canvas, so it
     // scrolls with it; everything else without on: goes on the ink layer.
     this.inkDrawings = [];
@@ -336,40 +373,104 @@ export class Stage {
       const ends = [d.args.from, d.args.to];
       const canvases = ends.map((e) => (typeof e === 'string' ? this.resolveInCanvas(e)?.canvas : null));
       if ((d.kind === 'line' || d.kind === 'arrow') && canvases[0] && canvases[0] === canvases[1]) {
-        this.drawCanvasDrawings(canvases[0], [{ ...d, drawing: true }]);
+        canvasDrawingsMap.get(canvases[0].id).push({ ...d, drawing: true });
       } else {
         this.inkDrawings.push(d);
       }
     }
+    for (const c of this.canvases.values()) this.drawCanvasDrawings(c, canvasDrawingsMap.get(c.id));
+    this.leavingParts.clear();
     this.drawInk();
     this.drawActions();
   }
 
+  /** Plays .oko-leave on every shown canvas, waits for the animation to finish, then clears. */
+  async leaveAll() {
+    const sections = [...this.canvasLayer.querySelectorAll('.oko-canvas')];
+    if (!sections.length) { this.reset(); this.clearDomCache(); return; }
+    await Promise.all(sections.map((sec) => this.playLeave(sec)));
+    this.reset();
+    this.clearDomCache();
+  }
+
+  playLeave(node) {
+    node.classList.remove('oko-enter');
+    node.classList.add('oko-leave');
+    const raw = getComputedStyle(node).getPropertyValue('--canvas-leave').trim();
+    const ms = raw.endsWith('ms') ? parseFloat(raw) : raw.endsWith('s') ? parseFloat(raw) * 1000 : 200;
+    if (ms <= 0) return Promise.resolve();
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; resolve(); } };
+      node.addEventListener('animationend', finish, { once: true });
+      setTimeout(finish, ms + 60);
+    });
+  }
+
+  nextStagger(beat) {
+    const key = beat ?? 0;
+    const n = this.staggerByBeat.get(key) || 0;
+    this.staggerByBeat.set(key, n + 1);
+    return Math.min(n, 8);
+  }
+
   buildCanvas(c) {
     const W = c.w;
-    const section = el('section', `oko-canvas${c.fresh ? ' oko-enter' : ''}`, this.canvasLayer);
+    let cached = this.canvasNodes.get(c.id);
+    const isNew = !cached || !cached.section.isConnected;
+    if (isNew) {
+      const section = el('section', 'oko-canvas', this.canvasLayer);
+      section.dataset.id = c.id;
+      if (this.animating && c.fresh) {
+        section.classList.add('oko-enter');
+        section.style.setProperty('--oko-delay', `calc(${this.nextStagger(c.beat)} * var(--canvas-stagger))`);
+      }
+      const bar = el('header', 'oko-bar', section);
+      const titleEl = el('span', 'oko-canvas-title', bar);
+      const controlsEl = el('span', 'oko-canvas-controls', bar);
+      const body = el('div', 'oko-body', section);
+      const content = el('div', 'oko-content', body);
+      const draw = svg('svg', { class: 'oko-draw', width: W }, body);
+      cached = { section, bar, titleEl, controlsEl, body, content, draw, parts: new Map(), drawings: new Map() };
+      this.canvasNodes.set(c.id, cached);
+    }
+    const { section, titleEl, controlsEl, body, content, draw } = cached;
     section.style.width = `${W + 2}px`;
-    section.dataset.id = c.id;
-    const bar = el('header', 'oko-bar', section);
-    el('span', 'oko-canvas-title', bar).textContent = c.title || c.id;
-    el('span', 'oko-canvas-controls', bar).innerHTML = `${c.keep ? '<span title="Kept">●</span>' : ''}<span>–</span><span>×</span>`;
-    const body = el('div', 'oko-body', section);
-    const content = el('div', 'oko-content', body);
+    const wantTitle = c.title || c.id;
+    if (titleEl.textContent !== wantTitle) titleEl.textContent = wantTitle;
+    const wantControls = `${c.keep ? '<span title="Kept">●</span>' : ''}<span>–</span><span class="oko-close">×</span>`;
+    if (controlsEl.innerHTML !== wantControls) {
+      controlsEl.innerHTML = wantControls;
+      const closeBtn = controlsEl.querySelector('.oko-close');
+      if (closeBtn) closeBtn.onclick = () => this.onCanvasClose?.(c.id, section);
+    }
     content.style.width = `${W}px`;
-    const draw = svg('svg', { class: 'oko-draw', width: W }, body);
-    Object.assign(c, { el: section, body, content, draw, rects: new Map(), boxes: [] });
+    draw.setAttribute('width', W);
+    Object.assign(c, { el: section, body, content, draw, rects: new Map(), boxes: [], _cached: cached });
 
+    const seenParts = new Set();
     let bottom = 0;
     for (const p of c.parts) {
       if (p.drawing) { bottom = Math.max(bottom, this.drawingBottom(p)); continue; }
-      const node = this.buildPart(c, p);
-      const r = this.positionPart(c, p, node, bottom);
+      const partKey = `${p.kind}:${p.args.id ?? `#${p.index}`}`;
+      seenParts.add(partKey);
+      const node = this.buildPart(c, p, cached, partKey);
+      const r = this.positionPart(c, p, node, bottom, cached.parts.get(partKey));
       p.rect = r;
       p.node = node;
       if (p.args.id) c.rects.set(p.args.id, p);
       c.boxes.push(p);
       bottom = Math.max(bottom, r.y + r.h);
       if (r.x < -0.5 || r.x + r.w > W + 0.5 || r.y < -0.5) this.layoutIssues.push({ index: p.index, message: `${p.kind}${p.args.id ? ` "${p.args.id}"` : ''} runs off the canvas` });
+    }
+    for (const [partKey, prev] of [...cached.parts.entries()]) {
+      if (seenParts.has(partKey)) continue;
+      cached.parts.delete(partKey);
+      if (this.leavingParts.has(`${c.id}.${partKey}`) && this.animating && prev.node.isConnected) {
+        this.playLeave(prev.node).then(() => prev.node.remove());
+      } else {
+        prev.node.remove();
+      }
     }
     this.checkOverlaps(c);
     c.bodyH = Math.max(bottom + MARGIN, 48);
@@ -387,42 +488,109 @@ export class Stage {
     return ys.length ? Math.max(...ys) + 6 : 0;
   }
 
-  buildPart(c, p) {
+  buildPart(c, p, cached, partKey) {
     const a = p.args;
-    let node;
+    const prev = cached.parts.get(partKey);
+    const animatePart = this.animating && p.fresh;
     if (p.kind === 'html') {
-      const built = this.htmlParts.build(`${c.id}.${a.id ?? `#${p.index}`}`, p.chunks, c.content, () => this.settleSoon());
-      node = built.node;
-      for (const m of built.missing) this.layoutIssues.push({ index: m.index, message: `add(): no element "#${m.into}" in ${c.id}.${a.id ?? 'html'}, so it went at the end` });
-    } else {
-      node = el('div', '', c.content);
+      const built = this.htmlParts.build(`${c.id}.${a.id ?? `#${p.index}`}`, p.chunks, c.content, () => this.settleSoon(), { animate: animatePart });
+      const node = built.node;
+      for (const m of built.missing) {
+        const msg = m.remove
+          ? `remove(): no element "#${m.remove}" in ${c.id}.${a.id ?? 'html'}`
+          : `add(): no element "#${m.into}" in ${c.id}.${a.id ?? 'html'}, so it went at the end`;
+        this.layoutIssues.push({ index: m.index, message: msg });
+      }
+      node.className = `oko-part oko-html ${classList(a.class).join(' ')}`.trim();
+      node.dataset.index = p.index ?? '';
+      cached.parts.set(partKey, { node, kind: 'html' });
+      return node;
     }
+    if (p.kind === 'card' && prev && prev.node.isConnected) {
+      const node = prev.node;
+      const isHtmlCard = this.spec.formats?.[this.format]?.cardText === 'html' && !p.lifted;
+      if (!isHtmlCard && p.chunks && p.chunks.length > prev.chunksLen && prev.chunksLen > 0) {
+        const added = p.chunks.slice(prev.chunksLen).map((ch) => ch.text).join('\n\n');
+        const tmp = document.createElement('div');
+        tmp.innerHTML = renderMarkdown(added);
+        const newBlocks = [...tmp.children];
+        node.append(...newBlocks);
+        if (animatePart) newBlocks.forEach((b, i) => arrive(b, i));
+        prev.chunksLen = p.chunks.length;
+        prev.text = p.text;
+      } else if (p.text !== prev.text) {
+        if (isHtmlCard) {
+          const shadow = node.shadowRoot || node.attachShadow({ mode: 'open' });
+          shadow.innerHTML = `<style>${HTML_BASE}</style>${sanitize(p.text)}`;
+        } else {
+          node.innerHTML = renderMarkdown(p.text);
+        }
+        prev.chunksLen = p.chunks?.length ?? 1;
+        prev.text = p.text;
+      }
+      return node;
+    }
+    if (p.kind === 'diagram' && prev && prev.node.isConnected) {
+      const node = prev.node;
+      const d = diagramSvg(p.text, this.theme, () => this.redrawSoon());
+      if (d?.svg && d.svg !== prev.svg) {
+        const oldRects = new Map();
+        for (const n of node.querySelectorAll('g.node[id], g.actor[id], g.statediagram-state[id]')) {
+          oldRects.set(n.id, n.getBoundingClientRect());
+        }
+        node.classList.remove('is-pending', 'is-error');
+        node.innerHTML = d.svg;
+        prev.svg = d.svg;
+        prev._oldRects = oldRects;
+      } else if (d?.error) {
+        node.classList.add('is-error');
+        node.textContent = `Diagram didn't parse: ${d.error}`;
+        this.layoutIssues.push({ index: p.index, message: `diagram${a.id ? ` "${a.id}"` : ''} didn't parse: ${d.error}` });
+      }
+      return node;
+    }
+    const sig = p.kind === 'chart' || p.kind === 'circle' || p.kind === 'text' ? `${JSON.stringify(a)}|${p.text ?? ''}` : null;
+    if (prev && prev.node.isConnected && sig && prev.sig === sig) {
+      if (prev.geometry) p.geometry = prev.geometry;
+      return prev.node;
+    }
+    const node = prev && prev.node.isConnected ? prev.node : el('div', '', c.content);
+    const isNewNode = !prev || !prev.node.isConnected;
     node.className = `oko-part oko-${p.kind}`;
     node.classList.add(...classList(a.class));
-    if (p.fresh) node.classList.add('oko-enter');
+    if (isNewNode && animatePart) {
+      node.classList.add('oko-enter');
+      node.style.setProperty('--oko-delay', `calc(${this.nextStagger(p.beat)} * var(--canvas-stagger))`);
+    }
     node.dataset.index = p.index ?? '';
     if (p.kind === 'card' && this.spec.formats?.[this.format]?.cardText === 'html' && !p.lifted) {
-      // The comparison format: the model writes the card's text as HTML and styles it itself.
-      const shadow = node.attachShadow({ mode: 'open' });
+      const shadow = node.shadowRoot || node.attachShadow({ mode: 'open' });
       shadow.innerHTML = `<style>${HTML_BASE}</style>${sanitize(p.text)}`;
+      cached.parts.set(partKey, { node, kind: 'card', text: p.text, chunksLen: p.chunks?.length ?? 1 });
     } else if (p.kind === 'card') {
       node.innerHTML = renderMarkdown(p.text);
-    } else if (p.kind === 'html') {
-      // Built by htmlParts above: Oko's base stylesheet, then each chunk in order.
+      cached.parts.set(partKey, { node, kind: 'card', text: p.text, chunksLen: p.chunks?.length ?? 1 });
     } else if (p.kind === 'diagram') {
       const d = diagramSvg(p.text, this.theme, () => this.redrawSoon());
       if (d?.svg) node.innerHTML = d.svg;
       else if (d?.error) { node.classList.add('is-error'); node.textContent = `Diagram didn't parse: ${d.error}`; this.layoutIssues.push({ index: p.index, message: `diagram${a.id ? ` "${a.id}"` : ''} didn't parse: ${d.error}` }); }
       else { node.classList.add('is-pending'); node.textContent = 'Drawing…'; }
+      cached.parts.set(partKey, { node, kind: 'diagram', svg: d?.svg || null });
     } else if (p.kind === 'circle') {
+      node.replaceChildren();
       el('span', 'oko-circle-text', node).textContent = a.text || '';
+      cached.parts.set(partKey, { node, kind: 'circle', sig });
     } else if (p.kind === 'text') {
       node.textContent = a.text;
+      cached.parts.set(partKey, { node, kind: 'text', sig });
+    } else if (p.kind === 'chart') {
+      node.replaceChildren();
+      cached.parts.set(partKey, { node, kind: 'chart', sig, geometry: null });
     }
     return node;
   }
 
-  positionPart(c, p, node, bottom) {
+  positionPart(c, p, node, bottom, cachedPart) {
     const a = p.args;
     const W = c.w;
     const placed = a.x !== undefined && a.y !== undefined;
@@ -446,7 +614,10 @@ export class Stage {
       const w = a.w ?? (placed ? 280 : W - 2 * MARGIN);
       const h = a.h ?? 200;
       Object.assign(s, { width: `${w}px`, height: `${h}px` });
-      this.buildChart(node, p, w, h);
+      if (!node.querySelector('svg.oko-chart-svg')) {
+        this.buildChart(node, p, w, h);
+        if (cachedPart) cachedPart.geometry = p.geometry;
+      }
       return { x, y, w, h };
     }
     if (p.kind === 'html') {
@@ -465,6 +636,27 @@ export class Stage {
         svgEl.removeAttribute('height');
       }
       s.width = `${placed ? Math.min(room, node.querySelector('svg') ? parseFloat(svgEl.style.width) : room) : room}px`;
+      if (cachedPart?._oldRects && cachedPart._oldRects.size && this.animating && svgEl) {
+        const oldRects = cachedPart._oldRects;
+        cachedPart._oldRects = null;
+        const rawMove = getComputedStyle(node).getPropertyValue('--canvas-move').trim();
+        const moveMs = rawMove.endsWith('ms') ? parseFloat(rawMove) : rawMove.endsWith('s') ? parseFloat(rawMove) * 1000 : 520;
+        const spring = getComputedStyle(node).getPropertyValue('--canvas-spring').trim() || 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+        let newIdx = 0;
+        for (const n of svgEl.querySelectorAll('g.node[id], g.actor[id], g.statediagram-state[id]')) {
+          const prevR = oldRects.get(n.id);
+          if (prevR) {
+            const nextR = n.getBoundingClientRect();
+            const dx = prevR.left - nextR.left;
+            const dy = prevR.top - nextR.top;
+            if (moveMs > 0 && (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)) {
+              n.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }], { duration: moveMs, easing: spring });
+            }
+          } else {
+            arrive(n, newIdx++);
+          }
+        }
+      }
       return { x, y, w: node.offsetWidth, h: node.offsetHeight };
     }
     // card
@@ -733,38 +925,69 @@ export class Stage {
   // ── Drawings inside a canvas ──────────────────────────────────────────────
 
   drawCanvasDrawings(c, drawings = c.parts.filter((q) => q.drawing)) {
+    const cache = c._cached?.drawings || new Map();
+    const seen = new Set();
     for (const p of drawings) {
       const a = p.args;
-      const g = svg('g', { class: [`oko-${p.kind}`, ...classList(a.class), p.fresh ? 'oko-enter' : ''].join(' '), 'data-index': p.index ?? '' }, c.draw);
+      const key = `${p.kind}:${p.index ?? ''}:${p.chart ?? ''}:${JSON.stringify(a)}`;
+      const isDashedOrDotted = a.class?.includes('dashed') || a.class?.includes('dotted');
+      const pathLengthAttr = isDashedOrDotted ? undefined : '1';
+      let sig = '';
+      let buildFn = null;
       if (p.chart) {
         const chart = c.rects.get(p.chart);
         if (!chart?.geometry?.plot || a.y === undefined) { this.layoutIssues.push({ index: p.index, message: `no chart "${c.id}.${p.chart}" to draw on` }); continue; }
         const plot = chart.geometry.plot;
         const y = chart.rect.y + chart.geometry.y(a.y);
         const x0 = chart.rect.x + plot.x, x1 = x0 + plot.w;
-        svg('path', { d: `M${x0},${y}L${x1},${y}`, class: 'oko-path' }, g);
-        if (a.label) this.svgLabel(g, a.label, x1, y - 6, 'end');
-        continue;
-      }
-      if (p.kind === 'dot') {
+        const d = `M${x0},${y}L${x1},${y}`;
+        sig = `chart:${d}:${a.label ?? ''}`;
+        buildFn = (g) => {
+          svg('path', { d, class: 'oko-path', pathLength: pathLengthAttr }, g);
+          if (a.label) this.svgLabel(g, a.label, x1, y - 6, 'end');
+        };
+      } else if (p.kind === 'dot') {
         const pt = a.at ? this.endInCanvas(c, a.at, p) : [a.x, a.y];
         if (!pt) continue;
-        svg('circle', { cx: pt[0], cy: pt[1], r: 4, class: 'oko-dot-fill' }, g);
-        if (a.label) this.svgLabel(g, a.label, pt[0] + 8, pt[1] + 4, 'start');
+        sig = `dot:${pt[0].toFixed(1)},${pt[1].toFixed(1)}:${a.label ?? ''}`;
+        buildFn = (g) => {
+          svg('circle', { cx: pt[0], cy: pt[1], r: 4, class: 'oko-dot-fill' }, g);
+          if (a.label) this.svgLabel(g, a.label, pt[0] + 8, pt[1] + 4, 'start');
+        };
+      } else {
+        let pts;
+        if (a.points) pts = pairs(a.points);
+        else {
+          const from = this.endRect(c, a.from, p), to = this.endRect(c, a.to, p);
+          if (!from || !to) continue;
+          const fc = from.point || center(from.rect), tc = to.point || center(to.rect);
+          pts = [from.point || edgePoint(from.rect, tc, 3), to.point || edgePoint(to.rect, fc, p.kind === 'arrow' ? 5 : 3)];
+        }
+        const d = a.class?.includes('smooth') ? smoothD(pts) : pathD(pts);
+        sig = `path:${d}:${a.label ?? ''}`;
+        buildFn = (g) => {
+          svg('path', { d, class: 'oko-path', pathLength: pathLengthAttr }, g);
+          if (p.kind === 'arrow') this.arrowHead(g, pts[pts.length - 2], pts[pts.length - 1], 'oko-head');
+          if (a.label) this.sideLabel(g, a.label, pts);
+        };
+      }
+      seen.add(key);
+      const prev = cache.get(key);
+      if (prev && prev.g.isConnected && prev.sig === sig) continue;
+      if (prev && prev.g.isConnected) {
+        prev.g.replaceChildren();
+        buildFn(prev.g);
+        prev.sig = sig;
         continue;
       }
-      let pts;
-      if (a.points) pts = pairs(a.points);
-      else {
-        const from = this.endRect(c, a.from, p), to = this.endRect(c, a.to, p);
-        if (!from || !to) continue;
-        const fc = from.point || center(from.rect), tc = to.point || center(to.rect);
-        pts = [from.point || edgePoint(from.rect, tc, 3), to.point || edgePoint(to.rect, fc, p.kind === 'arrow' ? 5 : 3)];
-      }
-      const d = a.class?.includes('smooth') ? smoothD(pts) : pathD(pts);
-      svg('path', { d, class: 'oko-path' }, g);
-      if (p.kind === 'arrow') this.arrowHead(g, pts[pts.length - 2], pts[pts.length - 1], 'oko-head');
-      if (a.label) this.sideLabel(g, a.label, pts);
+      const animateDraw = this.animating && p.fresh;
+      const g = svg('g', { class: [`oko-${p.kind}`, ...classList(a.class), animateDraw ? 'oko-enter' : ''].filter(Boolean).join(' '), 'data-index': p.index ?? '' }, c.draw);
+      if (animateDraw) g.style.setProperty('--oko-delay', `calc(${this.nextStagger(p.beat)} * var(--canvas-stagger))`);
+      buildFn(g);
+      cache.set(key, { g, sig });
+    }
+    for (const [key, prev] of [...cache.entries()]) {
+      if (!seen.has(key)) { prev.g.remove(); cache.delete(key); }
     }
   }
 

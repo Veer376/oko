@@ -68,7 +68,7 @@ final class OkoActionRouter {
             diagnosticContext: diagnosticContext
         )
         switch event.stage {
-        case .opened:
+        case .opened, .partialCall:
             return
         case .call(let callIndex):
             dispatchStreamingCall(event.block.body, callIndex: callIndex, context: context)
