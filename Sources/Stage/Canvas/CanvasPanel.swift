@@ -1,4 +1,5 @@
 import AppKit
+import QuartzCore
 import WebKit
 
 /// The panel Oko's canvases stand in: borderless, transparent, click-through everywhere outside
@@ -7,17 +8,11 @@ import WebKit
 /// The panel spans the display's visible frame so every individual canvas can be dragged,
 /// stacked, overlapped, collapsed, expanded, or closed completely independently, each with its
 /// own z-ordered native macOS frosted backdrop (`NSVisualEffectView`, `state = .active`).
-///
-///   page point (top-left of the web view) ──► AppKit screen point (bottom-left origin)
-///   (x, y)                                     (frame.minX + x, frame.maxY − y)
 @MainActor
 final class CanvasPanel: NSPanel {
     /// How a click beside the canvases, but inside the panel's frame, reaches the window underneath.
     enum PassThrough: String, Codable, Sendable {
-        /// AppKit's default, never setting ignoresMouseEvents: the window server lets clicks on fully
-        /// transparent pixels through.
         case transparentPixels
-        /// The panel ignores the mouse unless the pointer is over a canvas the page reported.
         case outsideCanvases
     }
 
@@ -31,18 +26,12 @@ final class CanvasPanel: NSPanel {
 
     let webView: WKWebView
     let passThrough: PassThrough
-    /// Invoked when the user interacts with any canvas (drag, scroll, double-click header).
     var onUserInteraction: (() -> Void)?
-    /// Invoked continuously as the user drags one specific canvas to (x, y) in page coordinates.
     var onCanvasMoved: ((String, CGFloat, CGFloat) -> Void)?
-    /// Invoked when the user releases a dragged canvas so JS reports final layout/mark geometry.
     var onCanvasMoveEnded: ((String) -> Void)?
-    /// Invoked when the user clicks a canvas to bring it to the front of overlapping canvases.
     var onCanvasFocused: ((String) -> Void)?
-    /// Invoked when the user double-clicks a canvas's title bar to collapse/expand it.
     var onCanvasToggleCollapse: ((String) -> Void)?
 
-    /// Legacy single-panel position property retained for unit-test compatibility.
     private(set) var userTopLeft: CGPoint?
 
     private let hostView: NSView
@@ -59,10 +48,9 @@ final class CanvasPanel: NSPanel {
     private var dragStartMouse: CGPoint = .zero
     private var dragStartRect: CGRect = .zero
 
-    /// Height of the draggable title bar and width reserved on the right for control buttons (● – ×).
     private static let titleBarHeight: CGFloat = 36
     private static let controlsReservedWidth: CGFloat = 96
-    private static let edgeMargin: CGFloat = 16
+    private static let edgeMargin: CGFloat = 24
 
     init(webView: WKWebView, passThrough: PassThrough = .outsideCanvases) {
         self.webView = webView
@@ -74,7 +62,7 @@ final class CanvasPanel: NSPanel {
                    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         isOpaque = false
         backgroundColor = .clear
-        hasShadow = false // the page draws each canvas's shadow
+        hasShadow = false
         level = .floating
         isFloatingPanel = true
         hidesOnDeactivate = false
@@ -94,9 +82,22 @@ final class CanvasPanel: NSPanel {
 
         if passThrough == .outsideCanvases {
             ignoresMouseEvents = true
-            let follow: (NSEvent) -> Void = { [weak self] _ in MainActor.assumeIsolated { self?.followPointer() } }
-            if let global = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged, .scrollWheel, .leftMouseDown], handler: follow) { monitors.append(global) }
-            if let local = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged, .scrollWheel, .leftMouseDown], handler: { follow($0); return $0 }) { monitors.append(local) }
+            let mask: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged, .scrollWheel, .leftMouseDown, .rightMouseDown, .leftMouseUp]
+            let handleGlobal: (NSEvent) -> Void = { [weak self] ev in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    if ev.type == .leftMouseUp, let dragID = self.draggingCanvasID {
+                        self.draggingCanvasID = nil
+                        self.onCanvasMoveEnded?(dragID)
+                    }
+                    self.followPointer()
+                }
+            }
+            if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: handleGlobal) { monitors.append(global) }
+            if let local = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self] ev in
+                MainActor.assumeIsolated { self?.followPointer() }
+                return ev
+            }) { monitors.append(local) }
         }
     }
 
@@ -116,7 +117,6 @@ final class CanvasPanel: NSPanel {
         followPointer()
     }
 
-    /// Puts the panel's top-left at `topLeft` (AppKit screen points) at the given size.
     func place(topLeft: CGPoint, size: CGSize) {
         setFrame(NSRect(x: topLeft.x, y: topLeft.y - size.height, width: size.width, height: size.height), display: true)
         updateBackdrops()
@@ -128,7 +128,17 @@ final class CanvasPanel: NSPanel {
         draggingCanvasID = nil
     }
 
-    /// Clamps a user-chosen top-left position so the resized panel stays inside `visibleFrame`.
+    /// Clears slots, backdrops, drag state, and restores full click-through when hiding the panel.
+    func clearForHide() {
+        draggingCanvasID = nil
+        userTopLeft = nil
+        slots = []
+        updateBackdrops()
+        if passThrough == .outsideCanvases {
+            ignoresMouseEvents = true
+        }
+    }
+
     static func clampedTopLeft(_ topLeft: CGPoint, size: CGSize, in visibleFrame: CGRect, margin: CGFloat = 8) -> CGPoint {
         let minX = visibleFrame.minX + margin
         let maxX = max(minX, visibleFrame.maxX - size.width - margin)
@@ -139,7 +149,6 @@ final class CanvasPanel: NSPanel {
         return CGPoint(x: x, y: y)
     }
 
-    /// Computes top-left placement beside `workWindow` on the side with more room inside `visibleFrame`.
     static func columnTopLeft(size: CGSize, beside workWindow: CGRect?, in visibleFrame: CGRect, margin: CGFloat = 12) -> CGPoint {
         let clampedW = min(size.width, visibleFrame.width)
         let topY = visibleFrame.maxY - margin
@@ -161,9 +170,16 @@ final class CanvasPanel: NSPanel {
 
     /// Updates the canvases' rects (with IDs, sorted bottom-to-top by z-order) in page points.
     func setCanvasSlots(_ newSlots: [CanvasSlot]) {
-        // While actively dragging a canvas, preserve its live native drag rect until mouseUp.
-        if let dragID = draggingCanvasID, let live = slots.first(where: { $0.id == dragID }) {
-            slots = newSlots.map { $0.id == dragID ? live : $0 }
+        if let dragID = draggingCanvasID {
+            if let live = slots.first(where: { $0.id == dragID }),
+               newSlots.contains(where: { $0.id == dragID }) {
+                var merged = newSlots.filter { $0.id != dragID }
+                merged.append(live) // Keep actively dragged canvas frontmost with its live drag rect.
+                slots = merged
+            } else {
+                draggingCanvasID = nil
+                slots = newSlots
+            }
         } else {
             slots = newSlots
         }
@@ -171,7 +187,6 @@ final class CanvasPanel: NSPanel {
         followPointer()
     }
 
-    /// Compatibility overload for callers without explicit canvas IDs.
     func setCanvases(_ rects: [CGRect]) {
         setCanvasSlots(rects.enumerated().map { CanvasSlot(id: "canvas-\($0.offset)", rect: $0.element) })
     }
@@ -189,9 +204,13 @@ final class CanvasPanel: NSPanel {
         monitors = []
     }
 
-    /// Sets whether the panel takes the mouse for a pointer at `location` (the real pointer by default).
+    /// Sets whether the panel takes the mouse for a pointer at `location`.
+    /// Never intercepts drags originating in other apps (`pressedMouseButtons != 0 && draggingCanvasID == nil`).
     func followPointer(at location: CGPoint = NSEvent.mouseLocation) {
         guard passThrough == .outsideCanvases, draggingCanvasID == nil else { return }
+        if NSEvent.pressedMouseButtons != 0 && ignoresMouseEvents {
+            return
+        }
         let over = slots.contains { screenRect(forPage: $0.rect).contains(location) }
         if ignoresMouseEvents == over { ignoresMouseEvents = !over }
     }
@@ -202,13 +221,12 @@ final class CanvasPanel: NSPanel {
         switch event.type {
         case .leftMouseDown:
             let pagePt = CGPoint(x: event.locationInWindow.x, y: frame.height - event.locationInWindow.y)
-            // Hit-test top-most canvas first when canvases overlap.
             if let hitIndex = slots.lastIndex(where: { $0.rect.contains(pagePt) }) {
                 let hit = slots[hitIndex]
+                onUserInteraction?()
                 promoteSlotToFront(id: hit.id)
                 onCanvasFocused?(hit.id)
                 if isInTitleBarDragZone(pagePt, canvasRect: hit.rect) {
-                    onUserInteraction?()
                     if event.clickCount == 2 {
                         onCanvasToggleCollapse?(hit.id)
                         return
@@ -223,7 +241,7 @@ final class CanvasPanel: NSPanel {
             if let dragID = draggingCanvasID, let idx = slots.firstIndex(where: { $0.id == dragID }) {
                 let currentMouse = NSEvent.mouseLocation
                 let dx = currentMouse.x - dragStartMouse.x
-                let dy = -(currentMouse.y - dragStartMouse.y) // AppKit Y-up -> page Y-down
+                let dy = -(currentMouse.y - dragStartMouse.y)
                 let maxX = max(Self.edgeMargin, frame.width - dragStartRect.width - Self.edgeMargin)
                 let maxY = max(Self.edgeMargin, frame.height - dragStartRect.height - Self.edgeMargin)
                 let nextX = min(max(dragStartRect.minX + dx, Self.edgeMargin), maxX)
@@ -268,11 +286,15 @@ final class CanvasPanel: NSPanel {
 
     private func updateBackdropFrame(for slot: CanvasSlot) {
         guard backdropEnabled, let view = backdropByID[slot.id] else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
         let h = hostView.bounds.height
         let r = slot.rect
         let local = NSRect(x: r.minX + 0.5, y: h - r.maxY + 0.5, width: max(0, r.width - 1), height: max(0, r.height - 1))
         view.frame = local
         view.layer?.cornerRadius = backdropCornerRadius
+        view.layer?.cornerCurve = .continuous
         view.isHidden = local.width < 2 || local.height < 2
     }
 
@@ -294,14 +316,14 @@ final class CanvasPanel: NSPanel {
                 let effect = NSVisualEffectView()
                 effect.material = .popover
                 effect.blendingMode = .behindWindow
-                effect.state = .active // Always stay frosted even while another app is active.
+                effect.state = .active
                 effect.wantsLayer = true
                 effect.layer?.masksToBounds = true
+                effect.layer?.cornerCurve = .continuous
                 backdropContainer.addSubview(effect)
                 backdropByID[slot.id] = effect
                 view = effect
             }
-            // Keep backdrop z-order aligned with slots (bottom-to-top).
             if backdropContainer.subviews.last !== view {
                 view.removeFromSuperview()
                 backdropContainer.addSubview(view)

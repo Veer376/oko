@@ -95,6 +95,9 @@ extension CanvasWebSurface {
 final class LiveCanvasWebSurface: CanvasWebSurface {
     private let web: CanvasWebView
     private let panel: CanvasPanel
+    private var lastViewportFrame: CGRect = .zero
+    private var screenObserver: NSObjectProtocol?
+    private var appearanceObservation: NSKeyValueObservation?
 
     var latestLayout: CanvasLayout? { web.latestLayout }
     var onLayout: ((CanvasLayout) -> Void)? {
@@ -124,6 +127,7 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
     init(web: CanvasWebView, panel: CanvasPanel, style: CanvasStyle = .glass) {
         self.web = web
         self.panel = panel
+        self.lastViewportFrame = panel.frame
         panel.setBackdropStyle(enabled: style.usesNativeBackdrop, cornerRadius: style.cornerRadius)
         panel.onCanvasMoved = { [weak web] id, x, y in
             web?.moveCanvas(id: id, x: Double(x), y: Double(y))
@@ -136,6 +140,32 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         }
         panel.onCanvasToggleCollapse = { [weak web] id in
             web?.toggleCollapse(id: id)
+        }
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.syncViewportIfNeeded(workWindow: CanvasCoordinator.frontmostWorkWindowFrame()) }
+        }
+        appearanceObservation = NSApp.observe(\.effectiveAppearance, options: [.new]) { [weak self] app, _ in
+            let isDark = app.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            Task { @MainActor [weak self] in
+                try? await self?.web.setTheme(isDark ? "dark" : "light")
+            }
+        }
+    }
+
+    private func syncViewportIfNeeded(workWindow: CGRect?) {
+        let screen = workWindow.flatMap { w in NSScreen.screens.first { $0.frame.intersects(w) } }
+            ?? panel.screen ?? NSScreen.main ?? NSScreen.screens.first
+        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 803)
+        guard visible != lastViewportFrame else { return }
+        lastViewportFrame = visible
+        panel.placeFullscreen(in: visible)
+        let colX = CanvasPanel.columnTopLeft(size: CGSize(width: 422, height: 400), beside: workWindow, in: visible, margin: 24).x - visible.minX
+        Task { @MainActor [weak self] in
+            try? await self?.web.setViewport(width: Double(visible.width), height: Double(visible.height), columnX: Double(colX))
         }
     }
 
@@ -159,17 +189,16 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
     func showPanel() {
         panel.alphaValue = 1
         panel.orderFrontRegardless()
+        panel.followPointer()
     }
 
     func hidePanel() {
-        panel.resetUserPosition()
+        panel.clearForHide()
         panel.orderOut(nil)
     }
 
     func placePanel(width: Double, height: Double, canvases: [CGRect], workWindow: CGRect?) {
-        let screen = panel.screen ?? NSScreen.main ?? NSScreen.screens.first
-        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 803)
-        panel.placeFullscreen(in: visible)
+        syncViewportIfNeeded(workWindow: workWindow)
         if let layoutCanvases = web.latestLayout?.canvases {
             panel.setCanvasSlots(layoutCanvases.map { CanvasPanel.CanvasSlot(id: $0.id, rect: $0.rect) })
         } else {
@@ -178,6 +207,12 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
     }
 
     func close() {
+        if let screenObserver {
+            NotificationCenter.default.removeObserver(screenObserver)
+            self.screenObserver = nil
+        }
+        appearanceObservation?.invalidate()
+        appearanceObservation = nil
         web.onLayout = nil
         web.onPolicyBlocked = nil
         web.onWebContentTerminated = nil
@@ -189,6 +224,7 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         panel.onCanvasFocused = nil
         panel.onCanvasToggleCollapse = nil
         panel.stopFollowingPointer()
+        panel.clearForHide()
         panel.orderOut(nil)
         web.close()
         panel.contentView = nil

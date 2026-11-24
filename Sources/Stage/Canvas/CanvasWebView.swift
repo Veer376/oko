@@ -244,6 +244,10 @@ final class CanvasWebView: NSObject {
         _ = try await call("okoCanvas.setStyle(style)", ["style": style.rawValue])
     }
 
+    func setTheme(_ theme: String) async throws {
+        _ = try await call("okoCanvas.setTheme(theme)", ["theme": theme])
+    }
+
     func setViewport(width: Double, height: Double, columnX: Double?) async throws {
         var payload: [String: Any] = ["width": width, "height": height]
         if let columnX { payload["columnX"] = columnX }

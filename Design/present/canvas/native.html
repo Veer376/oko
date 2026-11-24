@@ -16,7 +16,7 @@
   .oko-stage.oko-native { width: 100%; height: 100%; background: transparent; overflow: visible; }
   .oko-native .oko-screen, .oko-native .oko-ink, .oko-native .oko-labels { display: none; }
   /* Native macOS frosted backdrop comes from per-canvas NSVisualEffectView behind WKWebView;
-     keep glass ground crisp and legible so underlying desktop text never bleeds through. */
+     keep glass ground crisp and legible and fit shadow cleanly inside the 24px viewport pad. */
   .oko-stage.oko-native:not([data-canvas-style]) .oko-canvases {
     --canvas-ground: light-dark(rgb(250 249 246 / 0.80), rgb(26 26 28 / 0.78));
     --canvas-card-fill: light-dark(rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.09));
@@ -31,10 +31,10 @@
   .oko-stage.oko-native[data-canvas-style="paper"] .oko-canvases {
     --canvas-shadow: 0 8px 18px -6px rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.06);
   }
-  /* Native window chrome: draggable title bar, always-reachable controls, clean scrolling. */
+  /* Native window chrome: draggable title bar, always-reachable controls, clean scrolling & overflow. */
   .oko-native .oko-bar { cursor: grab; user-select: none; -webkit-user-select: none; }
   .oko-native .oko-bar:active { cursor: grabbing; }
-  .oko-native .oko-canvas-controls { opacity: 0.65; gap: 4px; align-items: center; }
+  .oko-native .oko-canvas-controls { opacity: 0.78; gap: 6px; align-items: center; }
   .oko-native .oko-canvas:hover .oko-canvas-controls,
   .oko-native .oko-canvas:focus-within .oko-canvas-controls { opacity: 1; }
   .oko-native .oko-minimize,
@@ -58,9 +58,10 @@
     color: var(--oko-error);
   }
   .oko-native .oko-canvas.is-collapsed .oko-body { display: none; }
-  .oko-native .oko-body { scrollbar-width: thin; overscroll-behavior: contain; }
-  .oko-native .oko-card { overflow-wrap: anywhere; }
-  .oko-native .oko-html { overflow-x: auto; }
+  .oko-native .oko-body { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; overscroll-behavior: contain; }
+  .oko-native .oko-card { min-width: 0; overflow-wrap: anywhere; overflow-x: auto; }
+  .oko-native .oko-card .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+  .oko-native .oko-html { overflow-x: auto; contain: layout style; }
 </style>
 </head>
 <body></body>

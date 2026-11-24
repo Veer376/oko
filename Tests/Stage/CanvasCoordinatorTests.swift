@@ -521,5 +521,22 @@ final class CanvasCoordinatorTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(350))
         XCTAssertTrue(dismissedIDs.contains("c1"))
         XCTAssertEqual(web.latestLayout?.canvases.map(\.id), ["c2"])
+
+        // 7. Live theme switch (light -> dark) + 8 stacked canvases must stay inside viewport height
+        try await web.setTheme("dark")
+        try await web.reset()
+        for k in 1...8 {
+            _ = try await web.apply("canvas(id: \"s\(k)\", title: \"Stack \(k)\")", index: 200 + k * 2, beat: 0)
+            _ = try await web.apply("card(on: \"s\(k)\", text: \"Body content for stacked canvas \(k).\")", index: 201 + k * 2, beat: 0)
+        }
+        try await Task.sleep(for: .milliseconds(350))
+        let l8 = try XCTUnwrap(web.latestLayout)
+        XCTAssertEqual(l8.canvases.count, 8)
+        let bottomMost = l8.canvases.map { $0.y + $0.h }.max() ?? 0
+        XCTAssertLessThanOrEqual(bottomMost, Double(visible.height) - 16, "8 stacked canvases must fit inside viewport without bottom overflow")
+
+        // 8. clearForHide restores full click-through
+        panel.clearForHide()
+        XCTAssertTrue(panel.ignoresMouseEvents)
     }
 }
