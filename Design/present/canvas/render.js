@@ -646,14 +646,14 @@ export class Stage {
       if (!this.lastRender) return;
       for (const c of this.canvases.values()) {
         if (!c.content || !c.rects) continue;
-        let maxY = PAD;
+        let maxY = MARGIN;
         for (const p of c.rects.values()) {
           if (!p.node) continue;
           const r = this.rectIn(c.content, p.node);
           p.rect = r;
           maxY = Math.max(maxY, r.y + r.h);
         }
-        c.bodyH = Math.ceil(maxY + PAD);
+        c.bodyH = Math.ceil(maxY + MARGIN);
         if (c.content) c.content.style.minHeight = `${c.bodyH}px`;
       }
       this.placeCanvases();
