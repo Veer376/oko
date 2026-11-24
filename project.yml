@@ -94,6 +94,29 @@ targets:
           "${SRCROOT}/scripts/voice/build-workers.sh" \
             "${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/Helpers" \
             "${OBJROOT}/OkoVoiceWorkers"
+      - name: Bundle canvas web renderer
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          NODE_BIN="$(PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" command -v node || true)"
+          if [ -z "${NODE_BIN}" ]; then
+            echo "error: node not found in PATH for Design/present/canvas/bundle.mjs" >&2
+            exit 1
+          fi
+          "${NODE_BIN}" "${SRCROOT}/Design/present/canvas/bundle.mjs"
+          DEST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CanvasWeb"
+          mkdir -p "${DEST}/vendor" "${DEST}/fonts"
+          /usr/bin/ditto "${SRCROOT}/build/canvas-web/renderer.js" "${DEST}/renderer.js"
+          if [ -d "${SRCROOT}/build/canvas-web/vendor" ]; then
+            /usr/bin/ditto "${SRCROOT}/build/canvas-web/vendor" "${DEST}/vendor"
+          fi
+          /usr/bin/ditto "${SRCROOT}/Design/present/canvas/native.html" "${DEST}/native.html"
+          /usr/bin/ditto "${SRCROOT}/Design/present/canvas/canvas.css" "${DEST}/canvas.css"
+          /usr/bin/ditto "${SRCROOT}/Design/present/canvas/spec.json" "${DEST}/spec.json"
+          /usr/bin/ditto "${SRCROOT}/Design/oko.css" "${DEST}/oko.css"
+          for font in "${SRCROOT}/Packages/Island/Sources/IslandUI/Resources"/Geist-*.ttf; do
+            [ -f "${font}" ] && /usr/bin/ditto "${font}" "${DEST}/fonts/$(basename "${font}")"
+          done
     configFiles:
       Debug: Configuration/Brand.xcconfig
       Release: Configuration/Brand.xcconfig

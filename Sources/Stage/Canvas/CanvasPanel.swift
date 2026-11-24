@@ -57,6 +57,29 @@ final class CanvasPanel: NSPanel {
         followPointer()
     }
 
+    /// Computes top-left placement beside `workWindow` on the side with more room inside `visibleFrame`.
+    /// Overlaps that side if neither side has enough room (`docs/oko-alive/canvas.md`).
+    static func columnTopLeft(size: CGSize, beside workWindow: CGRect?, in visibleFrame: CGRect, margin: CGFloat = 12) -> CGPoint {
+        let clampedW = min(size.width, visibleFrame.width)
+        let topY = visibleFrame.maxY - margin
+        guard let workWindow else {
+            return CGPoint(x: visibleFrame.maxX - clampedW - margin, y: topY)
+        }
+        let roomRight = visibleFrame.maxX - workWindow.maxX
+        let roomLeft = workWindow.minX - visibleFrame.minX
+        let x: CGFloat
+        if roomRight >= roomLeft {
+            // Prefer right of the work window; if not enough room, overlap right edge of visible frame.
+            let candidate = workWindow.maxX + margin
+            x = min(candidate, visibleFrame.maxX - clampedW - margin)
+        } else {
+            // Prefer left of the work window; if not enough room, overlap left edge of visible frame.
+            let candidate = workWindow.minX - clampedW - margin
+            x = max(candidate, visibleFrame.minX + margin)
+        }
+        return CGPoint(x: max(visibleFrame.minX, min(x, visibleFrame.maxX - clampedW)), y: topY)
+    }
+
     /// The canvases' rects in page points, from the latest layout report.
     func setCanvases(_ rects: [CGRect]) {
         canvases = rects

@@ -234,11 +234,15 @@ final class StagePacer {
     private var beatDurations: [Int: Double] = [:]
     private var startedBeats: Set<Int> = []
     private var pendingMarks: [Int: [StageMark]] = [:]
+    private var pendingCanvasStatements: [Int: [ReleasedCanvasStatement]] = [:]
+    private var nextCanvasStatementIndex = 0
     private var activeTimers: [any StageTimerToken] = []
     private var readingClockEndTime: Double = 0
 
     var onEnqueueSpeechBeat: (@MainActor (Int, String) -> Void)?
     var onEmitMark: (@MainActor (ReleasedStageMark) -> Void)?
+    var onEmitCanvasStatement: (@MainActor (ReleasedCanvasStatement) -> Void)?
+    var onInterruptCanvas: (@MainActor () -> Void)?
     var onArmWait: (@MainActor (StageWaitSpec) -> Void)?
     var onUpdateBeatOpacity: (@MainActor (Int, Double) -> Void)?
     var onClearMarks: (@MainActor (Double) -> Void)?
@@ -263,11 +267,44 @@ final class StagePacer {
         currentInputBeat = nil
         activeBeat = nil
         nextMarkID = 1
+        nextCanvasStatementIndex = 0
         beatTexts.removeAll()
         beatDurations.removeAll()
         startedBeats.removeAll()
         pendingMarks.removeAll()
+        pendingCanvasStatements.removeAll()
         readingClockEndTime = 0
+    }
+
+    static func isCanvasAction(_ action: OkoAction) -> Bool {
+        switch action.name {
+        case "canvas", "card", "chart", "diagram", "html", "add":
+            return true
+        case "clear":
+            return action.argument(named: "on", positionalIndex: 0)?.stringValue != nil
+                || action.argument(named: "id")?.stringValue != nil
+                || action.arguments.isEmpty
+        case "line", "arrow", "dot", "ring", "highlight", "text":
+            return action.argument(named: "on")?.stringValue != nil
+                || action.argument(named: "to")?.stringValue != nil
+                || action.argument(named: "from")?.stringValue != nil
+        default:
+            return false
+        }
+    }
+
+    private func resolveTargetBeat() -> Int {
+        if let currentInputBeat { return currentInputBeat }
+        // Actions emitted before any say() attach to silent beat 0. Because no TTS beat
+        // was enqueued for beat 0, always start it on the local clock even when voice
+        // narration is active for prose outside the ```oko block.
+        nextBeatIndex = max(nextBeatIndex, 1)
+        currentInputBeat = 0
+        if !startedBeats.contains(0) {
+            beatDurations[0] = 1.6
+            scheduleReadingBeat(0, duration: 1.6)
+        }
+        return 0
     }
 
     func receive(_ action: OkoAction) {
@@ -289,22 +326,29 @@ final class StagePacer {
             return
         }
 
-        guard let mark = StageMark(action: action) else { return }
-        let targetBeat: Int
-        if let currentInputBeat {
-            targetBeat = currentInputBeat
-        } else {
-            // Marks emitted before any say() attach to silent beat 0. Because no TTS beat
-            // was enqueued for beat 0, always start it on the local clock even when voice
-            // narration is active for prose outside the ```oko block.
-            targetBeat = 0
-            nextBeatIndex = max(nextBeatIndex, 1)
-            currentInputBeat = 0
-            if !startedBeats.contains(0) {
-                beatDurations[0] = 1.6
-                scheduleReadingBeat(0, duration: 1.6)
+        if Self.isCanvasAction(action) {
+            let targetBeat = resolveTargetBeat()
+            let raw = action.rawText.isEmpty ? "\(action.name)()" : action.rawText
+            let stmt = ReleasedCanvasStatement(
+                index: nextCanvasStatementIndex,
+                beat: targetBeat,
+                actionName: action.name,
+                rawText: raw,
+                canvasID: action.argument(named: "id", positionalIndex: 0)?.stringValue,
+                keep: action.argument(named: "keep")?.boolValue
+            )
+            nextCanvasStatementIndex += 1
+            if startedBeats.contains(targetBeat) {
+                onEmitCanvasStatement?(stmt)
+            } else {
+                pendingCanvasStatements[targetBeat, default: []].append(stmt)
             }
+            // Unscoped `clear()` clears both canvases and screen marks; all other canvas actions stop here.
+            if !(action.name == "clear" && action.arguments.isEmpty) { return }
         }
+
+        guard let mark = StageMark(action: action) else { return }
+        let targetBeat = resolveTargetBeat()
 
         if startedBeats.contains(targetBeat) {
             releaseSingleMark(mark, beat: targetBeat, drawDuration: computeDrawDuration(slot: 0.45))
@@ -324,12 +368,18 @@ final class StagePacer {
         if beat - 2 >= 0 { onUpdateBeatOpacity?(beat - 2, Self.olderBeatOpacity) }
         if beat - 3 >= 0 { onUpdateBeatOpacity?(beat - 3, Self.expiredBeatOpacity) }
 
+        let currentGen = generation
+        if let canvasStatements = pendingCanvasStatements.removeValue(forKey: beat), !canvasStatements.isEmpty {
+            for statement in canvasStatements {
+                onEmitCanvasStatement?(statement)
+            }
+        }
+
         guard let marks = pendingMarks.removeValue(forKey: beat), !marks.isEmpty else { return }
         let leadIn = min(0.16, duration * 0.1)
         let usable = max(0.3, duration * 0.82)
         let slot = usable / Double(marks.count)
         let drawDuration = computeDrawDuration(slot: slot)
-        let currentGen = generation
 
         for (index, mark) in marks.enumerated() {
             let delay = leadIn + Double(index) * slot
@@ -362,7 +412,7 @@ final class StagePacer {
     }
 
     /// Called when the user scrolls >= 24 pt or switches away from the captured window.
-    /// Fades out screen-pinned marks and skips remaining marks for the stale snapshot while speech continues.
+    /// Fades out screen-pinned marks and skips remaining marks for the stale snapshot while speech and canvases continue.
     func markSnapshotStale() {
         guard !snapshotStale else { return }
         snapshotStale = true
@@ -371,11 +421,14 @@ final class StagePacer {
     }
 
     /// Called on PTT barge-in, Stop, or new conversation: drops all pending beats and freezes active marks out.
+    /// Canvases already on screen remain visible; pending canvas statements are dropped.
     func stop() {
         generation += 1
         cancelTimers()
         pendingMarks.removeAll()
+        pendingCanvasStatements.removeAll()
         emitClear(.freeze)
+        onInterruptCanvas?()
     }
 
     private func emitClear(_ reason: StageClearReason) {

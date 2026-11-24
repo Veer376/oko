@@ -538,6 +538,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         onFinished: { [weak self] in
             guard let self else { return }
             narrationPolicy.end(); panelPresentation.updatePlaying(messageID: nil, warning: speechWarning)
+            stage.turnCompleted()
             refreshOverlay()
         }
     )
@@ -1021,6 +1022,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech {
                 speech.completeTurn(fallbackFinalText: text)
                 panelPresentation.updatePlaying(messageID: playingMessageID, warning: speechWarning)
+            } else {
+                stage.turnCompleted()
             }
         case .failed(let identity): if narrationPolicy.accepts(identity) { stopSpeech() }
         }

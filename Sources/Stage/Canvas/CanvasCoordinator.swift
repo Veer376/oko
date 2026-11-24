@@ -1,0 +1,450 @@
+// File: CanvasCoordinator.swift
+// Manages native canvas presentation in Oko: owns the warm locked-down WKWebView + CanvasPanel,
+// places canvases beside the user's active work window, manages auto-fade & idle teardown,
+// handles interruptions without losing already-shown canvases, and emits privacy-safe diagnostics.
+
+import AppKit
+import Foundation
+import QuartzCore
+
+/// One canvas statement released by `StagePacer` on the voice/reading beat clock.
+struct ReleasedCanvasStatement: Equatable, Sendable {
+    let index: Int
+    let beat: Int
+    let actionName: String
+    let rawText: String
+    let canvasID: String?
+    let keep: Bool?
+}
+
+/// Protocol boundary so `StageCoordinator` and `CanvasCoordinator` lifecycle can be unit-tested
+/// deterministically without spawning a live `WKWebView`.
+@MainActor
+protocol CanvasPresenting: AnyObject {
+    func applyCanvasStatement(_ statement: ReleasedCanvasStatement)
+    func turnCompleted()
+    func interrupt()
+    func dismissAll()
+}
+
+/// Abstracts the underlying canvas renderer surface so `CanvasCoordinator` can be tested offline.
+@MainActor
+protocol CanvasWebSurface: AnyObject {
+    var latestLayout: CanvasLayout? { get }
+    var onLayout: ((CanvasLayout) -> Void)? { get set }
+    var onPolicyBlocked: ((String, String) -> Void)? { get set }
+    var onWebContentTerminated: (() -> Void)? { get set }
+    func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied
+    func reset() async throws
+    func showPanel()
+    func hidePanel()
+    func placePanel(width: Double, height: Double, canvases: [CGRect], workWindow: CGRect?)
+    func close()
+}
+
+/// Production `CanvasWebSurface` backed by `CanvasWebView` + `CanvasPanel`.
+@MainActor
+final class LiveCanvasWebSurface: CanvasWebSurface {
+    private let web: CanvasWebView
+    private let panel: CanvasPanel
+
+    var latestLayout: CanvasLayout? { web.latestLayout }
+    var onLayout: ((CanvasLayout) -> Void)? {
+        get { web.onLayout }
+        set { web.onLayout = newValue }
+    }
+    var onPolicyBlocked: ((String, String) -> Void)? {
+        get { web.onPolicyBlocked }
+        set { web.onPolicyBlocked = newValue }
+    }
+    var onWebContentTerminated: (() -> Void)? {
+        get { web.onWebContentTerminated }
+        set { web.onWebContentTerminated = newValue }
+    }
+
+    init(web: CanvasWebView, panel: CanvasPanel) {
+        self.web = web
+        self.panel = panel
+    }
+
+    func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied {
+        try await web.apply(raw, index: index, beat: beat)
+    }
+
+    func reset() async throws {
+        try await web.reset()
+    }
+
+    func showPanel() {
+        panel.alphaValue = 1
+        panel.orderFrontRegardless()
+    }
+
+    func hidePanel() {
+        panel.orderOut(nil)
+    }
+
+    func placePanel(width: Double, height: Double, canvases: [CGRect], workWindow: CGRect?) {
+        let screen = NSScreen.main ?? NSScreen.screens.first
+        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        let clampedW = min(max(width, 120), visible.width - 24)
+        let clampedH = min(max(height, 80), visible.height - 24)
+        let size = CGSize(width: clampedW, height: clampedH)
+        let topLeft = CanvasPanel.columnTopLeft(size: size, beside: workWindow, in: visible)
+        panel.place(topLeft: topLeft, size: size)
+        panel.setCanvases(canvases)
+    }
+
+    func close() {
+        web.onLayout = nil
+        web.onPolicyBlocked = nil
+        web.onWebContentTerminated = nil
+        panel.stopFollowingPointer()
+        panel.orderOut(nil)
+        web.close()
+        panel.contentView = nil
+        panel.close()
+    }
+}
+
+/// Coordinates native canvases inside Oko: lazy warm web view creation, statement queueing during
+/// cold start, placement beside the active work window, post-turn auto-fade unless `keep: true` or
+/// pinned, idle teardown, interruption handling, and metadata-only diagnostics.
+@MainActor
+final class CanvasCoordinator: CanvasPresenting {
+    static let defaultFadeDelay: Double = 8.0
+    static let defaultIdleTeardownDelay: Double = 60.0
+
+    typealias SurfaceFactory = @MainActor () async throws -> any CanvasWebSurface
+    typealias WorkWindowProvider = @MainActor () -> CGRect?
+
+    private let clock: any StageClock
+    private let diagnostics: DiagnosticStore?
+    private let fadeDelay: Double
+    private let idleTeardownDelay: Double
+    private let surfaceFactory: SurfaceFactory
+    private let workWindowProvider: WorkWindowProvider
+
+    private var surface: (any CanvasWebSurface)?
+    private var startupTask: Task<Void, Never>?
+    private var pendingStatements: [ReleasedCanvasStatement] = []
+    private var isFlushing = false
+    private var hasShownCanvas = false
+    private var keepCanvasIDs: Set<String> = []
+    private(set) var pinnedByUser = false
+
+    private var fadeTimer: (any StageTimerToken)?
+    private var idleTeardownTimer: (any StageTimerToken)?
+    private var generation = 0
+
+    init(
+        clock: any StageClock = LiveStageClock(),
+        diagnostics: DiagnosticStore? = .shared,
+        fadeDelay: Double = CanvasCoordinator.defaultFadeDelay,
+        idleTeardownDelay: Double = CanvasCoordinator.defaultIdleTeardownDelay,
+        workWindowProvider: @escaping WorkWindowProvider = CanvasCoordinator.frontmostWorkWindowFrame,
+        surfaceFactory: SurfaceFactory? = nil
+    ) {
+        self.clock = clock
+        self.diagnostics = diagnostics
+        self.fadeDelay = fadeDelay
+        self.idleTeardownDelay = idleTeardownDelay
+        self.workWindowProvider = workWindowProvider
+        self.surfaceFactory = surfaceFactory ?? Self.makeLiveSurface
+    }
+
+    func applyCanvasStatement(_ statement: ReleasedCanvasStatement) {
+        cancelFadeTimer()
+        cancelIdleTeardownTimer()
+        if statement.actionName == "canvas", let id = statement.canvasID, statement.keep == true {
+            keepCanvasIDs.insert(id)
+        }
+        pendingStatements.append(statement)
+        ensureSurfaceAndFlush()
+    }
+
+    /// Called when the current turn's voice/answer finishes. Fades out non-kept canvases after `fadeDelay`.
+    func turnCompleted() {
+        guard hasShownCanvas || !pendingStatements.isEmpty else { return }
+        guard keepCanvasIDs.isEmpty && !pinnedByUser else { return }
+        scheduleAutoFade()
+    }
+
+    /// Called on PTT barge-in or Stop: drops statements not yet sent to the renderer while
+    /// keeping already-shown canvases on screen until dismissed or replaced.
+    func interrupt() {
+        pendingStatements.removeAll()
+    }
+
+    func setPinned(_ pinned: Bool) {
+        pinnedByUser = pinned
+        if pinned {
+            cancelFadeTimer()
+            cancelIdleTeardownTimer()
+        }
+    }
+
+    func dismissAll() {
+        generation += 1
+        cancelFadeTimer()
+        cancelIdleTeardownTimer()
+        pendingStatements.removeAll()
+        keepCanvasIDs.removeAll()
+        pinnedByUser = false
+        hasShownCanvas = false
+        guard let surface else { return }
+        surface.hidePanel()
+        Task { @MainActor [weak self] in
+            try? await surface.reset()
+            self?.scheduleIdleTeardown()
+        }
+    }
+
+    // MARK: - Surface lifecycle
+
+    private func ensureSurfaceAndFlush() {
+        if surface != nil {
+            flushPendingIfNeeded()
+            return
+        }
+        guard startupTask == nil else { return }
+        let currentGen = generation
+        let start = CACurrentMediaTime()
+        startupTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer { self.startupTask = nil }
+            do {
+                let created = try await self.surfaceFactory()
+                guard self.generation == currentGen else {
+                    created.close()
+                    return
+                }
+                self.attachSurface(created)
+                let durationMS = Int(((CACurrentMediaTime() - start) * 1000).rounded())
+                self.emitDiagnostic(
+                    event: "canvasWebViewReady",
+                    outcome: .completed,
+                    action: nil,
+                    beat: nil,
+                    durationMS: durationMS,
+                    issueCount: 0,
+                    canvasCount: 0,
+                    warm: false
+                )
+                self.flushPendingIfNeeded()
+            } catch {
+                self.pendingStatements.removeAll()
+                self.emitDiagnostic(
+                    event: "canvasWebViewReady",
+                    outcome: .failed,
+                    action: nil,
+                    beat: nil,
+                    durationMS: Int(((CACurrentMediaTime() - start) * 1000).rounded()),
+                    issueCount: 1,
+                    canvasCount: 0,
+                    warm: false
+                )
+            }
+        }
+    }
+
+    private func attachSurface(_ created: any CanvasWebSurface) {
+        surface = created
+        created.onLayout = { [weak self] layout in
+            guard let self, let surface = self.surface else { return }
+            if layout.canvases.isEmpty {
+                surface.hidePanel()
+                self.hasShownCanvas = false
+                self.keepCanvasIDs.removeAll()
+            } else {
+                surface.placePanel(
+                    width: layout.width,
+                    height: layout.height,
+                    canvases: layout.canvases.map(\.rect),
+                    workWindow: self.workWindowProvider()
+                )
+                surface.showPanel()
+                self.hasShownCanvas = true
+            }
+        }
+        created.onPolicyBlocked = { [weak self] _, _ in
+            self?.emitDiagnostic(
+                event: "canvasPolicyBlocked",
+                outcome: .rejected,
+                action: nil,
+                beat: nil,
+                durationMS: nil,
+                issueCount: 1,
+                canvasCount: self?.surface?.latestLayout?.canvases.count ?? 0,
+                warm: true
+            )
+        }
+        created.onWebContentTerminated = { [weak self] in
+            guard let self else { return }
+            self.emitDiagnostic(
+                event: "canvasWebViewTerminated",
+                outcome: .failed,
+                action: nil,
+                beat: nil,
+                durationMS: nil,
+                issueCount: 1,
+                canvasCount: 0,
+                warm: true
+            )
+            self.teardownSurface()
+        }
+    }
+
+    private func flushPendingIfNeeded() {
+        guard !isFlushing, let surface, !pendingStatements.isEmpty else { return }
+        isFlushing = true
+        let currentGen = generation
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer { self.isFlushing = false }
+            while !self.pendingStatements.isEmpty, self.generation == currentGen, let activeSurface = self.surface {
+                let statement = self.pendingStatements.removeFirst()
+                do {
+                    let applied = try await activeSurface.apply(statement.rawText, index: statement.index, beat: statement.beat)
+                    let canvasCount = activeSurface.latestLayout?.canvases.count ?? (self.hasShownCanvas ? 1 : 0)
+                    if statement.actionName == "canvas" {
+                        self.hasShownCanvas = true
+                        activeSurface.showPanel()
+                    }
+                    self.emitDiagnostic(
+                        event: "canvasStatementApplied",
+                        outcome: applied.issues.isEmpty ? .completed : .incomplete,
+                        action: CanvasDiagnostic.Action(rawValue: statement.actionName) ?? .other,
+                        beat: statement.beat,
+                        durationMS: Int(applied.ms.rounded()),
+                        issueCount: applied.issues.count,
+                        canvasCount: canvasCount,
+                        warm: true
+                    )
+                } catch {
+                    self.emitDiagnostic(
+                        event: "canvasStatementApplied",
+                        outcome: .failed,
+                        action: CanvasDiagnostic.Action(rawValue: statement.actionName) ?? .other,
+                        beat: statement.beat,
+                        durationMS: nil,
+                        issueCount: 1,
+                        canvasCount: activeSurface.latestLayout?.canvases.count ?? 0,
+                        warm: true
+                    )
+                }
+            }
+        }
+    }
+
+    private func scheduleAutoFade() {
+        cancelFadeTimer()
+        let currentGen = generation
+        fadeTimer = clock.schedule(after: fadeDelay) { [weak self] in
+            guard let self, self.generation == currentGen else { return }
+            guard self.keepCanvasIDs.isEmpty && !self.pinnedByUser else { return }
+            self.dismissAll()
+        }
+    }
+
+    private func scheduleIdleTeardown() {
+        cancelIdleTeardownTimer()
+        let currentGen = generation
+        idleTeardownTimer = clock.schedule(after: idleTeardownDelay) { [weak self] in
+            guard let self, self.generation == currentGen else { return }
+            guard !self.hasShownCanvas, self.pendingStatements.isEmpty else { return }
+            self.teardownSurface()
+        }
+    }
+
+    private func teardownSurface() {
+        cancelFadeTimer()
+        cancelIdleTeardownTimer()
+        startupTask?.cancel()
+        startupTask = nil
+        surface?.close()
+        surface = nil
+        hasShownCanvas = false
+        keepCanvasIDs.removeAll()
+    }
+
+    private func cancelFadeTimer() {
+        fadeTimer?.cancel()
+        fadeTimer = nil
+    }
+
+    private func cancelIdleTeardownTimer() {
+        idleTeardownTimer?.cancel()
+        idleTeardownTimer = nil
+    }
+
+    private func emitDiagnostic(
+        event: String,
+        outcome: DiagnosticOutcome,
+        action: CanvasDiagnostic.Action?,
+        beat: Int?,
+        durationMS: Int?,
+        issueCount: Int,
+        canvasCount: Int,
+        warm: Bool
+    ) {
+        var details = DiagnosticDetails(outcome: outcome, durationMS: durationMS)
+        details.canvas = CanvasDiagnostic(
+            action: action,
+            beat: beat,
+            issueCount: issueCount,
+            canvasCount: canvasCount,
+            warm: warm
+        )
+        diagnostics?.emit(event, subsystem: .ui, details: details)
+    }
+
+    // MARK: - Live resource & work window helpers
+
+    static func resolveBundleRoot() -> URL? {
+        if let resource = Bundle.main.resourceURL?.appendingPathComponent("CanvasWeb", isDirectory: true),
+           FileManager.default.fileExists(atPath: resource.appendingPathComponent("renderer.js").path) {
+            return resource
+        }
+        return nil
+    }
+
+    private static func makeLiveSurface() async throws -> any CanvasWebSurface {
+        guard let root = resolveBundleRoot() else {
+            throw CanvasWebView.Failure.missing("CanvasWeb bundle resources")
+        }
+        let specURL = root.appendingPathComponent("spec.json")
+        let spec = try JSONSerialization.jsonObject(with: Data(contentsOf: specURL))
+        let web = try await CanvasWebView.make(bundle: root, lockdown: .full)
+        let panel = CanvasPanel(webView: web.webView, passThrough: .outsideCanvases)
+        let screen = NSScreen.main ?? NSScreen.screens.first
+        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        try await web.load()
+        let isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        try await web.start(
+            spec: spec,
+            format: "html",
+            theme: isDark ? "dark" : "light",
+            maxHeight: Double(visible.height - 64),
+            settle: "measure"
+        )
+        return LiveCanvasWebSurface(web: web, panel: panel)
+    }
+
+    /// Returns the frontmost non-Oko application window frame in AppKit screen coordinates, if any.
+    static func frontmostWorkWindowFrame() -> CGRect? {
+        let myPID = ProcessInfo.processInfo.processIdentifier
+        guard let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],
+              let primaryHeight = NSScreen.screens.first?.frame.height else { return nil }
+        for entry in info {
+            guard let layer = entry[kCGWindowLayer as String] as? Int, layer == 0,
+                  let pid = entry[kCGWindowOwnerPID as String] as? Int32, pid != myPID,
+                  let bounds = entry[kCGWindowBounds as String] as? [String: CGFloat],
+                  let x = bounds["X"], let y = bounds["Y"], let w = bounds["Width"], let h = bounds["Height"],
+                  w >= 120, h >= 80 else { continue }
+            // Convert CoreGraphics top-left origin to AppKit bottom-left origin.
+            return CGRect(x: x, y: primaryHeight - y - h, width: w, height: h)
+        }
+        return nil
+    }
+}

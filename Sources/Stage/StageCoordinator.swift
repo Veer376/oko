@@ -19,6 +19,7 @@ final class StageCoordinator {
     private let snapshots: DisplaySnapshotStore
     private let pacer: StagePacer
     private let presenter: any StageMarksPresenting
+    private let canvasPresenter: any CanvasPresenting
     private let staleWatch: ScreenPointerStaleWatch
     private let watcher: any StageActionWatching
     private let backdropSampler: StageBackdropSampler
@@ -45,6 +46,7 @@ final class StageCoordinator {
         snapshots: DisplaySnapshotStore,
         pacer: StagePacer = StagePacer(),
         presenter: any StageMarksPresenting = StageOverlayController(),
+        canvasPresenter: any CanvasPresenting = CanvasCoordinator(),
         staleWatch: ScreenPointerStaleWatch = ScreenPointerStaleWatch(),
         watcher: any StageActionWatching = StageActionWatcher(),
         backdropSampler: StageBackdropSampler = StageBackdropSampler(),
@@ -53,6 +55,7 @@ final class StageCoordinator {
         self.snapshots = snapshots
         self.pacer = pacer
         self.presenter = presenter
+        self.canvasPresenter = canvasPresenter
         self.staleWatch = staleWatch
         self.watcher = watcher
         self.backdropSampler = backdropSampler
@@ -60,6 +63,12 @@ final class StageCoordinator {
 
         pacer.onEmitMark = { [weak self] released in
             self?.emitReleasedMark(released)
+        }
+        pacer.onEmitCanvasStatement = { [weak self] statement in
+            self?.canvasPresenter.applyCanvasStatement(statement)
+        }
+        pacer.onInterruptCanvas = { [weak self] in
+            self?.canvasPresenter.interrupt()
         }
         pacer.onArmWait = { [weak self] spec in
             self?.armWait(spec)
@@ -138,6 +147,16 @@ final class StageCoordinator {
 
     func onBeatFallback() {
         pacer.fallbackToReadingClock()
+    }
+
+    /// Called when the current turn's spoken or silent answer finishes.
+    func turnCompleted() {
+        canvasPresenter.turnCompleted()
+    }
+
+    /// Dismisses all canvases immediately.
+    func dismissCanvases() {
+        canvasPresenter.dismissAll()
     }
 
     /// Stops all pending stage beats, disarms any active `wait_for`, and freezes active marks out.

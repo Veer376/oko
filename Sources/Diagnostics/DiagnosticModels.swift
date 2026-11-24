@@ -111,6 +111,20 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var playback: PlaybackDiagnostic?
     var modelConnection: ModelConnection?
     var modelCall: ModelCallDiagnostic?
+    var canvas: CanvasDiagnostic?
+}
+
+/// Fixed canvas action labels and numeric counts only. Statement text, HTML, CSS,
+/// SVG, and rendered words never enter diagnostics.
+struct CanvasDiagnostic: Codable, Sendable, Equatable {
+    enum Action: String, Codable, Sendable {
+        case canvas, card, chart, diagram, html, add, clear, line, arrow, dot, ring, highlight, text, other
+    }
+    var action: Action?
+    var beat: Int?
+    var issueCount: Int
+    var canvasCount: Int
+    var warm: Bool
 }
 
 /// One playback from first buffer to stop. Recorded once, when it stops.

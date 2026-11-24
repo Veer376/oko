@@ -20,22 +20,30 @@ enum OkoActionKind: String, CaseIterable, Sendable {
     case quickTypeText = "type_text"
     case quickPressKey = "press_key"
 
-    // Stage actions (live narration + screen marks)
+    // Stage actions (live narration + screen marks + canvases)
     case say
     case ring
     case frame
     case arrow
     case pointCursor = "point_cursor"
     case point
+    case dot
     case highlight
     case line
     case text
     case waitFor = "wait_for"
     case clear
+    case canvas
+    case card
+    case chart
+    case diagram
+    case html
+    case add
 
     var category: Category {
         switch self {
-        case .say, .ring, .frame, .arrow, .pointCursor, .point, .highlight, .line, .text, .waitFor, .clear:
+        case .say, .ring, .frame, .arrow, .pointCursor, .point, .dot, .highlight, .line, .text, .waitFor, .clear,
+             .canvas, .card, .chart, .diagram, .html, .add:
             return .stage
         case .insertHere, .open, .copyToClipboard, .pointOnScreen, .quickClick, .quickTypeText, .quickPressKey:
             return .desktop

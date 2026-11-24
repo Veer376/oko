@@ -72,6 +72,11 @@ struct OkoActionArgument: Equatable, Sendable {
 struct OkoAction: Equatable, Sendable {
     var name: String
     var arguments: [OkoActionArgument]
+    var rawText: String = ""
+
+    static func == (lhs: OkoAction, rhs: OkoAction) -> Bool {
+        lhs.name == rhs.name && lhs.arguments == rhs.arguments
+    }
 
     var kind: OkoActionKind? { OkoActionKind(rawValue: name) }
 
@@ -119,6 +124,7 @@ enum OkoActionParser {
 
     private static func parseAction(_ cursor: inout Cursor) -> Result<OkoAction, OkoActionParseError> {
         let startLine = cursor.line
+        let startOffset = cursor.offset
         guard let name = cursor.readIdentifier(), !name.isEmpty else {
             return .failure(.invalidSyntax(line: startLine, reason: "Expected function name"))
         }
@@ -156,6 +162,7 @@ enum OkoActionParser {
                 if cursor.consume(")") { break }
             }
         }
+        let endOffset = cursor.offset
 
         cursor.skipInlineWhitespace()
         _ = cursor.consume(";")
@@ -163,7 +170,8 @@ enum OkoActionParser {
         if !cursor.isAtEnd && !cursor.isAtLineEndOrComment {
             return .failure(.invalidSyntax(line: cursor.line, reason: "Unexpected trailing characters"))
         }
-        return .success(.init(name: name, arguments: args))
+        let raw = cursor.slice(from: startOffset, to: endOffset)
+        return .success(.init(name: name, arguments: args, rawText: raw))
     }
 
     private struct Cursor {
@@ -172,7 +180,13 @@ enum OkoActionParser {
         private(set) var line = 1
 
         init(_ text: String) { self.scalars = Array(text.unicodeScalars) }
+        var offset: Int { index }
         var isAtEnd: Bool { index >= scalars.count }
+        func slice(from start: Int, to end: Int) -> String {
+            let clampedStart = max(0, min(start, scalars.count))
+            let clampedEnd = max(clampedStart, min(end, scalars.count))
+            return String(String.UnicodeScalarView(scalars[clampedStart..<clampedEnd]))
+        }
         private var current: Unicode.Scalar? { isAtEnd ? nil : scalars[index] }
         private func peek(_ offset: Int) -> Unicode.Scalar? {
             let target = index + offset

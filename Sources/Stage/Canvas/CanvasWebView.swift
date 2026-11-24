@@ -1,6 +1,6 @@
 import AppKit
-import QuartzCore
 import Network
+import QuartzCore
 import WebKit
 
 /// Where the page says everything landed. Rects are page points from the web view's top-left.
@@ -55,7 +55,8 @@ struct CanvasApplied: Decodable, Sendable {
 ///     their own content world, so nothing the model writes can run as script
 ///   - a content rule list blocks every load except the app's own page, styles and fonts
 ///   - the page's content security policy, sent as a header and repeated in the page, allows only those
-///   - a non-persistent data store; the page can't navigate, open windows or go full screen
+///   - a non-persistent data store with a dead-port proxy blocks non-custom-scheme connections;
+///     the page can't navigate, open windows or go full screen
 /// Mermaid (2.5 MB) is injected the first time a diagram asks for it unless `eager` names it.
 @MainActor
 final class CanvasWebView: NSObject {
@@ -100,6 +101,8 @@ final class CanvasWebView: NSObject {
     private(set) var libraryInjections: [(name: String, seconds: Double)] = []
     private(set) var webContentTerminations = 0
     var onLayout: ((CanvasLayout) -> Void)?
+    var onPolicyBlocked: ((String, String) -> Void)?
+    var onWebContentTerminated: (() -> Void)?
 
     private var libraries: [String: String] = [:]
     private var loaded = false
@@ -117,10 +120,21 @@ final class CanvasWebView: NSObject {
         super.init()
     }
 
-    /// A web view with the renderer and the vendored libraries from `build` (bundle.mjs output).
+    /// Production factory: loads renderer, vendor scripts, and assets from the app bundle's `CanvasWeb` directory.
+    static func make(bundle: URL, lockdown: Lockdown = .full, eager: Set<String> = ["marked", "katex"]) async throws -> CanvasWebView {
+        let files = CanvasAppFiles(bundle: bundle, policy: lockdown.policy ? policy : nil)
+        return try await make(scriptsRoot: bundle, files: files, lockdown: lockdown, eager: eager)
+    }
+
+    /// Repository/proof factory: loads renderer and vendor scripts from `build` (bundle.mjs output).
     static func make(repository: URL, build: URL, lockdown: Lockdown = .full, eager: Set<String> = ["marked", "katex"]) async throws -> CanvasWebView {
+        let files = CanvasAppFiles(repository: repository, build: build, policy: lockdown.policy ? policy : nil)
+        return try await make(scriptsRoot: build, files: files, lockdown: lockdown, eager: eager)
+    }
+
+    private static func make(scriptsRoot: URL, files: CanvasAppFiles, lockdown: Lockdown, eager: Set<String>) async throws -> CanvasWebView {
         func read(_ name: String) throws -> String {
-            let url = build.appendingPathComponent(name)
+            let url = scriptsRoot.appendingPathComponent(name)
             guard let text = try? String(contentsOf: url, encoding: .utf8) else { throw Failure.missing(url.path) }
             return text
         }
@@ -131,7 +145,6 @@ final class CanvasWebView: NSObject {
             "mermaid": try read("vendor/mermaid.min.js"),
         ]
 
-        let files = CanvasAppFiles(repository: repository, build: build, policy: lockdown.policy ? policy : nil)
         let configuration = WKWebViewConfiguration()
         let dataStore = WKWebsiteDataStore.nonPersistent()
         if lockdown.ruleList, #available(macOS 14.0, *) {
@@ -265,7 +278,10 @@ final class CanvasWebView: NSObject {
             latestLayout = layout
             onLayout?(layout)
         case "blocked":
-            blocked.append((uri: message["uri"] as? String ?? "", directive: message["directive"] as? String ?? ""))
+            let uri = message["uri"] as? String ?? ""
+            let directive = message["directive"] as? String ?? ""
+            blocked.append((uri: uri, directive: directive))
+            onPolicyBlocked?(uri, directive)
         case "library":
             if let name = message["name"] as? String { Task { await inject(name) } }
         default:
@@ -311,6 +327,7 @@ extension CanvasWebView: WKNavigationDelegate, WKUIDelegate {
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         webContentTerminations += 1
+        onWebContentTerminated?()
     }
 
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
