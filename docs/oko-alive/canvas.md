@@ -2,7 +2,7 @@
 
 What the model writes when Oko shows something that isn't on the screen, and what each function means. This is the spec the eval prompt and the [renderer](../../Design/present/canvas/README.md) follow; native Oko draws with that same renderer (see [How native Oko draws it](#how-native-oko-draws-it)). [spec.json](../../Design/present/canvas/spec.json) lists every function, argument and allowed value; this page explains them.
 
-**Status, 23 November 2026:** version `canvas-1`, under test in the [visual formats eval](../../evals/visual-formats/README.md). Not in the app yet.
+**Status, 24 November 2026:** version `canvas-1`, integrated into native Oko on `canvas-eng` (`Sources/Stage/Canvas/`) and under test in the [visual formats eval](../../evals/visual-formats/README.md).
 
 ## The idea
 
@@ -87,7 +87,7 @@ Oko, not the model, places canvases: in a column beside the window the user is w
 
 ## Lifecycle
 
-A canvas stays for the answer, then fades a few seconds after the voice ends, unless the model wrote `keep: true` or the user pinned it. The user closes it with ×. Writing a part again with the same id replaces it.
+A canvas stays for the answer, then fades **8 seconds** after the voice (or silent turn) ends, unless the model wrote `keep: true` or the user pinned it. The user closes it with ×. Writing a part again with the same id replaces it. On interruption (PTT barge-in or Stop), `StagePacer.stop()` drops pending canvas statements not yet sent while `CanvasCoordinator.interrupt()` keeps already-shown canvases on screen until dismissed or replaced. Scrolling or switching windows (`ScreenPointerStaleWatch`) clears screen marks only and never expires canvases.
 
 ## Code, tables and equations in the answer
 
@@ -111,9 +111,11 @@ Oko draws what it can and reports the rest. The eval's viewer shows each report 
 Decided 24 November 2026, with an independent review agreeing: native Oko draws each canvas body with the [renderer](../../Design/present/canvas/README.md#in-native-oko) in a WebKit web view, the same files the eval viewer uses. Nothing is rewritten in Swift.
 
 - **Why:** nothing native can lay out Mermaid or play the HTML, SVG and CSS the model writes in `html()`, so a web engine is needed anyway. In the 51-task run, 22 of the 40 answers that drew a canvas used `diagram()` or `html()`, and 9 canvases mixed one of them with cards. Splitting part types between two renderers would mean two text engines, two motion systems and names that cross between them.
-- **Swift keeps:** the canvas window (a panel that never takes focus) and its place on screen, its lifecycle, the statement parser, pacing with the voice, and every screen mark and arrow, drawn with the pen.
-- **The web view draws:** the parts inside a canvas, their layout and names, and the canvas look and motion. It reports where each part and `#id` landed, so marks can point at them.
-- **Measured, 24 November 2026:** [the web view proof](../../evaluations/canvas-webview-proof-2026-11-24/REPORT.md) found none of the conditions below. The first part paints 225–261 ms after a cold start and 20–40 ms warm. WebContent uses 95–100 MB with ten canvases. The app in front kept the keyboard. In WebKit's lockdown, 84 hostile cases made no HTTP request and ran no script. Its "Before shipping" list is still open.
+- **Swift keeps:** `CanvasCoordinator` and `CanvasPanel` (non-activating borderless panel with `.outsideCanvases` click and scroll-wheel pass-through, placed beside the frontmost work window on the side with more room), lifecycle (single warm `WKWebView` lazily created on first canvas, 8 s post-turn auto-fade unless `keep: true` or pinned, 60 s idle teardown after dismissal, interruption preserving shown canvases), `OkoActionParser` (with `rawText` and `parsePartial` streaming support), `StagePacer` (single beat clock shared by speech, canvases, and screen marks), metadata-only `CanvasDiagnostic` logging (no raw statement text), and `StagePenRenderer` screen marks.
+- **Canvas style setting:** Users choose **Canvas style: Glass / Paper / Glass + Paper** (default **Glass**) in Settings → General (`Companion.canvasStyle`). `AppCoordinator` forwards it through `StageCoordinator` and `CanvasCoordinator` to `okoCanvas.start({ style })` and live `okoCanvas.setStyle(style)`, setting `data-canvas-style="paper"` or `"glass-paper"` on `.oko-stage` (removing the attribute for `glass`) so open canvases switch immediately while keeping the 34 px title bar.
+- **Bundled skills root:** `SkillCatalog.standard` includes `Bundle.main.resourceURL/Skills` (`Resources/Skills/`, `scope: "bundled"`) ahead of `~/.agents/skills`, ready to ship the canvas skill inside `Oko.app`.
+- **The web view draws:** the parts inside a canvas, their layout and names, and the canvas look and motion (bundled at build time into `Oko.app/Contents/Resources/CanvasWeb/`). `html.js` uses CSS Cascade Layers (`@layer base, cN, ..., c1, c0`) so later `add()` `<style>` chunks always beat earlier specificity and inline styles while keeping transitions and `@keyframes`, and updates matching `#id` elements in place anywhere in a chunk (pruning empty wrappers). Streaming partial calls (`Stage.applyPartial`) hold back unclosed `<style>` blocks and incomplete tags via `safeStreamingHtmlPrefix`.
+- **Measured, 24 November 2026:** [the web view proof](../../evaluations/canvas-webview-proof-2026-11-24/REPORT.md) and [P1 closure](../../evaluations/2026-11-24-canvas-p1/REPORT.md) confirmed cold/warm paint latency, focus retention, `.outsideCanvases` click/scroll pass-through, smooth `settleSoon()` transitions (`largestStepShare` 0.133–0.144), and zero hostile network requests or preconnects (with `inertDoc` CSS parsing + dead-loopback `ProxyConfiguration`).
 - **What would change it:** a web view that can't start fast enough (a first part more than about a second late), uses too much memory, or can't behave in a panel that never takes focus, while diagrams and html turn out rare in real use. Then cards and charts would be drawn natively, and only canvases with a diagram or html would get a web view.
 
 ## Not decided yet
