@@ -92,9 +92,11 @@ function reachesOut(text) {
 }
 
 /** A style attribute without the declarations that reach outside the part; unchanged when none do. */
+let inertDoc;
 function safeDeclarations(css) {
   if (!reachesOut(css)) return css;
-  const style = document.createElement('div').style;
+  inertDoc ??= document.implementation.createHTMLDocument('');
+  const style = inertDoc.createElement('div').style;
   style.cssText = css;
   for (const prop of [...style]) if (reachesOut(style.getPropertyValue(prop))) style.removeProperty(prop);
   return style.cssText;

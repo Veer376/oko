@@ -84,6 +84,7 @@ async function vendor(url, file, expected) {
 // ── Modules ─────────────────────────────────────────────────────────────────
 
 const IMPORT = /^import\s*\{([^}]*)\}\s*from\s*'(\.{1,2}\/[^']+)';?\s*$/gm;
+const REEXPORT = /^export\s*\{([^}]*)\}\s*from\s*'(\.{1,2}\/[^']+)';?\s*$/gm;
 const EXPORT = /^export\s+(?:async\s+)?(?:function\*?|class|const|let|var)\s+([A-Za-z_$][\w$]*)/gm;
 
 /** Each module once, the ones it imports first; keys are paths under Design/. */
@@ -96,6 +97,7 @@ function collect(entry) {
     seen.add(key);
     const source = readFileSync(path, 'utf8');
     for (const [, , spec] of source.matchAll(IMPORT)) visit(resolve(dirname(path), spec));
+    for (const [, , spec] of source.matchAll(REEXPORT)) visit(resolve(dirname(path), spec));
     order.push({ key, path, source });
   };
   visit(entry);
@@ -103,11 +105,22 @@ function collect(entry) {
 }
 
 function wrap({ key, path, source }) {
-  if (/^\s*export\s*(\{|default\b|\*)/m.test(source) || /^\s*import\s+[^{(]/m.test(source)) {
-    throw new Error(`${key}: only "import { … } from './x.js'" and "export function|class|const" are packed`);
+  const withoutReexports = source.replace(REEXPORT, '');
+  if (/^\s*export\s*(\{|default\b|\*)/m.test(withoutReexports) || /^\s*import\s+[^{(]/m.test(withoutReexports)) {
+    throw new Error(`${key}: only "import/export { … } from './x.js'" and "export function|class|const" are packed`);
   }
   const names = [...source.matchAll(EXPORT)].map((m) => m[1]);
-  let body = source.replace(IMPORT, (_, list, spec) => {
+  let body = source.replace(REEXPORT, (_, list, spec) => {
+    const from = relative(design, resolve(dirname(path), spec));
+    const items = list.split(',').map((s) => s.trim()).filter(Boolean);
+    for (const s of items) {
+      const m = s.match(/^([A-Za-z_$][\w$]*)\s+as\s+([A-Za-z_$][\w$]*)$/);
+      if (m) names.push(`${m[2]}: __m[${JSON.stringify(from)}].${m[1]}`);
+      else names.push(`${s}: __m[${JSON.stringify(from)}].${s}`);
+    }
+    return '';
+  });
+  body = body.replace(IMPORT, (_, list, spec) => {
     const from = relative(design, resolve(dirname(path), spec));
     const bindings = list.split(',').map((s) => s.trim()).filter(Boolean).map((s) => s.replace(/\s+as\s+/, ': '));
     return `const { ${bindings.join(', ')} } = __m[${JSON.stringify(from)}];`;

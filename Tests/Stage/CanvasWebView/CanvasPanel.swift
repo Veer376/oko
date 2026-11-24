@@ -26,7 +26,7 @@ final class CanvasPanel: NSPanel {
     private var canvases: [CGRect] = []
     private var monitors: [Any] = []
 
-    init(webView: WKWebView, passThrough: PassThrough = .transparentPixels) {
+    init(webView: WKWebView, passThrough: PassThrough = .outsideCanvases) {
         self.webView = webView
         self.passThrough = passThrough
         super.init(contentRect: NSRect(x: 0, y: 0, width: 480, height: 400),
@@ -46,8 +46,8 @@ final class CanvasPanel: NSPanel {
         if passThrough == .outsideCanvases {
             ignoresMouseEvents = true
             let follow: (NSEvent) -> Void = { [weak self] _ in MainActor.assumeIsolated { self?.followPointer() } }
-            if let global = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: follow) { monitors.append(global) }
-            if let local = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: { follow($0); return $0 }) { monitors.append(local) }
+            if let global = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged, .scrollWheel], handler: follow) { monitors.append(global) }
+            if let local = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged, .scrollWheel], handler: { follow($0); return $0 }) { monitors.append(local) }
         }
     }
 

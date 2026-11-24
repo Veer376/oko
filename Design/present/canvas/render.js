@@ -357,7 +357,7 @@ export class Stage {
     const a = p.args;
     let node;
     if (p.kind === 'html') {
-      const built = this.htmlParts.build(`${c.id}.${a.id ?? `#${p.index}`}`, p.chunks, c.content, () => this.redrawSoon());
+      const built = this.htmlParts.build(`${c.id}.${a.id ?? `#${p.index}`}`, p.chunks, c.content, () => this.settleSoon());
       node = built.node;
       for (const m of built.missing) this.layoutIssues.push({ index: m.index, message: `add(): no element "#${m.into}" in ${c.id}.${a.id ?? 'html'}, so it went at the end` });
     } else {
@@ -635,6 +635,32 @@ export class Stage {
     const scale = this.root.getBoundingClientRect().width / SCREEN.w || 1;
     const nb = node.getBoundingClientRect(), bb = shape.getBoundingClientRect();
     return { x: (bb.left - nb.left) / scale, y: (bb.top - nb.top) / scale, w: bb.width / scale, h: bb.height / scale };
+  }
+
+  /** Re-measures parts and redraws ink once an HTML transition settles, without rebuilding DOM nodes. */
+  settleSoon() {
+    if (this.settleQueued) return;
+    this.settleQueued = true;
+    requestAnimationFrame(() => {
+      this.settleQueued = false;
+      if (!this.lastRender) return;
+      for (const c of this.canvases.values()) {
+        if (!c.content || !c.rects) continue;
+        let maxY = PAD;
+        for (const p of c.rects.values()) {
+          if (!p.node) continue;
+          const r = this.rectIn(c.content, p.node);
+          p.rect = r;
+          maxY = Math.max(maxY, r.y + r.h);
+        }
+        c.bodyH = Math.ceil(maxY + PAD);
+        if (c.content) c.content.style.minHeight = `${c.bodyH}px`;
+      }
+      this.placeCanvases();
+      for (const c of this.canvases.values()) this.drawCanvasDrawings(c);
+      this.drawInk();
+      this.onRedraw?.();
+    });
   }
 
   /** Re-renders once a diagram finishes drawing, then tells the page (its issues may have changed). */

@@ -1,5 +1,6 @@
 import AppKit
 import QuartzCore
+import Network
 import WebKit
 
 /// Where the page says everything landed. Rects are page points from the web view's top-left.
@@ -132,7 +133,14 @@ final class CanvasWebView: NSObject {
 
         let files = CanvasAppFiles(repository: repository, build: build, policy: lockdown.policy ? policy : nil)
         let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = .nonPersistent()
+        let dataStore = WKWebsiteDataStore.nonPersistent()
+        if lockdown.ruleList, #available(macOS 14.0, *) {
+            // Force any non-custom-scheme connection (including WebKit speculative preconnects) to a dead loopback port.
+            var blackhole = ProxyConfiguration(httpCONNECTProxy: NWEndpoint.hostPort(host: .ipv4(.loopback), port: 1))
+            blackhole.excludedDomains = []
+            dataStore.proxyConfigurations = [blackhole]
+        }
+        configuration.websiteDataStore = dataStore
         configuration.setURLSchemeHandler(files, forURLScheme: CanvasAppFiles.scheme)
         configuration.defaultWebpagePreferences.allowsContentJavaScript = lockdown.pageScripts
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
@@ -236,8 +244,10 @@ final class CanvasWebView: NSObject {
 
     func close() {
         webView.stopLoading()
+        webView.configuration.userContentController.removeAllScriptMessageHandlers(from: world)
         webView.configuration.userContentController.removeAllScriptMessageHandlers()
         webView.configuration.userContentController.removeAllUserScripts()
+        webView.configuration.userContentController.removeAllContentRuleLists()
         webView.navigationDelegate = nil
         webView.uiDelegate = nil
         webView.removeFromSuperview()
