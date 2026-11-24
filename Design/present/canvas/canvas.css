@@ -252,15 +252,19 @@
 .oko-chart-grid { stroke: var(--oko-line); }
 .oko-chart-base { stroke: var(--oko-border); }
 .oko-chart-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+/* Series: ink first, then the data colours in their validated order (blue, pink, violet). Warning,
+   success and danger keep their meaning and are never a series; a chart that means good or bad
+   says so with its class. */
 .oko-series-0 { fill: var(--oko-text); }
-.oko-series-1 { fill: var(--oko-warning); }
-.oko-series-2 { fill: var(--oko-success); }
-.oko-series-3 { fill: var(--oko-error); }
+.oko-series-1 { fill: var(--oko-blue); }
+.oko-series-2 { fill: var(--oko-pink); }
+.oko-series-3 { fill: var(--oko-violet); }
 .oko-stroke-0 { stroke: var(--oko-text); }
-.oko-stroke-1 { stroke: var(--oko-warning); }
-.oko-stroke-2 { stroke: var(--oko-success); }
-.oko-stroke-3 { stroke: var(--oko-error); }
-.oko-chart rect.oko-series-0 { fill: var(--canvas-bar); rx: var(--canvas-bar-radius); }
+.oko-stroke-1 { stroke: var(--oko-blue); }
+.oko-stroke-2 { stroke: var(--oko-pink); }
+.oko-stroke-3 { stroke: var(--oko-violet); }
+.oko-chart rect.oko-series-0 { fill: var(--canvas-bar); }
+.oko-chart g > rect:is(.oko-series-0, .oko-series-1, .oko-series-2, .oko-series-3) { rx: var(--canvas-bar-radius); } /* bars, not legend swatches */
 .oko-chart.is-success .oko-series-0 { fill: var(--oko-success); } .oko-chart.is-success .oko-stroke-0 { stroke: var(--oko-success); }
 .oko-chart.is-warning .oko-series-0 { fill: var(--oko-warning); } .oko-chart.is-warning .oko-stroke-0 { stroke: var(--oko-warning); }
 .oko-chart.is-danger .oko-series-0 { fill: var(--oko-error); } .oko-chart.is-danger .oko-stroke-0 { stroke: var(--oko-error); }

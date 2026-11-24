@@ -20,6 +20,10 @@ public enum IslandDesignTokens {
     public static let composerTop = adaptive("composerTop", 0xFFFFFF, 0x161616, 0xFFFFFF, 0x161616)
     public static let composerBottom = adaptive("composerBottom", 0xF4F3EE, 0x0A0A0A, 0xF4F3EE, 0x0A0A0A)
     public static let glassTop = adaptive("glassTop", 0xF8F7F3, 0x2C2C2D, 0xF8F7F3, 0x2C2C2D)
+    public static let blue = adaptive("blue", 0x1E8FEE, 0x2C99F8, 0x2066A7, 0x70B4F8)
+    public static let pink = adaptive("pink", 0xD65997, 0xE062A0, 0x97426C, 0xEA8DB5)
+    public static let violet = adaptive("violet", 0x6E4FC1, 0x7152C4, 0x4F3B89, 0x9281D3)
+    public static let teal = adaptive("teal", 0x058D85, 0x01978F, 0x18655F, 0x66B1A9)
     // Signature: the notch is the face. These never follow the system appearance.
     public static let signatureGround = NSColor(srgbRed: 0 / 255, green: 0 / 255, blue: 0 / 255, alpha: 1)
     public static let signatureInk = NSColor(srgbRed: 244 / 255, green: 243 / 255, blue: 238 / 255, alpha: 1)

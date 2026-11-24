@@ -72,6 +72,23 @@ How something looks is set with one `class` argument, a list of names separated 
 | Lines and arrows | `dashed`, `dotted`, `smooth` (a curve through `points`) |
 | Text on the screen | `pill` (the default there) or `plain` |
 
+A chart with several series draws them in ink, then blue, pink and violet. Warning, success and danger are never a series; they mean something.
+
+## Colours and type in html parts
+
+An `html()` part has Oko's colours as CSS variables, and a few classes ([html-base.js](../../Design/present/canvas/html-base.js)). One rule: ink at rest, light for what the voice is on now.
+
+| What | Variables and classes |
+| --- | --- |
+| Ink for words, lines and edges | `--text`, `--secondary`, `--faint`, `--line` |
+| Fills for areas | `--fill`, `--fill-2`, `--fill-3`: solid greys, soft to strong. `--tint` is an older name for `--fill-2` |
+| What the voice is on now | `--focus` (Oko's blue light), class `focus` |
+| Telling kinds apart, in this order | `--blue`, `--pink`, `--violet`, `--teal`, and classes of the same names |
+| Meaning, always with words | `--success`, `--warning`, `--danger`, and classes of the same names |
+| Building blocks | `card`, `pill`, `box` (a cell or tile), `big` (one 26-point figure), `row`, `col`, `cols` (equal columns), `small`, `muted`, `mono` |
+
+A colour class on a card, pill or box colours its border and gives it a soft background. On words it colours the words, slightly darkened so they stay readable. On an SVG shape it sets the fill. Inside an `<svg>`, a fill, stroke or `font-size` the model writes on a shape or group always wins, and anything the model styles itself wins over these classes.
+
 ## Layout
 
 - **Anchors.** A card's x and y are its top-left corner. A line of text starts at x with y at its middle. A circle's and a dot's x and y are their centre.

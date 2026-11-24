@@ -29,7 +29,18 @@ One rule protects it: a signature element only counts if it works at product siz
 
 Each style follows Light and Dark. Inner surfaces are tints or hairlines, never a second blur. Reduce Transparency and Increase Contrast make every style solid. They're defined in `Design/present/canvas/canvas.css`, and compared on recorded answers in `Design/present/canvas/studies/styles/`.
 
-There is no brand hue. The old cobalt accent is retired: `accent` is now the ink itself. System switches and pickers use `controlTint` (graphite) so their own knobs stay visible.
+**What canvases hold** (decided 2026-11-24) follows one rule: ink at rest, light for what the voice is on now, the way the pen draws with light and settles into ink.
+- **Ink** for words, lines and edges. **Fills** for areas are three solid greys, the ink mixed 8%, 16% and 30% into the style's surface. They're solid because models treat a colour as solid and fade it themselves.
+- **Focus** is Oko's light: the pen's blue, on the thing being talked about now.
+- **Kinds** take four data colours stepped from the light, always in this order: blue, pink, violet, teal. The order passed a colour-vision check in both appearances, on glass and on paper. Under protanopia the closest neighbours sit 12.9 apart in Light and 14.0 in Dark (OKLab ΔE; 8 is the target), and the first three stay apart even when any two meet. Charts start with ink, then follow the order. Words in a data colour are mixed 72% with the ink, which keeps them above 5:1.
+- **Meaning** keeps green for done, and amber and red for the notch's signals: needs you, and failed. They're never a series and always come with words. Warm hues are kept for signals, so the data colours are cool, plus pink.
+- **Type:** labels on charts and lines 11–11.5, small 12, tables and diagrams 13, body 14 (14.5 on paper), headings 14.5, 15.5 and 17, one figure that carries the answer 26, mono 12.5.
+- **Space:** parts 10 points apart, items in a row or column 8, a row 10 above what follows. Cards pad 9 × 12. Boxes and cards take their corner radius from the canvas style.
+- **Building blocks** for html parts: card, pill, box (a cell or tile), big (the figure), row, col, cols (equal columns), and a class for each colour. An html card is drawn exactly like a `card()`.
+
+The data colours live in `Design/tokens.json`. Html parts get theirs from `Design/present/canvas/html-base.js`, and cards, charts and diagrams from `canvas.css`. The specimens page (`Design/present/canvas/`) shows them all.
+
+There is no brand hue: the data colours are for content, never for Oko's own chrome. The old cobalt accent is retired: `accent` is now the ink itself. System switches and pickers use `controlTint` (graphite) so their own knobs stay visible.
 
 The app keeps its Light and Dark setting. Dark is the signature (black canvas, ink text). Light is its paper inverse (`#FBFAF7` canvas, `#0B0B0C` ink). The notch and island are always dark: black at rest, smoked glass below the band when open.
 

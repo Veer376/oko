@@ -123,6 +123,58 @@ const SPECIMENS = [
     ],
   },
   {
+    title: 'Signature, colour: ink at rest, light for what the voice is on, fills for areas, kinds in order',
+    screen: 'desktop',
+    format: 'html',
+    statements: [
+      'canvas(id: "now", title: "Ink at rest, light for now", w: 420)',
+      `html(on: "now", id: "sort", text: """
+<div class="row"><div class="box big" id="a">4</div><div class="box big focus" id="b">2</div><div class="box big focus" id="c">3</div><div class="box big success" id="d">5</div></div>
+<p class="small muted">Boxes in ink, the two being compared in focus, the sorted one in success.</p>
+""")`,
+      'canvas(id: "fills", title: "Fills for areas", w: 460)',
+      `html(on: "fills", id: "atom", text: """
+<svg viewBox="0 0 440 150">
+<defs><radialGradient id="cloud"><stop offset="0" stop-color="var(--fill-3)"/><stop offset="1" stop-color="var(--fill)" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="90" cy="68" rx="84" ry="62" fill="url(#cloud)"/>
+<circle cx="84" cy="65" r="9" class="pink"/><circle cx="97" cy="72" r="9" fill="var(--fill-3)"/>
+<text x="90" y="146" text-anchor="middle" class="muted">A cloud fading out</text>
+<rect x="210" y="16" width="60" height="96" rx="10" fill="var(--fill)"/><rect x="285" y="16" width="60" height="96" rx="10" fill="var(--fill-2)"/><rect x="360" y="16" width="60" height="96" rx="10" fill="var(--fill-3)"/>
+<g fill="var(--secondary)" text-anchor="middle"><text x="240" y="132">--fill</text><text x="315" y="132">--fill-2</text><text x="390" y="132">--fill-3</text></g>
+</svg>
+""")`,
+      'canvas(id: "kinds", title: "Kinds, in order, and meaning", w: 460)',
+      `html(on: "kinds", id: "k", text: """
+<svg viewBox="0 0 440 64"><g text-anchor="middle"><circle cx="55" cy="22" r="15" class="blue"/><text x="55" y="58">blue</text><circle cx="165" cy="22" r="15" class="pink"/><text x="165" y="58">pink</text><circle cx="275" cy="22" r="15" class="violet"/><text x="275" y="58">violet</text><circle cx="385" cy="22" r="15" class="teal"/><text x="385" y="58">teal</text></g></svg>
+<div class="row"><span class="pill focus">focus</span><span class="pill blue">blue</span><span class="pill pink">pink</span><span class="pill violet">violet</span><span class="pill teal">teal</span></div>
+<div class="row"><span class="pill success">Sorted</span><span class="pill warning">Check this</span><span class="pill danger">Failed</span><span class="small muted">meaning, always with words</span></div>
+<p>Words can carry a kind: <span class="blue">blue</span>, <span class="pink">pink</span>, <span class="violet">violet</span>, <span class="teal">teal</span>, <span class="focus">focus</span>.</p>
+""")`,
+    ],
+  },
+  {
+    title: 'Signature, type and layout: sizes, figures, equal columns, cards in html as card(), chart series',
+    screen: 'desktop',
+    format: 'html',
+    statements: [
+      'canvas(id: "type", title: "Type", w: 360)',
+      `html(on: "type", id: "t", text: """
+<h1>Title, 17</h1><h2>Heading, 15.5</h2><h3>Subheading, 14.5</h3>
+<p>Body, 14: what the canvas says in whole sentences.</p>
+<p class="small muted">Small, 12: notes, sources, captions.</p>
+<p class="mono">mono, 12.5: code and aligned numbers</p>
+<div class="row"><span class="big">68%</span><span class="small muted">big, 26: one figure that carries the answer</span></div>
+""")`,
+      'canvas(id: "brew", title: "Equal columns", w: 400)',
+      `html(on: "brew", id: "c", text: """
+<div class="cols"><div class="card"><b>Hot</b><br><span class="muted">4 minutes</span></div><div class="card focus"><b>Cold brew</b><br><span class="muted">12–18 hours</span></div></div>
+""")`,
+      'card(on: "brew", text: "A card() beside an html `.card`: the same surface, rim and radius in every style.")',
+      'canvas(id: "screen", title: "Screen time, hours a day", w: 420)',
+      'chart(on: "screen", id: "c", kind: "line", rows: """\nweek,Laptop,Phone,TV,Tablet\nW1,5.1,3.2,1.8,0.9\nW2,5.6,3.0,1.5,1.1\nW3,4.8,3.6,2.2,0.8\nW4,6.0,3.1,1.2,1.4\n""")',
+    ],
+  },
+  {
     title: 'Diagrams (mermaid format): a flow grown per beat, lanes, a timeline, a mind map',
     screen: 'desktop',
     format: 'mermaid',

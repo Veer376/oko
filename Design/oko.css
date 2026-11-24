@@ -21,6 +21,10 @@
   --oko-composerTop: light-dark(#FFFFFF, #161616);
   --oko-composerBottom: light-dark(#F4F3EE, #0A0A0A);
   --oko-glassTop: light-dark(#F8F7F3, #2C2C2D);
+  --oko-blue: light-dark(#1E8FEE, #2C99F8);
+  --oko-pink: light-dark(#D65997, #E062A0);
+  --oko-violet: light-dark(#6E4FC1, #7152C4);
+  --oko-teal: light-dark(#058D85, #01978F);
   --oko-signature-ground: #000000;
   --oko-signature-ink: #F4F3EE;
   --oko-signature-failure: #FF6A6A;
@@ -75,6 +79,10 @@
     --oko-border: light-dark(#8B8A84, #7E7D79);
     --oko-line: light-dark(#B7B6AF, #55544F);
     --oko-faint: light-dark(#585752, #BDBCB7);
+    --oko-blue: light-dark(#2066A7, #70B4F8);
+    --oko-pink: light-dark(#97426C, #EA8DB5);
+    --oko-violet: light-dark(#4F3B89, #9281D3);
+    --oko-teal: light-dark(#18655F, #66B1A9);
   }
 }
 @media (prefers-reduced-motion: reduce) {
