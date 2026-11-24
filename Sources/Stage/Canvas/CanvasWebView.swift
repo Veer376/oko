@@ -211,11 +211,15 @@ final class CanvasWebView: NSObject {
 
     /// Starts the renderer: fonts, Markdown and math. Returns which libraries loaded.
     @discardableResult
-    func start(spec: Any, format: String = "html", theme: String = "light", maxHeight: Double = 4000, settle: String = "measure") async throws -> [String: Bool] {
-        let options: [String: Any] = ["spec": spec, "format": format, "theme": theme, "maxHeight": maxHeight, "settle": settle]
+    func start(spec: Any, format: String = "html", theme: String = "light", style: CanvasStyle = .glass, maxHeight: Double = 4000, settle: String = "measure") async throws -> [String: Bool] {
+        let options: [String: Any] = ["spec": spec, "format": format, "theme": theme, "style": style.rawValue, "maxHeight": maxHeight, "settle": settle]
         let result = try await call("return await okoCanvas.start(options)", ["options": options])
         started = true
         return (result as? [String: Bool]) ?? [:]
+    }
+
+    func setStyle(_ style: CanvasStyle) async throws {
+        _ = try await call("okoCanvas.setStyle(style)", ["style": style.rawValue])
     }
 
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied {

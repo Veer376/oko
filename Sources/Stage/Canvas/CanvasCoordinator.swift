@@ -7,6 +7,26 @@ import AppKit
 import Foundation
 import QuartzCore
 
+/// User-selected canvas surface material (applied via `data-canvas-style` on the stage root).
+enum CanvasStyle: String, CaseIterable, Identifiable, Sendable {
+    case glass
+    case paper
+    case glassPaper = "glass-paper"
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .glass: "Glass"
+        case .paper: "Paper"
+        case .glassPaper: "Glass + Paper"
+        }
+    }
+    /// Attribute value written to `data-canvas-style` on the stage root; `nil` removes the attribute (Glass).
+    var webAttributeValue: String? {
+        self == .glass ? nil : rawValue
+    }
+}
+
 /// One canvas statement released by `StagePacer` on the voice/reading beat clock.
 struct ReleasedCanvasStatement: Equatable, Sendable {
     let index: Int
@@ -22,6 +42,7 @@ struct ReleasedCanvasStatement: Equatable, Sendable {
 @MainActor
 protocol CanvasPresenting: AnyObject {
     func applyCanvasStatement(_ statement: ReleasedCanvasStatement)
+    func setStyle(_ style: CanvasStyle)
     func turnCompleted()
     func interrupt()
     func dismissAll()
@@ -35,6 +56,7 @@ protocol CanvasWebSurface: AnyObject {
     var onPolicyBlocked: ((String, String) -> Void)? { get set }
     var onWebContentTerminated: (() -> Void)? { get set }
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied
+    func setStyle(_ style: CanvasStyle) async throws
     func reset() async throws
     func showPanel()
     func hidePanel()
@@ -69,6 +91,10 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
 
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied {
         try await web.apply(raw, index: index, beat: beat)
+    }
+
+    func setStyle(_ style: CanvasStyle) async throws {
+        try await web.setStyle(style)
     }
 
     func reset() async throws {
@@ -132,6 +158,7 @@ final class CanvasCoordinator: CanvasPresenting {
     private var hasShownCanvas = false
     private var keepCanvasIDs: Set<String> = []
     private(set) var pinnedByUser = false
+    private(set) var style: CanvasStyle
 
     private var fadeTimer: (any StageTimerToken)?
     private var idleTeardownTimer: (any StageTimerToken)?
@@ -140,6 +167,7 @@ final class CanvasCoordinator: CanvasPresenting {
     init(
         clock: any StageClock = LiveStageClock(),
         diagnostics: DiagnosticStore? = .shared,
+        initialStyle: CanvasStyle = .glass,
         fadeDelay: Double = CanvasCoordinator.defaultFadeDelay,
         idleTeardownDelay: Double = CanvasCoordinator.defaultIdleTeardownDelay,
         workWindowProvider: @escaping WorkWindowProvider = CanvasCoordinator.frontmostWorkWindowFrame,
@@ -147,10 +175,19 @@ final class CanvasCoordinator: CanvasPresenting {
     ) {
         self.clock = clock
         self.diagnostics = diagnostics
+        self.style = initialStyle
         self.fadeDelay = fadeDelay
         self.idleTeardownDelay = idleTeardownDelay
         self.workWindowProvider = workWindowProvider
-        self.surfaceFactory = surfaceFactory ?? Self.makeLiveSurface
+        self.surfaceFactory = surfaceFactory ?? { try await Self.makeLiveSurface(style: initialStyle) }
+    }
+
+    func setStyle(_ nextStyle: CanvasStyle) {
+        style = nextStyle
+        guard let surface else { return }
+        Task { @MainActor in
+            try? await surface.setStyle(nextStyle)
+        }
     }
 
     func applyCanvasStatement(_ statement: ReleasedCanvasStatement) {
@@ -220,6 +257,7 @@ final class CanvasCoordinator: CanvasPresenting {
                     return
                 }
                 self.attachSurface(created)
+                try? await created.setStyle(self.style)
                 let durationMS = Int(((CACurrentMediaTime() - start) * 1000).rounded())
                 self.emitDiagnostic(
                     event: "canvasWebViewReady",
@@ -409,7 +447,7 @@ final class CanvasCoordinator: CanvasPresenting {
         return nil
     }
 
-    private static func makeLiveSurface() async throws -> any CanvasWebSurface {
+    private static func makeLiveSurface(style: CanvasStyle) async throws -> any CanvasWebSurface {
         guard let root = resolveBundleRoot() else {
             throw CanvasWebView.Failure.missing("CanvasWeb bundle resources")
         }
@@ -425,6 +463,7 @@ final class CanvasCoordinator: CanvasPresenting {
             spec: spec,
             format: "html",
             theme: isDark ? "dark" : "light",
+            style: style,
             maxHeight: Double(visible.height - 64),
             settle: "measure"
         )

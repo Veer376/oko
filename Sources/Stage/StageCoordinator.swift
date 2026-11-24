@@ -149,6 +149,11 @@ final class StageCoordinator {
         pacer.fallbackToReadingClock()
     }
 
+    /// Updates the canvas surface style (Glass / Paper / Glass + Paper) for open and future canvases.
+    func setCanvasStyle(_ style: CanvasStyle) {
+        canvasPresenter.setStyle(style)
+    }
+
     /// Called when the current turn's spoken or silent answer finishes.
     func turnCompleted() {
         canvasPresenter.turnCompleted()

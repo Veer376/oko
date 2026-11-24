@@ -48,6 +48,7 @@ final class CanvasCoordinatorTests: XCTestCase {
         var onWebContentTerminated: (() -> Void)?
 
         var appliedStatements: [(raw: String, index: Int, beat: Int)] = []
+        var appliedStyles: [CanvasStyle] = []
         var resetCount = 0
         var showCount = 0
         var hideCount = 0
@@ -66,6 +67,10 @@ final class CanvasCoordinatorTests: XCTestCase {
             latestLayout = layout
             onLayout?(layout)
             return CanvasApplied(seq: index + 1, ms: 4.0, issues: [])
+        }
+
+        func setStyle(_ style: CanvasStyle) async throws {
+            appliedStyles.append(style)
         }
 
         func reset() async throws {
@@ -311,5 +316,34 @@ final class CanvasCoordinatorTests: XCTestCase {
         XCTAssertNil(files.file(for: URL(string: "oko-canvas://app/../outside.txt")!))
         XCTAssertNil(files.file(for: URL(string: "oko-canvas://app/unknown.js")!))
         XCTAssertNil(files.file(for: URL(string: "https://example.com/native.html")!))
+    }
+
+    func testCanvasStyleAppliesOnStartupAndUpdatesOpenCanvasesImmediately() async throws {
+        XCTAssertNil(CanvasStyle.glass.webAttributeValue)
+        XCTAssertEqual(CanvasStyle.paper.webAttributeValue, "paper")
+        XCTAssertEqual(CanvasStyle.glassPaper.webAttributeValue, "glass-paper")
+
+        let surface = FakeSurface()
+        let coordinator = CanvasCoordinator(
+            clock: ManualClock(),
+            diagnostics: nil,
+            initialStyle: .paper,
+            workWindowProvider: { nil },
+            surfaceFactory: { surface }
+        )
+        coordinator.applyCanvasStatement(ReleasedCanvasStatement(
+            index: 0, beat: 0, actionName: "canvas",
+            rawText: #"canvas(id: "c", title: "Styled")"#, canvasID: "c", keep: false
+        ))
+        try await Task.sleep(for: .milliseconds(40))
+        XCTAssertEqual(surface.appliedStyles, [.paper])
+
+        coordinator.setStyle(.glassPaper)
+        try await Task.sleep(for: .milliseconds(30))
+        XCTAssertEqual(surface.appliedStyles, [.paper, .glassPaper])
+
+        coordinator.setStyle(.glass)
+        try await Task.sleep(for: .milliseconds(30))
+        XCTAssertEqual(surface.appliedStyles, [.paper, .glassPaper, .glass])
     }
 }

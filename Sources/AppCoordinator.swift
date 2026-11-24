@@ -388,6 +388,13 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published var appearanceChoice = AppAppearance(rawValue: AppCoordinator.preferences.string(forKey: "Companion.appearance") ?? "") ?? .system {
         didSet { AppCoordinator.preferences.set(appearanceChoice.rawValue, forKey: "Companion.appearance"); settingsWindow.setAppearance(appearanceChoice.native) }
     }
+    @Published var canvasStyle = CanvasStyle(rawValue: AppCoordinator.preferences.string(forKey: "Companion.canvasStyle") ?? "") ?? .glass {
+        didSet {
+            guard oldValue != canvasStyle else { return }
+            AppCoordinator.preferences.set(canvasStyle.rawValue, forKey: "Companion.canvasStyle")
+            stage.setCanvasStyle(canvasStyle)
+        }
+    }
     private static let gradientAudioBarsKey = "Companion.gradientAudioBars"
     @Published var gradientAudioBars = AppCoordinator.preferences.object(forKey: AppCoordinator.gradientAudioBarsKey) as? Bool ?? true {
         didSet {
@@ -684,6 +691,7 @@ final class AppCoordinator: NSObject, ObservableObject {
               NSClassFromString("XCTestCase") == nil, NSClassFromString("XCTest.XCTestCase") == nil else { return }
         settingsWindow.setAppearance(appearanceChoice.native)
         applyAudioBarAppearance()
+        stage.setCanvasStyle(canvasStyle)
         account.onIdentityChange = { [weak self] in self?.accountIdentityChanged() }
         account.onLoginComplete = { [weak self] in
             guard let self, !isQuitting else { return }
