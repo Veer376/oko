@@ -40,7 +40,7 @@ A name carries its own surface, so a statement that uses only names needs no `on
 | `card(on, id?, x?, y?, w?, h?, text, class?)` | A rounded rectangle with Markdown text | With x and y it sits there, like a node in a diagram. Without them it stacks. Its height fits its text; `h` is a minimum |
 | `add(to, text)` | More Markdown at the end of a card | Use it to reveal a card one piece per sentence |
 | `chart(on, id?, kind, rows, title?, unit?, x?, y?, w?, h?, class?)` | A bar or line chart | `rows` has one `label,value` line per row. For several series, start with a header line such as `year,India,China` |
-| `circle(on, id?, x, y, r, text?, class?)` | A circle around x, y | |
+| `circle(on, id?, x, y, r, text?, class?)` | A circle around x, y | Not in the `html` format: no answer in the 51-task run used it, and `html()` draws circles in SVG |
 | `text(on?, x, y, text, align?, class?)` | One line of text | x is where the line starts and y its middle. `align: "center"` or `"right"` puts that point on x instead. It doesn't wrap |
 | `line(on?, from, to, label?, class?)` | A line | Also `line(on, points: [x1, y1, x2, y2, …])` for a path, and `line(on: chart, y:)` for a level |
 | `arrow(on?, from, to, label?, class?)` | A line with a head at `to` | Each end is a point `[x, y]` or a name. Oko attaches a name's end to the edge of that part |

@@ -13,9 +13,9 @@ Every format is Oko's [prompts.md](../../Sources/Agent/prompts.md) with its "Sho
 | `canvas` | [canvas.md](formats/canvas.md) | Markdown | Oko |
 | `html-words` | [html-words.md](formats/html-words.md), swapped into canvas.md | HTML | The model |
 | `mermaid` | [mermaid.md](formats/mermaid.md), swapped into canvas.md | Markdown, plus Mermaid `diagram()` for anything with connections | Oko |
-| `html` | [mermaid.md](formats/mermaid.md), then [html.md](formats/html.md), swapped into canvas.md | Markdown. `html()` joins cards, charts, circles and diagrams for pictures, layouts and anything that moves: HTML and SVG over Oko's base stylesheet, grown with `add()` (inside `#id`, or replacing an element by id); a later `<style>` wins and animates | Oko for cards; the model, with Oko's classes and colours, inside `html()` |
+| `html` | [mermaid.md](formats/mermaid.md), then [html.md](formats/html.md), swapped into canvas.md | Markdown. `html()` joins cards, charts and diagrams for pictures, layouts and anything that moves, and `circle()` is dropped: HTML and SVG over Oko's base stylesheet, grown with `add()` (inside `#id`, or replacing an element by id); a later `<style>` wins and animates | Oko for cards; the model, with Oko's classes and colours, inside `html()` |
 
-Each format changes only its swap blocks; everything else is the same prompt. The `html` prompt is the `mermaid` prompt plus what html.md adds, kept under 600 tokens (498 on 24 November).
+Each format changes only its swap blocks; everything else is the same prompt. The `html` prompt is the `mermaid` prompt with html.md's blocks swapped in: it adds `html()` and drops `circle()`, and stays under 600 tokens more than Mermaid (473 on 24 November; 498 before `circle()` was dropped).
 
 ## Questions
 

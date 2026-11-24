@@ -47,24 +47,47 @@ svg :is(line,polyline):not([stroke]){stroke:var(--secondary)}
 .accent{font-weight:600}
 `;
 
-/** Removes anything active or external from model HTML: scripts, embeds, handlers, links, images, url(). */
+/** SVG elements that may point at another element of the same part, by `href="#id"` only. */
+const SAME_PART_REFS = new Set(['use', 'textpath', 'lineargradient', 'radialgradient', 'pattern', 'mpath', 'feimage']);
+const FRAGMENT = /^\s*#[\w:.-]+\s*$/;
+/** SVG animations, which could otherwise rewrite a link or a handler while the part plays. */
+const SMIL = new Set(['animate', 'animatemotion', 'animatetransform', 'set', 'discard']);
+
+/**
+ * Removes anything active or external from model HTML: scripts, embeds, forms, images, links,
+ * handlers, and every reference outside the part (url(), image-set(), href). What stays inside the
+ * part is kept: `<use href="#shape">`, `fill="url(#grad)"`, `clip-path="url(#under)"`.
+ *
+ *   <a href="https://x">Go</a>                           → Go
+ *   <use href="#shape"/>, <use href="https://x/a.svg#b"/>  → kept, href dropped
+ *   fill="url(https://x/p.svg#g)", image-set("https://x") → none
+ *   <animate attributeName="href" values="javascript:…">   → removed
+ */
 export function sanitizeHtml(html) {
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
   doc.querySelectorAll('script, iframe, object, embed, link, meta, img, image, video, audio, form, input, button, textarea, select, base, foreignObject').forEach((n) => n.remove());
+  doc.querySelectorAll('a').forEach((a) => a.replaceWith(...a.childNodes));
   doc.querySelectorAll('*').forEach((n) => {
+    const tag = n.localName.toLowerCase();
+    const animates = (n.getAttribute('attributeName') || '').toLowerCase();
+    if (SMIL.has(tag) && (animates.startsWith('on') || animates.endsWith('href'))) { n.remove(); return; }
     for (const a of [...n.attributes]) {
       const name = a.name.toLowerCase();
-      if (name.startsWith('on') || ['href', 'xlink:href', 'src', 'srcset', 'action', 'formaction'].includes(name)) n.removeAttribute(a.name);
-      else if (name === 'style') n.setAttribute('style', cssSafe(a.value));
+      if (name.startsWith('on') || ['src', 'srcset', 'action', 'formaction'].includes(name)) n.removeAttribute(a.name);
+      else if (name === 'href' || name === 'xlink:href') {
+        if (!(SAME_PART_REFS.has(tag) && FRAGMENT.test(a.value))) n.removeAttribute(a.name);
+      } else if (/url\(|src\(|image-set\(/i.test(a.value)) n.setAttribute(a.name, cssSafe(a.value));
     }
   });
   doc.querySelectorAll('style').forEach((s) => { s.textContent = cssSafe(s.textContent); });
   return doc.body.innerHTML;
 }
 
-/** CSS without imports or external urls; url(#id) for SVG gradients and markers is kept. */
+/** CSS (or an attribute value) without imports or outside resources; url(#id) for SVG gradients, clips and markers is kept. */
 function cssSafe(css) {
-  return css.replace(/@import[^;]*;?/gi, '').replace(/url\(\s*(['"]?)(?!#)[^)]*\)/gi, 'none');
+  return css.replace(/@import[^;]*;?/gi, '')
+    .replace(/(?:url|\bsrc)\(\s*(['"]?)(?!#)[^)]*\)/gi, 'none')
+    .replace(/(?:-webkit-)?image-set\((?:[^()]|\([^()]*\))*\)/gi, 'none');
 }
 
 /**

@@ -100,7 +100,7 @@
     },
     "circle": {
       "role": "part",
-      "formats": ["canvas", "html-words", "mermaid", "mermaid-html", "html"],
+      "formats": ["canvas", "html-words", "mermaid", "mermaid-html"],
       "args": {
         "on": {"type": "canvas", "required": true},
         "id": {"type": "id"},

@@ -1,6 +1,6 @@
 # HTML parts
 
-The format where a canvas can also hold HTML the model writes. It is the mermaid format with each `<!-- swap:NAME -->` block below swapped in on top (spec.json patches `mermaid.md`, then this file): `html()` joins cards, charts, circles and diagrams, for pictures, layouts and anything that moves; `add()` grows it per beat, and a later `<style>` changes what's drawn, which Oko animates. Everything else is the mermaid prompt unchanged, so the two differ only by what this file adds. Keep that under 600 tokens. `run.py` refuses to build the prompt if this file swaps a block canvas.md doesn't mark.
+The format where a canvas can also hold HTML the model writes. It is the mermaid format with each `<!-- swap:NAME -->` block below swapped in on top (spec.json patches `mermaid.md`, then this file): `html()` joins cards, charts and diagrams, for pictures, layouts and anything that moves, and `circle()` is dropped (no answer used it; `html()` draws circles in SVG); `add()` grows it per beat, and a later `<style>` changes what's drawn, which Oko animates. Everything else is the mermaid prompt unchanged, so the two differ only by what this file adds. Keep that under 600 tokens. `run.py` refuses to build the prompt if this file swaps a block canvas.md doesn't mark.
 
 <!-- swap:build -->
 **When to build:** Quick fact, yes/no or one-line answer → say it, no canvas. Explaining → a canvas (mode 3). Only pointing at what's on screen → screen marks. Requested code, table, or equation → Markdown in your answer (shown beside user, unspoken). On a canvas: steps/notes/comparisons → cards (`keep: true` to keep); numbers over time/categories → `chart` (given/fetched data only—never invent numbers); anything with connections (flows, sequences between parties, trees, timelines with dependencies, mind maps, states, tables and keys) → `diagram`; pictures, custom layouts, and anything that moves or changes step by step → `html`; separate items → several canvases linked by arrows.
@@ -30,3 +30,11 @@ ring(at: "sun.pic:#you", label: "You")
 ```
 ````
 <!-- /swap:more -->
+
+<!-- swap:parts -->
+- **Parts:** `canvas(id,title,w?,keep?)`; `chart(on,id?,x?,y?,w?,h?,kind:"bar"|"line",title?,unit?,rows)` (CSV; header for multi-series); `text(on?,x,y,text,align?,class?)` (canvas line or screen pill/`plain`); `line(on?,y?,points?,from?,to?,label?,class?)` (chart level, polyline `[x1,y1,...]`, or segment); `arrow(from,to,label?,class?)` (`[x,y]` or `"canvas.part[:target]"`); `dot(on?,x,y,label?)`.
+<!-- /swap:parts -->
+
+<!-- swap:classes -->
+- **Closed `class` list:** Text `title`, `small`, `mono`, `bold`; Colour `muted`, `accent`, `success`, `warning`, `danger`; Cards `outline`, `plain`; Lines/arrows `dashed`, `dotted`, `smooth`; Screen text `pill` (default), `plain`.
+<!-- /swap:classes -->
