@@ -1,0 +1,335 @@
+import AppKit
+import QuartzCore
+import WebKit
+
+/// Where the page says everything landed. Rects are page points from the web view's top-left.
+struct CanvasLayout: Decodable, Equatable, Sendable {
+    struct Part: Decodable, Equatable, Sendable {
+        let id: String?
+        let kind: String
+        let x, y, w, h: Double
+    }
+
+    struct ElementID: Decodable, Equatable, Sendable {
+        let part: String?
+        let id: String
+        let x, y, w, h: Double
+    }
+
+    struct Canvas: Decodable, Equatable, Sendable {
+        let id: String
+        let x, y, w, h: Double
+        let parts: [Part]
+        let ids: [ElementID]
+        var rect: CGRect { CGRect(x: x, y: y, width: w, height: h) }
+    }
+
+    struct Issue: Decodable, Equatable, Sendable {
+        let index: String?
+        let message: String
+    }
+
+    let seq: Int
+    let width: Double
+    let height: Double
+    let canvases: [Canvas]
+    let issues: [Issue]
+}
+
+/// What `okoCanvas.apply` returns for one statement.
+struct CanvasApplied: Decodable, Sendable {
+    let seq: Int
+    let ms: Double
+    let issues: [String]
+}
+
+/// A canvas column drawn by the JS renderer (Design/present/canvas/native.js) in a locked-down
+/// WKWebView. Swift sends statements and reads back where everything landed:
+///
+///   apply(statement) ── callAsyncJavaScript, "oko-canvas" world ──► okoCanvas.apply
+///   page ── postMessage("oko") ──► ready · layout · painted · blocked · library
+///
+/// The lockdown follows Design/present/canvas/README.md ("In native Oko"):
+///   - the page's own JavaScript is off; the renderer and its libraries run as user scripts in
+///     their own content world, so nothing the model writes can run as script
+///   - a content rule list blocks every load except the app's own page, styles and fonts
+///   - the page's content security policy, sent as a header and repeated in the page, allows only those
+///   - a non-persistent data store; the page can't navigate, open windows or go full screen
+/// Mermaid (2.5 MB) is injected the first time a diagram asks for it unless `eager` names it.
+@MainActor
+final class CanvasWebView: NSObject {
+    struct Lockdown: Sendable {
+        var pageScripts = false
+        var ruleList = true
+        var policy = true
+
+        static let full = Lockdown()
+        static let open = Lockdown(pageScripts: true, ruleList: false, policy: false)
+    }
+
+    enum Failure: Error {
+        case missing(String)
+        case navigation(String)
+        case timeout(String)
+        case unexpected(String)
+    }
+
+    /// The policy the page carries in its meta tag too (Design/present/canvas/native.html).
+    static let policy = "default-src 'none'; style-src oko-canvas: 'unsafe-inline'; font-src oko-canvas:; base-uri 'none'; form-action 'none'"
+
+    /// Blocks every load, then lets the app's own page, styles and fonts through.
+    static let rules = """
+    [
+      {"trigger": {"url-filter": ".*"}, "action": {"type": "block"}},
+      {"trigger": {"url-filter": "^oko-canvas://app/", "resource-type": ["document", "style-sheet", "font"]},
+       "action": {"type": "ignore-previous-rules"}}
+    ]
+    """
+
+    let webView: WKWebView
+    let files: CanvasAppFiles
+    let world = WKContentWorld.world(name: "oko-canvas")
+    let lockdown: Lockdown
+
+    /// Navigations and window opens the page attempted; all are refused after the first load.
+    private(set) var refusedNavigations: [String] = []
+    private(set) var blocked: [(uri: String, directive: String)] = []
+    private(set) var latestLayout: CanvasLayout?
+    private(set) var paintedAt: [Int: CFTimeInterval] = [:]
+    private(set) var libraryInjections: [(name: String, seconds: Double)] = []
+    private(set) var webContentTerminations = 0
+    var onLayout: ((CanvasLayout) -> Void)?
+
+    private var libraries: [String: String] = [:]
+    private var loaded = false
+    private var loadContinuation: CheckedContinuation<Void, Error>?
+    private var started = false
+
+    /// Compiling the rule list is the one asynchronous step of setting up; it is cached per process.
+    private static var compiledRules: WKContentRuleList?
+    private(set) static var ruleCompileSeconds: Double?
+
+    private init(webView: WKWebView, files: CanvasAppFiles, lockdown: Lockdown) {
+        self.webView = webView
+        self.files = files
+        self.lockdown = lockdown
+        super.init()
+    }
+
+    /// A web view with the renderer and the vendored libraries from `build` (bundle.mjs output).
+    static func make(repository: URL, build: URL, lockdown: Lockdown = .full, eager: Set<String> = ["marked", "katex"]) async throws -> CanvasWebView {
+        func read(_ name: String) throws -> String {
+            let url = build.appendingPathComponent(name)
+            guard let text = try? String(contentsOf: url, encoding: .utf8) else { throw Failure.missing(url.path) }
+            return text
+        }
+        let renderer = try read("renderer.js")
+        let vendor = [
+            "marked": try read("vendor/marked.umd.js"),
+            "katex": try read("vendor/katex.min.js"),
+            "mermaid": try read("vendor/mermaid.min.js"),
+        ]
+
+        let files = CanvasAppFiles(repository: repository, build: build, policy: lockdown.policy ? policy : nil)
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        configuration.setURLSchemeHandler(files, forURLScheme: CanvasAppFiles.scheme)
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = lockdown.pageScripts
+        configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
+        configuration.preferences.isElementFullscreenEnabled = false
+        configuration.preferences.isFraudulentWebsiteWarningEnabled = false
+        configuration.mediaTypesRequiringUserActionForPlayback = .all
+        if lockdown.ruleList { configuration.userContentController.add(try await compiledRuleList()) }
+
+        let world = WKContentWorld.world(name: "oko-canvas")
+        for name in ["marked", "katex", "mermaid"] where eager.contains(name) {
+            configuration.userContentController.addUserScript(WKUserScript(source: vendor[name]!, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: world))
+        }
+        configuration.userContentController.addUserScript(WKUserScript(source: renderer, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: world))
+
+        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 480, height: 400), configuration: configuration)
+        webView.setValue(false, forKey: "drawsBackground")
+        webView.underPageBackgroundColor = .clear
+        webView.allowsMagnification = false
+        webView.allowsBackForwardNavigationGestures = false
+        webView.allowsLinkPreview = false
+
+        let canvas = CanvasWebView(webView: webView, files: files, lockdown: lockdown)
+        canvas.libraries = vendor.filter { !eager.contains($0.key) }
+        let handler = MessageHandler(owner: canvas)
+        configuration.userContentController.add(handler, contentWorld: world, name: "oko")
+        webView.navigationDelegate = canvas
+        webView.uiDelegate = canvas
+        return canvas
+    }
+
+    private static func compiledRuleList() async throws -> WKContentRuleList {
+        if let compiledRules { return compiledRules }
+        let start = CACurrentMediaTime()
+        let store = WKContentRuleListStore(url: FileManager.default.temporaryDirectory.appendingPathComponent("oko-canvas-rules-\(ProcessInfo.processInfo.processIdentifier)", isDirectory: true))
+        guard let list = try await store?.compileContentRuleList(forIdentifier: "oko-canvas", encodedContentRuleList: rules) else {
+            throw Failure.unexpected("content rule list did not compile")
+        }
+        ruleCompileSeconds = CACurrentMediaTime() - start
+        compiledRules = list
+        return list
+    }
+
+    // MARK: - Driving the page
+
+    /// Loads the page; returns once its user scripts have run.
+    func load(timeout: Double = 10) async throws {
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask { @MainActor in
+                try await withCheckedThrowingContinuation { continuation in
+                    self.loadContinuation = continuation
+                    self.webView.load(URLRequest(url: CanvasAppFiles.page))
+                }
+            }
+            group.addTask {
+                try await Task.sleep(for: .seconds(timeout))
+                throw Failure.timeout("page load")
+            }
+            try await group.next()
+            group.cancelAll()
+        }
+    }
+
+    /// Starts the renderer: fonts, Markdown and math. Returns which libraries loaded.
+    @discardableResult
+    func start(spec: Any, format: String = "html", theme: String = "light", maxHeight: Double = 4000, settle: String = "measure") async throws -> [String: Bool] {
+        let options: [String: Any] = ["spec": spec, "format": format, "theme": theme, "maxHeight": maxHeight, "settle": settle]
+        let result = try await call("return await okoCanvas.start(options)", ["options": options])
+        started = true
+        return (result as? [String: Bool]) ?? [:]
+    }
+
+    func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied {
+        let result = try await call("return okoCanvas.apply(raw, { index, beat })", ["raw": raw, "index": index, "beat": beat])
+        return try Self.decode(CanvasApplied.self, from: result)
+    }
+
+    /// A name's rect in page points, or nil when it doesn't resolve.
+    func resolve(_ name: String) async throws -> CGRect? {
+        guard let r = try await call("return okoCanvas.resolve(name)", ["name": name]) as? [String: Double],
+              let x = r["x"], let y = r["y"], let w = r["w"], let h = r["h"] else { return nil }
+        return CGRect(x: x, y: y, width: w, height: h)
+    }
+
+    func reset() async throws {
+        _ = try await call("okoCanvas.reset()", [:])
+    }
+
+    /// Runs JavaScript in the renderer's world; for probes and measurements.
+    func call(_ body: String, _ arguments: [String: Any]) async throws -> Any? {
+        try await webView.callAsyncJavaScript(body, arguments: arguments, in: nil, contentWorld: world)
+    }
+
+    /// Waits until render `seq` has been painted; returns when Swift heard so.
+    func painted(_ seq: Int, timeout: Double = 10) async throws -> CFTimeInterval {
+        let deadline = CACurrentMediaTime() + timeout
+        while CACurrentMediaTime() < deadline {
+            if let t = paintedAt.filter({ $0.key >= seq }).map(\.value).min() { return t }
+            try await Task.sleep(for: .milliseconds(2))
+        }
+        throw Failure.timeout("painted \(seq)")
+    }
+
+    var webContentPID: pid_t? {
+        guard webView.responds(to: NSSelectorFromString("_webProcessIdentifier")) else { return nil }
+        let pid = (webView.value(forKey: "_webProcessIdentifier") as? NSNumber)?.int32Value ?? 0
+        return pid > 0 ? pid : nil
+    }
+
+    func close() {
+        webView.stopLoading()
+        webView.configuration.userContentController.removeAllScriptMessageHandlers()
+        webView.configuration.userContentController.removeAllUserScripts()
+        webView.navigationDelegate = nil
+        webView.uiDelegate = nil
+        webView.removeFromSuperview()
+    }
+
+    // MARK: - Messages from the page
+
+    fileprivate func receive(_ body: Any) {
+        guard let message = body as? [String: Any], let type = message["type"] as? String else { return }
+        switch type {
+        case "painted":
+            if let seq = (message["seq"] as? NSNumber)?.intValue { paintedAt[seq] = CACurrentMediaTime() }
+        case "layout":
+            guard let layout = try? Self.decode(CanvasLayout.self, from: body) else { return }
+            latestLayout = layout
+            onLayout?(layout)
+        case "blocked":
+            blocked.append((uri: message["uri"] as? String ?? "", directive: message["directive"] as? String ?? ""))
+        case "library":
+            if let name = message["name"] as? String { Task { await inject(name) } }
+        default:
+            break
+        }
+    }
+
+    private func inject(_ name: String) async {
+        let start = CACurrentMediaTime()
+        if let source = libraries[name] {
+            _ = try? await webView.evaluateJavaScript(source, in: nil, contentWorld: world)
+            libraries[name] = nil
+            libraryInjections.append((name: name, seconds: CACurrentMediaTime() - start))
+        }
+        _ = try? await call("__okoLibraryLoaded(name)", ["name": name])
+    }
+
+    static func decode<T: Decodable>(_ type: T.Type, from value: Any?) throws -> T {
+        guard let value, JSONSerialization.isValidJSONObject(value) else { throw Failure.unexpected("not JSON: \(String(describing: value))") }
+        return try JSONDecoder().decode(type, from: JSONSerialization.data(withJSONObject: value))
+    }
+}
+
+extension CanvasWebView: WKNavigationDelegate, WKUIDelegate {
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+        let url = navigationAction.request.url
+        if !loaded, navigationAction.targetFrame?.isMainFrame == true, url == CanvasAppFiles.page { return .allow }
+        refusedNavigations.append(url?.absoluteString ?? "(no url)")
+        return .cancel
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        loaded = true
+        loadContinuation?.resume()
+        loadContinuation = nil
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) {
+        loadContinuation?.resume(throwing: Failure.navigation(error.localizedDescription))
+        loadContinuation = nil
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
+        loadContinuation?.resume(throwing: Failure.navigation(error.localizedDescription))
+        loadContinuation = nil
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        webContentTerminations += 1
+    }
+
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        refusedNavigations.append("window: \(navigationAction.request.url?.absoluteString ?? "(no url)")")
+        return nil
+    }
+}
+
+/// Holds its owner weakly: the user content controller keeps its handlers alive.
+private final class MessageHandler: NSObject, WKScriptMessageHandler {
+    weak var owner: CanvasWebView?
+
+    init(owner: CanvasWebView) {
+        self.owner = owner
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        owner?.receive(message.body)
+    }
+}

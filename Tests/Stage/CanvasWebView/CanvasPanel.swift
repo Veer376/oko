@@ -1,0 +1,84 @@
+import AppKit
+import WebKit
+
+/// The panel a canvas column stands in: borderless, transparent, and never key or main, so the app
+/// the user works in keeps the keyboard. It holds the web view, sizes itself to the column the page
+/// reports, and turns page points into screen points for marks.
+///
+///   page point (top-left of the web view) ──► AppKit screen point (bottom-left origin)
+///   (x, y)                                     (frame.minX + x, frame.maxY − y)
+@MainActor
+final class CanvasPanel: NSPanel {
+    /// How a click beside the canvases, but inside the panel's frame, reaches the window underneath.
+    enum PassThrough: String, Codable, Sendable {
+        /// AppKit's default, never setting ignoresMouseEvents: the window server lets clicks on fully
+        /// transparent pixels through.
+        case transparentPixels
+        /// The panel ignores the mouse unless the pointer is over a canvas the page reported.
+        case outsideCanvases
+    }
+
+    override var canBecomeKey: Bool { false }
+    override var canBecomeMain: Bool { false }
+
+    let webView: WKWebView
+    let passThrough: PassThrough
+    private var canvases: [CGRect] = []
+    private var monitors: [Any] = []
+
+    init(webView: WKWebView, passThrough: PassThrough = .transparentPixels) {
+        self.webView = webView
+        self.passThrough = passThrough
+        super.init(contentRect: NSRect(x: 0, y: 0, width: 480, height: 400),
+                   styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = false // the page draws each canvas's shadow
+        level = .floating
+        isFloatingPanel = true
+        hidesOnDeactivate = false
+        becomesKeyOnlyIfNeeded = true
+        isReleasedWhenClosed = false
+        animationBehavior = .none
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
+        webView.autoresizingMask = [.width, .height]
+        contentView = webView
+        if passThrough == .outsideCanvases {
+            ignoresMouseEvents = true
+            let follow: (NSEvent) -> Void = { [weak self] _ in self?.followPointer() }
+            if let global = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: follow) { monitors.append(global) }
+            if let local = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: { follow($0); return $0 }) { monitors.append(local) }
+        }
+    }
+
+    /// Puts the column's top-left at `topLeft` (AppKit screen points) at the page's reported size.
+    func place(topLeft: CGPoint, size: CGSize) {
+        setFrame(NSRect(x: topLeft.x, y: topLeft.y - size.height, width: size.width, height: size.height), display: true)
+        followPointer()
+    }
+
+    /// The canvases' rects in page points, from the latest layout report.
+    func setCanvases(_ rects: [CGRect]) {
+        canvases = rects
+        followPointer()
+    }
+
+    func screenRect(forPage rect: CGRect) -> CGRect {
+        CGRect(x: frame.minX + rect.minX, y: frame.maxY - rect.maxY, width: rect.width, height: rect.height)
+    }
+
+    func pagePoint(forScreen point: CGPoint) -> CGPoint {
+        CGPoint(x: point.x - frame.minX, y: frame.maxY - point.y)
+    }
+
+    func stopFollowingPointer() {
+        monitors.forEach(NSEvent.removeMonitor)
+        monitors = []
+    }
+
+    private func followPointer() {
+        guard passThrough == .outsideCanvases else { return }
+        let over = canvases.contains { screenRect(forPage: $0).contains(NSEvent.mouseLocation) }
+        if ignoresMouseEvents == over { ignoresMouseEvents = !over }
+    }
+}

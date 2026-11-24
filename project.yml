@@ -137,6 +137,8 @@ targets:
           - "**/test_*.py"
           - "**/__init__.py"
           - CommandProbe
+          # A standalone fixture app, compiled by scripts/test-integration.sh native-canvas.
+          - CanvasWorkWindow
           # Stable links from managed documentation; compile the feature-owned targets once.
           - ComposerInsertTests.swift
     dependencies:
