@@ -41,4 +41,8 @@ Before it ships:
 - Bundle Mermaid, marked and KaTeX; they load from jsDelivr today.
 - Block every load from outside the app bundle in WebKit itself (a content security policy and a content rule list), run the renderer with page scripts off, and keep no website data. The sanitizer in `html.js` is the second layer, not the only one.
 - Check every change in WebKit, not only Chromium. Shape morphing with CSS `d: path()`, for one, works in Chromium and not in WebKit.
-- Keep one web view warm per turn so the first canvas isn't slow, and close it when idle.
+- Keep one web view warm so the first canvas isn't slow. A closed web view's process outlived it by at least 30 s ([the proof](../../../evaluations/canvas-webview-proof-2026-11-24/REPORT.md)), so check what holds it before relying on closing it when idle.
+- Let clicks beside a canvas through on purpose: a transparent web view's empty margin takes clicks unless the panel ignores the mouse away from its canvases.
+- When a transition settles, only measure again. `native.js` does; the viewer's full re-render makes animated `add()`s jump in WebKit.
+
+`native.js` is the web view's side of this, `native.html` its page, and `bundle.mjs` packs both, with the vendored libraries, into what the web view injects (`build/canvas-web/`). `scripts/test-integration.sh native-canvas` measures it.

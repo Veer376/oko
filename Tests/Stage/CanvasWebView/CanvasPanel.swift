@@ -76,9 +76,10 @@ final class CanvasPanel: NSPanel {
         monitors = []
     }
 
-    private func followPointer() {
+    /// Sets whether the panel takes the mouse for a pointer at `location` (the real pointer by default).
+    func followPointer(at location: CGPoint = NSEvent.mouseLocation) {
         guard passThrough == .outsideCanvases else { return }
-        let over = canvases.contains { screenRect(forPage: $0).contains(NSEvent.mouseLocation) }
+        let over = canvases.contains { screenRect(forPage: $0).contains(location) }
         if ignoresMouseEvents == over { ignoresMouseEvents = !over }
     }
 }

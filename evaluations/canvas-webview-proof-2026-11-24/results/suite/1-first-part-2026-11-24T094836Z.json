@@ -1,0 +1,141 @@
+{
+  "cold" : {
+    "firstPartJsMs" : 7,
+    "firstPartPaintedMs" : 260.7,
+    "pageLoadedMs" : 220.7,
+    "phaseUptimes" : {
+      "firstPartPainted" : 533059.770298875,
+      "panelShown" : 533059.583731375,
+      "start" : 533059.5064732083,
+      "webViewMade" : 533059.5733316251
+    },
+    "rendererReadyMs" : 225.2,
+    "ruleListCompileMs" : 2.6,
+    "webKitProcessesAfter" : [
+      "com.apple.WebKit.Networking",
+      "com.apple.WebKit.WebContent",
+      "com.apple.WebKit.GPU"
+    ],
+    "webKitProcessesBefore" : 0,
+    "webViewMadeMs" : 66.8
+  },
+  "displayHz" : 60,
+  "focus" : {
+    "hostActive" : false,
+    "hostEvents" : [
+
+    ],
+    "workWindowFrontmost" : true,
+    "workWindowLog" : [
+
+    ],
+    "workWindowLosses" : [
+
+    ]
+  },
+  "lowPowerMode" : false,
+  "mermaidInjectionMs" : [
+    61.9
+  ],
+  "newWebViewSameWebContent" : [
+    false,
+    false,
+    false
+  ],
+  "newWebViewWarmProcess" : {
+    "max" : 131,
+    "median" : 123.7,
+    "min" : 120.2,
+    "n" : 3
+  },
+  "recordedSlack" : [
+    {
+      "canvasToFirstPartMs" : 2018,
+      "firstPart" : "chart",
+      "firstStatementToFirstPartMs" : 2495,
+      "task" : "08"
+    },
+    {
+      "canvasToFirstPartMs" : 6254,
+      "firstPart" : "html",
+      "firstStatementToFirstPartMs" : 6690,
+      "task" : "21"
+    },
+    {
+      "canvasToFirstPartMs" : 9924,
+      "firstPart" : "html",
+      "firstStatementToFirstPartMs" : 10494,
+      "task" : "26"
+    },
+    {
+      "canvasToFirstPartMs" : 2752,
+      "firstPart" : "diagram",
+      "firstStatementToFirstPartMs" : 3123,
+      "task" : "47"
+    }
+  ],
+  "warm" : {
+    "08 chart" : {
+      "max" : 33.6,
+      "median" : 33.3,
+      "min" : 30.8,
+      "n" : 3
+    },
+    "21 html" : {
+      "max" : 31,
+      "median" : 26.7,
+      "min" : 25.1,
+      "n" : 3
+    },
+    "26 html" : {
+      "max" : 33.7,
+      "median" : 28.2,
+      "min" : 25.1,
+      "n" : 3
+    },
+    "33 card" : {
+      "max" : 34.8,
+      "median" : 31.2,
+      "min" : 29.7,
+      "n" : 3
+    },
+    "47 diagram" : {
+      "max" : 108.8,
+      "median" : 34.7,
+      "min" : 26.3,
+      "n" : 3
+    }
+  },
+  "warmJs" : {
+    "08 chart" : {
+      "max" : 4,
+      "median" : 3,
+      "min" : 3,
+      "n" : 3
+    },
+    "21 html" : {
+      "max" : 10,
+      "median" : 3,
+      "min" : 3,
+      "n" : 3
+    },
+    "26 html" : {
+      "max" : 10,
+      "median" : 4,
+      "min" : 3,
+      "n" : 3
+    },
+    "33 card" : {
+      "max" : 14,
+      "median" : 2,
+      "min" : 2,
+      "n" : 3
+    },
+    "47 diagram" : {
+      "max" : 6,
+      "median" : 4,
+      "min" : 3,
+      "n" : 3
+    }
+  }
+}

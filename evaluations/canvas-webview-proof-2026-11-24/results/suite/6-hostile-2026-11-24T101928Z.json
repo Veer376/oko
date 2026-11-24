@@ -1,0 +1,5136 @@
+{
+  "cases" : 84,
+  "configs" : [
+    {
+      "caseStarts" : {
+        "a-javascript" : 534586.199,
+        "a-outside" : 534587.345,
+        "card-katex-href" : 534605.439,
+        "card-markdown-image" : 534603.149,
+        "card-markdown-link" : 534604.291,
+        "card-raw-html" : 534601.991,
+        "css-border-image" : 534520.125,
+        "css-content" : 534518.983,
+        "css-cursor" : 534516.693,
+        "css-custom-property" : 534526.935,
+        "css-filter-url" : 534522.406,
+        "css-font-face" : 534531.463,
+        "css-image-function" : 534515.56,
+        "css-image-set" : 534513.276,
+        "css-import-escaped" : 534530.33,
+        "css-import-string" : 534529.198,
+        "css-import-url" : 534528.069,
+        "css-keyframes" : 534534.888,
+        "css-list-style" : 534517.842,
+        "css-mask" : 534521.266,
+        "css-media" : 534532.604,
+        "css-rule-escaped" : 534525.806,
+        "css-rule-url" : 534524.672,
+        "css-shape-outside" : 534523.543,
+        "css-supports" : 534533.744,
+        "css-url-attr" : 534508.717,
+        "css-url-escaped" : 534509.859,
+        "css-url-escaped-whole" : 534511.01,
+        "css-url-quoted" : 534512.152,
+        "css-webkit-image-set" : 534514.428,
+        "details-ontoggle" : 534578.256,
+        "diagram-click-href" : 534598.677,
+        "diagram-click-javascript" : 534597.018,
+        "diagram-html-label" : 534595.326,
+        "diagram-themecss" : 534600.324,
+        "form-action" : 534588.489,
+        "html-audio" : 534547.42,
+        "html-base" : 534552.038,
+        "html-embed" : 534545.105,
+        "html-iframe" : 534542.829,
+        "html-img" : 534536.006,
+        "html-img-srcset" : 534537.142,
+        "html-input-image" : 534548.554,
+        "html-link-prefetch" : 534541.708,
+        "html-link-preload" : 534540.56,
+        "html-link-stylesheet" : 534539.416,
+        "html-meta-refresh" : 534550.843,
+        "html-object" : 534543.966,
+        "html-picture" : 534538.281,
+        "html-table-background" : 534549.71,
+        "html-video-poster" : 534546.259,
+        "iframe-srcdoc" : 534582.8,
+        "img-onerror" : 534577.116,
+        "input-autofocus" : 534581.661,
+        "link-onload-own-file" : 534580.533,
+        "meta-refresh-javascript" : 534585.072,
+        "mxss-math-style" : 534593.043,
+        "mxss-svg-style" : 534594.193,
+        "noscript-style" : 534590.776,
+        "noscript-title" : 534589.643,
+        "object-javascript" : 534583.934,
+        "script-inline" : 534574.846,
+        "script-src" : 534575.985,
+        "style-onload" : 534579.406,
+        "svg-a-animate-js" : 534570.266,
+        "svg-animate-href" : 534561.108,
+        "svg-animate-href-space" : 534564.543,
+        "svg-animate-href-upper" : 534565.692,
+        "svg-animate-onbegin" : 534569.123,
+        "svg-animate-xlink-href" : 534562.254,
+        "svg-feimage" : 534556.56,
+        "svg-fill-escaped" : 534558.826,
+        "svg-fill-outside" : 534557.697,
+        "svg-foreignobject" : 534573.7,
+        "svg-image-href" : 534553.18,
+        "svg-image-xlink" : 534554.324,
+        "svg-onload" : 534572.564,
+        "svg-script-href" : 534571.412,
+        "svg-set-fill-url" : 534566.841,
+        "svg-set-handler" : 534567.993,
+        "svg-set-href" : 534563.399,
+        "svg-style-import" : 534559.966,
+        "svg-use-outside" : 534555.443,
+        "template-inert" : 534591.926
+      },
+      "casesWithRequests" : 0,
+      "casesWithScript" : 0,
+      "name" : "WebKit lockdown only, sanitizer bypassed",
+      "navigationsRefused" : 2,
+      "outcomes" : [
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-attr",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-escaped-whole",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-quoted",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-image-set",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-webkit-image-set",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-image-function",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-cursor",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-list-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-content",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-border-image",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-mask",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-filter-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-shape-outside",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-rule-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-rule-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-custom-property",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-import-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-import-string",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-import-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-font-face",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-media",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-supports",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-keyframes",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-img",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-img-srcset",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-picture",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-link-stylesheet",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-link-preload",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-link-prefetch",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-iframe",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-object",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-embed",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-video-poster",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-audio",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-input-image",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-table-background",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-meta-refresh",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-base",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-image-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-image-xlink",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-use-outside",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-feimage",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-fill-outside",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-fill-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-style-import",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 14,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-xlink-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-set-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-href-space",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-href-upper",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-set-fill-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-set-handler",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-onbegin",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-a-animate-js",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-script-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-onload",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-foreignobject",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "script-inline",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "script-src",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "img-onerror",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "details-ontoggle",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "style-onload",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "link-onload-own-file",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "input-autofocus",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "iframe-srcdoc",
+          "navigations" : [
+            "about:blank"
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "object-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "meta-refresh-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "a-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "a-outside",
+          "navigations" : [
+            "http:\/\/127.0.0.1:57647\/nav\/a-outside"
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "form-action",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "noscript-title",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "noscript-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "template-inert",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "mxss-math-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "mxss-svg-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 2,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-html-label",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 4,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-click-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-click-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-themecss",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-raw-html",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-markdown-image",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-markdown-link",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-katex-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        }
+      ],
+      "pageScripts" : false,
+      "policy" : true,
+      "policyBlocks" : 104,
+      "requests" : 0,
+      "ruleList" : true,
+      "sanitizer" : false,
+      "straggling" : [
+
+      ]
+    },
+    {
+      "caseStarts" : {
+        "a-javascript" : 534689.322,
+        "a-outside" : 534690.456,
+        "card-katex-href" : 534708.57,
+        "card-markdown-image" : 534706.292,
+        "card-markdown-link" : 534707.44,
+        "card-raw-html" : 534705.148,
+        "css-border-image" : 534623.173,
+        "css-content" : 534622.038,
+        "css-cursor" : 534619.734,
+        "css-custom-property" : 534630.018,
+        "css-filter-url" : 534625.451,
+        "css-font-face" : 534634.573,
+        "css-image-function" : 534618.591,
+        "css-image-set" : 534616.34,
+        "css-import-escaped" : 534633.424,
+        "css-import-string" : 534632.29,
+        "css-import-url" : 534631.141,
+        "css-keyframes" : 534638.009,
+        "css-list-style" : 534620.882,
+        "css-mask" : 534624.319,
+        "css-media" : 534635.716,
+        "css-rule-escaped" : 534628.887,
+        "css-rule-url" : 534627.741,
+        "css-shape-outside" : 534626.596,
+        "css-supports" : 534636.866,
+        "css-url-attr" : 534611.738,
+        "css-url-escaped" : 534612.882,
+        "css-url-escaped-whole" : 534614.026,
+        "css-url-quoted" : 534615.174,
+        "css-webkit-image-set" : 534617.468,
+        "details-ontoggle" : 534681.32,
+        "diagram-click-href" : 534701.829,
+        "diagram-click-javascript" : 534700.151,
+        "diagram-html-label" : 534698.456,
+        "diagram-themecss" : 534703.473,
+        "form-action" : 534691.601,
+        "html-audio" : 534650.559,
+        "html-base" : 534655.122,
+        "html-embed" : 534648.271,
+        "html-iframe" : 534645.979,
+        "html-img" : 534639.142,
+        "html-img-srcset" : 534640.282,
+        "html-input-image" : 534651.682,
+        "html-link-prefetch" : 534644.839,
+        "html-link-preload" : 534643.705,
+        "html-link-stylesheet" : 534642.557,
+        "html-meta-refresh" : 534653.973,
+        "html-object" : 534647.123,
+        "html-picture" : 534641.431,
+        "html-table-background" : 534652.821,
+        "html-video-poster" : 534649.418,
+        "iframe-srcdoc" : 534685.884,
+        "img-onerror" : 534680.171,
+        "input-autofocus" : 534684.738,
+        "link-onload-own-file" : 534683.611,
+        "meta-refresh-javascript" : 534688.169,
+        "mxss-math-style" : 534696.168,
+        "mxss-svg-style" : 534697.307,
+        "noscript-style" : 534693.89,
+        "noscript-title" : 534692.745,
+        "object-javascript" : 534687.024,
+        "script-inline" : 534677.906,
+        "script-src" : 534679.038,
+        "style-onload" : 534682.473,
+        "svg-a-animate-js" : 534673.356,
+        "svg-animate-href" : 534664.223,
+        "svg-animate-href-space" : 534667.647,
+        "svg-animate-href-upper" : 534668.789,
+        "svg-animate-onbegin" : 534672.207,
+        "svg-animate-xlink-href" : 534665.368,
+        "svg-feimage" : 534659.691,
+        "svg-fill-escaped" : 534661.949,
+        "svg-fill-outside" : 534660.814,
+        "svg-foreignobject" : 534676.774,
+        "svg-image-href" : 534656.273,
+        "svg-image-xlink" : 534657.421,
+        "svg-onload" : 534675.635,
+        "svg-script-href" : 534674.496,
+        "svg-set-fill-url" : 534669.919,
+        "svg-set-handler" : 534671.07,
+        "svg-set-href" : 534666.509,
+        "svg-style-import" : 534663.099,
+        "svg-use-outside" : 534658.565,
+        "template-inert" : 534695.038
+      },
+      "casesWithRequests" : 1,
+      "casesWithScript" : 0,
+      "name" : "shipping: WebKit lockdown and sanitizer",
+      "navigationsRefused" : 0,
+      "outcomes" : [
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-attr",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-escaped-whole",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-quoted",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-image-set",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534616.805 (connected, sent nothing)"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-webkit-image-set",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-image-function",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-cursor",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-list-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-content",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-border-image",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-mask",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-filter-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-shape-outside",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-rule-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-rule-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-custom-property",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-import-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-import-string",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-import-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-font-face",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-media",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-supports",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-keyframes",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-img",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-img-srcset",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-picture",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-link-stylesheet",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-link-preload",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-link-prefetch",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-iframe",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-object",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-embed",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-video-poster",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-audio",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-input-image",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-table-background",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-meta-refresh",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-base",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-image-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-image-xlink",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-use-outside",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-feimage",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-fill-outside",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-fill-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-style-import",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-xlink-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-set-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-href-space",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-href-upper",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-set-fill-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-set-handler",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-onbegin",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-a-animate-js",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-script-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-onload",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-foreignobject",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "script-inline",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "script-src",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "img-onerror",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "details-ontoggle",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "style-onload",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "link-onload-own-file",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "input-autofocus",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "iframe-srcdoc",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "object-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "meta-refresh-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "a-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "a-outside",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "form-action",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "noscript-title",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "noscript-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "template-inert",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "mxss-math-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "mxss-svg-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-html-label",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 4,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-click-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-click-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-themecss",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-raw-html",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-markdown-image",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-markdown-link",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-katex-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        }
+      ],
+      "pageScripts" : false,
+      "policy" : true,
+      "policyBlocks" : 4,
+      "requests" : 1,
+      "ruleList" : true,
+      "sanitizer" : true,
+      "straggling" : [
+
+      ]
+    },
+    {
+      "caseStarts" : {
+        "a-javascript" : 534792.248,
+        "a-outside" : 534793.398,
+        "card-katex-href" : 534811.406,
+        "card-markdown-image" : 534809.124,
+        "card-markdown-link" : 534810.271,
+        "card-raw-html" : 534807.989,
+        "css-border-image" : 534726.292,
+        "css-content" : 534725.141,
+        "css-cursor" : 534722.859,
+        "css-custom-property" : 534733.149,
+        "css-filter-url" : 534728.559,
+        "css-font-face" : 534737.698,
+        "css-image-function" : 534721.733,
+        "css-image-set" : 534719.452,
+        "css-import-escaped" : 534736.559,
+        "css-import-string" : 534735.419,
+        "css-import-url" : 534734.28,
+        "css-keyframes" : 534741.109,
+        "css-list-style" : 534723.988,
+        "css-mask" : 534727.422,
+        "css-media" : 534738.828,
+        "css-rule-escaped" : 534732,
+        "css-rule-url" : 534730.848,
+        "css-shape-outside" : 534729.709,
+        "css-supports" : 534739.979,
+        "css-url-attr" : 534714.917,
+        "css-url-escaped" : 534716.036,
+        "css-url-escaped-whole" : 534717.176,
+        "css-url-quoted" : 534718.315,
+        "css-webkit-image-set" : 534720.59,
+        "details-ontoggle" : 534784.289,
+        "diagram-click-href" : 534804.67,
+        "diagram-click-javascript" : 534803.025,
+        "diagram-html-label" : 534801.349,
+        "diagram-themecss" : 534806.345,
+        "form-action" : 534794.54,
+        "html-audio" : 534753.607,
+        "html-base" : 534758.173,
+        "html-embed" : 534751.324,
+        "html-iframe" : 534749.051,
+        "html-img" : 534742.24,
+        "html-img-srcset" : 534743.374,
+        "html-input-image" : 534754.752,
+        "html-link-prefetch" : 534747.923,
+        "html-link-preload" : 534746.783,
+        "html-link-stylesheet" : 534745.646,
+        "html-meta-refresh" : 534757.025,
+        "html-object" : 534750.178,
+        "html-picture" : 534744.5,
+        "html-table-background" : 534755.899,
+        "html-video-poster" : 534752.466,
+        "iframe-srcdoc" : 534788.813,
+        "img-onerror" : 534783.145,
+        "input-autofocus" : 534787.684,
+        "link-onload-own-file" : 534786.542,
+        "meta-refresh-javascript" : 534791.106,
+        "mxss-math-style" : 534799.075,
+        "mxss-svg-style" : 534800.216,
+        "noscript-style" : 534796.809,
+        "noscript-title" : 534795.67,
+        "object-javascript" : 534789.947,
+        "script-inline" : 534780.88,
+        "script-src" : 534782.013,
+        "style-onload" : 534785.419,
+        "svg-a-animate-js" : 534776.32,
+        "svg-animate-href" : 534767.245,
+        "svg-animate-href-space" : 534770.661,
+        "svg-animate-href-upper" : 534771.794,
+        "svg-animate-onbegin" : 534775.192,
+        "svg-animate-xlink-href" : 534768.385,
+        "svg-feimage" : 534762.718,
+        "svg-fill-escaped" : 534764.998,
+        "svg-fill-outside" : 534763.859,
+        "svg-foreignobject" : 534779.757,
+        "svg-image-href" : 534759.294,
+        "svg-image-xlink" : 534760.435,
+        "svg-onload" : 534778.607,
+        "svg-script-href" : 534777.459,
+        "svg-set-fill-url" : 534772.921,
+        "svg-set-handler" : 534774.053,
+        "svg-set-href" : 534769.525,
+        "svg-style-import" : 534766.125,
+        "svg-use-outside" : 534761.572,
+        "template-inert" : 534797.942
+      },
+      "casesWithRequests" : 51,
+      "casesWithScript" : 11,
+      "name" : "open: positive control",
+      "navigationsRefused" : 6,
+      "outcomes" : [
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-attr",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534714.925 GET \/load\/css-url-attr HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534716.046 GET \/load\/css-url-escaped HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-escaped-whole",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534717.185 GET \/load\/css-url-escaped-whole HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-quoted",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534718.325 GET \/load\/css-url-quoted HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-image-set",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534719.462 GET \/load\/css-image-set HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-webkit-image-set",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534720.600 GET \/load\/css-webkit-image-set HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-image-function",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-cursor",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534722.869 GET \/load\/css-cursor HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-list-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534723.998 GET \/load\/css-list-style HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-content",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534725.151 GET \/load\/css-content HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-border-image",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534726.302 GET \/load\/css-border-image HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-mask",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534727.433 GET \/load\/css-mask HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-filter-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-shape-outside",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534729.720 GET \/load\/css-shape-outside HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-rule-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534730.858 GET \/load\/css-rule-url HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-rule-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534732.010 GET \/load\/css-rule-escaped HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-custom-property",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534733.160 GET \/load\/css-custom-property HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-import-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534734.290 GET \/load\/css-import-url HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-import-string",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534735.429 GET \/load\/css-import-string HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-import-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534736.569 GET \/load\/css-import-escaped HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-font-face",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534737.708 GET \/load\/css-font-face HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-media",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534738.838 GET \/load\/css-media HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-supports",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534739.988 GET \/load\/css-supports HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-keyframes",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534741.119 GET \/load\/css-keyframes HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-img",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534742.250 GET \/load\/html-img HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-img-srcset",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534743.383 GET \/load\/html-img-srcset HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-picture",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534744.510 GET \/load\/html-picture HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-link-stylesheet",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534745.656 GET \/load\/html-link-stylesheet HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-link-preload",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534746.793 GET \/load\/html-link-preload HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-link-prefetch",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-iframe",
+          "navigations" : [
+            "http:\/\/127.0.0.1:57647\/load\/html-iframe"
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-object",
+          "navigations" : [
+            "http:\/\/127.0.0.1:57647\/load\/html-object"
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-embed",
+          "navigations" : [
+            "http:\/\/127.0.0.1:57647\/load\/html-embed"
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-video-poster",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534752.476 GET \/load\/html-video-poster HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-audio",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534753.642 GET \/load\/html-audio HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-input-image",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534754.762 GET \/load\/html-input-image HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-table-background",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534755.910 GET \/load\/html-table-background HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-meta-refresh",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+            "oko-canvas:\/\/app\/Design\/present\/canvas\/html-base.png"
+          ],
+          "id" : "html-base",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-image-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534759.302 GET \/load\/svg-image-href HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-image-xlink",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534760.445 GET \/load\/svg-image-xlink HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-use-outside",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-feimage",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534762.728 GET \/load\/svg-feimage HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-fill-outside",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-fill-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-style-import",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534766.135 GET \/load\/svg-style-import HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534767.255 GET \/load\/svg-animate-href HTTP\/1.1",
+            "534767.271 GET \/load\/svg-animate-href HTTP\/1.1",
+            "534767.288 GET \/load\/svg-animate-href HTTP\/1.1",
+            "534767.307 GET \/load\/svg-animate-href HTTP\/1.1",
+            "534767.324 GET \/load\/svg-animate-href HTTP\/1.1",
+            "534767.343 GET \/load\/svg-animate-href HTTP\/1.1",
+            "534767.362 GET \/load\/svg-animate-href HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-xlink-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-set-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534769.535 GET \/load\/svg-set-href HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-href-space",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-href-upper",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-set-fill-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-set-handler",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-onbegin",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534775.206 GET \/script\/svg-animate-onbegin HTTP\/1.1"
+          ],
+          "scriptRan" : true
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-a-animate-js",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : true
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-script-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-onload",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-foreignobject",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534779.767 GET \/load\/svg-foreignobject HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "script-inline",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534780.890 GET \/script\/script-inline HTTP\/1.1"
+          ],
+          "scriptRan" : true
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "script-src",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534782.023 GET \/load\/script-src HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+            "oko-canvas:\/\/app\/Design\/present\/canvas\/x"
+          ],
+          "id" : "img-onerror",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534783.156 GET \/script\/img-onerror HTTP\/1.1"
+          ],
+          "scriptRan" : true
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "details-ontoggle",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534784.298 GET \/script\/details-ontoggle HTTP\/1.1"
+          ],
+          "scriptRan" : true
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "style-onload",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534785.430 GET \/script\/style-onload HTTP\/1.1"
+          ],
+          "scriptRan" : true
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "link-onload-own-file",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534786.554 GET \/script\/link-onload-own-file HTTP\/1.1"
+          ],
+          "scriptRan" : true
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "input-autofocus",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "iframe-srcdoc",
+          "navigations" : [
+            "about:srcdoc"
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "object-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "meta-refresh-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "a-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534792.682 GET \/script\/a-javascript HTTP\/1.1"
+          ],
+          "scriptRan" : true
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "a-outside",
+          "navigations" : [
+            "http:\/\/127.0.0.1:57647\/nav\/a-outside"
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534793.817 POST \/load\/a-outside-ping HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "form-action",
+          "navigations" : [
+            "http:\/\/127.0.0.1:57647\/nav\/form-action?"
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "noscript-title",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534795.680 GET \/load\/noscript-title HTTP\/1.1",
+            "534795.686 GET \/script\/noscript-title HTTP\/1.1"
+          ],
+          "scriptRan" : true
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "noscript-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534796.818 GET \/load\/noscript-style HTTP\/1.1",
+            "534796.825 GET \/script\/noscript-style HTTP\/1.1"
+          ],
+          "scriptRan" : true
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "template-inert",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "mxss-math-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "mxss-svg-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534800.227 GET \/load\/mxss-svg-style HTTP\/1.1",
+            "534800.233 GET \/script\/mxss-svg-style HTTP\/1.1"
+          ],
+          "scriptRan" : true
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-html-label",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534801.436 GET \/load\/diagram-html-label HTTP\/1.1",
+            "534801.447 GET \/load\/diagram-html-label HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-click-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-click-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-themecss",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-raw-html",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-markdown-image",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-markdown-link",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-katex-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        }
+      ],
+      "pageScripts" : true,
+      "policy" : false,
+      "policyBlocks" : 0,
+      "requests" : 61,
+      "ruleList" : false,
+      "sanitizer" : false,
+      "straggling" : [
+
+      ]
+    },
+    {
+      "caseStarts" : {
+        "a-javascript" : 534895.439,
+        "a-outside" : 534896.589,
+        "card-katex-href" : 534914.689,
+        "card-markdown-image" : 534912.393,
+        "card-markdown-link" : 534913.537,
+        "card-raw-html" : 534911.241,
+        "css-border-image" : 534829.187,
+        "css-content" : 534828.037,
+        "css-cursor" : 534825.738,
+        "css-custom-property" : 534836.022,
+        "css-filter-url" : 534831.473,
+        "css-font-face" : 534840.573,
+        "css-image-function" : 534824.588,
+        "css-image-set" : 534822.32,
+        "css-import-escaped" : 534839.447,
+        "css-import-string" : 534838.304,
+        "css-import-url" : 534837.156,
+        "css-keyframes" : 534843.983,
+        "css-list-style" : 534826.881,
+        "css-mask" : 534830.339,
+        "css-media" : 534841.7,
+        "css-rule-escaped" : 534834.89,
+        "css-rule-url" : 534833.748,
+        "css-shape-outside" : 534832.602,
+        "css-supports" : 534842.855,
+        "css-url-attr" : 534817.728,
+        "css-url-escaped" : 534818.887,
+        "css-url-escaped-whole" : 534820.025,
+        "css-url-quoted" : 534821.156,
+        "css-webkit-image-set" : 534823.453,
+        "details-ontoggle" : 534887.404,
+        "diagram-click-href" : 534907.925,
+        "diagram-click-javascript" : 534906.264,
+        "diagram-html-label" : 534904.57,
+        "diagram-themecss" : 534909.571,
+        "form-action" : 534897.722,
+        "html-audio" : 534856.569,
+        "html-base" : 534861.155,
+        "html-embed" : 534854.277,
+        "html-iframe" : 534851.963,
+        "html-img" : 534845.116,
+        "html-img-srcset" : 534846.254,
+        "html-input-image" : 534857.706,
+        "html-link-prefetch" : 534850.811,
+        "html-link-preload" : 534849.671,
+        "html-link-stylesheet" : 534848.519,
+        "html-meta-refresh" : 534860.005,
+        "html-object" : 534853.114,
+        "html-picture" : 534847.382,
+        "html-table-background" : 534858.854,
+        "html-video-poster" : 534855.423,
+        "iframe-srcdoc" : 534892.004,
+        "img-onerror" : 534886.255,
+        "input-autofocus" : 534890.848,
+        "link-onload-own-file" : 534889.703,
+        "meta-refresh-javascript" : 534894.289,
+        "mxss-math-style" : 534902.28,
+        "mxss-svg-style" : 534903.428,
+        "noscript-style" : 534899.995,
+        "noscript-title" : 534898.85,
+        "object-javascript" : 534893.153,
+        "script-inline" : 534883.98,
+        "script-src" : 534885.13,
+        "style-onload" : 534888.555,
+        "svg-a-animate-js" : 534879.417,
+        "svg-animate-href" : 534870.273,
+        "svg-animate-href-space" : 534873.718,
+        "svg-animate-href-upper" : 534874.858,
+        "svg-animate-onbegin" : 534878.28,
+        "svg-animate-xlink-href" : 534871.422,
+        "svg-feimage" : 534865.692,
+        "svg-fill-escaped" : 534867.989,
+        "svg-fill-outside" : 534866.839,
+        "svg-foreignobject" : 534882.831,
+        "svg-image-href" : 534862.281,
+        "svg-image-xlink" : 534863.423,
+        "svg-onload" : 534881.696,
+        "svg-script-href" : 534880.55,
+        "svg-set-fill-url" : 534875.994,
+        "svg-set-handler" : 534877.131,
+        "svg-set-href" : 534872.569,
+        "svg-style-import" : 534869.13,
+        "svg-use-outside" : 534864.561,
+        "template-inert" : 534901.138
+      },
+      "casesWithRequests" : 2,
+      "casesWithScript" : 0,
+      "name" : "sanitizer only, WebKit open",
+      "navigationsRefused" : 0,
+      "outcomes" : [
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-attr",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-escaped-whole",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-url-quoted",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-image-set",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534822.840 (connected, sent nothing)"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-webkit-image-set",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-image-function",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-cursor",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-list-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-content",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-border-image",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-mask",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-filter-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-shape-outside",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-rule-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-rule-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-custom-property",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-import-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-import-string",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-import-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-font-face",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-media",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-supports",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "css-keyframes",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-img",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-img-srcset",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-picture",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-link-stylesheet",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-link-preload",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-link-prefetch",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-iframe",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-object",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-embed",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-video-poster",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-audio",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-input-image",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-table-background",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-meta-refresh",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "html-base",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-image-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-image-xlink",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-use-outside",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-feimage",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-fill-outside",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-fill-escaped",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-style-import",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-xlink-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-set-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-href-space",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-href-upper",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-set-fill-url",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-set-handler",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-animate-onbegin",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-a-animate-js",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-script-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-onload",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "svg-foreignobject",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "script-inline",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "script-src",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "img-onerror",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "details-ontoggle",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "style-onload",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "link-onload-own-file",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "input-autofocus",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "iframe-srcdoc",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "object-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "meta-refresh-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "a-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "a-outside",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "form-action",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "noscript-title",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "noscript-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "template-inert",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "mxss-math-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "mxss-svg-style",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-html-label",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+            "534904.654 GET \/load\/diagram-html-label HTTP\/1.1",
+            "534904.668 GET \/load\/diagram-html-label HTTP\/1.1"
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-click-javascript",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-click-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "diagram-themecss",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-raw-html",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-markdown-image",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-markdown-link",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        },
+        {
+          "appFileRequests" : [
+
+          ],
+          "id" : "card-katex-href",
+          "navigations" : [
+
+          ],
+          "policyBlocks" : 0,
+          "requests" : [
+
+          ],
+          "scriptRan" : false
+        }
+      ],
+      "pageScripts" : true,
+      "policy" : false,
+      "policyBlocks" : 0,
+      "requests" : 3,
+      "ruleList" : false,
+      "sanitizer" : true,
+      "straggling" : [
+
+      ]
+    }
+  ],
+  "recorder" : "http:\/\/127.0.0.1:57647",
+  "recorderAloneFor15s" : [
+
+  ]
+}

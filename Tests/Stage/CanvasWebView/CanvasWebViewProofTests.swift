@@ -456,15 +456,15 @@ final class CanvasWebViewProofTests: XCTestCase {
 
     // MARK: - 5. Clicks on and beside the panel, and keys (real input, opt-in)
 
-    /// Waits OKO_CANVAS_PROOF_CLICK_WAIT seconds per pass for real clicks at the points it writes to
-    /// clicks-<mode>.json, then for typed keys. Synthetic events can't prove what the window server
-    /// routes, so someone (or computer use) clicks for real.
+    /// Asks the window server which window a mouse-down at each point would hit, then, when
+    /// OKO_CANVAS_PROOF_CLICK_WAIT is set, waits that long per pass for real clicks at the points it
+    /// writes to clicks-<mode>.json and for typed keys. Synthetic events can't prove what the window
+    /// server routes, so real clicks need a person (or computer use).
     func test5ClicksAndKeys() async throws {
         let wait = Double(ProcessInfo.processInfo.environment["OKO_CANVAS_PROOF_CLICK_WAIT"] ?? "") ?? 0
-        try XCTSkipIf(wait <= 0, "Set OKO_CANVAS_PROOF_CLICK_WAIT to click for real")
         let work = try XCTUnwrap(Self.work, "needs the work window")
         struct Target: Codable { let name: String; let expect: String; let x: Double; let y: Double; let topLeftX: Double; let topLeftY: Double }
-        struct Click: Encodable { let target: String; let expect: String; let reached: String }
+        struct Click: Encodable { let target: String; let expect: String; let hitTest: String; let reached: String }
         struct Pass: Encodable { let mode: String; let clicks: [Click]; let keysReachedWorkWindow: String; let focus: FocusReport }
         var passes: [Pass] = []
         for mode in [CanvasPanel.PassThrough.transparentPixels, .outsideCanvases] {
@@ -498,19 +498,31 @@ final class CanvasWebViewProofTests: XCTestCase {
             try ProofResults.save(encoder.encode(targets), as: "clicks-\(mode.rawValue).json")
             let deadline = CACurrentMediaTime() + wait
             let near = { (a: CGPoint, t: Target) in abs(a.x - t.x) < 6 && abs(a.y - t.y) < 6 }
+            // The window server's answer: the frontmost window a mouse-down at the point would hit.
+            let workWindows = Set(((CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]]) ?? [])
+                .filter { ($0[kCGWindowOwnerPID as String] as? Int32) == work.app.processIdentifier }
+                .compactMap { $0[kCGWindowNumber as String] as? Int })
+            var hits: [String] = []
+            for t in targets {
+                panel.followPointer(at: CGPoint(x: t.x, y: t.y))
+                try await Task.sleep(for: .milliseconds(150)) // the window server takes the change asynchronously
+                let number = NSWindow.windowNumber(at: CGPoint(x: t.x, y: t.y), belowWindowWithWindowNumber: 0)
+                hits.append(number == panel.windowNumber ? "panel" : workWindows.contains(number) ? "work window" : "other window \(number)")
+            }
+            panel.followPointer()
             var workClicks: [CGPoint] { work.events.filter { $0.uptime >= start && $0.name == "click" }.compactMap { e in
                 let v = e.detail.split(separator: " ").compactMap { Double($0) }
                 return v.count == 2 ? CGPoint(x: v[0], y: v[1]) : nil
             } }
-            while CACurrentMediaTime() < deadline, onPanel.points.count + workClicks.count < targets.count {
+            while wait > 0, CACurrentMediaTime() < deadline, onPanel.points.count + workClicks.count < targets.count {
                 try await Task.sleep(for: .milliseconds(100))
             }
             if let monitor { NSEvent.removeMonitor(monitor) }
-            let clicks = targets.map { t in
-                Click(target: t.name, expect: t.expect, reached: onPanel.points.contains { near($0, t) } ? "panel" : workClicks.contains { near($0, t) } ? "work window" : "nothing seen")
+            let clicks = zip(targets, hits).map { t, hit in
+                Click(target: t.name, expect: t.expect, hitTest: hit, reached: wait <= 0 ? "not clicked" : onPanel.points.contains { near($0, t) } ? "panel" : workClicks.contains { near($0, t) } ? "work window" : "nothing seen")
             }
             try ProofResults.save(Data("typing".utf8), as: "clicks-\(mode.rawValue).typing")
-            let typeDeadline = CACurrentMediaTime() + min(wait, 30)
+            let typeDeadline = CACurrentMediaTime() + min(max(wait, 0), 30)
             var keys: String { work.events.filter { $0.uptime >= start && $0.name == "key-down" }.map(\.detail).joined() }
             while CACurrentMediaTime() < typeDeadline, !keys.contains("oko") { try await Task.sleep(for: .milliseconds(100)) }
             let focus = focusReport(since: start)
