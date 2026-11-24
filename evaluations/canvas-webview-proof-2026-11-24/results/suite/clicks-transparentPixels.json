@@ -1,0 +1,34 @@
+[
+  {
+    "topLeftX" : 1017,
+    "name" : "canvas title bar",
+    "y" : 754,
+    "x" : 1017,
+    "topLeftY" : 78,
+    "expect" : "panel"
+  },
+  {
+    "topLeftX" : 774,
+    "name" : "panel margin left of the canvas",
+    "y" : 558,
+    "x" : 774,
+    "topLeftY" : 274,
+    "expect" : "work window"
+  },
+  {
+    "topLeftX" : 1017,
+    "name" : "panel margin below the canvas",
+    "y" : 335,
+    "x" : 1017,
+    "topLeftY" : 497,
+    "expect" : "work window"
+  },
+  {
+    "topLeftX" : 702,
+    "name" : "work window outside the panel",
+    "y" : 558,
+    "x" : 702,
+    "topLeftY" : 274,
+    "expect" : "work window"
+  }
+]

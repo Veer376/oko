@@ -6,8 +6,8 @@ cd "$root"
 
 mode="${1:-automated}"
 case "$mode" in
-  automated|all|native-ui|native-mic|native-speech|native-cua-driver|native-cua-script|native-cua-permission|native-cua-api|native-cua-model|local-stt|local-phonon) ;;
-  *) echo "Usage: scripts/test-integration.sh [automated|all|native-ui|native-mic|native-speech|native-cua-driver|native-cua-script|native-cua-permission|native-cua-api|native-cua-model|local-stt|local-phonon]" >&2; exit 2 ;;
+  automated|all|native-ui|native-mic|native-speech|native-cua-driver|native-cua-script|native-cua-permission|native-cua-api|native-cua-model|native-canvas|local-stt|local-phonon) ;;
+  *) echo "Usage: scripts/test-integration.sh [automated|all|native-ui|native-mic|native-speech|native-cua-driver|native-cua-script|native-cua-permission|native-cua-api|native-cua-model|native-canvas|local-stt|local-phonon]" >&2; exit 2 ;;
 esac
 
 command -v xcodegen >/dev/null || { echo "Install XcodeGen before running tests." >&2; exit 1; }
@@ -101,6 +101,13 @@ if [[ "$mode" != automated && "$mode" != all ]]; then
       suite=ComputerUseAppPermissionAcceptanceTests/testSignedAppAsksOnceForEachNativeOwner
       echo "Signed Oko host: two disposable background apps, two permission cards, read-only window captures."
       ;;
+    native-canvas)
+      [[ "${OKO_CANVAS_PROOF_RESULT:-}" == /* ]] || { echo "Supply an absolute OKO_CANVAS_PROOF_RESULT directory." >&2; exit 1; }
+      node Design/present/canvas/bundle.mjs
+      flag=OKO_RUN_CANVAS_WEB_PROOF
+      suite=CanvasWebViewProofTests
+      echo "Visible windows: a disposable work window and canvas panels; measures the canvas web view proof."
+      ;;
     local-stt)
       flag=COMPANION_RUN_LOCAL_STT_TEST
       suite=ParakeetTranscriberTests
@@ -143,6 +150,24 @@ if [[ "$mode" != automated && "$mode" != all ]]; then
     export OKO_CUA_PERMISSION_FIXTURE="$temporary.permission-window"
     xcrun swiftc ComputerUse/tests/PermissionWindow.swift -o "$OKO_CUA_PERMISSION_FIXTURE"
   fi
+  if [[ "$mode" == native-canvas ]]; then
+    # The disposable front app the canvas panel must never take focus from.
+    work="$derived/CanvasWorkWindow.app"
+    mkdir -p "$work/Contents/MacOS"
+    xcrun swiftc -O Tests/CanvasWorkWindow/main.swift -o "$work/Contents/MacOS/CanvasWorkWindow"
+    cat > "$work/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>dev.macvoicecompanion.canvas-work-window</string>
+<key>CFBundleExecutable</key><string>CanvasWorkWindow</string>
+<key>CFBundleName</key><string>CanvasWorkWindow</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+</dict></plist>
+PLIST
+    export OKO_CANVAS_WORK_WINDOW="$work"
+  fi
   python3 - "$original" "$temporary" "$flag" <<'PY'
 import plistlib
 import os
@@ -171,6 +196,11 @@ for configuration in plan["TestConfigurations"]:
             for key in ("OKO_CUA_PERMISSION_FIXTURE", "OKO_CUA_SCRIPT_RESULT"):
                 target["EnvironmentVariables"][key] = os.environ[key]
                 target["TestingEnvironmentVariables"][key] = os.environ[key]
+        if flag == "OKO_RUN_CANVAS_WEB_PROOF":
+            for key in ("OKO_CANVAS_PROOF_RESULT", "OKO_CANVAS_WORK_WINDOW", "OKO_CANVAS_PROOF_CLICK_WAIT", "OKO_CANVAS_PROOF_CASES"):
+                if key in os.environ:
+                    target["EnvironmentVariables"][key] = os.environ[key]
+                    target["TestingEnvironmentVariables"][key] = os.environ[key]
         model_root = os.environ.get("OKO_TEST_VOICE_MODELS")
         if model_root and flag in ("COMPANION_RUN_LOCAL_STT_TEST", "COMPANION_RUN_PHONON_TEST"):
             target["EnvironmentVariables"]["OKO_TEST_VOICE_MODELS"] = os.path.abspath(model_root)
@@ -187,7 +217,13 @@ PY
       "-only-testing:OkoTests/$suite/testFreshControllerFirstOpenShowsEmptyGreetingWithMountedSettings"
     )
   fi
+  if [[ "$mode" == native-canvas && -n "${OKO_CANVAS_PROOF_ONLY:-}" ]]; then
+    selectors=("-only-testing:OkoTests/$suite/$OKO_CANVAS_PROOF_ONLY")
+  fi
   timeouts=(-test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 120)
+  if [[ "$mode" == native-canvas ]]; then
+    timeouts=(-test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 900)
+  fi
   if [[ "$mode" == native-cua-model ]]; then
     timeouts=(-test-timeouts-enabled YES -default-test-execution-time-allowance 360 -maximum-test-execution-time-allowance 360)
   fi
@@ -199,7 +235,7 @@ PY
     -xctestrun "$temporary" -destination 'platform=macOS,arch=arm64' \
     -parallel-testing-enabled NO \
     "${timeouts[@]}" \
-    "${result[@]}" \
+    ${result[@]+"${result[@]}"} \
     "${selectors[@]}"
   if [[ "$mode" == native-cua-script || "$mode" == native-cua-permission || "$mode" == native-cua-api || "$mode" == native-cua-model ]]; then
     [[ -f "$OKO_CUA_SCRIPT_RESULT" ]] || { echo "No script result was written; a skipped test is not acceptance." >&2; exit 1; }

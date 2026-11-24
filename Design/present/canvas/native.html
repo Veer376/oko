@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- The page Oko's canvas web view loads. It holds no script: Oko injects the renderer (bundle.mjs)
+     into its own content world, and page scripts are off. The policy below lets the page load only
+     the app's own styles and fonts; Oko's content rule list and the html.js sanitizer stand behind it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src oko-canvas: 'unsafe-inline'; font-src oko-canvas:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<link rel="stylesheet" href="/Design/oko.css">
+<link rel="stylesheet" href="/Design/present/canvas/canvas.css">
+<link rel="stylesheet" href="/vendor/katex/katex.min.css">
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  /* The stage keeps the viewer's 1280-point width so its measurements stay at scale 1. */
+  .oko-stage.oko-native { height: auto; background: transparent; overflow: visible; }
+  .oko-native .oko-screen, .oko-native .oko-ink, .oko-native .oko-labels { display: none; }
+</style>
+</head>
+<body></body>
+</html>

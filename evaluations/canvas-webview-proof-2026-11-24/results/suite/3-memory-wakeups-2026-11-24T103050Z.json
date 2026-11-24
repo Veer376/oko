@@ -1,0 +1,334 @@
+{
+  "focus" : {
+    "hostActive" : false,
+    "hostEvents" : [
+
+    ],
+    "workWindowFrontmost" : true,
+    "workWindowLog" : [
+
+    ],
+    "workWindowLosses" : [
+
+    ]
+  },
+  "samples" : [
+    {
+      "allWebKitMB" : 0,
+      "hostMB" : 22.500961303710938,
+      "label" : "host only, before this test's web view",
+      "processes" : {
+
+      }
+    },
+    {
+      "allWebKitMB" : 35.314308166503906,
+      "hostMB" : 36.7823486328125,
+      "label" : "renderer loaded, no canvas",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 10.500595092773438,
+        "com.apple.WebKit.Networking 71197" : 4.484855651855469,
+        "com.apple.WebKit.WebContent 71196" : 20.328857421875
+      },
+      "webContentMB" : 20.328857421875
+    },
+    {
+      "allWebKitMB" : 43.28303527832031,
+      "hostMB" : 36.5635986328125,
+      "label" : "1 canvas (+08)",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 12.422470092773438,
+        "com.apple.WebKit.Networking 71197" : 4.422355651855469,
+        "com.apple.WebKit.WebContent 71196" : 26.438209533691406
+      },
+      "webContentMB" : 26.438209533691406
+    },
+    {
+      "allWebKitMB" : 52.1268310546875,
+      "hostMB" : 36.5948486328125,
+      "label" : "2 canvases (+21)",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 12.531867980957031,
+        "com.apple.WebKit.Networking 71197" : 4.422355651855469,
+        "com.apple.WebKit.WebContent 71196" : 35.172607421875
+      },
+      "webContentMB" : 35.172607421875
+    },
+    {
+      "allWebKitMB" : 50.3143310546875,
+      "hostMB" : 36.6573486328125,
+      "label" : "3 canvases (+26)",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 12.547492980957031,
+        "com.apple.WebKit.Networking 71197" : 4.422355651855469,
+        "com.apple.WebKit.WebContent 71196" : 33.344482421875
+      },
+      "webContentMB" : 33.344482421875
+    },
+    {
+      "allWebKitMB" : 82.98634338378906,
+      "hostMB" : 42.1104736328125,
+      "label" : "4 canvases (+47)",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 12.656890869140625,
+        "com.apple.WebKit.Networking 71197" : 4.484855651855469,
+        "com.apple.WebKit.WebContent 71196" : 65.84459686279297
+      },
+      "webContentMB" : 65.84459686279297
+    },
+    {
+      "allWebKitMB" : 85.09571838378906,
+      "hostMB" : 42.2667236328125,
+      "label" : "5 canvases (+51)",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 12.672515869140625,
+        "com.apple.WebKit.Networking 71197" : 4.484855651855469,
+        "com.apple.WebKit.WebContent 71196" : 67.93834686279297
+      },
+      "webContentMB" : 67.93834686279297
+    },
+    {
+      "allWebKitMB" : 89.17384338378906,
+      "hostMB" : 42.1729736328125,
+      "label" : "6 canvases (+13)",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 12.688140869140625,
+        "com.apple.WebKit.Networking 71197" : 4.484855651855469,
+        "com.apple.WebKit.WebContent 71196" : 72.00084686279297
+      },
+      "webContentMB" : 72.00084686279297
+    },
+    {
+      "allWebKitMB" : 104.22090148925781,
+      "hostMB" : 42.2667236328125,
+      "label" : "7 canvases (+23)",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 14.922538757324219,
+        "com.apple.WebKit.Networking 71197" : 4.484855651855469,
+        "com.apple.WebKit.WebContent 71196" : 84.81350708007812
+      },
+      "webContentMB" : 84.81350708007812
+    },
+    {
+      "allWebKitMB" : 96.6584243774414,
+      "hostMB" : 42.2510986328125,
+      "label" : "8 canvases (+33)",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 12.703788757324219,
+        "com.apple.WebKit.Networking 71197" : 4.484855651855469,
+        "com.apple.WebKit.WebContent 71196" : 79.46977996826172
+      },
+      "webContentMB" : 79.46977996826172
+    },
+    {
+      "allWebKitMB" : 114.924072265625,
+      "hostMB" : 42.3135986328125,
+      "label" : "9 canvases (+40)",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 12.750663757324219,
+        "com.apple.WebKit.Networking 71197" : 4.437980651855469,
+        "com.apple.WebKit.WebContent 71196" : 97.73542785644531
+      },
+      "webContentMB" : 97.73542785644531
+    },
+    {
+      "allWebKitMB" : 116.658447265625,
+      "hostMB" : 42.3135986328125,
+      "label" : "10 canvases (+43)",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 12.766288757324219,
+        "com.apple.WebKit.Networking 71197" : 4.437980651855469,
+        "com.apple.WebKit.WebContent 71196" : 99.45417785644531
+      },
+      "webContentMB" : 99.45417785644531
+    },
+    {
+      "allWebKitMB" : 111.799072265625,
+      "hostMB" : 42.2979736328125,
+      "label" : "ten canvases, settled",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 12.735038757324219,
+        "com.apple.WebKit.Networking 71197" : 4.422355651855469,
+        "com.apple.WebKit.WebContent 71196" : 94.64167785644531
+      },
+      "webContentMB" : 94.64167785644531
+    },
+    {
+      "allWebKitMB" : 110.2053451538086,
+      "hostMB" : 42.4385986328125,
+      "label" : "after reset (no canvases)",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 14.016311645507812,
+        "com.apple.WebKit.Networking 71197" : 5.297355651855469,
+        "com.apple.WebKit.WebContent 71196" : 90.89167785644531
+      },
+      "webContentMB" : 90.89167785644531
+    },
+    {
+      "allWebKitMB" : 110.0803451538086,
+      "hostMB" : 41.8604736328125,
+      "label" : "5 s after closing the web view and dropping it",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 13.875686645507812,
+        "com.apple.WebKit.Networking 71197" : 5.312980651855469,
+        "com.apple.WebKit.WebContent 71196" : 90.89167785644531
+      }
+    },
+    {
+      "allWebKitMB" : 118.9084701538086,
+      "hostMB" : 39.9698486328125,
+      "label" : "30 s after closing the web view",
+      "processes" : {
+        "com.apple.WebKit.GPU 71195" : 10.891311645507812,
+        "com.apple.WebKit.Networking 71197" : 5.297355651855469,
+        "com.apple.WebKit.WebContent 71196" : 102.71980285644531
+      }
+    }
+  ],
+  "windows" : [
+    {
+      "activity" : [
+        {
+          "cpuPercent" : 0.26598246799976555,
+          "idleWakeupsPerSecond" : 5.855684327432023,
+          "interruptWakeupsPerSecond" : 10.024137577468379,
+          "name" : "Oko",
+          "seconds" : 10.075679749948904
+        }
+      ],
+      "label" : "before this test's web view (WebKit processes from earlier tests may linger)"
+    },
+    {
+      "activity" : [
+        {
+          "cpuPercent" : 0.002120601326029837,
+          "idleWakeupsPerSecond" : 0,
+          "interruptWakeupsPerSecond" : 0.14951360700562813,
+          "name" : "com.apple.WebKit.Networking",
+          "seconds" : 20.06506337504834
+        },
+        {
+          "cpuPercent" : 0.026595563477276117,
+          "idleWakeupsPerSecond" : 1.3954603320525294,
+          "interruptWakeupsPerSecond" : 2.39221771209005,
+          "name" : "com.apple.WebKit.WebContent",
+          "seconds" : 20.06506337504834
+        },
+        {
+          "cpuPercent" : 0.003051323529639869,
+          "idleWakeupsPerSecond" : 0.34886508301313235,
+          "interruptWakeupsPerSecond" : 0.4485408210168844,
+          "name" : "com.apple.WebKit.GPU",
+          "seconds" : 20.06506337504834
+        },
+        {
+          "cpuPercent" : 0.254110211599953,
+          "idleWakeupsPerSecond" : 6.827788053257018,
+          "interruptWakeupsPerSecond" : 10.96433118041273,
+          "name" : "Oko",
+          "seconds" : 20.06506337504834
+        }
+      ],
+      "label" : "renderer loaded, no canvas"
+    },
+    {
+      "activity" : [
+        {
+          "cpuPercent" : 0,
+          "idleWakeupsPerSecond" : 0,
+          "interruptWakeupsPerSecond" : 0,
+          "name" : "com.apple.WebKit.Networking",
+          "seconds" : 20.07038654165808
+        },
+        {
+          "cpuPercent" : 0.009918842349488595,
+          "idleWakeupsPerSecond" : 0.4484218568147457,
+          "interruptWakeupsPerSecond" : 0.9466683643866854,
+          "name" : "com.apple.WebKit.WebContent",
+          "seconds" : 20.07038654165808
+        },
+        {
+          "cpuPercent" : 0.0020552668437342323,
+          "idleWakeupsPerSecond" : 0.29894790454316383,
+          "interruptWakeupsPerSecond" : 0.3487725553003578,
+          "name" : "com.apple.WebKit.GPU",
+          "seconds" : 20.07038654165808
+        },
+        {
+          "cpuPercent" : 0.2356502530158016,
+          "idleWakeupsPerSecond" : 6.2779059954064405,
+          "interruptWakeupsPerSecond" : 10.214053405224764,
+          "name" : "Oko",
+          "seconds" : 20.07038654165808
+        }
+      ],
+      "label" : "ten canvases on screen, idle"
+    },
+    {
+      "activity" : [
+        {
+          "cpuPercent" : 0,
+          "idleWakeupsPerSecond" : 0,
+          "interruptWakeupsPerSecond" : 0,
+          "name" : "com.apple.WebKit.Networking",
+          "seconds" : 10.084736916585825
+        },
+        {
+          "cpuPercent" : 0.04498216830895025,
+          "idleWakeupsPerSecond" : 1.5865560135421737,
+          "interruptWakeupsPerSecond" : 3.0739522762379616,
+          "name" : "com.apple.WebKit.WebContent",
+          "seconds" : 10.084736916585825
+        },
+        {
+          "cpuPercent" : 0.017388901807799426,
+          "idleWakeupsPerSecond" : 1.983195016927717,
+          "interruptWakeupsPerSecond" : 2.3798340203132606,
+          "name" : "com.apple.WebKit.GPU",
+          "seconds" : 10.084736916585825
+        },
+        {
+          "cpuPercent" : 0.2595994013845808,
+          "idleWakeupsPerSecond" : 7.833620316864483,
+          "interruptWakeupsPerSecond" : 10.610093340563287,
+          "name" : "Oko",
+          "seconds" : 10.084736916585825
+        }
+      ],
+      "label" : "ten canvases plus one infinite CSS animation"
+    },
+    {
+      "activity" : [
+        {
+          "cpuPercent" : 0.0005470479567249286,
+          "idleWakeupsPerSecond" : 0.09916277161176598,
+          "interruptWakeupsPerSecond" : 0.09916277161176598,
+          "name" : "com.apple.WebKit.Networking",
+          "seconds" : 10.084429708309472
+        },
+        {
+          "cpuPercent" : 0.09004847336599943,
+          "idleWakeupsPerSecond" : 3.9665108644706395,
+          "interruptWakeupsPerSecond" : 6.842231241211853,
+          "name" : "com.apple.WebKit.WebContent",
+          "seconds" : 10.084429708309472
+        },
+        {
+          "cpuPercent" : 0.032630749533496935,
+          "idleWakeupsPerSecond" : 2.1815809754588518,
+          "interruptWakeupsPerSecond" : 3.9665108644706395,
+          "name" : "com.apple.WebKit.GPU",
+          "seconds" : 10.084429708309472
+        },
+        {
+          "cpuPercent" : 0.24886013117153333,
+          "idleWakeupsPerSecond" : 8.428835587000108,
+          "interruptWakeupsPerSecond" : 12.296183679858983,
+          "name" : "Oko",
+          "seconds" : 10.084429708309472
+        }
+      ],
+      "label" : "after closing the web view"
+    }
+  ]
+}

@@ -1,0 +1,444 @@
+{
+  "answers" : [
+    {
+      "issues" : [
+
+      ],
+      "layout" : {
+        "gold" : [
+          "chart price @ 41,75 508×200",
+          "card downside @ 41,285 508×163"
+        ]
+      },
+      "marks" : [
+        {
+          "kind" : "ring",
+          "name" : "gold.price:Jul",
+          "normalized" : [
+            828.125,
+            194.23076923076925,
+            12.5,
+            19.230769230769234
+          ],
+          "pageRect" : [
+            378,
+            124.6,
+            16,
+            16
+          ],
+          "roundTripError" : 2.842170943040401e-14
+        }
+      ],
+      "steps" : [
+        {
+          "arrivedMs" : 0,
+          "issues" : [
+
+          ],
+          "route" : "speech",
+          "statement" : "say(\"Using the prices you shared, gold fell from"
+        },
+        {
+          "arrivedMs" : 496,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 17.1,
+          "route" : "canvas",
+          "statement" : "canvas(id: \"gold\", title: \"Gold since your July "
+        },
+        {
+          "arrivedMs" : 2524.6,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 39.4,
+          "route" : "canvas",
+          "statement" : "chart(on: \"gold\", id: \"price\", kind: \"line\", tit"
+        },
+        {
+          "arrivedMs" : 3364.5,
+          "issues" : [
+
+          ],
+          "route" : "speech",
+          "statement" : "say(\"If gold revisits March’s price, your total "
+        },
+        {
+          "arrivedMs" : 5689.3,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 24.3,
+          "route" : "canvas",
+          "statement" : "card(on: \"gold\", id: \"downside\", text: \"\"\" **Wha"
+        },
+        {
+          "arrivedMs" : 7240.6,
+          "issues" : [
+
+          ],
+          "route" : "mark",
+          "statement" : "ring(at: \"gold.price:Jul\", label: \"Your buy\")"
+        }
+      ],
+      "task" : "08"
+    },
+    {
+      "issues" : [
+
+      ],
+      "layout" : {
+        "atom" : [
+          "html picture @ 41,75 428×216",
+          "card center @ 41,301 428×61",
+          "card outside @ 41,372 428×61",
+          "#nucleus @ 220,160 44×24"
+        ]
+      },
+      "marks" : [
+        {
+          "kind" : "ring",
+          "name" : "atom.picture:#nucleus",
+          "normalized" : [
+            767.5,
+            237.50000000000003,
+            34.99999999999999,
+            29.447115384615383
+          ],
+          "pageRect" : [
+            220.4,
+            160.6,
+            44.8,
+            24.5
+          ],
+          "roundTripError" : 2.842170943040401e-14
+        }
+      ],
+      "steps" : [
+        {
+          "arrivedMs" : 0,
+          "issues" : [
+
+          ],
+          "route" : "speech",
+          "statement" : "say(\"An atom has a tiny, dense center called the"
+        },
+        {
+          "arrivedMs" : 461.6,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 25.7,
+          "route" : "canvas",
+          "statement" : "canvas(id: \"atom\", title: \"Anatomy of an atom\", "
+        },
+        {
+          "arrivedMs" : 6770.5,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 32.5,
+          "route" : "canvas",
+          "statement" : "html(on: \"atom\", id: \"picture\", text: \"\"\" <svg v"
+        },
+        {
+          "arrivedMs" : 7065.1,
+          "issues" : [
+
+          ],
+          "route" : "speech",
+          "statement" : "say(\"The nucleus holds positively charged proton"
+        },
+        {
+          "arrivedMs" : 7807.6,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 29.6,
+          "route" : "canvas",
+          "statement" : "card(on: \"atom\", id: \"center\", text: \"**Protons "
+        },
+        {
+          "arrivedMs" : 8327.3,
+          "issues" : [
+
+          ],
+          "route" : "speech",
+          "statement" : "say(\"Electrons have negative charge, and the clo"
+        },
+        {
+          "arrivedMs" : 9092,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 28.4,
+          "route" : "canvas",
+          "statement" : "card(on: \"atom\", id: \"outside\", text: \"**Electro"
+        },
+        {
+          "arrivedMs" : 10599.9,
+          "issues" : [
+
+          ],
+          "route" : "mark",
+          "statement" : "ring(at: \"atom.picture:#nucleus\", label: \"Nucleu"
+        }
+      ],
+      "task" : "21"
+    },
+    {
+      "issues" : [
+
+      ],
+      "layout" : {
+        "bell" : [
+          "html curve @ 41,75 508×227",
+          "#shape @ 62,88 465×145",
+          "#three @ 117,75 355×158",
+          "#two @ 176,75 237×158",
+          "#one @ 235,75 118×158",
+          "#range @ 41,276 508×20"
+        ]
+      },
+      "marks" : [
+        {
+          "kind" : "highlight",
+          "name" : "bell.curve:#range",
+          "normalized" : [
+            564.84375,
+            376.2019230769231,
+            396.875,
+            24.39903846153846
+          ],
+          "pageRect" : [
+            41,
+            276,
+            508,
+            20.3
+          ],
+          "roundTripError" : 0
+        }
+      ],
+      "steps" : [
+        {
+          "arrivedMs" : 0,
+          "issues" : [
+
+          ],
+          "route" : "speech",
+          "statement" : "say(\"The peak is the mean, or average. A standar"
+        },
+        {
+          "arrivedMs" : 589.5,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 8,
+          "route" : "canvas",
+          "statement" : "canvas(id: \"bell\", title: \"The 68–95–99.7 rule\","
+        },
+        {
+          "arrivedMs" : 10505.3,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 24.9,
+          "route" : "canvas",
+          "statement" : "html(on: \"bell\", id: \"curve\", text: \"\"\" <svg vie"
+        },
+        {
+          "arrivedMs" : 11022.3,
+          "issues" : [
+
+          ],
+          "route" : "speech",
+          "statement" : "say(\"For a normal distribution, about 68 percent"
+        },
+        {
+          "arrivedMs" : 11873.7,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 24,
+          "route" : "canvas",
+          "statement" : "add(to: \"bell.curve\", text: \"\"\"<style>#one{opaci"
+        },
+        {
+          "arrivedMs" : 12378.6,
+          "issues" : [
+
+          ],
+          "route" : "speech",
+          "statement" : "say(\"Go two steps out on each side, and you cove"
+        },
+        {
+          "arrivedMs" : 13489.6,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 25.1,
+          "route" : "canvas",
+          "statement" : "add(to: \"bell.curve\", text: \"\"\"<style>#two{opaci"
+        },
+        {
+          "arrivedMs" : 14117,
+          "issues" : [
+
+          ],
+          "route" : "speech",
+          "statement" : "say(\"Go three steps out and you cover about 99.7"
+        },
+        {
+          "arrivedMs" : 15432.4,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 32.1,
+          "route" : "canvas",
+          "statement" : "add(to: \"bell.curve\", text: \"\"\"<style>#three{opa"
+        },
+        {
+          "arrivedMs" : 16925,
+          "issues" : [
+
+          ],
+          "route" : "mark",
+          "statement" : "highlight(at: \"bell.curve:#range\")"
+        }
+      ],
+      "task" : "26"
+    },
+    {
+      "issues" : [
+
+      ],
+      "layout" : {
+        "sort" : [
+          "diagram split @ 41,75 588×277",
+          "card merge @ 41,362 588×263"
+        ]
+      },
+      "marks" : [
+        {
+          "kind" : "ring",
+          "name" : "sort.split:A",
+          "normalized" : [
+            695.546875,
+            141.94711538461527,
+            109.92187499999999,
+            45.31250000000001
+          ],
+          "pageRect" : [
+            288.3,
+            81.1,
+            140.7,
+            37.7
+          ],
+          "roundTripError" : 8.526512829121202e-14
+        }
+      ],
+      "steps" : [
+        {
+          "arrivedMs" : 0,
+          "issues" : [
+
+          ],
+          "route" : "speech",
+          "statement" : "say(\"First, split the list in half, then keep sp"
+        },
+        {
+          "arrivedMs" : 372.3,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 19.4,
+          "route" : "canvas",
+          "statement" : "canvas(id: \"sort\", title: \"Merge sort\", w: 620, "
+        },
+        {
+          "arrivedMs" : 3140,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 70,
+          "route" : "canvas",
+          "statement" : "diagram(on: \"sort\", id: \"split\", text: \"\"\" flowc"
+        },
+        {
+          "arrivedMs" : 3623.6,
+          "issues" : [
+
+          ],
+          "route" : "speech",
+          "statement" : "say(\"Now work back up. For example, 38 and 27 me"
+        },
+        {
+          "arrivedMs" : 5021.4,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 36.7,
+          "route" : "canvas",
+          "statement" : "card(on: \"sort\", id: \"merge\", text: \"\"\" **Merge "
+        },
+        {
+          "arrivedMs" : 5658.8,
+          "issues" : [
+
+          ],
+          "route" : "speech",
+          "statement" : "say(\"To merge two sorted lists, compare their fi"
+        },
+        {
+          "arrivedMs" : 6872.2,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 37,
+          "route" : "canvas",
+          "statement" : "add(to: \"sort.merge\", text: \"\"\"  **Merge each ha"
+        },
+        {
+          "arrivedMs" : 7674.6,
+          "issues" : [
+
+          ],
+          "route" : "speech",
+          "statement" : "say(\"In the final merge, 3 beats 9, then 9 beats"
+        },
+        {
+          "arrivedMs" : 8940.3,
+          "issues" : [
+
+          ],
+          "paintedAfterMs" : 35.4,
+          "route" : "canvas",
+          "statement" : "add(to: \"sort.merge\", text: \"\"\"  **Final merge**"
+        },
+        {
+          "arrivedMs" : 10421.8,
+          "issues" : [
+
+          ],
+          "route" : "mark",
+          "statement" : "ring(at: \"sort.split:A\", label: \"Start\")"
+        }
+      ],
+      "task" : "47"
+    }
+  ],
+  "focus" : {
+    "hostActive" : false,
+    "hostEvents" : [
+
+    ],
+    "workWindowFrontmost" : true,
+    "workWindowLog" : [
+
+    ],
+    "workWindowLosses" : [
+
+    ]
+  }
+}

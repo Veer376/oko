@@ -1,0 +1,293 @@
+{
+  "focus" : {
+    "hostActive" : false,
+    "hostEvents" : [
+
+    ],
+    "workWindowFrontmost" : true,
+    "workWindowLog" : [
+
+    ],
+    "workWindowLosses" : [
+
+    ]
+  },
+  "modes" : [
+    {
+      "adds" : [
+        {
+          "jsApplyMs" : 3,
+          "largestStepShare" : 0.07,
+          "nativeDropped" : 0,
+          "nativeFrames" : 55,
+          "pageDropped" : 0,
+          "pageFrames" : 56,
+          "pageIntervalMs" : {
+            "max" : 18,
+            "median" : 17,
+            "min" : 15,
+            "n" : 55
+          },
+          "pageLongestMs" : 18,
+          "statement" : "add(to: \"bubble.demo\", text: \"<style>#n2{transform:translate",
+          "tilesMoved" : [
+            0,
+            80,
+            0,
+            80
+          ]
+        },
+        {
+          "jsApplyMs" : 2,
+          "largestStepShare" : 0.124,
+          "nativeDropped" : 0,
+          "nativeFrames" : 54,
+          "pageDropped" : 1,
+          "pageFrames" : 55,
+          "pageIntervalMs" : {
+            "max" : 35,
+            "median" : 17,
+            "min" : 6,
+            "n" : 54
+          },
+          "pageLongestMs" : 35,
+          "statement" : "add(to: \"bubble.demo\", text: \"<style>#n3{transform:translate",
+          "tilesMoved" : [
+            0,
+            0,
+            80,
+            80
+          ]
+        },
+        {
+          "jsApplyMs" : 4,
+          "largestStepShare" : 0.07,
+          "nativeDropped" : 0,
+          "nativeFrames" : 55,
+          "pageDropped" : 0,
+          "pageFrames" : 56,
+          "pageIntervalMs" : {
+            "max" : 18,
+            "median" : 17,
+            "min" : 14,
+            "n" : 55
+          },
+          "pageLongestMs" : 18,
+          "statement" : "add(to: \"bubble.demo\", text: \"<style>#n4{transform:translate",
+          "tilesMoved" : [
+            80,
+            0,
+            0,
+            80
+          ]
+        },
+        {
+          "jsApplyMs" : 3,
+          "largestStepShare" : 0,
+          "nativeDropped" : 0,
+          "nativeFrames" : 55,
+          "pageDropped" : 0,
+          "pageFrames" : 56,
+          "pageIntervalMs" : {
+            "max" : 18,
+            "median" : 17,
+            "min" : 11,
+            "n" : 55
+          },
+          "pageLongestMs" : 18,
+          "statement" : "add(to: \"bubble.demo\", text: \"<style>#n2{border-color:var(--",
+          "tilesMoved" : [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "jsApplyMs" : 3,
+          "largestStepShare" : 0.074,
+          "nativeDropped" : 0,
+          "nativeFrames" : 55,
+          "pageDropped" : 0,
+          "pageFrames" : 56,
+          "pageIntervalMs" : {
+            "max" : 18,
+            "median" : 17,
+            "min" : 11,
+            "n" : 55
+          },
+          "pageLongestMs" : 18,
+          "statement" : "add(to: \"bubble.demo\", text: \"<style>#n3{transform:translate",
+          "tilesMoved" : [
+            80,
+            0,
+            80,
+            0
+          ]
+        },
+        {
+          "jsApplyMs" : 2,
+          "largestStepShare" : 0.07,
+          "nativeDropped" : 0,
+          "nativeFrames" : 55,
+          "pageDropped" : 0,
+          "pageFrames" : 56,
+          "pageIntervalMs" : {
+            "max" : 18,
+            "median" : 17,
+            "min" : 11,
+            "n" : 55
+          },
+          "pageLongestMs" : 18,
+          "statement" : "add(to: \"bubble.demo\", text: \"<style>#n1{transform:translate",
+          "tilesMoved" : [
+            80,
+            80,
+            0,
+            0
+          ]
+        }
+      ],
+      "refreshHz" : 60,
+      "settle" : "measure"
+    },
+    {
+      "adds" : [
+        {
+          "jsApplyMs" : 5,
+          "largestStepShare" : 0.216,
+          "nativeDropped" : 0,
+          "nativeFrames" : 55,
+          "pageDropped" : 1,
+          "pageFrames" : 56,
+          "pageIntervalMs" : {
+            "max" : 29,
+            "median" : 17,
+            "min" : 4,
+            "n" : 55
+          },
+          "pageLongestMs" : 29,
+          "statement" : "add(to: \"bubble.demo\", text: \"<style>#n2{transform:translate",
+          "tilesMoved" : [
+            0,
+            80,
+            0,
+            80
+          ]
+        },
+        {
+          "jsApplyMs" : 3,
+          "largestStepShare" : 0.245,
+          "nativeDropped" : 0,
+          "nativeFrames" : 55,
+          "pageDropped" : 0,
+          "pageFrames" : 56,
+          "pageIntervalMs" : {
+            "max" : 18,
+            "median" : 17,
+            "min" : 15,
+            "n" : 55
+          },
+          "pageLongestMs" : 18,
+          "statement" : "add(to: \"bubble.demo\", text: \"<style>#n3{transform:translate",
+          "tilesMoved" : [
+            0,
+            0,
+            80,
+            80
+          ]
+        },
+        {
+          "jsApplyMs" : 5,
+          "largestStepShare" : 0.216,
+          "nativeDropped" : 0,
+          "nativeFrames" : 55,
+          "pageDropped" : 1,
+          "pageFrames" : 55,
+          "pageIntervalMs" : {
+            "max" : 26,
+            "median" : 17,
+            "min" : 12,
+            "n" : 54
+          },
+          "pageLongestMs" : 26,
+          "statement" : "add(to: \"bubble.demo\", text: \"<style>#n4{transform:translate",
+          "tilesMoved" : [
+            80,
+            0,
+            0,
+            80
+          ]
+        },
+        {
+          "jsApplyMs" : 4,
+          "largestStepShare" : 0,
+          "nativeDropped" : 0,
+          "nativeFrames" : 55,
+          "pageDropped" : 0,
+          "pageFrames" : 56,
+          "pageIntervalMs" : {
+            "max" : 19,
+            "median" : 17,
+            "min" : 12,
+            "n" : 55
+          },
+          "pageLongestMs" : 19,
+          "statement" : "add(to: \"bubble.demo\", text: \"<style>#n2{border-color:var(--",
+          "tilesMoved" : [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "jsApplyMs" : 4,
+          "largestStepShare" : 0.216,
+          "nativeDropped" : 0,
+          "nativeFrames" : 55,
+          "pageDropped" : 0,
+          "pageFrames" : 55,
+          "pageIntervalMs" : {
+            "max" : 25,
+            "median" : 17,
+            "min" : 14,
+            "n" : 54
+          },
+          "pageLongestMs" : 25,
+          "statement" : "add(to: \"bubble.demo\", text: \"<style>#n3{transform:translate",
+          "tilesMoved" : [
+            80,
+            0,
+            80,
+            0
+          ]
+        },
+        {
+          "jsApplyMs" : 4,
+          "largestStepShare" : 0.245,
+          "nativeDropped" : 0,
+          "nativeFrames" : 54,
+          "pageDropped" : 0,
+          "pageFrames" : 55,
+          "pageIntervalMs" : {
+            "max" : 24,
+            "median" : 17,
+            "min" : 15,
+            "n" : 54
+          },
+          "pageLongestMs" : 24,
+          "statement" : "add(to: \"bubble.demo\", text: \"<style>#n1{transform:translate",
+          "tilesMoved" : [
+            80,
+            80,
+            0,
+            0
+          ]
+        }
+      ],
+      "refreshHz" : 60,
+      "settle" : "render"
+    }
+  ]
+}

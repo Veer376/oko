@@ -1,0 +1,88 @@
+[
+  {
+    "clicks" : [
+      {
+        "expect" : "panel",
+        "hitTest" : "panel",
+        "reached" : "not clicked",
+        "target" : "canvas title bar"
+      },
+      {
+        "expect" : "work window",
+        "hitTest" : "panel",
+        "reached" : "not clicked",
+        "target" : "panel margin left of the canvas"
+      },
+      {
+        "expect" : "work window",
+        "hitTest" : "panel",
+        "reached" : "not clicked",
+        "target" : "panel margin below the canvas"
+      },
+      {
+        "expect" : "work window",
+        "hitTest" : "work window",
+        "reached" : "not clicked",
+        "target" : "work window outside the panel"
+      }
+    ],
+    "focus" : {
+      "hostActive" : false,
+      "hostEvents" : [
+
+      ],
+      "workWindowFrontmost" : true,
+      "workWindowLog" : [
+
+      ],
+      "workWindowLosses" : [
+
+      ]
+    },
+    "keysReachedWorkWindow" : "",
+    "mode" : "transparentPixels"
+  },
+  {
+    "clicks" : [
+      {
+        "expect" : "panel",
+        "hitTest" : "panel",
+        "reached" : "not clicked",
+        "target" : "canvas title bar"
+      },
+      {
+        "expect" : "work window",
+        "hitTest" : "work window",
+        "reached" : "not clicked",
+        "target" : "panel margin left of the canvas"
+      },
+      {
+        "expect" : "work window",
+        "hitTest" : "work window",
+        "reached" : "not clicked",
+        "target" : "panel margin below the canvas"
+      },
+      {
+        "expect" : "work window",
+        "hitTest" : "work window",
+        "reached" : "not clicked",
+        "target" : "work window outside the panel"
+      }
+    ],
+    "focus" : {
+      "hostActive" : false,
+      "hostEvents" : [
+
+      ],
+      "workWindowFrontmost" : true,
+      "workWindowLog" : [
+
+      ],
+      "workWindowLosses" : [
+
+      ]
+    },
+    "keysReachedWorkWindow" : "",
+    "mode" : "outsideCanvases"
+  }
+]
