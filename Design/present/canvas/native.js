@@ -1,31 +1,30 @@
-// Draws canvases inside Oko's own web view. Oko (Swift) keeps the panel, its place on screen,
-// pacing with the voice and every screen mark; this page draws each canvas body with
-// Stage.buildCanvas, stands the canvases in one column, and tells Oko where each canvas, part and
-// #id landed. bundle.mjs packs it, with everything it imports, into one script that Oko runs in its
-// own content world while the page's own scripts are off.
+// Draws canvases inside Oko's own web view. Oko (Swift) keeps a full-screen click-through panel
+// sized to the display's visible frame, per-canvas native frosted backdrops, pacing with the voice,
+// and every screen mark; this page draws each canvas body with Stage.buildCanvas, lays out
+// unmoved canvases in a column beside the active work window, lets each canvas be moved,
+// collapsed/expanded, scrolled, or closed independently, and tells Oko where each canvas, part
+// and #id landed.
 //
-//   Oko ─ okoCanvas.start({ spec, format, theme, maxHeight }) ─► fonts and libraries, then 'ready'
-//   Oko ─ okoCanvas.apply(raw, { index, beat }) ─────────────────► Stage.apply, then render
-//   Oko ─ okoCanvas.resolve("bell.curve:#one") ──────────────────► { x, y, w, h } in page points, or null
-//   Oko ─ okoCanvas.reset() ──────────────────────────────────────► no canvases
+//   Oko ─ okoCanvas.start({ spec, format, theme, maxHeight, viewportWidth, viewportHeight, columnX })
+//   Oko ─ okoCanvas.apply(raw, { index, beat })
+//   Oko ─ okoCanvas.moveCanvas(id, x, y) / finishMove(id) / bringToFront(id) / toggleCollapse(id)
+//   Oko ─ okoCanvas.setViewport({ width, height, columnX })
+//   Oko ─ okoCanvas.resolve("bell.curve:#one")
+//   Oko ─ okoCanvas.reset()
 //
-//   Oko ◄ { type: 'ready', markdown, math }                          fonts and libraries are in
-//   Oko ◄ { type: 'layout', seq, width, height, canvases, issues }   after each render, and when a transition settles
-//   Oko ◄ { type: 'painted', seq }                                    the frame after render `seq` went out
-//   Oko ◄ { type: 'blocked', uri, directive }                         a load the content security policy refused
-//   Oko ◄ { type: 'dismiss', id }                                     user closed a canvas
-//   Oko ◄ { type: 'interact', kind, id? }                             user scrolled or collapsed/expanded a canvas
-//
-// Rects are page points from the web view's top-left. The column stands PAD in from the edges so
-// shadows fit, and Oko sizes its panel to width × height. Multiple canvases share maxHeight fairly
-// so a second canvas never truncates off the bottom of the screen; tall canvases scroll inside .oko-body.
+//   Oko ◄ { type: 'ready', markdown, math }
+//   Oko ◄ { type: 'layout', seq, width, height, canvases, issues }   canvases sorted bottom-to-top by zIndex
+//   Oko ◄ { type: 'painted', seq }
+//   Oko ◄ { type: 'blocked', uri, directive }
+//   Oko ◄ { type: 'dismiss', id }
+//   Oko ◄ { type: 'interact', kind, id? }
 import { Stage, fontsReady } from './render.js';
 import { ready } from './markdown.js';
 import { parseStatement, parseName } from './spec.js';
 
-const PAD = 24;  // around the column: room for a canvas's shadow
-const GAP = 12;  // between canvases, as in the viewer's column
-const BAR = 34;  // a canvas's title bar, as in render.js
+const PAD = 16;      // margin from screen edges
+const GAP = 12;      // vertical gap between stacked canvases in the auto-column
+const BAR = 34;      // a canvas's title bar, as in render.js
 const MIN_BODY = 64; // minimum visible body height when multiple tall canvases share the screen
 
 const post = (message) => globalThis.webkit?.messageHandlers?.oko?.postMessage(message);
@@ -60,34 +59,28 @@ function targetCanvasId(raw) {
   return { name, canvasId: null };
 }
 
-/**
- * The viewer's Stage with its two stand-ins for the native side replaced: canvases stand in one
- * column in the page instead of beside a mock window, and the ink layer becomes a layout report,
- * since Oko's pen draws the marks.
- */
 class NativeStage extends Stage {
   constructor(host, options) {
     super(host, options);
     this.root.classList.add('oko-native');
     this.seq = 0;
     this.maxHeight = Infinity;
+    this.viewportWidth = 1280;
+    this.viewportHeight = 800;
+    this.columnX = null; // page X for the auto-stacked column; null defaults to right edge
+    this.topZ = 1;
     this.dismissedIds = new Set();
     this.lastScrollNotify = 0;
-    // 'measure': a settled transition only re-measures where #ids came to rest. 'render' is the
-    // viewer's way, a full render, which rebuilds every canvas around the part mid-transition.
     this.settle = 'measure';
     const build = this.htmlParts.build.bind(this.htmlParts);
     this.htmlParts.build = (key, chunks, container, onSettle, options) =>
       build(key, chunks, container, () => (this.settle === 'render' ? onSettle() : this.report()), options);
 
     this.onCanvasClose = (id, section) => {
-      // Remove immediately from logical state and mark dismissed so in-flight statements
-      // from a still-streaming agent cannot resurrect a canvas the user just closed.
       this.dismissedIds.add(id);
       this.canvases.delete(id);
       this.canvasNodes.delete(id);
       post({ type: 'dismiss', id });
-      // Re-layout remaining canvases immediately so they expand into the freed space.
       if (this.canvases.size > 0) {
         this.placeCanvases();
         this.report();
@@ -99,20 +92,60 @@ class NativeStage extends Stage {
     };
 
     this.onCanvasMinimize = (id) => {
-      const c = this.canvases.get(id);
-      if (!c) return;
-      c.collapsed = !c.collapsed;
-      if (c.el) c.el.classList.toggle('is-collapsed', c.collapsed);
-      const cached = this.canvasNodes.get(id);
-      const minBtn = cached?.controlsEl?.querySelector('.oko-minimize');
-      if (minBtn) {
-        minBtn.textContent = c.collapsed ? '+' : '–';
-        minBtn.title = c.collapsed ? 'Expand' : 'Collapse';
-      }
-      this.placeCanvases();
-      this.report();
-      post({ type: 'interact', kind: 'minimize', id });
+      this.toggleCollapse(id);
     };
+  }
+
+  /** Collapses or expands a single canvas, re-measuring its true body height on expand. */
+  toggleCollapse(id) {
+    const c = this.canvases.get(id);
+    if (!c) return;
+    if (!c.collapsed) {
+      c.savedBodyH = c.bodyH || c.savedBodyH || 48;
+      c.collapsed = true;
+      if (c.el) c.el.classList.add('is-collapsed');
+    } else {
+      c.collapsed = false;
+      if (c.el) c.el.classList.remove('is-collapsed');
+      // Re-measure all parts while .oko-body is visible again so height is exact even if
+      // new parts streamed in or another canvas appeared while this one was collapsed.
+      this.buildCanvas(c);
+    }
+    const cached = this.canvasNodes.get(id);
+    const minBtn = cached?.controlsEl?.querySelector('.oko-minimize');
+    if (minBtn) {
+      minBtn.textContent = c.collapsed ? '+' : '–';
+      minBtn.title = c.collapsed ? 'Expand' : 'Collapse';
+    }
+    this.placeCanvases();
+    this.report();
+    post({ type: 'interact', kind: 'minimize', id });
+  }
+
+  /** Brings one canvas to the front of the z-stack without disturbing any other canvas's position. */
+  bringToFront(id) {
+    const c = this.canvases.get(id);
+    if (!c) return;
+    c.zIndex = ++this.topZ;
+    if (c.el) c.el.style.zIndex = String(c.zIndex);
+  }
+
+  /** Moves a single canvas independently to (x, y) in page points without touching other canvases. */
+  moveCanvas(id, x, y) {
+    const c = this.canvases.get(id);
+    if (!c || !c.el) return;
+    const w = c.w + 2;
+    const h = c.el.getBoundingClientRect().height || (c.collapsed ? BAR + 2 : BAR + 2 + c.bodyH);
+    const cx = Math.max(PAD, Math.min(x, Math.max(PAD, this.viewportWidth - w - PAD)));
+    const cy = Math.max(PAD, Math.min(y, Math.max(PAD, this.viewportHeight - h - PAD)));
+    c.userPos = { x: cx, y: cy };
+    c.x = cx;
+    c.y = cy;
+    if (!c.zIndex || c.zIndex < this.topZ) {
+      c.zIndex = ++this.topZ;
+      c.el.style.zIndex = String(c.zIndex);
+    }
+    Object.assign(c.el.style, { left: `${cx}px`, top: `${cy}px` });
   }
 
   /** Sets data-canvas-style on the stage root ('paper' or 'glass-paper'; removed for default glass). */
@@ -124,16 +157,15 @@ class NativeStage extends Stage {
   reset() {
     super.reset();
     if (this.dismissedIds) this.dismissedIds.clear();
+    this.topZ = 1;
   }
 
   apply(raw, meta = {}) {
     const { name, canvasId } = targetCanvasId(raw);
     if (canvasId && this.dismissedIds.has(canvasId)) {
       if (name === 'canvas') {
-        // An explicit new canvas() call with the same id re-opens it.
         this.dismissedIds.delete(canvasId);
       } else {
-        // Ignore streaming updates targeting a canvas the user already closed.
         return { call: null, issues: [], skip: true };
       }
     }
@@ -143,79 +175,108 @@ class NativeStage extends Stage {
   render(options) {
     this.seq++;
     super.render(options);
-    // A part animates in once; the next render shows it as it is.
     for (const c of this.canvases.values()) {
       c.fresh = false;
       for (const p of c.parts) p.fresh = false;
+      if (!c.zIndex) {
+        c.zIndex = ++this.topZ;
+        if (c.el) c.el.style.zIndex = String(c.zIndex);
+      }
     }
     const seq = this.seq;
     requestAnimationFrame(() => requestAnimationFrame(() => post({ type: 'painted', seq })));
   }
 
   /**
-   * Lays out all open canvases in one column within `this.maxHeight` using water-filling height
-   * allocation: short and collapsed canvases take their exact natural height, and tall canvases
-   * share the remaining vertical budget fairly so none ever truncates off the bottom of the screen.
+   * Lays out auto-column canvases within the available viewport height using water-filling
+   * allocation, while preserving each user-dragged canvas at its own independent (x, y).
    */
   placeCanvases() {
     const list = [...this.canvases.values()];
     if (!list.length) return;
-    const totalGaps = Math.max(0, list.length - 1) * GAP;
-    const budget = Number.isFinite(this.maxHeight) ? Math.max(BAR + 2, this.maxHeight - totalGaps) : Infinity;
 
-    const natural = new Map();
-    for (const c of list) {
-      natural.set(c.id, c.collapsed ? BAR + 2 : BAR + 2 + c.bodyH);
-    }
+    const availH = Number.isFinite(this.maxHeight)
+      ? Math.min(this.maxHeight, Math.max(160, this.viewportHeight - 2 * PAD))
+      : Math.max(160, this.viewportHeight - 2 * PAD);
 
-    const allocated = new Map();
-    const totalNatural = list.reduce((sum, c) => sum + natural.get(c.id), 0);
-    if (totalNatural <= budget) {
-      for (const c of list) allocated.set(c.id, natural.get(c.id));
-    } else {
-      let remaining = budget;
-      const expanded = [];
-      for (const c of list) {
-        if (c.collapsed) {
-          allocated.set(c.id, BAR + 2);
-          remaining -= BAR + 2;
-        } else {
-          expanded.push(c);
+    const column = list.filter((c) => !c.userPos);
+    const detached = list.filter((c) => !!c.userPos);
+
+    // 1. Place unmoved canvases in the auto-column with water-filling vertical budget.
+    if (column.length) {
+      const totalGaps = Math.max(0, column.length - 1) * GAP;
+      const budget = Math.max(BAR + 2, availH - totalGaps);
+      const natural = new Map();
+      for (const c of column) {
+        const bodyH = c.bodyH || c.savedBodyH || 48;
+        natural.set(c.id, c.collapsed ? BAR + 2 : BAR + 2 + bodyH);
+      }
+      const allocated = new Map();
+      const totalNatural = column.reduce((sum, c) => sum + natural.get(c.id), 0);
+      if (totalNatural <= budget) {
+        for (const c of column) allocated.set(c.id, natural.get(c.id));
+      } else {
+        let remaining = budget;
+        const expanded = [];
+        for (const c of column) {
+          if (c.collapsed) {
+            allocated.set(c.id, BAR + 2);
+            remaining -= BAR + 2;
+          } else {
+            expanded.push(c);
+          }
+        }
+        expanded.sort((a, b) => natural.get(a.id) - natural.get(b.id));
+        for (let i = 0; i < expanded.length; i++) {
+          const c = expanded[i];
+          const left = expanded.length - i;
+          const share = Math.max(BAR + 2 + MIN_BODY, Math.floor(remaining / left));
+          const h = Math.min(natural.get(c.id), share);
+          allocated.set(c.id, h);
+          remaining -= h;
         }
       }
-      // Water-fill shortest-first so small canvases stay unclipped and tall ones share the rest.
-      expanded.sort((a, b) => natural.get(a.id) - natural.get(b.id));
-      for (let i = 0; i < expanded.length; i++) {
-        const c = expanded[i];
-        const left = expanded.length - i;
-        const share = Math.max(BAR + 2 + MIN_BODY, Math.floor(remaining / left));
-        const h = Math.min(natural.get(c.id), share);
-        allocated.set(c.id, h);
-        remaining -= h;
+
+      let y = PAD;
+      for (const c of column) {
+        const w = c.w + 2;
+        const h = allocated.get(c.id) ?? (BAR + 2);
+        const defaultX = this.columnX !== null ? this.columnX : (this.viewportWidth - w - PAD);
+        const x = Math.max(PAD, Math.min(defaultX, Math.max(PAD, this.viewportWidth - w - PAD)));
+        c.x = x;
+        c.y = y;
+        Object.assign(c.el.style, { left: `${c.x}px`, top: `${c.y}px` });
+        c.body.style.height = c.collapsed ? '0px' : `${Math.max(0, h - BAR - 2)}px`;
+        this.attachScrollListener(c);
+        y += h + GAP;
       }
     }
 
-    let y = PAD;
-    for (const c of list) {
-      const h = allocated.get(c.id) ?? (BAR + 2);
-      c.x = PAD;
+    // 2. Keep each user-dragged canvas at its own independent (x, y), clamped inside the viewport.
+    for (const c of detached) {
+      const w = c.w + 2;
+      const bodyH = c.bodyH || c.savedBodyH || 48;
+      const h = c.collapsed ? BAR + 2 : Math.min(BAR + 2 + bodyH, availH);
+      const x = Math.max(PAD, Math.min(c.userPos.x, Math.max(PAD, this.viewportWidth - w - PAD)));
+      const y = Math.max(PAD, Math.min(c.userPos.y, Math.max(PAD, this.viewportHeight - h - PAD)));
+      c.userPos = { x, y };
+      c.x = x;
       c.y = y;
       Object.assign(c.el.style, { left: `${c.x}px`, top: `${c.y}px` });
-      if (c.collapsed) {
-        c.body.style.height = '0px';
-      } else {
-        c.body.style.height = `${Math.max(0, h - BAR - 2)}px`;
-      }
-      c.body.onscroll = () => {
-        this.report();
-        const now = performance.now();
-        if (now - this.lastScrollNotify > 250) {
-          this.lastScrollNotify = now;
-          post({ type: 'interact', kind: 'scroll', id: c.id });
-        }
-      };
-      y += h + GAP;
+      c.body.style.height = c.collapsed ? '0px' : `${Math.max(0, h - BAR - 2)}px`;
+      this.attachScrollListener(c);
     }
+  }
+
+  attachScrollListener(c) {
+    c.body.onscroll = () => {
+      this.report();
+      const now = performance.now();
+      if (now - this.lastScrollNotify > 250) {
+        this.lastScrollNotify = now;
+        post({ type: 'interact', kind: 'scroll', id: c.id });
+      }
+    };
   }
 
   drawInk() {
@@ -224,9 +285,13 @@ class NativeStage extends Stage {
 
   drawActions() {}
 
-  /** Where every canvas, part and #id is now, posted to Oko. */
+  /** Where every canvas, part and #id is now, sorted bottom-to-top by zIndex, posted to Oko. */
   report() {
-    const canvases = [...this.canvases.values()].filter((c) => c.el?.isConnected).map((c) => {
+    const ordered = [...this.canvases.values()]
+      .filter((c) => c.el?.isConnected)
+      .sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0));
+
+    const canvases = ordered.map((c) => {
       const b = c.el.getBoundingClientRect();
       const parts = c.collapsed ? [] : c.parts.filter((p) => p.rect && !p.drawing)
         .map((p) => ({ id: p.args.id ?? null, kind: p.kind, ...rect(this.toStage(c, p.rect)) }));
@@ -243,8 +308,8 @@ class NativeStage extends Stage {
       }
       return { id: c.id, ...rect({ x: b.left, y: b.top, w: b.width, h: b.height }), parts, ids };
     });
-    const width = Math.max(0, ...canvases.map((c) => c.x + c.w)) + PAD;
-    const height = Math.max(0, ...canvases.map((c) => c.y + c.h)) + PAD;
+    const width = Math.max(this.viewportWidth, ...canvases.map((c) => c.x + c.w + PAD));
+    const height = Math.max(this.viewportHeight, ...canvases.map((c) => c.y + c.h + PAD));
     const issues = [...this.issues, ...this.layoutIssues].map((i) => ({ index: i.index == null ? null : String(i.index), message: i.message }));
     post({ type: 'layout', seq: this.seq, width: tenth(width), height: tenth(height), canvases, issues });
   }
@@ -260,29 +325,65 @@ let stage = null;
 
 globalThis.okoCanvas = {
   /** Draws into the page body; resolves once fonts, Markdown and math are in. */
-  async start({ spec, format = 'canvas', theme = 'light', style = 'glass', maxHeight = Infinity, settle = 'measure' }) {
+  async start({
+    spec,
+    format = 'canvas',
+    theme = 'light',
+    style = 'glass',
+    maxHeight = Infinity,
+    viewportWidth = 1280,
+    viewportHeight = 800,
+    columnX = null,
+    settle = 'measure',
+  }) {
     document.addEventListener('securitypolicyviolation', (e) => post({ type: 'blocked', uri: e.blockedURI, directive: e.effectiveDirective }), true);
     stage = new NativeStage(document.body, { spec, format });
     stage.setTheme(theme);
     stage.setStyle(style);
     stage.maxHeight = maxHeight;
+    stage.viewportWidth = viewportWidth;
+    stage.viewportHeight = viewportHeight;
+    stage.columnX = columnX;
     stage.settle = settle;
     const [, libraries] = await Promise.all([fontsReady(), ready()]);
     post({ type: 'ready', ...libraries });
     return libraries;
   },
 
-  /** Updates open canvases immediately when the user changes Canvas style in Settings. */
   setStyle(style) {
     stage?.setStyle(style);
   },
 
-  /** Updates the vertical budget when the display or visible frame changes. */
-  setMaxHeight(maxHeight) {
+  setViewport({ width, height, columnX = null }) {
     if (!stage) return;
-    stage.maxHeight = maxHeight;
+    if (Number.isFinite(width) && width > 0) stage.viewportWidth = width;
+    if (Number.isFinite(height) && height > 0) {
+      stage.viewportHeight = height;
+      stage.maxHeight = Math.max(160, height - 2 * PAD);
+    }
+    stage.columnX = columnX;
     stage.placeCanvases();
     stage.report();
+  },
+
+  moveCanvas(id, x, y) {
+    stage?.moveCanvas(id, x, y);
+  },
+
+  finishMove(id) {
+    if (!stage) return;
+    if (id) stage.bringToFront(id);
+    stage.report();
+  },
+
+  bringToFront(id) {
+    if (!stage) return;
+    stage.bringToFront(id);
+    stage.report();
+  },
+
+  toggleCollapse(id) {
+    stage?.toggleCollapse(id);
   },
 
   /** One statement; returns its issues and how long it took to apply and render. */

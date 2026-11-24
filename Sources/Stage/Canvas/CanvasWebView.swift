@@ -213,8 +213,28 @@ final class CanvasWebView: NSObject {
 
     /// Starts the renderer: fonts, Markdown and math. Returns which libraries loaded.
     @discardableResult
-    func start(spec: Any, format: String = "html", theme: String = "light", style: CanvasStyle = .glass, maxHeight: Double = 4000, settle: String = "measure") async throws -> [String: Bool] {
-        let options: [String: Any] = ["spec": spec, "format": format, "theme": theme, "style": style.rawValue, "maxHeight": maxHeight, "settle": settle]
+    func start(
+        spec: Any,
+        format: String = "html",
+        theme: String = "light",
+        style: CanvasStyle = .glass,
+        maxHeight: Double = 4000,
+        viewportWidth: Double = 1280,
+        viewportHeight: Double = 800,
+        columnX: Double? = nil,
+        settle: String = "measure"
+    ) async throws -> [String: Bool] {
+        var options: [String: Any] = [
+            "spec": spec,
+            "format": format,
+            "theme": theme,
+            "style": style.rawValue,
+            "maxHeight": maxHeight,
+            "viewportWidth": viewportWidth,
+            "viewportHeight": viewportHeight,
+            "settle": settle,
+        ]
+        if let columnX { options["columnX"] = columnX }
         let result = try await call("return await okoCanvas.start(options)", ["options": options])
         started = true
         return (result as? [String: Bool]) ?? [:]
@@ -222,6 +242,28 @@ final class CanvasWebView: NSObject {
 
     func setStyle(_ style: CanvasStyle) async throws {
         _ = try await call("okoCanvas.setStyle(style)", ["style": style.rawValue])
+    }
+
+    func setViewport(width: Double, height: Double, columnX: Double?) async throws {
+        var payload: [String: Any] = ["width": width, "height": height]
+        if let columnX { payload["columnX"] = columnX }
+        _ = try await call("okoCanvas.setViewport(payload)", ["payload": payload])
+    }
+
+    func moveCanvas(id: String, x: Double, y: Double) {
+        webView.callAsyncJavaScript("okoCanvas.moveCanvas(id, x, y)", arguments: ["id": id, "x": x, "y": y], in: nil, in: world, completionHandler: nil)
+    }
+
+    func finishMove(id: String) {
+        webView.callAsyncJavaScript("okoCanvas.finishMove(id)", arguments: ["id": id], in: nil, in: world, completionHandler: nil)
+    }
+
+    func bringToFront(id: String) {
+        webView.callAsyncJavaScript("okoCanvas.bringToFront(id)", arguments: ["id": id], in: nil, in: world, completionHandler: nil)
+    }
+
+    func toggleCollapse(id: String) {
+        webView.callAsyncJavaScript("okoCanvas.toggleCollapse(id)", arguments: ["id": id], in: nil, in: world, completionHandler: nil)
     }
 
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied {

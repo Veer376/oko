@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <style>
   html, body { margin: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; }
-  /* The stage keeps the viewer's 1280-point width so its measurements stay at scale 1. */
-  .oko-stage.oko-native { height: auto; background: transparent; overflow: visible; }
+  /* Native stage fills the display's visible frame at 1:1 points so each canvas moves independently. */
+  .oko-stage.oko-native { width: 100%; height: 100%; background: transparent; overflow: visible; }
   .oko-native .oko-screen, .oko-native .oko-ink, .oko-native .oko-labels { display: none; }
   /* Native macOS frosted backdrop comes from per-canvas NSVisualEffectView behind WKWebView;
      keep glass ground crisp and legible so underlying desktop text never bleeds through. */

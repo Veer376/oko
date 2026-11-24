@@ -453,6 +453,10 @@ export class Stage {
     draw.setAttribute('width', W);
     Object.assign(c, { el: section, body, content, draw, rects: new Map(), boxes: [], _cached: cached });
 
+    // While collapsed (.oko-body is display: none), offsetWidth/offsetHeight are 0.
+    // Still build/update DOM nodes so streaming parts aren't lost, but preserve the last
+    // valid measured bodyH and re-measure when expanded.
+    const isHidden = !!c.collapsed;
     const seenParts = new Set();
     let bottom = 0;
     for (const p of c.parts) {
@@ -460,13 +464,18 @@ export class Stage {
       const partKey = `${p.kind}:${p.args.id ?? `#${p.index}`}`;
       seenParts.add(partKey);
       const node = this.buildPart(c, p, cached, partKey);
-      const r = this.positionPart(c, p, node, bottom, cached.parts.get(partKey));
-      p.rect = r;
-      p.node = node;
-      if (p.args.id) c.rects.set(p.args.id, p);
-      c.boxes.push(p);
-      bottom = Math.max(bottom, r.y + r.h);
-      if (r.x < -0.5 || r.x + r.w > W + 0.5 || r.y < -0.5) this.layoutIssues.push({ index: p.index, message: `${p.kind}${p.args.id ? ` "${p.args.id}"` : ''} runs off the canvas` });
+      if (!isHidden) {
+        const r = this.positionPart(c, p, node, bottom, cached.parts.get(partKey));
+        p.rect = r;
+        p.node = node;
+        if (p.args.id) c.rects.set(p.args.id, p);
+        c.boxes.push(p);
+        bottom = Math.max(bottom, r.y + r.h);
+        if (r.x < -0.5 || r.x + r.w > W + 0.5 || r.y < -0.5) this.layoutIssues.push({ index: p.index, message: `${p.kind}${p.args.id ? ` "${p.args.id}"` : ''} runs off the canvas` });
+      } else {
+        p.node = node;
+        if (p.args.id) c.rects.set(p.args.id, p);
+      }
     }
     for (const [partKey, prev] of [...cached.parts.entries()]) {
       if (seenParts.has(partKey)) continue;
@@ -477,10 +486,15 @@ export class Stage {
         prev.node.remove();
       }
     }
-    this.checkOverlaps(c);
-    c.bodyH = Math.max(bottom + MARGIN, 48);
-    content.style.height = `${c.bodyH}px`;
-    draw.setAttribute('height', c.bodyH);
+    if (!isHidden) {
+      this.checkOverlaps(c);
+      c.bodyH = Math.max(bottom + MARGIN, 48);
+      c.savedBodyH = c.bodyH;
+      content.style.height = `${c.bodyH}px`;
+      draw.setAttribute('height', c.bodyH);
+    } else if (!c.bodyH) {
+      c.bodyH = c.savedBodyH || 48;
+    }
   }
 
   drawingBottom(p) {
@@ -674,7 +688,7 @@ export class Stage {
       if (blocks.length === 1 && blocks[0].tagName === 'P' && node.textContent.trim().length <= 60) node.classList.add('is-centered');
     }
     // offsetWidth rounds down; a fitted card one fraction narrower than its text would wrap.
-    const scale = this.root.getBoundingClientRect().width / SCREEN.w || 1;
+    const scale = this.root.classList.contains('oko-native') ? 1 : (this.root.getBoundingClientRect().width / SCREEN.w || 1);
     const w = placed && a.w === undefined ? Math.ceil(node.getBoundingClientRect().width / scale + 0.5) : node.offsetWidth;
     if (placed && a.w === undefined) { s.width = `${w}px`; s.maxWidth = ''; }
     return { x, y, w, h: node.offsetHeight };
@@ -848,7 +862,7 @@ export class Stage {
 
   /** An element's rect inside a part, in canvas points. */
   rectIn(node, e) {
-    const scale = this.root.getBoundingClientRect().width / SCREEN.w || 1;
+    const scale = this.root.classList.contains('oko-native') ? 1 : (this.root.getBoundingClientRect().width / SCREEN.w || 1);
     const nb = node.getBoundingClientRect(), bb = e.getBoundingClientRect();
     return { x: (bb.left - nb.left) / scale, y: (bb.top - nb.top) / scale, w: bb.width / scale, h: bb.height / scale };
   }
@@ -863,7 +877,7 @@ export class Stage {
     if (!best) return null;
     // Prefer the whole shape a label sits in, so arrows meet its edge.
     const shape = best.closest('g.node, g.mindmap-node, g.actor, g.statediagram-state, g[id^="entity-"]') || best;
-    const scale = this.root.getBoundingClientRect().width / SCREEN.w || 1;
+    const scale = this.root.classList.contains('oko-native') ? 1 : (this.root.getBoundingClientRect().width / SCREEN.w || 1);
     const nb = node.getBoundingClientRect(), bb = shape.getBoundingClientRect();
     return { x: (bb.left - nb.left) / scale, y: (bb.top - nb.top) / scale, w: bb.width / scale, h: bb.height / scale };
   }

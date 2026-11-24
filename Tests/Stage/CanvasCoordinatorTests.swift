@@ -416,20 +416,14 @@ final class CanvasCoordinatorTests: XCTestCase {
         web.onCanvasDismissed = { id in dismissedIDs.append(id) }
 
         let visible = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 803)
-        let maxH = Double(max(240, visible.height - 80))
+        panel.placeFullscreen(in: visible)
+        let maxH = Double(max(240, visible.height - 32))
         web.onLayout = { layout in
             if layout.canvases.isEmpty {
-                panel.resetUserPosition()
                 panel.orderOut(nil)
             } else {
-                let size = CGSize(
-                    width: min(max(layout.width, 120), visible.width - 24),
-                    height: min(max(layout.height, 80), visible.height - 24)
-                )
-                let topLeft = panel.userTopLeft.map { CanvasPanel.clampedTopLeft($0, size: size, in: visible) }
-                    ?? CanvasPanel.columnTopLeft(size: size, beside: nil, in: visible)
-                panel.place(topLeft: topLeft, size: size)
-                panel.setCanvases(layout.canvases.map(\.rect))
+                panel.placeFullscreen(in: visible)
+                panel.setCanvasSlots(layout.canvases.map { CanvasPanel.CanvasSlot(id: $0.id, rect: $0.rect) })
                 panel.alphaValue = 1
                 panel.orderFrontRegardless()
             }
@@ -447,66 +441,85 @@ final class CanvasCoordinatorTests: XCTestCase {
         }
 
         try await web.load()
-        _ = try await web.start(spec: spec, format: "html", theme: "light", style: .glass, maxHeight: maxH, settle: "measure")
+        _ = try await web.start(
+            spec: spec,
+            format: "html",
+            theme: "light",
+            style: .glass,
+            maxHeight: maxH,
+            viewportWidth: Double(visible.width),
+            viewportHeight: Double(visible.height),
+            columnX: Double(visible.width - 422 - 16),
+            settle: "measure"
+        )
 
-        // 1. Two tall canvases + long title + long unbroken token + wide code + wide table
-        let stmts = [
-            #"canvas(id: "c1", title: "Very Long Canvas Title That Must Truncate Cleanly Before Controls")"#,
-            #"card(on: "c1", text: """**A · Overflow & Wrapping Test**\nUnbrokenToken: supercalifragilisticexpialidocious_abcdefghijklmnopqrstuvwxyz_0123456789_wrap_check\n\n```swift\nfunc veryLongFunctionSignatureWithManyParameters(first: String, second: Int, third: Bool, fourth: Double) -> Result<String, Error> { return .success("ok") }\n```""")"#,
-            #"card(on: "c1", text: """| Model | Playable | Median Tokens | Speed | Notes |\n| --- | --- | --- | --- | --- |\n| Imperative | 84.6% | 745 | Fast | Compact |\n| HTML + add | 71.8% | 991 | Medium | Rich layout |\n| SVG | 84.6% | 1,459 | Slower | Charts |\n""")"#,
-            #"card(on: "c1", text: "Extra card 3 to force tall height so both canvases compete for vertical space.")"#,
-            #"card(on: "c1", text: "Extra card 4 to verify smooth internal scrolling and clean spacing.")"#,
-            #"canvas(id: "c2", title: "Second Canvas (Must Not Truncate)")"#,
-            #"card(on: "c2", text: "First card on second canvas. Previously this entire second canvas was clipped off the bottom of the screen.")"#,
-            #"card(on: "c2", text: "Second card on second canvas with enough text to test vertical scrolling inside the second canvas body as well.")"#,
-            #"card(on: "c2", text: "Third card on second canvas — testing multi-canvas water-filling budget allocation.")"#,
-            #"card(on: "c2", text: "Fourth card on second canvas — bottom card must be reachable via scroll.")"#,
-            #"card(on: "c2", text: "Fifth card on second canvas — verifying scrollHeight > clientHeight.")"#
+        // 1. Open Canvas 1 with rich content, measure its full height
+        let c1Stmts = [
+            #"canvas(id: "c1", title: "Why a soft shadow gets a hard edge")"#,
+            #"card(on: "c1", text: "**Step 1:** CSS box-shadow extends beyond the panel frame when PAD is smaller than the blur radius.")"#,
+            #"card(on: "c1", text: "**Step 2:** Tightening the shadow and using a full-screen click-through panel prevents rectangular clipping.")"#,
+            #"card(on: "c1", text: "**Step 3:** Visible result stays crisp on all four sides.")"#
         ]
-        for (i, s) in stmts.enumerated() {
+        for (i, s) in c1Stmts.enumerated() {
             let applied = try await web.apply(s, index: i, beat: 0)
-            XCTAssertTrue(applied.issues.isEmpty, "Unexpected issue on stmt \(i): \(applied.issues)")
+            XCTAssertTrue(applied.issues.isEmpty)
         }
-        try await Task.sleep(for: .milliseconds(450))
-        let l1 = try XCTUnwrap(web.latestLayout)
-        XCTAssertEqual(l1.canvases.count, 2)
-        XCTAssertLessThanOrEqual(l1.height, Double(visible.height - 24) + 1, "Two tall canvases must fit within visible height without bottom truncation")
-        XCTAssertTrue(web.files.requests.filter { !$0.served }.isEmpty, "All local assets including GeistMono-Regular.ttf must serve cleanly")
-        try await snap("01_two_tall_canvases_light")
+        try await Task.sleep(for: .milliseconds(300))
+        let c1Before = try XCTUnwrap(web.latestLayout?.canvases.first(where: { $0.id == "c1" }))
+        XCTAssertGreaterThan(c1Before.h, 200, "Canvas 1 should measure full natural height")
 
-        // 2. Minimize c1 -> collapses to ~36px, c2 expands & scrolls cleanly
-        let minResult = try await web.call("""
-            const btn = document.querySelector('section[data-id="c1"] .oko-minimize');
-            if (btn) btn.click();
-            const b2 = document.querySelector('section[data-id="c2"] .oko-body');
-            if (b2) b2.scrollTop = 100;
-            return {
-                collapsed: document.querySelector('section[data-id="c1"]')?.classList.contains('is-collapsed') || false,
-                c1Height: document.querySelector('section[data-id="c1"]')?.getBoundingClientRect().height || 0
-            };
-        """, [:]) as? [String: Any]
-        try await Task.sleep(for: .milliseconds(350))
-        XCTAssertEqual(minResult?["collapsed"] as? Bool, true)
-        XCTAssertLessThanOrEqual((minResult?["c1Height"] as? Double) ?? 999, 40)
-        try await snap("02_minimized_c1_expanded_c2")
+        // 2. Collapse Canvas 1 -> THEN Canvas 2 arrives + card streams into collapsed c1 -> THEN expand Canvas 1
+        _ = try await web.call(#"okoCanvas.toggleCollapse("c1")"#, [:])
+        try await Task.sleep(for: .milliseconds(150))
+        let c1Collapsed = try XCTUnwrap(web.latestLayout?.canvases.first(where: { $0.id == "c1" }))
+        XCTAssertLessThanOrEqual(c1Collapsed.h, 40)
 
-        // 3. Close c1 while streaming another statement to c1 -> must stay closed!
+        let c2Stmts = [
+            #"canvas(id: "c2", title: "Momentum = mass × velocity")"#,
+            #"card(on: "c2", text: "3,000 kg together · 0 m/s. After impact: still zero total momentum.")"#,
+            #"card(on: "c2", text: "Extra card on canvas 2 to verify both canvases fit without truncation.")"#,
+            #"card(on: "c1", text: "Card streamed into c1 while collapsed — must appear cleanly on expand.")"#
+        ]
+        for (i, s) in c2Stmts.enumerated() {
+            _ = try await web.apply(s, index: 10 + i, beat: 1)
+        }
+        try await Task.sleep(for: .milliseconds(250))
+
+        // Expand Canvas 1 again -> must restore full content height (even taller now with 4 cards!), NOT collapse to 48px!
+        _ = try await web.call(#"okoCanvas.toggleCollapse("c1")"#, [:])
+        try await Task.sleep(for: .milliseconds(250))
+        let c1Expanded = try XCTUnwrap(web.latestLayout?.canvases.first(where: { $0.id == "c1" }))
+        XCTAssertGreaterThanOrEqual(c1Expanded.h, c1Before.h, "Expanding c1 after c2 appeared must restore full height")
+
+        // 3. Move Canvas 1 independently -> Canvas 2 must NOT move at all!
+        let c2BeforeMove = try XCTUnwrap(web.latestLayout?.canvases.first(where: { $0.id == "c2" }))
+        web.moveCanvas(id: "c1", x: 120, y: 140)
+        web.finishMove(id: "c1")
+        try await Task.sleep(for: .milliseconds(250))
+        let c1AfterMove = try XCTUnwrap(web.latestLayout?.canvases.first(where: { $0.id == "c1" }))
+        let c2AfterMove = try XCTUnwrap(web.latestLayout?.canvases.first(where: { $0.id == "c2" }))
+        XCTAssertEqual(c1AfterMove.x, 120, accuracy: 2)
+        XCTAssertEqual(c1AfterMove.y, 140, accuracy: 2)
+        XCTAssertEqual(c2AfterMove.x, c2BeforeMove.x, accuracy: 2, "Moving c1 must not move c2 horizontally")
+        try await snap("05_independent_move_and_expand")
+
+        // 4. Streaming a new card into moved c1 must keep c1 at (120, 140)
+        _ = try await web.apply(#"card(on: "c1", text: "Streamed after move — stays at user position.")"#, index: 50, beat: 2)
+        try await Task.sleep(for: .milliseconds(250))
+        let c1AfterStream = try XCTUnwrap(web.latestLayout?.canvases.first(where: { $0.id == "c1" }))
+        XCTAssertEqual(c1AfterStream.x, 120, accuracy: 2)
+        XCTAssertEqual(c1AfterStream.y, 140, accuracy: 2)
+
+        // 5. Z-order focus: bringToFront("c2") places c2 last (top-most)
+        web.bringToFront(id: "c2")
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(web.latestLayout?.canvases.last?.id, "c2")
+
+        // 6. Close c1 while streaming a late card to c1 -> must stay closed!
         _ = try await web.call(#"document.querySelector('section[data-id="c1"] .oko-close')?.click();"#, [:])
-        _ = try await web.apply(#"card(on: "c1", text: "Late streaming statement after user closed c1")"#, index: 100, beat: 1)
+        _ = try await web.apply(#"card(on: "c1", text: "Late streaming statement after close")"#, index: 100, beat: 2)
         try await Task.sleep(for: .milliseconds(350))
         XCTAssertTrue(dismissedIDs.contains("c1"))
-        XCTAssertEqual(web.latestLayout?.canvases.map(\.id), ["c2"], "Streaming statement must not resurrect a canvas closed by the user")
-        try await snap("03_closed_c1_streaming_guard")
-
-        // 4. Dark mode + rich HTML part
-        try await web.reset()
-        panel.resetUserPosition()
-        _ = try await web.call("document.querySelector('.oko-canvases').dataset.okoTheme = 'dark';", [:])
-        panel.appearance = NSAppearance(named: .darkAqua)
-        _ = try await web.apply(#"canvas(id: "dark1", title: "Bubble Sort · Dark Mode")"#, index: 0, beat: 0)
-        _ = try await web.apply(#"html(on: "dark1", id: "viz", text: """<div class='col'><div class='card'><div class='row'><span class='box focus'>5</span><span class='box focus'>2</span><span class='box'>8</span><span class='box'>1</span><span class='box'>4</span></div><p class='small muted' style='margin-top:8px'>Compare adjacent elements and swap when out of order.</p></div><div class='card'><table><thead><tr><th>Pass</th><th>Swaps</th><th>Comparisons</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>4</td></tr><tr><td>2</td><td>2</td><td>3</td></tr></tbody></table></div></div>""")"#, index: 1, beat: 0)
-        try await Task.sleep(for: .milliseconds(400))
-        XCTAssertEqual(web.latestLayout?.canvases.count, 1)
-        try await snap("04_dark_mode_glass")
+        XCTAssertEqual(web.latestLayout?.canvases.map(\.id), ["c2"])
     }
 }

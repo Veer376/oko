@@ -125,6 +125,18 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         self.web = web
         self.panel = panel
         panel.setBackdropStyle(enabled: style.usesNativeBackdrop, cornerRadius: style.cornerRadius)
+        panel.onCanvasMoved = { [weak web] id, x, y in
+            web?.moveCanvas(id: id, x: Double(x), y: Double(y))
+        }
+        panel.onCanvasMoveEnded = { [weak web] id in
+            web?.finishMove(id: id)
+        }
+        panel.onCanvasFocused = { [weak web] id in
+            web?.bringToFront(id: id)
+        }
+        panel.onCanvasToggleCollapse = { [weak web] id in
+            web?.toggleCollapse(id: id)
+        }
     }
 
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied {
@@ -156,18 +168,13 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
 
     func placePanel(width: Double, height: Double, canvases: [CGRect], workWindow: CGRect?) {
         let screen = panel.screen ?? NSScreen.main ?? NSScreen.screens.first
-        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        let clampedW = min(max(width, 120), visible.width - 24)
-        let clampedH = min(max(height, 80), visible.height - 24)
-        let size = CGSize(width: clampedW, height: clampedH)
-        let topLeft: CGPoint
-        if let userTopLeft = panel.userTopLeft {
-            topLeft = CanvasPanel.clampedTopLeft(userTopLeft, size: size, in: visible)
+        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 803)
+        panel.placeFullscreen(in: visible)
+        if let layoutCanvases = web.latestLayout?.canvases {
+            panel.setCanvasSlots(layoutCanvases.map { CanvasPanel.CanvasSlot(id: $0.id, rect: $0.rect) })
         } else {
-            topLeft = CanvasPanel.columnTopLeft(size: size, beside: workWindow, in: visible)
+            panel.setCanvases(canvases)
         }
-        panel.place(topLeft: topLeft, size: size)
-        panel.setCanvases(canvases)
     }
 
     func close() {
@@ -177,6 +184,10 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         web.onCanvasDismissed = nil
         web.onUserInteraction = nil
         panel.onUserInteraction = nil
+        panel.onCanvasMoved = nil
+        panel.onCanvasMoveEnded = nil
+        panel.onCanvasFocused = nil
+        panel.onCanvasToggleCollapse = nil
         panel.stopFollowingPointer()
         panel.orderOut(nil)
         web.close()
@@ -519,17 +530,22 @@ final class CanvasCoordinator: CanvasPresenting {
         let web = try await CanvasWebView.make(bundle: root, lockdown: .full)
         let panel = CanvasPanel(webView: web.webView, passThrough: .outsideCanvases)
         let screen = NSScreen.main ?? NSScreen.screens.first
-        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 803)
+        panel.placeFullscreen(in: visible)
+        let work = frontmostWorkWindowFrame()
+        let defaultColX = CanvasPanel.columnTopLeft(size: CGSize(width: 422, height: 400), beside: work, in: visible, margin: 16).x - visible.minX
         try await web.load()
         let isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        // Reserve 24 pt for top/bottom screen margins, 48 pt for native.js shadow PAD, and 8 pt rounding headroom.
-        let maxHeight = Double(max(240, visible.height - 80))
+        let maxHeight = Double(max(240, visible.height - 32))
         try await web.start(
             spec: spec,
             format: "html",
             theme: isDark ? "dark" : "light",
             style: style,
             maxHeight: maxHeight,
+            viewportWidth: Double(visible.width),
+            viewportHeight: Double(visible.height),
+            columnX: Double(defaultColX),
             settle: "measure"
         )
         return LiveCanvasWebSurface(web: web, panel: panel, style: style)
