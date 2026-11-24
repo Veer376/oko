@@ -13,7 +13,7 @@
 //
 // Coordinates: the screen is 0–1000 on both axes; a canvas is points from the top-left of its body.
 // Every size here is in stage pixels, which are points at product size.
-import { check, parseName, parsePartialStatement, safeStreamingHtmlPrefix, validate } from './spec.js';
+import { baseFormat, check, parseName, parsePartialStatement, safeStreamingHtmlPrefix, validate } from './spec.js';
 import { renderMarkdown, escapeHtml } from './markdown.js';
 import { diagramSvg } from './diagram.js';
 import { HtmlParts, sanitizeHtml } from './html.js';
@@ -105,7 +105,7 @@ const HTML_BASE = `:host{display:block;color:var(--oko-text);font:14px/1.45 var(
 export class Stage {
   constructor(host, { spec, format = 'canvas' } = {}) {
     this.spec = spec;
-    this.format = format;
+    this.format = baseFormat(format);
     this.root = el('div', 'oko-stage', host);
     this.img = el('img', 'oko-screen', this.root);
     this.img.alt = '';

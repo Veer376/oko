@@ -410,11 +410,17 @@ function checkType(argSpec, v, spec, issues, key) {
   }
 }
 
+/** Maps an eval arm name like "html+skill" to its base spec format ("html"). */
+export function baseFormat(format = 'canvas') {
+  return typeof format === 'string' && format ? format.split('+')[0] : 'canvas';
+}
+
 /**
  * Checks one parsed statement against spec.json for a format.
  * Returns the call with plain values, the issues found, and whether Oko would skip it.
  */
 export function validate(action, spec, format = 'canvas') {
+  const fmt = baseFormat(format);
   const issues = [];
   const fn = spec.functions[action.name];
   if (!fn) {
@@ -422,8 +428,8 @@ export function validate(action, spec, format = 'canvas') {
     issues.push({ level: 'skipped', message: renamed ? `${action.name}() is now ${renamed}()` : `${action.name}() doesn't exist` });
     return { call: null, issues, skip: true };
   }
-  if (fn.formats && !fn.formats.includes(format)) {
-    issues.push({ level: 'skipped', message: `${action.name}() isn't part of the ${format} format` });
+  if (fn.formats && !fn.formats.includes(fmt)) {
+    issues.push({ level: 'skipped', message: `${action.name}() isn't part of the ${fmt} format` });
     return { call: null, issues, skip: true };
   }
   const args = {};
@@ -473,5 +479,6 @@ export function check(raw, spec, format) {
 
 /** The function names a format offers, for Oko's host_actions list. */
 export function functionNames(spec, format) {
-  return Object.entries(spec.functions).filter(([, f]) => !f.formats || f.formats.includes(format)).map(([k]) => k);
+  const fmt = baseFormat(format);
+  return Object.entries(spec.functions).filter(([, f]) => !f.formats || f.formats.includes(fmt)).map(([k]) => k);
 }
