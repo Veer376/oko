@@ -116,6 +116,38 @@ Done when an `html()` opening's first element appears well before its statement 
    - Report syntax coverage (edge labels, `&`, shapes, subgraphs), whether nodes get stable ids, speed, size and WebKit behaviour, with side-by-side images for the user.
    - Don't adopt either; this informs design's diagram decision.
 
+### P7. The motion engine
+
+Design defined the canvas motion: the tokens and moves in `canvas.css`, the change transitions in `html-base.js`, and `arrive()` and `leave()` in `motion.js`. The study `Design/present/canvas/studies/motion/` plays them on a scripted queue and on recorded answers. Its `EngineStandIn` class shows what the engine has to mark; port it into `render.js` and `html.js`, then delete it from the study.
+
+Two things measured on 24 November in Chromium and WebKit:
+- A CSS animation restarts whenever a node is re-attached. Today's `render()` rebuilds every canvas and re-attaches every html part, so a statement landing mid-motion makes an arrival flicker.
+- Script animations (`element.animate`) carry on through a re-attach. That's why `motion.js` plays element arrivals and exits from script.
+
+1. **Keep shown nodes.** A render updates what changed; it no longer rebuilds canvases, parts and drawings that are already shown. Then `.oko-enter` arrivals and line drawing finish even when the next statement lands mid-way, and WebKit's transitions don't jolt.
+2. **Arrivals inside parts.**
+   - For each html chunk, call `arrive(el, order)` on its outermost new elements, in document order. The part itself doesn't arrive again on `add()`.
+   - For a card's `add()`, call it on the new blocks only.
+   - While streaming, append each element as it completes and let it arrive; don't rebuild the part.
+3. **Update by id in place.** Keep the node, update its attributes and children, so class and style changes transition. If its text changed, call `arrive()` on it, so a changed caption fades in.
+4. **`remove(at)`**, now in `spec.json` for the html format.
+   - An element: `leave(el)`, then take it out.
+   - Elements in flow around it glide into the space: measure, remove, then animate `translate` from the old place over `--canvas-move` on `--canvas-spring`.
+   - A whole part: `.oko-leave` on the part, then remove it.
+   - Report a missing target as an issue.
+5. **Canvas leave.** On auto-fade or ×, put `.oko-leave` on the canvas, and hide the panel only when its animation ends. Native: post a message from `native.js` before `orderOut`.
+6. **Lines draw themselves.** Put `pathLength="1"` on each canvas `.oko-path` that isn't dashed or dotted.
+7. **Stagger.** Set `--oko-delay` to n × `--canvas-stagger` on canvases, parts and drawings that arrive on the same beat.
+8. **Diagrams.** When a diagram grows, existing nodes glide to their new places and new ones arrive (with P4's Mermaid streaming).
+
+Done when the motion study plays with the stand-in deleted, the same way it plays today:
+- in Chromium and WebKit, sampled once per frame;
+- no element's opacity drops except the moves themselves;
+- arrivals finish when statements land 100 ms apart;
+- Reduce Motion keeps only fades.
+
+For prompt wording, write under "For design".
+
 ### P6. Runs (later)
 
 When design's look and the canvas skill are in:
@@ -129,6 +161,7 @@ When design's look and the canvas skill are in:
   - one sub-agent on P1 then P2 (native; Xcode builds stay one at a time);
   - one on P3 then P4 (the renderer engine; both touch `html.js` and `render.js`, so keep them sequential);
   - one on P5.
+- **P7** comes after P3 and P4, on the same branch of work: it changes `render.js` and `html.js` too.
 - **P6** waits for design.
 - If you have to choose, finish P1 and P2 first: they put canvases in front of users.
 

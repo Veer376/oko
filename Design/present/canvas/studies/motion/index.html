@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas motion</title>
+<link rel="stylesheet" href="/Design/oko.css">
+<link rel="stylesheet" href="../../canvas.css">
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; background: #F3F2EE; color: #141414; font: 14px/1.5 var(--oko-font); }
+  header.page { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 12px 24px; background: rgb(243 242 238 / 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid #DDDCD6; }
+  header.page h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  .tasks { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tasks button, .play { font: inherit; font-size: 13px; padding: 4px 11px; border-radius: 8px; border: 1px solid #CFCEC8; background: #fff; color: inherit; cursor: pointer; }
+  .tasks button[aria-pressed="true"] { background: #0B0B0C; color: #F4F3EE; border-color: #0B0B0C; }
+  .play { min-width: 64px; }
+  label, select { font-size: 13px; }
+  .clock { font: 12px var(--oko-font-mono); color: #5E5D59; }
+  .caption { flex-basis: 100%; min-height: 21px; color: #5E5D59; font-style: italic; }
+  main { padding: 16px 24px 48px; max-width: 1100px; }
+  .about { color: #5E5D59; font-size: 13px; margin: 0 0 12px; max-width: 760px; }
+  .about b { color: #141414; font-weight: 600; }
+  #frame { position: relative; overflow: hidden; border-radius: 10px; box-shadow: 0 0 0 1px #DDDCD6; }
+  /* Slow: every motion token at a quarter speed, for looking at curves. Not a product setting. */
+  #frame.slow .oko-canvases { --canvas-enter: 1280ms; --canvas-move: 2080ms; --canvas-tone: 960ms; --canvas-leave: 800ms; --canvas-draw: 1840ms; --canvas-stagger: 240ms; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Canvas motion</h1>
+  <div class="tasks" id="tasks"></div>
+  <button class="play" id="play">Play</button>
+  <label><input type="checkbox" id="slow"> Slow</label>
+  <label><input type="checkbox" id="reduce"> Reduce Motion</label>
+  <select id="style" aria-label="Canvas style"><option value="glass">Glass</option><option value="paper">Paper</option><option value="glass-paper">Glass + Paper</option></select>
+  <select id="theme" aria-label="Appearance"><option value="light">Light</option><option value="dark">Dark</option></select>
+  <span class="clock" id="clock"></span>
+  <div class="caption" id="caption"></div>
+</header>
+<main>
+  <p class="about"><b>Ink at rest, light for what the voice is on now.</b> Things <b>arrive</b> rising 6 points as they fade in, a beat's arrivals 60 ms apart. They <b>change</b> on a gentle spring: position and size over 520 ms, landing 2% past and settling; colour and opacity over 240 ms. What the voice is on <b>lights up</b> in Oko's blue with a halo, and what it has passed <b>dims</b>. Things <b>leave</b> faster than they came, in 200 ms. A line on a canvas <b>draws itself</b> and its head lands as it arrives. Reduce Motion keeps only short fades. The tokens live in <code>canvas.css</code>. Marking what moves is the engine's job; this page does it for the engine until it's ported.</p>
+  <div id="frame"></div>
+</main>
+<script type="module" src="./play.js"></script>
+</body>
+</html>

@@ -56,6 +56,7 @@ A name carries its own surface, so a statement that uses only names needs no `on
 | `highlight(at, label?)`, `highlight(from, to, label?)` or `highlight(on?, x, y, w, h, label?)` | A soft wash over an area | `from` and `to` cover a run of chart rows or card lines |
 | `point_cursor(x, y, label?)` or `point_cursor(at, label?)` | Oko's cursor glides there | |
 | `clear(on?)` | Clears the screen marks, or empties a canvas | |
+| `remove(at)` | Takes an element of an html part (`"canvas.part:#id"`) or a whole part off a canvas | `html` format only. It leaves with the leave motion, and what stood around it glides into the space |
 | `say(text)` | A spoken sentence | |
 
 `wait_for` and the desktop actions (`open`, `copy_to_clipboard`, `point_on_screen`, `click`, `type_text`, `press_key`, `insert_here`) are unchanged. Today's `frame` is now `ring`, and `point` is now `dot`.
@@ -107,6 +108,7 @@ Oko, not the model, places canvases: in a column beside the window the user is w
 - `say("…")` starts a spoken sentence. The parts and marks after it appear as that sentence starts, staggered a little.
 - Parts and marks before the first `say()` appear at once.
 - Text written outside the `oko` block is spoken too, in the order it arrives.
+- **How things move:** parts arrive as their sentence starts, rising a little as they fade in. A change written with `add()` animates: in an html part, positions and sizes glide and colours fade. What the voice is on takes the focus colour and what it has passed dims. A removed element leaves quickly, and a line on a canvas draws itself. The model doesn't write transitions or animations; Oko plays the same motion for every answer. Reduce Motion keeps only short fades. The [signature](../../Design/SIGNATURE.md#4-motion) gives the timings.
 - **What fades:** marks (`ring`, `highlight`, `point_cursor`) and anything drawn on the screen, including an arrow from a canvas to the screen, fade as the voice moves on: full strength for the current sentence, 0.84 one sentence back, 0.34 two back, gone after three. Parts, drawings on a canvas, and lines or arrows between parts of canvases stay with the canvases.
 
 ## Lifecycle

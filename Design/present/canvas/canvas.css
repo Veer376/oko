@@ -58,7 +58,26 @@
   --oko-line: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.08));
   --oko-secondary: light-dark(#55544F, rgb(244 243 238 / 0.62));
   --oko-faint: light-dark(#7F7E79, rgb(244 243 238 / 0.36));
+  /* Motion, the same in every style. Leaving is quicker than arriving, as lids close faster than
+     they open; moves land on a gentle spring (2% past, settled by the end). */
+  --canvas-enter: 320ms;   /* a canvas, part or element arrives */
+  --canvas-move: 520ms;    /* a position or size changes */
+  --canvas-tone: 240ms;    /* a colour or opacity changes: lighting up, dimming */
+  --canvas-leave: 200ms;   /* something leaves */
+  --canvas-draw: 460ms;    /* a line draws itself */
+  --canvas-stagger: 60ms;  /* between things arriving on the same beat */
+  --canvas-rise: 6px;      /* how far an arrival rises */
+  --canvas-grow: 0.985;    /* a canvas arrives from this scale */
+  --canvas-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --canvas-ease-leave: cubic-bezier(0.4, 0, 1, 1);
+  --canvas-spring: linear(0, 0.036 4%, 0.122 8%, 0.236 12%, 0.39 17%, 0.538 22%, 0.69 28%, 0.81 34%, 0.896 40%, 0.961 47%, 0.998 54%, 1.016 62%, 1.02 70%, 1.016 80%, 1.01 90%, 1);
 }
+/* Reduce Motion: nothing travels, springs or draws; arrivals and colour changes become short fades.
+   A host can ask for it with data-motion="reduce" on .oko-stage. */
+@media (prefers-reduced-motion: reduce) {
+  .oko-canvases { --canvas-enter: 160ms; --canvas-move: 0ms; --canvas-tone: 160ms; --canvas-leave: 120ms; --canvas-draw: 0ms; --canvas-stagger: 0ms; --canvas-rise: 0px; --canvas-grow: 1; --canvas-spring: linear; }
+}
+.oko-stage[data-motion="reduce"] .oko-canvases { --canvas-enter: 160ms; --canvas-move: 0ms; --canvas-tone: 160ms; --canvas-leave: 120ms; --canvas-draw: 0ms; --canvas-stagger: 0ms; --canvas-rise: 0px; --canvas-grow: 1; --canvas-spring: linear; }
 /* Paper inside: the sheet's colours, for paper and glass-paper. */
 .oko-stage:is([data-canvas-style="paper"], [data-canvas-style="glass-paper"]) .oko-canvases {
   --oko-surface: light-dark(#FBFAF7, #111112);
@@ -320,17 +339,35 @@
   background: rgb(18 19 23 / 0.8);
 }
 
-/* ── Arrival ────────────────────────────────────────────────────────────── */
+/* ── Motion ─────────────────────────────────────────────────────────────── */
 
-@keyframes oko-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@keyframes oko-fade { from { opacity: 0; } to { opacity: 1; } }
+/* Ink at rest, light for what the voice is on now. The engine marks what moves; this says how.
+     arrive     .oko-enter on a canvas, part or drawing; an element inside a part: arrive() in motion.js
+     change     an html part slides position and size on the spring and fades colour (html-base.js)
+     emphasise  colour moves to --focus, and a focused box, card or pill wears the light as a halo
+     leave      .oko-leave on a canvas or part; an element: leave() in motion.js; then the engine removes it
+     draw       a line on a canvas draws itself from start to end (its path has pathLength="1"), and
+                its head lands as it arrives
+   The engine sets --oko-delay to stagger canvases, parts and drawings arriving on the same beat.
+   These CSS animations play on the first render of a node; a node the engine rebuilds mid-way
+   starts over, so the engine keeps shown nodes from one render to the next. */
+@keyframes oko-arrive { from { opacity: 0; translate: 0 var(--canvas-rise); } }
+@keyframes oko-arrive-canvas { from { opacity: 0; translate: 0 calc(var(--canvas-rise) * 1.5); scale: var(--canvas-grow); } }
+@keyframes oko-fade { from { opacity: 0; } }
+@keyframes oko-leave { to { opacity: 0; translate: 0 calc(var(--canvas-rise) * 0.5); } }
 @keyframes oko-draw { to { stroke-dashoffset: 0; } }
-.oko-canvas.oko-enter, .oko-part.oko-enter { animation: oko-enter 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.oko-draw g.oko-enter { animation: oko-fade 280ms ease both; }
+.oko-canvas { transform-origin: 50% 0; }
+.oko-canvas.oko-enter { animation: oko-arrive-canvas var(--canvas-enter) var(--canvas-ease) var(--oko-delay, 0ms) backwards; }
+.oko-part.oko-enter { animation: oko-arrive var(--canvas-enter) var(--canvas-ease) var(--oko-delay, 0ms) backwards; }
+.oko-draw g.oko-enter { animation: oko-fade var(--canvas-enter) var(--canvas-ease) var(--oko-delay, 0ms) backwards; }
+.oko-draw g.oko-enter:not(.is-dashed, .is-dotted) .oko-path[pathLength="1"] { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: oko-draw var(--canvas-draw) var(--canvas-ease) var(--oko-delay, 0ms) forwards; }
+.oko-draw g.oko-enter:not(.is-dashed, .is-dotted):has(.oko-path[pathLength="1"]) .oko-head { animation: oko-fade calc(var(--canvas-draw) * 0.35) ease-out calc(var(--oko-delay, 0ms) + var(--canvas-draw) * 0.7) backwards; }
+.oko-canvas.oko-leave, .oko-part.oko-leave { animation: oko-leave var(--canvas-leave) var(--canvas-ease-leave) forwards; pointer-events: none; }
+/* Screen marks keep the pen's own timing (ideas/pen.js). */
 .oko-draw-in:not(.oko-pen-dashed):not(.oko-pen-dotted) .oko-pen,
 .oko-draw-in:not(.oko-pen-dashed):not(.oko-pen-dotted) .oko-pen-halo { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: oko-draw 620ms cubic-bezier(0.3, 0.6, 0.2, 1) forwards; }
 @media (prefers-reduced-motion: reduce) {
-  .oko-enter, .oko-draw-in .oko-pen, .oko-draw-in .oko-pen-halo { animation: none !important; stroke-dashoffset: 0 !important; }
+  .oko-draw-in .oko-pen, .oko-draw-in .oko-pen-halo { animation: none !important; stroke-dashoffset: 0 !important; }
 }
 
 /* Diagrams: Mermaid SVG straight on the canvas. diagram.js gives Mermaid a base theme; these rules

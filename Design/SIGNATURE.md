@@ -105,6 +105,15 @@ Rules:
 - The host can light a calm state: a warning beside finished work is amber eyes at rest, not an invented state.
 - Reduce Motion keeps every state readable with no bounce, no blinks, no gestures and no acts; the light does not travel.
 
+**Canvases** (decided 2026-11-24) move only when the voice gives them something to do, in five moves:
+- **Arrive:** rise 6 points as they fade in, over 320 ms. Things that arrive on the same beat come 60 ms apart. A canvas also grows from 98.5%. A text that changes fades in again, the way an expression change hides behind a blink.
+- **Change:** position and size move on a gentle spring over 520 ms, landing 2% past and settling. Colour and opacity fade over 240 ms.
+- **Emphasise:** what the voice is on takes the focus blue with a soft halo, and what it has passed dims to 35%. Nothing bounces, shakes or pulses.
+- **Leave:** fade and sink over 200 ms, faster than arriving, as lids close faster than they open. What stood around it glides into the space.
+- **Draw:** a line on a canvas draws itself over 460 ms, and its head lands as it arrives.
+
+Reduce Motion keeps only short fades: nothing travels, springs or draws. The timings are tokens in `Design/present/canvas/canvas.css`; arrivals and exits of elements are played from `motion.js`. `Design/present/canvas/studies/motion/` plays them on a scripted answer and on recorded answers.
+
 ## 5. The island
 
 It follows [the notch contract](../docs/ui/NOTCH_PANEL.md); this section only says how the signature sits on it.

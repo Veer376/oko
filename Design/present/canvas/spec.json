@@ -80,6 +80,12 @@
       "role": "part",
       "args": {"to": {"type": "name", "required": true}, "text": {"type": "markdown", "required": true}}
     },
+    "remove": {
+      "role": "part",
+      "formats": ["html"],
+      "about": "Takes something off a canvas: an element of an html part (\"canvas.part:#id\") or a whole part (\"canvas.part\"). It leaves with Oko's leave motion, and what stood around it glides into the space.",
+      "args": {"at": {"type": "name", "required": true}}
+    },
     "chart": {
       "role": "part",
       "formats": ["canvas", "html-words", "mermaid", "mermaid-html", "html"],

@@ -16,8 +16,24 @@
 // Pictures: the defaults sit on the <svg> and are inherited, so a fill, stroke or font-size the
 // model writes on a shape or a group always wins; only a line with no stroke anywhere above it
 // gets one. Classes are wrapped in :where() so any rule the model writes beats them.
+//
+// Motion uses the canvas tokens in canvas.css (with fallbacks for a part shown elsewhere):
+//   a later add() changes a rule ─► position and size slide on --canvas-spring over --canvas-move
+//                                 ─► colour, opacity, fill, stroke fade over --canvas-tone
+//                                 ─► stroke-dashoffset runs over --canvas-draw (a line drawing itself)
+//   new and leaving elements      ─► arrive() and leave() in motion.js, played by the engine
+//   --lit is the focus halo, --dim the opacity for what the voice has moved past.
+// Reduce Motion: positions jump, colours still fade, and loops the model wrote play once.
 
-/** Oko's look inside an HTML part: tokens, type, defaults, a few classes, and transitions. */
+const MOVES = ['left', 'top', 'right', 'bottom', 'width', 'height', 'transform', 'translate', 'rotate', 'scale', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y'];
+const TONES = ['color', 'background-color', 'border-color', 'outline-color', 'box-shadow', 'opacity', 'fill', 'stroke', 'fill-opacity', 'stroke-opacity', 'stroke-width'];
+const TRANSITION = [
+  ...MOVES.map((p) => `${p} var(--oko-move) var(--oko-spring)`),
+  ...TONES.map((p) => `${p} var(--oko-tone) var(--oko-ease)`),
+  'stroke-dashoffset var(--oko-draw) var(--oko-ease)',
+].join(',');
+
+/** Oko's look inside an HTML part: tokens, type, defaults, a few classes, and motion. */
 export const HTML_PART_BASE = `
 :host{display:block;color:var(--oko-text);font:14px/1.45 var(--oko-font);
 --text:var(--oko-text);--secondary:var(--oko-secondary);--faint:var(--oko-faint);--line:var(--oko-line);
@@ -26,10 +42,14 @@ export const HTML_PART_BASE = `
 --edge:color-mix(in srgb,var(--oko-text) 22%,transparent);--surface:var(--canvas-card-fill,var(--oko-tint));
 --blue:var(--oko-blue);--pink:var(--oko-pink);--violet:var(--oko-violet);--teal:var(--oko-teal);--focus:var(--blue);
 --accent:var(--oko-text);--success:var(--oko-success);--warning:var(--oko-warning);--danger:var(--oko-error);
---error:var(--oko-error);--mono:var(--oko-font-mono)}
-*,*::before,*::after{box-sizing:border-box;transition:left .5s ease,top .5s ease,right .5s ease,bottom .5s ease,
-transform .5s ease,width .5s ease,height .5s ease,background-color .35s,color .35s,border-color .35s,opacity .35s,
-fill .35s,stroke .35s,cx .5s ease,cy .5s ease,x .5s ease,y .5s ease,r .5s ease}
+--error:var(--oko-error);--mono:var(--oko-font-mono);
+--lit:0 0 0 3px color-mix(in srgb,var(--focus) 18%,transparent);--dim:.35;
+--oko-move:var(--canvas-move,520ms);--oko-tone:var(--canvas-tone,240ms);--oko-draw:var(--canvas-draw,460ms);
+--oko-ease:var(--canvas-ease,cubic-bezier(.2,.7,.2,1));--oko-spring:var(--canvas-spring,cubic-bezier(.2,.7,.2,1))}
+*,*::before,*::after{box-sizing:border-box;transition:${TRANSITION}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-iteration-count:1!important;
+transition-property:color,background-color,border-color,outline-color,box-shadow,opacity,fill,stroke!important;
+transition-duration:var(--oko-tone)!important;transition-timing-function:var(--oko-ease)!important}}
 p,ul,ol,table,pre,h1,h2,h3,h4{margin:0 0 6px} :is(p,ul,ol,table,pre):last-child{margin-bottom:0}
 h1,h2,h3,h4{font-weight:600;line-height:1.3} h1{font-size:17px;letter-spacing:-.01em} h2{font-size:15.5px} h3{font-size:14.5px}
 h4{font-size:12px;color:var(--secondary)} ul,ol{padding-left:20px} li{margin:2px 0} li::marker{color:var(--faint)}
@@ -57,4 +77,5 @@ border:1.5px solid var(--edge);background:var(--surface);font-weight:600;line-he
 :where(svg) :where(.accent,.focus,.success,.warning,.danger,.blue,.pink,.violet,.teal){color:var(--tone)}
 :where(.card,.pill,.box):where(.accent,.focus,.success,.warning,.danger,.blue,.pink,.violet,.teal){color:inherit;
 border-color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,var(--surface))}
+:where(.card,.pill,.box):where(.focus){box-shadow:var(--lit)}
 `;
