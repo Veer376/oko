@@ -54,7 +54,7 @@ final class CanvasAppFiles: NSObject, WKURLSchemeHandler {
             urlSchemeTask.didFailWithError(URLError(.badURL))
             return
         }
-        guard let file = file(for: url), let data = try? Data(contentsOf: file) else {
+        guard let file = file(for: url), var data = try? Data(contentsOf: file) else {
             requests.append(Request(url: url.absoluteString, served: false))
             urlSchemeTask.didFailWithError(URLError(.fileDoesNotExist))
             return
@@ -62,6 +62,11 @@ final class CanvasAppFiles: NSObject, WKURLSchemeHandler {
         requests.append(Request(url: url.absoluteString, served: true))
         var headers = ["Content-Type": Self.type(of: file), "Content-Length": "\(data.count)", "Cache-Control": "no-store"]
         if url == Self.page, let policy { headers["Content-Security-Policy"] = policy }
+        // Without a policy the page's own meta policy goes too, so an open page really is open.
+        if url == Self.page, policy == nil, let page = String(data: data, encoding: .utf8) {
+            data = Data(page.replacingOccurrences(of: #"<meta http-equiv="Content-Security-Policy"[^>]*>"#, with: "", options: .regularExpression).utf8)
+            headers["Content-Length"] = "\(data.count)"
+        }
         guard let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: headers) else {
             urlSchemeTask.didFailWithError(URLError(.cannotParseResponse))
             return

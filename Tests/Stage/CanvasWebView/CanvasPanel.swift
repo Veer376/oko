@@ -45,7 +45,7 @@ final class CanvasPanel: NSPanel {
         contentView = webView
         if passThrough == .outsideCanvases {
             ignoresMouseEvents = true
-            let follow: (NSEvent) -> Void = { [weak self] _ in self?.followPointer() }
+            let follow: (NSEvent) -> Void = { [weak self] _ in MainActor.assumeIsolated { self?.followPointer() } }
             if let global = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: follow) { monitors.append(global) }
             if let local = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: { follow($0); return $0 }) { monitors.append(local) }
         }

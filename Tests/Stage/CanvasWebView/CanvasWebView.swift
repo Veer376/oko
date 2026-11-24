@@ -102,7 +102,7 @@ final class CanvasWebView: NSObject {
 
     private var libraries: [String: String] = [:]
     private var loaded = false
-    private var loadContinuation: CheckedContinuation<Void, Error>?
+    private var loadError: String?
     private var started = false
 
     /// Compiling the rule list is the one asynchronous step of setting up; it is cached per process.
@@ -179,19 +179,12 @@ final class CanvasWebView: NSObject {
 
     /// Loads the page; returns once its user scripts have run.
     func load(timeout: Double = 10) async throws {
-        try await withThrowingTaskGroup(of: Void.self) { group in
-            group.addTask { @MainActor in
-                try await withCheckedThrowingContinuation { continuation in
-                    self.loadContinuation = continuation
-                    self.webView.load(URLRequest(url: CanvasAppFiles.page))
-                }
-            }
-            group.addTask {
-                try await Task.sleep(for: .seconds(timeout))
-                throw Failure.timeout("page load")
-            }
-            try await group.next()
-            group.cancelAll()
+        webView.load(URLRequest(url: CanvasAppFiles.page))
+        let deadline = CACurrentMediaTime() + timeout
+        while !loaded {
+            if let loadError { throw Failure.navigation(loadError) }
+            guard CACurrentMediaTime() < deadline else { throw Failure.timeout("page load") }
+            try await Task.sleep(for: .milliseconds(1))
         }
     }
 
@@ -296,18 +289,14 @@ extension CanvasWebView: WKNavigationDelegate, WKUIDelegate {
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         loaded = true
-        loadContinuation?.resume()
-        loadContinuation = nil
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) {
-        loadContinuation?.resume(throwing: Failure.navigation(error.localizedDescription))
-        loadContinuation = nil
+        if !loaded { loadError = error.localizedDescription }
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
-        loadContinuation?.resume(throwing: Failure.navigation(error.localizedDescription))
-        loadContinuation = nil
+        if !loaded { loadError = error.localizedDescription }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -322,6 +311,7 @@ extension CanvasWebView: WKNavigationDelegate, WKUIDelegate {
 }
 
 /// Holds its owner weakly: the user content controller keeps its handlers alive.
+@MainActor
 private final class MessageHandler: NSObject, WKScriptMessageHandler {
     weak var owner: CanvasWebView?
 
