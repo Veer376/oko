@@ -1,0 +1,705 @@
+{
+  "answerText" : "Compound interest formula\n\n\\[\nA = P\\left(1+\\frac{r}{n}\\right)^{nt}\n\\]\n\n\\(A\\) is the final balance, \\(P\\) is the starting amount, \\(r\\) is the annual interest rate as a decimal, \\(n\\) is how many times interest compounds per year, and \\(t\\) is the number of years. The interest earned is \\(A-P\\).",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2303,
+      "text" : "Compound",
+      "type" : "text"
+    },
+    {
+      "ms" : 2331,
+      "text" : " interest",
+      "type" : "text"
+    },
+    {
+      "ms" : 2331,
+      "text" : "Compound",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2341,
+      "text" : " formula",
+      "type" : "text"
+    },
+    {
+      "ms" : 2342,
+      "text" : " interest",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2353,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2354,
+      "text" : " formula\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2377,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 2378,
+      "text" : "[\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2378,
+      "text" : "See the equation in the conversation.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2405,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 2431,
+      "text" : " =",
+      "type" : "text"
+    },
+    {
+      "ms" : 2445,
+      "text" : " P",
+      "type" : "text"
+    },
+    {
+      "ms" : 2506,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 2507,
+      "text" : "left",
+      "type" : "text"
+    },
+    {
+      "ms" : 2526,
+      "text" : "(",
+      "type" : "text"
+    },
+    {
+      "ms" : 2551,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 2606,
+      "text" : "+\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 2607,
+      "text" : "frac",
+      "type" : "text"
+    },
+    {
+      "ms" : 2608,
+      "text" : "{",
+      "type" : "text"
+    },
+    {
+      "ms" : 2623,
+      "text" : "r",
+      "type" : "text"
+    },
+    {
+      "ms" : 2647,
+      "text" : "}{",
+      "type" : "text"
+    },
+    {
+      "ms" : 2648,
+      "text" : "n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2665,
+      "text" : "}\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 2701,
+      "text" : "right",
+      "type" : "text"
+    },
+    {
+      "ms" : 2727,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 2745,
+      "text" : "^{",
+      "type" : "text"
+    },
+    {
+      "ms" : 2786,
+      "text" : "nt",
+      "type" : "text"
+    },
+    {
+      "ms" : 2808,
+      "text" : "}\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2809,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 2852,
+      "text" : "]\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2853,
+      "text" : "\\(",
+      "type" : "text"
+    },
+    {
+      "ms" : 2878,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 2929,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 2931,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 2941,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 2944,
+      "text" : "the equation in the conversation",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2967,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2968,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2968,
+      "text" : " final",
+      "type" : "text"
+    },
+    {
+      "ms" : 2970,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2970,
+      "text" : " balance",
+      "type" : "text"
+    },
+    {
+      "ms" : 2972,
+      "text" : " final",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3045,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 3047,
+      "text" : " \\(",
+      "type" : "text"
+    },
+    {
+      "ms" : 3047,
+      "text" : " balance,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3047,
+      "text" : "P",
+      "type" : "text"
+    },
+    {
+      "ms" : 3067,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 3103,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 3145,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 3147,
+      "text" : " the equation in the conversation",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3147,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 3148,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3161,
+      "text" : " starting",
+      "type" : "text"
+    },
+    {
+      "ms" : 3163,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3163,
+      "text" : " amount",
+      "type" : "text"
+    },
+    {
+      "ms" : 3164,
+      "text" : " starting",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3185,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 3187,
+      "text" : " \\(",
+      "type" : "text"
+    },
+    {
+      "ms" : 3188,
+      "text" : " amount,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3208,
+      "text" : "r",
+      "type" : "text"
+    },
+    {
+      "ms" : 3237,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 3266,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 3282,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 3285,
+      "text" : " the equation in the conversation",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3285,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 3287,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3305,
+      "text" : " annual",
+      "type" : "text"
+    },
+    {
+      "ms" : 3306,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3342,
+      "text" : " interest",
+      "type" : "text"
+    },
+    {
+      "ms" : 3345,
+      "text" : " annual",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3353,
+      "text" : " rate",
+      "type" : "text"
+    },
+    {
+      "ms" : 3356,
+      "text" : " interest",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3446,
+      "text" : " as",
+      "type" : "text"
+    },
+    {
+      "ms" : 3447,
+      "text" : " rate",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3447,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 3448,
+      "text" : " as",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3448,
+      "text" : " decimal",
+      "type" : "text"
+    },
+    {
+      "ms" : 3451,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3457,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 3501,
+      "text" : " \\(",
+      "type" : "text"
+    },
+    {
+      "ms" : 3504,
+      "text" : " decimal,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3505,
+      "text" : "n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3507,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 3517,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 3523,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 3526,
+      "text" : " the equation in the conversation",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3551,
+      "text" : " how",
+      "type" : "text"
+    },
+    {
+      "ms" : 3555,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3586,
+      "text" : " many",
+      "type" : "text"
+    },
+    {
+      "ms" : 3590,
+      "text" : " how",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3598,
+      "text" : " times",
+      "type" : "text"
+    },
+    {
+      "ms" : 3600,
+      "text" : " many",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3609,
+      "text" : " interest",
+      "type" : "text"
+    },
+    {
+      "ms" : 3612,
+      "text" : " times",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3630,
+      "text" : " compounds",
+      "type" : "text"
+    },
+    {
+      "ms" : 3632,
+      "text" : " interest",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3696,
+      "text" : " per",
+      "type" : "text"
+    },
+    {
+      "ms" : 3698,
+      "text" : " compounds",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3698,
+      "text" : " year",
+      "type" : "text"
+    },
+    {
+      "ms" : 3701,
+      "text" : " per",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3711,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 3727,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 3730,
+      "text" : " year,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3744,
+      "text" : " \\(",
+      "type" : "text"
+    },
+    {
+      "ms" : 3746,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3746,
+      "text" : "t",
+      "type" : "text"
+    },
+    {
+      "ms" : 3791,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 3795,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 3823,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 3827,
+      "text" : " the equation in the conversation",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3835,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 3839,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3857,
+      "text" : " number",
+      "type" : "text"
+    },
+    {
+      "ms" : 3861,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3902,
+      "text" : " of",
+      "type" : "text"
+    },
+    {
+      "ms" : 3904,
+      "text" : " number",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3913,
+      "text" : " years",
+      "type" : "text"
+    },
+    {
+      "ms" : 3915,
+      "text" : " of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3926,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 3929,
+      "text" : " The",
+      "type" : "text"
+    },
+    {
+      "ms" : 3931,
+      "text" : " years.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3937,
+      "text" : " interest",
+      "type" : "text"
+    },
+    {
+      "ms" : 3939,
+      "text" : " The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3960,
+      "text" : " earned",
+      "type" : "text"
+    },
+    {
+      "ms" : 3963,
+      "text" : " interest",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3982,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 3987,
+      "text" : " earned",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4002,
+      "text" : " \\(",
+      "type" : "text"
+    },
+    {
+      "ms" : 4007,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4028,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 4053,
+      "text" : "-P",
+      "type" : "text"
+    },
+    {
+      "ms" : 4071,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 4093,
+      "text" : ").",
+      "type" : "text"
+    },
+    {
+      "ms" : 4345,
+      "text" : " the equation in the conversation.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 2303,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8986,
+      "outputTokens" : 95,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "07",
+  "totalMS" : 4345,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8986,
+    "outputTokens" : 95,
+    "reasoningTokens" : 0
+  }
+}

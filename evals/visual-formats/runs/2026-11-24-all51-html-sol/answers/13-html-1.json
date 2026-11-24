@@ -1,0 +1,180 @@
+{
+  "answerText" : "One token at a time.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1801,
+      "text" : "One",
+      "type" : "text"
+    },
+    {
+      "ms" : 1801,
+      "text" : " token",
+      "type" : "text"
+    },
+    {
+      "ms" : 1802,
+      "text" : "One",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1802,
+      "text" : " at",
+      "type" : "text"
+    },
+    {
+      "ms" : 1802,
+      "text" : " token",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1802,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 1802,
+      "text" : " at",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1820,
+      "text" : " time",
+      "type" : "text"
+    },
+    {
+      "ms" : 1820,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1851,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1852,
+      "text" : " time.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2417,
+      "raw" : "say(\"LLM stands for large language model. During training, it learns patterns from lots of text by practicing what comes next.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2840,
+      "raw" : "canvas(id: \"llm\", title: \"How an LLM writes\", w: 440)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3490,
+      "raw" : "card(on: \"llm\", id: \"training\", text: \"**Training:** Predict the next token, check against the original text, and adjust.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4100,
+      "raw" : "say(\"When you give it a prompt, it breaks the text into tokens. A token can be a word, part of a word, or punctuation.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5061,
+      "raw" : "diagram(on: \"llm\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T[Tokens] --> A[Attention]\n  A --> N[Next token]\n  N -->|Append and repeat| T\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6031,
+      "raw" : "say(\"Attention helps the model weigh which earlier pieces of text matter. In 'The cat chased the mouse because it was hungry,' the word 'hungry' makes 'cat' a plausible guess for what 'it' refers to.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6421,
+      "raw" : "ring(x: 417, y: 340, w: 88, h: 60)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6780,
+      "raw" : "arrow(from: \"llm.flow:Attention\", to: [417, 340])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7455,
+      "raw" : "say(\"The slide says 'next word,' but it's really the next token. The model scores possible tokens, picks one, adds it to the text, and repeats.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 8319,
+      "raw" : "card(on: \"llm\", id: \"example\", text: \"**Example:** `The sky is` → `The sky is blue` → `The sky is blue.`\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 8788,
+      "raw" : "say(\"That can produce a useful answer, but sounding right isn't the same as being right. Predicting what fits the text doesn't verify the facts.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8931,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2417,
+  "firstTextMS" : 1801,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8984,
+      "outputTokens" : 359,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "13",
+  "totalMS" : 9055,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8984,
+    "outputTokens" : 359,
+    "reasoningTokens" : 0
+  }
+}

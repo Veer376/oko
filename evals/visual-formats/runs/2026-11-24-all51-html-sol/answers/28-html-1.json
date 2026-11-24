@@ -1,0 +1,106 @@
+{
+  "answerText" : "Reliable API launch checklist\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2996,
+      "text" : "Reliable",
+      "type" : "text"
+    },
+    {
+      "ms" : 2997,
+      "text" : " API",
+      "type" : "text"
+    },
+    {
+      "ms" : 2997,
+      "text" : "Reliable",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2997,
+      "text" : " launch",
+      "type" : "text"
+    },
+    {
+      "ms" : 2997,
+      "text" : " API",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2997,
+      "text" : " checklist",
+      "type" : "text"
+    },
+    {
+      "ms" : 2997,
+      "text" : " launch",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3016,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3016,
+      "text" : " checklist\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3535,
+      "raw" : "say(\"Here’s a checklist to keep for launch. The main rule is to assume every write can arrive more than once.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3913,
+      "raw" : "canvas(id: \"api\", title: \"Reliable API launch checklist\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5954,
+      "raw" : "card(on: \"api\", text: \"\"\"\n- [ ] Make every write endpoint idempotent: a retry with the same request key returns the same result without applying the write twice.\n- [ ] Store request keys and their response payloads for at least 24 hours.\n- [ ] Retry timeouts and 5xx errors with exponential backoff and jitter.\n- [ ] Record state changes in a single atomic database transaction.\n- [ ] Verify event signatures and handle out-of-order deliveries safely.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6098,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3535,
+  "firstTextMS" : 2996,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8996,
+      "outputTokens" : 158,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "28",
+  "totalMS" : 6198,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8996,
+    "outputTokens" : 158,
+    "reasoningTokens" : 0
+  }
+}

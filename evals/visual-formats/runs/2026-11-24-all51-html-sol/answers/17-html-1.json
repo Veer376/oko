@@ -1,0 +1,162 @@
+{
+  "answerText" : "From tags to pixels.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1683,
+      "text" : "From",
+      "type" : "text"
+    },
+    {
+      "ms" : 1811,
+      "text" : " tags",
+      "type" : "text"
+    },
+    {
+      "ms" : 1811,
+      "text" : "From",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1811,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 1811,
+      "text" : " tags",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1811,
+      "text" : " pixels",
+      "type" : "text"
+    },
+    {
+      "ms" : 1811,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1811,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1812,
+      "text" : " pixels.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2319,
+      "raw" : "say(\"This is Notes, not a browser, but your shopping list is a handy example of what a web page could look like.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2629,
+      "raw" : "canvas(id: \"render\", title: \"How a browser renders HTML\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3040,
+      "raw" : "ring(x: 242, y: 203, w: 165, h: 297)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3750,
+      "raw" : "say(\"First, the browser reads the HTML tags and builds a tree called the DOM. That tree tells it which text is a heading and which items belong to the list.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4505,
+      "raw" : "diagram(on: \"render\", id: \"flow\", text: \"\"\"\nflowchart TD\n  H[HTML tags] --> D[DOM tree]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5110,
+      "raw" : "say(\"Next, the browser applies CSS to pick things like font size and spacing. Then it calculates how big each element is and where it goes.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5807,
+      "raw" : "add(to: \"render.flow\", text: \"\"\"\n  D --> S[Apply styles]\n  C[CSS rules] --> S\n  S --> L[Layout: sizes and positions]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6449,
+      "raw" : "say(\"Finally, it paints the text and bullets into pixels and combines the rendered layers into the frame you see.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7044,
+      "raw" : "add(to: \"render.flow\", text: \"\"\"\n  L --> P[Paint: text, bullets, and backgrounds]\n  P --> F[Composite the screen frame]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 7375,
+      "raw" : "arrow(from: \"render.flow:Composite the screen frame\", to: [340, 355])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7537,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2319,
+  "firstTextMS" : 1683,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8983,
+      "outputTokens" : 292,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "17",
+  "totalMS" : 7610,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8983,
+    "outputTokens" : 292,
+    "reasoningTokens" : 0
+  }
+}

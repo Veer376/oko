@@ -1,0 +1,128 @@
+{
+  "answerText" : "Names become addresses.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1893,
+      "text" : "Names",
+      "type" : "text"
+    },
+    {
+      "ms" : 1894,
+      "text" : " become",
+      "type" : "text"
+    },
+    {
+      "ms" : 1894,
+      "text" : "Names",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1894,
+      "text" : " addresses",
+      "type" : "text"
+    },
+    {
+      "ms" : 1894,
+      "text" : " become",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1894,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1894,
+      "text" : " addresses.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2265,
+      "raw" : "say(\"DNS looks up the IP address for a name like example dot com.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2620,
+      "raw" : "canvas(id: \"dns\", title: \"How DNS works\", w: 480)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3573,
+      "raw" : "diagram(on: \"dns\", id: \"lookup\", text: \"\"\"\nsequenceDiagram\n  participant D as Your device\n  participant R as DNS resolver\n  D->>R: What's the IP for example.com?\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4243,
+      "raw" : "say(\"If the resolver doesn't have a saved answer, it follows referrals from a root server to the dot-com servers, then asks the server that holds the domain's records.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6435,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"\n  participant Root as Root\n  participant T as .com\n  participant A as Domain DNS\n  R->>Root: Where do I ask about .com?\n  Root-->>R: Ask the .com servers\n  R->>T: Where do I ask about example.com?\n  T-->>R: Ask the domain's DNS server\n  R->>A: What's the IP for example.com?\n  A-->>R: Here's the IP address\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6909,
+      "raw" : "say(\"The resolver saves the answer for a while and sends it back, so your browser knows where to connect.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7554,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"\n  Note over R: Cache the answer temporarily\n  R-->>D: Here's the IP address\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7705,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2265,
+  "firstTextMS" : 1893,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8984,
+      "outputTokens" : 292,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "12",
+  "totalMS" : 7770,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8984,
+    "outputTokens" : 292,
+    "reasoningTokens" : 0
+  }
+}

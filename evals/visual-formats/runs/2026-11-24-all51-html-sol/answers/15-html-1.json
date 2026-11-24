@@ -1,0 +1,45 @@
+{
+  "answerText" : "Saturday.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2036,
+      "text" : "Saturday",
+      "type" : "text"
+    },
+    {
+      "ms" : 2037,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2238,
+      "text" : "Saturday.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 2036,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 8985,
+      "outputTokens" : 6,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "15",
+  "totalMS" : 2238,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 8985,
+    "outputTokens" : 6,
+    "reasoningTokens" : 0
+  }
+}

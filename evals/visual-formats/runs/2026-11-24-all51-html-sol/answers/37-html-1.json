@@ -1,0 +1,143 @@
+{
+  "answerText" : "Higher rent, longer notice.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2002,
+      "text" : "Higher",
+      "type" : "text"
+    },
+    {
+      "ms" : 2003,
+      "text" : " rent",
+      "type" : "text"
+    },
+    {
+      "ms" : 2004,
+      "text" : "Higher",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2004,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2067,
+      "text" : " longer",
+      "type" : "text"
+    },
+    {
+      "ms" : 2068,
+      "text" : " rent,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2068,
+      "text" : " notice",
+      "type" : "text"
+    },
+    {
+      "ms" : 2069,
+      "text" : " longer",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2085,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2086,
+      "text" : " notice.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2746,
+      "raw" : "say(\"Of the three clauses you shared, two changed. Rent goes up by 150 dollars a month, and the five-day grace period is gone.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3053,
+      "raw" : "canvas(id: \"lease\", title: \"Old lease vs. new lease\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4041,
+      "raw" : "card(on: \"lease\", id: \"rent\", text: \"**Clause 4 · Rent**\\n\\n$1,800 → $1,950 per month. Still due on the 1st. Five-day grace period → none.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4701,
+      "raw" : "say(\"To end the lease, you now need to give 60 days’ written notice instead of 30. Your landlord still only needs to give 30.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5526,
+      "raw" : "card(on: \"lease\", id: \"notice\", text: \"**Clause 9 · Written notice**\\n\\nYou: 30 → 60 days. Landlord: still 30 days.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5721,
+      "raw" : "say(\"The pet policy didn’t change.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6336,
+      "raw" : "card(on: \"lease\", id: \"pets\", text: \"**Clause 12 · Pets**\\n\\nStill allowed with a $300 deposit.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6494,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2746,
+  "firstTextMS" : 2002,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9129,
+      "outputTokens" : 225,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "37",
+  "totalMS" : 6570,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9129,
+    "outputTokens" : 225,
+    "reasoningTokens" : 0
+  }
+}

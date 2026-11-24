@@ -1,0 +1,144 @@
+{
+  "answerText" : "The bell curve\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2340,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 2341,
+      "text" : " bell",
+      "type" : "text"
+    },
+    {
+      "ms" : 2341,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2341,
+      "text" : " curve",
+      "type" : "text"
+    },
+    {
+      "ms" : 2342,
+      "text" : " bell",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2419,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2420,
+      "text" : " curve\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3010,
+      "raw" : "say(\"The peak is the mean, or average. A standard deviation is one step on this scale, and it measures how spread out the values are.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3580,
+      "raw" : "canvas(id: \"bell\", title: \"The 68–95–99.7 rule\", w: 540, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13504,
+      "raw" : "html(on: \"bell\", id: \"curve\", text: \"\"\"\n<svg viewBox=\"0 0 480 185\" role=\"img\" aria-label=\"Normal bell curve labeled from minus three to plus three standard deviations\">\n<path id=\"shape\" d=\"M20 150 C45 150 56 149 72 148 C101 147 114 139 128 132 C154 118 169 85 184 67 C202 44 218 13 240 13 C262 13 278 44 296 67 C311 85 326 118 352 132 C366 139 379 147 408 148 C424 149 435 150 460 150 Z\" fill=\"var(--tint)\" stroke=\"var(--text)\" stroke-width=\"2\"/>\n<clipPath id=\"under\"><use href=\"#shape\"/></clipPath>\n<g clip-path=\"url(#under)\" fill=\"var(--accent)\">\n<rect id=\"three\" x=\"72\" y=\"0\" width=\"336\" height=\"150\" opacity=\"0\"/>\n<rect id=\"two\" x=\"128\" y=\"0\" width=\"224\" height=\"150\" opacity=\"0\"/>\n<rect id=\"one\" x=\"184\" y=\"0\" width=\"112\" height=\"150\" opacity=\"0\"/>\n</g>\n<path d=\"M72 145v10 M128 129v26 M184 67v88 M240 13v142 M296 67v88 M352 129v26 M408 145v10\" stroke=\"var(--secondary)\" stroke-dasharray=\"3 3\"/>\n<g text-anchor=\"middle\" font-size=\"13\" fill=\"var(--text)\">\n<text x=\"72\" y=\"174\">−3σ</text><text x=\"128\" y=\"174\">−2σ</text><text x=\"184\" y=\"174\">−1σ</text><text x=\"240\" y=\"174\">Mean</text><text x=\"296\" y=\"174\">+1σ</text><text x=\"352\" y=\"174\">+2σ</text><text x=\"408\" y=\"174\">+3σ</text>\n</g>\n</svg>\n<p id=\"range\" class=\"small muted\">σ = one standard deviation</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 14021,
+      "raw" : "say(\"For a normal distribution, about 68 percent of values are within one standard deviation of the mean, counting both sides.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 14876,
+      "raw" : "add(to: \"bell.curve\", text: \"\"\"<style>#one{opacity:.55}</style><p id=\"range\">Within ±1σ: <strong>68%</strong></p>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 15381,
+      "raw" : "say(\"Go two steps out on each side, and you cover about 95 percent, including that middle 68 percent.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 16470,
+      "raw" : "add(to: \"bell.curve\", text: \"\"\"<style>#two{opacity:.35}</style><p id=\"range\">Within ±1σ: 68% · Within ±2σ: <strong>95%</strong></p>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 17125,
+      "raw" : "say(\"Go three steps out and you cover about 99.7 percent. That leaves only about 3 in 1,000 values outside, counting both tails together.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 18397,
+      "raw" : "add(to: \"bell.curve\", text: \"\"\"<style>#three{opacity:.20}</style><p id=\"range\">Within ±1σ: 68% · Within ±2σ: 95% · Within ±3σ: <strong>99.7%</strong></p>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 18509,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3010,
+  "firstTextMS" : 2340,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8995,
+      "outputTokens" : 812,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "26",
+  "totalMS" : 18571,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8995,
+    "outputTokens" : 812,
+    "reasoningTokens" : 0
+  }
+}

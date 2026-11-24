@@ -1,0 +1,127 @@
+{
+  "answerText" : "Down 18.75 percent.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3510,
+      "text" : "Down",
+      "type" : "text"
+    },
+    {
+      "ms" : 3515,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 3515,
+      "text" : "Down",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3516,
+      "text" : "18",
+      "type" : "text"
+    },
+    {
+      "ms" : 3516,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 3521,
+      "text" : "75",
+      "type" : "text"
+    },
+    {
+      "ms" : 3546,
+      "text" : " percent",
+      "type" : "text"
+    },
+    {
+      "ms" : 3547,
+      "text" : " 18.75",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3564,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3565,
+      "text" : " percent.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 4263,
+      "raw" : "say(\"Using the prices you shared, gold fell from your July entry of thirty-two hundred to twenty-six hundred. That puts you down six hundred dollars per ounce.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 4740,
+      "raw" : "canvas(id: \"gold\", title: \"Gold since your July buy\", w: 540, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6758,
+      "raw" : "chart(on: \"gold\", id: \"price\", kind: \"line\", title: \"Gold price in your data\", unit: \"USD/oz\", rows: \"\"\"\nDec '25,2310\nJan '26,2250\nFeb,2380\nMar,2520\nApr,2760\nMay,2950\nJun,3080\nJul,3200\nAug,3010\nSep,2870\nOct,2720\nNov,2600\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7611,
+      "raw" : "say(\"If gold revisits March’s price, your total loss would be about twenty-one percent. At January’s low, it would be about thirty percent. Those are scenarios, not predictions or a floor.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9918,
+      "raw" : "card(on: \"gold\", id: \"downside\", text: \"\"\"\n**What if gold revisits earlier prices?**\n\n| Price per ounce | Further drop from $2,600 | Total loss from your buy |\n|---|---:|---:|\n| $2,520 · March | 3.1% | 21.3% |\n| $2,380 · February | 8.5% | 25.6% |\n| $2,250 · January | 13.5% | 29.7% |\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10075,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 4263,
+  "firstTextMS" : 3510,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9163,
+      "outputTokens" : 392,
+      "reasoningTokens" : 60
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "08",
+  "totalMS" : 10184,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9163,
+    "outputTokens" : 392,
+    "reasoningTokens" : 60
+  }
+}

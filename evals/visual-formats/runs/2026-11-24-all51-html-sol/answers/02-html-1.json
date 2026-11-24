@@ -1,0 +1,120 @@
+{
+  "answerText" : "12:40 a.m. in Tokyo\n\nThat’s Tuesday, November 24, based on the 3:40 p.m. Monday time you gave for London.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1871,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1871,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2375,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4355,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5859,
+      "text" : "12:",
+      "type" : "text"
+    },
+    {
+      "ms" : 5938,
+      "text" : "40 a.m. in Tokyo\n\nThat",
+      "type" : "text"
+    },
+    {
+      "ms" : 5941,
+      "text" : "12:40 a.m. in Tokyo\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6004,
+      "text" : "’s Tuesday, November 24,",
+      "type" : "text"
+    },
+    {
+      "ms" : 6004,
+      "text" : "That’s Tuesday, November",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6074,
+      "text" : " based on",
+      "type" : "text"
+    },
+    {
+      "ms" : 6075,
+      "text" : " 24, based",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6171,
+      "text" : " the 3:40 p.m.",
+      "type" : "text"
+    },
+    {
+      "ms" : 6171,
+      "text" : " on the 3:40",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6253,
+      "text" : " Monday time you gave",
+      "type" : "text"
+    },
+    {
+      "ms" : 6254,
+      "text" : " p.m. Monday time you",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6344,
+      "text" : " for London.",
+      "type" : "text"
+    },
+    {
+      "ms" : 6345,
+      "text" : " gave for",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6538,
+      "text" : " London.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 5859,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9094,
+      "outputTokens" : 130,
+      "reasoningTokens" : 90
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "02",
+  "totalMS" : 6538,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9094,
+    "outputTokens" : 130,
+    "reasoningTokens" : 90
+  }
+}

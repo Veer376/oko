@@ -1,0 +1,169 @@
+{
+  "answerText" : "The answer is 9,716.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2537,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 2537,
+      "text" : " answer",
+      "type" : "text"
+    },
+    {
+      "ms" : 2538,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2544,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 2545,
+      "text" : " answer",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2545,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2545,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2571,
+      "text" : "9",
+      "type" : "text"
+    },
+    {
+      "ms" : 2607,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2755,
+      "text" : "716",
+      "type" : "text"
+    },
+    {
+      "ms" : 2756,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2756,
+      "text" : " 9,716.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2976,
+      "raw" : "say(\"Start by splitting twenty-eight into twenty plus eight.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3312,
+      "raw" : "canvas(id: \"multiply\", title: \"347 × 28\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3822,
+      "raw" : "card(on: \"multiply\", id: \"work\", text: \"**1. Split:** 28 = 20 + 8\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4467,
+      "raw" : "say(\"Multiply three hundred forty-seven by eight: eight times three hundred, forty, and seven gives twenty-four hundred, three hundred twenty, and fifty-six.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5252,
+      "raw" : "add(to: \"multiply.work\", text: \"\\n\\n**2. Multiply by 8:** 2,400 + 320 + 56 = **2,776**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5672,
+      "raw" : "say(\"For the twenties part, double three hundred forty-seven to get six hundred ninety-four, then multiply by ten.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6371,
+      "raw" : "add(to: \"multiply.work\", text: \"\\n\\n**3. Multiply by 20:** 694 × 10 = **6,940**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6641,
+      "raw" : "say(\"Now add the two partial products to get nine thousand seven hundred sixteen.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7298,
+      "raw" : "add(to: \"multiply.work\", text: \"\\n\\n**4. Add:** 2,776 + 6,940 = **9,716**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7462,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2976,
+  "firstTextMS" : 2537,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 8987,
+      "outputTokens" : 247,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "22",
+  "totalMS" : 7528,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 8987,
+    "outputTokens" : 247,
+    "reasoningTokens" : 0
+  }
+}

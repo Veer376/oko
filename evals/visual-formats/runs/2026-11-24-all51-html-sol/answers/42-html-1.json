@@ -1,0 +1,183 @@
+{
+  "answerText" : "One charge, two requests.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2250,
+      "text" : "One",
+      "type" : "text"
+    },
+    {
+      "ms" : 2250,
+      "text" : " charge",
+      "type" : "text"
+    },
+    {
+      "ms" : 2251,
+      "text" : "One",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2251,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2251,
+      "text" : " two",
+      "type" : "text"
+    },
+    {
+      "ms" : 2252,
+      "text" : " charge,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2252,
+      "text" : " requests",
+      "type" : "text"
+    },
+    {
+      "ms" : 2252,
+      "text" : " two",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2253,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2253,
+      "text" : " requests.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2439,
+      "raw" : "say(\"The client sends a payment request with a unique key.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2877,
+      "raw" : "canvas(id: \"retry\", title: \"When a payment request times out\", w: 600)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3906,
+      "raw" : "diagram(on: \"retry\", id: \"flow\", text: \"\"\"\nsequenceDiagram\n  participant C as Client\n  participant A as Payment API\n  participant D as Database\n  C->>A: Pay $25 · key pay-123\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4457,
+      "raw" : "say(\"The API commits the payment record and saves the key and response in the same database transaction. But the client never gets the reply.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5628,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  A->>D: Atomically save payment, key, and response\n  D-->>A: Committed · retain key and response for at least 24 hours\n  A--xC: Success reply lost\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6551,
+      "raw" : "say(\"After a timeout or a server error, the client waits and retries with the same key. If it has to try again, the delays grow, with a little randomness so clients don't all retry at once.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7293,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  Note over C: Exponential backoff with jitter\n  C->>A: Retry $25 · same key pay-123\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7921,
+      "raw" : "say(\"The API finds the saved response and sends it back without charging again.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8594,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  A->>D: Look up pay-123\n  D-->>A: Saved success response\n  A-->>C: Same success response · no second charge\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 9154,
+      "raw" : "say(\"Webhook deliveries are separate. The API verifies each signature, ignores duplicates, and doesn't let a late pending event move a paid payment backward.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 10146,
+      "raw" : "card(on: \"retry\", id: \"webhooks\", text: \"Webhook: verify signature → deduplicate → check the current state before applying an update.\\n\\nExample: a late `pending` event leaves a `paid` payment unchanged.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 10853,
+      "raw" : "arrow(from: \"retry.webhooks\", to: [332, 685])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10857,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2439,
+  "firstTextMS" : 2250,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8991,
+      "outputTokens" : 429,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "42",
+  "totalMS" : 10908,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8991,
+    "outputTokens" : 429,
+    "reasoningTokens" : 0
+  }
+}

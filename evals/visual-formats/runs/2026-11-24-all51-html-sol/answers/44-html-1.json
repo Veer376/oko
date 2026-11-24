@@ -1,0 +1,560 @@
+{
+  "answerText" : "Yes, you’re close.\n\nYour eggs and cherry tomatoes are the base, and sourdough is great for dipping. For a classic flavor, add onion, garlic, olive oil, cumin, and paprika if you don’t already have them; bell pepper is optional, and basil works as a topping.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1565,
+      "text" : "Yes",
+      "type" : "text"
+    },
+    {
+      "ms" : 1587,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1605,
+      "text" : " you",
+      "type" : "text"
+    },
+    {
+      "ms" : 1605,
+      "text" : "Yes,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1626,
+      "text" : "’re",
+      "type" : "text"
+    },
+    {
+      "ms" : 1631,
+      "text" : " close",
+      "type" : "text"
+    },
+    {
+      "ms" : 1631,
+      "text" : " you’re",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1781,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1781,
+      "text" : " close.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1791,
+      "text" : "Your",
+      "type" : "text"
+    },
+    {
+      "ms" : 1791,
+      "text" : " eggs",
+      "type" : "text"
+    },
+    {
+      "ms" : 1792,
+      "text" : "Your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1795,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 1795,
+      "text" : " eggs",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1795,
+      "text" : " cherry",
+      "type" : "text"
+    },
+    {
+      "ms" : 1796,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1796,
+      "text" : " tomatoes",
+      "type" : "text"
+    },
+    {
+      "ms" : 1796,
+      "text" : " cherry",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1814,
+      "text" : " are",
+      "type" : "text"
+    },
+    {
+      "ms" : 1815,
+      "text" : " tomatoes",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1815,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1815,
+      "text" : " are",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1829,
+      "text" : " base",
+      "type" : "text"
+    },
+    {
+      "ms" : 1830,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1844,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1861,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 1861,
+      "text" : " base,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1907,
+      "text" : " sour",
+      "type" : "text"
+    },
+    {
+      "ms" : 1908,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1908,
+      "text" : "d",
+      "type" : "text"
+    },
+    {
+      "ms" : 1927,
+      "text" : "ough",
+      "type" : "text"
+    },
+    {
+      "ms" : 1949,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 1950,
+      "text" : " sourdough",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1965,
+      "text" : " great",
+      "type" : "text"
+    },
+    {
+      "ms" : 1966,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1986,
+      "text" : " for",
+      "type" : "text"
+    },
+    {
+      "ms" : 1987,
+      "text" : " great",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1997,
+      "text" : " dipping",
+      "type" : "text"
+    },
+    {
+      "ms" : 1998,
+      "text" : " for",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2020,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2034,
+      "text" : " For",
+      "type" : "text"
+    },
+    {
+      "ms" : 2035,
+      "text" : " dipping.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2070,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2071,
+      "text" : " For",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2127,
+      "text" : " classic",
+      "type" : "text"
+    },
+    {
+      "ms" : 2129,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2129,
+      "text" : " flavor",
+      "type" : "text"
+    },
+    {
+      "ms" : 2130,
+      "text" : " classic",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2130,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2140,
+      "text" : " add",
+      "type" : "text"
+    },
+    {
+      "ms" : 2141,
+      "text" : " flavor,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2186,
+      "text" : " onion",
+      "type" : "text"
+    },
+    {
+      "ms" : 2188,
+      "text" : " add",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2188,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2196,
+      "text" : " garlic",
+      "type" : "text"
+    },
+    {
+      "ms" : 2197,
+      "text" : " onion,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2214,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2236,
+      "text" : " olive",
+      "type" : "text"
+    },
+    {
+      "ms" : 2237,
+      "text" : " garlic,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2259,
+      "text" : " oil",
+      "type" : "text"
+    },
+    {
+      "ms" : 2261,
+      "text" : " olive",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2284,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2301,
+      "text" : " cumin",
+      "type" : "text"
+    },
+    {
+      "ms" : 2302,
+      "text" : " oil,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2325,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2342,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 2344,
+      "text" : " cumin,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2347,
+      "text" : " paprika",
+      "type" : "text"
+    },
+    {
+      "ms" : 2348,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2377,
+      "text" : " if",
+      "type" : "text"
+    },
+    {
+      "ms" : 2379,
+      "text" : " paprika",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2402,
+      "text" : " you",
+      "type" : "text"
+    },
+    {
+      "ms" : 2403,
+      "text" : " if",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2420,
+      "text" : " don",
+      "type" : "text"
+    },
+    {
+      "ms" : 2422,
+      "text" : " you",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2449,
+      "text" : "’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 2451,
+      "text" : " already",
+      "type" : "text"
+    },
+    {
+      "ms" : 2452,
+      "text" : " don’t",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2466,
+      "text" : " have",
+      "type" : "text"
+    },
+    {
+      "ms" : 2467,
+      "text" : " already",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2495,
+      "text" : " them",
+      "type" : "text"
+    },
+    {
+      "ms" : 2498,
+      "text" : " have",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2575,
+      "text" : ";",
+      "type" : "text"
+    },
+    {
+      "ms" : 2585,
+      "text" : " bell",
+      "type" : "text"
+    },
+    {
+      "ms" : 2588,
+      "text" : " them;",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2588,
+      "text" : " pepper",
+      "type" : "text"
+    },
+    {
+      "ms" : 2590,
+      "text" : " bell",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2590,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 2592,
+      "text" : " pepper",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2625,
+      "text" : " optional",
+      "type" : "text"
+    },
+    {
+      "ms" : 2628,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2637,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2639,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 2641,
+      "text" : " optional,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2645,
+      "text" : " basil",
+      "type" : "text"
+    },
+    {
+      "ms" : 2646,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2677,
+      "text" : " works",
+      "type" : "text"
+    },
+    {
+      "ms" : 2680,
+      "text" : " basil",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2695,
+      "text" : " as",
+      "type" : "text"
+    },
+    {
+      "ms" : 2697,
+      "text" : " works",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2725,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2728,
+      "text" : " as",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2745,
+      "text" : " topping",
+      "type" : "text"
+    },
+    {
+      "ms" : 2747,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2781,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2988,
+      "text" : " topping.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1565,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8995,
+      "outputTokens" : 65,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "44",
+  "totalMS" : 2988,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8995,
+    "outputTokens" : 65,
+    "reasoningTokens" : 0
+  }
+}

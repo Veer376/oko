@@ -1,0 +1,149 @@
+{
+  "answerText" : "Split, then merge.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1715,
+      "text" : "Split",
+      "type" : "text"
+    },
+    {
+      "ms" : 1716,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1728,
+      "text" : " then",
+      "type" : "text"
+    },
+    {
+      "ms" : 1728,
+      "text" : "Split,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1801,
+      "text" : " merge",
+      "type" : "text"
+    },
+    {
+      "ms" : 1802,
+      "text" : " then",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1802,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1802,
+      "text" : " merge.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2243,
+      "raw" : "say(\"First, split the list in half, then keep splitting until every number stands alone.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2614,
+      "raw" : "canvas(id: \"sort\", title: \"Merge sort\", w: 620, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5366,
+      "raw" : "diagram(on: \"sort\", id: \"split\", text: \"\"\"\nflowchart TD\n  A[\"38, 27, 43, 3, 9, 82, 10\"] --> B[\"38, 27, 43, 3\"] & C[\"9, 82, 10\"]\n  B --> D[\"38, 27\"] & E[\"43, 3\"]\n  C --> F[\"9, 82\"] & G[\"10\"]\n  D --> H[\"38\"] & I[\"27\"]\n  E --> J[\"43\"] & K[\"3\"]\n  F --> L[\"9\"] & M[\"82\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5853,
+      "raw" : "say(\"Now work back up. For example, 38 and 27 merge into 27, then 38.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7254,
+      "raw" : "card(on: \"sort\", id: \"merge\", text: \"\"\"\n**Merge the single numbers**\n- [38] + [27] → [27, 38]\n- [43] + [3] → [3, 43]\n- [9] + [82] → [9, 82]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7900,
+      "raw" : "say(\"To merge two sorted lists, compare their first remaining numbers and take the smaller one. When one list runs out, append the rest of the other.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9114,
+      "raw" : "add(to: \"sort.merge\", text: \"\"\"\n\n**Merge each half**\n- [27, 38] + [3, 43] → [3, 27, 38, 43]\n- [9, 82] + [10] → [9, 10, 82]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 9876,
+      "raw" : "say(\"In the final merge, 3 beats 9, then 9 beats 27, then 10 beats 27. Keep going until all seven numbers are in order.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 11155,
+      "raw" : "add(to: \"sort.merge\", text: \"\"\"\n\n**Final merge**\n- [3, 27, 38, 43] + [9, 10, 82]\n- → **[3, 9, 10, 27, 38, 43, 82]**\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 11317,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2243,
+  "firstTextMS" : 1715,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9005,
+      "outputTokens" : 479,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "47",
+  "totalMS" : 11396,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9005,
+    "outputTokens" : 479,
+    "reasoningTokens" : 0
+  }
+}

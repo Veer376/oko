@@ -1,0 +1,125 @@
+{
+  "answerText" : "Line 21 crashed.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1634,
+      "text" : "Line",
+      "type" : "text"
+    },
+    {
+      "ms" : 1673,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1673,
+      "text" : "Line",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1683,
+      "text" : "21",
+      "type" : "text"
+    },
+    {
+      "ms" : 1706,
+      "text" : " crashed",
+      "type" : "text"
+    },
+    {
+      "ms" : 1707,
+      "text" : " 21",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1731,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1731,
+      "text" : " crashed.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2268,
+      "raw" : "say(\"In report dot py, line 19 keeps only positive amounts, so all 14 refunds were filtered out.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2573,
+      "raw" : "canvas(id: \"crash\", title: \"Why report.py crashed\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3623,
+      "raw" : "diagram(on: \"crash\", id: \"flow\", text: \"\"\"\nflowchart TD\n  A[14 rows, all negative] --> B[Line 19: Keep only positive amounts]\n  B --> C[items is empty]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3955,
+      "raw" : "say(\"Then line 21 tried to divide by the number of items, which was zero.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4869,
+      "raw" : "add(to: \"crash.flow\", text: \"\"\"\n  C --> D[Line 21: avg = total / len items]\n  D --> E[ZeroDivisionError: 0 divided by 0]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5255,
+      "raw" : "ring(at: \"crash.flow:Line 21: avg = total / len items\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5405,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2268,
+  "firstTextMS" : 1634,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9174,
+      "outputTokens" : 186,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "36",
+  "totalMS" : 5465,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9174,
+    "outputTokens" : 186,
+    "reasoningTokens" : 0
+  }
+}

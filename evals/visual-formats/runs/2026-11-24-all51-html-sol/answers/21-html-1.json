@@ -1,0 +1,128 @@
+{
+  "answerText" : "Inside an atom\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2763,
+      "text" : "Inside",
+      "type" : "text"
+    },
+    {
+      "ms" : 2763,
+      "text" : " an",
+      "type" : "text"
+    },
+    {
+      "ms" : 2764,
+      "text" : "Inside",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2764,
+      "text" : " atom",
+      "type" : "text"
+    },
+    {
+      "ms" : 2764,
+      "text" : " an",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2764,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2764,
+      "text" : " atom\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3150,
+      "raw" : "say(\"An atom has a tiny, dense center called the nucleus, surrounded by an electron cloud.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3586,
+      "raw" : "canvas(id: \"atom\", title: \"Anatomy of an atom\", w: 460)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9840,
+      "raw" : "html(on: \"atom\", id: \"picture\", text: \"\"\"\n<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"A small nucleus surrounded by a diffuse electron cloud\">\n  <defs>\n    <radialGradient id=\"cloud\">\n      <stop offset=\"0%\" stop-color=\"var(--tint)\" stop-opacity=\".65\"/>\n      <stop offset=\"60%\" stop-color=\"var(--tint)\" stop-opacity=\".28\"/>\n      <stop offset=\"100%\" stop-color=\"var(--tint)\" stop-opacity=\"0\"/>\n    </radialGradient>\n  </defs>\n  <ellipse cx=\"200\" cy=\"96\" rx=\"155\" ry=\"91\" fill=\"url(#cloud)\"/>\n  <g id=\"nucleus\">\n    <circle cx=\"188\" cy=\"96\" r=\"12\" fill=\"var(--tint)\"/>\n    <circle cx=\"208\" cy=\"96\" r=\"12\" fill=\"var(--line)\"/>\n    <text x=\"188\" y=\"101\" text-anchor=\"middle\">+</text>\n    <text x=\"208\" y=\"101\" text-anchor=\"middle\">0</text>\n  </g>\n  <text x=\"200\" y=\"66\" text-anchor=\"middle\">Nucleus</text>\n  <text x=\"200\" y=\"161\" text-anchor=\"middle\">Electron cloud</text>\n</svg>\n<p class=\"small muted\">Simplified picture · not to scale</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10215,
+      "raw" : "say(\"The nucleus holds positively charged protons and usually neutrons, which have no charge.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10955,
+      "raw" : "card(on: \"atom\", id: \"center\", text: \"**Protons (+)** determine which element it is. **Neutrons (0)** add mass without adding charge.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 11453,
+      "raw" : "say(\"Electrons have negative charge, and the cloud shows where they’re likely to be found, not fixed paths they follow.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 12229,
+      "raw" : "card(on: \"atom\", id: \"outside\", text: \"**Electrons (−)** occupy the space around the nucleus. A neutral atom has equal numbers of protons and electrons.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12479,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3150,
+  "firstTextMS" : 2763,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8994,
+      "outputTokens" : 485,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "21",
+  "totalMS" : 12528,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8994,
+    "outputTokens" : 485,
+    "reasoningTokens" : 0
+  }
+}

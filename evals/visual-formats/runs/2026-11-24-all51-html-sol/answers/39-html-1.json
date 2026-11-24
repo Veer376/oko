@@ -1,0 +1,80 @@
+{
+  "answerText" : "€117 under budget\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2160,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2160,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3694,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7482,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11473,
+      "text" : "€117",
+      "type" : "text"
+    },
+    {
+      "ms" : 11528,
+      "text" : " under budget\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 11529,
+      "text" : "€117 under budget\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 12089,
+      "raw" : "say(\"Your three-day plan comes to about eight hundred eighty-three—\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12196,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 12089,
+  "firstTextMS" : 11473,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 12926,
+      "outputTokens" : 248,
+      "reasoningTokens" : 217
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "39",
+  "totalMS" : 12495,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 12926,
+    "outputTokens" : 248,
+    "reasoningTokens" : 217
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "answerText" : "Before PostgreSQL, after authorization.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1738,
+      "text" : "Before",
+      "type" : "text"
+    },
+    {
+      "ms" : 1772,
+      "text" : " Postgre",
+      "type" : "text"
+    },
+    {
+      "ms" : 1772,
+      "text" : "Before",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1789,
+      "text" : "SQL",
+      "type" : "text"
+    },
+    {
+      "ms" : 1790,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1864,
+      "text" : " after",
+      "type" : "text"
+    },
+    {
+      "ms" : 1865,
+      "text" : " PostgreSQL,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1865,
+      "text" : " authorization",
+      "type" : "text"
+    },
+    {
+      "ms" : 1865,
+      "text" : " after",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1866,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1866,
+      "text" : " authorization.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2391,
+      "raw" : "say(\"Put the cache beside whichever service actually reads orders. This diagram doesn’t show which one owns that lookup.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2684,
+      "raw" : "canvas(id: \"orders\", title: \"Order lookup with a cache\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4046,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Authorize order access] --> B[Check order cache]\n  B -->|Hit| C[Return order]\n  B -->|Miss| D[PostgreSQL]\n  D --> E[Fill cache and return order]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4559,
+      "raw" : "say(\"A cache hit skips this database call. On a miss, read from Postgres and fill the cache.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5069,
+      "raw" : "ring(x: 811, y: 515, w: 148, h: 115, label: \"PostgreSQL\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5441,
+      "raw" : "arrow(from: \"orders.flow:PostgreSQL\", to: [811, 515])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5766,
+      "raw" : "say(\"When an order changes, invalidate its cached copy after the database write commits.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6415,
+      "raw" : "card(on: \"orders\", text: \"**On update:** Commit to PostgreSQL, then invalidate the cached order. Use a short expiration as a backstop.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6582,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2391,
+  "firstTextMS" : 1738,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8999,
+      "outputTokens" : 240,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "41",
+  "totalMS" : 6628,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8999,
+    "outputTokens" : 240,
+    "reasoningTokens" : 0
+  }
+}

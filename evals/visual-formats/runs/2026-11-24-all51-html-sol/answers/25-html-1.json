@@ -1,0 +1,170 @@
+{
+  "answerText" : "Two chances to hit.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1839,
+      "text" : "Two",
+      "type" : "text"
+    },
+    {
+      "ms" : 1872,
+      "text" : " chances",
+      "type" : "text"
+    },
+    {
+      "ms" : 1873,
+      "text" : "Two",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1888,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 1889,
+      "text" : " chances",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1938,
+      "text" : " hit",
+      "type" : "text"
+    },
+    {
+      "ms" : 1939,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1945,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1946,
+      "text" : " hit.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2596,
+      "raw" : "say(\"The client sends a read request to the CDN. If the CDN has a fresh cached response, it replies right there. Nothing reaches the backend.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3023,
+      "raw" : "canvas(id: \"request\", title: \"Tracing a read request\", w: 620, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3972,
+      "raw" : "diagram(on: \"request\", id: \"flow\", text: \"\"\"\nflowchart TD\n  C[Client] -->|Request| E[CDN]\n  E -->|CDN hit: cached response| C\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4495,
+      "raw" : "say(\"If the CDN misses or bypasses caching, the load balancer picks an API server, and that server checks Redis.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5524,
+      "raw" : "add(to: \"request.flow\", text: \"\"\"\n  E -->|CDN miss or bypass| L[Load balancer]\n  L -->|Routes request| A[API server]\n  A -->|Looks up key| R[Redis]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5972,
+      "raw" : "say(\"On a Redis hit, the API gets the cached data and builds the response without querying the database.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6421,
+      "raw" : "add(to: \"request.flow\", text: \"\"\"\n  R -->|Hit: cached data| A\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7043,
+      "raw" : "say(\"On a Redis miss, the API reads from the database and typically saves the result in Redis with an expiration, so the next lookup can hit.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8230,
+      "raw" : "add(to: \"request.flow\", text: \"\"\"\n  R -->|Miss: key not found| A\n  A -->|On miss: query| D[Database]\n  D -->|Returns data| A\n  A -.->|Caches result with expiration| R\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 8840,
+      "raw" : "say(\"Either way, the API response goes back through the load balancer and CDN. The CDN can keep a copy if the response is cacheable.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 9729,
+      "raw" : "add(to: \"request.flow\", text: \"\"\"\n  A -->|API response| L\n  L -->|API response| E\n  E -->|Delivers response; caches if allowed| C\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9887,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2596,
+  "firstTextMS" : 1839,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9009,
+      "outputTokens" : 401,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "25",
+  "totalMS" : 9934,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9009,
+    "outputTokens" : 401,
+    "reasoningTokens" : 0
+  }
+}

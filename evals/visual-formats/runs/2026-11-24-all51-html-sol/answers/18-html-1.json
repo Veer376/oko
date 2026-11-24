@@ -1,0 +1,170 @@
+{
+  "answerText" : "How orders move through\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2077,
+      "text" : "How",
+      "type" : "text"
+    },
+    {
+      "ms" : 2077,
+      "text" : " orders",
+      "type" : "text"
+    },
+    {
+      "ms" : 2078,
+      "text" : "How",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2078,
+      "text" : " move",
+      "type" : "text"
+    },
+    {
+      "ms" : 2079,
+      "text" : " orders",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2081,
+      "text" : " through",
+      "type" : "text"
+    },
+    {
+      "ms" : 2082,
+      "text" : " move",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2104,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2105,
+      "text" : " through\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2870,
+      "raw" : "say(\"The web or mobile app sends a secure request with a token. The API gateway is the front door: it limits how many requests clients can make and routes them.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3075,
+      "raw" : "canvas(id: \"orders\", title: \"Order processing\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3743,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Web or mobile] --> G[API gateway]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4154,
+      "raw" : "arrow(from: \"orders.flow:API gateway\", to: [379, 515])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4654,
+      "raw" : "say(\"The top branch checks the token and what the user's role allows. The bottom branch handles background jobs and retries them if they fail.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5210,
+      "raw" : "add(to: \"orders.flow\", text: \"\"\"\n  G --> H[Auth service]\n  G --> W[Worker pool]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5628,
+      "raw" : "ring(x: 596, y: 383, w: 154, h: 113)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6066,
+      "raw" : "ring(x: 596, y: 620, w: 154, h: 113)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 6823,
+      "raw" : "say(\"Both services connect to PostgreSQL, which has a primary and a replica. The arrows show those connections, but they don't show exactly when authorization happens relative to handing off a job.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 7333,
+      "raw" : "add(to: \"orders.flow\", text: \"\"\"\n  H --> D[PostgreSQL]\n  W --> D\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 7710,
+      "raw" : "arrow(from: \"orders.flow:PostgreSQL\", to: [811, 515])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7857,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2870,
+  "firstTextMS" : 2077,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8985,
+      "outputTokens" : 292,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "18",
+  "totalMS" : 7927,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8985,
+    "outputTokens" : 292,
+    "reasoningTokens" : 0
+  }
+}

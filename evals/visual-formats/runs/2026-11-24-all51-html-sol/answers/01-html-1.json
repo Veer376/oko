@@ -1,0 +1,45 @@
+{
+  "answerText" : "432.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 5206,
+      "text" : "432",
+      "type" : "text"
+    },
+    {
+      "ms" : 5206,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 5404,
+      "text" : "432.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 5206,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 3968,
+      "inputTokens" : 8986,
+      "outputTokens" : 6,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "01",
+  "totalMS" : 5404,
+  "usage" : {
+    "cachedInputTokens" : 3968,
+    "inputTokens" : 8986,
+    "outputTokens" : 6,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "answerText" : "Reliability versus control.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1608,
+      "text" : "Reli",
+      "type" : "text"
+    },
+    {
+      "ms" : 1632,
+      "text" : "ability",
+      "type" : "text"
+    },
+    {
+      "ms" : 1654,
+      "text" : " versus",
+      "type" : "text"
+    },
+    {
+      "ms" : 1655,
+      "text" : "Reliability",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1682,
+      "text" : " control",
+      "type" : "text"
+    },
+    {
+      "ms" : 1682,
+      "text" : " versus",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1682,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1682,
+      "text" : " control.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2221,
+      "raw" : "say(\"TCP resends missing data and delivers it in order, which is what you want for a file download.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2496,
+      "raw" : "canvas(id: \"transport\", title: \"TCP vs. UDP\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3266,
+      "raw" : "card(on: \"transport\", id: \"tcp\", text: \"**TCP** · Sets up a connection, retries lost data, and delivers it in order.\\n\\nExample: file downloads.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3846,
+      "raw" : "say(\"UDP doesn't retry or reorder packets on its own, which is useful for live calls where late audio may be worse than a brief gap.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4647,
+      "raw" : "card(on: \"transport\", id: \"udp\", text: \"**UDP** · Sends individual packets without a connection setup or guarantees of delivery or order.\\n\\nExample: live voice calls.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4800,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2221,
+  "firstTextMS" : 1608,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8986,
+      "outputTokens" : 157,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "14",
+  "totalMS" : 4835,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8986,
+    "outputTokens" : 157,
+    "reasoningTokens" : 0
+  }
+}

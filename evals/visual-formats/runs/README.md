@@ -9,6 +9,7 @@ One folder per run, named `<date>-<name>`, written by `run.py prepare` and fille
 | `key.json` | Which format is A and which is B, for blind review. Open it only after reviewing |
 | `answers/<task>-<format>-<repeat>.json` | One answer each |
 | `review.json` | Your verdicts, saved by the viewer |
+| `analysis-prompt.md`, `analysis.md` | When a run is analysed by an agent: the brief it was given, and its report |
 
 ## An answer
 

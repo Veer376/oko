@@ -1,0 +1,133 @@
+{
+  "answerText" : "Steep it overnight.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 6138,
+      "text" : "Ste",
+      "type" : "text"
+    },
+    {
+      "ms" : 6183,
+      "text" : "ep",
+      "type" : "text"
+    },
+    {
+      "ms" : 6213,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 6214,
+      "text" : "Steep",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6214,
+      "text" : " overnight",
+      "type" : "text"
+    },
+    {
+      "ms" : 6214,
+      "text" : " it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6214,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6215,
+      "text" : " overnight.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6798,
+      "raw" : "say(\"Coarsely grind those coffee beans. Stir half a cup of grounds into four cups of cold water in a jar.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7136,
+      "raw" : "canvas(id: \"brew\", title: \"Easy cold brew\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7730,
+      "raw" : "card(on: \"brew\", id: \"recipe\", text: \"**Mix:** ½ cup coarse coffee grounds + 4 cups cold water\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8026,
+      "raw" : "say(\"Cover and refrigerate for 12 to 18 hours.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8446,
+      "raw" : "add(to: \"brew.recipe\", text: \"**Steep:** 12–18 hours in the fridge\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 8978,
+      "raw" : "say(\"Strain through a coffee filter, then pour it over ice. Add a splash of milk if you like.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9380,
+      "raw" : "add(to: \"brew.recipe\", text: \"**Serve:** Strain through a coffee filter and pour over ice\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9610,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6798,
+  "firstTextMS" : 6138,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 8984,
+      "outputTokens" : 168,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "04",
+  "totalMS" : 9715,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 8984,
+    "outputTokens" : 168,
+    "reasoningTokens" : 0
+  }
+}

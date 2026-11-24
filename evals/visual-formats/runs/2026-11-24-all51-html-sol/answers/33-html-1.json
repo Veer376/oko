@@ -1,0 +1,165 @@
+{
+  "answerText" : "x = 3, y = 1\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 4911,
+      "text" : "x",
+      "type" : "text"
+    },
+    {
+      "ms" : 4911,
+      "text" : " =",
+      "type" : "text"
+    },
+    {
+      "ms" : 4912,
+      "text" : "x",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4912,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4912,
+      "text" : " =",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4912,
+      "text" : "3",
+      "type" : "text"
+    },
+    {
+      "ms" : 4913,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 4913,
+      "text" : " y",
+      "type" : "text"
+    },
+    {
+      "ms" : 4914,
+      "text" : " 3,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4914,
+      "text" : " =",
+      "type" : "text"
+    },
+    {
+      "ms" : 4914,
+      "text" : " y",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4914,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4915,
+      "text" : " =",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4915,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 4915,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4915,
+      "text" : " 1\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5370,
+      "raw" : "say(\"Add the equations and the y terms cancel. That leaves three x equals nine, so x is three. Plug that into the second equation and y is one.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 5595,
+      "raw" : "canvas(id: \"solution\", title: \"Solving two equations\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6510,
+      "raw" : "card(on: \"solution\", id: \"algebra\", text: \"**Add:** 3x = 9 → x = 3\\n\\n**Substitute:** 3 − y = 2 → y = 1\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7041,
+      "raw" : "say(\"On the graph, each equation is a line. The point where they cross is the only point that satisfies both equations.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16991,
+      "raw" : "html(on: \"solution\", id: \"graph\", text: \"\"\"\n<svg viewBox=\"0 0 320 325\" role=\"img\" aria-label=\"The lines y equals 7 minus 2x and y equals x minus 2 cross at 3, 1.\">\n  <path d=\"M39 38H221 M39 194H221 M39 272H221 M143 25V299 M195 25V299\" fill=\"none\" stroke=\"var(--line)\"/>\n  <path d=\"M39 220H229 M65 25V302\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"1.5\"/>\n  <path d=\"M65 38L195 298\" fill=\"none\" stroke=\"var(--tint)\" stroke-width=\"3\"/>\n  <path d=\"M65 272L195 142\" fill=\"none\" stroke=\"var(--success)\" stroke-width=\"3\"/>\n  <path d=\"M65 194H143V220\" fill=\"none\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\"/>\n  <g fill=\"var(--text)\" font-size=\"13\">\n    <text x=\"233\" y=\"224\">x</text><text x=\"60\" y=\"20\">y</text>\n    <text x=\"49\" y=\"43\">7</text><text x=\"49\" y=\"199\">1</text>\n    <text x=\"49\" y=\"235\">0</text><text x=\"43\" y=\"277\">−2</text>\n    <text x=\"139\" y=\"238\">3</text><text x=\"191\" y=\"238\">5</text>\n  </g>\n  <text x=\"81\" y=\"44\" fill=\"var(--tint)\" font-size=\"14\">y = 7 − 2x</text>\n  <text x=\"203\" y=\"145\" fill=\"var(--success)\" font-size=\"14\">y = x − 2</text>\n  <circle id=\"crossing\" cx=\"143\" cy=\"194\" r=\"5\" fill=\"var(--text)\"/>\n  <text x=\"151\" y=\"184\" fill=\"var(--text)\" font-size=\"14\" font-weight=\"bold\">(3, 1)</text>\n</svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 17181,
+      "raw" : "ring(at: \"solution.graph:#crossing\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 17409,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5370,
+  "firstTextMS" : 4911,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9004,
+      "outputTokens" : 734,
+      "reasoningTokens" : 87
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "33",
+  "totalMS" : 17412,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9004,
+    "outputTokens" : 734,
+    "reasoningTokens" : 87
+  }
+}

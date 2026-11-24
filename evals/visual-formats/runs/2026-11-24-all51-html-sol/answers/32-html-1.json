@@ -1,0 +1,325 @@
+{
+  "answerText" : "Plan B is cheapest.\n\nOver two years, it costs $1,320 with the phone included and unlimited data. That’s $79 less than Plan C at $1,399 and $240 less than Plan A at $1,560.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1642,
+      "text" : "Plan",
+      "type" : "text"
+    },
+    {
+      "ms" : 1665,
+      "text" : " B",
+      "type" : "text"
+    },
+    {
+      "ms" : 1665,
+      "text" : "Plan",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1715,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 1715,
+      "text" : " B",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1732,
+      "text" : " cheapest",
+      "type" : "text"
+    },
+    {
+      "ms" : 1732,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1743,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1743,
+      "text" : " cheapest.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1762,
+      "text" : "Over",
+      "type" : "text"
+    },
+    {
+      "ms" : 1787,
+      "text" : " two",
+      "type" : "text"
+    },
+    {
+      "ms" : 1789,
+      "text" : "Over",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1789,
+      "text" : " years",
+      "type" : "text"
+    },
+    {
+      "ms" : 1789,
+      "text" : " two",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1802,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1827,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 1827,
+      "text" : " years,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1852,
+      "text" : " costs",
+      "type" : "text"
+    },
+    {
+      "ms" : 1853,
+      "text" : " it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1863,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 1865,
+      "text" : " costs",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1884,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 1913,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1942,
+      "text" : "320",
+      "type" : "text"
+    },
+    {
+      "ms" : 1957,
+      "text" : " with",
+      "type" : "text"
+    },
+    {
+      "ms" : 1958,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1979,
+      "text" : " phone",
+      "type" : "text"
+    },
+    {
+      "ms" : 1995,
+      "text" : " included",
+      "type" : "text"
+    },
+    {
+      "ms" : 2018,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 2042,
+      "text" : " unlimited",
+      "type" : "text"
+    },
+    {
+      "ms" : 2059,
+      "text" : " data",
+      "type" : "text"
+    },
+    {
+      "ms" : 2092,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2109,
+      "text" : " That",
+      "type" : "text"
+    },
+    {
+      "ms" : 2134,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 2153,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 2182,
+      "text" : "79",
+      "type" : "text"
+    },
+    {
+      "ms" : 2183,
+      "text" : " less",
+      "type" : "text"
+    },
+    {
+      "ms" : 2199,
+      "text" : " than",
+      "type" : "text"
+    },
+    {
+      "ms" : 2228,
+      "text" : " Plan",
+      "type" : "text"
+    },
+    {
+      "ms" : 2242,
+      "text" : " C",
+      "type" : "text"
+    },
+    {
+      "ms" : 2265,
+      "text" : " at",
+      "type" : "text"
+    },
+    {
+      "ms" : 2289,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 2315,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 2336,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2355,
+      "text" : "399",
+      "type" : "text"
+    },
+    {
+      "ms" : 2380,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 2394,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 2422,
+      "text" : "240",
+      "type" : "text"
+    },
+    {
+      "ms" : 2424,
+      "text" : " less",
+      "type" : "text"
+    },
+    {
+      "ms" : 2437,
+      "text" : " than",
+      "type" : "text"
+    },
+    {
+      "ms" : 2458,
+      "text" : " Plan",
+      "type" : "text"
+    },
+    {
+      "ms" : 2487,
+      "text" : " A",
+      "type" : "text"
+    },
+    {
+      "ms" : 2507,
+      "text" : " at",
+      "type" : "text"
+    },
+    {
+      "ms" : 2537,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 2572,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 2627,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2629,
+      "text" : "560",
+      "type" : "text"
+    },
+    {
+      "ms" : 2630,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2840,
+      "text" : " $1,320 with the phone included and unlimited data. That’s $79 less than Plan C at $1,399 and $240 less than Plan A at $1,560.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1642,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9055,
+      "outputTokens" : 53,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "32",
+  "totalMS" : 2840,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9055,
+    "outputTokens" : 53,
+    "reasoningTokens" : 0
+  }
+}

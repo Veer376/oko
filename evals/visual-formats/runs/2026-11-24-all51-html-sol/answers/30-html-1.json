@@ -1,0 +1,230 @@
+{
+  "answerText" : "Looks connected.\n\nThe Wi-Fi icon in the top-right shows a connection, though it doesn’t confirm internet access.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1613,
+      "text" : "Looks",
+      "type" : "text"
+    },
+    {
+      "ms" : 1613,
+      "text" : " connected",
+      "type" : "text"
+    },
+    {
+      "ms" : 1613,
+      "text" : "Looks",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1675,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1676,
+      "text" : " connected.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1676,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 1706,
+      "text" : " Wi",
+      "type" : "text"
+    },
+    {
+      "ms" : 1707,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1734,
+      "text" : "-Fi",
+      "type" : "text"
+    },
+    {
+      "ms" : 1735,
+      "text" : " icon",
+      "type" : "text"
+    },
+    {
+      "ms" : 1736,
+      "text" : " Wi-Fi",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1746,
+      "text" : " in",
+      "type" : "text"
+    },
+    {
+      "ms" : 1747,
+      "text" : " icon",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1769,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1770,
+      "text" : " in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1770,
+      "text" : " top",
+      "type" : "text"
+    },
+    {
+      "ms" : 1770,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1845,
+      "text" : "-right",
+      "type" : "text"
+    },
+    {
+      "ms" : 1846,
+      "text" : " shows",
+      "type" : "text"
+    },
+    {
+      "ms" : 1847,
+      "text" : " top-right",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1879,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 1880,
+      "text" : " shows",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2062,
+      "text" : " connection",
+      "type" : "text"
+    },
+    {
+      "ms" : 2063,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2064,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2072,
+      "text" : " though",
+      "type" : "text"
+    },
+    {
+      "ms" : 2073,
+      "text" : " connection,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2082,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 2082,
+      "text" : " though",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2083,
+      "text" : " doesn",
+      "type" : "text"
+    },
+    {
+      "ms" : 2083,
+      "text" : " it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2094,
+      "text" : "’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 2096,
+      "text" : " confirm",
+      "type" : "text"
+    },
+    {
+      "ms" : 2097,
+      "text" : " doesn’t",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2097,
+      "text" : " internet",
+      "type" : "text"
+    },
+    {
+      "ms" : 2097,
+      "text" : " confirm",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2097,
+      "text" : " access",
+      "type" : "text"
+    },
+    {
+      "ms" : 2098,
+      "text" : " internet",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2098,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2249,
+      "text" : " access.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1613,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8986,
+      "outputTokens" : 27,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "30",
+  "totalMS" : 2249,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8986,
+    "outputTokens" : 27,
+    "reasoningTokens" : 0
+  }
+}

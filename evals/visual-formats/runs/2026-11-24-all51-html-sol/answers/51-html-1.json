@@ -1,0 +1,202 @@
+{
+  "answerText" : "Watch the biggest bubble.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1574,
+      "text" : "Watch",
+      "type" : "text"
+    },
+    {
+      "ms" : 1575,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1575,
+      "text" : "Watch",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1657,
+      "text" : " biggest",
+      "type" : "text"
+    },
+    {
+      "ms" : 1657,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1657,
+      "text" : " bubble",
+      "type" : "text"
+    },
+    {
+      "ms" : 1658,
+      "text" : " biggest",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1659,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1659,
+      "text" : " bubble.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2333,
+      "raw" : "say(\"Bubble sort scans from left to right, comparing two neighbors at a time. It swaps them only if the left one is bigger.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2739,
+      "raw" : "canvas(id: \"bubble\", title: \"Bubble sort: smallest to largest\", w: 420, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7657,
+      "raw" : "html(on: \"bubble\", id: \"demo\", text: \"\"\"\n<style>\n.track{position:relative;height:76px}\n.tile{position:absolute;top:10px;left:0;width:52px;height:52px;display:grid;place-items:center;border:2px solid var(--line);border-radius:12px;font-size:25px;font-weight:bold;transition:transform .55s ease, border-color .25s, background .25s}\n#n4{transform:translateX(16px);border-color:var(--tint)}\n#n2{transform:translateX(96px);border-color:var(--tint)}\n#n3{transform:translateX(176px)}\n#n1{transform:translateX(256px)}\n</style>\n<div class=\"track\"><div id=\"n4\" class=\"tile\">4</div><div id=\"n2\" class=\"tile\">2</div><div id=\"n3\" class=\"tile\">3</div><div id=\"n1\" class=\"tile\">1</div></div>\n<p id=\"caption\">Pass 1 · Compare 4 and 2</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8059,
+      "raw" : "say(\"Four is bigger than two, so they trade places. Now four is next to three.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9701,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#n2{transform:translateX(16px);border-color:var(--line)}#n4{transform:translateX(96px)}#n3{border-color:var(--tint)}</style><p id='caption'>Pass 1 · Compare 4 and 3</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9953,
+      "raw" : "say(\"Four is bigger again, so it moves one more spot to the right.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11409,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#n3{transform:translateX(96px);border-color:var(--line)}#n4{transform:translateX(176px)}#n1{border-color:var(--tint)}</style><p id='caption'>Pass 1 · Compare 4 and 1</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 11927,
+      "raw" : "say(\"Four swaps with one. The biggest number has bubbled all the way to the end, so we can leave it there.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 13620,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#n4{transform:translateX(256px);border-color:var(--success)}#n1{transform:translateX(176px);border-color:var(--line)}#n2,#n3{border-color:var(--tint)}</style><p id='caption'>Pass 2 · Compare 2 and 3</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 14104,
+      "raw" : "say(\"Back at the left, two and three are already in order. No swap. Move on to three and one.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 15203,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#n2{border-color:var(--line)}#n1{border-color:var(--tint)}</style><p id='caption'>Pass 2 · Compare 3 and 1</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 15704,
+      "raw" : "say(\"Three swaps with one and lands in its final spot. Now only the first two numbers are left to check.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 17180,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#n3{transform:translateX(176px);border-color:var(--success)}#n1{transform:translateX(96px)}#n2{border-color:var(--tint)}</style><p id='caption'>Pass 3 · Compare 2 and 1</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 17672,
+      "raw" : "say(\"Two swaps with one, and we’re sorted. Each pass puts the biggest number that’s still unsorted into its final spot.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 19128,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#n1{transform:translateX(16px);border-color:var(--success)}#n2{transform:translateX(96px);border-color:var(--success)}</style><p id='caption'>Sorted · 1, 2, 3, 4</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 19411,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2333,
+  "firstTextMS" : 1574,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8986,
+      "outputTokens" : 885,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "51",
+  "totalMS" : 19414,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8986,
+    "outputTokens" : 885,
+    "reasoningTokens" : 0
+  }
+}

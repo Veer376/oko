@@ -1,0 +1,126 @@
+{
+  "answerText" : "Deck from 11 to 1.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1754,
+      "text" : "Deck",
+      "type" : "text"
+    },
+    {
+      "ms" : 1807,
+      "text" : " from",
+      "type" : "text"
+    },
+    {
+      "ms" : 1808,
+      "text" : "Deck",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1808,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1808,
+      "text" : " from",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1825,
+      "text" : "11",
+      "type" : "text"
+    },
+    {
+      "ms" : 1835,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 1835,
+      "text" : " 11",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1856,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1857,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1880,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 1902,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1902,
+      "text" : " 1.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2224,
+      "raw" : "say(\"Give the deck two uninterrupted hours before lunch with Sam.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2534,
+      "raw" : "canvas(id: \"day\", title: \"Your day\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3761,
+      "raw" : "card(on: \"day\", id: \"schedule\", text: \"**7:00** — Gym\\n\\n**10:00 AM** — Standup\\n\\n**11:00 AM–1:00 PM** — Deck focus block\\n\\n**1:00 PM** — Lunch with Sam\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 3984,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2224,
+  "firstTextMS" : 1754,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9009,
+      "outputTokens" : 106,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "16",
+  "totalMS" : 4097,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9009,
+    "outputTokens" : 106,
+    "reasoningTokens" : 0
+  }
+}

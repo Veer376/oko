@@ -1,0 +1,133 @@
+{
+  "answerText" : "Same work, repeated.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1662,
+      "text" : "Same",
+      "type" : "text"
+    },
+    {
+      "ms" : 1666,
+      "text" : " work",
+      "type" : "text"
+    },
+    {
+      "ms" : 1666,
+      "text" : "Same",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1666,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1768,
+      "text" : " repeated",
+      "type" : "text"
+    },
+    {
+      "ms" : 1769,
+      "text" : " work,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1769,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1769,
+      "text" : " repeated.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2397,
+      "raw" : "say(\"To find Fibonacci of five, the function asks for four and three. But four asks for three again, so that whole branch gets computed twice.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2668,
+      "raw" : "canvas(id: \"fib\", title: \"Why recursive Fibonacci slows down\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4087,
+      "raw" : "diagram(on: \"fib\", id: \"tree\", text: \"\"\"\nflowchart TD\n  A[\"fib(5)\"] --> B[\"fib(4)\"]\n  A --> C[\"fib(3) — repeated\"]\n  B --> D[\"fib(3) — first time\"]\n  B --> E[\"fib(2)\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4651,
+      "raw" : "say(\"Memoization saves each answer the first time, so the next call for three returns it from the cache instead of rebuilding the branch.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5221,
+      "raw" : "card(on: \"fib\", id: \"cache\", text: \"**Cache hit:** `fib(3)` → return `2` immediately.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5658,
+      "raw" : "say(\"That takes you from exponentially many calls to linear time, because each distinct input is computed just once.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6481,
+      "raw" : "card(on: \"fib\", id: \"cost\", text: \"**Time:** exponential → O(n), counting each addition as one operation.\\n\\n**Cache space:** O(n) stored values.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6625,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2397,
+  "firstTextMS" : 1662,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8994,
+      "outputTokens" : 249,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "35",
+  "totalMS" : 6666,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8994,
+    "outputTokens" : 249,
+    "reasoningTokens" : 0
+  }
+}

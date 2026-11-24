@@ -1,0 +1,162 @@
+{
+  "answerText" : "A tiny network predicts.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1837,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 1899,
+      "text" : " tiny",
+      "type" : "text"
+    },
+    {
+      "ms" : 1900,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1900,
+      "text" : " network",
+      "type" : "text"
+    },
+    {
+      "ms" : 1901,
+      "text" : " tiny",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1949,
+      "text" : " predicts",
+      "type" : "text"
+    },
+    {
+      "ms" : 1949,
+      "text" : " network",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1954,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1955,
+      "text" : " predicts.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2404,
+      "raw" : "say(\"Let’s give the network three numbers: two, one, and three.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2829,
+      "raw" : "canvas(id: \"net\", title: \"3 inputs → 4 hidden units → 2 outputs\", w: 580)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3823,
+      "raw" : "diagram(on: \"net\", id: \"flow\", text: \"\"\"\nflowchart LR\n  X1[x₁ = 2]\n  X2[x₂ = 1]\n  X3[x₃ = 3]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4277,
+      "raw" : "say(\"Each hidden unit mixes the same three inputs with its own weights, then turns any negative result into zero.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6014,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"\n  X1 & X2 & X3 --> H1[h₁ = 1]\n  X1 & X2 & X3 --> H2[h₂ = 4]\n  X1 & X2 & X3 --> H3[h₃ = 0]\n  X1 & X2 & X3 --> H4[h₄ = 3]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6394,
+      "raw" : "say(\"For example, the third unit gets minus one, so it passes on zero.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8763,
+      "raw" : "card(on: \"net\", id: \"math\", text: \"**Hidden units** · ReLU keeps positive values and clips negatives to zero. This toy example uses zero biases.\\n\\n- h₁ = max(0, 2 − 1) = **1**\\n- h₂ = max(0, 1 + 3) = **4**\\n- h₃ = max(0, 2 − 3) = **0**\\n- h₄ = max(0, 2 + 1) = **3**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 9228,
+      "raw" : "say(\"Each output weighs the four hidden values to make a score. B wins because five is bigger than four.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 10313,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"\n  H1 & H2 & H3 & H4 --> A[Class A: 4]\n  H1 & H2 & H3 & H4 --> B[Class B: 5]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 11552,
+      "raw" : "add(to: \"net.math\", text: \"\\n\\n**Output scores** · A = h₁ + h₃ + h₄ = **4** · B = h₁ + h₂ + h₃ = **5**\\n\\n**Prediction: Class B**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 11705,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2404,
+  "firstTextMS" : 1837,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9002,
+      "outputTokens" : 491,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "46",
+  "totalMS" : 11767,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9002,
+    "outputTokens" : 491,
+    "reasoningTokens" : 0
+  }
+}

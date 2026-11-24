@@ -1,0 +1,138 @@
+{
+  "answerText" : "Make the invisible visible.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2296,
+      "text" : "Make",
+      "type" : "text"
+    },
+    {
+      "ms" : 2297,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2297,
+      "text" : "Make",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2298,
+      "text" : " invisible",
+      "type" : "text"
+    },
+    {
+      "ms" : 2298,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2398,
+      "text" : " visible",
+      "type" : "text"
+    },
+    {
+      "ms" : 2399,
+      "text" : " invisible",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2399,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2400,
+      "text" : " visible.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3209,
+      "raw" : "say(\"I’d build the talk around one idea: when you work remotely, you have to say out loud what people used to pick up by being in the same room.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3434,
+      "raw" : "canvas(id: \"remote\", title: \"Working remotely: Make the invisible visible\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4960,
+      "raw" : "card(on: \"remote\", id: \"outline\", text: \"**0–1 min · Open with a story**\\nTell a story about a time you waited on a reply and guessed wrong about the silence. Ask: “What would I have known if we’d been in the same room?”\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5182,
+      "raw" : "say(\"Then give people three habits they can try, with a quick example of each.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8142,
+      "raw" : "add(to: \"remote.outline\", text: \"\\n\\n**1–4 min · Share the next move**\\nSwap “working on it” for “Draft’s ready Thursday; I need feedback on the intro.”\\n\\n**4–7 min · Pick the right channel**\\nWrite down decisions people will need later. If a thread keeps going in circles, talk it through and post the outcome.\\n\\n**7–9 min · Make availability explicit**\\nAgree on what counts as urgent and how to reach each other, so going offline doesn’t feel like disappearing.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 8544,
+      "raw" : "say(\"Close by asking everyone to pick one thing their teammates shouldn’t have to guess tomorrow.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9261,
+      "raw" : "add(to: \"remote.outline\", text: \"\\n\\n**9–10 min · Give them a takeaway**\\n“What’s one thing your teammates shouldn’t have to guess tomorrow?” Give people a few seconds to write down an answer.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9336,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3209,
+  "firstTextMS" : 2296,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8994,
+      "outputTokens" : 340,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "50",
+  "totalMS" : 9385,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8994,
+    "outputTokens" : 340,
+    "reasoningTokens" : 0
+  }
+}

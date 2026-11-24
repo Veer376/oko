@@ -1,0 +1,109 @@
+{
+  "answerText" : "India overtook China.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1844,
+      "text" : "India",
+      "type" : "text"
+    },
+    {
+      "ms" : 1844,
+      "text" : " overt",
+      "type" : "text"
+    },
+    {
+      "ms" : 1845,
+      "text" : "India",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1858,
+      "text" : "ook",
+      "type" : "text"
+    },
+    {
+      "ms" : 1875,
+      "text" : " China",
+      "type" : "text"
+    },
+    {
+      "ms" : 1876,
+      "text" : " overtook",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1896,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1896,
+      "text" : " China.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2771,
+      "raw" : "say(\"From 1975 to 2025, India more than doubled from 620 million to 1.46 billion, while China grew from 920 million to 1.41 billion.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3256,
+      "raw" : "canvas(id: \"population\", title: \"India and China, 1975–2025\", w: 520)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5687,
+      "raw" : "chart(on: \"population\", id: \"trend\", kind: \"line\", unit: \"billion\", rows: \"\"\"\nYear,India,China\n1975,0.62,0.92\n1985,0.78,1.07\n1995,0.96,1.21\n2005,1.15,1.31\n2015,1.32,1.40\n2020,1.40,1.42\n2023,1.43,1.42\n2025,1.46,1.41\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6149,
+      "raw" : "say(\"India was ahead by 2023 and kept growing, while China's population leveled off and then dipped slightly.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6299,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2771,
+  "firstTextMS" : 1844,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9132,
+      "outputTokens" : 223,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "11",
+  "totalMS" : 6381,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9132,
+    "outputTokens" : 223,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "answerText" : "A frequency detector\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1647,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 1721,
+      "text" : " frequency",
+      "type" : "text"
+    },
+    {
+      "ms" : 1721,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1849,
+      "text" : " detector",
+      "type" : "text"
+    },
+    {
+      "ms" : 1850,
+      "text" : " frequency",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1860,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1861,
+      "text" : " detector\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2536,
+      "raw" : "say(\"The Fourier transform takes a wave and asks: how much of each frequency is in here, and what phase is it in?\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2895,
+      "raw" : "canvas(id: \"fourier\", title: \"From waveform to spectrum\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3698,
+      "raw" : "say(\"To test a frequency, multiply the signal by a wave rotating backward at that frequency, then add up the result over time.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5647,
+      "raw" : "card(on: \"fourier\", id: \"equation\", text: \"\"\"\n**The Fourier transform**\n\n**X(f) = ∫₋∞^∞ x(t) e⁻ⁱ²πᶠᵗ dt**\n\nx(t) is the original signal, f is the test frequency in hertz, and 2πft is its angle in radians. The test wave is cos(2πft) − i sin(2πft), so one integral measures both cosine and sine alignment.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6510,
+      "raw" : "say(\"Here’s where the formula comes from: multiplying by the backward wave subtracts the test frequency from the original frequency.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9346,
+      "raw" : "card(on: \"fourier\", id: \"match\", text: \"\"\"\n**Why it picks out a match**\n\nFor a rotating component x(t) = A eⁱ⁽²πᶠ⁰ᵗ ⁺ ᵠ⁾, the product is **A eⁱᵠ · eⁱ²π⁽ᶠ⁰⁻ᶠ⁾ᵗ**.\n\n- **Match:** f = f₀. The rotation stops, so every contribution points the same way and adds up.\n- **Mismatch:** f ≠ f₀. The product keeps rotating, so contributions tend to cancel over a long enough window.\n\nBecause integration is linear, the same test works on a mixture of waves.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9898,
+      "raw" : "say(\"The size of each result tells you how strong that frequency is, and its angle tells you its phase. The inverse transform uses both to rebuild the wave.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 11058,
+      "raw" : "card(on: \"fourier\", id: \"inverse\", text: \"\"\"\n**Put the wave back together**\n\n**x(t) = ∫₋∞^∞ X(f) eⁱ²πᶠᵗ df**\n\nThe forward transform measures the components; the inverse adds them back together.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 11685,
+      "raw" : "say(\"That’s why you can find a hum in a recording, spot a repeating vibration in a motor, or turn MRI measurements into an image.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 13611,
+      "raw" : "card(on: \"fourier\", id: \"uses\", text: \"\"\"\n**What it’s used for**\n\n- **Audio:** Find a 60 Hz hum and filter it out.\n- **Machine monitoring:** Spot repeating vibrations that are hard to see in the raw signal.\n- **MRI:** Reconstruct an image from measured spatial frequencies.\n\nFor sampled data, computers usually calculate the discrete version with an **FFT**, a fast algorithm for the same kind of frequency test.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13745,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2536,
+  "firstTextMS" : 1647,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9000,
+      "outputTokens" : 605,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "23",
+  "totalMS" : 13760,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9000,
+    "outputTokens" : 605,
+    "reasoningTokens" : 0
+  }
+}

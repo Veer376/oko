@@ -1,0 +1,93 @@
+{
+  "answerText" : "New to-do note\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1757,
+      "text" : "New",
+      "type" : "text"
+    },
+    {
+      "ms" : 1807,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 1807,
+      "text" : "New",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1808,
+      "text" : "-do",
+      "type" : "text"
+    },
+    {
+      "ms" : 1808,
+      "text" : " note",
+      "type" : "text"
+    },
+    {
+      "ms" : 1808,
+      "text" : " to-do",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1831,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1831,
+      "text" : " note\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2195,
+      "raw" : "press_key(keys: \"cmd+n\", label: \"Create new note\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2815,
+      "raw" : "type_text(text: \"To-Do\\nCall the dentist\\nBuy bread\\nRenew my passport\", label: \"Add three to-dos\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 2901,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2195,
+  "firstTextMS" : 1757,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8992,
+      "outputTokens" : 57,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "06",
+  "totalMS" : 2981,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8992,
+    "outputTokens" : 57,
+    "reasoningTokens" : 0
+  }
+}

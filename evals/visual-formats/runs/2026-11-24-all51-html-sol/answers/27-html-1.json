@@ -1,0 +1,268 @@
+{
+  "answerText" : "Three API styles\n\n\nREST and HTTP streaming. ([learn.microsoft.com](https://learn.microsoft.com/en-us/azure/architecture/microservices/design/api-design?utm_source=openai))  \nGraphQL payloads and subscriptions. ([graphql.org](https://graphql.org/learn/serving-over-http/?utm_source=openai))  \nNative gRPC and gRPC-Web. ([github.com](https://github.com/grpc/grpc.io/blob/main/content/en/docs/what-is-grpc/core-concepts.md?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2197,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2197,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3322,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7726,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7728,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7728,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8646,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11307,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11310,
+      "text" : "Three API styles",
+      "type" : "text"
+    },
+    {
+      "ms" : 11311,
+      "text" : "Three API",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11517,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 11518,
+      "text" : " styles\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 11717,
+      "raw" : "say(\"Start with REST for a straightforward public API.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 12235,
+      "raw" : "canvas(id: \"apis\", title: \"REST vs. GraphQL vs. gRPC\", w: 600, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13458,
+      "raw" : "card(on: \"apis\", id: \"rest\", text: \"**REST** · Usually JSON over HTTP, but other formats work. Browsers call it directly with fetch. It can stream HTTP responses, but REST itself doesn’t define a streaming protocol.\\n\\n**Use it for:** Public APIs and straightforward resource operations.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 13731,
+      "raw" : "say(\"Choose GraphQL when different screens need different slices of the same data.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 15214,
+      "raw" : "card(on: \"apis\", id: \"graphql\", text: \"**GraphQL** · Typically sends an operation and variables in JSON and gets JSON back. Browsers can use fetch. Live updates use subscriptions, commonly over WebSockets or server-sent events.\\n\\n**Use it for:** Web or mobile clients that need to choose exactly which fields they get.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 15532,
+      "raw" : "say(\"Choose gRPC for service-to-service calls where generated clients or two-way streaming matter.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 17612,
+      "text" : "\nREST and HTTP streaming.",
+      "type" : "text"
+    },
+    {
+      "ms" : 17613,
+      "text" : "REST and HTTP",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 17613,
+      "raw" : "card(on: \"apis\", id: \"grpc\", text: \"**gRPC** · Usually binary Protocol Buffers over HTTP/2. Native gRPC supports server, client, and bidirectional streaming. Browsers need a compatible endpoint, such as gRPC-Web, which supports single request–response calls and server streaming in text mode, but not client or bidirectional streaming.\\n\\n**Use it for:** Internal services where typed contracts, compact messages, or streaming matter.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 17613,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 17864,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 17865,
+      "text" : " streaming.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 17865,
+      "text" : "([learn.microsoft.com](https://learn.microsoft.com/en-us/azure/architecture/microservices/design/api-design?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 18044,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 18118,
+      "text" : "  \nGraphQL payload",
+      "type" : "text"
+    },
+    {
+      "ms" : 18121,
+      "text" : " (learn.microsoft.com)\nGraphQL",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 18275,
+      "text" : "s and subscriptions.",
+      "type" : "text"
+    },
+    {
+      "ms" : 18277,
+      "text" : " payloads and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 18316,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 18319,
+      "text" : " subscriptions.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 18578,
+      "text" : "([graphql.org](https://graphql.org/learn/serving-over-http/?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 18672,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 18737,
+      "text" : "  \nNative gRPC and",
+      "type" : "text"
+    },
+    {
+      "ms" : 18740,
+      "text" : " (graphql.org)\nNative gRPC",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 18846,
+      "text" : " gRPC-Web.",
+      "type" : "text"
+    },
+    {
+      "ms" : 18847,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 18988,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 18990,
+      "text" : " gRPC-Web.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 19266,
+      "text" : "([github.com](https://github.com/grpc/grpc.io/blob/main/content/en/docs/what-is-grpc/core-concepts.md?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 19348,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 19780,
+      "text" : " (github.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 11717,
+  "firstTextMS" : 11310,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 17469,
+      "outputTokens" : 522,
+      "reasoningTokens" : 110
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "27",
+  "totalMS" : 19780,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 17469,
+    "outputTokens" : 522,
+    "reasoningTokens" : 110
+  }
+}

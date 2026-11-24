@@ -65,6 +65,7 @@ Ten visual-heavy tasks, kept fixed so runs on different prompts or models can be
 
 - `2026-11-24-baseline-sol`: the first set (26, 31, 35, 36, 39, 40, 41, 43, 45, 49), Mermaid prompt, gpt-6.2-sol low.
 - `2026-11-24-baseline2-sol`: the current set, same prompt and model. 08, 17, 21 and 51 replaced 26, 35, 40 and 49.
+- `2026-11-24-all51-html-sol`: all 51 tasks, the baseline 10 among them, on the `html` format (the Mermaid prompt plus `html()`), same model. Its `analysis-prompt.md` is the brief for an agent to analyse it.
 
 ## Predictions
 

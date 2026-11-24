@@ -1,0 +1,143 @@
+{
+  "answerText" : "Preserve or replay history\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1748,
+      "text" : "Pres",
+      "type" : "text"
+    },
+    {
+      "ms" : 1749,
+      "text" : "erve",
+      "type" : "text"
+    },
+    {
+      "ms" : 1749,
+      "text" : " or",
+      "type" : "text"
+    },
+    {
+      "ms" : 1750,
+      "text" : "Preserve",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1750,
+      "text" : " replay",
+      "type" : "text"
+    },
+    {
+      "ms" : 1750,
+      "text" : " or",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1750,
+      "text" : " history",
+      "type" : "text"
+    },
+    {
+      "ms" : 1751,
+      "text" : " replay",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1781,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1782,
+      "text" : " history\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2384,
+      "raw" : "say(\"If you merge main into your feature branch, Git keeps D and E as they are and adds a merge commit with two parents: E and F.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2759,
+      "raw" : "canvas(id: \"git\", title: \"Updating your feature branch\", w: 540)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3931,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"\nflowchart LR\n  subgraph Merge\n    A --> B --> C --> F[\"F (main)\"] --> M[\"M (feature)\"]\n    C --> D --> E --> M\n  end\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4607,
+      "raw" : "say(\"If you rebase onto main, Git replays D and E after F. That gives you a straight line, but D and E get new commit IDs.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5790,
+      "raw" : "diagram(on: \"git\", id: \"rebase\", text: \"\"\"\nflowchart LR\n  subgraph Rebase\n    A --> B --> C --> F[\"F (main)\"] --> D[\"D′\"] --> E[\"E′ (feature)\"]\n  end\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6301,
+      "raw" : "say(\"Either way, main stays at F. If others are already working from your feature branch, merging is the safer default.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6894,
+      "raw" : "card(on: \"git\", text: \"Shared feature branch → prefer merge. Private feature branch → rebase if you want a straight history.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7026,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2384,
+  "firstTextMS" : 1748,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9014,
+      "outputTokens" : 272,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "40",
+  "totalMS" : 7099,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9014,
+    "outputTokens" : 272,
+    "reasoningTokens" : 0
+  }
+}

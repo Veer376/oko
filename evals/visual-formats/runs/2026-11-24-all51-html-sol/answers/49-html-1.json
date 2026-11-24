@@ -1,0 +1,135 @@
+{
+  "answerText" : "End of day 20.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1579,
+      "text" : "End",
+      "type" : "text"
+    },
+    {
+      "ms" : 1579,
+      "text" : " of",
+      "type" : "text"
+    },
+    {
+      "ms" : 1580,
+      "text" : "End",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1580,
+      "text" : " day",
+      "type" : "text"
+    },
+    {
+      "ms" : 1580,
+      "text" : " of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1580,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1580,
+      "text" : " day",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1594,
+      "text" : "20",
+      "type" : "text"
+    },
+    {
+      "ms" : 1659,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1660,
+      "text" : " 20.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2333,
+      "raw" : "say(\"You can launch as soon as review clears at the end of day 20. If launch needs its own scheduled day, book day 21.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2663,
+      "raw" : "canvas(id: \"launch\", title: \"Launch critical path\", w: 620)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3138,
+      "raw" : "say(\"Design, backend, integration, and App Store review can't slip. A delay in any one pushes launch back.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4708,
+      "raw" : "diagram(on: \"launch\", id: \"flow\", text: \"\"\"\nflowchart LR\n  D[\"Design · Days 1–5\"] --> B[\"Backend · Days 6–13\"]\n  B --> I[\"Integration · Days 14–16\"]\n  I --> R[\"App Store review · Days 17–20\"]\n  R --> L[\"Launch\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5073,
+      "raw" : "say(\"Frontend has two days of wiggle room, and the marketing site has eleven.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6078,
+      "raw" : "add(to: \"launch.flow\", text: \"\"\"\n  D --> F[\"Frontend · 2 days of slack\"]\n  F --> I\n  D --> M[\"Marketing site · 11 days of slack\"]\n  M --> L\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6340,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2333,
+  "firstTextMS" : 1579,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9081,
+      "outputTokens" : 231,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "49",
+  "totalMS" : 6402,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9081,
+    "outputTokens" : 231,
+    "reasoningTokens" : 0
+  }
+}

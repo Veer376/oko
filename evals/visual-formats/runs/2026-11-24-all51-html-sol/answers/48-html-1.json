@@ -1,0 +1,154 @@
+{
+  "answerText" : "From bill to law\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1684,
+      "text" : "From",
+      "type" : "text"
+    },
+    {
+      "ms" : 1733,
+      "text" : " bill",
+      "type" : "text"
+    },
+    {
+      "ms" : 1733,
+      "text" : "From",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1733,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 1734,
+      "text" : " bill",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1758,
+      "text" : " law",
+      "type" : "text"
+    },
+    {
+      "ms" : 1759,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1781,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1782,
+      "text" : " law\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2316,
+      "raw" : "say(\"A member of Congress introduces a bill, and it usually goes to a committee for review and possible changes.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2793,
+      "raw" : "canvas(id: \"bill\", title: \"How a U.S. federal bill becomes law\", w: 500)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3592,
+      "raw" : "diagram(on: \"bill\", id: \"path\", text: \"\"\"\nflowchart TD\n  A[Bill introduced in House or Senate] --> B[Committee reviews and may revise it]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4305,
+      "raw" : "say(\"The key step is that the House and Senate must both pass the exact same text. If they pass different versions, they have to work out the differences and approve one version.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5000,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"\n  B --> C[House and Senate pass identical text]\n  C --> D[Bill goes to the president]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5701,
+      "raw" : "say(\"If the president signs it, it becomes law. If the president vetoes it, Congress can still make it law with a two-thirds vote in each chamber.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6640,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"\n  D -->|Signs| L[Law]\n  D -->|Vetoes| V[Congress can override]\n  V -->|Two-thirds in each chamber| L\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7486,
+      "raw" : "say(\"If the president does nothing for ten days, not counting Sundays, it becomes law unless Congress has adjourned in a way that prevents the bill from being returned. That's called a pocket veto.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8752,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"\n  D -->|No action for 10 days, excluding Sundays| N{Can the bill be returned?}\n  N -->|Yes| L\n  N -->|No, because Congress adjourned| P[Pocket veto: no law]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8888,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2316,
+  "firstTextMS" : 1684,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 8989,
+      "outputTokens" : 358,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "48",
+  "totalMS" : 8955,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 8989,
+    "outputTokens" : 358,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "answerText" : "Bank authorization failed.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1840,
+      "text" : "Bank",
+      "type" : "text"
+    },
+    {
+      "ms" : 1870,
+      "text" : " authorization",
+      "type" : "text"
+    },
+    {
+      "ms" : 1871,
+      "text" : "Bank",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1871,
+      "text" : " failed",
+      "type" : "text"
+    },
+    {
+      "ms" : 1871,
+      "text" : " authorization",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1871,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1872,
+      "text" : " failed.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2373,
+      "raw" : "say(\"The checkout reached the bank. The failure came when it tried to authorize eighty-four dollars and twenty cents.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2740,
+      "raw" : "canvas(id: \"checkout\", title: \"Test checkout trace\", w: 620)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4765,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n  participant Browser\n  participant API\n  participant Stripe\n  participant Bank\n  Browser->>API: 14:02:11.120 · POST /checkout · 3 items\n  API->>Stripe: 14:02:11.340 · Create pi_3Nx\n  Stripe->>Bank: 14:02:12.010 · Authorize $84.20\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5172,
+      "raw" : "say(\"At 14:02:13.900, the bank declined the payment for insufficient funds.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6270,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"\n  rect rgba(220, 60, 60, 0.15)\n    Bank-->>Stripe: 14:02:13.900 · DECLINED — insufficient_funds\n  end\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6805,
+      "raw" : "say(\"Stripe reported the decline, and the API returned a 402. The page showed a generic error instead of the reason.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7901,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"\n  Stripe-->>API: 14:02:13.950 · payment_intent.payment_failed\n  API-->>Browser: 14:02:14.020 · 402 — Something went wrong\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8023,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2373,
+  "firstTextMS" : 1840,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9120,
+      "outputTokens" : 311,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-all51-html-sol",
+  "task" : "45",
+  "totalMS" : 8111,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9120,
+    "outputTokens" : 311,
+    "reasoningTokens" : 0
+  }
+}
