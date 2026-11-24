@@ -1,0 +1,463 @@
+{
+  "answerText" : "Merge versus rebase.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat /Users/aryaveer/Projects/mac-voice-companion/Resources/Skills/canvas/SKILL.md\",\"description\":\"Read the canvas animation guide\"}",
+      "ms" : 3129,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 9646,
+      "ms" : 3129,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 3130,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 6197,
+      "text" : "Merge",
+      "type" : "text"
+    },
+    {
+      "ms" : 6197,
+      "text" : " versus",
+      "type" : "text"
+    },
+    {
+      "ms" : 6198,
+      "text" : "Merge",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6239,
+      "text" : " re",
+      "type" : "text"
+    },
+    {
+      "ms" : 6239,
+      "text" : " versus",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6270,
+      "text" : "base",
+      "type" : "text"
+    },
+    {
+      "ms" : 6273,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6273,
+      "text" : " rebase.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6738,
+      "raw" : "say(\"Start on feature: both branches split at A, and each has added its own commits.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7349,
+      "raw" : "canvas(id: \"git\", title: \"Two ways to bring main into feature\", w: 460, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7573,
+      "raw" : "html(on: \"git\", id: \"merge\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7714,
+      "raw" : "html(on: \"git\", id: \"merge\", text: \"\"\"\n<p class=\"mono\">git merge main</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8072,
+      "raw" : "html(on: \"git\", id: \"merge\", text: \"\"\"\n<p class=\"mono\">git merge main</p>\n<svg id=\"m\" viewBox=\"0 0 428 88\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8789,
+      "raw" : "html(on: \"git\", id: \"merge\", text: \"\"\"\n<p class=\"mono\">git merge main</p>\n<svg id=\"m\" viewBox=\"0 0 428 88\">\n<path d=\"M26 44L96 20H156M26 44L96 68H156\" fill=\"none\" stroke=\"var(--line)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9077,
+      "raw" : "html(on: \"git\", id: \"merge\", text: \"\"\"\n<p class=\"mono\">git merge main</p>\n<svg id=\"m\" viewBox=\"0 0 428 88\">\n<path d=\"M26 44L96 20H156M26 44L96 68H156\" fill=\"none\" stroke=\"var(--line)\"/>\n<text x=\"13\" y=\"48\">A</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9572,
+      "raw" : "html(on: \"git\", id: \"merge\", text: \"\"\"\n<p class=\"mono\">git merge main</p>\n<svg id=\"m\" viewBox=\"0 0 428 88\">\n<path d=\"M26 44L96 20H156M26 44L96 68H156\" fill=\"none\" stroke=\"var(--line)\"/>\n<text x=\"13\" y=\"48\">A</text>\n<text x=\"90\" y=\"16\" fill=\"var(--blue)\">B　　　　 C · main</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10091,
+      "raw" : "html(on: \"git\", id: \"merge\", text: \"\"\"\n<p class=\"mono\">git merge main</p>\n<svg id=\"m\" viewBox=\"0 0 428 88\">\n<path d=\"M26 44L96 20H156M26 44L96 68H156\" fill=\"none\" stroke=\"var(--line)\"/>\n<text x=\"13\" y=\"48\">A</text>\n<text x=\"90\" y=\"16\" fill=\"var(--blue)\">B　　　　 C · main</text>\n<text x=\"90\" y=\"84\" fill=\"var(--pink)\">F1　　　　F2 · feature</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10153,
+      "raw" : "html(on: \"git\", id: \"merge\", text: \"\"\"\n<p class=\"mono\">git merge main</p>\n<svg id=\"m\" viewBox=\"0 0 428 88\">\n<path d=\"M26 44L96 20H156M26 44L96 68H156\" fill=\"none\" stroke=\"var(--line)\"/>\n<text x=\"13\" y=\"48\">A</text>\n<text x=\"90\" y=\"16\" fill=\"var(--blue)\">B　　　　 C · main</text>\n<text x=\"90\" y=\"84\" fill=\"var(--pink)\">F1　　　　F2 · feature</text>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10514,
+      "raw" : "html(on: \"git\", id: \"merge\", text: \"\"\"\n<p class=\"mono\">git merge main</p>\n<svg id=\"m\" viewBox=\"0 0 428 88\">\n<path d=\"M26 44L96 20H156M26 44L96 68H156\" fill=\"none\" stroke=\"var(--line)\"/>\n<text x=\"13\" y=\"48\">A</text>\n<text x=\"90\" y=\"16\" fill=\"var(--blue)\">B　　　　 C · main</text>\n<text x=\"90\" y=\"84\" fill=\"var(--pink)\">F1　　　　F2 · feature</text>\n</svg>\n<p id=\"cap\" class=\"small muted\">Both commands start on feature.</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10537,
+      "raw" : "html(on: \"git\", id: \"merge\", text: \"\"\"\n<p class=\"mono\">git merge main</p>\n<svg id=\"m\" viewBox=\"0 0 428 88\">\n<path d=\"M26 44L96 20H156M26 44L96 68H156\" fill=\"none\" stroke=\"var(--line)\"/>\n<text x=\"13\" y=\"48\">A</text>\n<text x=\"90\" y=\"16\" fill=\"var(--blue)\">B　　　　 C · main</text>\n<text x=\"90\" y=\"84\" fill=\"var(--pink)\">F1　　　　F2 · feature</text>\n</svg>\n<p id=\"cap\" class=\"small muted\">Both commands start on feature.</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10957,
+      "raw" : "say(\"Merge keeps both lines of history and joins them at M, a new commit with two parents.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11201,
+      "raw" : "add(to: \"git.merge:#m\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12128,
+      "raw" : "add(to: \"git.merge:#m\", text: \"\"\"\n<svg><path d=\"M156 20L282 68H156\" fill=\"none\" stroke=\"var(--focus)\"/><text x=\"275\" y=\"84\">M · feature</text></svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12188,
+      "raw" : "add(to: \"git.merge:#m\", text: \"\"\"\n<svg><path d=\"M156 20L282 68H156\" fill=\"none\" stroke=\"var(--focus)\"/><text x=\"275\" y=\"84\">M · feature</text></svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 12362,
+      "raw" : "add(to: \"git.merge\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 12907,
+      "raw" : "add(to: \"git.merge\", text: \"\"\"\n<p id=\"cap\" class=\"small muted\">Feature moves to M. F1 and F2 keep their original IDs.</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 12951,
+      "raw" : "add(to: \"git.merge\", text: \"\"\"\n<p id=\"cap\" class=\"small muted\">Feature moves to M. F1 and F2 keep their original IDs.</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13234,
+      "raw" : "say(\"Now rewind to the same split and try rebase instead.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 13523,
+      "raw" : "html(on: \"git\", id: \"rebase\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 13763,
+      "raw" : "html(on: \"git\", id: \"rebase\", text: \"\"\"\n<p class=\"mono\">git rebase main</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 14105,
+      "raw" : "html(on: \"git\", id: \"rebase\", text: \"\"\"\n<p class=\"mono\">git rebase main</p>\n<svg id=\"r\" viewBox=\"0 0 428 88\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 14638,
+      "raw" : "html(on: \"git\", id: \"rebase\", text: \"\"\"\n<p class=\"mono\">git rebase main</p>\n<svg id=\"r\" viewBox=\"0 0 428 88\">\n<path d=\"M26 44L96 20H156\" fill=\"none\" stroke=\"var(--line)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 14910,
+      "raw" : "html(on: \"git\", id: \"rebase\", text: \"\"\"\n<p class=\"mono\">git rebase main</p>\n<svg id=\"r\" viewBox=\"0 0 428 88\">\n<path d=\"M26 44L96 20H156\" fill=\"none\" stroke=\"var(--line)\"/>\n<text x=\"13\" y=\"48\">A</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 15464,
+      "raw" : "html(on: \"git\", id: \"rebase\", text: \"\"\"\n<p class=\"mono\">git rebase main</p>\n<svg id=\"r\" viewBox=\"0 0 428 88\">\n<path d=\"M26 44L96 20H156\" fill=\"none\" stroke=\"var(--line)\"/>\n<text x=\"13\" y=\"48\">A</text>\n<text x=\"90\" y=\"16\" fill=\"var(--blue)\">B　　　　 C · main</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 16583,
+      "raw" : "html(on: \"git\", id: \"rebase\", text: \"\"\"\n<p class=\"mono\">git rebase main</p>\n<svg id=\"r\" viewBox=\"0 0 428 88\">\n<path d=\"M26 44L96 20H156\" fill=\"none\" stroke=\"var(--line)\"/>\n<text x=\"13\" y=\"48\">A</text>\n<text x=\"90\" y=\"16\" fill=\"var(--blue)\">B　　　　 C · main</text>\n<g id=\"old\"><path d=\"M26 44L96 68H156\" fill=\"none\" stroke=\"var(--line)\"/><text x=\"90\" y=\"84\" fill=\"var(--pink)\">F1　　　　F2 · feature</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 16654,
+      "raw" : "html(on: \"git\", id: \"rebase\", text: \"\"\"\n<p class=\"mono\">git rebase main</p>\n<svg id=\"r\" viewBox=\"0 0 428 88\">\n<path d=\"M26 44L96 20H156\" fill=\"none\" stroke=\"var(--line)\"/>\n<text x=\"13\" y=\"48\">A</text>\n<text x=\"90\" y=\"16\" fill=\"var(--blue)\">B　　　　 C · main</text>\n<g id=\"old\"><path d=\"M26 44L96 68H156\" fill=\"none\" stroke=\"var(--line)\"/><text x=\"90\" y=\"84\" fill=\"var(--pink)\">F1　　　　F2 · feature</text></g>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 16961,
+      "raw" : "html(on: \"git\", id: \"rebase\", text: \"\"\"\n<p class=\"mono\">git rebase main</p>\n<svg id=\"r\" viewBox=\"0 0 428 88\">\n<path d=\"M26 44L96 20H156\" fill=\"none\" stroke=\"var(--line)\"/>\n<text x=\"13\" y=\"48\">A</text>\n<text x=\"90\" y=\"16\" fill=\"var(--blue)\">B　　　　 C · main</text>\n<g id=\"old\"><path d=\"M26 44L96 68H156\" fill=\"none\" stroke=\"var(--line)\"/><text x=\"90\" y=\"84\" fill=\"var(--pink)\">F1　　　　F2 · feature</text></g>\n</svg>\n<p id=\"cap\" class=\"small muted\">Same starting point.</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 17006,
+      "raw" : "html(on: \"git\", id: \"rebase\", text: \"\"\"\n<p class=\"mono\">git rebase main</p>\n<svg id=\"r\" viewBox=\"0 0 428 88\">\n<path d=\"M26 44L96 20H156\" fill=\"none\" stroke=\"var(--line)\"/>\n<text x=\"13\" y=\"48\">A</text>\n<text x=\"90\" y=\"16\" fill=\"var(--blue)\">B　　　　 C · main</text>\n<g id=\"old\"><path d=\"M26 44L96 68H156\" fill=\"none\" stroke=\"var(--line)\"/><text x=\"90\" y=\"84\" fill=\"var(--pink)\">F1　　　　F2 · feature</text></g>\n</svg>\n<p id=\"cap\" class=\"small muted\">Same starting point.</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 17513,
+      "raw" : "say(\"Rebase takes the change from F1 and replays it after C, creating a commit with a new ID.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 17774,
+      "raw" : "add(to: \"git.rebase:#r\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 18823,
+      "raw" : "add(to: \"git.rebase:#r\", text: \"\"\"\n<svg><path d=\"M156 20H228\" fill=\"none\" stroke=\"var(--focus)\"/><text x=\"216\" y=\"40\" fill=\"var(--pink)\">F1′</text></svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 18827,
+      "raw" : "add(to: \"git.rebase:#r\", text: \"\"\"\n<svg><path d=\"M156 20H228\" fill=\"none\" stroke=\"var(--focus)\"/><text x=\"216\" y=\"40\" fill=\"var(--pink)\">F1′</text></svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 18984,
+      "raw" : "add(to: \"git.rebase\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 19424,
+      "raw" : "add(to: \"git.rebase\", text: \"\"\"\n<p id=\"cap\" class=\"small muted\">F1 is replayed as F1′.</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 19466,
+      "raw" : "add(to: \"git.rebase\", text: \"\"\"\n<p id=\"cap\" class=\"small muted\">F1 is replayed as F1′.</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 19938,
+      "raw" : "say(\"Then it replays F2 after the new F1 and moves feature to the end of that straight line.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 20202,
+      "raw" : "add(to: \"git.rebase:#r\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 21212,
+      "raw" : "add(to: \"git.rebase:#r\", text: \"\"\"\n<svg><path d=\"M228 20H300\" fill=\"none\" stroke=\"var(--focus)\"/><text x=\"288\" y=\"40\" fill=\"var(--pink)\">F2′ · feature</text></svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 21237,
+      "raw" : "add(to: \"git.rebase:#r\", text: \"\"\"\n<svg><path d=\"M228 20H300\" fill=\"none\" stroke=\"var(--focus)\"/><text x=\"288\" y=\"40\" fill=\"var(--pink)\">F2′ · feature</text></svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 21873,
+      "raw" : "remove(at: \"git.rebase:#old\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 21900,
+      "raw" : "add(to: \"git.rebase\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 22372,
+      "raw" : "add(to: \"git.rebase\", text: \"\"\"\n<p id=\"cap\" class=\"small muted\">New feature history: A → B → C → F1′ → F2′. No merge commit.</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 22403,
+      "raw" : "add(to: \"git.rebase\", text: \"\"\"\n<p id=\"cap\" class=\"small muted\">New feature history: A → B → C → F1′ → F2′. No merge commit.</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 22749,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6738,
+  "firstTextMS" : 6197,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9155,
+      "outputTokens" : 49,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 12024,
+      "outputTokens" : 852,
+      "reasoningTokens" : 33
+    }
+  ],
+  "run" : "2026-11-24-p6b-animation-skill-vs-noskill",
+  "task" : "57",
+  "totalMS" : 22860,
+  "usage" : {
+    "cachedInputTokens" : 15104,
+    "inputTokens" : 21179,
+    "outputTokens" : 901,
+    "reasoningTokens" : 33
+  }
+}

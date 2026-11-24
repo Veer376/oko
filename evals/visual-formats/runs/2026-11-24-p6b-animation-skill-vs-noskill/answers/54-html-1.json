@@ -1,0 +1,415 @@
+{
+  "answerText" : "Same input, different output.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1896,
+      "text" : "Same",
+      "type" : "text"
+    },
+    {
+      "ms" : 1897,
+      "text" : " input",
+      "type" : "text"
+    },
+    {
+      "ms" : 1897,
+      "text" : "Same",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1898,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1898,
+      "text" : " different",
+      "type" : "text"
+    },
+    {
+      "ms" : 1898,
+      "text" : " input,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1917,
+      "text" : " output",
+      "type" : "text"
+    },
+    {
+      "ms" : 1918,
+      "text" : " different",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1950,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1951,
+      "text" : " output.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2511,
+      "raw" : "say(\"Both start empty: think of a stack of plates and a line at a checkout.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2745,
+      "raw" : "canvas(id: \"demo\", title: \"Stack vs. queue\", w: 520)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3037,
+      "raw" : "html(on: \"demo\", id: \"view\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3141,
+      "raw" : "html(on: \"demo\", id: \"view\", text: \"\"\"\n<div class=\"cols\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4299,
+      "raw" : "html(on: \"demo\", id: \"view\", text: \"\"\"\n<div class=\"cols\">\n<div class=\"card\"><b>Stack</b><p class=\"small\">In and out at the top</p><div id=\"stack\" class=\"col\">Empty</div><p id=\"sout\" class=\"muted\">Out: —</p></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5497,
+      "raw" : "html(on: \"demo\", id: \"view\", text: \"\"\"\n<div class=\"cols\">\n<div class=\"card\"><b>Stack</b><p class=\"small\">In and out at the top</p><div id=\"stack\" class=\"col\">Empty</div><p id=\"sout\" class=\"muted\">Out: —</p></div>\n<div class=\"card\"><b>Queue</b><p class=\"small\">Front on the left, back on the right</p><div id=\"queue\" class=\"row\">Empty</div><p id=\"qout\" class=\"muted\">Out: —</p></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5536,
+      "raw" : "html(on: \"demo\", id: \"view\", text: \"\"\"\n<div class=\"cols\">\n<div class=\"card\"><b>Stack</b><p class=\"small\">In and out at the top</p><div id=\"stack\" class=\"col\">Empty</div><p id=\"sout\" class=\"muted\">Out: —</p></div>\n<div class=\"card\"><b>Queue</b><p class=\"small\">Front on the left, back on the right</p><div id=\"queue\" class=\"row\">Empty</div><p id=\"qout\" class=\"muted\">Out: —</p></div>\n</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5588,
+      "raw" : "html(on: \"demo\", id: \"view\", text: \"\"\"\n<div class=\"cols\">\n<div class=\"card\"><b>Stack</b><p class=\"small\">In and out at the top</p><div id=\"stack\" class=\"col\">Empty</div><p id=\"sout\" class=\"muted\">Out: —</p></div>\n<div class=\"card\"><b>Queue</b><p class=\"small\">Front on the left, back on the right</p><div id=\"queue\" class=\"row\">Empty</div><p id=\"qout\" class=\"muted\">Out: —</p></div>\n</div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5744,
+      "raw" : "say(\"A goes into both first.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6003,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6341,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">A</div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6740,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">A</div></div>\n<div id=\"queue\" class=\"row\"><div class=\"box\">A</div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6765,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">A</div></div>\n<div id=\"queue\" class=\"row\"><div class=\"box\">A</div></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7140,
+      "raw" : "say(\"B goes on top of the stack, but joins the back of the queue.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7330,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7919,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">B</div><div class=\"box\">A</div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8565,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">B</div><div class=\"box\">A</div></div>\n<div id=\"queue\" class=\"row\"><div class=\"box\">A</div><div class=\"box\">B</div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8566,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">B</div><div class=\"box\">A</div></div>\n<div id=\"queue\" class=\"row\"><div class=\"box\">A</div><div class=\"box\">B</div></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 8880,
+      "raw" : "say(\"C goes in the same way: on top, or at the back.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9111,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9863,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">C</div><div class=\"box\">B</div><div class=\"box\">A</div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 10610,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">C</div><div class=\"box\">B</div><div class=\"box\">A</div></div>\n<div id=\"queue\" class=\"row\"><div class=\"box\">A</div><div class=\"box\">B</div><div class=\"box\">C</div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 10644,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">C</div><div class=\"box\">B</div><div class=\"box\">A</div></div>\n<div id=\"queue\" class=\"row\"><div class=\"box\">A</div><div class=\"box\">B</div><div class=\"box\">C</div></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 11030,
+      "raw" : "say(\"Now take one out: the stack gives you C, but the queue gives you A.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 11236,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 11825,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">B</div><div class=\"box\">A</div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 12389,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">B</div><div class=\"box\">A</div></div>\n<div id=\"queue\" class=\"row\"><div class=\"box\">B</div><div class=\"box\">C</div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 13037,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">B</div><div class=\"box\">A</div></div>\n<div id=\"queue\" class=\"row\"><div class=\"box\">B</div><div class=\"box\">C</div></div>\n<p id=\"sout\" class=\"accent\">Out: C</p><p id=\"qout\" class=\"accent\">Out: A</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 13086,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">B</div><div class=\"box\">A</div></div>\n<div id=\"queue\" class=\"row\"><div class=\"box\">B</div><div class=\"box\">C</div></div>\n<p id=\"sout\" class=\"accent\">Out: C</p><p id=\"qout\" class=\"accent\">Out: A</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 13260,
+      "raw" : "say(\"B comes out next in both.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 13459,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 13857,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">A</div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 14320,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">A</div></div>\n<div id=\"queue\" class=\"row\"><div class=\"box\">C</div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 14986,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">A</div></div>\n<div id=\"queue\" class=\"row\"><div class=\"box\">C</div></div>\n<p id=\"sout\" class=\"accent\">Out: C → B</p><p id=\"qout\" class=\"accent\">Out: A → B</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 15036,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\"><div class=\"box\">A</div></div>\n<div id=\"queue\" class=\"row\"><div class=\"box\">C</div></div>\n<p id=\"sout\" class=\"accent\">Out: C → B</p><p id=\"qout\" class=\"accent\">Out: A → B</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 15295,
+      "raw" : "say(\"The stack reverses the order. The queue keeps it.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 15497,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 16027,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\">Empty</div><div id=\"queue\" class=\"row\">Empty</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 16628,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\">Empty</div><div id=\"queue\" class=\"row\">Empty</div>\n<p id=\"sout\" class=\"accent\">Out: C → B → A<br>Last in, first out</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 17100,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\">Empty</div><div id=\"queue\" class=\"row\">Empty</div>\n<p id=\"sout\" class=\"accent\">Out: C → B → A<br>Last in, first out</p>\n<p id=\"qout\" class=\"accent\">Out: A → B → C<br>First in, first out</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 17157,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"\n<div id=\"stack\" class=\"col\">Empty</div><div id=\"queue\" class=\"row\">Empty</div>\n<p id=\"sout\" class=\"accent\">Out: C → B → A<br>Last in, first out</p>\n<p id=\"qout\" class=\"accent\">Out: A → B → C<br>First in, first out</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 17906,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2511,
+  "firstTextMS" : 1896,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9056,
+      "outputTokens" : 771,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6b-animation-skill-vs-noskill",
+  "task" : "54",
+  "totalMS" : 17977,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9056,
+    "outputTokens" : 771,
+    "reasoningTokens" : 0
+  }
+}

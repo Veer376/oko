@@ -1,0 +1,329 @@
+{
+  "answerText" : "Merge joins, rebase replays.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1740,
+      "text" : "Merge",
+      "type" : "text"
+    },
+    {
+      "ms" : 1896,
+      "text" : " joins",
+      "type" : "text"
+    },
+    {
+      "ms" : 1897,
+      "text" : "Merge",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1901,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1901,
+      "text" : " re",
+      "type" : "text"
+    },
+    {
+      "ms" : 1901,
+      "text" : " joins,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1901,
+      "text" : "base",
+      "type" : "text"
+    },
+    {
+      "ms" : 1901,
+      "text" : " re",
+      "type" : "text"
+    },
+    {
+      "ms" : 1901,
+      "text" : " rebase",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1901,
+      "text" : "plays",
+      "type" : "text"
+    },
+    {
+      "ms" : 1902,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1902,
+      "text" : " replays.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2379,
+      "raw" : "say(\"Start with a shared commit, A. Main adds B, and your feature branch adds F1 and F2.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2837,
+      "raw" : "canvas(id: \"git\", title: \"Updating feature from main\", w: 500, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3108,
+      "raw" : "html(on: \"git\", id: \"history\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3786,
+      "raw" : "html(on: \"git\", id: \"history\", text: \"\"\"\n<div id=\"start\" class=\"card\"><p class=\"small\">Starting point</p><pre class=\"mono\">A ── B           main",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3841,
+      "raw" : "html(on: \"git\", id: \"history\", text: \"\"\"\n<div id=\"start\" class=\"card\"><p class=\"small\">Starting point</p><pre class=\"mono\">A ── B           main\n ╲",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4510,
+      "raw" : "html(on: \"git\", id: \"history\", text: \"\"\"\n<div id=\"start\" class=\"card\"><p class=\"small\">Starting point</p><pre class=\"mono\">A ── B           main\n ╲\n  F1 ── F2       feature</pre></div><div id=\"merge\"></div><div id=\"rebase\"></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4519,
+      "raw" : "html(on: \"git\", id: \"history\", text: \"\"\"\n<div id=\"start\" class=\"card\"><p class=\"small\">Starting point</p><pre class=\"mono\">A ── B           main\n ╲\n  F1 ── F2       feature</pre></div><div id=\"merge\"></div><div id=\"rebase\"></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4963,
+      "raw" : "say(\"On feature, git merge main joins B and F2 at a new merge commit. The original commits stay put.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5212,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5861,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<div class=\"card\"><p class=\"mono\">git merge main</p><pre class=\"mono\">A ── B             main",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5899,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<div class=\"card\"><p class=\"mono\">git merge main</p><pre class=\"mono\">A ── B             main\n ╲    ╲",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6262,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<div class=\"card\"><p class=\"mono\">git merge main</p><pre class=\"mono\">A ── B             main\n ╲    ╲\n  F1 ── F2 ── M    feature</pre></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6298,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<div class=\"card\"><p class=\"mono\">git merge main</p><pre class=\"mono\">A ── B             main\n ╲    ╲\n  F1 ── F2 ── M    feature</pre></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6555,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6745,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<style>#merge pre{display:none}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7402,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<style>#merge pre{display:none}</style>\n<svg viewBox=\"0 0 380 96\" role=\"img\" aria-label=\"B and F2 both connect to merge commit M\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 8158,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<style>#merge pre{display:none}</style>\n<svg viewBox=\"0 0 380 96\" role=\"img\" aria-label=\"B and F2 both connect to merge commit M\">\n<path d=\"M40 24H136L279 66M40 24L88 66H279\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9904,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<style>#merge pre{display:none}</style>\n<svg viewBox=\"0 0 380 96\" role=\"img\" aria-label=\"B and F2 both connect to merge commit M\">\n<path d=\"M40 24H136L279 66M40 24L88 66H279\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n<g fill=\"var(--text)\" text-anchor=\"middle\"><text x=\"40\" y=\"18\">A</text><text x=\"136\" y=\"18\">B · main</text><text x=\"88\" y=\"86\">F1</text><text x=\"184\" y=\"86\">F2</text><text x=\"279\" y=\"86\">M · feature</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 11632,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<style>#merge pre{display:none}</style>\n<svg viewBox=\"0 0 380 96\" role=\"img\" aria-label=\"B and F2 both connect to merge commit M\">\n<path d=\"M40 24H136L279 66M40 24L88 66H279\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n<g fill=\"var(--text)\" text-anchor=\"middle\"><text x=\"40\" y=\"18\">A</text><text x=\"136\" y=\"18\">B · main</text><text x=\"88\" y=\"86\">F1</text><text x=\"184\" y=\"86\">F2</text><text x=\"279\" y=\"86\">M · feature</text></g>\n<g fill=\"var(--blue)\"><circle cx=\"40\" cy=\"24\" r=\"4\"/><circle cx=\"136\" cy=\"24\" r=\"4\"/><circle cx=\"88\" cy=\"66\" r=\"4\"/><circle cx=\"184\" cy=\"66\" r=\"4\"/></g><circle cx=\"279\" cy=\"66\" r=\"6\" fill=\"var(--teal)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 11678,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<style>#merge pre{display:none}</style>\n<svg viewBox=\"0 0 380 96\" role=\"img\" aria-label=\"B and F2 both connect to merge commit M\">\n<path d=\"M40 24H136L279 66M40 24L88 66H279\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n<g fill=\"var(--text)\" text-anchor=\"middle\"><text x=\"40\" y=\"18\">A</text><text x=\"136\" y=\"18\">B · main</text><text x=\"88\" y=\"86\">F1</text><text x=\"184\" y=\"86\">F2</text><text x=\"279\" y=\"86\">M · feature</text></g>\n<g fill=\"var(--blue)\"><circle cx=\"40\" cy=\"24\" r=\"4\"/><circle cx=\"136\" cy=\"24\" r=\"4\"/><circle cx=\"88\" cy=\"66\" r=\"4\"/><circle cx=\"184\" cy=\"66\" r=\"4\"/></g><circle cx=\"279\" cy=\"66\" r=\"6\" fill=\"var(--teal)\"/>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 11728,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<style>#merge pre{display:none}</style>\n<svg viewBox=\"0 0 380 96\" role=\"img\" aria-label=\"B and F2 both connect to merge commit M\">\n<path d=\"M40 24H136L279 66M40 24L88 66H279\" fill=\"none\" stroke=\"var(--secondary)\" stroke-width=\"2\"/>\n<g fill=\"var(--text)\" text-anchor=\"middle\"><text x=\"40\" y=\"18\">A</text><text x=\"136\" y=\"18\">B · main</text><text x=\"88\" y=\"86\">F1</text><text x=\"184\" y=\"86\">F2</text><text x=\"279\" y=\"86\">M · feature</text></g>\n<g fill=\"var(--blue)\"><circle cx=\"40\" cy=\"24\" r=\"4\"/><circle cx=\"136\" cy=\"24\" r=\"4\"/><circle cx=\"88\" cy=\"66\" r=\"4\"/><circle cx=\"184\" cy=\"66\" r=\"4\"/></g><circle cx=\"279\" cy=\"66\" r=\"6\" fill=\"var(--teal)\"/>\n</svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 12278,
+      "raw" : "say(\"Now rewind to the same starting point. On feature, git rebase main starts replaying your work on top of B.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 12525,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 13678,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"\n<div class=\"card\"><p class=\"mono\">git rebase main</p><div class=\"row mono\"><span class=\"box\">A</span> ─ <span class=\"box\">B · main</span><span id=\"replay\"></span></div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 13721,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"\n<div class=\"card\"><p class=\"mono\">git rebase main</p><div class=\"row mono\"><span class=\"box\">A</span> ─ <span class=\"box\">B · main</span><span id=\"replay\"></span></div></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 14105,
+      "raw" : "say(\"First it replays F1, creating a new commit with a new ID.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 14765,
+      "raw" : "add(to: \"git.history:#replay\", text: \"\"\" ─ <span class=\"box\" id=\"f1\">F1′</span>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 15477,
+      "raw" : "say(\"Then it replays F2 and moves feature to the new tip. You get a straight line with no merge commit, and main stays at B in both cases.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 16091,
+      "raw" : "add(to: \"git.history:#replay\", text: \"\"\" ─ <span class=\"box\">F2′ · feature</span>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 16270,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2379,
+  "firstTextMS" : 1740,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9049,
+      "outputTokens" : 727,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6b-animation-skill-vs-noskill",
+  "task" : "57",
+  "totalMS" : 16337,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9049,
+    "outputTokens" : 727,
+    "reasoningTokens" : 0
+  }
+}

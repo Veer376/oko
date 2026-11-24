@@ -1,0 +1,223 @@
+{
+  "answerText" : "Three messages, one connection.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2133,
+      "text" : "Three",
+      "type" : "text"
+    },
+    {
+      "ms" : 2156,
+      "text" : " messages",
+      "type" : "text"
+    },
+    {
+      "ms" : 2157,
+      "text" : "Three",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2179,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2206,
+      "text" : " one",
+      "type" : "text"
+    },
+    {
+      "ms" : 2207,
+      "text" : " messages,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2211,
+      "text" : " connection",
+      "type" : "text"
+    },
+    {
+      "ms" : 2211,
+      "text" : " one",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2247,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2248,
+      "text" : " connection.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2834,
+      "raw" : "say(\"First, the client sends a SYN to start the connection. In this example, its starting sequence number is one hundred.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3288,
+      "raw" : "canvas(id: \"tcp\", title: \"TCP three-way handshake\", w: 500, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3559,
+      "raw" : "diagram(on: \"tcp\", id: \"exchange\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3613,
+      "raw" : "diagram(on: \"tcp\", id: \"exchange\", text: \"\"\"\nsequenceDiagram",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3741,
+      "raw" : "diagram(on: \"tcp\", id: \"exchange\", text: \"\"\"\nsequenceDiagram\n    participant C as Client",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3850,
+      "raw" : "diagram(on: \"tcp\", id: \"exchange\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant S as Server",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4173,
+      "raw" : "diagram(on: \"tcp\", id: \"exchange\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant S as Server\n    C->>S: 1. SYN · seq 100",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4212,
+      "raw" : "diagram(on: \"tcp\", id: \"exchange\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant S as Server\n    C->>S: 1. SYN · seq 100\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4862,
+      "raw" : "say(\"The server replies with SYN-ACK. It gives its own starting number, five hundred, and says it expects one hundred one from the client next.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5037,
+      "raw" : "add(to: \"tcp.exchange\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5454,
+      "raw" : "add(to: \"tcp.exchange\", text: \"\"\"\n    S->>C: 2. SYN-ACK · seq 500 · ack 101",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5498,
+      "raw" : "add(to: \"tcp.exchange\", text: \"\"\"\n    S->>C: 2. SYN-ACK · seq 500 · ack 101\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6289,
+      "raw" : "say(\"The client sends an ACK saying it expects five hundred one next. When the server gets it, both sides have confirmed each other's starting numbers, and the connection is established.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6444,
+      "raw" : "add(to: \"tcp.exchange\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6793,
+      "raw" : "add(to: \"tcp.exchange\", text: \"\"\"\n    C->>S: 3. ACK · seq 101 · ack 501",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7020,
+      "raw" : "add(to: \"tcp.exchange\", text: \"\"\"\n    C->>S: 3. ACK · seq 101 · ack 501\n    Note over C,S: Connection established",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7022,
+      "raw" : "add(to: \"tcp.exchange\", text: \"\"\"\n    C->>S: 3. ACK · seq 101 · ack 501\n    Note over C,S: Connection established\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7283,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2834,
+  "firstTextMS" : 2133,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9152,
+      "outputTokens" : 250,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6b-animation-skill-vs-noskill",
+  "task" : "53",
+  "totalMS" : 7616,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9152,
+    "outputTokens" : 250,
+    "reasoningTokens" : 0
+  }
+}

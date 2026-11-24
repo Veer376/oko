@@ -1,0 +1,186 @@
+{
+  "answerText" : "Three checks find it.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3985,
+      "text" : "Three",
+      "type" : "text"
+    },
+    {
+      "ms" : 4003,
+      "text" : " checks",
+      "type" : "text"
+    },
+    {
+      "ms" : 4009,
+      "text" : "Three",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4040,
+      "text" : " find",
+      "type" : "text"
+    },
+    {
+      "ms" : 4040,
+      "text" : " checks",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4116,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 4117,
+      "text" : " find",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4117,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4118,
+      "text" : " it.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 4446,
+      "raw" : "say(\"Start with the middle number, seventeen.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 4731,
+      "raw" : "canvas(id: \"search\", title: \"Binary search for 23\", w: 460)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5024,
+      "raw" : "html(on: \"search\", id: \"list\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7258,
+      "raw" : "html(on: \"search\", id: \"list\", text: \"\"\"\n<div class=\"row\"><span class=\"box low\">3</span><span class=\"box low\">8</span><span class=\"box low\">12</span><span class=\"box low\" id=\"a\">17</span><span class=\"box\" id=\"b\">23</span><span class=\"box high\" id=\"c\">29</span><span class=\"box high\">35</span></div><p id=\"note\">Check 17</p><style>#a{background:var(--focus)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7311,
+      "raw" : "html(on: \"search\", id: \"list\", text: \"\"\"\n<div class=\"row\"><span class=\"box low\">3</span><span class=\"box low\">8</span><span class=\"box low\">12</span><span class=\"box low\" id=\"a\">17</span><span class=\"box\" id=\"b\">23</span><span class=\"box high\" id=\"c\">29</span><span class=\"box high\">35</span></div><p id=\"note\">Check 17</p><style>#a{background:var(--focus)}</style>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8190,
+      "raw" : "say(\"Twenty-three is bigger than seventeen, so skip everything up through seventeen and check the middle of what’s left: twenty-nine.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8193,
+      "raw" : "add(to: \"search.list\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11221,
+      "raw" : "add(to: \"search.list\", text: \"\"\"\n<style>.low{opacity:.35}#a{background:var(--fill)}#c{background:var(--focus)}</style><p id=\"note\">23 > 17 → Check 29</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11221,
+      "raw" : "add(to: \"search.list\", text: \"\"\"\n<style>.low{opacity:.35}#a{background:var(--fill)}#c{background:var(--focus)}</style><p id=\"note\">23 > 17 → Check 29</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 11249,
+      "raw" : "say(\"Twenty-three is smaller than twenty-nine, so go left. Only one number remains, and it’s a match.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11273,
+      "raw" : "add(to: \"search.list\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11343,
+      "raw" : "add(to: \"search.list\", text: \"\"\"\n<style>.high{opacity:.35}#c{background:var(--fill)}#b{background:var(--focus)}</style><p id=\"note\">23 < 29 → Found 23</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11349,
+      "raw" : "add(to: \"search.list\", text: \"\"\"\n<style>.high{opacity:.35}#c{background:var(--fill)}#b{background:var(--focus)}</style><p id=\"note\">23 < 29 → Found 23</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 11572,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 4446,
+  "firstTextMS" : 3985,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 9047,
+      "outputTokens" : 334,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6b-animation-skill-vs-noskill",
+  "task" : "52",
+  "totalMS" : 11755,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 9047,
+    "outputTokens" : 334,
+    "reasoningTokens" : 0
+  }
+}

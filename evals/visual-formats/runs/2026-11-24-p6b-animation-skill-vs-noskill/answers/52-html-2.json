@@ -1,0 +1,201 @@
+{
+  "answerText" : "Find 23 in three checks.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3530,
+      "text" : "Find",
+      "type" : "text"
+    },
+    {
+      "ms" : 3530,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 3530,
+      "text" : "Find",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3531,
+      "text" : "23",
+      "type" : "text"
+    },
+    {
+      "ms" : 3531,
+      "text" : " in",
+      "type" : "text"
+    },
+    {
+      "ms" : 3531,
+      "text" : " 23",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3531,
+      "text" : " three",
+      "type" : "text"
+    },
+    {
+      "ms" : 3532,
+      "text" : " in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3532,
+      "text" : " checks",
+      "type" : "text"
+    },
+    {
+      "ms" : 3533,
+      "text" : " three",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3565,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3566,
+      "text" : " checks.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 4018,
+      "raw" : "say(\"Start with the middle number, 15; since 23 is bigger, rule out 15 and everything to its left.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 4428,
+      "raw" : "canvas(id: \"search\", title: \"Binary search for 23\", w: 440)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4668,
+      "raw" : "html(on: \"search\", id: \"list\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7022,
+      "raw" : "html(on: \"search\", id: \"list\", text: \"\"\"\n<div class=\"row\" id=\"nums\"><span class=\"box skip\">3</span><span class=\"box skip\">8</span><span class=\"box skip\">12</span><span class=\"box skip\" id=\"a\">15</span><span class=\"box\" id=\"b\">23</span><span class=\"box\" id=\"c\">31</span><span class=\"box\" id=\"d\">42</span></div><p id=\"note\">15 is too small → go right</p><style>#a{background:var(--focus)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7076,
+      "raw" : "html(on: \"search\", id: \"list\", text: \"\"\"\n<div class=\"row\" id=\"nums\"><span class=\"box skip\">3</span><span class=\"box skip\">8</span><span class=\"box skip\">12</span><span class=\"box skip\" id=\"a\">15</span><span class=\"box\" id=\"b\">23</span><span class=\"box\" id=\"c\">31</span><span class=\"box\" id=\"d\">42</span></div><p id=\"note\">15 is too small → go right</p><style>#a{background:var(--focus)}</style>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7651,
+      "raw" : "say(\"The middle of what’s left is 31; since 23 is smaller, rule out 31 and everything to its right.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7851,
+      "raw" : "add(to: \"search.list\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8695,
+      "raw" : "add(to: \"search.list\", text: \"\"\"\n<style>.skip{opacity:.4}#a{background:var(--fill)}#c{background:var(--focus)}</style><p id=\"note\">31 is too big → go left</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8748,
+      "raw" : "add(to: \"search.list\", text: \"\"\"\n<style>.skip{opacity:.4}#a{background:var(--fill)}#c{background:var(--focus)}</style><p id=\"note\">31 is too big → go left</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9114,
+      "raw" : "say(\"Now only 23 is left; check it, and you’ve got a match.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9314,
+      "raw" : "add(to: \"search.list\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10367,
+      "raw" : "add(to: \"search.list\", text: \"\"\"\n<style>#c,#d{opacity:.4;background:var(--fill)}#b{background:var(--focus);border-color:var(--success)}</style><p id=\"note\" class=\"success\">23 matches · fifth item in the list</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10423,
+      "raw" : "add(to: \"search.list\", text: \"\"\"\n<style>#c,#d{opacity:.4;background:var(--fill)}#b{background:var(--focus);border-color:var(--success)}</style><p id=\"note\" class=\"success\">23 matches · fifth item in the list</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10598,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 4018,
+  "firstTextMS" : 3530,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9050,
+      "outputTokens" : 366,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6b-animation-skill-vs-noskill",
+  "task" : "52",
+  "totalMS" : 10698,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9050,
+    "outputTokens" : 366,
+    "reasoningTokens" : 0
+  }
+}

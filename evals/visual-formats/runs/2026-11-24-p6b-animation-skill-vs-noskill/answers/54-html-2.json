@@ -1,0 +1,232 @@
+{
+  "answerText" : "Stack versus queue\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 4597,
+      "text" : "Stack",
+      "type" : "text"
+    },
+    {
+      "ms" : 4620,
+      "text" : " versus",
+      "type" : "text"
+    },
+    {
+      "ms" : 4621,
+      "text" : "Stack",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4621,
+      "text" : " queue",
+      "type" : "text"
+    },
+    {
+      "ms" : 4621,
+      "text" : " versus",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4803,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4804,
+      "text" : " queue\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5100,
+      "raw" : "say(\"Let’s put the same three items into a stack and a queue, then take them out.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 5546,
+      "raw" : "canvas(id: \"demo\", title: \"Same items in, different order out\", w: 500)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5846,
+      "raw" : "html(on: \"demo\", id: \"view\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5926,
+      "raw" : "html(on: \"demo\", id: \"view\", text: \"\"\"\n<div class=\"cols\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7031,
+      "raw" : "html(on: \"demo\", id: \"view\", text: \"\"\"\n<div class=\"cols\">\n<div class=\"card\"><b>Stack</b><p class=\"small\">In and out at the top</p><div id=\"stack\" class=\"col\">Empty</div><p id=\"sout\" class=\"mono\">Out: —</p></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8250,
+      "raw" : "html(on: \"demo\", id: \"view\", text: \"\"\"\n<div class=\"cols\">\n<div class=\"card\"><b>Stack</b><p class=\"small\">In and out at the top</p><div id=\"stack\" class=\"col\">Empty</div><p id=\"sout\" class=\"mono\">Out: —</p></div>\n<div class=\"card\"><b>Queue</b><p class=\"small\">Out at the front ← · → In at the back</p><div id=\"queue\" class=\"row\">Empty</div><p id=\"qout\" class=\"mono\">Out: —</p></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8325,
+      "raw" : "html(on: \"demo\", id: \"view\", text: \"\"\"\n<div class=\"cols\">\n<div class=\"card\"><b>Stack</b><p class=\"small\">In and out at the top</p><div id=\"stack\" class=\"col\">Empty</div><p id=\"sout\" class=\"mono\">Out: —</p></div>\n<div class=\"card\"><b>Queue</b><p class=\"small\">Out at the front ← · → In at the back</p><div id=\"queue\" class=\"row\">Empty</div><p id=\"qout\" class=\"mono\">Out: —</p></div>\n</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8355,
+      "raw" : "html(on: \"demo\", id: \"view\", text: \"\"\"\n<div class=\"cols\">\n<div class=\"card\"><b>Stack</b><p class=\"small\">In and out at the top</p><div id=\"stack\" class=\"col\">Empty</div><p id=\"sout\" class=\"mono\">Out: —</p></div>\n<div class=\"card\"><b>Queue</b><p class=\"small\">Out at the front ← · → In at the back</p><div id=\"queue\" class=\"row\">Empty</div><p id=\"qout\" class=\"mono\">Out: —</p></div>\n</div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8612,
+      "raw" : "say(\"A goes into both first.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9571,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"<div id=\"stack\" class=\"col\"><div class=\"box\">A</div></div><div id=\"queue\" class=\"row\"><div class=\"box\">A</div></div>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9958,
+      "raw" : "say(\"B goes on top of A in the stack, but behind A in the queue.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11379,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"<div id=\"stack\" class=\"col\"><div class=\"box\">B</div><div class=\"box\">A</div></div><div id=\"queue\" class=\"row\"><div class=\"box\">A</div><div class=\"box\">B</div></div>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 11737,
+      "raw" : "say(\"C goes on top of the stack and to the back of the queue.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 13547,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"<div id=\"stack\" class=\"col\"><div class=\"box\">C</div><div class=\"box\">B</div><div class=\"box\">A</div></div><div id=\"queue\" class=\"row\"><div class=\"box\">A</div><div class=\"box\">B</div><div class=\"box\">C</div></div>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 13888,
+      "raw" : "say(\"Now take one out: the stack gives us C, but the queue gives us A.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 16074,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"<div id=\"stack\" class=\"col\"><div class=\"box\">B</div><div class=\"box\">A</div></div><div id=\"queue\" class=\"row\"><div class=\"box\">B</div><div class=\"box\">C</div></div><p id=\"sout\" class=\"mono\">Out: C</p><p id=\"qout\" class=\"mono\">Out: A</p>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 16160,
+      "raw" : "say(\"B comes out next in both.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 17908,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"<div id=\"stack\" class=\"col\"><div class=\"box\">A</div></div><div id=\"queue\" class=\"row\"><div class=\"box\">C</div></div><p id=\"sout\" class=\"mono\">Out: C → B</p><p id=\"qout\" class=\"mono\">Out: A → B</p>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 18630,
+      "raw" : "say(\"A leaves the stack last and C leaves the queue last: a stack is last in, first out; a queue is first in, first out.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 20211,
+      "raw" : "add(to: \"demo.view\", text: \"\"\"<div id=\"stack\" class=\"col\">Empty</div><div id=\"queue\" class=\"row\">Empty</div><p id=\"sout\" class=\"mono\">Out: C → B → A</p><p id=\"qout\" class=\"mono\">Out: A → B → C</p>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 20471,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5100,
+  "firstTextMS" : 4597,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9051,
+      "outputTokens" : 785,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6b-animation-skill-vs-noskill",
+  "task" : "54",
+  "totalMS" : 20473,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9051,
+    "outputTokens" : 785,
+    "reasoningTokens" : 0
+  }
+}

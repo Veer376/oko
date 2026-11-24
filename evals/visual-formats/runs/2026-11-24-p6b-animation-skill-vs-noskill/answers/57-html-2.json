@@ -1,0 +1,385 @@
+{
+  "answerText" : "Merge joins, rebase replays.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1903,
+      "text" : "Merge",
+      "type" : "text"
+    },
+    {
+      "ms" : 1933,
+      "text" : " joins",
+      "type" : "text"
+    },
+    {
+      "ms" : 1934,
+      "text" : "Merge",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2043,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2048,
+      "text" : " re",
+      "type" : "text"
+    },
+    {
+      "ms" : 2048,
+      "text" : " joins,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2049,
+      "text" : "base",
+      "type" : "text"
+    },
+    {
+      "ms" : 2049,
+      "text" : " re",
+      "type" : "text"
+    },
+    {
+      "ms" : 2050,
+      "text" : " rebase",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2050,
+      "text" : "plays",
+      "type" : "text"
+    },
+    {
+      "ms" : 2050,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2051,
+      "text" : " replays.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2858,
+      "raw" : "say(\"Same starting point in both panels: main has advanced to B, while your feature branch added F1 and F2.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3138,
+      "raw" : "canvas(id: \"git\", title: \"Bringing main into a feature branch\", w: 560, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3422,
+      "raw" : "html(on: \"git\", id: \"history\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5038,
+      "raw" : "html(on: \"git\", id: \"history\", text: \"\"\"\n<div class=\"cols\"><div class=\"col\"><p class=\"mono\">git merge main</p><svg viewBox=\"0 0 260 120\" id=\"merge\"></svg></div><div class=\"col\"><p class=\"mono\">git rebase main</p><svg viewBox=\"0 0 260 120\" id=\"rebase\"></svg></div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6111,
+      "raw" : "html(on: \"git\", id: \"history\", text: \"\"\"\n<div class=\"cols\"><div class=\"col\"><p class=\"mono\">git merge main</p><svg viewBox=\"0 0 260 120\" id=\"merge\"></svg></div><div class=\"col\"><p class=\"mono\">git rebase main</p><svg viewBox=\"0 0 260 120\" id=\"rebase\"></svg></div></div>\n<style>svg{width:100%}path{fill:none;stroke:var(--line);stroke-width:3}circle{fill:var(--blue)}text{fill:var(--text)}.feature circle{fill:var(--violet)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6209,
+      "raw" : "html(on: \"git\", id: \"history\", text: \"\"\"\n<div class=\"cols\"><div class=\"col\"><p class=\"mono\">git merge main</p><svg viewBox=\"0 0 260 120\" id=\"merge\"></svg></div><div class=\"col\"><p class=\"mono\">git rebase main</p><svg viewBox=\"0 0 260 120\" id=\"rebase\"></svg></div></div>\n<style>svg{width:100%}path{fill:none;stroke:var(--line);stroke-width:3}circle{fill:var(--blue)}text{fill:var(--text)}.feature circle{fill:var(--violet)}</style>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6403,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7018,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<path d=\"M25 37H93 M25 37L93 85H151\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7444,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<path d=\"M25 37H93 M25 37L93 85H151\"/>\n<circle cx=\"25\" cy=\"37\" r=\"7\"/><circle cx=\"93\" cy=\"37\" r=\"7\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8008,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<path d=\"M25 37H93 M25 37L93 85H151\"/>\n<circle cx=\"25\" cy=\"37\" r=\"7\"/><circle cx=\"93\" cy=\"37\" r=\"7\"/>\n<text x=\"20\" y=\"22\">A</text><text x=\"88\" y=\"22\">B · main</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 9239,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<path d=\"M25 37H93 M25 37L93 85H151\"/>\n<circle cx=\"25\" cy=\"37\" r=\"7\"/><circle cx=\"93\" cy=\"37\" r=\"7\"/>\n<text x=\"20\" y=\"22\">A</text><text x=\"88\" y=\"22\">B · main</text>\n<g class=\"feature\"><circle cx=\"93\" cy=\"85\" r=\"7\"/><circle cx=\"151\" cy=\"85\" r=\"7\"/><text x=\"83\" y=\"109\">F1</text><text x=\"141\" y=\"109\">F2</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 9288,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<path d=\"M25 37H93 M25 37L93 85H151\"/>\n<circle cx=\"25\" cy=\"37\" r=\"7\"/><circle cx=\"93\" cy=\"37\" r=\"7\"/>\n<text x=\"20\" y=\"22\">A</text><text x=\"88\" y=\"22\">B · main</text>\n<g class=\"feature\"><circle cx=\"93\" cy=\"85\" r=\"7\"/><circle cx=\"151\" cy=\"85\" r=\"7\"/><text x=\"83\" y=\"109\">F1</text><text x=\"141\" y=\"109\">F2</text></g>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9532,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10175,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"\n<path d=\"M25 37H93\"/><path id=\"old-fork\" d=\"M25 37L93 85H151\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10752,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"\n<path d=\"M25 37H93\"/><path id=\"old-fork\" d=\"M25 37L93 85H151\"/>\n<circle cx=\"25\" cy=\"37\" r=\"7\"/><circle cx=\"93\" cy=\"37\" r=\"7\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11324,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"\n<path d=\"M25 37H93\"/><path id=\"old-fork\" d=\"M25 37L93 85H151\"/>\n<circle cx=\"25\" cy=\"37\" r=\"7\"/><circle cx=\"93\" cy=\"37\" r=\"7\"/>\n<text x=\"20\" y=\"22\">A</text><text x=\"71\" y=\"22\">B · main</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12921,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"\n<path d=\"M25 37H93\"/><path id=\"old-fork\" d=\"M25 37L93 85H151\"/>\n<circle cx=\"25\" cy=\"37\" r=\"7\"/><circle cx=\"93\" cy=\"37\" r=\"7\"/>\n<text x=\"20\" y=\"22\">A</text><text x=\"71\" y=\"22\">B · main</text>\n<g id=\"old-feature\" class=\"feature\"><circle cx=\"93\" cy=\"85\" r=\"7\"/><circle cx=\"151\" cy=\"85\" r=\"7\"/><text x=\"83\" y=\"109\">F1</text><text x=\"141\" y=\"109\">F2</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12922,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"\n<path d=\"M25 37H93\"/><path id=\"old-fork\" d=\"M25 37L93 85H151\"/>\n<circle cx=\"25\" cy=\"37\" r=\"7\"/><circle cx=\"93\" cy=\"37\" r=\"7\"/>\n<text x=\"20\" y=\"22\">A</text><text x=\"71\" y=\"22\">B · main</text>\n<g id=\"old-feature\" class=\"feature\"><circle cx=\"93\" cy=\"85\" r=\"7\"/><circle cx=\"151\" cy=\"85\" r=\"7\"/><text x=\"83\" y=\"109\">F1</text><text x=\"141\" y=\"109\">F2</text></g>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 13352,
+      "raw" : "say(\"With merge, both lines meet at a new commit, M. F1 and F2 stay exactly where they were.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13507,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13791,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<path d=\"M93 37L218 85H151\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 14524,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<path d=\"M93 37L218 85H151\"/>\n<g class=\"feature\"><circle cx=\"218\" cy=\"85\" r=\"7\"/><text x=\"184\" y=\"109\">M · feature</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 14582,
+      "raw" : "add(to: \"git.history:#merge\", text: \"\"\"\n<path d=\"M93 37L218 85H151\"/>\n<g class=\"feature\"><circle cx=\"218\" cy=\"85\" r=\"7\"/><text x=\"184\" y=\"109\">M · feature</text></g>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 15278,
+      "raw" : "say(\"With rebase, Git replays F1's change on top of B. The result is F1 prime, a new commit with a new ID.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 15473,
+      "raw" : "add(to: \"git.history\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 15953,
+      "raw" : "add(to: \"git.history\", text: \"\"\"\n<style>#old-fork,#old-feature{opacity:.25}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 15962,
+      "raw" : "add(to: \"git.history\", text: \"\"\"\n<style>#old-fork,#old-feature{opacity:.25}</style>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 16090,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 16592,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"\n<path d=\"M93 37H151\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 16990,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"\n<path d=\"M93 37H151\"/>\n<g class=\"feature\"><circle cx=\"151\" cy=\"37\" r=\"7\"/><text x=\"139\" y=\"62\">F1′</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 17024,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"\n<path d=\"M93 37H151\"/>\n<g class=\"feature\"><circle cx=\"151\" cy=\"37\" r=\"7\"/><text x=\"139\" y=\"62\">F1′</text></g>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 17793,
+      "raw" : "say(\"Then it replays F2 and moves the feature branch to F2 prime. The feature history is now a straight line, and main still points to B in both cases.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 18051,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 18253,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"\n<path d=\"M151 37H218\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 19082,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"\n<path d=\"M151 37H218\"/>\n<g class=\"feature\"><circle cx=\"218\" cy=\"37\" r=\"7\"/><text x=\"183\" y=\"62\">F2′ · feature</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 19108,
+      "raw" : "add(to: \"git.history:#rebase\", text: \"\"\"\n<path d=\"M151 37H218\"/>\n<g class=\"feature\"><circle cx=\"218\" cy=\"37\" r=\"7\"/><text x=\"183\" y=\"62\">F2′ · feature</text></g>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 19289,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2858,
+  "firstTextMS" : 1903,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9048,
+      "outputTokens" : 865,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6b-animation-skill-vs-noskill",
+  "task" : "57",
+  "totalMS" : 19333,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9048,
+    "outputTokens" : 865,
+    "reasoningTokens" : 0
+  }
+}

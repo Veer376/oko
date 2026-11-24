@@ -1,0 +1,210 @@
+{
+  "answerText" : "The gap keeps growing.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2939,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 2939,
+      "text" : " gap",
+      "type" : "text"
+    },
+    {
+      "ms" : 2940,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3027,
+      "text" : " keeps",
+      "type" : "text"
+    },
+    {
+      "ms" : 3028,
+      "text" : " gap",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3029,
+      "text" : " growing",
+      "type" : "text"
+    },
+    {
+      "ms" : 3029,
+      "text" : " keeps",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3029,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3030,
+      "text" : " growing.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3340,
+      "raw" : "say(\"Start both with ten thousand dollars at five percent a year, with no extra deposits.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3537,
+      "raw" : "canvas(id: \"interest\", title: \"Simple vs. compound interest\", w: 560)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4281,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"$10,000 at 5% per year · annual compounding\", unit: \"$\", rows: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4432,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"$10,000 at 5% per year · annual compounding\", unit: \"$\", rows: \"\"\"\nYear,Simple,Compound",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4615,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"$10,000 at 5% per year · annual compounding\", unit: \"$\", rows: \"\"\"\nYear,Simple,Compound\n0,10000,10000",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4731,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"$10,000 at 5% per year · annual compounding\", unit: \"$\", rows: \"\"\"\nYear,Simple,Compound\n0,10000,10000\n5,12500,12763",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4908,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"$10,000 at 5% per year · annual compounding\", unit: \"$\", rows: \"\"\"\nYear,Simple,Compound\n0,10000,10000\n5,12500,12763\n10,15000,16289",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5032,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"$10,000 at 5% per year · annual compounding\", unit: \"$\", rows: \"\"\"\nYear,Simple,Compound\n0,10000,10000\n5,12500,12763\n10,15000,16289\n15,17500,20789",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5236,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"$10,000 at 5% per year · annual compounding\", unit: \"$\", rows: \"\"\"\nYear,Simple,Compound\n0,10000,10000\n5,12500,12763\n10,15000,16289\n15,17500,20789\n20,20000,26533",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5370,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"$10,000 at 5% per year · annual compounding\", unit: \"$\", rows: \"\"\"\nYear,Simple,Compound\n0,10000,10000\n5,12500,12763\n10,15000,16289\n15,17500,20789\n20,20000,26533\n25,22500,33864",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5522,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"$10,000 at 5% per year · annual compounding\", unit: \"$\", rows: \"\"\"\nYear,Simple,Compound\n0,10000,10000\n5,12500,12763\n10,15000,16289\n15,17500,20789\n20,20000,26533\n25,22500,33864\n30,25000,43219",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5559,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"$10,000 at 5% per year · annual compounding\", unit: \"$\", rows: \"\"\"\nYear,Simple,Compound\n0,10000,10000\n5,12500,12763\n10,15000,16289\n15,17500,20789\n20,20000,26533\n25,22500,33864\n30,25000,43219\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6205,
+      "raw" : "say(\"Simple interest adds the same five hundred dollars every year. Compound interest also earns interest on what you’ve already earned, so the line gets steeper.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6917,
+      "raw" : "card(on: \"interest\", id: \"why\", text: \"**Simple:** Earn on the original $10,000.\\n\\n**Compound:** Earn on the whole balance.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7326,
+      "raw" : "say(\"After thirty years, compounding leaves you with about eighteen thousand two hundred dollars more.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8116,
+      "raw" : "card(on: \"interest\", id: \"gap\", text: \"**Year 30:** $25,000 simple vs. $43,219 compound\\n\\n**Gap: $18,219**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8281,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3340,
+  "firstTextMS" : 2939,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9156,
+      "outputTokens" : 315,
+      "reasoningTokens" : 29
+    }
+  ],
+  "run" : "2026-11-24-p6b-animation-skill-vs-noskill",
+  "task" : "55",
+  "totalMS" : 8357,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9156,
+    "outputTokens" : 315,
+    "reasoningTokens" : 29
+  }
+}
