@@ -81,9 +81,10 @@ final class NotchSurface {
 /// Shared shoulder dimensions and motion policy. Explicit symmetric widths
 /// give the native shell one geometry target without measurement feedback.
 enum CompactWingMotion {
-    /// Width of each live shoulder. Leaves 8 pt trailing bleed past the 24 pt
-    /// mark slot so glances and hops stay clear of the notch shell's clip edge.
-    static let liveWidth: CGFloat = 32
+    /// Width of each live shoulder. Leaves 5 pt trailing bleed past the 24 pt
+    /// mark slot so glances, shakes, and hops stay >= 2 pt clear of the notch
+    /// shell's clip edge without adding unused slack next to the camera housing.
+    static let liveWidth: CGFloat = 29
     static let markWidth: CGFloat = 24
     static let markHeight: CGFloat = 26
     static let cueInset: CGFloat = 4
