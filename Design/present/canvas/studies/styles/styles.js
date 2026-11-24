@@ -1,10 +1,9 @@
-// Canvas directions: the same recorded answers drawn in each candidate signature (Notch, Paper,
-// Glass, and Glass + Paper), in light and
+// Canvas styles: the same recorded answers drawn in each canvas style (canvas.css), in light and
 // dark, replayed with Oko's recorded Phonon voice. Serve the repository root (evals/visual-formats/serve.py).
 //
-//   answers/<task>-html-1.json ──► buildTimeline (voice-timed) ──► one Stage per direction × appearance
-//   stage.root.dataset.direction = notch | paper | glass         (directions.css)
-//   stage.setTheme(light | dark)                                 (Notch is always dark)
+//   answers/<task>-html-1.json ──► buildTimeline (voice-timed) ──► one Stage per style × appearance
+//   stage.root.dataset.canvasStyle = glass | paper | glass-paper      (glass is the default)
+//   stage.setTheme(light | dark)
 import { Stage, SCREEN, fontsReady } from '../../render.js';
 import { ready, liftableBlocks } from '../../markdown.js';
 import { buildTimeline } from '../../timeline.js';
@@ -18,10 +17,9 @@ const TASKS = [
   { id: '41', name: 'Cache', shows: 'diagram and screen marks' },
 ];
 const DIRECTIONS = [
-  { id: 'notch', name: 'Notch', about: 'Part of Oko’s dark body: smoked black glass and warm ink, the same in light and dark mode. The eyes mark every canvas.', theme: { light: 'dark', dark: 'dark' } },
-  { id: 'paper', name: 'Paper', about: 'A quiet sheet beside your work: flat, editorial, hairlines and type do the work. Follows your Mac’s appearance.', theme: { light: 'light', dark: 'dark' } },
-  { id: 'glass', name: 'Glass', about: 'Light glass floating over your work, with Oko’s warm-to-cool light as one hairline. Follows your Mac’s appearance.', theme: { light: 'light', dark: 'dark' } },
-  { id: 'sheet', name: 'Glass + Paper', about: 'A glass shell and title floating over your work, with a paper sheet inside for reading. The eyes in the title. Follows your Mac’s appearance.', theme: { light: 'light', dark: 'dark' } },
+  { id: 'glass', name: 'Glass (default)', about: 'Light glass floating over your work, with Oko’s warm-to-cool light as one hairline and the eyes before the title.', theme: { light: 'light', dark: 'dark' } },
+  { id: 'paper', name: 'Paper', about: 'A quiet sheet beside your work: flat, editorial; hairlines and type do the work.', theme: { light: 'light', dark: 'dark' } },
+  { id: 'glass-paper', name: 'Glass + Paper', about: 'A glass shell and title floating over your work, with a paper sheet inside for reading.', theme: { light: 'light', dark: 'dark' } },
 ];
 const MODES = ['light', 'dark'];
 
@@ -44,7 +42,7 @@ for (const d of DIRECTIONS) {
     frame.className = 'frame';
     row.append(frame);
     const stage = new Stage(frame, { spec, format: 'html' });
-    stage.root.dataset.direction = d.id;
+    if (d.id !== 'glass') stage.root.dataset.canvasStyle = d.id;
     stage.setTheme(d.theme[mode]);
     cells.push({ d, mode, stage, frame });
   }

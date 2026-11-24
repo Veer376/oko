@@ -10,6 +10,13 @@ A **canvas** is a panel Oko places beside the user's work. Oko owns where it goe
 
 All arguments are named (`x: 20`), except the sentence in `say("…")`.
 
+**Canvas style** is the user's setting, never the model's:
+- **Glass** (the default): light glass over the user's work.
+- **Paper:** a flat sheet.
+- **Glass + Paper:** a glass shell around a paper sheet.
+
+Every style follows Light and Dark, and parts look the same in each apart from their surface. The [signature](../../Design/SIGNATURE.md#2-materials) describes them.
+
 ## Surfaces and coordinates
 
 `on:` says which surface the numbers in a statement belong to:

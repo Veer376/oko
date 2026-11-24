@@ -72,6 +72,11 @@ Move from test host to product: a canvas coordinator under `Sources/`, using the
 - **Interruption.** When the user cuts in, drop the canvas statements not yet shown and keep the ones on screen. Keep each canvas's statements as its record.
 - **A record per statement.** Log each canvas statement's index, when it was released, shown, skipped or failed, and why, in Oko's diagnostics. Never log its text.
 - **Bundling and lockdown.** Bundle the renderer with `bundle.mjs` into the app's resources, with the WebKit lockdown from the README, and keep one web view warm.
+- **Canvas style setting.**
+  - Add "Canvas style: Glass / Paper / Glass + Paper" to Oko's settings, defaulting to Glass.
+  - Pass it to the web view as `data-canvas-style` on the stage root (`paper` or `glass-paper`; no attribute for glass), next to the light/dark theme `native.js` already takes.
+  - A change applies to open canvases at once.
+  - The look itself is design's, in `canvas.css`. Keep the title bar's 34 px, which `BAR` depends on.
 - **Tests.** Unit tests for the coordinator, and `scripts/test-integration.sh automated` passing.
 
 Done when a signed build shows a canvas from a real voice turn, placed beside the work window, in step with the voice. Build, install and relaunch it yourself, then ask the user to try one question that draws a canvas.

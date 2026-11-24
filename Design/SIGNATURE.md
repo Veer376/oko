@@ -19,8 +19,15 @@ One rule protects it: a signature element only counts if it works at product siz
 | Black | The body. The notch, the island and the site's ground. | `signature.colors.ground` `#000000` |
 | Ink | One warm white for the eyes, text and icons. Lower emphasis is the same ink at 56%, 30%, 10% and 8%. | `signature.colors.ink` `#F4F3EE`, `signature.opacity.*` |
 | Signals | Red means a real failure, amber means the user is needed. In normal interaction the notch eyes carry it as light, not as a flat fill: one slow gradient fixed to the notch and seen through both eyes, amber rising from below for a request or warning, red sinking from above for a failure (`TONES` in `Design/eyes/engine.js`). Elsewhere it is one small tilted pill. | `failure` `#FF6A6A`, `attention` `#F2B25C` |
-| Glass | Only for what floats above content: the panel's action groups and command menu, the state dock and the Tune panel on the page. Cards use a tint. The expanded notch and panel share one behind-window glass material: see Notch material. | `signature.notch` |
+| Glass | Only for what floats above content: the panel's action groups and command menu, the state dock, the Tune panel on the page, and canvases. Cards use a tint. The expanded notch and panel share one behind-window glass material: see Notch material. | `signature.notch` |
 | Setup light | The voice setup download uses one straight 3 pt warm-to-cool line flush to the bottom edge, visible tucked or open. Fill starts at a visible 10%. Paused is muted ink; failure is red. | `signature.colors.downloadWarm`, `downloadRose`, `downloadViolet`, `downloadCool` |
+
+**Canvases** (decided 2026-11-24) come in three styles, a user setting:
+- **Glass**, the default: light glass over the user's work, with the eyes before the title and the setup light's warm-to-cool colours as one 1.5 pt hairline along the top edge.
+- **Paper:** a flat sheet. Hairlines and type do the work, with no glass, no hairline and no eyes.
+- **Glass + Paper:** a glass shell and title around a paper sheet for reading.
+
+Each style follows Light and Dark. Inner surfaces are tints or hairlines, never a second blur. Reduce Transparency and Increase Contrast make every style solid. They're defined in `Design/present/canvas/canvas.css`, and compared on recorded answers in `Design/present/canvas/studies/styles/`.
 
 There is no brand hue. The old cobalt accent is retired: `accent` is now the ink itself. System switches and pickers use `controlTint` (graphite) so their own knobs stay visible.
 

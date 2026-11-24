@@ -8,7 +8,7 @@ Serve the repository root, not just `Design/`, so the pages can reach the fonts 
 python3 evals/visual-formats/serve.py
 ```
 
-Then open `http://127.0.0.1:4178/Design/present/canvas/` for the specimens: every function and class on made-up screens, light and dark, and the eval prompt's own examples replayed at Oko's pace. Red lines under a specimen are what Oko would report.
+Then open `http://127.0.0.1:4178/Design/present/canvas/` for the specimens: every function and class on made-up screens, light and dark, in each canvas style, and the eval prompt's own examples replayed at Oko's pace. Red lines under a specimen are what Oko would report.
 
 | File | What |
 | --- | --- |
@@ -20,7 +20,8 @@ Then open `http://127.0.0.1:4178/Design/present/canvas/` for the specimens: ever
 | `html-base.js` | The look of an `html()` part: Oko's tokens, type, the classes the model may use, and the transitions a later `add()` animates with |
 | `html.js` | `html()` parts: the sanitizer, and how `add()` grows one: inside `"canvas.part:#id"`, replacing a top-level element whose id is shown, and with a later `<style>` marked `!important` so it beats earlier rules and inline styles. A part is kept between renders so changes animate, and marks are measured again when a transition ends |
 | `timeline.js` | Replays a recorded answer at Oko's pace: reading time, beats, waits |
-| `canvas.css` | The look, from Oko's tokens in `Design/oko.css` |
+| `canvas.css` | The look, from Oko's tokens in `Design/oko.css`, in three canvas styles. A host sets `data-canvas-style="paper"` or `"glass-paper"` on `.oko-stage`; without it a canvas is glass. Every style keeps the 34 px title bar that `render.js` and `native.js` place marks with (`BAR`). Mermaid diagrams take their colours from the style through CSS, so changing style or appearance needs no redraw |
+| `studies/styles/` | The three styles side by side on five recorded answers, light and dark, replayed with the recorded voice |
 | `fixtures/statements.json` | Statements and their exact parse. `check.mjs` and `OkoCanvasFixtureTests` both run them, so the two parsers agree |
 | `check.mjs` | `node Design/present/canvas/check.mjs` checks the fixture and every example in the eval's prompts |
 

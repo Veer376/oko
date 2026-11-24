@@ -1,5 +1,12 @@
 /* Canvas renderer. Colours come from Design/oko.css (generated from tokens.json), so a canvas
-   follows the app's light and dark palettes; screen marks use the pen's ink (ideas/pen.js). */
+   follows the app's light and dark palettes; screen marks use the pen's ink (ideas/pen.js).
+
+   A canvas comes in three styles, a user setting. The host sets data-canvas-style on .oko-stage:
+     (none) or glass   light glass over the user's work, with Oko's warm-to-cool light as one hairline
+     paper             a flat sheet: hairlines and type, no glass
+     glass-paper       a glass shell and title around a paper sheet for reading
+   Each follows the appearance through light-dark(). The title bar stays 34 px in every style:
+   render.js and native.js place marks with that height (BAR). */
 
 @font-face { font-family: "Geist"; font-weight: 400; src: url("/Website/assets/fonts/Geist-Regular.ttf") format("truetype"); }
 @font-face { font-family: "Geist"; font-weight: 500; src: url("/Website/assets/fonts/Geist-Medium.ttf") format("truetype"); }
@@ -21,6 +28,81 @@
 .oko-ink { position: absolute; inset: 0; width: 1280px; height: 800px; overflow: visible; pointer-events: none; }
 .oko-labels { position: absolute; inset: 0; pointer-events: none; }
 
+/* ── Canvas styles: tokens ──────────────────────────────────────────────── */
+
+/* Glass, the default. */
+.oko-canvases {
+  --canvas-ground: light-dark(rgb(250 249 246 / 0.66), rgb(26 26 28 / 0.58));
+  --canvas-rim: light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.12));
+  --canvas-sheet: transparent;
+  --canvas-radius: 22px;
+  --canvas-blur: blur(30px) saturate(1.8);
+  --canvas-shadow: inset 0 1px 0 var(--canvas-rim), 0 26px 60px -26px rgb(0 0 0 / 0.38), 0 2px 6px rgb(0 0 0 / 0.08);
+  --canvas-light: linear-gradient(90deg, transparent, #FFB07A 18%, #FF7CA6 40%, #A283FF 62%, #6CC4FF 84%, transparent);
+  --canvas-title-size: 13px;
+  --canvas-eyes: block;
+  --canvas-card-fill: var(--oko-tint);
+  --canvas-card-rim: var(--canvas-rim);
+  --canvas-card-radius: 14px;
+  --canvas-node-fill: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08));
+  --canvas-node-stroke: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.16));
+  --canvas-node-radius: 13px;
+  --canvas-label-bg: light-dark(rgb(250 249 246 / 0.9), rgb(30 30 32 / 0.9));
+  --canvas-edge: light-dark(rgb(11 11 12 / 0.45), rgb(244 243 238 / 0.5));
+  --canvas-edge-width: 1.25px;
+  --canvas-bar: light-dark(rgb(11 11 12 / 0.72), rgb(244 243 238 / 0.8));
+  --canvas-bar-radius: 4px;
+  --oko-surface: light-dark(#F7F6F2, #1C1C1E); /* opaque stand-in: label halos and tone mixes */
+  --oko-tint: light-dark(rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.07));
+  --oko-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
+  --oko-line: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.08));
+  --oko-secondary: light-dark(#55544F, rgb(244 243 238 / 0.62));
+  --oko-faint: light-dark(#7F7E79, rgb(244 243 238 / 0.36));
+}
+/* Paper inside: the sheet's colours, for paper and glass-paper. */
+.oko-stage:is([data-canvas-style="paper"], [data-canvas-style="glass-paper"]) .oko-canvases {
+  --oko-surface: light-dark(#FBFAF7, #111112);
+  --oko-tint: light-dark(#F3F2ED, #19191A);
+  --oko-border: light-dark(#DCDBD5, #2E2E2C);
+  --oko-line: light-dark(#E9E8E2, #222221);
+  --oko-secondary: light-dark(#5E5D59, #ABAAA7);
+  --oko-faint: light-dark(#8A8984, #7E7D79);
+  --canvas-card-fill: transparent;
+  --canvas-card-rim: var(--oko-border);
+  --canvas-card-radius: 8px;
+  --canvas-node-fill: var(--oko-surface);
+  --canvas-node-stroke: light-dark(#CFCEC8, #3A3A38);
+  --canvas-node-radius: 5px;
+  --canvas-label-bg: var(--oko-surface);
+  --canvas-edge: light-dark(#6E6D68, #8F8E89);
+  --canvas-edge-width: 1px;
+  --canvas-bar: var(--oko-text);
+  --canvas-bar-radius: 1px;
+}
+.oko-stage[data-canvas-style="paper"] .oko-canvases {
+  --canvas-ground: var(--oko-surface);
+  --canvas-rim: var(--oko-border);
+  --canvas-radius: 12px;
+  --canvas-blur: none;
+  --canvas-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.24), 0 1px 3px rgb(0 0 0 / 0.06);
+  --canvas-light: none;
+  --canvas-title-size: 15px;
+  --canvas-eyes: none;
+}
+.oko-stage[data-canvas-style="glass-paper"] .oko-canvases {
+  --canvas-ground: light-dark(rgb(250 249 246 / 0.58), rgb(26 26 28 / 0.55));
+  --canvas-sheet: light-dark(rgb(251 250 247 / 0.96), rgb(17 17 18 / 0.94));
+  --canvas-radius: 20px;
+  --canvas-title-size: 13.5px;
+}
+/* Reduce Transparency and Increase Contrast keep a canvas solid, as the signature asks of glass. */
+@media (prefers-reduced-transparency: reduce) {
+  .oko-canvases { --canvas-ground: light-dark(#F7F6F2, #1C1C1E) !important; --canvas-sheet: transparent !important; --canvas-blur: none !important; }
+}
+@media (prefers-contrast: more) {
+  .oko-canvases { --canvas-ground: light-dark(#FBFAF7, #111112) !important; --canvas-sheet: transparent !important; --canvas-blur: none !important; --canvas-rim: light-dark(#8B8A84, #7E7D79) !important; }
+}
+
 /* ── Canvas ─────────────────────────────────────────────────────────────── */
 
 .oko-canvas {
@@ -29,28 +111,57 @@
   overflow: hidden;
   pointer-events: auto;
   color: var(--oko-text);
-  background: var(--oko-surface);
-  border: 1px solid color-mix(in srgb, var(--oko-border) 85%, transparent);
-  border-radius: 14px;
-  box-shadow: 0 22px 48px -18px rgb(0 0 0 / 0.28), 0 2px 6px rgb(0 0 0 / 0.07);
+  background: var(--canvas-ground);
+  -webkit-backdrop-filter: var(--canvas-blur);
+  backdrop-filter: var(--canvas-blur);
+  border: 1px solid var(--canvas-rim);
+  border-radius: var(--canvas-radius);
+  box-shadow: var(--canvas-shadow);
   font: 14px/1.45 var(--oko-font);
+}
+.oko-stage:is([data-canvas-style="paper"], [data-canvas-style="glass-paper"]) .oko-canvas { font-size: 14.5px; line-height: 1.5; }
+/* Oko's warm-to-cool light, used once: a hairline along the top edge. */
+.oko-canvas::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  right: 22px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--canvas-light);
+  opacity: 0.75;
 }
 .oko-bar {
   box-sizing: border-box;
   height: 34px;
-  padding: 0 12px 0 14px;
+  padding: 0 14px 0 16px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid var(--oko-line);
-  font-size: 12.5px;
+  font-size: var(--canvas-title-size);
   font-weight: 600;
-  letter-spacing: 0.005em;
+  letter-spacing: -0.008em;
 }
-.oko-canvas-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.oko-canvas-controls { display: flex; gap: 11px; color: var(--oko-faint); font-weight: 500; font-size: 13px; }
-.oko-body { position: relative; overflow-x: hidden; overflow-y: auto; }
+/* The eyes before the title: two small ink pills, Oko's one mark. */
+.oko-bar::before {
+  content: "";
+  display: var(--canvas-eyes);
+  flex: none;
+  width: 3px;
+  height: 7.5px;
+  margin-right: -1px;
+  border-radius: 2px;
+  background: var(--oko-text);
+  box-shadow: 5.5px 0 0 var(--oko-text);
+  opacity: 0.85;
+}
+.oko-canvas-title { margin-right: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Controls reveal themselves when the pointer is over the canvas. */
+.oko-canvas-controls { display: flex; gap: 11px; color: var(--oko-faint); font-weight: 500; font-size: 13px; opacity: 0; transition: opacity 160ms ease; }
+.oko-canvas:hover .oko-canvas-controls, .oko-canvas:focus-within .oko-canvas-controls { opacity: 1; }
+.oko-body { position: relative; overflow-x: hidden; overflow-y: auto; background: var(--canvas-sheet); }
+.oko-stage[data-canvas-style="glass-paper"] .oko-body { box-shadow: 0 -1px 0 var(--oko-border); }
 .oko-content { position: relative; }
 .oko-draw { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .oko-part { position: absolute; box-sizing: border-box; }
@@ -59,9 +170,9 @@
 
 .oko-card {
   padding: 9px 12px;
-  border-radius: 10px;
-  background: var(--oko-tint);
-  border: 1px solid var(--oko-line);
+  border-radius: var(--canvas-card-radius);
+  background: var(--canvas-card-fill);
+  border: 1px solid var(--canvas-card-rim);
   overflow-wrap: break-word;
   overflow-x: auto;
 }
@@ -149,7 +260,7 @@
 .oko-stroke-1 { stroke: var(--oko-warning); }
 .oko-stroke-2 { stroke: var(--oko-success); }
 .oko-stroke-3 { stroke: var(--oko-error); }
-.oko-chart rect.oko-series-0 { fill: var(--oko-secondary); }
+.oko-chart rect.oko-series-0 { fill: var(--canvas-bar); rx: var(--canvas-bar-radius); }
 .oko-chart.is-success .oko-series-0 { fill: var(--oko-success); } .oko-chart.is-success .oko-stroke-0 { stroke: var(--oko-success); }
 .oko-chart.is-warning .oko-series-0 { fill: var(--oko-warning); } .oko-chart.is-warning .oko-stroke-0 { stroke: var(--oko-warning); }
 .oko-chart.is-danger .oko-series-0 { fill: var(--oko-error); } .oko-chart.is-danger .oko-stroke-0 { stroke: var(--oko-error); }
@@ -157,7 +268,7 @@
 
 /* ── Lines, arrows and dots on a canvas ─────────────────────────────────── */
 
-.oko-draw .oko-path, .oko-draw .oko-head { fill: none; stroke: var(--oko-secondary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.oko-draw .oko-path, .oko-draw .oko-head { fill: none; stroke: var(--canvas-edge); stroke-width: var(--canvas-edge-width); stroke-linecap: round; stroke-linejoin: round; }
 .oko-draw .oko-dot-fill { fill: var(--oko-text); }
 .oko-draw .is-accent .oko-path, .oko-draw .is-accent .oko-head { stroke: var(--oko-text); }
 .oko-draw .is-muted .oko-path, .oko-draw .is-muted .oko-head { stroke: var(--oko-faint); }
@@ -218,8 +329,21 @@
   .oko-enter, .oko-draw-in .oko-pen, .oko-draw-in .oko-pen-halo { animation: none !important; stroke-dashoffset: 0 !important; }
 }
 
-/* Diagrams: Mermaid SVG straight on the canvas, styled by diagram.js from the same tokens. */
+/* Diagrams: Mermaid SVG straight on the canvas. diagram.js gives Mermaid a base theme; these rules
+   draw it from the canvas style's tokens, so a style or appearance change needs no redraw. Labels
+   keep the weight Mermaid measured them in, or they clip. */
 .oko-diagram { color: var(--oko-text); font: 13px/1.3 var(--oko-font); } /* matches FONT in diagram.js */
+.oko-diagram :is(.node rect, .node path, .node polygon, .node circle, .node ellipse, rect.actor, .note, .labelBox, .cluster rect) {
+  fill: var(--canvas-node-fill) !important;
+  stroke: var(--canvas-node-stroke) !important;
+  stroke-width: 1px !important;
+}
+.oko-diagram .node rect { rx: var(--canvas-node-radius); ry: var(--canvas-node-radius); }
+.oko-diagram :is(.nodeLabel, .label, .messageText, .noteText, .labelText, .loopText, text.actor, text.actor tspan) { color: var(--oko-text) !important; fill: var(--oko-text) !important; }
+.oko-diagram :is(.edgeLabel, .edgeLabel p, .labelBkg) { color: var(--oko-secondary) !important; background-color: var(--canvas-label-bg) !important; }
+.oko-diagram .edgeLabel rect { fill: var(--canvas-label-bg) !important; }
+.oko-diagram :is(.flowchart-link, .messageLine0, .messageLine1, .actor-line, .loopLine) { stroke: var(--canvas-edge) !important; stroke-width: var(--canvas-edge-width) !important; }
+.oko-diagram :is(.marker, marker path, .arrowheadPath) { fill: var(--canvas-edge) !important; stroke: var(--canvas-edge) !important; }
 .oko-diagram svg { overflow: visible; }
 .oko-diagram.is-pending { min-height: 60px; color: var(--oko-faint); font-size: 12px; display: grid; place-items: center; }
 .oko-diagram.is-error { padding: 9px 12px; border-radius: 10px; border: 1px dashed var(--oko-error); color: var(--oko-error); font-size: 12px; }

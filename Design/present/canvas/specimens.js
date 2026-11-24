@@ -240,4 +240,12 @@ function splitStatements(body) {
 
 const theme = document.querySelector('#theme');
 theme.onchange = () => { for (const s of stages) { s.stage.setTheme(theme.value); s.draw(); } };
+const style = document.querySelector('#style');
+style.onchange = () => {
+  for (const s of stages) {
+    if (style.value === 'glass') delete s.stage.root.dataset.canvasStyle;
+    else s.stage.root.dataset.canvasStyle = style.value;
+    s.draw();
+  }
+};
 addEventListener('resize', () => { for (const s of stages) { fit(s.stage, s.frame); } });
