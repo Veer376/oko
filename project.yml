@@ -53,10 +53,14 @@ targets:
           - "**/*.pyc"
           - HarnessSandbox
           - HarnessSandboxLicenses
+          - Skills
       - path: Resources/HarnessSandbox
         type: folder
         buildPhase: resources
       - path: Resources/HarnessSandboxLicenses
+        type: folder
+        buildPhase: resources
+      - path: Resources/Skills
         type: folder
         buildPhase: resources
     dependencies:

@@ -71,13 +71,75 @@ def format_section(name: str) -> str:
     return text.strip()
 
 
-def assemble_prompt(fmt: str) -> str:
+BUNDLED_SKILLS_ROOT = ROOT / "Resources" / "Skills"
+
+
+def _parse_skill_frontmatter(text: str) -> tuple[str, str]:
+    """Parse name and description from SKILL.md YAML frontmatter, matching SkillMetadata.header."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    if not lines or lines[0].strip() != "---":
+        raise ValueError("Missing YAML frontmatter opening '---'")
+    end = None
+    for i in range(1, len(lines)):
+        if lines[i].strip() == "---":
+            end = i
+            break
+    if end is None:
+        raise ValueError("Missing YAML frontmatter closing '---'")
+    fields: dict[str, str] = {}
+    i = 1
+    while i < end:
+        line = lines[i]
+        if not line.strip() or line.lstrip().startswith("#"):
+            i += 1
+            continue
+        m = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
+        if not m:
+            i += 1
+            continue
+        key, val = m.group(1), m.group(2).strip()
+        if val in (">", ">-", "|", "|-"):
+            block: list[str] = []
+            i += 1
+            while i < end and (lines[i].startswith(" ") or lines[i].startswith("\t") or not lines[i].strip()):
+                block.append(lines[i].strip())
+                i += 1
+            fields[key] = (" " if val.startswith(">") else "\n").join(b for b in block if b)
+            continue
+        if len(val) >= 2 and val[0] == val[-1] and val[0] in ("'", '"'):
+            val = val[1:-1]
+        fields[key] = val
+        i += 1
+    if "name" not in fields or "description" not in fields:
+        raise ValueError("SKILL.md frontmatter must include name and description")
+    return fields["name"], fields["description"]
+
+
+def bundled_skill_catalog(skills_root: Path = BUNDLED_SKILLS_ROOT) -> str:
+    """Build the exact 'Skill catalog (data):' block that SkillCatalog.Snapshot.prompt produces."""
+    root = skills_root.resolve()
+    rows: list[dict[str, str]] = []
+    if root.is_dir():
+        for skill_file in sorted(root.rglob("SKILL.md"), key=lambda p: str(p.resolve())):
+            resolved = skill_file.resolve()
+            name, description = _parse_skill_frontmatter(resolved.read_text(encoding="utf-8"))
+            rows.append({"name": name, "description": description, "path": str(resolved)})
+    if not rows:
+        sys.exit(f"No bundled skills found under {root}; cannot build with-skill prompt.")
+    catalog = json.dumps(rows, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return "Skill catalog (data):\n" + catalog
+
+
+def assemble_prompt(fmt: str, *, include_skill_catalog: bool = False) -> str:
     main = MAIN_PROMPT.read_text(encoding="utf-8")
     start, end = main.find(SECTION_START), main.find(SECTION_END)
     if start < 0 or end < start:
         sys.exit(f"prompts.md no longer has the {SECTION_START!r} … {SECTION_END!r} section this eval swaps.")
     swapped = main[:start] + format_section(fmt) + "\n\n" + main[end:]
-    return render(swapped) + "\n\n" + render(SKILLS_PROMPT.read_text(encoding="utf-8"))
+    prompt = render(swapped) + "\n\n" + render(SKILLS_PROMPT.read_text(encoding="utf-8"))
+    if include_skill_catalog:
+        prompt += "\n\n" + bundled_skill_catalog()
+    return prompt
 
 
 def host_actions(fmt: str) -> list[str]:
@@ -99,7 +161,20 @@ def load_tasks(ids: list[str] | None) -> list[dict]:
 
 def prepare(args: argparse.Namespace) -> Path:
     spec = json.loads(SPEC.read_text(encoding="utf-8"))
-    formats = args.formats or list(spec["formats"])
+    base_formats = args.formats or list(spec["formats"])
+    skill_mode = getattr(args, "skill", "none")
+    # Build (arm_label, base_format, include_skill_catalog) tuples.
+    arms: list[tuple[str, str, bool]] = []
+    for fmt in base_formats:
+        if skill_mode == "none":
+            arms.append((fmt, fmt, False))
+        elif skill_mode == "with":
+            arms.append((fmt, fmt, True))
+        else:  # "both"
+            arms.append((fmt, fmt, False))
+            arms.append((f"{fmt}+skill", fmt, True))
+    formats = [arm for arm, _, _ in arms]
+
     tasks = load_tasks(args.tasks)
     screens = json.loads((EVAL / "screens" / "screens.json").read_text(encoding="utf-8"))
     today = datetime.date.today().isoformat()
@@ -110,13 +185,15 @@ def prepare(args: argparse.Namespace) -> Path:
     (run_dir / "answers").mkdir(exist_ok=True)
 
     prompt_paths = {}
-    for fmt in formats:
-        path = run_dir / "prompts" / f"{fmt}.md"
-        path.write_text(assemble_prompt(fmt) + "\n", encoding="utf-8")
-        prompt_paths[fmt] = path
-        check = subprocess.run(["node", str(CHECK), "--prompt", f"{path}:{fmt}"], capture_output=True, text=True)
+    arm_meta: dict[str, tuple[str, bool]] = {}
+    for arm, base_fmt, with_skill in arms:
+        arm_meta[arm] = (base_fmt, with_skill)
+        path = run_dir / "prompts" / f"{arm}.md"
+        path.write_text(assemble_prompt(base_fmt, include_skill_catalog=with_skill) + "\n", encoding="utf-8")
+        prompt_paths[arm] = path
+        check = subprocess.run(["node", str(CHECK), "--prompt", f"{path}:{base_fmt}"], capture_output=True, text=True)
         if check.returncode != 0:
-            sys.exit(f"The {fmt} prompt's examples don't pass the spec:\n{check.stdout}{check.stderr}")
+            sys.exit(f"The {arm} prompt's examples don't pass the spec:\n{check.stdout}{check.stderr}")
 
     letters = list(formats)
     random.Random(run_dir.name).shuffle(letters)
@@ -129,18 +206,20 @@ def prepare(args: argparse.Namespace) -> Path:
         if task.get("given"):
             message += "\n\nContext data:\n" + "\n".join(f"- {line}" for line in task["given"])
         screen = screens.get(task["screen"], {})
-        for fmt in formats:
+        for arm, base_fmt, with_skill in arms:
             for repeat in range(1, args.repeats + 1):
                 jobs.append({
                     "taskId": task["id"],
-                    "format": fmt,
+                    "format": arm,
+                    "baseFormat": base_fmt,
+                    "withSkill": with_skill,
                     "repeat": repeat,
-                    "promptPath": str(prompt_paths[fmt]),
+                    "promptPath": str(prompt_paths[arm]),
                     "userMessage": message,
                     "screenPath": str(EVAL / "screens" / f"{task['screen']}.png"),
                     "screenApp": screen.get("app", "Finder"),
                     "screenTitle": screen.get("window", {}).get("title", task["screen"]),
-                    "outputPath": str(run_dir / "answers" / f"{task['id']}-{fmt}-{repeat}.json"),
+                    "outputPath": str(run_dir / "answers" / f"{task['id']}-{arm}-{repeat}.json"),
                 })
     manifest = {
         "runName": run_dir.name,
@@ -149,12 +228,13 @@ def prepare(args: argparse.Namespace) -> Path:
         "model": args.model,
         "effort": args.effort,
         "formats": formats,
+        "skillMode": skill_mode,
         "repeats": args.repeats,
         "tasks": [t["id"] for t in tasks],
         "taskMeta": {t["id"]: t for t in tasks},
         "screens": screens,
-        "bundledSkillsRoot": str(ROOT / "Resources" / "Skills"),
-        "hostActions": {fmt: host_actions(fmt) for fmt in formats},
+        "bundledSkillsRoot": str(BUNDLED_SKILLS_ROOT.resolve()),
+        "hostActions": {arm: host_actions(base_fmt) for arm, (base_fmt, _) in arm_meta.items()},
         "jobs": jobs,
     }
     (run_dir / "run.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -240,6 +320,8 @@ def main() -> int:
     p = sub.add_parser("prepare", help="write a run folder: jobs, prompts and blind key")
     p.add_argument("--name", required=True, help="folder name after the date, such as full or smoke")
     p.add_argument("--formats", nargs="+", help="default: every format in spec.json")
+    p.add_argument("--skill", choices=["none", "with", "both"], default="none",
+                   help="include bundled canvas skill catalog: none (without-skill arm), with (with-skill arm), or both")
     p.add_argument("--tasks", nargs="+", help="task ids such as 04 31; default: all")
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--model", default="gpt-6-luna")
