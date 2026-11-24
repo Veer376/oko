@@ -1,4 +1,5 @@
-// Canvas directions: the same recorded answers drawn in each candidate signature, in light and
+// Canvas directions: the same recorded answers drawn in each candidate signature (Notch, Paper,
+// Glass, and Glass + Paper), in light and
 // dark, replayed with Oko's recorded Phonon voice. Serve the repository root (evals/visual-formats/serve.py).
 //
 //   answers/<task>-html-1.json ──► buildTimeline (voice-timed) ──► one Stage per direction × appearance
@@ -20,6 +21,7 @@ const DIRECTIONS = [
   { id: 'notch', name: 'Notch', about: 'Part of Oko’s dark body: smoked black glass and warm ink, the same in light and dark mode. The eyes mark every canvas.', theme: { light: 'dark', dark: 'dark' } },
   { id: 'paper', name: 'Paper', about: 'A quiet sheet beside your work: flat, editorial, hairlines and type do the work. Follows your Mac’s appearance.', theme: { light: 'light', dark: 'dark' } },
   { id: 'glass', name: 'Glass', about: 'Light glass floating over your work, with Oko’s warm-to-cool light as one hairline. Follows your Mac’s appearance.', theme: { light: 'light', dark: 'dark' } },
+  { id: 'sheet', name: 'Glass + Paper', about: 'A glass shell and title floating over your work, with a paper sheet inside for reading. The eyes in the title. Follows your Mac’s appearance.', theme: { light: 'light', dark: 'dark' } },
 ];
 const MODES = ['light', 'dark'];
 
