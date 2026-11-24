@@ -1,0 +1,430 @@
+{
+  "answerText" : "Safe to retry.\n\nIf a request times out, sending it again with the same key won’t apply the change twice. For example, retrying a payment won’t charge you again if the first attempt already went through.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2327,
+      "text" : "Safe",
+      "type" : "text"
+    },
+    {
+      "ms" : 2332,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 2332,
+      "text" : "Safe",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2345,
+      "text" : " retry",
+      "type" : "text"
+    },
+    {
+      "ms" : 2345,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2368,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2369,
+      "text" : " retry.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2430,
+      "text" : "If",
+      "type" : "text"
+    },
+    {
+      "ms" : 2431,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2431,
+      "text" : "If",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2431,
+      "text" : " request",
+      "type" : "text"
+    },
+    {
+      "ms" : 2432,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2451,
+      "text" : " times",
+      "type" : "text"
+    },
+    {
+      "ms" : 2451,
+      "text" : " request",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2478,
+      "text" : " out",
+      "type" : "text"
+    },
+    {
+      "ms" : 2479,
+      "text" : " times",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2493,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2517,
+      "text" : " sending",
+      "type" : "text"
+    },
+    {
+      "ms" : 2518,
+      "text" : " out,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2556,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 2557,
+      "text" : " sending",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2557,
+      "text" : " again",
+      "type" : "text"
+    },
+    {
+      "ms" : 2558,
+      "text" : " it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2680,
+      "text" : " with",
+      "type" : "text"
+    },
+    {
+      "ms" : 2681,
+      "text" : " again",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2721,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2722,
+      "text" : " with",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2722,
+      "text" : " same",
+      "type" : "text"
+    },
+    {
+      "ms" : 2722,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2722,
+      "text" : " key",
+      "type" : "text"
+    },
+    {
+      "ms" : 2722,
+      "text" : " same",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2722,
+      "text" : " won",
+      "type" : "text"
+    },
+    {
+      "ms" : 2723,
+      "text" : " key",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2723,
+      "text" : "’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 2732,
+      "text" : " apply",
+      "type" : "text"
+    },
+    {
+      "ms" : 2733,
+      "text" : " won’t",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2733,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2734,
+      "text" : " apply",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2754,
+      "text" : " change",
+      "type" : "text"
+    },
+    {
+      "ms" : 2755,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2755,
+      "text" : " twice",
+      "type" : "text"
+    },
+    {
+      "ms" : 2756,
+      "text" : " change",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2773,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2791,
+      "text" : " For",
+      "type" : "text"
+    },
+    {
+      "ms" : 2791,
+      "text" : " twice.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2866,
+      "text" : " example",
+      "type" : "text"
+    },
+    {
+      "ms" : 2867,
+      "text" : " For",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2868,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2868,
+      "text" : " retry",
+      "type" : "text"
+    },
+    {
+      "ms" : 2869,
+      "text" : " example,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2886,
+      "text" : "ing",
+      "type" : "text"
+    },
+    {
+      "ms" : 2897,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2899,
+      "text" : " retrying",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2944,
+      "text" : " payment",
+      "type" : "text"
+    },
+    {
+      "ms" : 2945,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2946,
+      "text" : " won",
+      "type" : "text"
+    },
+    {
+      "ms" : 2947,
+      "text" : " payment",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2966,
+      "text" : "’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 3009,
+      "text" : " charge",
+      "type" : "text"
+    },
+    {
+      "ms" : 3011,
+      "text" : " won’t",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3012,
+      "text" : " you",
+      "type" : "text"
+    },
+    {
+      "ms" : 3013,
+      "text" : " charge",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3046,
+      "text" : " again",
+      "type" : "text"
+    },
+    {
+      "ms" : 3048,
+      "text" : " you",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3060,
+      "text" : " if",
+      "type" : "text"
+    },
+    {
+      "ms" : 3063,
+      "text" : " again",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3063,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 3065,
+      "text" : " if",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3084,
+      "text" : " first",
+      "type" : "text"
+    },
+    {
+      "ms" : 3086,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3100,
+      "text" : " attempt",
+      "type" : "text"
+    },
+    {
+      "ms" : 3102,
+      "text" : " first",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3104,
+      "text" : " already",
+      "type" : "text"
+    },
+    {
+      "ms" : 3106,
+      "text" : " attempt",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3121,
+      "text" : " went",
+      "type" : "text"
+    },
+    {
+      "ms" : 3123,
+      "text" : " already",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3149,
+      "text" : " through",
+      "type" : "text"
+    },
+    {
+      "ms" : 3151,
+      "text" : " went",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3170,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 3422,
+      "text" : " through.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 2327,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9151,
+      "outputTokens" : 48,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "20",
+  "totalMS" : 3422,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9151,
+    "outputTokens" : 48,
+    "reasoningTokens" : 0
+  }
+}

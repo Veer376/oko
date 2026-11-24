@@ -1,0 +1,264 @@
+{
+  "answerText" : "Names become addresses.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2540,
+      "text" : "Names",
+      "type" : "text"
+    },
+    {
+      "ms" : 2540,
+      "text" : " become",
+      "type" : "text"
+    },
+    {
+      "ms" : 2541,
+      "text" : "Names",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2541,
+      "text" : " addresses",
+      "type" : "text"
+    },
+    {
+      "ms" : 2541,
+      "text" : " become",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2541,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2542,
+      "text" : " addresses.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3379,
+      "raw" : "say(\"DNS is the internet’s lookup system: it turns a name like example dot com into an IP address your browser can connect to.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3436,
+      "raw" : "canvas(id: \"dns\", title: \"How DNS works\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3699,
+      "raw" : "diagram(on: \"dns\", id: \"lookup\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3719,
+      "raw" : "diagram(on: \"dns\", id: \"lookup\", text: \"\"\"\nsequenceDiagram",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3837,
+      "raw" : "diagram(on: \"dns\", id: \"lookup\", text: \"\"\"\nsequenceDiagram\n  participant B as Browser",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3969,
+      "raw" : "diagram(on: \"dns\", id: \"lookup\", text: \"\"\"\nsequenceDiagram\n  participant B as Browser\n  participant R as DNS resolver",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4282,
+      "raw" : "diagram(on: \"dns\", id: \"lookup\", text: \"\"\"\nsequenceDiagram\n  participant B as Browser\n  participant R as DNS resolver\n  B->>R: What is the IP address for example.com?",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4299,
+      "raw" : "diagram(on: \"dns\", id: \"lookup\", text: \"\"\"\nsequenceDiagram\n  participant B as Browser\n  participant R as DNS resolver\n  B->>R: What is the IP address for example.com?\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5113,
+      "raw" : "say(\"The resolver checks its cache first. If it doesn’t have a fresh answer, it follows referrals from a root server to a dot com server, then asks the domain’s own DNS server.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5327,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5489,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"\n  participant Root as Root server",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5620,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"\n  participant Root as Root server\n  participant Com as .com server",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5803,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"\n  participant Root as Root server\n  participant Com as .com server\n  participant A as Domain's DNS server",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5929,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"\n  participant Root as Root server\n  participant Com as .com server\n  participant A as Domain's DNS server\n  opt No fresh cached answer",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6209,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"\n  participant Root as Root server\n  participant Com as .com server\n  participant A as Domain's DNS server\n  opt No fresh cached answer\n    R->>Root: Where do I ask about .com?",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6459,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"\n  participant Root as Root server\n  participant Com as .com server\n  participant A as Domain's DNS server\n  opt No fresh cached answer\n    R->>Root: Where do I ask about .com?\n    Root-->>R: Ask a .com server",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6678,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"\n  participant Root as Root server\n  participant Com as .com server\n  participant A as Domain's DNS server\n  opt No fresh cached answer\n    R->>Root: Where do I ask about .com?\n    Root-->>R: Ask a .com server\n    R->>Com: Who handles example.com?",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6915,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"\n  participant Root as Root server\n  participant Com as .com server\n  participant A as Domain's DNS server\n  opt No fresh cached answer\n    R->>Root: Where do I ask about .com?\n    Root-->>R: Ask a .com server\n    R->>Com: Who handles example.com?\n    Com-->>R: Ask the domain's DNS server",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7163,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"\n  participant Root as Root server\n  participant Com as .com server\n  participant A as Domain's DNS server\n  opt No fresh cached answer\n    R->>Root: Where do I ask about .com?\n    Root-->>R: Ask a .com server\n    R->>Com: Who handles example.com?\n    Com-->>R: Ask the domain's DNS server\n    R->>A: What is the IP address?",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7342,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"\n  participant Root as Root server\n  participant Com as .com server\n  participant A as Domain's DNS server\n  opt No fresh cached answer\n    R->>Root: Where do I ask about .com?\n    Root-->>R: Ask a .com server\n    R->>Com: Who handles example.com?\n    Com-->>R: Ask the domain's DNS server\n    R->>A: What is the IP address?\n    A-->>R: IP address",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7409,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"\n  participant Root as Root server\n  participant Com as .com server\n  participant A as Domain's DNS server\n  opt No fresh cached answer\n    R->>Root: Where do I ask about .com?\n    Root-->>R: Ask a .com server\n    R->>Com: Who handles example.com?\n    Com-->>R: Ask the domain's DNS server\n    R->>A: What is the IP address?\n    A-->>R: IP address\n  end",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7457,
+      "raw" : "add(to: \"dns.lookup\", text: \"\"\"\n  participant Root as Root server\n  participant Com as .com server\n  participant A as Domain's DNS server\n  opt No fresh cached answer\n    R->>Root: Where do I ask about .com?\n    Root-->>R: Ask a .com server\n    R->>Com: Who handles example.com?\n    Com-->>R: Ask the domain's DNS server\n    R->>A: What is the IP address?\n    A-->>R: IP address\n  end\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7991,
+      "raw" : "say(\"The resolver saves the answer for a while and sends it back. Your browser then uses that address to connect to the site.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8372,
+      "raw" : "add(to: \"dns.lookup\", text: \"  R-->>B: IP address\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8505,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3379,
+  "firstTextMS" : 2540,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9038,
+      "outputTokens" : 303,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "12",
+  "totalMS" : 8573,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9038,
+    "outputTokens" : 303,
+    "reasoningTokens" : 0
+  }
+}

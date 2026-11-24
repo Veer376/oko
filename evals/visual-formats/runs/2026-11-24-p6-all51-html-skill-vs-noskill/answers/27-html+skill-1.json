@@ -1,0 +1,387 @@
+{
+  "answerText" : "Three API styles\n\n\nReferences: REST and HTTP representations. ([faculty.washington.edu](https://faculty.washington.edu/hazeline/css553/fielding_principled.pdf?utm_source=openai)) GraphQL over HTTP and subscriptions. ([graphql.org](https://graphql.org/learn/serving-over-http/?utm_source=openai)) gRPC and gRPC-Web. ([github.com](https://github.com/grpc/grpc.io/blob/main/content/en/docs/what-is-grpc/core-concepts.md?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1849,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1849,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3525,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8157,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8315,
+      "text" : "Three API styles\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 8316,
+      "text" : "Three API styles\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 8641,
+      "raw" : "say(\"REST is a good default for straightforward resource APIs, especially public ones.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 9084,
+      "raw" : "canvas(id: \"apis\", title: \"REST vs. GraphQL vs. gRPC\", w: 560)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9308,
+      "raw" : "card(on: \"apis\", id: \"rest\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9406,
+      "raw" : "card(on: \"apis\", id: \"rest\", text: \"\"\"\n### REST",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9641,
+      "raw" : "card(on: \"apis\", id: \"rest\", text: \"\"\"\n### REST\n**Payload:** Usually JSON; other formats are fine.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10029,
+      "raw" : "card(on: \"apis\", id: \"rest\", text: \"\"\"\n### REST\n**Payload:** Usually JSON; other formats are fine.\n**Streaming:** Usually request and response. Add HTTP response streaming or server-sent events when needed.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10181,
+      "raw" : "card(on: \"apis\", id: \"rest\", text: \"\"\"\n### REST\n**Payload:** Usually JSON; other formats are fine.\n**Streaming:** Usually request and response. Add HTTP response streaming or server-sent events when needed.\n**Browser:** Direct via `fetch`.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10415,
+      "raw" : "card(on: \"apis\", id: \"rest\", text: \"\"\"\n### REST\n**Payload:** Usually JSON; other formats are fine.\n**Streaming:** Usually request and response. Add HTTP response streaming or server-sent events when needed.\n**Browser:** Direct via `fetch`.\n**Use for:** Public APIs and straightforward resource operations, like managing orders.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10489,
+      "raw" : "card(on: \"apis\", id: \"rest\", text: \"\"\"\n### REST\n**Payload:** Usually JSON; other formats are fine.\n**Streaming:** Usually request and response. Add HTTP response streaming or server-sent events when needed.\n**Browser:** Direct via `fetch`.\n**Use for:** Public APIs and straightforward resource operations, like managing orders.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10818,
+      "raw" : "say(\"GraphQL is useful when different screens need different slices of related data.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11145,
+      "raw" : "card(on: \"apis\", id: \"graphql\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11248,
+      "raw" : "card(on: \"apis\", id: \"graphql\", text: \"\"\"\n### GraphQL",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11555,
+      "raw" : "card(on: \"apis\", id: \"graphql\", text: \"\"\"\n### GraphQL\n**Payload:** Query text and variables, typically in a JSON request; JSON responses.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11903,
+      "raw" : "card(on: \"apis\", id: \"graphql\", text: \"\"\"\n### GraphQL\n**Payload:** Query text and variables, typically in a JSON request; JSON responses.\n**Streaming:** Subscriptions push updates, often over WebSockets or server-sent events.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12224,
+      "raw" : "card(on: \"apis\", id: \"graphql\", text: \"\"\"\n### GraphQL\n**Payload:** Query text and variables, typically in a JSON request; JSON responses.\n**Streaming:** Subscriptions push updates, often over WebSockets or server-sent events.\n**Browser:** Direct over HTTP via `fetch`; subscriptions need a compatible transport.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12635,
+      "raw" : "card(on: \"apis\", id: \"graphql\", text: \"\"\"\n### GraphQL\n**Payload:** Query text and variables, typically in a JSON request; JSON responses.\n**Streaming:** Subscriptions push updates, often over WebSockets or server-sent events.\n**Browser:** Direct over HTTP via `fetch`; subscriptions need a compatible transport.\n**Use for:** Data-rich frontends that need to choose fields and fetch related data in one request.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12635,
+      "raw" : "card(on: \"apis\", id: \"graphql\", text: \"\"\"\n### GraphQL\n**Payload:** Query text and variables, typically in a JSON request; JSON responses.\n**Streaming:** Subscriptions push updates, often over WebSockets or server-sent events.\n**Browser:** Direct over HTTP via `fetch`; subscriptions need a compatible transport.\n**Use for:** Data-rich frontends that need to choose fields and fetch related data in one request.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 13068,
+      "raw" : "say(\"gRPC fits service-to-service calls when you want generated clients or two-way streaming.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13329,
+      "raw" : "card(on: \"apis\", id: \"grpc\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13399,
+      "raw" : "card(on: \"apis\", id: \"grpc\", text: \"\"\"\n### gRPC",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13663,
+      "raw" : "card(on: \"apis\", id: \"grpc\", text: \"\"\"\n### gRPC\n**Payload:** Usually binary Protocol Buffers over HTTP/2.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13915,
+      "raw" : "card(on: \"apis\", id: \"grpc\", text: \"\"\"\n### gRPC\n**Payload:** Usually binary Protocol Buffers over HTTP/2.\n**Streaming:** Built-in server, client, and bidirectional streaming.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 14571,
+      "raw" : "card(on: \"apis\", id: \"grpc\", text: \"\"\"\n### gRPC\n**Payload:** Usually binary Protocol Buffers over HTTP/2.\n**Streaming:** Built-in server, client, and bidirectional streaming.\n**Browser:** No direct native gRPC. gRPC-Web supports single-request calls and server streaming in text mode, but not client or bidirectional streaming.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 14913,
+      "raw" : "card(on: \"apis\", id: \"grpc\", text: \"\"\"\n### gRPC\n**Payload:** Usually binary Protocol Buffers over HTTP/2.\n**Streaming:** Built-in server, client, and bidirectional streaming.\n**Browser:** No direct native gRPC. gRPC-Web supports single-request calls and server streaming in text mode, but not client or bidirectional streaming.\n**Use for:** Internal services that benefit from typed contracts, compact messages, or built-in streaming.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15001,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 15001,
+      "raw" : "card(on: \"apis\", id: \"grpc\", text: \"\"\"\n### gRPC\n**Payload:** Usually binary Protocol Buffers over HTTP/2.\n**Streaming:** Built-in server, client, and bidirectional streaming.\n**Browser:** No direct native gRPC. gRPC-Web supports single-request calls and server streaming in text mode, but not client or bidirectional streaming.\n**Use for:** Internal services that benefit from typed contracts, compact messages, or built-in streaming.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 15001,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 15077,
+      "text" : "References: REST and",
+      "type" : "text"
+    },
+    {
+      "ms" : 15078,
+      "text" : "References: REST",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 15175,
+      "text" : " HTTP representations.",
+      "type" : "text"
+    },
+    {
+      "ms" : 15176,
+      "text" : " and HTTP",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 15276,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 15277,
+      "text" : " representations.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 15438,
+      "text" : "([faculty.washington.edu](https://faculty.washington.edu/hazeline/css553/fielding_principled.pdf?utm_source=openai))",
+      "type" : "text"
+    },
+    {
+      "ms" : 15535,
+      "text" : " GraphQL over HTTP",
+      "type" : "text"
+    },
+    {
+      "ms" : 15536,
+      "text" : " (the faculty washington dot E D U file, linked in the conversation) GraphQL over",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 15638,
+      "text" : " and subscriptions.",
+      "type" : "text"
+    },
+    {
+      "ms" : 15640,
+      "text" : " HTTP and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 15711,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 15713,
+      "text" : " subscriptions.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 15893,
+      "text" : "([graphql.org](https://graphql.org/learn/serving-over-http/?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 16259,
+      "text" : ") gRPC and",
+      "type" : "text"
+    },
+    {
+      "ms" : 16261,
+      "text" : " (graphql.org) gRPC",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 16385,
+      "text" : " gRPC-Web.",
+      "type" : "text"
+    },
+    {
+      "ms" : 16388,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 16468,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 16472,
+      "text" : " gRPC-Web.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 16722,
+      "text" : "([github.com](https://github.com/grpc/grpc.io/blob/main/content/en/docs/what-is-grpc/core-concepts.md?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 16800,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 17249,
+      "text" : " (github.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 8641,
+  "firstTextMS" : 8315,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 13443,
+      "outputTokens" : 506,
+      "reasoningTokens" : 65
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "27",
+  "totalMS" : 17249,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 13443,
+    "outputTokens" : 506,
+    "reasoningTokens" : 65
+  }
+}

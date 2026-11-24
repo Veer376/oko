@@ -1,0 +1,205 @@
+{
+  "answerText" : "After 20 days.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1988,
+      "text" : "After",
+      "type" : "text"
+    },
+    {
+      "ms" : 1988,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1988,
+      "text" : "After",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1988,
+      "text" : "20",
+      "type" : "text"
+    },
+    {
+      "ms" : 1989,
+      "text" : " days",
+      "type" : "text"
+    },
+    {
+      "ms" : 1989,
+      "text" : " 20",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1989,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1990,
+      "text" : " days.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2680,
+      "raw" : "say(\"You can launch as soon as App Store review clears at the end of day 20, or on day 21 if you launch at the start of a day.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2987,
+      "raw" : "canvas(id: \"launch\", title: \"Launch schedule\", w: 640)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3251,
+      "raw" : "diagram(on: \"launch\", id: \"path\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3320,
+      "raw" : "diagram(on: \"launch\", id: \"path\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3765,
+      "raw" : "diagram(on: \"launch\", id: \"path\", text: \"\"\"\nflowchart LR\n  D[\"Design · days 1–5\"] --> B[\"Backend · days 6–13\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4051,
+      "raw" : "diagram(on: \"launch\", id: \"path\", text: \"\"\"\nflowchart LR\n  D[\"Design · days 1–5\"] --> B[\"Backend · days 6–13\"]\n  B --> I[\"Integration · days 14–16\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4340,
+      "raw" : "diagram(on: \"launch\", id: \"path\", text: \"\"\"\nflowchart LR\n  D[\"Design · days 1–5\"] --> B[\"Backend · days 6–13\"]\n  B --> I[\"Integration · days 14–16\"]\n  I --> R[\"App Store review · days 17–20\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4476,
+      "raw" : "diagram(on: \"launch\", id: \"path\", text: \"\"\"\nflowchart LR\n  D[\"Design · days 1–5\"] --> B[\"Backend · days 6–13\"]\n  B --> I[\"Integration · days 14–16\"]\n  I --> R[\"App Store review · days 17–20\"]\n  R --> L[\"Launch\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4522,
+      "raw" : "diagram(on: \"launch\", id: \"path\", text: \"\"\"\nflowchart LR\n  D[\"Design · days 1–5\"] --> B[\"Backend · days 6–13\"]\n  B --> I[\"Integration · days 14–16\"]\n  I --> R[\"App Store review · days 17–20\"]\n  R --> L[\"Launch\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5150,
+      "raw" : "say(\"Design, backend, integration, and App Store review can't slip. Frontend has two days of wiggle room, and the marketing site has eleven.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5342,
+      "raw" : "add(to: \"launch.path\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5606,
+      "raw" : "add(to: \"launch.path\", text: \"\"\"\n  D --> F[\"Frontend · 2 days of slack\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5726,
+      "raw" : "add(to: \"launch.path\", text: \"\"\"\n  D --> F[\"Frontend · 2 days of slack\"]\n  F --> I",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6004,
+      "raw" : "add(to: \"launch.path\", text: \"\"\"\n  D --> F[\"Frontend · 2 days of slack\"]\n  F --> I\n  D --> M[\"Marketing site · 11 days of slack\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6091,
+      "raw" : "add(to: \"launch.path\", text: \"\"\"\n  D --> F[\"Frontend · 2 days of slack\"]\n  F --> I\n  D --> M[\"Marketing site · 11 days of slack\"]\n  M --> L",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6121,
+      "raw" : "add(to: \"launch.path\", text: \"\"\"\n  D --> F[\"Frontend · 2 days of slack\"]\n  F --> I\n  D --> M[\"Marketing site · 11 days of slack\"]\n  M --> L\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6306,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2680,
+  "firstTextMS" : 1988,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9137,
+      "outputTokens" : 223,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "49",
+  "totalMS" : 6414,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9137,
+    "outputTokens" : 223,
+    "reasoningTokens" : 0
+  }
+}

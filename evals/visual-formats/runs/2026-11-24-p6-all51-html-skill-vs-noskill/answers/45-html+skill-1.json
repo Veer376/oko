@@ -1,0 +1,216 @@
+{
+  "answerText" : "Bank authorization declined.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1987,
+      "text" : "Bank",
+      "type" : "text"
+    },
+    {
+      "ms" : 2049,
+      "text" : " authorization",
+      "type" : "text"
+    },
+    {
+      "ms" : 2049,
+      "text" : "Bank",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2135,
+      "text" : " declined",
+      "type" : "text"
+    },
+    {
+      "ms" : 2135,
+      "text" : " authorization",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2136,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2136,
+      "text" : " declined.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2735,
+      "raw" : "say(\"The checkout reached the bank, which declined the eighty-four dollar and twenty cent authorization for insufficient funds.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3011,
+      "raw" : "canvas(id: \"checkout\", title: \"Where checkout failed\", w: 540)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3190,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3277,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3366,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant B as Browser",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3473,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant B as Browser\n    participant A as API",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3595,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant B as Browser\n    participant A as API\n    participant S as Stripe",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3721,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant B as Browser\n    participant A as API\n    participant S as Stripe\n    participant K as Bank",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4091,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant B as Browser\n    participant A as API\n    participant S as Stripe\n    participant K as Bank\n    B->>A: POST /checkout · 3 items · $84.20",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4388,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant B as Browser\n    participant A as API\n    participant S as Stripe\n    participant K as Bank\n    B->>A: POST /checkout · 3 items · $84.20\n    A->>S: Create PaymentIntent pi_3Nx",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4644,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant B as Browser\n    participant A as API\n    participant S as Stripe\n    participant K as Bank\n    B->>A: POST /checkout · 3 items · $84.20\n    A->>S: Create PaymentIntent pi_3Nx\n    S->>K: Authorize $84.20",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5080,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant B as Browser\n    participant A as API\n    participant S as Stripe\n    participant K as Bank\n    B->>A: POST /checkout · 3 items · $84.20\n    A->>S: Create PaymentIntent pi_3Nx\n    S->>K: Authorize $84.20\n    K-->>S: DECLINED · insufficient_funds · 14:02:13.900",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5125,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant B as Browser\n    participant A as API\n    participant S as Stripe\n    participant K as Bank\n    B->>A: POST /checkout · 3 items · $84.20\n    A->>S: Create PaymentIntent pi_3Nx\n    S->>K: Authorize $84.20\n    K-->>S: DECLINED · insufficient_funds · 14:02:13.900\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5601,
+      "raw" : "say(\"Stripe reported the decline to your API, which returned a 402. The page only showed a generic error.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5848,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6075,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"\n    S-->>A: payment_intent.payment_failed",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6334,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"\n    S-->>A: payment_intent.payment_failed\n    A-->>B: HTTP 402 · Something went wrong",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6374,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"\n    S-->>A: payment_intent.payment_failed\n    A-->>B: HTTP 402 · Something went wrong\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6543,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2735,
+  "firstTextMS" : 1987,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9280,
+      "outputTokens" : 226,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "45",
+  "totalMS" : 6650,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9280,
+    "outputTokens" : 226,
+    "reasoningTokens" : 0
+  }
+}

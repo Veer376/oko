@@ -1,0 +1,144 @@
+{
+  "answerText" : "API launch checklist\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2187,
+      "text" : "API",
+      "type" : "text"
+    },
+    {
+      "ms" : 2189,
+      "text" : " launch",
+      "type" : "text"
+    },
+    {
+      "ms" : 2189,
+      "text" : "API",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2189,
+      "text" : " checklist",
+      "type" : "text"
+    },
+    {
+      "ms" : 2189,
+      "text" : " launch",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2201,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2202,
+      "text" : " checklist\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2679,
+      "raw" : "say(\"Here’s the article’s pre-launch checklist, starting with making every write safe to retry.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3057,
+      "raw" : "canvas(id: \"api\", title: \"Designing Reliable APIs\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3297,
+      "raw" : "card(on: \"api\", id: \"checklist\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3854,
+      "raw" : "card(on: \"api\", id: \"checklist\", text: \"\"\"\n- [ ] Make every write endpoint idempotent: repeating a request with the same key returns the same result without applying the change twice.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4232,
+      "raw" : "card(on: \"api\", id: \"checklist\", text: \"\"\"\n- [ ] Make every write endpoint idempotent: repeating a request with the same key returns the same result without applying the change twice.\n- [ ] Store each request key with its response payload for at least 24 hours.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4628,
+      "raw" : "card(on: \"api\", id: \"checklist\", text: \"\"\"\n- [ ] Make every write endpoint idempotent: repeating a request with the same key returns the same result without applying the change twice.\n- [ ] Store each request key with its response payload for at least 24 hours.\n- [ ] Use exponential backoff with jitter when retrying 5xx errors or timeouts.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4871,
+      "raw" : "card(on: \"api\", id: \"checklist\", text: \"\"\"\n- [ ] Make every write endpoint idempotent: repeating a request with the same key returns the same result without applying the change twice.\n- [ ] Store each request key with its response payload for at least 24 hours.\n- [ ] Use exponential backoff with jitter when retrying 5xx errors or timeouts.\n- [ ] Record state changes in a single atomic database transaction.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5180,
+      "raw" : "card(on: \"api\", id: \"checklist\", text: \"\"\"\n- [ ] Make every write endpoint idempotent: repeating a request with the same key returns the same result without applying the change twice.\n- [ ] Store each request key with its response payload for at least 24 hours.\n- [ ] Use exponential backoff with jitter when retrying 5xx errors or timeouts.\n- [ ] Record state changes in a single atomic database transaction.\n- [ ] Verify event signatures and handle out-of-order deliveries safely.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5209,
+      "raw" : "card(on: \"api\", id: \"checklist\", text: \"\"\"\n- [ ] Make every write endpoint idempotent: repeating a request with the same key returns the same result without applying the change twice.\n- [ ] Store each request key with its response payload for at least 24 hours.\n- [ ] Use exponential backoff with jitter when retrying 5xx errors or timeouts.\n- [ ] Record state changes in a single atomic database transaction.\n- [ ] Verify event signatures and handle out-of-order deliveries safely.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5392,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2679,
+  "firstTextMS" : 2187,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9050,
+      "outputTokens" : 160,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "28",
+  "totalMS" : 5462,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9050,
+    "outputTokens" : 160,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "answerText" : "On the order-read path\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1993,
+      "text" : "On",
+      "type" : "text"
+    },
+    {
+      "ms" : 1993,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1993,
+      "text" : "On",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2007,
+      "text" : " order",
+      "type" : "text"
+    },
+    {
+      "ms" : 2007,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2098,
+      "text" : "-read",
+      "type" : "text"
+    },
+    {
+      "ms" : 2109,
+      "text" : " path",
+      "type" : "text"
+    },
+    {
+      "ms" : 2110,
+      "text" : " order-read",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2117,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2118,
+      "text" : " path\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3019,
+      "raw" : "say(\"Put the cache beside whatever code reads orders from Postgres, not at the gateway. This diagram doesn't show which component owns those reads.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3179,
+      "raw" : "canvas(id: \"cache\", title: \"Order lookup with a cache\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3348,
+      "raw" : "diagram(on: \"cache\", id: \"flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3468,
+      "raw" : "diagram(on: \"cache\", id: \"flow\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3601,
+      "raw" : "diagram(on: \"cache\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Authorized order lookup] --> B[Check order cache]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3841,
+      "raw" : "diagram(on: \"cache\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Authorized order lookup] --> B[Check order cache]\n  B -->|Hit| C[Return order]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4040,
+      "raw" : "diagram(on: \"cache\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Authorized order lookup] --> B[Check order cache]\n  B -->|Hit| C[Return order]\n  B -->|Miss| D[Read PostgreSQL]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4282,
+      "raw" : "diagram(on: \"cache\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Authorized order lookup] --> B[Check order cache]\n  B -->|Hit| C[Return order]\n  B -->|Miss| D[Read PostgreSQL]\n  D --> E[Fill cache and return]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4312,
+      "raw" : "diagram(on: \"cache\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Authorized order lookup] --> B[Check order cache]\n  B -->|Hit| C[Return order]\n  B -->|Miss| D[Read PostgreSQL]\n  D --> E[Fill cache and return]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4728,
+      "raw" : "say(\"A cache hit skips Postgres. On a miss, read from the database and fill the cache.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5279,
+      "raw" : "ring(x: 810, y: 515, w: 147, h: 116, label: \"PostgreSQL\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5659,
+      "raw" : "arrow(from: \"cache.flow:Read PostgreSQL\", to: [810, 515])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6101,
+      "raw" : "say(\"Keep the authorization check in place even on hits, and invalidate the cached order after an update commits.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6577,
+      "raw" : "card(on: \"cache\", text: \"Authorize every lookup. Invalidate the cached order after a committed update.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6710,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3019,
+  "firstTextMS" : 1993,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9160,
+      "outputTokens" : 239,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "41",
+  "totalMS" : 6793,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9160,
+    "outputTokens" : 239,
+    "reasoningTokens" : 0
+  }
+}

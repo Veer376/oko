@@ -1,0 +1,282 @@
+{
+  "answerText" : "A tiny forward pass\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2093,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 2176,
+      "text" : " tiny",
+      "type" : "text"
+    },
+    {
+      "ms" : 2176,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2177,
+      "text" : " forward",
+      "type" : "text"
+    },
+    {
+      "ms" : 2177,
+      "text" : " tiny",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2177,
+      "text" : " pass",
+      "type" : "text"
+    },
+    {
+      "ms" : 2178,
+      "text" : " forward",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2248,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2249,
+      "text" : " pass\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2757,
+      "raw" : "say(\"Let’s feed in three numbers: two, one, and three.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3153,
+      "raw" : "canvas(id: \"net\", title: \"3 inputs → 4 hidden units → 2 outputs\", w: 620, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3427,
+      "raw" : "diagram(on: \"net\", id: \"flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3518,
+      "raw" : "diagram(on: \"net\", id: \"flow\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3733,
+      "raw" : "diagram(on: \"net\", id: \"flow\", text: \"\"\"\nflowchart LR\n  X1[\"Input 1: 2\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3943,
+      "raw" : "diagram(on: \"net\", id: \"flow\", text: \"\"\"\nflowchart LR\n  X1[\"Input 1: 2\"]\n  X2[\"Input 2: 1\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4173,
+      "raw" : "diagram(on: \"net\", id: \"flow\", text: \"\"\"\nflowchart LR\n  X1[\"Input 1: 2\"]\n  X2[\"Input 2: 1\"]\n  X3[\"Input 3: 3\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4199,
+      "raw" : "diagram(on: \"net\", id: \"flow\", text: \"\"\"\nflowchart LR\n  X1[\"Input 1: 2\"]\n  X2[\"Input 2: 1\"]\n  X3[\"Input 3: 3\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4798,
+      "raw" : "say(\"Each hidden unit sees all three inputs, but uses its own weights to mix them. Then it adds a bias and clips anything below zero.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5010,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5244,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"\n  H1[\"Hidden 1: 3\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5458,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"\n  H1[\"Hidden 1: 3\"]\n  H2[\"Hidden 2: 0\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5677,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"\n  H1[\"Hidden 1: 3\"]\n  H2[\"Hidden 2: 0\"]\n  H3[\"Hidden 3: 4\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5878,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"\n  H1[\"Hidden 1: 3\"]\n  H2[\"Hidden 2: 0\"]\n  H3[\"Hidden 3: 4\"]\n  H4[\"Hidden 4: 1\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6329,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"\n  H1[\"Hidden 1: 3\"]\n  H2[\"Hidden 2: 0\"]\n  H3[\"Hidden 3: 4\"]\n  H4[\"Hidden 4: 1\"]\n  X1 & X2 & X3 --> H1 & H2 & H3 & H4",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6376,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"\n  H1[\"Hidden 1: 3\"]\n  H2[\"Hidden 2: 0\"]\n  H3[\"Hidden 3: 4\"]\n  H4[\"Hidden 4: 1\"]\n  X1 & X2 & X3 --> H1 & H2 & H3 & H4\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6989,
+      "raw" : "say(\"For example, the first hidden unit doubles the two, subtracts the one, and ignores the three. With zero bias, that gives three.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7915,
+      "raw" : "card(on: \"net\", id: \"example\", text: \"**Hidden unit 1** · max(0, 2×2 − 1×1 + 0×3 + 0) = **3**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 8558,
+      "raw" : "say(\"Each output mixes the four hidden values again to get a score. Here, B scores five and A scores two, so the network predicts B.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8765,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8928,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"\n  A[\"Class A: 2\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9128,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"\n  A[\"Class A: 2\"]\n  B[\"Class B: 5 ✓\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9463,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"\n  A[\"Class A: 2\"]\n  B[\"Class B: 5 ✓\"]\n  H1 & H2 & H3 & H4 --> A & B",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9508,
+      "raw" : "add(to: \"net.flow\", text: \"\"\"\n  A[\"Class A: 2\"]\n  B[\"Class B: 5 ✓\"]\n  H1 & H2 & H3 & H4 --> A & B\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 10594,
+      "raw" : "card(on: \"net\", id: \"scores\", text: \"**Example scores** · A = 3 − 1 = **2** · B = 4 + 1 = **5**. Unused connections have weight zero; both biases are zero.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10768,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2757,
+  "firstTextMS" : 2093,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9167,
+      "outputTokens" : 431,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "46",
+  "totalMS" : 10814,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9167,
+    "outputTokens" : 431,
+    "reasoningTokens" : 0
+  }
+}

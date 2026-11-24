@@ -1,0 +1,134 @@
+{
+  "answerText" : "9,716\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2450,
+      "text" : "9",
+      "type" : "text"
+    },
+    {
+      "ms" : 2470,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2485,
+      "text" : "716",
+      "type" : "text"
+    },
+    {
+      "ms" : 2490,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2491,
+      "text" : "9,716\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2887,
+      "raw" : "say(\"First, split twenty-eight into twenty plus eight.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3024,
+      "raw" : "canvas(id: \"multiply\", title: \"347 × 28\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3626,
+      "raw" : "card(on: \"multiply\", id: \"work\", text: \"1. Split 28: **28 = 20 + 8**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4074,
+      "raw" : "say(\"Multiply by twenty. Double three hundred forty-seven to get six hundred ninety-four, then multiply by ten.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4770,
+      "raw" : "add(to: \"multiply.work\", text: \"\\n\\n2. **347 × 20 = 694 × 10 = 6,940**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5333,
+      "raw" : "say(\"Now multiply by eight. Double twice more: six hundred ninety-four becomes one thousand three hundred eighty-eight, then two thousand seven hundred seventy-six.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6192,
+      "raw" : "add(to: \"multiply.work\", text: \"\\n\\n3. **347 × 8 = 694 × 4 = 1,388 × 2 = 2,776**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6360,
+      "raw" : "say(\"Finally, add the two partial products.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 6992,
+      "raw" : "add(to: \"multiply.work\", text: \"\\n\\n4. **6,940 + 2,776 = 9,716**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7687,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2887,
+  "firstTextMS" : 2450,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9047,
+      "outputTokens" : 234,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "22",
+  "totalMS" : 7890,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9047,
+    "outputTokens" : 234,
+    "reasoningTokens" : 0
+  }
+}

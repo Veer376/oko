@@ -1,0 +1,96 @@
+{
+  "answerText" : "API launch checklist\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2210,
+      "text" : "API",
+      "type" : "text"
+    },
+    {
+      "ms" : 2212,
+      "text" : " launch",
+      "type" : "text"
+    },
+    {
+      "ms" : 2213,
+      "text" : "API",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2213,
+      "text" : " checklist",
+      "type" : "text"
+    },
+    {
+      "ms" : 2213,
+      "text" : " launch",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2224,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2225,
+      "text" : " checklist\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2643,
+      "raw" : "say(\"Assume every write can arrive more than once. Here’s what to check before launch.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2973,
+      "raw" : "canvas(id: \"api\", title: \"Reliable API launch checklist\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5369,
+      "raw" : "card(on: \"api\", id: \"checklist\", text: \"- [ ] Make every write endpoint idempotent: have clients send a request key and reuse it on retries so the same write returns the same result without repeating the change.\\n- [ ] Store each request key with its response payload for at least 24 hours.\\n- [ ] Retry 5xx errors and timeouts with exponential backoff and jitter.\\n- [ ] Record state changes in a single atomic database transaction.\\n- [ ] Verify event signatures and handle events safely even when they arrive out of order.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5525,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2643,
+  "firstTextMS" : 2210,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9163,
+      "outputTokens" : 170,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "28",
+  "totalMS" : 5616,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9163,
+    "outputTokens" : 170,
+    "reasoningTokens" : 0
+  }
+}

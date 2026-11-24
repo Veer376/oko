@@ -1,0 +1,126 @@
+{
+  "answerText" : "Deck from 11 to 1.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1801,
+      "text" : "Deck",
+      "type" : "text"
+    },
+    {
+      "ms" : 1855,
+      "text" : " from",
+      "type" : "text"
+    },
+    {
+      "ms" : 1856,
+      "text" : "Deck",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1856,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1857,
+      "text" : " from",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1857,
+      "text" : "11",
+      "type" : "text"
+    },
+    {
+      "ms" : 1883,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 1884,
+      "text" : " 11",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1900,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1901,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1933,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 2036,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2037,
+      "text" : " 1.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2428,
+      "raw" : "say(\"I’d give the deck one uninterrupted block from eleven to one, right before lunch with Sam.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2724,
+      "raw" : "canvas(id: \"day\", title: \"Your day\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3952,
+      "raw" : "card(on: \"day\", id: \"schedule\", text: \"**7:00** · Gym\\n\\n**10:00 AM** · Standup\\n\\n**11:00 AM–1:00 PM** · Deck focus time\\n\\n**1:00 PM** · Lunch with Sam\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4116,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2428,
+  "firstTextMS" : 1801,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9169,
+      "outputTokens" : 114,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "16",
+  "totalMS" : 4185,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9169,
+    "outputTokens" : 114,
+    "reasoningTokens" : 0
+  }
+}

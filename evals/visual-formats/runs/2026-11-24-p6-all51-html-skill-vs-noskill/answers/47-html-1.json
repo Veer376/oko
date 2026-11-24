@@ -1,0 +1,389 @@
+{
+  "answerText" : "Split, then merge.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1878,
+      "text" : "Split",
+      "type" : "text"
+    },
+    {
+      "ms" : 1878,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1884,
+      "text" : " then",
+      "type" : "text"
+    },
+    {
+      "ms" : 1884,
+      "text" : "Split,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1906,
+      "text" : " merge",
+      "type" : "text"
+    },
+    {
+      "ms" : 1907,
+      "text" : " then",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1907,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1907,
+      "text" : " merge.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2177,
+      "raw" : "say(\"First, split the list into two halves.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2521,
+      "raw" : "canvas(id: \"sort\", title: \"Merge sort\", w: 620)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2831,
+      "raw" : "diagram(on: \"sort\", id: \"flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2887,
+      "raw" : "diagram(on: \"sort\", id: \"flow\", text: \"\"\"\nflowchart TD",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3576,
+      "raw" : "diagram(on: \"sort\", id: \"flow\", text: \"\"\"\nflowchart TD\n  A[\"38, 27, 43, 3, 9, 82, 10\"] --> B[\"38, 27, 43\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3907,
+      "raw" : "diagram(on: \"sort\", id: \"flow\", text: \"\"\"\nflowchart TD\n  A[\"38, 27, 43, 3, 9, 82, 10\"] --> B[\"38, 27, 43\"]\n  A --> C[\"3, 9, 82, 10\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3988,
+      "raw" : "diagram(on: \"sort\", id: \"flow\", text: \"\"\"\nflowchart TD\n  A[\"38, 27, 43, 3, 9, 82, 10\"] --> B[\"38, 27, 43\"]\n  A --> C[\"3, 9, 82, 10\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4173,
+      "raw" : "say(\"Keep splitting until every group holds just one number.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4371,
+      "raw" : "add(to: \"sort.flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4502,
+      "raw" : "add(to: \"sort.flow\", text: \"\"\"\n  B --> D[\"38\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4702,
+      "raw" : "add(to: \"sort.flow\", text: \"\"\"\n  B --> D[\"38\"]\n  B --> E[\"27, 43\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4852,
+      "raw" : "add(to: \"sort.flow\", text: \"\"\"\n  B --> D[\"38\"]\n  B --> E[\"27, 43\"]\n  E --> F[\"27\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5002,
+      "raw" : "add(to: \"sort.flow\", text: \"\"\"\n  B --> D[\"38\"]\n  B --> E[\"27, 43\"]\n  E --> F[\"27\"]\n  E --> G[\"43\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5198,
+      "raw" : "add(to: \"sort.flow\", text: \"\"\"\n  B --> D[\"38\"]\n  B --> E[\"27, 43\"]\n  E --> F[\"27\"]\n  E --> G[\"43\"]\n  C --> H[\"3, 9\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5392,
+      "raw" : "add(to: \"sort.flow\", text: \"\"\"\n  B --> D[\"38\"]\n  B --> E[\"27, 43\"]\n  E --> F[\"27\"]\n  E --> G[\"43\"]\n  C --> H[\"3, 9\"]\n  C --> I[\"82, 10\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5527,
+      "raw" : "add(to: \"sort.flow\", text: \"\"\"\n  B --> D[\"38\"]\n  B --> E[\"27, 43\"]\n  E --> F[\"27\"]\n  E --> G[\"43\"]\n  C --> H[\"3, 9\"]\n  C --> I[\"82, 10\"]\n  H --> J[\"3\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5671,
+      "raw" : "add(to: \"sort.flow\", text: \"\"\"\n  B --> D[\"38\"]\n  B --> E[\"27, 43\"]\n  E --> F[\"27\"]\n  E --> G[\"43\"]\n  C --> H[\"3, 9\"]\n  C --> I[\"82, 10\"]\n  H --> J[\"3\"]\n  H --> K[\"9\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5812,
+      "raw" : "add(to: \"sort.flow\", text: \"\"\"\n  B --> D[\"38\"]\n  B --> E[\"27, 43\"]\n  E --> F[\"27\"]\n  E --> G[\"43\"]\n  C --> H[\"3, 9\"]\n  C --> I[\"82, 10\"]\n  H --> J[\"3\"]\n  H --> K[\"9\"]\n  I --> L[\"82\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5947,
+      "raw" : "add(to: \"sort.flow\", text: \"\"\"\n  B --> D[\"38\"]\n  B --> E[\"27, 43\"]\n  E --> F[\"27\"]\n  E --> G[\"43\"]\n  C --> H[\"3, 9\"]\n  C --> I[\"82, 10\"]\n  H --> J[\"3\"]\n  H --> K[\"9\"]\n  I --> L[\"82\"]\n  I --> M[\"10\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5987,
+      "raw" : "add(to: \"sort.flow\", text: \"\"\"\n  B --> D[\"38\"]\n  B --> E[\"27, 43\"]\n  E --> F[\"27\"]\n  E --> G[\"43\"]\n  C --> H[\"3, 9\"]\n  C --> I[\"82, 10\"]\n  H --> J[\"3\"]\n  H --> K[\"9\"]\n  I --> L[\"82\"]\n  I --> M[\"10\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6374,
+      "raw" : "say(\"Now merge neighboring groups, always taking the smaller number from the front of the two groups.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6679,
+      "raw" : "card(on: \"sort\", id: \"merge\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6792,
+      "raw" : "card(on: \"sort\", id: \"merge\", text: \"\"\"\n**Merge the small groups**",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7074,
+      "raw" : "card(on: \"sort\", id: \"merge\", text: \"\"\"\n**Merge the small groups**\n- `27` + `43` → `27, 43`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7400,
+      "raw" : "card(on: \"sort\", id: \"merge\", text: \"\"\"\n**Merge the small groups**\n- `27` + `43` → `27, 43`\n- `3` + `9` → `3, 9`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7688,
+      "raw" : "card(on: \"sort\", id: \"merge\", text: \"\"\"\n**Merge the small groups**\n- `27` + `43` → `27, 43`\n- `3` + `9` → `3, 9`\n- `82` + `10` → `10, 82`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7727,
+      "raw" : "card(on: \"sort\", id: \"merge\", text: \"\"\"\n**Merge the small groups**\n- `27` + `43` → `27, 43`\n- `3` + `9` → `3, 9`\n- `82` + `10` → `10, 82`\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7911,
+      "raw" : "say(\"Merge again to get two sorted halves.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8116,
+      "raw" : "add(to: \"sort.merge\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8116,
+      "raw" : "add(to: \"sort.merge\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8246,
+      "raw" : "add(to: \"sort.merge\", text: \"\"\"\n\n**Build the sorted halves**",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8651,
+      "raw" : "add(to: \"sort.merge\", text: \"\"\"\n\n**Build the sorted halves**\n- `38` + `27, 43` → `27, 38, 43`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9708,
+      "raw" : "add(to: \"sort.merge\", text: \"\"\"\n\n**Build the sorted halves**\n- `38` + `27, 43` → `27, 38, 43`\n- `3, 9` + `10, 82` → `3, 9, 10, 82`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9709,
+      "raw" : "add(to: \"sort.merge\", text: \"\"\"\n\n**Build the sorted halves**\n- `38` + `27, 43` → `27, 38, 43`\n- `3, 9` + `10, 82` → `3, 9, 10, 82`\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 9968,
+      "raw" : "say(\"In the final merge, three, nine, and ten come first. Then twenty-seven, thirty-eight, and forty-three. Eighty-two is the only number left.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 10162,
+      "raw" : "add(to: \"sort.merge\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 10162,
+      "raw" : "add(to: \"sort.merge\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 11174,
+      "raw" : "add(to: \"sort.merge\", text: \"\"\"\n\n**Final result:** `3, 9, 10, 27, 38, 43, 82`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 11184,
+      "raw" : "add(to: \"sort.merge\", text: \"\"\"\n\n**Final result:** `3, 9, 10, 27, 38, 43, 82`\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 11626,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2177,
+  "firstTextMS" : 1878,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9061,
+      "outputTokens" : 450,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "47",
+  "totalMS" : 11682,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9061,
+    "outputTokens" : 450,
+    "reasoningTokens" : 0
+  }
+}

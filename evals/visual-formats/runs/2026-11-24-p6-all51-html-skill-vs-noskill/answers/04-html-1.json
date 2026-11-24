@@ -1,0 +1,133 @@
+{
+  "answerText" : "Steep it overnight.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3335,
+      "text" : "Ste",
+      "type" : "text"
+    },
+    {
+      "ms" : 3335,
+      "text" : "ep",
+      "type" : "text"
+    },
+    {
+      "ms" : 3385,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 3386,
+      "text" : "Steep",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3386,
+      "text" : " overnight",
+      "type" : "text"
+    },
+    {
+      "ms" : 3386,
+      "text" : " it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3387,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3388,
+      "text" : " overnight.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 4120,
+      "raw" : "say(\"Coarsely grind the whole-bean coffee on your list, then stir three-quarters of a cup of grounds into four cups of cold water.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 4402,
+      "raw" : "canvas(id: \"brew\", title: \"Cold brew\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4989,
+      "raw" : "card(on: \"brew\", id: \"mix\", text: \"**Mix:** ¾ cup coarse coffee grounds + 4 cups cold water\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5404,
+      "raw" : "say(\"Cover the jar and let it steep in the fridge for 12 to 18 hours.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6028,
+      "raw" : "card(on: \"brew\", id: \"steep\", text: \"**Steep:** Refrigerate, covered, for 12–18 hours\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6543,
+      "raw" : "say(\"Strain it through a coffee filter, pour it over ice, and add water or milk if it’s stronger than you like.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7078,
+      "raw" : "card(on: \"brew\", id: \"serve\", text: \"**Serve:** Filter, pour over ice, and dilute to taste\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7259,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 4120,
+  "firstTextMS" : 3335,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9043,
+      "outputTokens" : 195,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "04",
+  "totalMS" : 7351,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9043,
+    "outputTokens" : 195,
+    "reasoningTokens" : 0
+  }
+}

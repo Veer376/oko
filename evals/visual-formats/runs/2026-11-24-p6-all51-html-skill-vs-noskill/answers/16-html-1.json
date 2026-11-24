@@ -1,0 +1,116 @@
+{
+  "answerText" : "Deck from eleven to one.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2424,
+      "text" : "Deck",
+      "type" : "text"
+    },
+    {
+      "ms" : 2485,
+      "text" : " from",
+      "type" : "text"
+    },
+    {
+      "ms" : 2486,
+      "text" : "Deck",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2553,
+      "text" : " eleven",
+      "type" : "text"
+    },
+    {
+      "ms" : 2554,
+      "text" : " from",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2555,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 2556,
+      "text" : " eleven",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2654,
+      "text" : " one",
+      "type" : "text"
+    },
+    {
+      "ms" : 2654,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2655,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2655,
+      "text" : " one.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2962,
+      "raw" : "say(\"You've got a clean two-hour block for the deck before lunch with Sam.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3227,
+      "raw" : "canvas(id: \"day\", title: \"Your day\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4517,
+      "raw" : "card(on: \"day\", text: \"**7:00 AM** — Gym\\n\\n**10:00 AM** — Standup\\n\\n**11:00 AM–1:00 PM** — Focus time for the deck\\n\\n**1:00 PM** — Lunch with Sam\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4772,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2962,
+  "firstTextMS" : 2424,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9062,
+      "outputTokens" : 106,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "16",
+  "totalMS" : 4780,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9062,
+    "outputTokens" : 106,
+    "reasoningTokens" : 0
+  }
+}

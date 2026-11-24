@@ -1,0 +1,117 @@
+{
+  "answerText" : "Reliability versus control\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1996,
+      "text" : "Reli",
+      "type" : "text"
+    },
+    {
+      "ms" : 1997,
+      "text" : "ability",
+      "type" : "text"
+    },
+    {
+      "ms" : 1997,
+      "text" : " versus",
+      "type" : "text"
+    },
+    {
+      "ms" : 1998,
+      "text" : "Reliability",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1998,
+      "text" : " control",
+      "type" : "text"
+    },
+    {
+      "ms" : 1998,
+      "text" : " versus",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2065,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2066,
+      "text" : " control\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2557,
+      "raw" : "say(\"TCP sets up a connection, resends missing data, and delivers bytes in order. That makes it a good fit for file downloads.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2847,
+      "raw" : "canvas(id: \"transport\", title: \"TCP vs. UDP\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3455,
+      "raw" : "card(on: \"transport\", id: \"tcp\", text: \"**TCP** · Connection, retries, and in-order delivery\\n\\nExample: file downloads\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4125,
+      "raw" : "say(\"UDP sends individual packets without built-in retries or ordering. That’s useful for live calls, where a late packet can be less useful than a skipped one.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4815,
+      "raw" : "card(on: \"transport\", id: \"udp\", text: \"**UDP** · No connection setup, delivery guarantee, or ordering guarantee\\n\\nExample: live voice calls\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4982,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2557,
+  "firstTextMS" : 1996,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9146,
+      "outputTokens" : 156,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "14",
+  "totalMS" : 5066,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9146,
+    "outputTokens" : 156,
+    "reasoningTokens" : 0
+  }
+}

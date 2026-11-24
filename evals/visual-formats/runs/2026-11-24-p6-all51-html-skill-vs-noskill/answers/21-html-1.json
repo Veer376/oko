@@ -1,0 +1,208 @@
+{
+  "answerText" : "Inside an atom\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2996,
+      "text" : "Inside",
+      "type" : "text"
+    },
+    {
+      "ms" : 2996,
+      "text" : " an",
+      "type" : "text"
+    },
+    {
+      "ms" : 2997,
+      "text" : "Inside",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2997,
+      "text" : " atom",
+      "type" : "text"
+    },
+    {
+      "ms" : 2998,
+      "text" : " an",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2998,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2998,
+      "text" : " atom\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3424,
+      "raw" : "say(\"An atom has a tiny, dense center called the nucleus, surrounded by an electron cloud.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3681,
+      "raw" : "canvas(id: \"atom\", title: \"Inside an atom\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3971,
+      "raw" : "html(on: \"atom\", id: \"model\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4565,
+      "raw" : "html(on: \"atom\", id: \"model\", text: \"\"\"\n<svg viewBox=\"0 0 360 165\" role=\"img\" aria-label=\"A small nucleus inside a much larger electron cloud\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5175,
+      "raw" : "html(on: \"atom\", id: \"model\", text: \"\"\"\n<svg viewBox=\"0 0 360 165\" role=\"img\" aria-label=\"A small nucleus inside a much larger electron cloud\">\n<ellipse cx=\"180\" cy=\"80\" rx=\"145\" ry=\"68\" fill=\"var(--fill-2)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5873,
+      "raw" : "html(on: \"atom\", id: \"model\", text: \"\"\"\n<svg viewBox=\"0 0 360 165\" role=\"img\" aria-label=\"A small nucleus inside a much larger electron cloud\">\n<ellipse cx=\"180\" cy=\"80\" rx=\"145\" ry=\"68\" fill=\"var(--fill-2)\"/>\n<ellipse cx=\"180\" cy=\"80\" rx=\"96\" ry=\"49\" fill=\"var(--fill)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6186,
+      "raw" : "html(on: \"atom\", id: \"model\", text: \"\"\"\n<svg viewBox=\"0 0 360 165\" role=\"img\" aria-label=\"A small nucleus inside a much larger electron cloud\">\n<ellipse cx=\"180\" cy=\"80\" rx=\"145\" ry=\"68\" fill=\"var(--fill-2)\"/>\n<ellipse cx=\"180\" cy=\"80\" rx=\"96\" ry=\"49\" fill=\"var(--fill)\"/>\n<circle cx=\"180\" cy=\"80\" r=\"13\" fill=\"var(--focus)\" stroke=\"var(--line)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6615,
+      "raw" : "html(on: \"atom\", id: \"model\", text: \"\"\"\n<svg viewBox=\"0 0 360 165\" role=\"img\" aria-label=\"A small nucleus inside a much larger electron cloud\">\n<ellipse cx=\"180\" cy=\"80\" rx=\"145\" ry=\"68\" fill=\"var(--fill-2)\"/>\n<ellipse cx=\"180\" cy=\"80\" rx=\"96\" ry=\"49\" fill=\"var(--fill)\"/>\n<circle cx=\"180\" cy=\"80\" r=\"13\" fill=\"var(--focus)\" stroke=\"var(--line)\"/>\n<text x=\"180\" y=\"85\" text-anchor=\"middle\" fill=\"var(--text)\">+</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7148,
+      "raw" : "html(on: \"atom\", id: \"model\", text: \"\"\"\n<svg viewBox=\"0 0 360 165\" role=\"img\" aria-label=\"A small nucleus inside a much larger electron cloud\">\n<ellipse cx=\"180\" cy=\"80\" rx=\"145\" ry=\"68\" fill=\"var(--fill-2)\"/>\n<ellipse cx=\"180\" cy=\"80\" rx=\"96\" ry=\"49\" fill=\"var(--fill)\"/>\n<circle cx=\"180\" cy=\"80\" r=\"13\" fill=\"var(--focus)\" stroke=\"var(--line)\"/>\n<text x=\"180\" y=\"85\" text-anchor=\"middle\" fill=\"var(--text)\">+</text>\n<text x=\"180\" y=\"36\" text-anchor=\"middle\" fill=\"var(--text)\">Electron cloud</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7675,
+      "raw" : "html(on: \"atom\", id: \"model\", text: \"\"\"\n<svg viewBox=\"0 0 360 165\" role=\"img\" aria-label=\"A small nucleus inside a much larger electron cloud\">\n<ellipse cx=\"180\" cy=\"80\" rx=\"145\" ry=\"68\" fill=\"var(--fill-2)\"/>\n<ellipse cx=\"180\" cy=\"80\" rx=\"96\" ry=\"49\" fill=\"var(--fill)\"/>\n<circle cx=\"180\" cy=\"80\" r=\"13\" fill=\"var(--focus)\" stroke=\"var(--line)\"/>\n<text x=\"180\" y=\"85\" text-anchor=\"middle\" fill=\"var(--text)\">+</text>\n<text x=\"180\" y=\"36\" text-anchor=\"middle\" fill=\"var(--text)\">Electron cloud</text>\n<text x=\"180\" y=\"116\" text-anchor=\"middle\" fill=\"var(--text)\">Nucleus</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7725,
+      "raw" : "html(on: \"atom\", id: \"model\", text: \"\"\"\n<svg viewBox=\"0 0 360 165\" role=\"img\" aria-label=\"A small nucleus inside a much larger electron cloud\">\n<ellipse cx=\"180\" cy=\"80\" rx=\"145\" ry=\"68\" fill=\"var(--fill-2)\"/>\n<ellipse cx=\"180\" cy=\"80\" rx=\"96\" ry=\"49\" fill=\"var(--fill)\"/>\n<circle cx=\"180\" cy=\"80\" r=\"13\" fill=\"var(--focus)\" stroke=\"var(--line)\"/>\n<text x=\"180\" y=\"85\" text-anchor=\"middle\" fill=\"var(--text)\">+</text>\n<text x=\"180\" y=\"36\" text-anchor=\"middle\" fill=\"var(--text)\">Electron cloud</text>\n<text x=\"180\" y=\"116\" text-anchor=\"middle\" fill=\"var(--text)\">Nucleus</text>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7995,
+      "raw" : "html(on: \"atom\", id: \"model\", text: \"\"\"\n<svg viewBox=\"0 0 360 165\" role=\"img\" aria-label=\"A small nucleus inside a much larger electron cloud\">\n<ellipse cx=\"180\" cy=\"80\" rx=\"145\" ry=\"68\" fill=\"var(--fill-2)\"/>\n<ellipse cx=\"180\" cy=\"80\" rx=\"96\" ry=\"49\" fill=\"var(--fill)\"/>\n<circle cx=\"180\" cy=\"80\" r=\"13\" fill=\"var(--focus)\" stroke=\"var(--line)\"/>\n<text x=\"180\" y=\"85\" text-anchor=\"middle\" fill=\"var(--text)\">+</text>\n<text x=\"180\" y=\"36\" text-anchor=\"middle\" fill=\"var(--text)\">Electron cloud</text>\n<text x=\"180\" y=\"116\" text-anchor=\"middle\" fill=\"var(--text)\">Nucleus</text>\n</svg>\n<p class=\"small muted\">Not to scale</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8005,
+      "raw" : "html(on: \"atom\", id: \"model\", text: \"\"\"\n<svg viewBox=\"0 0 360 165\" role=\"img\" aria-label=\"A small nucleus inside a much larger electron cloud\">\n<ellipse cx=\"180\" cy=\"80\" rx=\"145\" ry=\"68\" fill=\"var(--fill-2)\"/>\n<ellipse cx=\"180\" cy=\"80\" rx=\"96\" ry=\"49\" fill=\"var(--fill)\"/>\n<circle cx=\"180\" cy=\"80\" r=\"13\" fill=\"var(--focus)\" stroke=\"var(--line)\"/>\n<text x=\"180\" y=\"85\" text-anchor=\"middle\" fill=\"var(--text)\">+</text>\n<text x=\"180\" y=\"36\" text-anchor=\"middle\" fill=\"var(--text)\">Electron cloud</text>\n<text x=\"180\" y=\"116\" text-anchor=\"middle\" fill=\"var(--text)\">Nucleus</text>\n</svg>\n<p class=\"small muted\">Not to scale</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8639,
+      "raw" : "say(\"The nucleus holds positively charged protons and usually neutrons, which have no charge. The number of protons tells you which element it is.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9376,
+      "raw" : "card(on: \"atom\", id: \"core\", text: \"**Nucleus:** Protons (+) and usually neutrons (no charge). It holds almost all the atom’s mass.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9926,
+      "raw" : "say(\"Electrons are negatively charged. The cloud shows where you’re likely to find them, not fixed paths around the nucleus.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10561,
+      "raw" : "card(on: \"atom\", id: \"cloud\", text: \"**Electron cloud:** Electrons (−). A neutral atom has as many electrons as protons.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10784,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3424,
+  "firstTextMS" : 2996,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9052,
+      "outputTokens" : 389,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "21",
+  "totalMS" : 10858,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9052,
+    "outputTokens" : 389,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "answerText" : "India overtook China.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2376,
+      "text" : "India",
+      "type" : "text"
+    },
+    {
+      "ms" : 2385,
+      "text" : " overt",
+      "type" : "text"
+    },
+    {
+      "ms" : 2386,
+      "text" : "India",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2410,
+      "text" : "ook",
+      "type" : "text"
+    },
+    {
+      "ms" : 2430,
+      "text" : " China",
+      "type" : "text"
+    },
+    {
+      "ms" : 2431,
+      "text" : " overtook",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2454,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2455,
+      "text" : " China.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3315,
+      "raw" : "say(\"From 1975 to 2025, India more than doubled from 620 million to 1.46 billion. China grew from 920 million to 1.41 billion.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3810,
+      "raw" : "canvas(id: \"pop\", title: \"India and China, 1975–2025\", w: 560)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4369,
+      "raw" : "chart(on: \"pop\", id: \"trend\", kind: \"line\", unit: \"billion people\", rows: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4498,
+      "raw" : "chart(on: \"pop\", id: \"trend\", kind: \"line\", unit: \"billion people\", rows: \"\"\"\nYear,India,China",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4660,
+      "raw" : "chart(on: \"pop\", id: \"trend\", kind: \"line\", unit: \"billion people\", rows: \"\"\"\nYear,India,China\n1975,0.62,0.92",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4874,
+      "raw" : "chart(on: \"pop\", id: \"trend\", kind: \"line\", unit: \"billion people\", rows: \"\"\"\nYear,India,China\n1975,0.62,0.92\n1985,0.78,1.07",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5134,
+      "raw" : "chart(on: \"pop\", id: \"trend\", kind: \"line\", unit: \"billion people\", rows: \"\"\"\nYear,India,China\n1975,0.62,0.92\n1985,0.78,1.07\n1995,0.96,1.21",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5325,
+      "raw" : "chart(on: \"pop\", id: \"trend\", kind: \"line\", unit: \"billion people\", rows: \"\"\"\nYear,India,China\n1975,0.62,0.92\n1985,0.78,1.07\n1995,0.96,1.21\n2005,1.15,1.31",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5528,
+      "raw" : "chart(on: \"pop\", id: \"trend\", kind: \"line\", unit: \"billion people\", rows: \"\"\"\nYear,India,China\n1975,0.62,0.92\n1985,0.78,1.07\n1995,0.96,1.21\n2005,1.15,1.31\n2015,1.32,1.40",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5765,
+      "raw" : "chart(on: \"pop\", id: \"trend\", kind: \"line\", unit: \"billion people\", rows: \"\"\"\nYear,India,China\n1975,0.62,0.92\n1985,0.78,1.07\n1995,0.96,1.21\n2005,1.15,1.31\n2015,1.32,1.40\n2020,1.40,1.42",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6003,
+      "raw" : "chart(on: \"pop\", id: \"trend\", kind: \"line\", unit: \"billion people\", rows: \"\"\"\nYear,India,China\n1975,0.62,0.92\n1985,0.78,1.07\n1995,0.96,1.21\n2005,1.15,1.31\n2015,1.32,1.40\n2020,1.40,1.42\n2023,1.43,1.42",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6225,
+      "raw" : "chart(on: \"pop\", id: \"trend\", kind: \"line\", unit: \"billion people\", rows: \"\"\"\nYear,India,China\n1975,0.62,0.92\n1985,0.78,1.07\n1995,0.96,1.21\n2005,1.15,1.31\n2015,1.32,1.40\n2020,1.40,1.42\n2023,1.43,1.42\n2025,1.46,1.41",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6247,
+      "raw" : "chart(on: \"pop\", id: \"trend\", kind: \"line\", unit: \"billion people\", rows: \"\"\"\nYear,India,China\n1975,0.62,0.92\n1985,0.78,1.07\n1995,0.96,1.21\n2005,1.15,1.31\n2015,1.32,1.40\n2020,1.40,1.42\n2023,1.43,1.42\n2025,1.46,1.41\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6723,
+      "raw" : "say(\"India was ahead by 2023 and kept growing, while China leveled off and then dipped slightly.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7430,
+      "raw" : "card(on: \"pop\", text: \"India went from **300 million behind** in 1975 to **50 million ahead** in 2025.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7974,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3315,
+  "firstTextMS" : 2376,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9185,
+      "outputTokens" : 254,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "11",
+  "totalMS" : 7980,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9185,
+    "outputTokens" : 254,
+    "reasoningTokens" : 0
+  }
+}

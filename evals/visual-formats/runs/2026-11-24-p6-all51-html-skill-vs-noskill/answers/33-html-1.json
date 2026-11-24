@@ -1,0 +1,333 @@
+{
+  "answerText" : "x = 3, y = 1\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 4425,
+      "text" : "x",
+      "type" : "text"
+    },
+    {
+      "ms" : 4425,
+      "text" : " =",
+      "type" : "text"
+    },
+    {
+      "ms" : 4426,
+      "text" : "x",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4426,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4426,
+      "text" : " =",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4426,
+      "text" : "3",
+      "type" : "text"
+    },
+    {
+      "ms" : 4427,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 4427,
+      "text" : " y",
+      "type" : "text"
+    },
+    {
+      "ms" : 4428,
+      "text" : " 3,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4428,
+      "text" : " =",
+      "type" : "text"
+    },
+    {
+      "ms" : 4428,
+      "text" : " y",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4428,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4429,
+      "text" : " =",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4478,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 4479,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4479,
+      "text" : " 1\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 4967,
+      "raw" : "say(\"Add the equations and the y terms cancel, leaving three x equals nine.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 5084,
+      "raw" : "canvas(id: \"system\", title: \"Where the two lines cross\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5833,
+      "raw" : "card(on: \"system\", id: \"algebra\", text: \"**Add:** (2x + y) + (x − y) = 7 + 2 → 3x = 9 → x = 3\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6286,
+      "raw" : "say(\"Plug three into the second equation, and you get y equals one.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6494,
+      "raw" : "add(to: \"system.algebra\", text: \"**Substitute:** 3 − y = 2 → y = 1\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6925,
+      "raw" : "say(\"Each equation gives a line, and the solution is the one point that lies on both.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7136,
+      "raw" : "html(on: \"system\", id: \"graph\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7715,
+      "raw" : "html(on: \"system\", id: \"graph\", text: \"\"\"\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"Two lines intersect at x equals 3, y equals 1\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8368,
+      "raw" : "html(on: \"system\", id: \"graph\", text: \"\"\"\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"Two lines intersect at x equals 3, y equals 1\">\n<path d=\"M45 12V285 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9288,
+      "raw" : "html(on: \"system\", id: \"graph\", text: \"\"\"\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"Two lines intersect at x equals 3, y equals 1\">\n<path d=\"M45 12V285 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>\n<text x=\"313\" y=\"210\" fill=\"var(--text)\">x</text><text x=\"32\" y=\"16\" fill=\"var(--text)\">y</text><text x=\"30\" y=\"224\" fill=\"var(--text)\">0</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9818,
+      "raw" : "html(on: \"system\", id: \"graph\", text: \"\"\"\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"Two lines intersect at x equals 3, y equals 1\">\n<path d=\"M45 12V285 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>\n<text x=\"313\" y=\"210\" fill=\"var(--text)\">x</text><text x=\"32\" y=\"16\" fill=\"var(--text)\">y</text><text x=\"30\" y=\"224\" fill=\"var(--text)\">0</text>\n<path d=\"M129 205V177H45\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\" fill=\"none\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9884,
+      "raw" : "html(on: \"system\", id: \"graph\", text: \"\"\"\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"Two lines intersect at x equals 3, y equals 1\">\n<path d=\"M45 12V285 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>\n<text x=\"313\" y=\"210\" fill=\"var(--text)\">x</text><text x=\"32\" y=\"16\" fill=\"var(--text)\">y</text><text x=\"30\" y=\"224\" fill=\"var(--text)\">0</text>\n<path d=\"M129 205V177H45\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\" fill=\"none\"/>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9925,
+      "raw" : "html(on: \"system\", id: \"graph\", text: \"\"\"\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"Two lines intersect at x equals 3, y equals 1\">\n<path d=\"M45 12V285 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>\n<text x=\"313\" y=\"210\" fill=\"var(--text)\">x</text><text x=\"32\" y=\"16\" fill=\"var(--text)\">y</text><text x=\"30\" y=\"224\" fill=\"var(--text)\">0</text>\n<path d=\"M129 205V177H45\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\" fill=\"none\"/>\n</svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 10123,
+      "raw" : "add(to: \"system.graph\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 10395,
+      "raw" : "add(to: \"system.graph\", text: \"\"\"\n<style>svg { display:block; width:100%; }</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 11308,
+      "raw" : "add(to: \"system.graph\", text: \"\"\"\n<style>svg { display:block; width:100%; }</style>\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"The lines y equals 7 minus 2x and y equals x minus 2 cross at (3, 1)\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 11849,
+      "raw" : "add(to: \"system.graph\", text: \"\"\"\n<style>svg { display:block; width:100%; }</style>\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"The lines y equals 7 minus 2x and y equals x minus 2 cross at (3, 1)\">\n<path d=\"M45 5V282 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 12474,
+      "raw" : "add(to: \"system.graph\", text: \"\"\"\n<style>svg { display:block; width:100%; }</style>\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"The lines y equals 7 minus 2x and y equals x minus 2 cross at (3, 1)\">\n<path d=\"M45 5V282 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>\n<path d=\"M129 205V177H45\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\" fill=\"none\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 12972,
+      "raw" : "add(to: \"system.graph\", text: \"\"\"\n<style>svg { display:block; width:100%; }</style>\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"The lines y equals 7 minus 2x and y equals x minus 2 cross at (3, 1)\">\n<path d=\"M45 5V282 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>\n<path d=\"M129 205V177H45\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\" fill=\"none\"/>\n<path d=\"M45 9L185 289\" stroke=\"var(--blue)\" stroke-width=\"3\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 13473,
+      "raw" : "add(to: \"system.graph\", text: \"\"\"\n<style>svg { display:block; width:100%; }</style>\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"The lines y equals 7 minus 2x and y equals x minus 2 cross at (3, 1)\">\n<path d=\"M45 5V282 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>\n<path d=\"M129 205V177H45\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\" fill=\"none\"/>\n<path d=\"M45 9L185 289\" stroke=\"var(--blue)\" stroke-width=\"3\"/>\n<path d=\"M45 261L269 37\" stroke=\"var(--teal)\" stroke-width=\"3\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 15293,
+      "raw" : "add(to: \"system.graph\", text: \"\"\"\n<style>svg { display:block; width:100%; }</style>\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"The lines y equals 7 minus 2x and y equals x minus 2 cross at (3, 1)\">\n<path d=\"M45 5V282 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>\n<path d=\"M129 205V177H45\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\" fill=\"none\"/>\n<path d=\"M45 9L185 289\" stroke=\"var(--blue)\" stroke-width=\"3\"/>\n<path d=\"M45 261L269 37\" stroke=\"var(--teal)\" stroke-width=\"3\"/>\n<g fill=\"var(--text)\"><text x=\"313\" y=\"210\">x</text><text x=\"30\" y=\"16\">y</text><text x=\"30\" y=\"224\">0</text><text x=\"124\" y=\"224\">3</text><text x=\"30\" y=\"182\">1</text><text x=\"141\" y=\"191\">(3, 1)</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 15833,
+      "raw" : "add(to: \"system.graph\", text: \"\"\"\n<style>svg { display:block; width:100%; }</style>\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"The lines y equals 7 minus 2x and y equals x minus 2 cross at (3, 1)\">\n<path d=\"M45 5V282 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>\n<path d=\"M129 205V177H45\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\" fill=\"none\"/>\n<path d=\"M45 9L185 289\" stroke=\"var(--blue)\" stroke-width=\"3\"/>\n<path d=\"M45 261L269 37\" stroke=\"var(--teal)\" stroke-width=\"3\"/>\n<g fill=\"var(--text)\"><text x=\"313\" y=\"210\">x</text><text x=\"30\" y=\"16\">y</text><text x=\"30\" y=\"224\">0</text><text x=\"124\" y=\"224\">3</text><text x=\"30\" y=\"182\">1</text><text x=\"141\" y=\"191\">(3, 1)</text></g>\n<text x=\"65\" y=\"29\" fill=\"var(--blue)\">y = 7 − 2x</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 16350,
+      "raw" : "add(to: \"system.graph\", text: \"\"\"\n<style>svg { display:block; width:100%; }</style>\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"The lines y equals 7 minus 2x and y equals x minus 2 cross at (3, 1)\">\n<path d=\"M45 5V282 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>\n<path d=\"M129 205V177H45\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\" fill=\"none\"/>\n<path d=\"M45 9L185 289\" stroke=\"var(--blue)\" stroke-width=\"3\"/>\n<path d=\"M45 261L269 37\" stroke=\"var(--teal)\" stroke-width=\"3\"/>\n<g fill=\"var(--text)\"><text x=\"313\" y=\"210\">x</text><text x=\"30\" y=\"16\">y</text><text x=\"30\" y=\"224\">0</text><text x=\"124\" y=\"224\">3</text><text x=\"30\" y=\"182\">1</text><text x=\"141\" y=\"191\">(3, 1)</text></g>\n<text x=\"65\" y=\"29\" fill=\"var(--blue)\">y = 7 − 2x</text>\n<text x=\"229\" y=\"86\" fill=\"var(--teal)\">y = x − 2</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 16773,
+      "raw" : "add(to: \"system.graph\", text: \"\"\"\n<style>svg { display:block; width:100%; }</style>\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"The lines y equals 7 minus 2x and y equals x minus 2 cross at (3, 1)\">\n<path d=\"M45 5V282 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>\n<path d=\"M129 205V177H45\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\" fill=\"none\"/>\n<path d=\"M45 9L185 289\" stroke=\"var(--blue)\" stroke-width=\"3\"/>\n<path d=\"M45 261L269 37\" stroke=\"var(--teal)\" stroke-width=\"3\"/>\n<g fill=\"var(--text)\"><text x=\"313\" y=\"210\">x</text><text x=\"30\" y=\"16\">y</text><text x=\"30\" y=\"224\">0</text><text x=\"124\" y=\"224\">3</text><text x=\"30\" y=\"182\">1</text><text x=\"141\" y=\"191\">(3, 1)</text></g>\n<text x=\"65\" y=\"29\" fill=\"var(--blue)\">y = 7 − 2x</text>\n<text x=\"229\" y=\"86\" fill=\"var(--teal)\">y = x − 2</text>\n<circle cx=\"129\" cy=\"177\" r=\"5\" fill=\"var(--text)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 16839,
+      "raw" : "add(to: \"system.graph\", text: \"\"\"\n<style>svg { display:block; width:100%; }</style>\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"The lines y equals 7 minus 2x and y equals x minus 2 cross at (3, 1)\">\n<path d=\"M45 5V282 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>\n<path d=\"M129 205V177H45\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\" fill=\"none\"/>\n<path d=\"M45 9L185 289\" stroke=\"var(--blue)\" stroke-width=\"3\"/>\n<path d=\"M45 261L269 37\" stroke=\"var(--teal)\" stroke-width=\"3\"/>\n<g fill=\"var(--text)\"><text x=\"313\" y=\"210\">x</text><text x=\"30\" y=\"16\">y</text><text x=\"30\" y=\"224\">0</text><text x=\"124\" y=\"224\">3</text><text x=\"30\" y=\"182\">1</text><text x=\"141\" y=\"191\">(3, 1)</text></g>\n<text x=\"65\" y=\"29\" fill=\"var(--blue)\">y = 7 − 2x</text>\n<text x=\"229\" y=\"86\" fill=\"var(--teal)\">y = x − 2</text>\n<circle cx=\"129\" cy=\"177\" r=\"5\" fill=\"var(--text)\"/>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 17220,
+      "raw" : "add(to: \"system.graph\", text: \"\"\"\n<style>svg { display:block; width:100%; }</style>\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"The lines y equals 7 minus 2x and y equals x minus 2 cross at (3, 1)\">\n<path d=\"M45 5V282 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>\n<path d=\"M129 205V177H45\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\" fill=\"none\"/>\n<path d=\"M45 9L185 289\" stroke=\"var(--blue)\" stroke-width=\"3\"/>\n<path d=\"M45 261L269 37\" stroke=\"var(--teal)\" stroke-width=\"3\"/>\n<g fill=\"var(--text)\"><text x=\"313\" y=\"210\">x</text><text x=\"30\" y=\"16\">y</text><text x=\"30\" y=\"224\">0</text><text x=\"124\" y=\"224\">3</text><text x=\"30\" y=\"182\">1</text><text x=\"141\" y=\"191\">(3, 1)</text></g>\n<text x=\"65\" y=\"29\" fill=\"var(--blue)\">y = 7 − 2x</text>\n<text x=\"229\" y=\"86\" fill=\"var(--teal)\">y = x − 2</text>\n<circle cx=\"129\" cy=\"177\" r=\"5\" fill=\"var(--text)\"/>\n</svg>\n<style>svg:first-of-type:not(:last-of-type) { display:none; }</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 17255,
+      "raw" : "add(to: \"system.graph\", text: \"\"\"\n<style>svg { display:block; width:100%; }</style>\n<svg viewBox=\"0 0 340 305\" role=\"img\" aria-label=\"The lines y equals 7 minus 2x and y equals x minus 2 cross at (3, 1)\">\n<path d=\"M45 5V282 M25 205H310\" stroke=\"var(--secondary)\" fill=\"none\"/>\n<path d=\"M129 205V177H45\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\" fill=\"none\"/>\n<path d=\"M45 9L185 289\" stroke=\"var(--blue)\" stroke-width=\"3\"/>\n<path d=\"M45 261L269 37\" stroke=\"var(--teal)\" stroke-width=\"3\"/>\n<g fill=\"var(--text)\"><text x=\"313\" y=\"210\">x</text><text x=\"30\" y=\"16\">y</text><text x=\"30\" y=\"224\">0</text><text x=\"124\" y=\"224\">3</text><text x=\"30\" y=\"182\">1</text><text x=\"141\" y=\"191\">(3, 1)</text></g>\n<text x=\"65\" y=\"29\" fill=\"var(--blue)\">y = 7 − 2x</text>\n<text x=\"229\" y=\"86\" fill=\"var(--teal)\">y = x − 2</text>\n<circle cx=\"129\" cy=\"177\" r=\"5\" fill=\"var(--text)\"/>\n</svg>\n<style>svg:first-of-type:not(:last-of-type) { display:none; }</style>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 17469,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 4967,
+  "firstTextMS" : 4425,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9061,
+      "outputTokens" : 785,
+      "reasoningTokens" : 85
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "33",
+  "totalMS" : 17567,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9061,
+    "outputTokens" : 785,
+    "reasoningTokens" : 85
+  }
+}

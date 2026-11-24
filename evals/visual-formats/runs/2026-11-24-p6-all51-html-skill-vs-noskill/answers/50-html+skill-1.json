@@ -1,0 +1,128 @@
+{
+  "answerText" : "Make work visible.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1784,
+      "text" : "Make",
+      "type" : "text"
+    },
+    {
+      "ms" : 1789,
+      "text" : " work",
+      "type" : "text"
+    },
+    {
+      "ms" : 1790,
+      "text" : "Make",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1790,
+      "text" : " visible",
+      "type" : "text"
+    },
+    {
+      "ms" : 1791,
+      "text" : " work",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1791,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1791,
+      "text" : " visible.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2315,
+      "raw" : "say(\"I’d build the talk around a simple idea: make the work visible without making everyone stay online.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2706,
+      "raw" : "canvas(id: \"remote\", title: \"10-minute talk: Make work visible\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4366,
+      "raw" : "card(on: \"remote\", id: \"hook\", text: \"**0–2 min · Open with a story**\\nAsk: “Ever logged off on time and still felt like you were leaving early?” Tell a short story about a time you confused being available with being helpful.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4811,
+      "raw" : "say(\"Then show three ways to make remote work easier, using the same project as an example throughout.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7512,
+      "raw" : "card(on: \"remote\", id: \"habits\", text: \"**2–8 min · Three habits, two minutes each**\\n- **Write for the next person.** Replace “Any updates?” with a note that says what changed, who’s next, and by when.\\n- **Meet to decide.** Show the difference between a status meeting and a short call that settles a real disagreement.\\n- **Make it okay to log off.** Agree on when a reply can wait and what warrants an urgent ping.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7887,
+      "raw" : "say(\"Close by giving people one small experiment they can try tomorrow.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9091,
+      "raw" : "card(on: \"remote\", id: \"close\", text: \"**8–10 min · Give the audience a challenge**\\nAsk them to pick one recurring meeting or message thread. What could they change so a teammate could move forward without waiting for a reply?\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9249,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2315,
+  "firstTextMS" : 1784,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9147,
+      "outputTokens" : 311,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "50",
+  "totalMS" : 9394,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9147,
+    "outputTokens" : 311,
+    "reasoningTokens" : 0
+  }
+}

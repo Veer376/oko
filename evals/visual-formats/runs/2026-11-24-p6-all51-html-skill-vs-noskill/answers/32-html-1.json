@@ -1,0 +1,290 @@
+{
+  "answerText" : "Plan B: $1,320.\n\nOver two years, that’s $79 less than Plan C at $1,399 and $240 less than Plan A at $1,560. It also includes unlimited data.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2496,
+      "text" : "Plan",
+      "type" : "text"
+    },
+    {
+      "ms" : 2546,
+      "text" : " B",
+      "type" : "text"
+    },
+    {
+      "ms" : 2547,
+      "text" : "Plan",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2574,
+      "text" : ":",
+      "type" : "text"
+    },
+    {
+      "ms" : 2574,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 2574,
+      "text" : " B:",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2586,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 2586,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2611,
+      "text" : "320",
+      "type" : "text"
+    },
+    {
+      "ms" : 2626,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2626,
+      "text" : " $1,320.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2670,
+      "text" : "Over",
+      "type" : "text"
+    },
+    {
+      "ms" : 2685,
+      "text" : " two",
+      "type" : "text"
+    },
+    {
+      "ms" : 2686,
+      "text" : "Over",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2690,
+      "text" : " years",
+      "type" : "text"
+    },
+    {
+      "ms" : 2691,
+      "text" : " two",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2714,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2735,
+      "text" : " that",
+      "type" : "text"
+    },
+    {
+      "ms" : 2735,
+      "text" : " years,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2758,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 2759,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 2760,
+      "text" : " that’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2779,
+      "text" : "79",
+      "type" : "text"
+    },
+    {
+      "ms" : 2805,
+      "text" : " less",
+      "type" : "text"
+    },
+    {
+      "ms" : 2824,
+      "text" : " than",
+      "type" : "text"
+    },
+    {
+      "ms" : 2848,
+      "text" : " Plan",
+      "type" : "text"
+    },
+    {
+      "ms" : 2870,
+      "text" : " C",
+      "type" : "text"
+    },
+    {
+      "ms" : 2895,
+      "text" : " at",
+      "type" : "text"
+    },
+    {
+      "ms" : 2906,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 2927,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 2945,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 3059,
+      "text" : "399",
+      "type" : "text"
+    },
+    {
+      "ms" : 3060,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 3060,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 3060,
+      "text" : "240",
+      "type" : "text"
+    },
+    {
+      "ms" : 3061,
+      "text" : " less",
+      "type" : "text"
+    },
+    {
+      "ms" : 3075,
+      "text" : " than",
+      "type" : "text"
+    },
+    {
+      "ms" : 3092,
+      "text" : " Plan",
+      "type" : "text"
+    },
+    {
+      "ms" : 3109,
+      "text" : " A",
+      "type" : "text"
+    },
+    {
+      "ms" : 3138,
+      "text" : " at",
+      "type" : "text"
+    },
+    {
+      "ms" : 3156,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 3156,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 3176,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 3211,
+      "text" : "560",
+      "type" : "text"
+    },
+    {
+      "ms" : 3225,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 3249,
+      "text" : " It",
+      "type" : "text"
+    },
+    {
+      "ms" : 3268,
+      "text" : " also",
+      "type" : "text"
+    },
+    {
+      "ms" : 3286,
+      "text" : " includes",
+      "type" : "text"
+    },
+    {
+      "ms" : 3309,
+      "text" : " unlimited",
+      "type" : "text"
+    },
+    {
+      "ms" : 3334,
+      "text" : " data",
+      "type" : "text"
+    },
+    {
+      "ms" : 3391,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 3680,
+      "text" : " $79 less than Plan C at $1,399 and $240 less than Plan A at $1,560. It also includes unlimited data.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 2496,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9113,
+      "outputTokens" : 48,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "32",
+  "totalMS" : 3680,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9113,
+    "outputTokens" : 48,
+    "reasoningTokens" : 0
+  }
+}

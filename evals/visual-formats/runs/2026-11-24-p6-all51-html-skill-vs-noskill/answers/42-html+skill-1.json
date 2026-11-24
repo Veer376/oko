@@ -1,0 +1,351 @@
+{
+  "answerText" : "One payment, same result.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1959,
+      "text" : "One",
+      "type" : "text"
+    },
+    {
+      "ms" : 2010,
+      "text" : " payment",
+      "type" : "text"
+    },
+    {
+      "ms" : 2010,
+      "text" : "One",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2013,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2101,
+      "text" : " same",
+      "type" : "text"
+    },
+    {
+      "ms" : 2101,
+      "text" : " payment,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2101,
+      "text" : " result",
+      "type" : "text"
+    },
+    {
+      "ms" : 2101,
+      "text" : " same",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2103,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2104,
+      "text" : " result.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2466,
+      "raw" : "say(\"Let’s say the payment goes through, but the reply never reaches the client.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2727,
+      "raw" : "canvas(id: \"retry\", title: \"A payment retry\", w: 560)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2974,
+      "raw" : "diagram(on: \"retry\", id: \"flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3041,
+      "raw" : "diagram(on: \"retry\", id: \"flow\", text: \"\"\"\nsequenceDiagram",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3150,
+      "raw" : "diagram(on: \"retry\", id: \"flow\", text: \"\"\"\nsequenceDiagram\n  participant C as Client",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3302,
+      "raw" : "diagram(on: \"retry\", id: \"flow\", text: \"\"\"\nsequenceDiagram\n  participant C as Client\n  participant A as Payment API",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3414,
+      "raw" : "diagram(on: \"retry\", id: \"flow\", text: \"\"\"\nsequenceDiagram\n  participant C as Client\n  participant A as Payment API\n  participant D as Database",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3717,
+      "raw" : "diagram(on: \"retry\", id: \"flow\", text: \"\"\"\nsequenceDiagram\n  participant C as Client\n  participant A as Payment API\n  participant D as Database\n  C->>A: Pay $20 · key pay-123",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4031,
+      "raw" : "diagram(on: \"retry\", id: \"flow\", text: \"\"\"\nsequenceDiagram\n  participant C as Client\n  participant A as Payment API\n  participant D as Database\n  C->>A: Pay $20 · key pay-123\n  A->>D: Commit payment record, key, and reply together",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4411,
+      "raw" : "diagram(on: \"retry\", id: \"flow\", text: \"\"\"\nsequenceDiagram\n  participant C as Client\n  participant A as Payment API\n  participant D as Database\n  C->>A: Pay $20 · key pay-123\n  A->>D: Commit payment record, key, and reply together\n  D-->>A: Saved · keep key and reply at least 24 hours",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4605,
+      "raw" : "diagram(on: \"retry\", id: \"flow\", text: \"\"\"\nsequenceDiagram\n  participant C as Client\n  participant A as Payment API\n  participant D as Database\n  C->>A: Pay $20 · key pay-123\n  A->>D: Commit payment record, key, and reply together\n  D-->>A: Saved · keep key and reply at least 24 hours\n  A--xC: Success reply lost",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4652,
+      "raw" : "diagram(on: \"retry\", id: \"flow\", text: \"\"\"\nsequenceDiagram\n  participant C as Client\n  participant A as Payment API\n  participant D as Database\n  C->>A: Pay $20 · key pay-123\n  A->>D: Commit payment record, key, and reply together\n  D-->>A: Saved · keep key and reply at least 24 hours\n  A--xC: Success reply lost\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5580,
+      "raw" : "say(\"After the timeout, the client waits a randomized delay and retries with the same key. If timeouts or server errors continue, the delay grows exponentially.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5581,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5745,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  Note over C: Exponential backoff with jitter",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6050,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  Note over C: Exponential backoff with jitter\n  C->>A: Retry same $20 payment · key pay-123",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6110,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  Note over C: Exponential backoff with jitter\n  C->>A: Retry same $20 payment · key pay-123\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6594,
+      "raw" : "say(\"The API finds the saved reply and sends it back without charging again. That’s the rule highlighted on the page.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6810,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7039,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  A->>D: Look up pay-123",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7240,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  A->>D: Look up pay-123\n  D-->>A: Original success reply",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7499,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  A->>D: Look up pay-123\n  D-->>A: Original success reply\n  A-->>C: Replay success · no second charge",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7549,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  A->>D: Look up pay-123\n  D-->>A: Original success reply\n  A-->>C: Replay success · no second charge\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 8151,
+      "raw" : "ring(x: 341, y: 380, w: 518, h: 101, label: \"Same key, same result\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8490,
+      "raw" : "arrow(from: \"retry.flow:Payment API\", to: [600, 380])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 9095,
+      "raw" : "say(\"Payment notifications can arrive out of order, too. The handler verifies each signature and won’t let an older pending event overwrite a confirmed payment.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 9294,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 9436,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  participant P as Payment provider",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 9670,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  participant P as Payment provider\n  P->>A: Signed payment confirmed event",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 9964,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  participant P as Payment provider\n  P->>A: Signed payment confirmed event\n  A->>D: Verify signature, then apply valid state change",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 10185,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  participant P as Payment provider\n  P->>A: Signed payment confirmed event\n  A->>D: Verify signature, then apply valid state change\n  P->>A: Older signed payment pending event",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 10446,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  participant P as Payment provider\n  P->>A: Signed payment confirmed event\n  A->>D: Verify signature, then apply valid state change\n  P->>A: Older signed payment pending event\n  Note over A,D: Verify signature · keep confirmed state",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 10502,
+      "raw" : "add(to: \"retry.flow\", text: \"\"\"\n  participant P as Payment provider\n  P->>A: Signed payment confirmed event\n  A->>D: Verify signature, then apply valid state change\n  P->>A: Older signed payment pending event\n  Note over A,D: Verify signature · keep confirmed state\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10672,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2466,
+  "firstTextMS" : 1959,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9153,
+      "outputTokens" : 440,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "42",
+  "totalMS" : 10702,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9153,
+    "outputTokens" : 440,
+    "reasoningTokens" : 0
+  }
+}

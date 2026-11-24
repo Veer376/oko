@@ -1,0 +1,191 @@
+{
+  "answerText" : "Predicting what comes next.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2308,
+      "text" : "Predict",
+      "type" : "text"
+    },
+    {
+      "ms" : 2308,
+      "text" : "ing",
+      "type" : "text"
+    },
+    {
+      "ms" : 2344,
+      "text" : " what",
+      "type" : "text"
+    },
+    {
+      "ms" : 2344,
+      "text" : "Predicting",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2347,
+      "text" : " comes",
+      "type" : "text"
+    },
+    {
+      "ms" : 2348,
+      "text" : " what",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2348,
+      "text" : " next",
+      "type" : "text"
+    },
+    {
+      "ms" : 2348,
+      "text" : " comes",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2348,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2349,
+      "text" : " next.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2867,
+      "raw" : "say(\"Read the vertical bar as ‘given.’ The formula asks how likely the next token is, given all the tokens so far.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3136,
+      "raw" : "canvas(id: \"prediction\", title: \"Next-token prediction\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4353,
+      "raw" : "card(on: \"prediction\", id: \"formula\", text: \"**P(wₙ | w₁, …, wₙ₋₁)**\\n\\n**Left of the bar:** the token we’re predicting\\n\\n**Right of the bar:** the tokens we already have\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4779,
+      "raw" : "ring(x: 253, y: 423, w: 232, h: 30)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5101,
+      "raw" : "arrow(from: \"prediction.formula\", to: [370, 438])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5670,
+      "raw" : "say(\"After ‘The cat sat on the,’ ‘mat’ is the most likely next word in this example, at 41 percent.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6314,
+      "raw" : "chart(on: \"prediction\", id: \"example\", kind: \"bar\", title: \"The cat sat on the …\", unit: \"%\", rows: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6416,
+      "raw" : "chart(on: \"prediction\", id: \"example\", kind: \"bar\", title: \"The cat sat on the …\", unit: \"%\", rows: \"\"\"\nmat,41",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6471,
+      "raw" : "chart(on: \"prediction\", id: \"example\", kind: \"bar\", title: \"The cat sat on the …\", unit: \"%\", rows: \"\"\"\nmat,41\nfloor,22",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6576,
+      "raw" : "chart(on: \"prediction\", id: \"example\", kind: \"bar\", title: \"The cat sat on the …\", unit: \"%\", rows: \"\"\"\nmat,41\nfloor,22\nsofa,14",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6658,
+      "raw" : "chart(on: \"prediction\", id: \"example\", kind: \"bar\", title: \"The cat sat on the …\", unit: \"%\", rows: \"\"\"\nmat,41\nfloor,22\nsofa,14\nroof,8",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6769,
+      "raw" : "chart(on: \"prediction\", id: \"example\", kind: \"bar\", title: \"The cat sat on the …\", unit: \"%\", rows: \"\"\"\nmat,41\nfloor,22\nsofa,14\nroof,8\neverything else combined,15",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6831,
+      "raw" : "chart(on: \"prediction\", id: \"example\", kind: \"bar\", title: \"The cat sat on the …\", unit: \"%\", rows: \"\"\"\nmat,41\nfloor,22\nsofa,14\nroof,8\neverything else combined,15\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7049,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2867,
+  "firstTextMS" : 2308,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9089,
+      "outputTokens" : 238,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "43",
+  "totalMS" : 7126,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9089,
+    "outputTokens" : 238,
+    "reasoningTokens" : 0
+  }
+}

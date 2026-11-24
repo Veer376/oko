@@ -1,0 +1,269 @@
+{
+  "answerText" : "Split, then merge.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2386,
+      "text" : "Split",
+      "type" : "text"
+    },
+    {
+      "ms" : 2387,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2387,
+      "text" : " then",
+      "type" : "text"
+    },
+    {
+      "ms" : 2388,
+      "text" : "Split,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2408,
+      "text" : " merge",
+      "type" : "text"
+    },
+    {
+      "ms" : 2409,
+      "text" : " then",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2409,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2410,
+      "text" : " merge.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2883,
+      "raw" : "say(\"First, split the list in half, then keep splitting until every number is on its own.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3213,
+      "raw" : "canvas(id: \"merge\", title: \"Merge sort\", w: 600)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3487,
+      "raw" : "diagram(on: \"merge\", id: \"split\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3578,
+      "raw" : "diagram(on: \"merge\", id: \"split\", text: \"\"\"\nflowchart TD",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4539,
+      "raw" : "diagram(on: \"merge\", id: \"split\", text: \"\"\"\nflowchart TD\n  A[\"38, 27, 43, 3, 9, 82, 10\"] --> B[\"38, 27, 43, 3\"] & C[\"9, 82, 10\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4894,
+      "raw" : "diagram(on: \"merge\", id: \"split\", text: \"\"\"\nflowchart TD\n  A[\"38, 27, 43, 3, 9, 82, 10\"] --> B[\"38, 27, 43, 3\"] & C[\"9, 82, 10\"]\n  B --> D[\"38, 27\"] & E[\"43, 3\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5188,
+      "raw" : "diagram(on: \"merge\", id: \"split\", text: \"\"\"\nflowchart TD\n  A[\"38, 27, 43, 3, 9, 82, 10\"] --> B[\"38, 27, 43, 3\"] & C[\"9, 82, 10\"]\n  B --> D[\"38, 27\"] & E[\"43, 3\"]\n  C --> F[\"9, 82\"] & G[\"10\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5426,
+      "raw" : "diagram(on: \"merge\", id: \"split\", text: \"\"\"\nflowchart TD\n  A[\"38, 27, 43, 3, 9, 82, 10\"] --> B[\"38, 27, 43, 3\"] & C[\"9, 82, 10\"]\n  B --> D[\"38, 27\"] & E[\"43, 3\"]\n  C --> F[\"9, 82\"] & G[\"10\"]\n  D --> H[\"38\"] & I[\"27\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5676,
+      "raw" : "diagram(on: \"merge\", id: \"split\", text: \"\"\"\nflowchart TD\n  A[\"38, 27, 43, 3, 9, 82, 10\"] --> B[\"38, 27, 43, 3\"] & C[\"9, 82, 10\"]\n  B --> D[\"38, 27\"] & E[\"43, 3\"]\n  C --> F[\"9, 82\"] & G[\"10\"]\n  D --> H[\"38\"] & I[\"27\"]\n  E --> J[\"43\"] & K[\"3\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5925,
+      "raw" : "diagram(on: \"merge\", id: \"split\", text: \"\"\"\nflowchart TD\n  A[\"38, 27, 43, 3, 9, 82, 10\"] --> B[\"38, 27, 43, 3\"] & C[\"9, 82, 10\"]\n  B --> D[\"38, 27\"] & E[\"43, 3\"]\n  C --> F[\"9, 82\"] & G[\"10\"]\n  D --> H[\"38\"] & I[\"27\"]\n  E --> J[\"43\"] & K[\"3\"]\n  F --> L[\"9\"] & M[\"82\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5966,
+      "raw" : "diagram(on: \"merge\", id: \"split\", text: \"\"\"\nflowchart TD\n  A[\"38, 27, 43, 3, 9, 82, 10\"] --> B[\"38, 27, 43, 3\"] & C[\"9, 82, 10\"]\n  B --> D[\"38, 27\"] & E[\"43, 3\"]\n  C --> F[\"9, 82\"] & G[\"10\"]\n  D --> H[\"38\"] & I[\"27\"]\n  E --> J[\"43\"] & K[\"3\"]\n  F --> L[\"9\"] & M[\"82\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6749,
+      "raw" : "say(\"Now merge from the bottom up. Compare the first remaining number in each group, take the smaller one, and repeat. When one group runs out, append what's left in the other.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7043,
+      "raw" : "diagram(on: \"merge\", id: \"rebuild\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7128,
+      "raw" : "diagram(on: \"merge\", id: \"rebuild\", text: \"\"\"\nflowchart TD",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7673,
+      "raw" : "diagram(on: \"merge\", id: \"rebuild\", text: \"\"\"\nflowchart TD\n  A[\"38 + 27 → 27, 38\"] --> D[\"3, 27, 38, 43\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8010,
+      "raw" : "diagram(on: \"merge\", id: \"rebuild\", text: \"\"\"\nflowchart TD\n  A[\"38 + 27 → 27, 38\"] --> D[\"3, 27, 38, 43\"]\n  B[\"43 + 3 → 3, 43\"] --> D",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8517,
+      "raw" : "diagram(on: \"merge\", id: \"rebuild\", text: \"\"\"\nflowchart TD\n  A[\"38 + 27 → 27, 38\"] --> D[\"3, 27, 38, 43\"]\n  B[\"43 + 3 → 3, 43\"] --> D\n  C[\"9 + 82 → 9, 82\"] --> E[\"9, 10, 82\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8695,
+      "raw" : "diagram(on: \"merge\", id: \"rebuild\", text: \"\"\"\nflowchart TD\n  A[\"38 + 27 → 27, 38\"] --> D[\"3, 27, 38, 43\"]\n  B[\"43 + 3 → 3, 43\"] --> D\n  C[\"9 + 82 → 9, 82\"] --> E[\"9, 10, 82\"]\n  G[\"10\"] --> E",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8743,
+      "raw" : "diagram(on: \"merge\", id: \"rebuild\", text: \"\"\"\nflowchart TD\n  A[\"38 + 27 → 27, 38\"] --> D[\"3, 27, 38, 43\"]\n  B[\"43 + 3 → 3, 43\"] --> D\n  C[\"9 + 82 → 9, 82\"] --> E[\"9, 10, 82\"]\n  G[\"10\"] --> E\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9344,
+      "raw" : "say(\"In the final merge, three beats nine, then nine beats twenty-seven, then ten beats twenty-seven. The rest come out in order.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9557,
+      "raw" : "add(to: \"merge.rebuild\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10032,
+      "raw" : "add(to: \"merge.rebuild\", text: \"\"\"\n  D --> F[\"3, 9, 10, 27, 38, 43, 82\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10153,
+      "raw" : "add(to: \"merge.rebuild\", text: \"\"\"\n  D --> F[\"3, 9, 10, 27, 38, 43, 82\"]\n  E --> F",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10191,
+      "raw" : "add(to: \"merge.rebuild\", text: \"\"\"\n  D --> F[\"3, 9, 10, 27, 38, 43, 82\"]\n  E --> F\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10326,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2883,
+  "firstTextMS" : 2386,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9164,
+      "outputTokens" : 399,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "47",
+  "totalMS" : 10428,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9164,
+    "outputTokens" : 399,
+    "reasoningTokens" : 0
+  }
+}

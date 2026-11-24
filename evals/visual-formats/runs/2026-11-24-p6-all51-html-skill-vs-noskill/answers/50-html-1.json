@@ -1,0 +1,138 @@
+{
+  "answerText" : "Make the invisible visible\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1833,
+      "text" : "Make",
+      "type" : "text"
+    },
+    {
+      "ms" : 1833,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1834,
+      "text" : "Make",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1885,
+      "text" : " invisible",
+      "type" : "text"
+    },
+    {
+      "ms" : 1886,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1908,
+      "text" : " visible",
+      "type" : "text"
+    },
+    {
+      "ms" : 1908,
+      "text" : " invisible",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1996,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1997,
+      "text" : " visible\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3131,
+      "raw" : "say(\"Here’s a through-line: when you work remotely, people can’t see when you’re stuck, when a decision gets made, or when you’re done for the day.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3377,
+      "raw" : "canvas(id: \"remote\", title: \"Make the Invisible Visible\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4977,
+      "raw" : "card(on: \"remote\", id: \"hook\", text: \"**0–2 min · Open with a story**\\nTell a real story about a remote-work misunderstanding. Or ask: “Ever waited all afternoon for a reply to a question your teammate didn’t know was urgent?”\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5505,
+      "raw" : "say(\"Use that story to introduce three small habits, with a concrete example for each.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8387,
+      "raw" : "card(on: \"remote\", id: \"habits\", text: \"**2–8 min · Three habits, two minutes each**\\n- **Say when you need an answer.** Swap “Thoughts?” for “Can you flag any concerns by Thursday noon? If not, I’ll send the draft.”\\n- **Write down what got decided.** After a call, post the decision, who owns the next step, and when it’s due.\\n- **Make it easy to log off.** Share what’s done and what can wait, so nobody has to stay online just in case.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 8527,
+      "raw" : "say(\"Close by asking everyone to pick one habit to try tomorrow.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9802,
+      "raw" : "card(on: \"remote\", id: \"close\", text: \"**8–10 min · Give the audience a takeaway**\\nAsk: “What’s one thing your teammates have to guess about your work?” Give them a moment to think, then ask them to pick one habit that would remove the guesswork.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9926,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3131,
+  "firstTextMS" : 1833,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9047,
+      "outputTokens" : 348,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "50",
+  "totalMS" : 9958,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9047,
+    "outputTokens" : 348,
+    "reasoningTokens" : 0
+  }
+}

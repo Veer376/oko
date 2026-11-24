@@ -1,0 +1,181 @@
+{
+  "answerText" : "Same work, repeated.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1861,
+      "text" : "Same",
+      "type" : "text"
+    },
+    {
+      "ms" : 1861,
+      "text" : " work",
+      "type" : "text"
+    },
+    {
+      "ms" : 1862,
+      "text" : "Same",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1862,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2009,
+      "text" : " repeated",
+      "type" : "text"
+    },
+    {
+      "ms" : 2010,
+      "text" : " work,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2010,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2011,
+      "text" : " repeated.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2634,
+      "raw" : "say(\"To compute Fibonacci of five, the simple version calls four and three. But four also calls three, so it does that whole branch twice.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2956,
+      "raw" : "canvas(id: \"fib\", title: \"Where the extra work comes from\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3117,
+      "raw" : "diagram(on: \"fib\", id: \"tree\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3204,
+      "raw" : "diagram(on: \"fib\", id: \"tree\", text: \"\"\"\nflowchart TD",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3543,
+      "raw" : "diagram(on: \"fib\", id: \"tree\", text: \"\"\"\nflowchart TD\n  F5[\"fib(5)\"] --> F4[\"fib(4)\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3839,
+      "raw" : "diagram(on: \"fib\", id: \"tree\", text: \"\"\"\nflowchart TD\n  F5[\"fib(5)\"] --> F4[\"fib(4)\"]\n  F5 --> F3b[\"fib(3) — repeated\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4150,
+      "raw" : "diagram(on: \"fib\", id: \"tree\", text: \"\"\"\nflowchart TD\n  F5[\"fib(5)\"] --> F4[\"fib(4)\"]\n  F5 --> F3b[\"fib(3) — repeated\"]\n  F4 --> F3a[\"fib(3) — first time\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4396,
+      "raw" : "diagram(on: \"fib\", id: \"tree\", text: \"\"\"\nflowchart TD\n  F5[\"fib(5)\"] --> F4[\"fib(4)\"]\n  F5 --> F3b[\"fib(3) — repeated\"]\n  F4 --> F3a[\"fib(3) — first time\"]\n  F4 --> F2[\"fib(2)\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4439,
+      "raw" : "diagram(on: \"fib\", id: \"tree\", text: \"\"\"\nflowchart TD\n  F5[\"fib(5)\"] --> F4[\"fib(4)\"]\n  F5 --> F3b[\"fib(3) — repeated\"]\n  F4 --> F3a[\"fib(3) — first time\"]\n  F4 --> F2[\"fib(2)\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4933,
+      "raw" : "say(\"Memoization saves each result the first time. The next call for three gets the saved answer instead of branching again.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5792,
+      "raw" : "card(on: \"fib\", id: \"cache\", text: \"**First call:** compute `fib(3)` and save `2`.\\n\\n**Next call:** return `2` from the cache.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6348,
+      "raw" : "say(\"Now each distinct input is computed just once, so the work drops from exponential to linear, at the cost of linear extra space.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7251,
+      "raw" : "card(on: \"fib\", id: \"cost\", text: \"**Plain recursion:** exponential time.\\n\\n**With memoization:** O(n) time and O(n) extra space, counting each addition as one operation.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7413,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2634,
+  "firstTextMS" : 1861,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9154,
+      "outputTokens" : 281,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "35",
+  "totalMS" : 7491,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9154,
+    "outputTokens" : 281,
+    "reasoningTokens" : 0
+  }
+}

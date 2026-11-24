@@ -1,0 +1,320 @@
+{
+  "answerText" : "Plan B: $1,320\n\nOver two years, Plan C costs $1,399 with the phone, and Plan A costs $1,560. If you already own a compatible phone, Plan C is cheapest at $600.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1932,
+      "text" : "Plan",
+      "type" : "text"
+    },
+    {
+      "ms" : 1932,
+      "text" : " B",
+      "type" : "text"
+    },
+    {
+      "ms" : 1933,
+      "text" : "Plan",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1992,
+      "text" : ":",
+      "type" : "text"
+    },
+    {
+      "ms" : 1997,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 1997,
+      "text" : " B:",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1998,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 2022,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2044,
+      "text" : "320",
+      "type" : "text"
+    },
+    {
+      "ms" : 2067,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2068,
+      "text" : " $1,320\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2074,
+      "text" : "Over",
+      "type" : "text"
+    },
+    {
+      "ms" : 2097,
+      "text" : " two",
+      "type" : "text"
+    },
+    {
+      "ms" : 2098,
+      "text" : "Over",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2126,
+      "text" : " years",
+      "type" : "text"
+    },
+    {
+      "ms" : 2127,
+      "text" : " two",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2139,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2153,
+      "text" : " Plan",
+      "type" : "text"
+    },
+    {
+      "ms" : 2154,
+      "text" : " years,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2255,
+      "text" : " C",
+      "type" : "text"
+    },
+    {
+      "ms" : 2257,
+      "text" : " Plan",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2257,
+      "text" : " costs",
+      "type" : "text"
+    },
+    {
+      "ms" : 2258,
+      "text" : " C",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2258,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 2259,
+      "text" : " costs",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2259,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 2260,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2278,
+      "text" : "399",
+      "type" : "text"
+    },
+    {
+      "ms" : 2311,
+      "text" : " with",
+      "type" : "text"
+    },
+    {
+      "ms" : 2331,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2361,
+      "text" : " phone",
+      "type" : "text"
+    },
+    {
+      "ms" : 2362,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2379,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 2408,
+      "text" : " Plan",
+      "type" : "text"
+    },
+    {
+      "ms" : 2418,
+      "text" : " A",
+      "type" : "text"
+    },
+    {
+      "ms" : 2442,
+      "text" : " costs",
+      "type" : "text"
+    },
+    {
+      "ms" : 2484,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 2492,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 2550,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2551,
+      "text" : "560",
+      "type" : "text"
+    },
+    {
+      "ms" : 2563,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2584,
+      "text" : " If",
+      "type" : "text"
+    },
+    {
+      "ms" : 2586,
+      "text" : " you",
+      "type" : "text"
+    },
+    {
+      "ms" : 2607,
+      "text" : " already",
+      "type" : "text"
+    },
+    {
+      "ms" : 2634,
+      "text" : " own",
+      "type" : "text"
+    },
+    {
+      "ms" : 2657,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2658,
+      "text" : " compatible",
+      "type" : "text"
+    },
+    {
+      "ms" : 2680,
+      "text" : " phone",
+      "type" : "text"
+    },
+    {
+      "ms" : 2740,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2741,
+      "text" : " Plan",
+      "type" : "text"
+    },
+    {
+      "ms" : 2744,
+      "text" : " C",
+      "type" : "text"
+    },
+    {
+      "ms" : 2819,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 2834,
+      "text" : " cheapest",
+      "type" : "text"
+    },
+    {
+      "ms" : 2868,
+      "text" : " at",
+      "type" : "text"
+    },
+    {
+      "ms" : 2894,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 2899,
+      "text" : "600",
+      "type" : "text"
+    },
+    {
+      "ms" : 2905,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 3307,
+      "text" : " $1,399 with the phone, and Plan A costs $1,560. If you already own a compatible phone, Plan C is cheapest at $600.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1932,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9216,
+      "outputTokens" : 52,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "32",
+  "totalMS" : 3307,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9216,
+    "outputTokens" : 52,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "answerText" : "One token at a time.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2597,
+      "text" : "One",
+      "type" : "text"
+    },
+    {
+      "ms" : 2598,
+      "text" : " token",
+      "type" : "text"
+    },
+    {
+      "ms" : 2598,
+      "text" : "One",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2599,
+      "text" : " at",
+      "type" : "text"
+    },
+    {
+      "ms" : 2599,
+      "text" : " token",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2599,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2599,
+      "text" : " at",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2611,
+      "text" : " time",
+      "type" : "text"
+    },
+    {
+      "ms" : 2612,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2612,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2612,
+      "text" : " time.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3153,
+      "raw" : "say(\"A large language model learns patterns by practicing on huge amounts of text, trying to predict what comes next.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3457,
+      "raw" : "canvas(id: \"llm\", title: \"How a language model writes\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4185,
+      "raw" : "card(on: \"llm\", id: \"training\", text: \"**Training:** Guess the next token, compare with the actual one, and adjust. Repeat across lots of text.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4761,
+      "raw" : "say(\"When you ask it something, it splits your prompt into tokens, which can be whole words, pieces of words, or punctuation.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5051,
+      "raw" : "diagram(on: \"llm\", id: \"flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5144,
+      "raw" : "diagram(on: \"llm\", id: \"flow\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5449,
+      "raw" : "diagram(on: \"llm\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T[Tokens] --> A[Attention] --> N[Next token]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5662,
+      "raw" : "diagram(on: \"llm\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T[Tokens] --> A[Attention] --> N[Next token]\n  N -->|Append and repeat| T",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5697,
+      "raw" : "diagram(on: \"llm\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T[Tokens] --> A[Attention] --> N[Next token]\n  N -->|Append and repeat| T\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6313,
+      "raw" : "say(\"Attention helps the model connect relevant parts of the text. If you say the dog dropped its leash, that helps it connect its with the dog.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6829,
+      "raw" : "ring(x: 417, y: 340, w: 92, h: 64, label: \"Attention\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7193,
+      "raw" : "arrow(from: \"llm.flow:Attention\", to: [417, 340])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7737,
+      "raw" : "say(\"The slide says next word, but it's really next token. The model adds one, then uses the updated text to predict another.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 8461,
+      "raw" : "ring(x: 535, y: 340, w: 92, h: 64, label: \"Next token\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 8666,
+      "raw" : "arrow(from: \"llm.flow:Next token\", to: [535, 340])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 9066,
+      "raw" : "say(\"That loop can produce a whole answer, but sounding right isn't the same as being right.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 9655,
+      "raw" : "card(on: \"llm\", id: \"limit\", text: \"**Key limit:** A plausible answer isn’t necessarily a verified one.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9894,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3153,
+  "firstTextMS" : 2597,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9144,
+      "outputTokens" : 362,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "13",
+  "totalMS" : 10032,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9144,
+    "outputTokens" : 362,
+    "reasoningTokens" : 0
+  }
+}
