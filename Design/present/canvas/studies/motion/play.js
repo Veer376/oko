@@ -38,12 +38,19 @@ const MOVES = {
   ],
 };
 const TASKS = [
-  { id: 'moves', name: 'The moves', shows: 'arrive, change, emphasise, leave, draw' },
+  { id: 'moves', name: 'The moves', shows: 'arrive, change, emphasise, leave, draw', ...MOVES },
   { id: '51', name: 'Bubble sort', shows: 'moves and colour, recorded' },
   { id: '26', name: 'Bell curve', shows: 'opacity steps, recorded' },
   { id: '47', name: 'Merge sort', shows: 'a diagram and a card growing, recorded' },
   { id: '21', name: 'Atom', shows: 'a picture arriving, recorded' },
 ];
+
+// The canvas skill's examples, read from the skill itself so the study plays exactly what the model reads:
+//   **Things that move:** ````\nOpener.\n\n```oko … ``` ````  ──►  { id: 'skill-1', opener, statements }
+const skill = await fetch('/Resources/Skills/canvas/SKILL.md').then((r) => (r.ok ? r.text() : '')).catch(() => '');
+for (const [i, m] of [...(skill.split('## Examples')[1] || '').matchAll(/\*\*([^*]+):\*\*\n````\n([^\n]+)\n\n```oko\n([\s\S]*?)```\n````/g)].entries()) {
+  TASKS.push({ id: `skill-${i + 1}`, name: `Skill: ${m[1].toLowerCase()}`, shows: 'an example in the canvas skill', opener: m[2], statements: splitStatements(m[3]) });
+}
 
 const $ = (s) => document.querySelector(s);
 const spec = await fetch('../../spec.json').then((r) => r.json());
@@ -202,8 +209,8 @@ async function showTask(id) {
   task = TASKS.find((x) => x.id === id) || TASKS[0];
   for (const b of document.querySelectorAll('.tasks button')) b.setAttribute('aria-pressed', String(b.dataset.id === task.id));
   let screen = 'desktop';
-  if (task.id === 'moves') {
-    tl = buildTimeline(exampleAnswer(MOVES.opener, MOVES.statements), { lift: liftableBlocks });
+  if (task.statements) {
+    tl = buildTimeline(exampleAnswer(task.opener, task.statements), { lift: liftableBlocks });
   } else {
     const answer = await fetch(`/evals/visual-formats/runs/${RUN}/answers/${task.id}-html-1.json`).then((r) => r.json());
     tl = buildTimeline(answer, { lift: liftableBlocks, seconds: (text) => voice[text]?.seconds });
@@ -221,7 +228,7 @@ async function showTask(id) {
 
 function speak() {
   const line = tl.captionAt(t);
-  const clip = !slow() && task.id !== 'moves' && line && voice[line.text];
+  const clip = !slow() && !task.statements && line && voice[line.text];
   if (!clip) { audio.pause(); speaking = null; return; }
   if (speaking === line) return;
   speaking = line;
@@ -279,3 +286,20 @@ addEventListener('keydown', (e) => {
 addEventListener('resize', () => { if (tl && !playing) frame(); });
 
 await showTask(location.hash.slice(1) || 'moves');
+
+/** The statements of an oko block, one string each, split where the parser would end them. */
+function splitStatements(body) {
+  const out = [];
+  let depth = 0, buf = '', inStr = false, triple = false;
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
+    buf += c;
+    if (triple) { if (body.startsWith('"""', i)) { buf += '""'; i += 2; triple = false; } continue; }
+    if (inStr) { if (c === '\\') { buf += body[++i] ?? ''; } else if (c === '"') inStr = false; continue; }
+    if (body.startsWith('"""', i)) { buf += '""'; i += 2; triple = true; continue; }
+    if (c === '"') { inStr = true; continue; }
+    if (c === '(') depth++;
+    if (c === ')') { depth--; if (depth === 0) { out.push(buf.trim()); buf = ''; } }
+  }
+  return out.filter(Boolean);
+}

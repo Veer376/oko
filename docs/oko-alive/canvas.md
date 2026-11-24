@@ -99,6 +99,24 @@ A colour class on a card, pill or box colours its border and gives it a soft bac
 - **Overflow.** A canvas taller than the screen allows scrolls as a whole. A wide table or a long code line scrolls sideways inside its card. Oko never moves a part the model placed. A part that runs off its canvas or overlaps another is drawn as placed and reported.
 - **Order.** Later parts sit on top of earlier ones.
 
+## The canvas skill
+
+The prompt carries what every answer needs. The [canvas skill](../../Resources/Skills/canvas/SKILL.md) carries the contract for complex visuals: animations and pictures the model draws itself in `html()`. Oko bundles it in the app, and the model sees only its one-line description until it reads the file.
+
+- **When it's read:** only before writing `html()` for an animation or a drawn picture. Cards, charts, diagrams and screen marks never need it. Each read pauses the answer once, and the user hears silence during the pause, so the description says plainly when not to read it.
+- **What it holds:**
+  - how to pick the format;
+  - how to plan beats, one sentence and one change each;
+  - how big a statement can be before the voice waits, from the 51-task run;
+  - how to write the next state and let Oko animate;
+  - how to light and dim;
+  - Oko's classes and colours, sizes, and drawing;
+  - two worked examples.
+- **Checked:**
+  - `check.mjs` parses its examples against the `html` format.
+  - The [motion study](../../Design/present/canvas/studies/motion/) plays them straight from the file.
+- **Later:** the skill's folder can hold more as tests show the need, such as references for other kinds of pictures, the user's preferences or saved pictures.
+
 ## Placement on screen
 
 Oko, not the model, places canvases: in a column beside the window the user is working in, on the side with more room. If neither side has room, the column overlaps that side of the window. Several canvases stack top to bottom in the column; when it's full, a second column goes next to it.

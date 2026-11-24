@@ -7,7 +7,7 @@ The format where a canvas can also hold HTML the model writes. It is the mermaid
 <!-- /swap:build -->
 
 <!-- swap:html -->
-- **HTML:** `html(on,id?,x?,y?,w?,text)`: HTML in `"""`, with inline `<svg>` and `<style>`; no scripts, images, links or forms. Oko styles text, tables, code and SVG text; use its classes `card`, `row`, `col`, `pill`, `muted`, `small`, `mono`, tones `accent`, `success`, `warning`, `danger`, and colours `var(--text)`, `--secondary`, `--line`, `--tint`, `--success`, `--warning`, `--danger`. Start with a small skeleton and grow it per beat with `add(to: "canvas.part", text)`: `to: "canvas.part:#id"` appends inside that element, and an element whose `id` is already shown is replaced. To change what's drawn, add a `<style>` with new rules: a later `add()` always wins, and Oko animates the change (position, size, colour, opacity). Name elements `"canvas.part:#id"`.
+- **HTML:** `html(on,id?,x?,y?,w?,text)`: HTML in `"""`, with inline `<svg>` and `<style>`; no scripts, images, links or forms. Oko gives it its look: classes `card`, `pill`, `box` (a cell or tile), `big`, `row`, `col`, `cols`, `small`, `muted`, `mono`; colours `var(--text)`, `--secondary`, `--line`, fills `--fill`, `--fill-2`, light `--focus` for what the voice is on, `--dim` for what it has passed, kinds `--blue`, `--pink`, `--violet`, `--teal`, meaning `--success`, `--warning`, `--danger` (also as classes). Write no colours, fonts, transitions or animations of your own. Open with a small skeleton (under ~600 characters: a bigger one makes the voice wait) and grow it per beat with `add(to: "canvas.part", text)`: `to: "canvas.part:#id"` appends inside that element, and an element whose `id` is already shown is updated. To change what's drawn, add a `<style>` with new rules: a later `add()` always wins, and Oko animates the change. `remove(at: "canvas.part:#id")` takes an element away. Name elements `"canvas.part:#id"`.
 <!-- /swap:html -->
 
 <!-- swap:more -->
@@ -21,7 +21,7 @@ say("Earth turns; the side facing the Sun has day.")
 canvas(id: "sun", title: "Day and night", w: 360)
 html(on: "sun", id: "pic", text: """
 <svg viewBox="0 0 300 120"><circle cx="50" cy="60" r="24" fill="var(--warning)"/>
-<g id="earth" style="transform-origin:210px 60px"><circle cx="210" cy="60" r="34" fill="var(--tint)" stroke="var(--line)"/><circle id="you" cx="176" cy="60" r="5" fill="var(--text)"/></g></svg>
+<g id="earth" style="transform-origin:210px 60px"><circle cx="210" cy="60" r="34" fill="var(--fill-2)" stroke="var(--line)"/><circle id="you" cx="176" cy="60" r="5" fill="var(--text)"/></g></svg>
 <p id="note" class="small">You face the Sun: day</p>
 """)
 say("Half a turn later you face away, so it's night.")

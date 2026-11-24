@@ -57,6 +57,21 @@ for (const file of existsSync(formatsDir) ? readdirSync(formatsDir).filter((f) =
   console.log(`${file}: ${count} example statements`);
 }
 
+// 2b. The canvas skill's examples are html-format answers too; the model copies them, so they must pass.
+const skillFile = join(root, 'Resources', 'Skills', 'canvas', 'SKILL.md');
+if (existsSync(skillFile)) {
+  let count = 0;
+  for (const body of okoBlocks(readFileSync(skillFile, 'utf8'))) {
+    const parsed = parseBlock(body);
+    if (parsed.error) { failures++; console.log(`✗ canvas skill: block doesn't parse: ${parsed.error.reason} (line ${parsed.error.line})`); continue; }
+    for (const action of parsed.actions) {
+      count++;
+      for (const issue of validate(action, spec, 'html').issues) { failures++; console.log(`✗ canvas skill: ${action.name}(): ${issue.message}`); }
+    }
+  }
+  console.log(`canvas skill: ${count} example statements`);
+}
+
 // 3. Assembled prompts, and off-spec statements in recorded answers.
 const argv = process.argv.slice(2);
 const answers = [];
