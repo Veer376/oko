@@ -2,8 +2,8 @@
 """Prepares and runs the visual formats eval through Oko's own harness.
 
     python3 evals/visual-formats/run.py prepare --name smoke --tasks 04 08 31 --repeats 1
-    python3 evals/visual-formats/run.py run runs/2026-11-24-smoke      (quit your Oko first)
-    python3 evals/visual-formats/run.py status runs/2026-11-24-smoke
+    python3 evals/visual-formats/run.py run runs/<date>-<name>      (quit your Oko first)
+    python3 evals/visual-formats/run.py status runs/<date>-<name>
 
 prepare writes runs/<date>-<name>/:
     run.json     the jobs (task × format × repeat), task details, model, effort and host actions
