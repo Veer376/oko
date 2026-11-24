@@ -153,6 +153,7 @@ def prepare(args: argparse.Namespace) -> Path:
         "tasks": [t["id"] for t in tasks],
         "taskMeta": {t["id"]: t for t in tasks},
         "screens": screens,
+        "bundledSkillsRoot": str(ROOT / "Resources" / "Skills"),
         "hostActions": {fmt: host_actions(fmt) for fmt in formats},
         "jobs": jobs,
     }
