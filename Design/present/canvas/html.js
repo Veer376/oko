@@ -95,9 +95,13 @@ function reachesOut(text) {
 let inertDoc;
 function safeDeclarations(css) {
   if (!reachesOut(css)) return css;
+  // Drop reaching-out declarations before WebKit's CSS parser sees them so image-set()/url()
+  // cannot trigger speculative preconnects even on an inert document.
+  const kept = declarations(css).filter((d) => !reachesOut(d)).join('; ');
+  if (!kept) return '';
   inertDoc ??= document.implementation.createHTMLDocument('');
   const style = inertDoc.createElement('div').style;
-  style.cssText = css;
+  style.cssText = kept;
   for (const prop of [...style]) if (reachesOut(style.getPropertyValue(prop))) style.removeProperty(prop);
   return style.cssText;
 }
