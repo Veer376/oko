@@ -11,6 +11,20 @@ One folder per run, named `<date>-<name>`, written by `run.py prepare` and fille
 | `review.json` | Your verdicts, saved by the viewer |
 | `analysis-prompt.md`, `analysis.md` | When a run is analysed by an agent: the brief it was given, and its report |
 
+## Which prompt each run sent
+
+An answer's file name says its format (`08-mermaid-1.json`), and `prompts/<format>.md` beside it is what that answer was sent. The four Mermaid prompts are byte-identical.
+
+| Run | Answers | Prompt sent |
+| --- | --- | --- |
+| `2026-11-24-all51-html-sol` | 51 `html` | [prompts/html.md](2026-11-24-all51-html-sol/prompts/html.md): Mermaid + `html()` with `add()` by `#id` |
+| `2026-11-24-baseline2-html-vs-mermaid` | 10 `html` | [prompts/html.md](2026-11-24-baseline2-html-vs-mermaid/prompts/html.md): the earlier html, one HTML part only |
+| | 10 `mermaid` | [prompts/mermaid.md](2026-11-24-baseline2-html-vs-mermaid/prompts/mermaid.md) |
+| `2026-11-24-baseline2-sol` | 10 `mermaid` | [prompts/mermaid.md](2026-11-24-baseline2-sol/prompts/mermaid.md) |
+| `2026-11-24-baseline-sol` | 10 `mermaid` | [prompts/mermaid.md](2026-11-24-baseline-sol/prompts/mermaid.md) |
+| `2026-11-24-words-md-vs-html` | 16 `mermaid` | [prompts/mermaid.md](2026-11-24-words-md-vs-html/prompts/mermaid.md) |
+| | 16 `mermaid-html` | [prompts/mermaid-html.md](2026-11-24-words-md-vs-html/prompts/mermaid-html.md): Mermaid with HTML card text (retired) |
+
 ## An answer
 
 ```json
