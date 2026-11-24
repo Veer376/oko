@@ -1,7 +1,7 @@
 # Canvas P6 Prep — Bundled Skill Packaging & Eval Skill Catalog
 
 Date: 2026-11-24
-Branch: `canvas-eng`
+Branch: `canvas-eng` (rebased cleanly onto `visual-formats-canvas` `df1620b8`)
 
 ## What Changed
 
@@ -21,11 +21,15 @@ Branch: `canvas-eng`
 ## Verified
 
 - `xcodegen generate --spec project.yml`: **PASSED**; `Oko.xcodeproj/project.pbxproj` has `lastKnownFileType = folder` for `Resources/Skills` and zero flattened `SKILL.md in Resources` entries (`PBXPROJ_FOLDER_REF_OK`).
+- Built app bundle (`Oko.app`): **PASSED**; `Contents/Resources/Skills/canvas/SKILL.md` is present (`9646` bytes) and `Contents/Resources/SKILL.md` does not exist (`BUNDLE_LAYOUT_OK`).
+- `xcodebuild test`: **7/7 passed, 0 failures**:
+  - `SkillCatalogTests`: **6/6 passed**, including `testBundledCanvasSkillIsPresentInAppBundleAndListedBySkillCatalog` (`0.004s`, confirms `SkillCatalog` discovers `canvas` with `scope == "bundled"`, `enabled == true`, and includes it in `snapshot.prompt`).
+  - `VisualFormatEvalTests/testServeBundledSkillReadAllowsOnlyBundledSkillFiles`: **1/1 passed** (`0.003s`, confirms `read_file` and `exec_command` `"cmd"` reads under `Skills/`, refusing outside paths and shell chaining).
 - `run.py prepare --name tmp-p6-prep-verify --formats html --tasks 04 --repeats 1 --skill both`: **PASSED** (`check.mjs` passed on both `html.md` and `html+skill.md`; `html.md` has no `Skill catalog (data)` line; `html+skill.md` appends the exact `Skill catalog (data):\n[{"description":...,"name":"canvas","path":".../Resources/Skills/canvas/SKILL.md"}]` block; `run.json` records `withSkill: false` vs `true`).
 
 ## Open
 
-- `xcodebuild test` for `OkoTests/SkillCatalogTests` and `OkoTests/VisualFormatEvalTests/testServeBundledSkillReadAllowsOnlyBundledSkillFiles` (and verifying `Contents/Resources/Skills/canvas/SKILL.md` in the built `Oko.app`) could not run in the sandboxed shell because `/Applications/Xcode.app` is outside the sandbox; re-run once `@Local System Gemini` is attached.
+- None; ready for P6 live runs (asking user to confirm scope & quit their running Oko before launching).
 
 ## For design
 
