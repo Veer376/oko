@@ -431,5 +431,58 @@
         ]
       }
     }
+  ],
+  "partialCases": [
+    {
+      "raw": "html(on: \"c\", id: \"p\", text: \"\"\"\n<style>.a{color:red}</style><div id=\"x\">Hi",
+      "expect": {
+        "name": "html",
+        "incompleteArg": "text",
+        "arguments": [
+          { "name": "on", "value": { "string": "c" } },
+          { "name": "id", "value": { "string": "p" } },
+          { "name": "text", "value": { "string": "<style>.a{color:red}</style><div id=\"x\">Hi" } }
+        ]
+      }
+    },
+    {
+      "raw": "card(on: \"c\", id: \"n\", text: \"\"\"\n### Steps\n1. First",
+      "expect": {
+        "name": "card",
+        "incompleteArg": "text",
+        "arguments": [
+          { "name": "on", "value": { "string": "c" } },
+          { "name": "id", "value": { "string": "n" } },
+          { "name": "text", "value": { "string": "### Steps\n1. First" } }
+        ]
+      }
+    },
+    {
+      "raw": "diagram(on: \"c\", id: \"d\", text: \"\"\"\nflowchart LR\n  A --> B",
+      "expect": {
+        "name": "diagram",
+        "incompleteArg": "text",
+        "arguments": [
+          { "name": "on", "value": { "string": "c" } },
+          { "name": "id", "value": { "string": "d" } },
+          { "name": "text", "value": { "string": "flowchart LR\n  A --> B" } }
+        ]
+      }
+    },
+    {
+      "raw": "add(to: \"c.p\", text: \"<p id=\\\"s\\\">Step 2",
+      "expect": {
+        "name": "add",
+        "incompleteArg": "text",
+        "arguments": [
+          { "name": "to", "value": { "string": "c.p" } },
+          { "name": "text", "value": { "string": "<p id=\"s\">Step 2" } }
+        ]
+      }
+    },
+    {
+      "raw": "say(\"Already done.\")",
+      "expect": null
+    }
   ]
 }

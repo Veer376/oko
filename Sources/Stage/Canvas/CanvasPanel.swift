@@ -26,7 +26,7 @@ final class CanvasPanel: NSPanel {
     private var canvases: [CGRect] = []
     private var monitors: [Any] = []
 
-    init(webView: WKWebView, passThrough: PassThrough = .transparentPixels) {
+    init(webView: WKWebView, passThrough: PassThrough = .outsideCanvases) {
         self.webView = webView
         self.passThrough = passThrough
         super.init(contentRect: NSRect(x: 0, y: 0, width: 480, height: 400),
@@ -46,8 +46,8 @@ final class CanvasPanel: NSPanel {
         if passThrough == .outsideCanvases {
             ignoresMouseEvents = true
             let follow: (NSEvent) -> Void = { [weak self] _ in MainActor.assumeIsolated { self?.followPointer() } }
-            if let global = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: follow) { monitors.append(global) }
-            if let local = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: { follow($0); return $0 }) { monitors.append(local) }
+            if let global = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged, .scrollWheel], handler: follow) { monitors.append(global) }
+            if let local = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged, .scrollWheel], handler: { follow($0); return $0 }) { monitors.append(local) }
         }
     }
 
@@ -55,6 +55,29 @@ final class CanvasPanel: NSPanel {
     func place(topLeft: CGPoint, size: CGSize) {
         setFrame(NSRect(x: topLeft.x, y: topLeft.y - size.height, width: size.width, height: size.height), display: true)
         followPointer()
+    }
+
+    /// Computes top-left placement beside `workWindow` on the side with more room inside `visibleFrame`.
+    /// Overlaps that side if neither side has enough room (`docs/oko-alive/canvas.md`).
+    static func columnTopLeft(size: CGSize, beside workWindow: CGRect?, in visibleFrame: CGRect, margin: CGFloat = 12) -> CGPoint {
+        let clampedW = min(size.width, visibleFrame.width)
+        let topY = visibleFrame.maxY - margin
+        guard let workWindow else {
+            return CGPoint(x: visibleFrame.maxX - clampedW - margin, y: topY)
+        }
+        let roomRight = visibleFrame.maxX - workWindow.maxX
+        let roomLeft = workWindow.minX - visibleFrame.minX
+        let x: CGFloat
+        if roomRight >= roomLeft {
+            // Prefer right of the work window; if not enough room, overlap right edge of visible frame.
+            let candidate = workWindow.maxX + margin
+            x = min(candidate, visibleFrame.maxX - clampedW - margin)
+        } else {
+            // Prefer left of the work window; if not enough room, overlap left edge of visible frame.
+            let candidate = workWindow.minX - clampedW - margin
+            x = max(candidate, visibleFrame.minX + margin)
+        }
+        return CGPoint(x: max(visibleFrame.minX, min(x, visibleFrame.maxX - clampedW)), y: topY)
     }
 
     /// The canvases' rects in page points, from the latest layout report.

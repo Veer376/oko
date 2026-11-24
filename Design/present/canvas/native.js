@@ -49,6 +49,12 @@ class NativeStage extends Stage {
       build(key, chunks, container, () => (this.settle === 'render' ? onSettle() : this.report()));
   }
 
+  /** Sets data-canvas-style on the stage root ('paper' or 'glass-paper'; removed for default glass). */
+  setStyle(style) {
+    if (style === 'paper' || style === 'glass-paper') this.root.dataset.canvasStyle = style;
+    else delete this.root.dataset.canvasStyle;
+  }
+
   render(options) {
     this.seq++;
     super.render(options);
@@ -114,15 +120,21 @@ let stage = null;
 
 globalThis.okoCanvas = {
   /** Draws into the page body; resolves once fonts, Markdown and math are in. */
-  async start({ spec, format = 'canvas', theme = 'light', maxHeight = Infinity, settle = 'measure' }) {
+  async start({ spec, format = 'canvas', theme = 'light', style = 'glass', maxHeight = Infinity, settle = 'measure' }) {
     document.addEventListener('securitypolicyviolation', (e) => post({ type: 'blocked', uri: e.blockedURI, directive: e.effectiveDirective }), true);
     stage = new NativeStage(document.body, { spec, format });
     stage.setTheme(theme);
+    stage.setStyle(style);
     stage.maxHeight = maxHeight;
     stage.settle = settle;
     const [, libraries] = await Promise.all([fontsReady(), ready()]);
     post({ type: 'ready', ...libraries });
     return libraries;
+  },
+
+  /** Updates open canvases immediately when the user changes Canvas style in Settings. */
+  setStyle(style) {
+    stage?.setStyle(style);
   },
 
   /** One statement; returns its issues and how long it took to apply and render. */

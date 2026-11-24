@@ -1,0 +1,21 @@
+{
+  "id": "53",
+  "title": "TCP three-way handshake, animated",
+  "say": "Walk me through the TCP three-way handshake visually.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "connections"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "Client and Server nodes with state badges (CLOSED / LISTEN). Three animated add() beats slide a labeled packet across the channel in place: SYN (Client -> Server), SYN-ACK (Server -> Client), and ACK (Client -> Server), updating each side's state badge to ESTABLISHED.",
+  "point_at": [
+    "the packet in flight",
+    "the state badges transitioning to ESTABLISHED"
+  ],
+  "used_in": [
+    "draft-animation"
+  ],
+  "how_often": null
+}

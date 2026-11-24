@@ -83,6 +83,8 @@ struct AgentTurnOutput {
                     open[id]!.callCountsByBlock[blockPosition] = callIndex + 1
                     events.append(blockEvent(.init(body: rawCall, closed: false), id: id,
                         phase: phase, position: blockPosition, stage: .call(index: callIndex)))
+                case .partialCall:
+                    break
                 case .block(let block):
                     events.append(blockEvent(block, id: id, phase: phase,
                         position: open[id]!.finishedBlocks, stage: .finished))

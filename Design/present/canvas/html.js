@@ -92,9 +92,11 @@ function reachesOut(text) {
 }
 
 /** A style attribute without the declarations that reach outside the part; unchanged when none do. */
+let inertDoc;
 function safeDeclarations(css) {
   if (!reachesOut(css)) return css;
-  const style = document.createElement('div').style;
+  inertDoc ??= document.implementation.createHTMLDocument('');
+  const style = inertDoc.createElement('div').style;
   style.cssText = css;
   for (const prop of [...style]) if (reachesOut(style.getPropertyValue(prop))) style.removeProperty(prop);
   return style.cssText;
@@ -160,6 +162,24 @@ function declarations(text) {
 
 const sameChunk = (a, b) => a.text === b.text && a.into === b.into;
 
+/**
+ * Declares cascade layers so base < c0 for normal rules, while for !important rules (every later
+ * add() chunk c1..cN), higher chunk indices sit earlier in the layer list and therefore always
+ * beat earlier chunks regardless of selector specificity.
+ */
+function layerOrderDeclaration(maxChunkIndex) {
+  const order = ['base'];
+  for (let k = maxChunkIndex; k >= 1; k--) order.push(`c${k}`);
+  order.push('c0');
+  return `@layer ${order.join(', ')};`;
+}
+
+/** Wraps a sanitized stylesheet in a named cascade layer so later add() chunks always win. */
+function wrapLayer(name, css) {
+  if (!css || !css.trim()) return css;
+  return `@layer ${name} {\n${css}\n}`;
+}
+
 export class HtmlParts {
   constructor() {
     this.cache = new Map();
@@ -177,8 +197,13 @@ export class HtmlParts {
       container.append(kept.node);
       kept.onSettle = onSettle;
       void kept.node.offsetHeight; // settle the current style first, so the new rules transition from it
+      const maxIdx = Math.max(kept.maxChunkIndex, chunks.length - 1);
+      if (maxIdx > kept.maxChunkIndex) {
+        kept.maxChunkIndex = maxIdx;
+        kept.layersEl.textContent = layerOrderDeclaration(maxIdx);
+      }
       chunks.slice(kept.chunks.length).forEach((chunk, i) => {
-        if (!append(kept.shadow, chunk, kept.chunks.length + i > 0)) kept.missing.push(chunk);
+        if (!append(kept.shadow, chunk, kept.chunks.length + i)) kept.missing.push(chunk);
       });
       kept.chunks = [...chunks];
       return { node: kept.node, missing: kept.missing };
@@ -186,26 +211,52 @@ export class HtmlParts {
     const node = document.createElement('div');
     container.append(node);
     const shadow = node.attachShadow({ mode: 'open' });
-    shadow.innerHTML = `<style>${HTML_PART_BASE}</style>`;
-    const entry = { node, shadow, chunks: [...chunks], missing: [], onSettle };
+    const maxChunkIndex = Math.max(0, chunks.length - 1);
+    const layersEl = document.createElement('style');
+    layersEl.setAttribute('data-oko-layers', '');
+    layersEl.textContent = layerOrderDeclaration(maxChunkIndex);
+    const baseEl = document.createElement('style');
+    baseEl.textContent = wrapLayer('base', HTML_PART_BASE);
+    shadow.append(layersEl, baseEl);
+    const entry = { node, shadow, layersEl, maxChunkIndex, chunks: [...chunks], missing: [], onSettle };
     shadow.addEventListener('transitionend', () => entry.onSettle?.());
-    chunks.forEach((chunk, i) => { if (!append(shadow, chunk, i > 0)) entry.missing.push(chunk); });
+    chunks.forEach((chunk, i) => { if (!append(shadow, chunk, i)) entry.missing.push(chunk); });
     this.cache.set(key, entry);
     return { node, missing: entry.missing };
   }
 }
 
 /**
- * Appends one chunk: a top-level element whose id is already shown takes that element's place, and
- * the rest goes inside `into` (an element id) or at the end of the part. Returns false when `into`
- * isn't shown; the chunk is then appended at the end.
+ * Appends one chunk: any element (top-level or nested) whose id is already shown takes that
+ * element's place in-place, pruning any plain wrapper left empty; the rest goes inside `into`
+ * (an element id) or at the end of the part. Returns false when `into` isn't shown; the chunk is
+ * then appended at the end.
  */
-function append(shadow, { text, into }, later) {
+function append(shadow, { text, into }, chunkIndex) {
   const frag = sanitizeFragment(text);
-  if (later) frag.querySelectorAll('style').forEach((s) => { s.textContent = importantCss(s.textContent); });
+  const layerName = `c${chunkIndex}`;
+  frag.querySelectorAll('style').forEach((s) => {
+    const body = chunkIndex > 0 ? importantCss(s.textContent) : s.textContent;
+    s.textContent = wrapLayer(layerName, body);
+  });
+  // First replace top-level matching ids so entire subtrees move cleanly.
   for (const e of [...frag.children]) {
     const shown = e.id && shadow.getElementById(e.id);
     if (shown) shown.replaceWith(e);
+  }
+  // Then replace any nested element whose id is already shown in the shadow root.
+  for (const d of [...frag.querySelectorAll('[id]')]) {
+    if (!frag.contains(d)) continue;
+    const shown = d.id && shadow.getElementById(d.id);
+    if (!shown) continue;
+    let parent = d.parentElement;
+    shown.replaceWith(d);
+    while (parent && frag.contains(parent) && !parent.id && parent.attributes.length === 0
+           && parent.children.length === 0 && !parent.textContent.trim()) {
+      const next = parent.parentElement;
+      parent.remove();
+      parent = next;
+    }
   }
   const target = into ? shadow.getElementById(into) : null;
   (target || shadow).append(frag);

@@ -141,6 +141,11 @@ struct SettingsView: View {
                         ForEach(AppAppearance.allCases) { Text($0.title).tag($0) }
                     }
                 }
+                row("Canvas style") {
+                    choiceMenu("Canvas style", title: coordinator.canvasStyle.title, selection: $coordinator.canvasStyle) {
+                        ForEach(CanvasStyle.allCases) { Text($0.title).tag($0) }
+                    }
+                }
                 row("Gradient audio bars") {
                     Toggle("Gradient audio bars", isOn: $coordinator.gradientAudioBars)
                         .labelsHidden().toggleStyle(.switch).controlSize(.small)

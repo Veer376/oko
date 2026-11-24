@@ -72,6 +72,11 @@ struct OkoActionArgument: Equatable, Sendable {
 struct OkoAction: Equatable, Sendable {
     var name: String
     var arguments: [OkoActionArgument]
+    var rawText: String = ""
+
+    static func == (lhs: OkoAction, rhs: OkoAction) -> Bool {
+        lhs.name == rhs.name && lhs.arguments == rhs.arguments
+    }
 
     var kind: OkoActionKind? { OkoActionKind(rawValue: name) }
 
@@ -84,6 +89,13 @@ struct OkoAction: Equatable, Sendable {
         }
         return nil
     }
+}
+
+/// One in-flight (incomplete) action call whose final string or triple-quoted argument is still streaming.
+struct OkoPartialAction: Equatable, Sendable {
+    var name: String
+    var arguments: [OkoActionArgument]
+    var incompleteArgument: String?
 }
 
 enum OkoActionParseError: Error, Equatable, Sendable {
@@ -117,8 +129,55 @@ enum OkoActionParser {
         return .success(actions)
     }
 
+    /// Parses an in-flight statement whose final string or triple-quoted argument is still streaming.
+    /// Matches `parsePartialStatement` in `Design/present/canvas/spec.js`.
+    static func parsePartial(_ raw: String) -> OkoPartialAction? {
+        if case .success = parse(raw) { return nil }
+        var cursor = Cursor(raw)
+        cursor.skipWhitespaceAndComments()
+        guard let name = cursor.readIdentifier(), !name.isEmpty else { return nil }
+        cursor.skipInlineWhitespace()
+        guard cursor.consume("(") else { return nil }
+
+        var args: [OkoActionArgument] = []
+        while true {
+            cursor.skipWhitespaceAndComments()
+            if cursor.isAtEnd || cursor.consume(")") { return nil }
+            let saved = cursor
+            var argName: String?
+            if let ident = cursor.readIdentifier() {
+                cursor.skipInlineWhitespace()
+                if cursor.consume(":") {
+                    argName = ident
+                    cursor.skipWhitespaceAndComments()
+                } else {
+                    cursor = saved
+                }
+            }
+            if cursor.isAtEnd { return nil }
+            let beforeValue = cursor
+            if let value = cursor.readValue() {
+                args.append(.init(name: argName, value: value))
+                cursor.skipWhitespaceAndComments()
+                if cursor.isAtEnd {
+                    return OkoPartialAction(name: name, arguments: args, incompleteArgument: nil)
+                }
+                if cursor.consume(")") { return nil }
+                guard cursor.consume(",") else { return nil }
+                continue
+            }
+            cursor = beforeValue
+            if let partialString = cursor.readPartialStringToEnd() {
+                args.append(.init(name: argName, value: .string(partialString)))
+                return OkoPartialAction(name: name, arguments: args, incompleteArgument: argName)
+            }
+            return nil
+        }
+    }
+
     private static func parseAction(_ cursor: inout Cursor) -> Result<OkoAction, OkoActionParseError> {
         let startLine = cursor.line
+        let startOffset = cursor.offset
         guard let name = cursor.readIdentifier(), !name.isEmpty else {
             return .failure(.invalidSyntax(line: startLine, reason: "Expected function name"))
         }
@@ -156,6 +215,7 @@ enum OkoActionParser {
                 if cursor.consume(")") { break }
             }
         }
+        let endOffset = cursor.offset
 
         cursor.skipInlineWhitespace()
         _ = cursor.consume(";")
@@ -163,7 +223,8 @@ enum OkoActionParser {
         if !cursor.isAtEnd && !cursor.isAtLineEndOrComment {
             return .failure(.invalidSyntax(line: cursor.line, reason: "Unexpected trailing characters"))
         }
-        return .success(.init(name: name, arguments: args))
+        let raw = cursor.slice(from: startOffset, to: endOffset)
+        return .success(.init(name: name, arguments: args, rawText: raw))
     }
 
     private struct Cursor {
@@ -172,7 +233,13 @@ enum OkoActionParser {
         private(set) var line = 1
 
         init(_ text: String) { self.scalars = Array(text.unicodeScalars) }
+        var offset: Int { index }
         var isAtEnd: Bool { index >= scalars.count }
+        func slice(from start: Int, to end: Int) -> String {
+            let clampedStart = max(0, min(start, scalars.count))
+            let clampedEnd = max(clampedStart, min(end, scalars.count))
+            return String(String.UnicodeScalarView(scalars[clampedStart..<clampedEnd]))
+        }
         private var current: Unicode.Scalar? { isAtEnd ? nil : scalars[index] }
         private func peek(_ offset: Int) -> Unicode.Scalar? {
             let target = index + offset
@@ -298,6 +365,38 @@ enum OkoActionParser {
                 out.append(s)
             }
             return nil
+        }
+
+        mutating func readPartialStringToEnd() -> String? {
+            guard current == "\"" else { return nil }
+            if peek(1) == "\"" && peek(2) == "\"" {
+                index += 3
+                if current == "\r" && peek(1) == "\n" {
+                    index += 2
+                } else if current == "\n" {
+                    index += 1
+                }
+                return String(String.UnicodeScalarView(scalars[index...]))
+            }
+            index += 1
+            var out = String.UnicodeScalarView()
+            while let s = current {
+                index += 1
+                if s == "\\" {
+                    guard let escaped = current else { break }
+                    index += 1
+                    switch escaped {
+                    case "\"": out.append("\"")
+                    case "\\": out.append("\\")
+                    case "n": out.append("\n")
+                    case "t": out.append("\t")
+                    default: out.append(escaped)
+                    }
+                } else {
+                    out.append(s)
+                }
+            }
+            return String(out)
         }
 
         private mutating func readString() -> String? {

@@ -1,0 +1,21 @@
+{
+  "id": "56",
+  "title": "Why Earth has seasons, animated",
+  "say": "Animate how Earth's tilt causes the seasons as it orbits the Sun.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "picture"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A single SVG/HTML orbital diagram with the Sun at center and Earth tilted at a fixed 23.5 degrees. Four add() beats move Earth around the orbit (June, September, December, March) while keeping the axis tilt direction constant, updating the season label and highlighting which hemisphere tilts toward the Sun.",
+  "point_at": [
+    "the constant 23.5 degree axis tilt",
+    "northern hemisphere leaning toward vs away from the Sun"
+  ],
+  "used_in": [
+    "draft-animation"
+  ],
+  "how_often": null
+}

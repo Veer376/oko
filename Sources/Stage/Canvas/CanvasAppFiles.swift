@@ -19,9 +19,13 @@ final class CanvasAppFiles: NSObject, WKURLSchemeHandler {
         let served: Bool
     }
 
+    private enum Source {
+        case bundle(URL)
+        case repository(repo: URL, build: URL)
+    }
+
     private(set) var requests: [Request] = []
-    private let repository: URL
-    private let build: URL
+    private let source: Source
     private let policy: String?
 
     private static let pageFiles: Set<String> = [
@@ -31,22 +35,41 @@ final class CanvasAppFiles: NSObject, WKURLSchemeHandler {
         "Geist-Regular.ttf", "Geist-Medium.ttf", "Geist-SemiBold.ttf", "GeistMono-Regular.ttf",
     ]
 
-    /// `policy` is sent as the page's Content-Security-Policy header; nil sends none.
+    /// Production initializer: serves from the app bundle's `CanvasWeb` resource directory.
+    init(bundle: URL, policy: String? = CanvasWebView.policy) {
+        self.source = .bundle(bundle)
+        self.policy = policy
+    }
+
+    /// Repository/proof initializer: `policy` is sent as the page's Content-Security-Policy header; nil sends none.
     init(repository: URL, build: URL, policy: String?) {
-        self.repository = repository
-        self.build = build
+        self.source = .repository(repo: repository, build: build)
         self.policy = policy
     }
 
     func file(for url: URL) -> URL? {
         guard url.scheme == Self.scheme, url.host == "app", !url.path.contains("..") else { return nil }
         let path = url.path
-        if Self.pageFiles.contains(path) { return repository.appendingPathComponent(String(path.dropFirst())) }
-        if path.hasPrefix("/Website/assets/fonts/"), Self.fonts.contains(url.lastPathComponent) {
-            return repository.appendingPathComponent("Packages/Island/Sources/IslandUI/Resources/\(url.lastPathComponent)")
+        switch source {
+        case .bundle(let root):
+            if Self.pageFiles.contains(path) {
+                return root.appendingPathComponent(url.lastPathComponent)
+            }
+            if path.hasPrefix("/Website/assets/fonts/"), Self.fonts.contains(url.lastPathComponent) {
+                return root.appendingPathComponent("fonts/\(url.lastPathComponent)")
+            }
+            if path.hasPrefix("/vendor/katex/") {
+                return root.appendingPathComponent(String(path.dropFirst()))
+            }
+            return nil
+        case .repository(let repository, let build):
+            if Self.pageFiles.contains(path) { return repository.appendingPathComponent(String(path.dropFirst())) }
+            if path.hasPrefix("/Website/assets/fonts/"), Self.fonts.contains(url.lastPathComponent) {
+                return repository.appendingPathComponent("Packages/Island/Sources/IslandUI/Resources/\(url.lastPathComponent)")
+            }
+            if path.hasPrefix("/vendor/katex/") { return build.appendingPathComponent(String(path.dropFirst())) }
+            return nil
         }
-        if path.hasPrefix("/vendor/katex/") { return build.appendingPathComponent(String(path.dropFirst())) }
-        return nil
     }
 
     func webView(_ webView: WKWebView, start urlSchemeTask: any WKURLSchemeTask) {

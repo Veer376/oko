@@ -13,7 +13,7 @@
 //
 // Coordinates: the screen is 0–1000 on both axes; a canvas is points from the top-left of its body.
 // Every size here is in stage pixels, which are points at product size.
-import { check, parseName } from './spec.js';
+import { check, parseName, parsePartialStatement, safeStreamingHtmlPrefix, validate } from './spec.js';
 import { renderMarkdown, escapeHtml } from './markdown.js';
 import { diagramSvg } from './diagram.js';
 import { HtmlParts, sanitizeHtml } from './html.js';
@@ -194,6 +194,40 @@ export class Stage {
     return c;
   }
 
+  /**
+   * Progressively renders an in-flight streaming statement (html, card, diagram, add) before
+   * its closing `)` arrives. Safe prefixes never flash raw CSS or incomplete HTML/Mermaid errors.
+   */
+  applyPartial(raw, meta = {}) {
+    const parsed = parsePartialStatement(raw);
+    if (!parsed.partial) return { applied: false };
+    const v = validate(parsed.partial, this.spec, this.format);
+    if (v.skip || !v.call) return { applied: false };
+    const { name, args } = v.call;
+    const item = { name, args, raw, beat: meta.beat ?? 0, fresh: false, streaming: true, index: meta.index, order: this.order };
+    if (name === 'card') {
+      let text = String(args.text || '');
+      const fences = (text.match(/```/g) || []).length;
+      if (fences % 2 === 1) text += '\n```';
+      this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: 'card', text, chunks: [{ text, index: item.index }] });
+      return { applied: true, kind: 'card' };
+    }
+    if (name === 'html') {
+      const safe = safeStreamingHtmlPrefix(args.text);
+      if (!safe) return { applied: false };
+      this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: 'html', text: safe, chunks: [{ text: safe, index: item.index }] });
+      return { applied: true, kind: 'html' };
+    }
+    if (name === 'diagram') {
+      const lines = String(args.text || '').split('\n').filter((l) => l.trim());
+      if (lines.length < 2) return { applied: false };
+      const safe = lines.slice(0, -1).join('\n');
+      this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: 'diagram', text: safe, chunks: [{ text: safe, index: item.index }] });
+      return { applied: true, kind: 'diagram' };
+    }
+    return { applied: false };
+  }
+
   /** Applies one statement. Returns the check result so callers can list issues per statement. */
   apply(raw, meta = {}) {
     const result = check(raw, this.spec, this.format);
@@ -357,7 +391,7 @@ export class Stage {
     const a = p.args;
     let node;
     if (p.kind === 'html') {
-      const built = this.htmlParts.build(`${c.id}.${a.id ?? `#${p.index}`}`, p.chunks, c.content, () => this.redrawSoon());
+      const built = this.htmlParts.build(`${c.id}.${a.id ?? `#${p.index}`}`, p.chunks, c.content, () => this.settleSoon());
       node = built.node;
       for (const m of built.missing) this.layoutIssues.push({ index: m.index, message: `add(): no element "#${m.into}" in ${c.id}.${a.id ?? 'html'}, so it went at the end` });
     } else {
@@ -635,6 +669,32 @@ export class Stage {
     const scale = this.root.getBoundingClientRect().width / SCREEN.w || 1;
     const nb = node.getBoundingClientRect(), bb = shape.getBoundingClientRect();
     return { x: (bb.left - nb.left) / scale, y: (bb.top - nb.top) / scale, w: bb.width / scale, h: bb.height / scale };
+  }
+
+  /** Re-measures parts and redraws ink once an HTML transition settles, without rebuilding DOM nodes. */
+  settleSoon() {
+    if (this.settleQueued) return;
+    this.settleQueued = true;
+    requestAnimationFrame(() => {
+      this.settleQueued = false;
+      if (!this.lastRender) return;
+      for (const c of this.canvases.values()) {
+        if (!c.content || !c.rects) continue;
+        let maxY = MARGIN;
+        for (const p of c.rects.values()) {
+          if (!p.node) continue;
+          const r = this.rectIn(c.content, p.node);
+          p.rect = r;
+          maxY = Math.max(maxY, r.y + r.h);
+        }
+        c.bodyH = Math.ceil(maxY + MARGIN);
+        if (c.content) c.content.style.minHeight = `${c.bodyH}px`;
+      }
+      this.placeCanvases();
+      for (const c of this.canvases.values()) this.drawCanvasDrawings(c);
+      this.drawInk();
+      this.onRedraw?.();
+    });
   }
 
   /** Re-renders once a diagram finishes drawing, then tells the page (its issues may have changed). */
