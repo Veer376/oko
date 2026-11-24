@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas directions</title>
+<link rel="stylesheet" href="/Design/oko.css">
+<link rel="stylesheet" href="../../canvas.css">
+<link rel="stylesheet" href="./directions.css">
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; background: #F3F2EE; color: #141414; font: 14px/1.5 var(--oko-font); }
+  header.page { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; padding: 12px 24px; background: rgb(243 242 238 / 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid #DDDCD6; }
+  header.page h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  .tasks { display: flex; gap: 4px; }
+  .tasks button, .play { font: inherit; font-size: 13px; padding: 4px 11px; border-radius: 8px; border: 1px solid #CFCEC8; background: #fff; color: inherit; cursor: pointer; }
+  .tasks button[aria-pressed="true"] { background: #0B0B0C; color: #F4F3EE; border-color: #0B0B0C; }
+  .play { min-width: 64px; }
+  .clock { font: 12px var(--oko-font-mono); color: #5E5D59; }
+  .caption { flex-basis: 100%; min-height: 21px; color: #5E5D59; font-style: italic; }
+  main { padding: 16px 24px 64px; }
+  .columns, .row { display: grid; grid-template-columns: 180px 1fr 1fr; gap: 16px; }
+  .columns { margin: 0 0 6px; color: #5E5D59; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .row { margin: 0 0 22px; align-items: start; }
+  .about h2 { margin: 2px 0 4px; font-size: 15px; font-weight: 600; }
+  .about p { margin: 0; color: #5E5D59; font-size: 13px; }
+  .frame { position: relative; overflow: hidden; border-radius: 10px; box-shadow: 0 0 0 1px #DDDCD6; }
+  @media (max-width: 900px) { .columns { display: none; } .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Canvas directions</h1>
+  <div class="tasks" id="tasks"></div>
+  <button class="play" id="play">Play</button>
+  <span class="clock" id="clock"></span>
+  <div class="caption" id="caption"></div>
+</header>
+<main>
+  <div class="columns"><span></span><span>Your Mac in light mode</span><span>Your Mac in dark mode</span></div>
+  <div id="rows"></div>
+</main>
+<script type="module" src="./directions.js"></script>
+</body>
+</html>

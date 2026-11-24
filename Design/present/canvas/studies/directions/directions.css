@@ -1,0 +1,216 @@
+/* Three directions for the canvas signature. Each is a complete token set and a few material rules
+   over the real renderer (../../canvas.css), so whichever is chosen becomes canvas.css directly.
+
+     .oko-stage[data-direction="notch" | "paper" | "glass"]   which direction
+       .oko-canvases[data-oko-theme="light" | "dark"]          the appearance (Notch is always dark)
+
+   Mermaid diagrams follow the same tokens through CSS (the --dir-* variables), so a theme or
+   direction change never needs a redraw. Screen marks keep the pen in every direction. */
+
+/* ── Shared: Mermaid drawn from the tokens ────────────────────────────── */
+
+.oko-stage[data-direction] .oko-diagram :is(.node rect, .node path, .node polygon, .node circle, .node ellipse, rect.actor, .note, .labelBox, .cluster rect) {
+  fill: var(--dir-node-fill) !important;
+  stroke: var(--dir-node-stroke) !important;
+  stroke-width: 1px !important;
+}
+.oko-stage[data-direction] .oko-diagram .node rect { rx: var(--dir-node-radius); ry: var(--dir-node-radius); }
+.oko-stage[data-direction] .oko-diagram :is(.nodeLabel, .label, .edgeLabel, .messageText, .noteText, .labelText, .loopText, text.actor, text.actor tspan) {
+  color: var(--oko-text) !important;
+  fill: var(--oko-text) !important;
+}
+.oko-stage[data-direction] .oko-diagram :is(.edgeLabel, .edgeLabel p, .labelBkg) { color: var(--oko-secondary) !important; background-color: var(--dir-label-bg) !important; }
+.oko-stage[data-direction] .oko-diagram .edgeLabel rect { fill: var(--dir-label-bg) !important; }
+.oko-stage[data-direction] .oko-diagram :is(.flowchart-link, .messageLine0, .messageLine1, .actor-line, .loopLine) {
+  stroke: var(--dir-edge) !important;
+  stroke-width: var(--dir-edge-width) !important;
+}
+.oko-stage[data-direction] .oko-diagram :is(.marker, marker path, .arrowheadPath) { fill: var(--dir-edge) !important; stroke: var(--dir-edge) !important; }
+
+/* Lines and arrows drawn on a canvas, and chart bars, take the direction's weights. */
+.oko-stage[data-direction] .oko-draw :is(.oko-path, .oko-head) { stroke: var(--dir-edge); stroke-width: var(--dir-edge-width); }
+.oko-stage[data-direction] .oko-chart rect.oko-series-0 { fill: var(--dir-bar); rx: var(--dir-bar-radius); }
+.oko-stage[data-direction] .oko-bar { border-bottom: 0; justify-content: flex-start; }
+.oko-stage[data-direction] .oko-canvas-title { margin-right: auto; }
+/* Controls reveal themselves on hover. */
+.oko-stage[data-direction] .oko-canvas-controls { opacity: 0; transition: opacity 160ms ease; }
+.oko-stage[data-direction] .oko-canvas:hover .oko-canvas-controls { opacity: 1; }
+
+/* ── Notch: part of Oko's dark body, in every appearance ──────────────── */
+
+.oko-stage[data-direction="notch"] .oko-canvases {
+  color-scheme: dark;
+  --dir-ink: 244 243 238;
+  --oko-text: #F4F3EE;
+  --oko-secondary: rgb(var(--dir-ink) / 0.6);
+  --oko-faint: rgb(var(--dir-ink) / 0.32);
+  --oko-border: rgb(var(--dir-ink) / 0.13);
+  --oko-line: rgb(var(--dir-ink) / 0.09);
+  --oko-tint: rgb(var(--dir-ink) / 0.075);
+  --oko-surface: #0B0B0C;
+  --oko-accent: #F4F3EE;
+  --oko-success: #71D69A;
+  --oko-warning: #F2B25C;
+  --oko-error: #FF6A6A;
+  --dir-node-fill: rgb(var(--dir-ink) / 0.075);
+  --dir-node-stroke: rgb(var(--dir-ink) / 0.13);
+  --dir-node-radius: 9px;
+  --dir-edge: rgb(var(--dir-ink) / 0.5);
+  --dir-edge-width: 1.25px;
+  --dir-label-bg: #0B0B0C;
+  --dir-bar: rgb(var(--dir-ink) / 0.34);
+  --dir-bar-radius: 3px;
+}
+.oko-stage[data-direction="notch"] .oko-canvas {
+  background: rgb(8 8 9 / 0.9);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  backdrop-filter: blur(24px) saturate(1.3);
+  border: 0.5px solid rgb(var(--dir-ink) / 0.14);
+  border-radius: 20px;
+  box-shadow: 0 30px 70px -24px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.22);
+}
+.oko-stage[data-direction="notch"] .oko-bar { height: 38px; padding: 0 14px 0 16px; font-size: 12px; font-weight: 500; letter-spacing: 0.01em; color: var(--oko-secondary); }
+/* The eyes, the only signature mark: two small ink pills before the title. */
+.oko-stage[data-direction="notch"] .oko-bar::before {
+  content: "";
+  flex: none;
+  width: 3.5px;
+  height: 8.5px;
+  margin-right: 13px;
+  border-radius: 2px;
+  background: var(--oko-text);
+  box-shadow: 6.5px 0 0 var(--oko-text);
+}
+.oko-stage[data-direction="notch"] .oko-card { background: var(--oko-tint); border-color: transparent; border-radius: 12px; }
+.oko-stage[data-direction="notch"] .oko-card.is-outline { background: transparent; border-color: var(--oko-border); }
+
+/* ── Paper: a quiet sheet beside your work, following the appearance ──── */
+
+.oko-stage[data-direction="paper"] .oko-canvases[data-oko-theme="light"] {
+  color-scheme: light;
+  --oko-text: #0B0B0C;
+  --oko-secondary: #5E5D59;
+  --oko-faint: #8A8984;
+  --oko-border: #DCDBD5;
+  --oko-line: #E9E8E2;
+  --oko-tint: #F3F2ED;
+  --oko-surface: #FBFAF7;
+  --oko-accent: #0B0B0C;
+  --oko-success: #247246;
+  --oko-warning: #A3630C;
+  --oko-error: #BE3441;
+  --dir-node-fill: #FBFAF7;
+  --dir-node-stroke: #CFCEC8;
+  --dir-label-bg: #FBFAF7;
+  --dir-edge: #6E6D68;
+  --dir-bar: #0B0B0C;
+}
+.oko-stage[data-direction="paper"] .oko-canvases[data-oko-theme="dark"] {
+  color-scheme: dark;
+  --oko-text: #F4F3EE;
+  --oko-secondary: #ABAAA7;
+  --oko-faint: #7E7D79;
+  --oko-border: #2E2E2C;
+  --oko-line: #222221;
+  --oko-tint: #19191A;
+  --oko-surface: #111112;
+  --oko-accent: #F4F3EE;
+  --oko-success: #71D69A;
+  --oko-warning: #F2B25C;
+  --oko-error: #FF6A6A;
+  --dir-node-fill: #111112;
+  --dir-node-stroke: #3A3A38;
+  --dir-label-bg: #111112;
+  --dir-edge: #8F8E89;
+  --dir-bar: #F4F3EE;
+}
+.oko-stage[data-direction="paper"] .oko-canvases { --dir-node-radius: 5px; --dir-edge-width: 1px; --dir-bar-radius: 1px; }
+.oko-stage[data-direction="paper"] .oko-canvas {
+  background: var(--oko-surface);
+  border: 0.5px solid var(--oko-border);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.24), 0 1px 3px rgb(0 0 0 / 0.06);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.oko-stage[data-direction="paper"] .oko-bar { height: 46px; padding: 0 16px 0 18px; font-size: 15px; font-weight: 600; letter-spacing: -0.012em; }
+.oko-stage[data-direction="paper"] .oko-card { background: transparent; border: 0.5px solid var(--oko-border); border-radius: 8px; }
+.oko-stage[data-direction="paper"] .oko-card.is-plain { border-color: transparent; }
+
+/* ── Glass: light glass floating over your work, following the appearance */
+
+.oko-stage[data-direction="glass"] .oko-canvases[data-oko-theme="light"] {
+  color-scheme: light;
+  --oko-text: #0B0B0C;
+  --oko-secondary: #55544F;
+  --oko-faint: #7F7E79;
+  --oko-border: rgb(0 0 0 / 0.08);
+  --oko-line: rgb(0 0 0 / 0.07);
+  --oko-tint: rgb(255 255 255 / 0.62);
+  --oko-surface: rgb(250 249 246 / 0.66);
+  --oko-accent: #0B0B0C;
+  --oko-success: #247246;
+  --oko-warning: #A3630C;
+  --oko-error: #BE3441;
+  --dir-rim: rgb(255 255 255 / 0.75);
+  --dir-node-fill: rgb(255 255 255 / 0.7);
+  --dir-node-stroke: rgb(255 255 255 / 0.95);
+  --dir-label-bg: rgb(250 249 246 / 0.9);
+  --dir-edge: rgb(11 11 12 / 0.45);
+  --dir-bar: rgb(11 11 12 / 0.72);
+}
+.oko-stage[data-direction="glass"] .oko-canvases[data-oko-theme="dark"] {
+  color-scheme: dark;
+  --oko-text: #F4F3EE;
+  --oko-secondary: rgb(244 243 238 / 0.62);
+  --oko-faint: rgb(244 243 238 / 0.36);
+  --oko-border: rgb(255 255 255 / 0.1);
+  --oko-line: rgb(255 255 255 / 0.08);
+  --oko-tint: rgb(255 255 255 / 0.07);
+  --oko-surface: rgb(26 26 28 / 0.58);
+  --oko-accent: #F4F3EE;
+  --oko-success: #71D69A;
+  --oko-warning: #F2B25C;
+  --oko-error: #FF6A6A;
+  --dir-rim: rgb(255 255 255 / 0.14);
+  --dir-node-fill: rgb(255 255 255 / 0.08);
+  --dir-node-stroke: rgb(255 255 255 / 0.16);
+  --dir-label-bg: rgb(30 30 32 / 0.9);
+  --dir-edge: rgb(244 243 238 / 0.5);
+  --dir-bar: rgb(244 243 238 / 0.8);
+}
+.oko-stage[data-direction="glass"] .oko-canvases { --dir-node-radius: 13px; --dir-edge-width: 1.25px; --dir-bar-radius: 4px; }
+.oko-stage[data-direction="glass"] .oko-canvas {
+  background: var(--oko-surface);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  backdrop-filter: blur(30px) saturate(1.8);
+  border: 0.5px solid var(--dir-rim);
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 var(--dir-rim), 0 26px 60px -26px rgb(0 0 0 / 0.38), 0 2px 6px rgb(0 0 0 / 0.08);
+}
+/* Oko's warm-to-cool light, used once: a hairline along the top edge. */
+.oko-stage[data-direction="glass"] .oko-canvas::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  right: 22px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent, #FFB07A 18%, #FF7CA6 40%, #A283FF 62%, #6CC4FF 84%, transparent);
+  opacity: 0.75;
+}
+.oko-stage[data-direction="glass"] .oko-bar { height: 40px; padding: 0 16px 0 18px; font-size: 13px; font-weight: 600; letter-spacing: -0.005em; }
+.oko-stage[data-direction="glass"] .oko-bar::before {
+  content: "";
+  flex: none;
+  width: 3px;
+  height: 7.5px;
+  margin-right: 11px;
+  border-radius: 2px;
+  background: var(--oko-text);
+  box-shadow: 5.5px 0 0 var(--oko-text);
+  opacity: 0.85;
+}
+.oko-stage[data-direction="glass"] .oko-card { background: var(--oko-tint); border: 0.5px solid var(--dir-rim); border-radius: 14px; }
+.oko-stage[data-direction="glass"] .oko-card.is-plain { background: transparent; border-color: transparent; }
