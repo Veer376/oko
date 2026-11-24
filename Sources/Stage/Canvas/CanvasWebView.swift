@@ -103,6 +103,8 @@ final class CanvasWebView: NSObject {
     var onLayout: ((CanvasLayout) -> Void)?
     var onPolicyBlocked: ((String, String) -> Void)?
     var onWebContentTerminated: (() -> Void)?
+    var onCanvasDismissed: ((String) -> Void)?
+    var onUserInteraction: ((String) -> Void)?
 
     private var libraries: [String: String] = [:]
     private var loaded = false
@@ -291,6 +293,10 @@ final class CanvasWebView: NSObject {
             let directive = message["directive"] as? String ?? ""
             blocked.append((uri: uri, directive: directive))
             onPolicyBlocked?(uri, directive)
+        case "dismiss":
+            if let id = message["id"] as? String { onCanvasDismissed?(id) }
+        case "interact":
+            if let kind = message["kind"] as? String { onUserInteraction?(kind) }
         case "library":
             if let name = message["name"] as? String { Task { await inject(name) } }
         default:

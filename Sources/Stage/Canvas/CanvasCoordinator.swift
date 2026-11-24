@@ -1,7 +1,8 @@
 // File: CanvasCoordinator.swift
 // Manages native canvas presentation in Oko: owns the warm locked-down WKWebView + CanvasPanel,
-// places canvases beside the user's active work window, manages auto-fade & idle teardown,
-// handles interruptions without losing already-shown canvases, and emits privacy-safe diagnostics.
+// places canvases beside the user's active work window (preserving user-dragged position),
+// manages auto-fade & idle teardown, handles interruptions without losing already-shown canvases,
+// and emits privacy-safe diagnostics.
 
 import AppKit
 import Foundation
@@ -24,6 +25,16 @@ enum CanvasStyle: String, CaseIterable, Identifiable, Sendable {
     /// Attribute value written to `data-canvas-style` on the stage root; `nil` removes the attribute (Glass).
     var webAttributeValue: String? {
         self == .glass ? nil : rawValue
+    }
+    var usesNativeBackdrop: Bool {
+        self != .paper
+    }
+    var cornerRadius: CGFloat {
+        switch self {
+        case .glass: 22
+        case .paper: 12
+        case .glassPaper: 20
+        }
     }
 }
 
@@ -55,6 +66,8 @@ protocol CanvasWebSurface: AnyObject {
     var onLayout: ((CanvasLayout) -> Void)? { get set }
     var onPolicyBlocked: ((String, String) -> Void)? { get set }
     var onWebContentTerminated: (() -> Void)? { get set }
+    var onCanvasDismissed: ((String) -> Void)? { get set }
+    var onUserInteraction: (() -> Void)? { get set }
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied
     func setStyle(_ style: CanvasStyle) async throws
     func reset() async throws
@@ -67,6 +80,14 @@ protocol CanvasWebSurface: AnyObject {
 
 extension CanvasWebSurface {
     func dismiss() async throws { try await reset() }
+    var onCanvasDismissed: ((String) -> Void)? {
+        get { nil }
+        set {}
+    }
+    var onUserInteraction: (() -> Void)? {
+        get { nil }
+        set {}
+    }
 }
 
 /// Production `CanvasWebSurface` backed by `CanvasWebView` + `CanvasPanel`.
@@ -88,10 +109,22 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         get { web.onWebContentTerminated }
         set { web.onWebContentTerminated = newValue }
     }
+    var onCanvasDismissed: ((String) -> Void)? {
+        get { web.onCanvasDismissed }
+        set { web.onCanvasDismissed = newValue }
+    }
+    var onUserInteraction: (() -> Void)? {
+        didSet {
+            let cb = onUserInteraction
+            panel.onUserInteraction = cb
+            web.onUserInteraction = cb.map { fn in { _ in fn() } }
+        }
+    }
 
-    init(web: CanvasWebView, panel: CanvasPanel) {
+    init(web: CanvasWebView, panel: CanvasPanel, style: CanvasStyle = .glass) {
         self.web = web
         self.panel = panel
+        panel.setBackdropStyle(enabled: style.usesNativeBackdrop, cornerRadius: style.cornerRadius)
     }
 
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied {
@@ -99,6 +132,7 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
     }
 
     func setStyle(_ style: CanvasStyle) async throws {
+        panel.setBackdropStyle(enabled: style.usesNativeBackdrop, cornerRadius: style.cornerRadius)
         try await web.setStyle(style)
     }
 
@@ -116,16 +150,22 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
     }
 
     func hidePanel() {
+        panel.resetUserPosition()
         panel.orderOut(nil)
     }
 
     func placePanel(width: Double, height: Double, canvases: [CGRect], workWindow: CGRect?) {
-        let screen = NSScreen.main ?? NSScreen.screens.first
+        let screen = panel.screen ?? NSScreen.main ?? NSScreen.screens.first
         let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
         let clampedW = min(max(width, 120), visible.width - 24)
         let clampedH = min(max(height, 80), visible.height - 24)
         let size = CGSize(width: clampedW, height: clampedH)
-        let topLeft = CanvasPanel.columnTopLeft(size: size, beside: workWindow, in: visible)
+        let topLeft: CGPoint
+        if let userTopLeft = panel.userTopLeft {
+            topLeft = CanvasPanel.clampedTopLeft(userTopLeft, size: size, in: visible)
+        } else {
+            topLeft = CanvasPanel.columnTopLeft(size: size, beside: workWindow, in: visible)
+        }
         panel.place(topLeft: topLeft, size: size)
         panel.setCanvases(canvases)
     }
@@ -134,6 +174,9 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         web.onLayout = nil
         web.onPolicyBlocked = nil
         web.onWebContentTerminated = nil
+        web.onCanvasDismissed = nil
+        web.onUserInteraction = nil
+        panel.onUserInteraction = nil
         panel.stopFollowingPointer()
         panel.orderOut(nil)
         web.close()
@@ -304,7 +347,9 @@ final class CanvasCoordinator: CanvasPresenting {
             if layout.canvases.isEmpty {
                 surface.hidePanel()
                 self.hasShownCanvas = false
+                self.pinnedByUser = false
                 self.keepCanvasIDs.removeAll()
+                self.scheduleIdleTeardown()
             } else {
                 surface.placePanel(
                     width: layout.width,
@@ -315,6 +360,13 @@ final class CanvasCoordinator: CanvasPresenting {
                 surface.showPanel()
                 self.hasShownCanvas = true
             }
+        }
+        created.onCanvasDismissed = { [weak self] id in
+            guard let self else { return }
+            self.keepCanvasIDs.remove(id)
+        }
+        created.onUserInteraction = { [weak self] in
+            self?.setPinned(true)
         }
         created.onPolicyBlocked = { [weak self] _, _ in
             self?.emitDiagnostic(
@@ -356,7 +408,7 @@ final class CanvasCoordinator: CanvasPresenting {
                 do {
                     let applied = try await activeSurface.apply(statement.rawText, index: statement.index, beat: statement.beat)
                     let canvasCount = activeSurface.latestLayout?.canvases.count ?? (self.hasShownCanvas ? 1 : 0)
-                    if statement.actionName == "canvas" {
+                    if statement.actionName == "canvas", canvasCount > 0 {
                         self.hasShownCanvas = true
                         activeSurface.showPanel()
                     }
@@ -470,15 +522,17 @@ final class CanvasCoordinator: CanvasPresenting {
         let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
         try await web.load()
         let isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        // Reserve 24 pt for top/bottom screen margins, 48 pt for native.js shadow PAD, and 8 pt rounding headroom.
+        let maxHeight = Double(max(240, visible.height - 80))
         try await web.start(
             spec: spec,
             format: "html",
             theme: isDark ? "dark" : "light",
             style: style,
-            maxHeight: Double(visible.height - 64),
+            maxHeight: maxHeight,
             settle: "measure"
         )
-        return LiveCanvasWebSurface(web: web, panel: panel)
+        return LiveCanvasWebSurface(web: web, panel: panel, style: style)
     }
 
     /// Returns the frontmost non-Oko application window frame in AppKit screen coordinates, if any.

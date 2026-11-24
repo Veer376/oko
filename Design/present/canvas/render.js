@@ -438,11 +438,16 @@ export class Stage {
     section.style.width = `${W + 2}px`;
     const wantTitle = c.title || c.id;
     if (titleEl.textContent !== wantTitle) titleEl.textContent = wantTitle;
-    const wantControls = `${c.keep ? '<span title="Kept">●</span>' : ''}<span>–</span><span class="oko-close">×</span>`;
+    section.classList.toggle('is-collapsed', !!c.collapsed);
+    const minGlyph = c.collapsed ? '+' : '–';
+    const minTitle = c.collapsed ? 'Expand' : 'Collapse';
+    const wantControls = `${c.keep ? '<span class="oko-kept" title="Kept">●</span>' : ''}<span class="oko-minimize" title="${minTitle}" role="button">${minGlyph}</span><span class="oko-close" title="Close" role="button">×</span>`;
     if (controlsEl.innerHTML !== wantControls) {
       controlsEl.innerHTML = wantControls;
+      const minBtn = controlsEl.querySelector('.oko-minimize');
+      if (minBtn) minBtn.onclick = (e) => { e.stopPropagation(); this.onCanvasMinimize?.(c.id, section); };
       const closeBtn = controlsEl.querySelector('.oko-close');
-      if (closeBtn) closeBtn.onclick = () => this.onCanvasClose?.(c.id, section);
+      if (closeBtn) closeBtn.onclick = (e) => { e.stopPropagation(); this.onCanvasClose?.(c.id, section); };
     }
     content.style.width = `${W}px`;
     draw.setAttribute('width', W);

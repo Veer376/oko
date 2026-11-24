@@ -118,7 +118,7 @@ targets:
           /usr/bin/ditto "${SRCROOT}/Design/present/canvas/canvas.css" "${DEST}/canvas.css"
           /usr/bin/ditto "${SRCROOT}/Design/present/canvas/spec.json" "${DEST}/spec.json"
           /usr/bin/ditto "${SRCROOT}/Design/oko.css" "${DEST}/oko.css"
-          for font in "${SRCROOT}/Packages/Island/Sources/IslandUI/Resources"/Geist-*.ttf; do
+          for font in "${SRCROOT}/Packages/Island/Sources/IslandUI/Resources"/Geist*.ttf; do
             [ -f "${font}" ] && /usr/bin/ditto "${font}" "${DEST}/fonts/$(basename "${font}")"
           done
     configFiles:
