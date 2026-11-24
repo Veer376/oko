@@ -299,7 +299,7 @@ async function main() {
         await browser.close();
         const s = data.studyResult || {};
         const e = data.engineChecks || {};
-        const ok = !data.error && pageErrors.length === 0 && s.frameCount > 30 && s.canvasSettled && s.cardSettled && !s.canvasUnexpectedDrop && !s.cardUnexpectedDrop && s.finalHasA === false && s.finalCapText === 'Everyone moves up' && s.arrowPathLength === '1' && e.sameNodesAt100ms && e.restartCount === 0 && e.arrivalsFinished && e.inPlaceIdKept && e.item1Removed && e.siblingMovedUp && e.c2Leaving && e.c2Gone && e.missingReported && e.reduceOk;
+        const ok = !data.error && pageErrors.length === 0 && s.frameCount > 30 && s.canvasSettled && s.cardSettled && !s.canvasUnexpectedDrop && !s.cardUnexpectedDrop && s.finalHasA === false && s.finalCapText === 'Everyone moves up' && s.arrowPathLength === '1' && e.sameNodesAt100ms && e.animationStarts === 1 && e.restartsAfterInitial === 0 && e.arrivalsFinished && e.inPlaceIdKept && e.item1Removed && e.siblingMovedUp && e.c2Leaving && e.c2Gone && e.missingReported && e.reduceOk;
         if (!ok) failed = true;
         results[engine] = { ok, pageErrors, ...data };
         console.log(`\n=== ${engine.toUpperCase()} (${ok ? 'PASS' : 'FAIL'}) ===`);

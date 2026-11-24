@@ -15,8 +15,8 @@ export async function runMotionChecks() {
   stage.render({ beat: 0, animate: true });
   const canvasEl0 = stage.canvasLayer.querySelector('.oko-canvas');
   const cardEl0 = stage.canvasLayer.querySelector('.oko-card');
-  let restartCount = 0;
-  cardEl0.addEventListener('animationstart', () => { restartCount++; });
+  let animationStarts = 0;
+  cardEl0.addEventListener('animationstart', () => { animationStarts++; });
 
   await sleep(100);
   stage.apply('card(on: "m", id: "c2", text: "Second card")', { index: 2, beat: 1, fresh: true });
@@ -124,7 +124,8 @@ export async function runMotionChecks() {
   return {
     engineChecks: {
       sameNodesAt100ms,
-      restartCount,
+      animationStarts,
+      restartsAfterInitial: Math.max(0, animationStarts - 1),
       arrivalsFinished,
       inPlaceIdKept,
       item1Removed,
