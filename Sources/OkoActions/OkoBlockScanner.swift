@@ -30,9 +30,14 @@ struct OkoBlockScanner {
         case opened
         /// One complete action call statement inside an open ```oko block.
         case blockCall(String)
+        /// An in-flight incomplete action call statement (only emitted when `emitPartialCalls == true`).
+        case partialCall(String)
         /// The closing fence arrived (or the stream ended inside the block).
         case block(OkoBlock)
     }
+
+    /// Opt-in flag to emit `.partialCall` updates while multiline calls are still streaming.
+    var emitPartialCalls = false
 
     private struct Open {
         var marker: Unicode.Scalar
@@ -115,6 +120,9 @@ struct OkoBlockScanner {
             open.hasLines = true
             for rawCall in open.callFramer.feedLine(bodyLine) {
                 sink.append(.blockCall(rawCall))
+            }
+            if emitPartialCalls, let partial = open.callFramer.currentPartialCall {
+                sink.append(.partialCall(partial))
             }
             mode = .block(open)
         }
@@ -283,6 +291,12 @@ struct OkoBlockScanner {
                 buffer.append("\n")
             }
             return emitted
+        }
+
+        var currentPartialCall: String? {
+            guard sawOpenParen && (parenDepth > 0 || inTripleString || inString) else { return nil }
+            let raw = String(String.UnicodeScalarView(buffer)).trimmingCharacters(in: .whitespacesAndNewlines)
+            return raw.isEmpty ? nil : raw
         }
 
         private mutating func flush(into emitted: inout [String]) {

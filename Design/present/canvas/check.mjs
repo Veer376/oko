@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseStatement, parseBlock, okoBlocks, check, validate } from './spec.js';
+import { parseStatement, parsePartialStatement, parseBlock, okoBlocks, check, validate } from './spec.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..', '..');
@@ -25,7 +25,18 @@ for (const c of fixture.cases) {
     console.log(`✗ fixture ${JSON.stringify(c.raw)}\n    want ${JSON.stringify(want)}\n    got  ${JSON.stringify(got)}`);
   }
 }
-console.log(`parser fixture: ${fixture.cases.length} cases`);
+const partialCases = fixture.partialCases || [];
+for (const c of partialCases) {
+  const r = parsePartialStatement(c.raw);
+  const got = r.partial
+    ? { name: r.partial.name, incompleteArg: r.partial.incompleteArg, arguments: r.partial.args.map((a) => ({ name: a.name, value: tag(a.value) })) }
+    : null;
+  if (JSON.stringify(got) !== JSON.stringify(c.expect)) {
+    failures++;
+    console.log(`✗ partial fixture ${JSON.stringify(c.raw)}\n    want ${JSON.stringify(c.expect)}\n    got  ${JSON.stringify(got)}`);
+  }
+}
+console.log(`parser fixture: ${fixture.cases.length} cases, ${partialCases.length} partial cases`);
 
 // 2. Every example in the format files parses and uses only what the spec allows.
 const formatsDir = join(root, 'evals', 'visual-formats', 'formats');

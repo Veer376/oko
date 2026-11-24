@@ -91,6 +91,13 @@ struct OkoAction: Equatable, Sendable {
     }
 }
 
+/// One in-flight (incomplete) action call whose final string or triple-quoted argument is still streaming.
+struct OkoPartialAction: Equatable, Sendable {
+    var name: String
+    var arguments: [OkoActionArgument]
+    var incompleteArgument: String?
+}
+
 enum OkoActionParseError: Error, Equatable, Sendable {
     case emptyBlock
     case invalidSyntax(line: Int, reason: String)
@@ -120,6 +127,52 @@ enum OkoActionParser {
         }
         guard !actions.isEmpty else { return .failure(.emptyBlock) }
         return .success(actions)
+    }
+
+    /// Parses an in-flight statement whose final string or triple-quoted argument is still streaming.
+    /// Matches `parsePartialStatement` in `Design/present/canvas/spec.js`.
+    static func parsePartial(_ raw: String) -> OkoPartialAction? {
+        if case .success = parse(raw) { return nil }
+        var cursor = Cursor(raw)
+        cursor.skipWhitespaceAndComments()
+        guard let name = cursor.readIdentifier(), !name.isEmpty else { return nil }
+        cursor.skipInlineWhitespace()
+        guard cursor.consume("(") else { return nil }
+
+        var args: [OkoActionArgument] = []
+        while true {
+            cursor.skipWhitespaceAndComments()
+            if cursor.isAtEnd || cursor.consume(")") { return nil }
+            let saved = cursor
+            var argName: String?
+            if let ident = cursor.readIdentifier() {
+                cursor.skipInlineWhitespace()
+                if cursor.consume(":") {
+                    argName = ident
+                    cursor.skipWhitespaceAndComments()
+                } else {
+                    cursor = saved
+                }
+            }
+            if cursor.isAtEnd { return nil }
+            let beforeValue = cursor
+            if let value = cursor.readValue() {
+                args.append(.init(name: argName, value: value))
+                cursor.skipWhitespaceAndComments()
+                if cursor.isAtEnd {
+                    return OkoPartialAction(name: name, arguments: args, incompleteArgument: nil)
+                }
+                if cursor.consume(")") { return nil }
+                guard cursor.consume(",") else { return nil }
+                continue
+            }
+            cursor = beforeValue
+            if let partialString = cursor.readPartialStringToEnd() {
+                args.append(.init(name: argName, value: .string(partialString)))
+                return OkoPartialAction(name: name, arguments: args, incompleteArgument: argName)
+            }
+            return nil
+        }
     }
 
     private static func parseAction(_ cursor: inout Cursor) -> Result<OkoAction, OkoActionParseError> {
@@ -312,6 +365,38 @@ enum OkoActionParser {
                 out.append(s)
             }
             return nil
+        }
+
+        mutating func readPartialStringToEnd() -> String? {
+            guard current == "\"" else { return nil }
+            if peek(1) == "\"" && peek(2) == "\"" {
+                index += 3
+                if current == "\r" && peek(1) == "\n" {
+                    index += 2
+                } else if current == "\n" {
+                    index += 1
+                }
+                return String(String.UnicodeScalarView(scalars[index...]))
+            }
+            index += 1
+            var out = String.UnicodeScalarView()
+            while let s = current {
+                index += 1
+                if s == "\\" {
+                    guard let escaped = current else { break }
+                    index += 1
+                    switch escaped {
+                    case "\"": out.append("\"")
+                    case "\\": out.append("\\")
+                    case "n": out.append("\n")
+                    case "t": out.append("\t")
+                    default: out.append(escaped)
+                    }
+                } else {
+                    out.append(s)
+                }
+            }
+            return String(out)
         }
 
         private mutating func readString() -> String? {

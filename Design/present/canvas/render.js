@@ -13,7 +13,7 @@
 //
 // Coordinates: the screen is 0–1000 on both axes; a canvas is points from the top-left of its body.
 // Every size here is in stage pixels, which are points at product size.
-import { check, parseName } from './spec.js';
+import { check, parseName, parsePartialStatement, safeStreamingHtmlPrefix, validate } from './spec.js';
 import { renderMarkdown, escapeHtml } from './markdown.js';
 import { diagramSvg } from './diagram.js';
 import { HtmlParts, sanitizeHtml } from './html.js';
@@ -192,6 +192,40 @@ export class Stage {
       this.canvases.set(id, c);
     }
     return c;
+  }
+
+  /**
+   * Progressively renders an in-flight streaming statement (html, card, diagram, add) before
+   * its closing `)` arrives. Safe prefixes never flash raw CSS or incomplete HTML/Mermaid errors.
+   */
+  applyPartial(raw, meta = {}) {
+    const parsed = parsePartialStatement(raw);
+    if (!parsed.partial) return { applied: false };
+    const v = validate(parsed.partial, this.spec, this.format);
+    if (v.skip || !v.call) return { applied: false };
+    const { name, args } = v.call;
+    const item = { name, args, raw, beat: meta.beat ?? 0, fresh: false, streaming: true, index: meta.index, order: this.order };
+    if (name === 'card') {
+      let text = String(args.text || '');
+      const fences = (text.match(/```/g) || []).length;
+      if (fences % 2 === 1) text += '\n```';
+      this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: 'card', text, chunks: [{ text, index: item.index }] });
+      return { applied: true, kind: 'card' };
+    }
+    if (name === 'html') {
+      const safe = safeStreamingHtmlPrefix(args.text);
+      if (!safe) return { applied: false };
+      this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: 'html', text: safe, chunks: [{ text: safe, index: item.index }] });
+      return { applied: true, kind: 'html' };
+    }
+    if (name === 'diagram') {
+      const lines = String(args.text || '').split('\n').filter((l) => l.trim());
+      if (lines.length < 2) return { applied: false };
+      const safe = lines.slice(0, -1).join('\n');
+      this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: 'diagram', text: safe, chunks: [{ text: safe, index: item.index }] });
+      return { applied: true, kind: 'diagram' };
+    }
+    return { applied: false };
   }
 
   /** Applies one statement. Returns the check result so callers can list issues per statement. */

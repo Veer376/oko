@@ -226,6 +226,97 @@ export function parseStatement(raw) {
   return { action: r.actions[0] };
 }
 
+/**
+ * Parses an in-flight (incomplete) statement whose final string or triple-quoted argument is
+ * still streaming. Matches OkoActionParser.parsePartial(_:) in Swift.
+ */
+export function parsePartialStatement(raw) {
+  const complete = parseStatement(raw);
+  if (!complete.error) return { partial: null, complete: true };
+
+  const cur = new Cursor(raw);
+  cur.skipWhitespaceAndComments();
+  const name = cur.readIdentifier();
+  if (!name) return { partial: null, complete: false };
+  cur.skipInlineWhitespace();
+  if (!cur.consume('(')) return { partial: null, complete: false };
+
+  const args = [];
+  for (;;) {
+    cur.skipWhitespaceAndComments();
+    if (cur.atEnd) return { partial: null, complete: false };
+    if (cur.consume(')')) return { partial: null, complete: true };
+
+    const saved = cur.clone();
+    let argName = null;
+    const ident = cur.readIdentifier();
+    if (ident !== null) {
+      cur.skipInlineWhitespace();
+      if (cur.consume(':')) { argName = ident; cur.skipWhitespaceAndComments(); }
+      else cur.restore(saved);
+    }
+    if (cur.atEnd) return { partial: null, complete: false };
+
+    const beforeVal = cur.clone();
+    const val = cur.readValue();
+    if (val) {
+      args.push({ name: argName, value: val });
+      cur.skipWhitespaceAndComments();
+      if (cur.atEnd) return { partial: { name, args, incompleteArg: null }, complete: false };
+      if (cur.consume(')')) return { partial: null, complete: true };
+      if (!cur.consume(',')) return { partial: null, complete: false };
+      continue;
+    }
+
+    // Check for an unterminated string or triple-quoted string at EOF.
+    cur.restore(beforeVal);
+    if (cur.cur === '"') {
+      let partialText = '';
+      if (cur.peek(1) === '"' && cur.peek(2) === '"') {
+        cur.i += 3;
+        if (cur.cur === '\r' && cur.peek(1) === '\n') cur.i += 2;
+        else if (cur.cur === '\n') cur.i += 1;
+        partialText = cur.s.slice(cur.i).join('');
+      } else {
+        cur.i += 1;
+        while (!cur.atEnd) {
+          const c = cur.cur;
+          cur.i++;
+          if (c === '\\') {
+            if (cur.atEnd) break;
+            const e = cur.cur;
+            cur.i++;
+            partialText += e === 'n' ? '\n' : e === 't' ? '\t' : e;
+          } else {
+            partialText += c;
+          }
+        }
+      }
+      args.push({ name: argName, value: { type: 'string', value: partialText } });
+      return { partial: { name, args, incompleteArg: argName }, complete: false };
+    }
+    return { partial: null, complete: false };
+  }
+}
+
+/**
+ * Strips trailing unclosed <style> blocks and incomplete opening tags (<...) from a streaming
+ * HTML fragment so progressive rendering never flashes raw CSS or half-written markup.
+ */
+export function safeStreamingHtmlPrefix(html) {
+  let text = String(html || '');
+  const lower = text.toLowerCase();
+  const lastStyleOpen = lower.lastIndexOf('<style');
+  if (lastStyleOpen >= 0) {
+    const lastStyleClose = lower.indexOf('</style>', lastStyleOpen);
+    if (lastStyleClose < 0) text = text.slice(0, lastStyleOpen);
+  }
+  const lastLt = text.lastIndexOf('<');
+  const lastGt = text.lastIndexOf('>');
+  if (lastLt > lastGt) text = text.slice(0, lastLt);
+  return text.trim();
+}
+
 /** The statements of every ```oko block in a piece of Markdown, such as a format file's examples. */
 export function okoBlocks(markdown) {
   const blocks = [];
