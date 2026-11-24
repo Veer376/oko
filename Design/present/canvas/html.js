@@ -52,42 +52,98 @@ const SAME_PART_REFS = new Set(['use', 'textpath', 'lineargradient', 'radialgrad
 const FRAGMENT = /^\s*#[\w:.-]+\s*$/;
 /** SVG animations, which could otherwise rewrite a link or a handler while the part plays. */
 const SMIL = new Set(['animate', 'animatemotion', 'animatetransform', 'set', 'discard']);
+/** Attributes that load something or go somewhere, on any element. */
+const LOADS = new Set(['src', 'srcset', 'action', 'formaction', 'background', 'poster', 'data', 'ping', 'lowsrc', 'dynsrc', 'codebase', 'archive']);
+const ACTIVE = 'script, iframe, object, embed, link, meta, img, image, video, audio, form, input, button, textarea, select, base, foreignObject';
 
 /**
- * Removes anything active or external from model HTML: scripts, embeds, forms, images, links,
- * handlers, and every reference outside the part (url(), image-set(), href). What stays inside the
- * part is kept: `<use href="#shape">`, `fill="url(#grad)"`, `clip-path="url(#under)"`.
+ * Model HTML as nodes, with anything active or external removed: scripts, embeds, forms, images,
+ * links, handlers, and every reference outside the part (url(), image-set(), @import, src, href).
+ * What stays inside the part is kept: `<use href="#shape">`, `fill="url(#grad)"`, `clip-path="url(#under)"`.
  *
- *   <a href="https://x">Go</a>                           → Go
- *   <use href="#shape"/>, <use href="https://x/a.svg#b"/>  → kept, href dropped
- *   fill="url(https://x/p.svg#g)", image-set("https://x") → none
- *   <animate attributeName="href" values="javascript:…">   → removed
+ *   <a href="https://x">Go</a>                              → Go
+ *   <use href="#shape"/>, <use href="https://x/a.svg#b"/>     → kept, href dropped
+ *   fill="url(https://x/p.svg#g)", fill="u\72l(…)"            → attribute dropped
+ *   style="background:image-set('https://x' 1x);color:red"   → style="color: red;"
+ *   <animate attributeName="href" values="javascript:…">      → removed
+ *
+ * It parses once, in an inert template, and the caller inserts these same nodes: markup that is
+ * sanitized, serialized and parsed again can mean something else the second time.
  */
-export function sanitizeHtml(html) {
-  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
-  doc.querySelectorAll('script, iframe, object, embed, link, meta, img, image, video, audio, form, input, button, textarea, select, base, foreignObject').forEach((n) => n.remove());
-  doc.querySelectorAll('a').forEach((a) => a.replaceWith(...a.childNodes));
-  doc.querySelectorAll('*').forEach((n) => {
+export function sanitizeFragment(html) {
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  const root = t.content;
+  root.querySelectorAll(ACTIVE).forEach((n) => n.remove());
+  root.querySelectorAll('a').forEach((a) => a.replaceWith(...a.childNodes));
+  root.querySelectorAll('*').forEach((n) => {
     const tag = n.localName.toLowerCase();
     const animates = (n.getAttribute('attributeName') || '').toLowerCase();
     if (SMIL.has(tag) && (animates.startsWith('on') || animates.endsWith('href'))) { n.remove(); return; }
     for (const a of [...n.attributes]) {
       const name = a.name.toLowerCase();
-      if (name.startsWith('on') || ['src', 'srcset', 'action', 'formaction'].includes(name)) n.removeAttribute(a.name);
+      if (name.startsWith('on') || LOADS.has(name)) n.removeAttribute(a.name);
       else if (name === 'href' || name === 'xlink:href') {
         if (!(SAME_PART_REFS.has(tag) && FRAGMENT.test(a.value))) n.removeAttribute(a.name);
-      } else if (/url\(|src\(|image-set\(/i.test(a.value)) n.setAttribute(a.name, cssSafe(a.value));
+      } else if (name === 'style') n.setAttribute('style', safeDeclarations(a.value));
+      else if (reachesOut(a.value)) n.removeAttribute(a.name);
     }
   });
-  doc.querySelectorAll('style').forEach((s) => { s.textContent = cssSafe(s.textContent); });
-  return doc.body.innerHTML;
+  root.querySelectorAll('style').forEach((st) => { st.textContent = safeSheet(st.textContent); });
+  return root;
 }
 
-/** CSS (or an attribute value) without imports or outside resources; url(#id) for SVG gradients, clips and markers is kept. */
-function cssSafe(css) {
-  return css.replace(/@import[^;]*;?/gi, '')
-    .replace(/(?:url|\bsrc)\(\s*(['"]?)(?!#)[^)]*\)/gi, 'none')
-    .replace(/(?:-webkit-)?image-set\((?:[^()]|\([^()]*\))*\)/gi, 'none');
+/** The same, as markup, for callers that need a string. */
+export function sanitizeHtml(html) {
+  const box = document.createElement('div');
+  box.append(sanitizeFragment(html));
+  return box.innerHTML;
+}
+
+/**
+ * Whether CSS, or an attribute value, reaches outside the part: url() or src() to anything but
+ * `#id`, image-set(), image() or @import. Escapes are read the way CSS reads them first, so
+ * `u\72l(` counts as `url(`.
+ */
+function reachesOut(text) {
+  const t = String(text).replace(/\\(?:([0-9a-f]{1,6})[ \t\n\r\f]?|([^0-9a-f\n\r\f]))/gi, (_, hex, ch) => {
+    if (ch !== undefined) return ch;
+    const n = parseInt(hex, 16);
+    return n > 0 && n <= 0x10ffff && (n < 0xd800 || n > 0xdfff) ? String.fromCodePoint(n) : '�';
+  }).toLowerCase();
+  if (/@import|image-set\(|(?:^|[^\w-])image\(/.test(t)) return true;
+  for (const m of t.matchAll(/(?:url|src)\(\s*['"]?\s*([^'"\s)]*)/g)) if (!m[1].startsWith('#')) return true;
+  return false;
+}
+
+/** A style attribute without the declarations that reach outside the part; unchanged when none do. */
+function safeDeclarations(css) {
+  if (!reachesOut(css)) return css;
+  const style = document.createElement('div').style;
+  style.cssText = css;
+  for (const prop of [...style]) if (reachesOut(style.getPropertyValue(prop))) style.removeProperty(prop);
+  return style.cssText;
+}
+
+/**
+ * A stylesheet without what reaches outside the part, read by the browser's own CSS parser:
+ * such declarations go, and so do @import and @font-face. Unchanged when nothing does.
+ */
+function safeSheet(css) {
+  if (!reachesOut(css)) return css;
+  const sheet = new CSSStyleSheet();
+  try { sheet.replaceSync(css); } catch { return ''; }
+  const clean = (rules, drop) => {
+    for (let i = rules.length - 1; i >= 0; i--) {
+      const r = rules[i];
+      if (r instanceof CSSFontFaceRule || r instanceof CSSImportRule) { drop(i, r); continue; }
+      if (r.style) for (const prop of [...r.style]) if (reachesOut(r.style.getPropertyValue(prop))) r.style.removeProperty(prop);
+      if (r.cssRules) clean(r.cssRules, (j, c) => (r instanceof CSSKeyframesRule ? r.deleteRule(c.keyText) : r.deleteRule(j)));
+      else if (!r.style && reachesOut(r.cssText)) drop(i, r);
+    }
+  };
+  clean(sheet.cssRules, (i) => sheet.deleteRule(i));
+  return [...sheet.cssRules].map((r) => r.cssText).join('\n');
 }
 
 /**
@@ -170,9 +226,7 @@ export class HtmlParts {
  * isn't shown; the chunk is then appended at the end.
  */
 function append(shadow, { text, into }, later) {
-  const t = document.createElement('template');
-  t.innerHTML = sanitizeHtml(text);
-  const frag = t.content;
+  const frag = sanitizeFragment(text);
   if (later) frag.querySelectorAll('style').forEach((s) => { s.textContent = importantCss(s.textContent); });
   for (const e of [...frag.children]) {
     const shown = e.id && shadow.getElementById(e.id);

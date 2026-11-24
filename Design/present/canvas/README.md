@@ -1,6 +1,6 @@
 # Canvas renderer
 
-Draws the [canvas functions](../../../docs/oko-alive/canvas.md) the way Oko should: canvases beside the user's work, cards of Markdown, charts, circles, arrows by name, and screen marks drawn with the shared pen. The [visual formats eval](../../../evals/visual-formats/README.md) reviews every answer with it, and the native version should copy it.
+Draws the [canvas functions](../../../docs/oko-alive/canvas.md) the way Oko should: canvases beside the user's work, cards of Markdown, charts, circles, arrows by name, and screen marks drawn with the shared pen. The [visual formats eval](../../../evals/visual-formats/README.md) reviews every answer with it, and native Oko draws canvases with these same files in a web view: nothing here is rewritten in Swift (see [In native Oko](#in-native-oko)).
 
 Serve the repository root, not just `Design/`, so the pages can reach the fonts and the eval's screens:
 
@@ -24,3 +24,21 @@ Then open `http://127.0.0.1:4178/Design/present/canvas/` for the specimens: ever
 | `check.mjs` | `node Design/present/canvas/check.mjs` checks the fixture and every example in the eval's prompts |
 
 Screen marks reuse `../ideas/hand.js` and `pen.js`, the shapes and ink already ported to Swift. When Markdown or math can't load (offline), cards fall back to plain text with line breaks.
+
+## In native Oko
+
+Decided 24 November 2026 ([why](../../../docs/oko-alive/canvas.md#how-native-oko-draws-it)): each canvas body is drawn by these files in a WebKit web view, and Swift keeps the window, the timing and the ink. In `render.js`, `buildCanvas` is what ships; `placeCanvases` and `drawInk` stand in for the native side in the viewer.
+
+```
+Swift                                            web view (this folder)
+OkoActionParser ── statements, and partial ones ──► parts: cards, charts, diagrams, html
+StagePacer (beats)                                  layout, names, the canvas look and motion
+StagePenRenderer ◄── where parts and #ids landed ── content height, settled transitions
+panel placement, lifecycle, focus
+```
+
+Before it ships:
+- Bundle Mermaid, marked and KaTeX; they load from jsDelivr today.
+- Block every load from outside the app bundle in WebKit itself (a content security policy and a content rule list), run the renderer with page scripts off, and keep no website data. The sanitizer in `html.js` is the second layer, not the only one.
+- Check every change in WebKit, not only Chromium. Shape morphing with CSS `d: path()`, for one, works in Chromium and not in WebKit.
+- Keep one web view warm per turn so the first canvas isn't slow, and close it when idle.

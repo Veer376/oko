@@ -1,6 +1,6 @@
 # Canvas
 
-What the model writes when Oko shows something that isn't on the screen, and what each function means. This is the spec the eval prompt, the [renderer](../../Design/present/canvas/README.md) and the native port follow. [spec.json](../../Design/present/canvas/spec.json) lists every function, argument and allowed value; this page explains them.
+What the model writes when Oko shows something that isn't on the screen, and what each function means. This is the spec the eval prompt and the [renderer](../../Design/present/canvas/README.md) follow; native Oko draws with that same renderer (see [How native Oko draws it](#how-native-oko-draws-it)). [spec.json](../../Design/present/canvas/spec.json) lists every function, argument and allowed value; this page explains them.
 
 **Status, 23 November 2026:** version `canvas-1`, under test in the [visual formats eval](../../evals/visual-formats/README.md). Not in the app yet.
 
@@ -105,6 +105,15 @@ Oko draws what it can and reports the rest. The eval's viewer shows each report 
 | A name that doesn't resolve | Skips the mark |
 | An argument without a name (except in `say`) | Skips the statement |
 | An `oko` block in a commentary message | Ignores the block, as Oko does today |
+
+## How native Oko draws it
+
+Decided 24 November 2026, with an independent review agreeing: native Oko draws each canvas body with the [renderer](../../Design/present/canvas/README.md#in-native-oko) in a WebKit web view, the same files the eval viewer uses. Nothing is rewritten in Swift.
+
+- **Why:** nothing native can lay out Mermaid or play the HTML, SVG and CSS the model writes in `html()`, so a web engine is needed anyway. In the 51-task run, 22 of the 40 answers that drew a canvas used `diagram()` or `html()`, and 9 canvases mixed one of them with cards. Splitting part types between two renderers would mean two text engines, two motion systems and names that cross between them.
+- **Swift keeps:** the canvas window (a panel that never takes focus) and its place on screen, its lifecycle, the statement parser, pacing with the voice, and every screen mark and arrow, drawn with the pen.
+- **The web view draws:** the parts inside a canvas, their layout and names, and the canvas look and motion. It reports where each part and `#id` landed, so marks can point at them.
+- **What would change it:** a web view that can't start fast enough (a first part more than about a second late), uses too much memory, or can't behave in a panel that never takes focus, while diagrams and html turn out rare in real use. Then cards and charts would be drawn natively, and only canvases with a diagram or html would get a web view.
 
 ## Not decided yet
 
