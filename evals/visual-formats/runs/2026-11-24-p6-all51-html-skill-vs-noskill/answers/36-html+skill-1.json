@@ -1,0 +1,132 @@
+{
+  "answerText" : "Line 21 in report.py\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1882,
+      "text" : "Line",
+      "type" : "text"
+    },
+    {
+      "ms" : 1923,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1923,
+      "text" : "Line",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1926,
+      "text" : "21",
+      "type" : "text"
+    },
+    {
+      "ms" : 1926,
+      "text" : " in",
+      "type" : "text"
+    },
+    {
+      "ms" : 1927,
+      "text" : " 21",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1945,
+      "text" : " report",
+      "type" : "text"
+    },
+    {
+      "ms" : 1946,
+      "text" : " in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1967,
+      "text" : ".py",
+      "type" : "text"
+    },
+    {
+      "ms" : 1988,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1989,
+      "text" : " the report Python file\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2398,
+      "raw" : "say(\"The crash is in summarize, where it tries to calculate the average.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2654,
+      "raw" : "canvas(id: \"crash\", title: \"report.py · summarize\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3470,
+      "raw" : "card(on: \"crash\", id: \"division\", text: \"**Line 21 — crash**\\n\\n`avg = total / len(items)` → `0 / 0`\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4056,
+      "raw" : "say(\"The problem starts on line 19: it keeps only positive amounts, so all 14 refunds are filtered out and the list is empty.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4835,
+      "raw" : "card(on: \"crash\", id: \"filter\", text: \"**Line 19 — cause**\\n\\n`r['amount'] > 0` leaves `items` empty.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5009,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2398,
+  "firstTextMS" : 1882,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9336,
+      "outputTokens" : 155,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "36",
+  "totalMS" : 5070,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9336,
+    "outputTokens" : 155,
+    "reasoningTokens" : 0
+  }
+}

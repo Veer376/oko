@@ -1,0 +1,192 @@
+{
+  "answerText" : "The bell curve\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1900,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 1901,
+      "text" : " bell",
+      "type" : "text"
+    },
+    {
+      "ms" : 1901,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1902,
+      "text" : " curve",
+      "type" : "text"
+    },
+    {
+      "ms" : 1902,
+      "text" : " bell",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1902,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1902,
+      "text" : " curve\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2749,
+      "raw" : "say(\"The peak is the average, and a standard deviation is one step on the scale we use to measure how spread out the values are.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3007,
+      "raw" : "canvas(id: \"bell\", title: \"The normal distribution\", w: 460)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3137,
+      "raw" : "html(on: \"bell\", id: \"curve\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3641,
+      "raw" : "html(on: \"bell\", id: \"curve\", text: \"\"\"\n<svg viewBox=\"0 0 420 170\" role=\"img\" aria-label=\"Bell curve centered at the mean\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5345,
+      "raw" : "html(on: \"bell\", id: \"curve\", text: \"\"\"\n<svg viewBox=\"0 0 420 170\" role=\"img\" aria-label=\"Bell curve centered at the mean\">\n<path id=\"bellshape\" d=\"M15 133 C70 133 100 132 130 117 C166 99 177 25 210 25 C243 25 254 99 290 117 C320 132 350 133 405 133 Z\" fill=\"var(--fill-2)\" stroke=\"var(--blue)\" stroke-width=\"2\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6534,
+      "raw" : "html(on: \"bell\", id: \"curve\", text: \"\"\"\n<svg viewBox=\"0 0 420 170\" role=\"img\" aria-label=\"Bell curve centered at the mean\">\n<path id=\"bellshape\" d=\"M15 133 C70 133 100 132 130 117 C166 99 177 25 210 25 C243 25 254 99 290 117 C320 132 350 133 405 133 Z\" fill=\"var(--fill-2)\" stroke=\"var(--blue)\" stroke-width=\"2\"/>\n<path d=\"M15 133 H405 M60 133 v6 M110 133 v6 M160 133 v6 M210 25 V139 M260 133 v6 M310 133 v6 M360 133 v6\" stroke=\"var(--secondary)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6980,
+      "raw" : "html(on: \"bell\", id: \"curve\", text: \"\"\"\n<svg viewBox=\"0 0 420 170\" role=\"img\" aria-label=\"Bell curve centered at the mean\">\n<path id=\"bellshape\" d=\"M15 133 C70 133 100 132 130 117 C166 99 177 25 210 25 C243 25 254 99 290 117 C320 132 350 133 405 133 Z\" fill=\"var(--fill-2)\" stroke=\"var(--blue)\" stroke-width=\"2\"/>\n<path d=\"M15 133 H405 M60 133 v6 M110 133 v6 M160 133 v6 M210 25 V139 M260 133 v6 M310 133 v6 M360 133 v6\" stroke=\"var(--secondary)\"/>\n<text x=\"210\" y=\"157\" text-anchor=\"middle\" fill=\"var(--text)\">Mean</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7043,
+      "raw" : "html(on: \"bell\", id: \"curve\", text: \"\"\"\n<svg viewBox=\"0 0 420 170\" role=\"img\" aria-label=\"Bell curve centered at the mean\">\n<path id=\"bellshape\" d=\"M15 133 C70 133 100 132 130 117 C166 99 177 25 210 25 C243 25 254 99 290 117 C320 132 350 133 405 133 Z\" fill=\"var(--fill-2)\" stroke=\"var(--blue)\" stroke-width=\"2\"/>\n<path d=\"M15 133 H405 M60 133 v6 M110 133 v6 M160 133 v6 M210 25 V139 M260 133 v6 M310 133 v6 M360 133 v6\" stroke=\"var(--secondary)\"/>\n<text x=\"210\" y=\"157\" text-anchor=\"middle\" fill=\"var(--text)\">Mean</text>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7062,
+      "raw" : "html(on: \"bell\", id: \"curve\", text: \"\"\"\n<svg viewBox=\"0 0 420 170\" role=\"img\" aria-label=\"Bell curve centered at the mean\">\n<path id=\"bellshape\" d=\"M15 133 C70 133 100 132 130 117 C166 99 177 25 210 25 C243 25 254 99 290 117 C320 132 350 133 405 133 Z\" fill=\"var(--fill-2)\" stroke=\"var(--blue)\" stroke-width=\"2\"/>\n<path d=\"M15 133 H405 M60 133 v6 M110 133 v6 M160 133 v6 M210 25 V139 M260 133 v6 M310 133 v6 M360 133 v6\" stroke=\"var(--secondary)\"/>\n<text x=\"210\" y=\"157\" text-anchor=\"middle\" fill=\"var(--text)\">Mean</text>\n</svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7668,
+      "raw" : "say(\"Within one standard deviation means one step to either side of the average, and that middle stretch holds about 68 percent of the values.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9454,
+      "raw" : "add(to: \"bell.curve\", text: \"<svg viewBox='0 0 420 28' aria-label='Nested ranges centered on the mean'><path d='M160 5 H260' stroke='var(--blue)' stroke-width='6'/><text x='210' y='25' text-anchor='middle' fill='var(--text)'>−1 to +1 · 68%</text></svg>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9878,
+      "raw" : "say(\"Go two steps to either side and you cover about 95 percent, including that first stretch.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11448,
+      "raw" : "add(to: \"bell.curve\", text: \"<svg viewBox='0 0 420 28'><path d='M110 5 H310' stroke='var(--teal)' stroke-width='6'/><text x='210' y='25' text-anchor='middle' fill='var(--text)'>−2 to +2 · 95%</text></svg>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 12094,
+      "raw" : "say(\"Go three steps to either side and you cover about 99.7 percent, leaving just 0.3 percent in the two tails combined.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 13713,
+      "raw" : "add(to: \"bell.curve\", text: \"<svg viewBox='0 0 420 28'><path d='M60 5 H360' stroke='var(--violet)' stroke-width='6'/><text x='210' y='25' text-anchor='middle' fill='var(--text)'>−3 to +3 · 99.7%</text></svg>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13920,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2749,
+  "firstTextMS" : 1900,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9053,
+      "outputTokens" : 604,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "26",
+  "totalMS" : 13987,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9053,
+    "outputTokens" : 604,
+    "reasoningTokens" : 0
+  }
+}

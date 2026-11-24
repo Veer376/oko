@@ -1,0 +1,244 @@
+{
+  "answerText" : "Watch the biggest bubble up.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2180,
+      "text" : "Watch",
+      "type" : "text"
+    },
+    {
+      "ms" : 2185,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2186,
+      "text" : "Watch",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2443,
+      "text" : " biggest",
+      "type" : "text"
+    },
+    {
+      "ms" : 2444,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2444,
+      "text" : " bubble",
+      "type" : "text"
+    },
+    {
+      "ms" : 2445,
+      "text" : " biggest",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2445,
+      "text" : " up",
+      "type" : "text"
+    },
+    {
+      "ms" : 2446,
+      "text" : " bubble",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2446,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2446,
+      "text" : " up.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3029,
+      "raw" : "say(\"Bubble sort compares neighbors, one pair at a time. Start with four and two.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3231,
+      "raw" : "canvas(id: \"bubble\", title: \"Bubble sort\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3472,
+      "raw" : "html(on: \"bubble\", id: \"demo\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3856,
+      "raw" : "html(on: \"bubble\", id: \"demo\", text: \"\"\"\n<svg viewBox=\"0 0 300 62\" aria-label=\"Four, two, three\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4535,
+      "raw" : "html(on: \"bubble\", id: \"demo\", text: \"\"\"\n<svg viewBox=\"0 0 300 62\" aria-label=\"Four, two, three\">\n<g id=\"a\"><rect x=\"18\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"50\" y=\"36\">4</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5343,
+      "raw" : "html(on: \"bubble\", id: \"demo\", text: \"\"\"\n<svg viewBox=\"0 0 300 62\" aria-label=\"Four, two, three\">\n<g id=\"a\"><rect x=\"18\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"50\" y=\"36\">4</text></g>\n<g id=\"b\"><rect x=\"118\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"150\" y=\"36\">2</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6212,
+      "raw" : "html(on: \"bubble\", id: \"demo\", text: \"\"\"\n<svg viewBox=\"0 0 300 62\" aria-label=\"Four, two, three\">\n<g id=\"a\"><rect x=\"18\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"50\" y=\"36\">4</text></g>\n<g id=\"b\"><rect x=\"118\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"150\" y=\"36\">2</text></g>\n<g id=\"c\"><rect x=\"218\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"250\" y=\"36\">3</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6254,
+      "raw" : "html(on: \"bubble\", id: \"demo\", text: \"\"\"\n<svg viewBox=\"0 0 300 62\" aria-label=\"Four, two, three\">\n<g id=\"a\"><rect x=\"18\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"50\" y=\"36\">4</text></g>\n<g id=\"b\"><rect x=\"118\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"150\" y=\"36\">2</text></g>\n<g id=\"c\"><rect x=\"218\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"250\" y=\"36\">3</text></g>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7174,
+      "raw" : "html(on: \"bubble\", id: \"demo\", text: \"\"\"\n<svg viewBox=\"0 0 300 62\" aria-label=\"Four, two, three\">\n<g id=\"a\"><rect x=\"18\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"50\" y=\"36\">4</text></g>\n<g id=\"b\"><rect x=\"118\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"150\" y=\"36\">2</text></g>\n<g id=\"c\"><rect x=\"218\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"250\" y=\"36\">3</text></g>\n</svg>\n<style>rect{fill:var(--fill-2);stroke:var(--line)} text{fill:var(--text);text-anchor:middle} #a rect,#b rect{fill:var(--focus)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7534,
+      "raw" : "html(on: \"bubble\", id: \"demo\", text: \"\"\"\n<svg viewBox=\"0 0 300 62\" aria-label=\"Four, two, three\">\n<g id=\"a\"><rect x=\"18\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"50\" y=\"36\">4</text></g>\n<g id=\"b\"><rect x=\"118\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"150\" y=\"36\">2</text></g>\n<g id=\"c\"><rect x=\"218\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"250\" y=\"36\">3</text></g>\n</svg>\n<style>rect{fill:var(--fill-2);stroke:var(--line)} text{fill:var(--text);text-anchor:middle} #a rect,#b rect{fill:var(--focus)}</style>\n<p id=\"note\">Pass 1 · Compare 4 and 2</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7589,
+      "raw" : "html(on: \"bubble\", id: \"demo\", text: \"\"\"\n<svg viewBox=\"0 0 300 62\" aria-label=\"Four, two, three\">\n<g id=\"a\"><rect x=\"18\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"50\" y=\"36\">4</text></g>\n<g id=\"b\"><rect x=\"118\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"150\" y=\"36\">2</text></g>\n<g id=\"c\"><rect x=\"218\" y=\"8\" width=\"64\" height=\"44\" rx=\"8\"/><text x=\"250\" y=\"36\">3</text></g>\n</svg>\n<style>rect{fill:var(--fill-2);stroke:var(--line)} text{fill:var(--text);text-anchor:middle} #a rect,#b rect{fill:var(--focus)}</style>\n<p id=\"note\">Pass 1 · Compare 4 and 2</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7838,
+      "raw" : "say(\"Four is bigger than two, so they trade places.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8898,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#a{transform:translateX(100px)} #b{transform:translateX(-100px)}</style><p id='note'>Pass 1 · Swap 4 and 2</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9403,
+      "raw" : "say(\"Now four is next to three. Four is bigger again, so it moves one more spot to the right.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10870,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#a{transform:translateX(200px)} #c{transform:translateX(-100px)} #b rect{fill:var(--fill-2)} #c rect{fill:var(--focus)}</style><p id='note'>Pass 1 · Swap 4 and 3</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 11288,
+      "raw" : "say(\"Four is now where it belongs. Start back at the left and compare two and three.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 12355,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#a rect{fill:var(--success)} #b rect,#c rect{fill:var(--focus)}</style><p id='note'>Pass 2 · Compare 2 and 3</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 12769,
+      "raw" : "say(\"Two and three are already in order. This pass made no swaps, so we're done.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 13655,
+      "raw" : "add(to: \"bubble.demo\", text: \"<style>#b rect,#c rect{fill:var(--success)}</style><p id='note'>Sorted · 2, 3, 4</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13818,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3029,
+  "firstTextMS" : 2180,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9044,
+      "outputTokens" : 582,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "51",
+  "totalMS" : 13865,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9044,
+    "outputTokens" : 582,
+    "reasoningTokens" : 0
+  }
+}

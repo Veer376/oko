@@ -1,0 +1,203 @@
+{
+  "answerText" : "Day 21\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2122,
+      "text" : "Day",
+      "type" : "text"
+    },
+    {
+      "ms" : 2125,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2126,
+      "text" : "Day",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2161,
+      "text" : "21",
+      "type" : "text"
+    },
+    {
+      "ms" : 2168,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2168,
+      "text" : " 21\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3093,
+      "raw" : "say(\"Review finishes at the end of day 20, so day 21 is the first full launch day. If you can launch as soon as review clears, you could launch at the end of day 20.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 4188,
+      "raw" : "canvas(id: \"launch\", title: \"Launch critical path\", w: 600, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4710,
+      "raw" : "say(\"Design, backend, integration, and App Store review can’t slip. A delay in any one pushes launch back.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4779,
+      "raw" : "diagram(on: \"launch\", id: \"path\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4814,
+      "raw" : "diagram(on: \"launch\", id: \"path\", text: \"\"\"\nflowchart TD",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4882,
+      "raw" : "diagram(on: \"launch\", id: \"path\", text: \"\"\"\nflowchart TD\n  D[\"Design · Days 1–5\"] --> B[\"Backend · Days 6–13\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5070,
+      "raw" : "diagram(on: \"launch\", id: \"path\", text: \"\"\"\nflowchart TD\n  D[\"Design · Days 1–5\"] --> B[\"Backend · Days 6–13\"]\n  B --> I[\"Integration · Days 14–16\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5375,
+      "raw" : "diagram(on: \"launch\", id: \"path\", text: \"\"\"\nflowchart TD\n  D[\"Design · Days 1–5\"] --> B[\"Backend · Days 6–13\"]\n  B --> I[\"Integration · Days 14–16\"]\n  I --> R[\"App Store review · Days 17–20\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5600,
+      "raw" : "diagram(on: \"launch\", id: \"path\", text: \"\"\"\nflowchart TD\n  D[\"Design · Days 1–5\"] --> B[\"Backend · Days 6–13\"]\n  B --> I[\"Integration · Days 14–16\"]\n  I --> R[\"App Store review · Days 17–20\"]\n  R --> L[\"Launch · Day 21\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5633,
+      "raw" : "diagram(on: \"launch\", id: \"path\", text: \"\"\"\nflowchart TD\n  D[\"Design · Days 1–5\"] --> B[\"Backend · Days 6–13\"]\n  B --> I[\"Integration · Days 14–16\"]\n  I --> R[\"App Store review · Days 17–20\"]\n  R --> L[\"Launch · Day 21\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6004,
+      "raw" : "say(\"Frontend has two days of wiggle room, and the marketing site has eleven.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6193,
+      "raw" : "add(to: \"launch.path\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6571,
+      "raw" : "add(to: \"launch.path\", text: \"\"\"\n  D --> F[\"Frontend · Days 6–11 · 2 days of slack\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6690,
+      "raw" : "add(to: \"launch.path\", text: \"\"\"\n  D --> F[\"Frontend · Days 6–11 · 2 days of slack\"]\n  F --> I",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7085,
+      "raw" : "add(to: \"launch.path\", text: \"\"\"\n  D --> F[\"Frontend · Days 6–11 · 2 days of slack\"]\n  F --> I\n  D --> M[\"Marketing site · Days 6–9 · 11 days of slack\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7170,
+      "raw" : "add(to: \"launch.path\", text: \"\"\"\n  D --> F[\"Frontend · Days 6–11 · 2 days of slack\"]\n  F --> I\n  D --> M[\"Marketing site · Days 6–9 · 11 days of slack\"]\n  M --> L",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7223,
+      "raw" : "add(to: \"launch.path\", text: \"\"\"\n  D --> F[\"Frontend · Days 6–11 · 2 days of slack\"]\n  F --> I\n  D --> M[\"Marketing site · Days 6–9 · 11 days of slack\"]\n  M --> L\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7380,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3093,
+  "firstTextMS" : 2122,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9242,
+      "outputTokens" : 263,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "49",
+  "totalMS" : 7662,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9242,
+    "outputTokens" : 263,
+    "reasoningTokens" : 0
+  }
+}

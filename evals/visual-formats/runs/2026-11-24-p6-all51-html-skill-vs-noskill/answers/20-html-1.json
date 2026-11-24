@@ -1,0 +1,120 @@
+{
+  "answerText" : "Safe to retry.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1964,
+      "text" : "Safe",
+      "type" : "text"
+    },
+    {
+      "ms" : 1976,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 1977,
+      "text" : "Safe",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2067,
+      "text" : " retry",
+      "type" : "text"
+    },
+    {
+      "ms" : 2068,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2070,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2070,
+      "text" : " retry.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2457,
+      "raw" : "say(\"Here, retrying with the same request key won’t perform the action twice.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2835,
+      "raw" : "canvas(id: \"retry\", title: \"One action, even after a retry\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3721,
+      "raw" : "card(on: \"retry\", id: \"example\", text: \"First request: Create an order, but the reply times out.\\n\\nRetry with the same key: Return the existing order instead of creating another.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4382,
+      "raw" : "say(\"So if the first request created an order but the reply got lost, the retry returns that order instead of creating a second one.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4631,
+      "raw" : "ring(x: 357, y: 365, w: 70, h: 27)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 4938,
+      "raw" : "arrow(from: \"retry.example\", to: [357, 365])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5191,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2457,
+  "firstTextMS" : 1964,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9044,
+      "outputTokens" : 155,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "20",
+  "totalMS" : 5200,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9044,
+    "outputTokens" : 155,
+    "reasoningTokens" : 0
+  }
+}

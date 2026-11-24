@@ -117,4 +117,21 @@ final class SkillCatalogTests: XCTestCase {
         XCTAssertEqual(history.first?.skills.map(\.name), ["chosen"])
         XCTAssertEqual(HarnessTools.definitions.compactMap { $0["name"].string }, ["exec_command"])
     }
+
+    func testBundledCanvasSkillIsPresentInAppBundleAndListedBySkillCatalog() async throws {
+        let bundled = try XCTUnwrap(SkillCatalog.bundledDirectory(in: .main))
+        let canvasSkill = bundled.appendingPathComponent("canvas/SKILL.md")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: canvasSkill.path),
+                      "Expected bundled canvas skill at \(canvasSkill.path)")
+        let catalog = SkillCatalog(roots: [.init(url: bundled, scope: "bundled")], includeProjectRoots: false)
+        let workspace = try folder()
+        let snapshot = try await catalog.snapshot(workspace: workspace)
+        let canvas = try XCTUnwrap(snapshot.skills.first(where: { $0.name == "canvas" }))
+        XCTAssertEqual(canvas.scope, "bundled")
+        XCTAssertTrue(canvas.enabled)
+        XCTAssertTrue(canvas.path.hasSuffix("/Skills/canvas/SKILL.md"))
+        XCTAssertTrue(snapshot.prompt.hasPrefix("Skill catalog (data):\n"))
+        XCTAssertTrue(snapshot.prompt.contains("\"name\":\"canvas\""))
+        XCTAssertTrue(snapshot.prompt.contains(canvas.path))
+    }
 }

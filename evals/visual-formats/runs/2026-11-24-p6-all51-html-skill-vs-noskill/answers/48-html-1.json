@@ -1,0 +1,266 @@
+{
+  "answerText" : "From bill to law\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2158,
+      "text" : "From",
+      "type" : "text"
+    },
+    {
+      "ms" : 2158,
+      "text" : " bill",
+      "type" : "text"
+    },
+    {
+      "ms" : 2159,
+      "text" : "From",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2159,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 2160,
+      "text" : " bill",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2160,
+      "text" : " law",
+      "type" : "text"
+    },
+    {
+      "ms" : 2160,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2160,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2161,
+      "text" : " law\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2577,
+      "raw" : "say(\"A member of Congress introduces a bill, and it usually goes to a committee for review.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3062,
+      "raw" : "canvas(id: \"bill\", title: \"How a federal bill becomes law\", w: 500)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3287,
+      "raw" : "diagram(on: \"bill\", id: \"path\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3341,
+      "raw" : "diagram(on: \"bill\", id: \"path\", text: \"\"\"\nflowchart TD",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3585,
+      "raw" : "diagram(on: \"bill\", id: \"path\", text: \"\"\"\nflowchart TD\n  A[Bill introduced] --> B[Committee review]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3649,
+      "raw" : "diagram(on: \"bill\", id: \"path\", text: \"\"\"\nflowchart TD\n  A[Bill introduced] --> B[Committee review]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4012,
+      "raw" : "say(\"The House and Senate must pass the exact same text before it goes to the president.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4214,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4525,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"\n  B --> C[House and Senate pass identical text]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4673,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"\n  B --> C[House and Senate pass identical text]\n  C --> D[Bill goes to the president]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4734,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"\n  B --> C[House and Senate pass identical text]\n  C --> D[Bill goes to the president]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5376,
+      "raw" : "say(\"If the president signs it, it becomes law. If the president vetoes it, Congress can override the veto with a two-thirds vote in each chamber.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5630,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5817,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"\n  D -->|Signs| E[Becomes law]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6198,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"\n  D -->|Signs| E[Becomes law]\n  D -->|Vetoes| F[Two-thirds in each chamber needed to override]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6373,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"\n  D -->|Signs| E[Becomes law]\n  D -->|Vetoes| F[Two-thirds in each chamber needed to override]\n  F -->|Override succeeds| E",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6406,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"\n  D -->|Signs| E[Becomes law]\n  D -->|Vetoes| F[Two-thirds in each chamber needed to override]\n  F -->|Override succeeds| E\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7109,
+      "raw" : "say(\"If the president does nothing for ten days, not counting Sundays, it becomes law unless Congress has adjourned in a way that prevents the bill from being returned.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7311,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7764,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"\n  D -->|No action for 10 days, excluding Sundays| G{Can the bill be returned?}",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7921,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"\n  D -->|No action for 10 days, excluding Sundays| G{Can the bill be returned?}\n  G -->|Yes| E",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8330,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"\n  D -->|No action for 10 days, excluding Sundays| G{Can the bill be returned?}\n  G -->|Yes| E\n  G -->|No, because Congress adjourned| H[Pocket veto: no law]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8353,
+      "raw" : "add(to: \"bill.path\", text: \"\"\"\n  D -->|No action for 10 days, excluding Sundays| G{Can the bill be returned?}\n  G -->|Yes| E\n  G -->|No, because Congress adjourned| H[Pocket veto: no law]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8554,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2577,
+  "firstTextMS" : 2158,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9048,
+      "outputTokens" : 323,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "48",
+  "totalMS" : 8671,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9048,
+    "outputTokens" : 323,
+    "reasoningTokens" : 0
+  }
+}

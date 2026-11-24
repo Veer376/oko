@@ -1,0 +1,407 @@
+{
+  "answerText" : "Two caches, three paths.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1918,
+      "text" : "Two",
+      "type" : "text"
+    },
+    {
+      "ms" : 1971,
+      "text" : " caches",
+      "type" : "text"
+    },
+    {
+      "ms" : 1972,
+      "text" : "Two",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1977,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2065,
+      "text" : " three",
+      "type" : "text"
+    },
+    {
+      "ms" : 2066,
+      "text" : " caches,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2066,
+      "text" : " paths",
+      "type" : "text"
+    },
+    {
+      "ms" : 2066,
+      "text" : " three",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2066,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2066,
+      "text" : " paths.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3009,
+      "raw" : "say(\"The CDN checks first. If it has a fresh copy of the response, it answers without contacting the load balancer.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3133,
+      "raw" : "canvas(id: \"request\", title: \"Tracing a read request\", w: 620, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3339,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3463,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3502,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant C as Client",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3655,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant E as CDN",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3799,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant E as CDN\n    participant L as Load balancer",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3925,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant E as CDN\n    participant L as Load balancer\n    participant A as API server",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4053,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant E as CDN\n    participant L as Load balancer\n    participant A as API server\n    participant R as Redis",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4163,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant E as CDN\n    participant L as Load balancer\n    participant A as API server\n    participant R as Redis\n    participant D as Database",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4354,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant E as CDN\n    participant L as Load balancer\n    participant A as API server\n    participant R as Redis\n    participant D as Database\n    C->>E: GET request",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4451,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant E as CDN\n    participant L as Load balancer\n    participant A as API server\n    participant R as Redis\n    participant D as Database\n    C->>E: GET request\n    alt CDN hit",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4655,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant E as CDN\n    participant L as Load balancer\n    participant A as API server\n    participant R as Redis\n    participant D as Database\n    C->>E: GET request\n    alt CDN hit\n        E-->>C: Cached HTTP response",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4787,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant E as CDN\n    participant L as Load balancer\n    participant A as API server\n    participant R as Redis\n    participant D as Database\n    C->>E: GET request\n    alt CDN hit\n        E-->>C: Cached HTTP response\n    else CDN miss or bypass",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5026,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant E as CDN\n    participant L as Load balancer\n    participant A as API server\n    participant R as Redis\n    participant D as Database\n    C->>E: GET request\n    alt CDN hit\n        E-->>C: Cached HTTP response\n    else CDN miss or bypass\n        E->>L: Forward request",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5215,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant E as CDN\n    participant L as Load balancer\n    participant A as API server\n    participant R as Redis\n    participant D as Database\n    C->>E: GET request\n    alt CDN hit\n        E-->>C: Cached HTTP response\n    else CDN miss or bypass\n        E->>L: Forward request\n        L->>A: Route to an API instance",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5471,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant E as CDN\n    participant L as Load balancer\n    participant A as API server\n    participant R as Redis\n    participant D as Database\n    C->>E: GET request\n    alt CDN hit\n        E-->>C: Cached HTTP response\n    else CDN miss or bypass\n        E->>L: Forward request\n        L->>A: Route to an API instance\n        A->>R: Look up data by key",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5499,
+      "raw" : "diagram(on: \"request\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant C as Client\n    participant E as CDN\n    participant L as Load balancer\n    participant A as API server\n    participant R as Redis\n    participant D as Database\n    C->>E: GET request\n    alt CDN hit\n        E-->>C: Cached HTTP response\n    else CDN miss or bypass\n        E->>L: Forward request\n        L->>A: Route to an API instance\n        A->>R: Look up data by key\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6122,
+      "raw" : "say(\"If the CDN forwards the request, the load balancer picks an API server. A Redis hit gives that server the data without a database read.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6317,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6406,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        alt Redis hit",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6584,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        alt Redis hit\n            R-->>A: Cached data",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6658,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        alt Redis hit\n            R-->>A: Cached data\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7083,
+      "raw" : "say(\"On a Redis miss, the API reads from the database and saves the result in Redis for next time.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7284,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7387,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        else Redis miss",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7609,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        else Redis miss\n            R-->>A: Key not found",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7782,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        else Redis miss\n            R-->>A: Key not found\n            A->>D: Query for data",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7978,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        else Redis miss\n            R-->>A: Key not found\n            A->>D: Query for data\n            D-->>A: Return data",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8217,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        else Redis miss\n            R-->>A: Key not found\n            A->>D: Query for data\n            D-->>A: Return data\n            A->>R: Cache data with an expiration",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8293,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        else Redis miss\n            R-->>A: Key not found\n            A->>D: Query for data\n            D-->>A: Return data\n            A->>R: Cache data with an expiration\n        end",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8307,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        else Redis miss\n            R-->>A: Key not found\n            A->>D: Query for data\n            D-->>A: Return data\n            A->>R: Cache data with an expiration\n        end\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 8977,
+      "raw" : "say(\"Either way, the API sends its response back through the load balancer and CDN. The CDN keeps a copy only if its caching rules allow it.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9136,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9338,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        A-->>L: HTTP response",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9516,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        A-->>L: HTTP response\n        L-->>E: HTTP response",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9718,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        A-->>L: HTTP response\n        L-->>E: HTTP response\n        Note over E: Store only if cacheable",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9914,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        A-->>L: HTTP response\n        L-->>E: HTTP response\n        Note over E: Store only if cacheable\n        E-->>C: HTTP response",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9963,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        A-->>L: HTTP response\n        L-->>E: HTTP response\n        Note over E: Store only if cacheable\n        E-->>C: HTTP response\n    end",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 10004,
+      "raw" : "add(to: \"request.trace\", text: \"\"\"\n        A-->>L: HTTP response\n        L-->>E: HTTP response\n        Note over E: Store only if cacheable\n        E-->>C: HTTP response\n    end\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10168,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3009,
+  "firstTextMS" : 1918,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9174,
+      "outputTokens" : 411,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "25",
+  "totalMS" : 10252,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9174,
+    "outputTokens" : 411,
+    "reasoningTokens" : 0
+  }
+}

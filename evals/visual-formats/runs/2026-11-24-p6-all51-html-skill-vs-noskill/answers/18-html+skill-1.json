@@ -1,0 +1,231 @@
+{
+  "answerText" : "One gateway, two branches.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1818,
+      "text" : "One",
+      "type" : "text"
+    },
+    {
+      "ms" : 1820,
+      "text" : " gateway",
+      "type" : "text"
+    },
+    {
+      "ms" : 1820,
+      "text" : "One",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1826,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1826,
+      "text" : " two",
+      "type" : "text"
+    },
+    {
+      "ms" : 1826,
+      "text" : " gateway,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1899,
+      "text" : " branches",
+      "type" : "text"
+    },
+    {
+      "ms" : 1899,
+      "text" : " two",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1900,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1900,
+      "text" : " branches.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2593,
+      "raw" : "say(\"Read it left to right. The web or mobile app sends an HTTPS request with a token. The gateway limits how often requests can come in and routes them.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2891,
+      "raw" : "canvas(id: \"orders\", title: \"How order requests flow\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3152,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3247,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart TD",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3515,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart TD\n  C[Web or mobile app] --> G[API Gateway]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3688,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart TD\n  C[Web or mobile app] --> G[API Gateway]\n  G --> A[Auth Service]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3838,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart TD\n  C[Web or mobile app] --> G[API Gateway]\n  G --> A[Auth Service]\n  G --> W[Worker Pool]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4014,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart TD\n  C[Web or mobile app] --> G[API Gateway]\n  G --> A[Auth Service]\n  G --> W[Worker Pool]\n  A --> D[PostgreSQL]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4121,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart TD\n  C[Web or mobile app] --> G[API Gateway]\n  G --> A[Auth Service]\n  G --> W[Worker Pool]\n  A --> D[PostgreSQL]\n  W --> D",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4148,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart TD\n  C[Web or mobile app] --> G[API Gateway]\n  G --> A[Auth Service]\n  G --> W[Worker Pool]\n  A --> D[PostgreSQL]\n  W --> D\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4582,
+      "raw" : "ring(x: 379, y: 515, w: 149, h: 115)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4939,
+      "raw" : "arrow(from: \"orders.flow:API Gateway\", to: [379, 515])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5284,
+      "raw" : "say(\"The top branch checks the token and what the caller’s role allows.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5680,
+      "raw" : "ring(x: 596, y: 382, w: 153, h: 113)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6014,
+      "raw" : "say(\"The bottom branch handles jobs in the background and retries them if they fail.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 6477,
+      "raw" : "ring(x: 596, y: 620, w: 153, h: 113)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 7123,
+      "raw" : "say(\"Both branches connect to the same database setup: a primary and a replica. The diagram doesn’t show whether the permission check happens before a job is handed off.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 7563,
+      "raw" : "ring(x: 811, y: 515, w: 145, h: 115)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7705,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2593,
+  "firstTextMS" : 1818,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9150,
+      "outputTokens" : 295,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "18",
+  "totalMS" : 7752,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9150,
+    "outputTokens" : 295,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,343 @@
+{
+  "answerText" : "A wave’s frequency recipe\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2132,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 2133,
+      "text" : " wave",
+      "type" : "text"
+    },
+    {
+      "ms" : 2133,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2133,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 2182,
+      "text" : " frequency",
+      "type" : "text"
+    },
+    {
+      "ms" : 2183,
+      "text" : " wave’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2183,
+      "text" : " recipe",
+      "type" : "text"
+    },
+    {
+      "ms" : 2184,
+      "text" : " frequency",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2274,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2275,
+      "text" : " recipe\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3016,
+      "raw" : "say(\"Think of a piano chord. Your microphone records one wiggly line, but the Fourier transform tells you which frequencies are in that line.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3519,
+      "raw" : "canvas(id: \"fourier\", title: \"Fourier transform: from waveform to frequencies\", w: 580, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3743,
+      "raw" : "diagram(on: \"fourier\", id: \"flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3770,
+      "raw" : "diagram(on: \"fourier\", id: \"flow\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4127,
+      "raw" : "diagram(on: \"fourier\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[\"Waveform x(t)\"] --> B[\"Compare with a test wave\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4361,
+      "raw" : "diagram(on: \"fourier\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[\"Waveform x(t)\"] --> B[\"Compare with a test wave\"]\n  B --> C[\"Strength and phase at each frequency\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4400,
+      "raw" : "diagram(on: \"fourier\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[\"Waveform x(t)\"] --> B[\"Compare with a test wave\"]\n  B --> C[\"Strength and phase at each frequency\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5248,
+      "raw" : "say(\"To test one frequency, multiply the signal by a wave spinning backward at that frequency. A matching component stops spinning, so it adds up. Other components keep rotating, so their contributions tend to cancel.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5707,
+      "raw" : "card(on: \"fourier\", id: \"match\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5826,
+      "raw" : "card(on: \"fourier\", id: \"match\", text: \"\"\"\n**Why multiply by a backward wave?**",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5826,
+      "raw" : "card(on: \"fourier\", id: \"match\", text: \"\"\"\n**Why multiply by a backward wave?**",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6678,
+      "raw" : "card(on: \"fourier\", id: \"match\", text: \"\"\"\n**Why multiply by a backward wave?**\n\nIf the signal contains a component A e^(i2πf₀t), multiplying it by e^(−i2πft) leaves A e^(i2π(f₀ − f)t).",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6678,
+      "raw" : "card(on: \"fourier\", id: \"match\", text: \"\"\"\n**Why multiply by a backward wave?**\n\nIf the signal contains a component A e^(i2πf₀t), multiplying it by e^(−i2πft) leaves A e^(i2π(f₀ − f)t).",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6888,
+      "raw" : "card(on: \"fourier\", id: \"match\", text: \"\"\"\n**Why multiply by a backward wave?**\n\nIf the signal contains a component A e^(i2πf₀t), multiplying it by e^(−i2πft) leaves A e^(i2π(f₀ − f)t).\n\n- **f = f₀:** the result is the constant A.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7382,
+      "raw" : "card(on: \"fourier\", id: \"match\", text: \"\"\"\n**Why multiply by a backward wave?**\n\nIf the signal contains a component A e^(i2πf₀t), multiplying it by e^(−i2πft) leaves A e^(i2π(f₀ − f)t).\n\n- **f = f₀:** the result is the constant A.\n- **f ≠ f₀:** the result keeps rotating, so its average tends to zero over a long enough interval.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7419,
+      "raw" : "card(on: \"fourier\", id: \"match\", text: \"\"\"\n**Why multiply by a backward wave?**\n\nIf the signal contains a component A e^(i2πf₀t), multiplying it by e^(−i2πft) leaves A e^(i2π(f₀ − f)t).\n\n- **f = f₀:** the result is the constant A.\n- **f ≠ f₀:** the result keeps rotating, so its average tends to zero over a long enough interval.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 8582,
+      "raw" : "say(\"That gives you the formula: multiply by the backward wave, then integrate to add up the result over time. The complex answer tells you both how strong the match is and where it sits in its cycle.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8830,
+      "raw" : "card(on: \"fourier\", id: \"equation\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8880,
+      "raw" : "card(on: \"fourier\", id: \"equation\", text: \"\"\"\n**The equation**",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8880,
+      "raw" : "card(on: \"fourier\", id: \"equation\", text: \"\"\"\n**The equation**",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9174,
+      "raw" : "card(on: \"fourier\", id: \"equation\", text: \"\"\"\n**The equation**\n\nX(f) = ∫₋∞^∞ x(t) e^(−i2πft) dt",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9174,
+      "raw" : "card(on: \"fourier\", id: \"equation\", text: \"\"\"\n**The equation**\n\nX(f) = ∫₋∞^∞ x(t) e^(−i2πft) dt",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10354,
+      "raw" : "card(on: \"fourier\", id: \"equation\", text: \"\"\"\n**The equation**\n\nX(f) = ∫₋∞^∞ x(t) e^(−i2πft) dt\n\n**x(t)** is the original signal. **f** is the test frequency in hertz. **|X(f)|** measures the strength of the match, and **arg X(f)** gives its phase. The inverse transform rebuilds the signal by adding the waves back together with those weights.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10398,
+      "raw" : "card(on: \"fourier\", id: \"equation\", text: \"\"\"\n**The equation**\n\nX(f) = ∫₋∞^∞ x(t) e^(−i2πft) dt\n\n**x(t)** is the original signal. **f** is the test frequency in hertz. **|X(f)|** measures the strength of the match, and **arg X(f)** gives its phase. The inverse transform rebuilds the signal by adding the waves back together with those weights.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 11187,
+      "raw" : "say(\"That’s why an audio equalizer can turn down bass, why a vibration sensor can pick out a motor’s repeating shake, and why MRI can turn spatial frequency measurements into an image.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 11521,
+      "raw" : "card(on: \"fourier\", id: \"uses\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 11603,
+      "raw" : "card(on: \"fourier\", id: \"uses\", text: \"\"\"\n**Where it shows up**",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 11603,
+      "raw" : "card(on: \"fourier\", id: \"uses\", text: \"\"\"\n**Where it shows up**",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 11861,
+      "raw" : "card(on: \"fourier\", id: \"uses\", text: \"\"\"\n**Where it shows up**\n\n- **Audio:** Adjust bass or treble by frequency band.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 12129,
+      "raw" : "card(on: \"fourier\", id: \"uses\", text: \"\"\"\n**Where it shows up**\n\n- **Audio:** Adjust bass or treble by frequency band.\n- **Machines:** Look for vibration peaks tied to rotating parts.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 12390,
+      "raw" : "card(on: \"fourier\", id: \"uses\", text: \"\"\"\n**Where it shows up**\n\n- **Audio:** Adjust bass or treble by frequency band.\n- **Machines:** Look for vibration peaks tied to rotating parts.\n- **MRI:** Reconstruct an image from measurements of spatial frequencies.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 12438,
+      "raw" : "card(on: \"fourier\", id: \"uses\", text: \"\"\"\n**Where it shows up**\n\n- **Audio:** Adjust bass or treble by frequency band.\n- **Machines:** Look for vibration peaks tied to rotating parts.\n- **MRI:** Reconstruct an image from measurements of spatial frequencies.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12635,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3016,
+  "firstTextMS" : 2132,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9059,
+      "outputTokens" : 525,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "23",
+  "totalMS" : 12706,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9059,
+    "outputTokens" : 525,
+    "reasoningTokens" : 0
+  }
+}

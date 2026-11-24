@@ -1,0 +1,258 @@
+{
+  "answerText" : "Three API styles\n\n\nReferences: REST and Fetch ([ics.uci.edu](https://ics.uci.edu/~fielding/pubs/dissertation/fielding_dissertation_2up.pdf?utm_source=openai)) · GraphQL ([graphql.org](https://graphql.org/learn/serving-over-http/?utm_source=openai)) · gRPC and gRPC-Web ([github.com](https://github.com/grpc/grpc.io/blob/main/content/en/docs/what-is-grpc/core-concepts.md?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2133,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2134,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3130,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7914,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7918,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7918,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8941,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12323,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13042,
+      "text" : "Three API",
+      "type" : "text"
+    },
+    {
+      "ms" : 13046,
+      "text" : "Three",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 13046,
+      "text" : " styles\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 13046,
+      "text" : " API styles\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 13047,
+      "raw" : "say(\"Start with REST for a straightforward public API built around resources.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 13270,
+      "raw" : "canvas(id: \"apis\", title: \"REST vs. GraphQL vs. gRPC\", w: 600)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 14828,
+      "raw" : "card(on: \"apis\", id: \"rest\", text: \"**REST**\\n\\n**Payload:** Usually JSON, but REST doesn’t require a format.\\n**Streaming:** Usually request and response; HTTP response streaming is possible.\\n**Browser:** Works directly with Fetch.\\n**Use when:** You want a resource-oriented API with broad client support and standard HTTP caching.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 15161,
+      "raw" : "say(\"Choose GraphQL when different screens need different fields from the same data.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16946,
+      "raw" : "card(on: \"apis\", id: \"graphql\", text: \"**GraphQL**\\n\\n**Payload:** GraphQL query text, usually sent in JSON for POST requests; responses are typically JSON.\\n**Streaming:** Subscriptions push updates, commonly over WebSockets or server-sent events.\\n**Browser:** Queries and mutations work with Fetch; subscriptions need a compatible transport.\\n**Use when:** Clients need to select their own fields across related data.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 17330,
+      "raw" : "say(\"Choose gRPC for calls between services, especially when you want generated clients or two-way streaming.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 19353,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 19354,
+      "raw" : "card(on: \"apis\", id: \"grpc\", text: \"**gRPC**\\n\\n**Payload:** Usually binary Protocol Buffers over HTTP/2.\\n**Streaming:** Native gRPC supports client, server, and bidirectional streams.\\n**Browser:** No direct native gRPC. gRPC-Web supports single request-response calls and limited server streaming, not client or bidirectional streaming.\\n**Use when:** You control both ends and want typed contracts, generated clients, or streaming.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 19354,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 19481,
+      "text" : "References: REST and",
+      "type" : "text"
+    },
+    {
+      "ms" : 19482,
+      "text" : "References: REST",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 19575,
+      "text" : " Fetch ",
+      "type" : "text"
+    },
+    {
+      "ms" : 19575,
+      "text" : " and Fetch",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 19814,
+      "text" : "([ics.uci.edu](https://ics.uci.edu/~fielding/pubs/dissertation/fielding_dissertation_2up.pdf?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 20052,
+      "text" : ") · GraphQL",
+      "type" : "text"
+    },
+    {
+      "ms" : 20054,
+      "text" : " (the ics uci dot E D U file, linked in the conversation) ·",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 20141,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 20142,
+      "text" : " GraphQL",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 20277,
+      "text" : "([graphql.org](https://graphql.org/learn/serving-over-http/?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 20425,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 20559,
+      "text" : " · gRPC and",
+      "type" : "text"
+    },
+    {
+      "ms" : 20560,
+      "text" : " (graphql.org) · gRPC",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 20740,
+      "text" : " gRPC-Web",
+      "type" : "text"
+    },
+    {
+      "ms" : 20741,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 20837,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 20839,
+      "text" : " gRPC-Web",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 20952,
+      "text" : "([github.com](https://github.com/grpc/grpc.io/blob/main/content/en/docs/what-is-grpc/core-concepts.md?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 21107,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 21727,
+      "text" : " (github.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 13046,
+  "firstTextMS" : 13042,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 17469,
+      "outputTokens" : 551,
+      "reasoningTokens" : 109
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "27",
+  "totalMS" : 21728,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 17469,
+    "outputTokens" : 551,
+    "reasoningTokens" : 109
+  }
+}

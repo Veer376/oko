@@ -1,0 +1,209 @@
+{
+  "answerText" : "Merge joins; rebase replays.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1692,
+      "text" : "Merge",
+      "type" : "text"
+    },
+    {
+      "ms" : 1767,
+      "text" : " joins",
+      "type" : "text"
+    },
+    {
+      "ms" : 1767,
+      "text" : "Merge",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1855,
+      "text" : ";",
+      "type" : "text"
+    },
+    {
+      "ms" : 1855,
+      "text" : " re",
+      "type" : "text"
+    },
+    {
+      "ms" : 1856,
+      "text" : " joins;",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1862,
+      "text" : "base",
+      "type" : "text"
+    },
+    {
+      "ms" : 1863,
+      "text" : " re",
+      "type" : "text"
+    },
+    {
+      "ms" : 1863,
+      "text" : " rebase",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1863,
+      "text" : "plays",
+      "type" : "text"
+    },
+    {
+      "ms" : 1864,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1865,
+      "text" : " replays.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2464,
+      "raw" : "say(\"If you merge main into feature, Git keeps D and E as they are and adds a merge commit that joins E and F.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2821,
+      "raw" : "canvas(id: \"git\", title: \"Updating feature from main\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3012,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3090,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3230,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"\nflowchart LR\n  A --> B --> C",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3552,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"\nflowchart LR\n  A --> B --> C\n  C --> F[\"F · main\"] --> M[\"M · feature\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3727,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"\nflowchart LR\n  A --> B --> C\n  C --> F[\"F · main\"] --> M[\"M · feature\"]\n  C --> D --> E --> M",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3783,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"\nflowchart LR\n  A --> B --> C\n  C --> F[\"F · main\"] --> M[\"M · feature\"]\n  C --> D --> E --> M\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4404,
+      "raw" : "say(\"If you rebase feature onto main, Git replays D and E after F as new commits with new IDs, giving you a straight line.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4700,
+      "raw" : "diagram(on: \"git\", id: \"rebase\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4768,
+      "raw" : "diagram(on: \"git\", id: \"rebase\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5339,
+      "raw" : "diagram(on: \"git\", id: \"rebase\", text: \"\"\"\nflowchart LR\n  A --> B --> C --> F[\"F · main\"] --> D2[\"D′\"] --> E2[\"E′ · feature\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5393,
+      "raw" : "diagram(on: \"git\", id: \"rebase\", text: \"\"\"\nflowchart LR\n  A --> B --> C --> F[\"F · main\"] --> D2[\"D′\"] --> E2[\"E′ · feature\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6007,
+      "raw" : "say(\"Main stays at F either way. If others are already working from your feature branch, merging is the safer default because it doesn't rewrite their history.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6174,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2464,
+  "firstTextMS" : 1692,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9072,
+      "outputTokens" : 222,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "40",
+  "totalMS" : 6234,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9072,
+    "outputTokens" : 222,
+    "reasoningTokens" : 0
+  }
+}

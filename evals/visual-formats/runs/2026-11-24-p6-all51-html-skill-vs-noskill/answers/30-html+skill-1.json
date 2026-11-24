@@ -1,0 +1,205 @@
+{
+  "answerText" : "Looks connected.\n\nThe Wi-Fi icon at the top right shows a strong signal in the screenshot.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2423,
+      "text" : "Looks",
+      "type" : "text"
+    },
+    {
+      "ms" : 2424,
+      "text" : " connected",
+      "type" : "text"
+    },
+    {
+      "ms" : 2424,
+      "text" : "Looks",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2424,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2425,
+      "text" : " connected.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2438,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 2438,
+      "text" : " Wi",
+      "type" : "text"
+    },
+    {
+      "ms" : 2439,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2461,
+      "text" : "-Fi",
+      "type" : "text"
+    },
+    {
+      "ms" : 2482,
+      "text" : " icon",
+      "type" : "text"
+    },
+    {
+      "ms" : 2483,
+      "text" : " Wi-Fi",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2513,
+      "text" : " at",
+      "type" : "text"
+    },
+    {
+      "ms" : 2514,
+      "text" : " icon",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2533,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2534,
+      "text" : " at",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2557,
+      "text" : " top",
+      "type" : "text"
+    },
+    {
+      "ms" : 2557,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2593,
+      "text" : " right",
+      "type" : "text"
+    },
+    {
+      "ms" : 2594,
+      "text" : " top",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2594,
+      "text" : " shows",
+      "type" : "text"
+    },
+    {
+      "ms" : 2595,
+      "text" : " right",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2604,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2605,
+      "text" : " shows",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2624,
+      "text" : " strong",
+      "type" : "text"
+    },
+    {
+      "ms" : 2625,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2647,
+      "text" : " signal",
+      "type" : "text"
+    },
+    {
+      "ms" : 2648,
+      "text" : " strong",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2668,
+      "text" : " in",
+      "type" : "text"
+    },
+    {
+      "ms" : 2669,
+      "text" : " signal",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2697,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2698,
+      "text" : " in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2713,
+      "text" : " screenshot",
+      "type" : "text"
+    },
+    {
+      "ms" : 2714,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2737,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2991,
+      "text" : " screenshot.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 2423,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9147,
+      "outputTokens" : 23,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "30",
+  "totalMS" : 2991,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9147,
+    "outputTokens" : 23,
+    "reasoningTokens" : 0
+  }
+}

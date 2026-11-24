@@ -1,0 +1,45 @@
+{
+  "answerText" : "Saturday.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1977,
+      "text" : "Saturday",
+      "type" : "text"
+    },
+    {
+      "ms" : 1978,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2225,
+      "text" : "Saturday.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1977,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9147,
+      "outputTokens" : 6,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "15",
+  "totalMS" : 2225,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9147,
+    "outputTokens" : 6,
+    "reasoningTokens" : 0
+  }
+}

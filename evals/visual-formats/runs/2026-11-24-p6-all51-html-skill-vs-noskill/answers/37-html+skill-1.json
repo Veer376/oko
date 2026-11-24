@@ -1,0 +1,128 @@
+{
+  "answerText" : "Two clauses changed.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1807,
+      "text" : "Two",
+      "type" : "text"
+    },
+    {
+      "ms" : 1840,
+      "text" : " clauses",
+      "type" : "text"
+    },
+    {
+      "ms" : 1840,
+      "text" : "Two",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1854,
+      "text" : " changed",
+      "type" : "text"
+    },
+    {
+      "ms" : 1855,
+      "text" : " clauses",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1913,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1914,
+      "text" : " changed.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2559,
+      "raw" : "say(\"Rent goes up by a hundred and fifty dollars a month. It’s still due on the first, but the five-day grace period is gone.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2859,
+      "raw" : "canvas(id: \"lease\", title: \"Old lease vs. new lease\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3889,
+      "raw" : "card(on: \"lease\", id: \"rent\", text: \"**Clause 4 · Rent**\\n\\n$1,800 → $1,950 per month\\n\\nDue date stays the 1st. Five-day grace period removed.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4486,
+      "raw" : "say(\"You now have to give sixty days’ written notice to end the lease, up from thirty. Your landlord still only has to give thirty.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5389,
+      "raw" : "card(on: \"lease\", id: \"notice\", text: \"**Clause 9 · Written notice to end the lease**\\n\\nTenant: 30 → 60 days\\n\\nLandlord: still 30 days\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5567,
+      "raw" : "say(\"The pet policy didn’t change.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6202,
+      "raw" : "card(on: \"lease\", id: \"pets\", text: \"**Clause 12 · Pets**\\n\\nStill allowed with a $300 deposit.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6716,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2559,
+  "firstTextMS" : 1807,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9295,
+      "outputTokens" : 225,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "37",
+  "totalMS" : 6724,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9295,
+    "outputTokens" : 225,
+    "reasoningTokens" : 0
+  }
+}

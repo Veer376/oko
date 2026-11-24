@@ -1,0 +1,212 @@
+{
+  "answerText" : "A function’s built-in documentation\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2322,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 2365,
+      "text" : " function",
+      "type" : "text"
+    },
+    {
+      "ms" : 2365,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2370,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 2521,
+      "text" : " built",
+      "type" : "text"
+    },
+    {
+      "ms" : 2522,
+      "text" : " function’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2522,
+      "text" : "-in",
+      "type" : "text"
+    },
+    {
+      "ms" : 2555,
+      "text" : " documentation",
+      "type" : "text"
+    },
+    {
+      "ms" : 2556,
+      "text" : " built-in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2609,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2609,
+      "text" : " documentation\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3289,
+      "raw" : "say(\"Put a docstring right under the function definition to describe what the function does.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3463,
+      "raw" : "canvas(id: \"docs\", title: \"Python docstrings\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3617,
+      "raw" : "card(on: \"docs\", id: \"example\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3624,
+      "raw" : "card(on: \"docs\", id: \"example\", text: \"\"\"\n~~~python",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3630,
+      "raw" : "card(on: \"docs\", id: \"example\", text: \"\"\"\n~~~python\ndef double(n):",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3853,
+      "raw" : "card(on: \"docs\", id: \"example\", text: \"\"\"\n~~~python\ndef double(n):\n    \"\"\"Return twice the input.\"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3869,
+      "raw" : "card(on: \"docs\", id: \"example\", text: \"\"\"\n~~~python\ndef double(n):\n    \"\"\"Return twice the input.\"\"\"\n    return n * 2",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3870,
+      "raw" : "card(on: \"docs\", id: \"example\", text: \"\"\"\n~~~python\ndef double(n):\n    \"\"\"Return twice the input.\"\"\"\n    return n * 2\n~~~",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4084,
+      "raw" : "card(on: \"docs\", id: \"example\", text: \"\"\"\n~~~python\ndef double(n):\n    \"\"\"Return twice the input.\"\"\"\n    return n * 2\n~~~\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4468,
+      "raw" : "say(\"Python stores that text on the function, so you can read it without calling the function.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4490,
+      "raw" : "add(to: \"docs.example\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4546,
+      "raw" : "add(to: \"docs.example\", text: \"\"\"\n~~~python",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4766,
+      "raw" : "add(to: \"docs.example\", text: \"\"\"\n~~~python\nprint(double.__doc__)  # Return twice the input.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4812,
+      "raw" : "add(to: \"docs.example\", text: \"\"\"\n~~~python\nprint(double.__doc__)  # Return twice the input.\n~~~",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4856,
+      "raw" : "add(to: \"docs.example\", text: \"\"\"\n~~~python\nprint(double.__doc__)  # Return twice the input.\n~~~\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5023,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3289,
+  "firstTextMS" : 2322,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9152,
+      "outputTokens" : 134,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "24",
+  "totalMS" : 5034,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9152,
+    "outputTokens" : 134,
+    "reasoningTokens" : 0
+  }
+}

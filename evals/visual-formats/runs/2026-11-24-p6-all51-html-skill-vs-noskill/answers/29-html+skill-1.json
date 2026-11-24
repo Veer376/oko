@@ -1,0 +1,90 @@
+{
+  "answerText" : "About 22.2 degrees Celsius.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2536,
+      "text" : "About",
+      "type" : "text"
+    },
+    {
+      "ms" : 2583,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2584,
+      "text" : "About",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2617,
+      "text" : "22",
+      "type" : "text"
+    },
+    {
+      "ms" : 2618,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2627,
+      "text" : "2",
+      "type" : "text"
+    },
+    {
+      "ms" : 2628,
+      "text" : " degrees",
+      "type" : "text"
+    },
+    {
+      "ms" : 2628,
+      "text" : " 22.2",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2717,
+      "text" : " Celsius",
+      "type" : "text"
+    },
+    {
+      "ms" : 2718,
+      "text" : " degrees",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2720,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2958,
+      "text" : " Celsius.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 2536,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9151,
+      "outputTokens" : 12,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "29",
+  "totalMS" : 2958,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9151,
+    "outputTokens" : 12,
+    "reasoningTokens" : 0
+  }
+}

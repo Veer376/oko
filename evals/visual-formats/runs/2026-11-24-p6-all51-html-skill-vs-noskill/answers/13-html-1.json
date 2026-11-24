@@ -1,0 +1,204 @@
+{
+  "answerText" : "One token at a time.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1968,
+      "text" : "One",
+      "type" : "text"
+    },
+    {
+      "ms" : 1969,
+      "text" : " token",
+      "type" : "text"
+    },
+    {
+      "ms" : 1969,
+      "text" : "One",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1973,
+      "text" : " at",
+      "type" : "text"
+    },
+    {
+      "ms" : 1974,
+      "text" : " token",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1977,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 1978,
+      "text" : " at",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1978,
+      "text" : " time",
+      "type" : "text"
+    },
+    {
+      "ms" : 1978,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1988,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1988,
+      "text" : " time.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2762,
+      "raw" : "say(\"LLM stands for large language model. During training, it learns patterns by practicing what comes next across huge amounts of text.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3063,
+      "raw" : "canvas(id: \"llm\", title: \"How an LLM writes\", w: 440)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3680,
+      "raw" : "card(on: \"llm\", id: \"training\", text: \"**Training:** Predict the next token, learn from the error, repeat.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4327,
+      "raw" : "say(\"When you ask it something, it splits your prompt into tokens, which can be whole words or pieces of words. Attention helps it use the context to figure out what fits.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4629,
+      "raw" : "diagram(on: \"llm\", id: \"flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4729,
+      "raw" : "diagram(on: \"llm\", id: \"flow\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4984,
+      "raw" : "diagram(on: \"llm\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T[Prompt tokens] --> A[Attention uses context]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5158,
+      "raw" : "diagram(on: \"llm\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T[Prompt tokens] --> A[Attention uses context]\n  A --> N[Choose next token]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5360,
+      "raw" : "diagram(on: \"llm\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T[Prompt tokens] --> A[Attention uses context]\n  A --> N[Choose next token]\n  N -->|Append and repeat| T",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5411,
+      "raw" : "diagram(on: \"llm\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T[Prompt tokens] --> A[Attention uses context]\n  A --> N[Choose next token]\n  N -->|Append and repeat| T\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6015,
+      "raw" : "ring(x: 372, y: 310, w: 207, h: 60, label: \"Tokens and attention\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6358,
+      "raw" : "arrow(from: \"llm.flow:Attention uses context\", to: [417, 340])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7203,
+      "raw" : "say(\"For example, after 'The capital of France is,' it might pick 'Paris.' It adds that token and predicts again. That's how it builds an answer, but what sounds right isn't always true.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8028,
+      "raw" : "card(on: \"llm\", id: \"example\", text: \"“The capital of France is” → **Paris** → **.**\\n\\nA likely continuation isn’t a fact-check.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8246,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2762,
+  "firstTextMS" : 1968,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9042,
+      "outputTokens" : 313,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "13",
+  "totalMS" : 8299,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9042,
+    "outputTokens" : 313,
+    "reasoningTokens" : 0
+  }
+}

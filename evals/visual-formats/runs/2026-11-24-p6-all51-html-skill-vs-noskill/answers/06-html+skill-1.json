@@ -1,0 +1,88 @@
+{
+  "answerText" : "New errands note\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2196,
+      "text" : "New",
+      "type" : "text"
+    },
+    {
+      "ms" : 2217,
+      "text" : " errands",
+      "type" : "text"
+    },
+    {
+      "ms" : 2217,
+      "text" : "New",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2220,
+      "text" : " note",
+      "type" : "text"
+    },
+    {
+      "ms" : 2221,
+      "text" : " errands",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2242,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2243,
+      "text" : " note\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2637,
+      "raw" : "press_key(keys: \"cmd+n\", label: \"Create a new note\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3178,
+      "raw" : "type_text(text: \"Errands\\nCall the dentist\\nBuy bread\\nRenew my passport\", label: \"Add the three errands\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 3345,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2637,
+  "firstTextMS" : 2196,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 9154,
+      "outputTokens" : 55,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "06",
+  "totalMS" : 3470,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 9154,
+    "outputTokens" : 55,
+    "reasoningTokens" : 0
+  }
+}

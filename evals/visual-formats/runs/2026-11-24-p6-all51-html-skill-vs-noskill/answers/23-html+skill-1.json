@@ -1,0 +1,1015 @@
+{
+  "answerText" : "A wave’s frequency recipe\n\n\n\\[\n\\underbrace{X(f)}_{\\text{match at frequency }f}\n=\\int_{-\\infty}^{\\infty}\n\\underbrace{x(t)}_{\\text{original wave}}\\,\n\\underbrace{e^{-2\\pi i f t}}_{\\text{backward-spinning test wave}}\\,dt.\n\\]\n\nThe test wave combines a cosine and a negative sine, so it can detect a frequency even if its peaks don’t line up with the test cosine. The inverse transform uses those strengths and phases to put the original wave back together.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1677,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 1680,
+      "text" : " wave",
+      "type" : "text"
+    },
+    {
+      "ms" : 1681,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1774,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 1775,
+      "text" : " frequency",
+      "type" : "text"
+    },
+    {
+      "ms" : 1776,
+      "text" : " wave’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1954,
+      "text" : " recipe",
+      "type" : "text"
+    },
+    {
+      "ms" : 1955,
+      "text" : " frequency",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1958,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1959,
+      "text" : " recipe\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2607,
+      "raw" : "say(\"The Fourier transform takes a wave and tells you which frequencies make it up, how strong they are, and how they're lined up in time.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3037,
+      "raw" : "canvas(id: \"fourier\", title: \"From waveform to frequency spectrum\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3150,
+      "raw" : "diagram(on: \"fourier\", id: \"flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3249,
+      "raw" : "diagram(on: \"fourier\", id: \"flow\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3449,
+      "raw" : "diagram(on: \"fourier\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Original wave] --> B[Compare with one test frequency]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3706,
+      "raw" : "diagram(on: \"fourier\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Original wave] --> B[Compare with one test frequency]\n  B --> C[Add up the match over time]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3888,
+      "raw" : "diagram(on: \"fourier\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Original wave] --> B[Compare with one test frequency]\n  B --> C[Add up the match over time]\n  C --> D[Repeat for every frequency]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3929,
+      "raw" : "diagram(on: \"fourier\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Original wave] --> B[Compare with one test frequency]\n  B --> C[Add up the match over time]\n  C --> D[Repeat for every frequency]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4617,
+      "raw" : "say(\"Here's why the formula works: multiplying by a backward-spinning test wave subtracts its frequency from the frequency you're measuring.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5616,
+      "raw" : "card(on: \"fourier\", id: \"match\", text: \"**Multiply:** a wave at frequency ν, tested at frequency f, spins at the difference ν − f.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6564,
+      "raw" : "say(\"If the frequencies match, the spin stops, so every contribution points the same way and adds up. If they don't match, the contributions rotate and cancel over complete cycles.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7227,
+      "raw" : "add(to: \"fourier.match\", text: \"**Integrate:** a match builds up; a mismatch cancels over full cycles. With a short recording, cancellation can be incomplete.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7655,
+      "raw" : "say(\"The result is a complex number for each frequency. Its size tells you the strength, and its angle tells you the phase.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8000,
+      "raw" : "card(on: \"fourier\", id: \"result\", text: \"**Magnitude** = strength · **Phase** = alignment relative to the time origin\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 8847,
+      "raw" : "say(\"That's how a tuner finds a note in a recording, an audio filter removes a steady hum, and an MRI scanner turns spatial frequency measurements into an image.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 9742,
+      "raw" : "card(on: \"fourier\", id: \"apps\", text: \"**Guitar tuner:** find the pitch\\n\\n**Audio cleanup:** suppress a hum\\n\\n**MRI:** reconstruct an image with an inverse Fourier transform\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9742,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9743,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 9760,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 9762,
+      "text" : "[\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 9763,
+      "text" : "See the equation in the conversation.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9852,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 9856,
+      "text" : "under",
+      "type" : "text"
+    },
+    {
+      "ms" : 9857,
+      "text" : "brace",
+      "type" : "text"
+    },
+    {
+      "ms" : 9870,
+      "text" : "{",
+      "type" : "text"
+    },
+    {
+      "ms" : 9871,
+      "text" : "X",
+      "type" : "text"
+    },
+    {
+      "ms" : 9872,
+      "text" : "(f",
+      "type" : "text"
+    },
+    {
+      "ms" : 9873,
+      "text" : ")}",
+      "type" : "text"
+    },
+    {
+      "ms" : 9921,
+      "text" : "_{\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 9941,
+      "text" : "text",
+      "type" : "text"
+    },
+    {
+      "ms" : 10147,
+      "text" : "{",
+      "type" : "text"
+    },
+    {
+      "ms" : 10149,
+      "text" : "match",
+      "type" : "text"
+    },
+    {
+      "ms" : 10150,
+      "text" : " at",
+      "type" : "text"
+    },
+    {
+      "ms" : 10151,
+      "text" : " frequency",
+      "type" : "text"
+    },
+    {
+      "ms" : 10152,
+      "text" : " }",
+      "type" : "text"
+    },
+    {
+      "ms" : 10153,
+      "text" : "f",
+      "type" : "text"
+    },
+    {
+      "ms" : 10154,
+      "text" : "}\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 10154,
+      "text" : "=\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 10155,
+      "text" : "int",
+      "type" : "text"
+    },
+    {
+      "ms" : 10173,
+      "text" : "_{",
+      "type" : "text"
+    },
+    {
+      "ms" : 10177,
+      "text" : "-\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 10182,
+      "text" : "in",
+      "type" : "text"
+    },
+    {
+      "ms" : 10184,
+      "text" : "fty",
+      "type" : "text"
+    },
+    {
+      "ms" : 10185,
+      "text" : "}^{",
+      "type" : "text"
+    },
+    {
+      "ms" : 10188,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 10190,
+      "text" : "in",
+      "type" : "text"
+    },
+    {
+      "ms" : 10268,
+      "text" : "fty",
+      "type" : "text"
+    },
+    {
+      "ms" : 10270,
+      "text" : "}\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 10271,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 10272,
+      "text" : "under",
+      "type" : "text"
+    },
+    {
+      "ms" : 10279,
+      "text" : "brace",
+      "type" : "text"
+    },
+    {
+      "ms" : 10280,
+      "text" : "{x",
+      "type" : "text"
+    },
+    {
+      "ms" : 10281,
+      "text" : "(t",
+      "type" : "text"
+    },
+    {
+      "ms" : 10282,
+      "text" : ")}",
+      "type" : "text"
+    },
+    {
+      "ms" : 10326,
+      "text" : "_{\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 10330,
+      "text" : "text",
+      "type" : "text"
+    },
+    {
+      "ms" : 10336,
+      "text" : "{",
+      "type" : "text"
+    },
+    {
+      "ms" : 10338,
+      "text" : "original",
+      "type" : "text"
+    },
+    {
+      "ms" : 10412,
+      "text" : " wave",
+      "type" : "text"
+    },
+    {
+      "ms" : 10414,
+      "text" : "}}\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 10415,
+      "text" : ",\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 10420,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 10426,
+      "text" : "under",
+      "type" : "text"
+    },
+    {
+      "ms" : 10427,
+      "text" : "brace",
+      "type" : "text"
+    },
+    {
+      "ms" : 10434,
+      "text" : "{",
+      "type" : "text"
+    },
+    {
+      "ms" : 10434,
+      "text" : "e",
+      "type" : "text"
+    },
+    {
+      "ms" : 10524,
+      "text" : "^{-",
+      "type" : "text"
+    },
+    {
+      "ms" : 10526,
+      "text" : "2",
+      "type" : "text"
+    },
+    {
+      "ms" : 10527,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 10528,
+      "text" : "pi",
+      "type" : "text"
+    },
+    {
+      "ms" : 10529,
+      "text" : " i",
+      "type" : "text"
+    },
+    {
+      "ms" : 10530,
+      "text" : " f",
+      "type" : "text"
+    },
+    {
+      "ms" : 10531,
+      "text" : " t",
+      "type" : "text"
+    },
+    {
+      "ms" : 10532,
+      "text" : "}}",
+      "type" : "text"
+    },
+    {
+      "ms" : 10610,
+      "text" : "_{\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 10611,
+      "text" : "text",
+      "type" : "text"
+    },
+    {
+      "ms" : 10613,
+      "text" : "{",
+      "type" : "text"
+    },
+    {
+      "ms" : 10614,
+      "text" : "back",
+      "type" : "text"
+    },
+    {
+      "ms" : 10651,
+      "text" : "ward",
+      "type" : "text"
+    },
+    {
+      "ms" : 10652,
+      "text" : "-sp",
+      "type" : "text"
+    },
+    {
+      "ms" : 10652,
+      "text" : "inning",
+      "type" : "text"
+    },
+    {
+      "ms" : 10662,
+      "text" : " test",
+      "type" : "text"
+    },
+    {
+      "ms" : 10663,
+      "text" : " wave",
+      "type" : "text"
+    },
+    {
+      "ms" : 10683,
+      "text" : "}}",
+      "type" : "text"
+    },
+    {
+      "ms" : 10713,
+      "text" : "\\,",
+      "type" : "text"
+    },
+    {
+      "ms" : 10734,
+      "text" : "dt",
+      "type" : "text"
+    },
+    {
+      "ms" : 10753,
+      "text" : ".\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 10770,
+      "text" : "\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 10819,
+      "text" : "]\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 10820,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 10838,
+      "text" : " test",
+      "type" : "text"
+    },
+    {
+      "ms" : 10840,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10858,
+      "text" : " wave",
+      "type" : "text"
+    },
+    {
+      "ms" : 10860,
+      "text" : " test",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10862,
+      "text" : " combines",
+      "type" : "text"
+    },
+    {
+      "ms" : 10863,
+      "text" : " wave",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10903,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 10904,
+      "text" : " combines",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10939,
+      "text" : " cosine",
+      "type" : "text"
+    },
+    {
+      "ms" : 10941,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10952,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 10954,
+      "text" : " cosine",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10969,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 10971,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10972,
+      "text" : " negative",
+      "type" : "text"
+    },
+    {
+      "ms" : 10974,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11006,
+      "text" : " sine",
+      "type" : "text"
+    },
+    {
+      "ms" : 11008,
+      "text" : " negative",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11008,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 11033,
+      "text" : " so",
+      "type" : "text"
+    },
+    {
+      "ms" : 11035,
+      "text" : " sine,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11101,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 11103,
+      "text" : " so",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11142,
+      "text" : " can",
+      "type" : "text"
+    },
+    {
+      "ms" : 11143,
+      "text" : " it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11143,
+      "text" : " detect",
+      "type" : "text"
+    },
+    {
+      "ms" : 11145,
+      "text" : " can",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11145,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 11147,
+      "text" : " detect",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11160,
+      "text" : " frequency",
+      "type" : "text"
+    },
+    {
+      "ms" : 11162,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11182,
+      "text" : " even",
+      "type" : "text"
+    },
+    {
+      "ms" : 11184,
+      "text" : " frequency",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11184,
+      "text" : " if",
+      "type" : "text"
+    },
+    {
+      "ms" : 11186,
+      "text" : " even",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11233,
+      "text" : " its",
+      "type" : "text"
+    },
+    {
+      "ms" : 11235,
+      "text" : " if",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11314,
+      "text" : " peaks",
+      "type" : "text"
+    },
+    {
+      "ms" : 11317,
+      "text" : " its",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11318,
+      "text" : " don",
+      "type" : "text"
+    },
+    {
+      "ms" : 11321,
+      "text" : " peaks",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11324,
+      "text" : "’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 11326,
+      "text" : " line",
+      "type" : "text"
+    },
+    {
+      "ms" : 11328,
+      "text" : " don’t",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11330,
+      "text" : " up",
+      "type" : "text"
+    },
+    {
+      "ms" : 11332,
+      "text" : " line",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11332,
+      "text" : " with",
+      "type" : "text"
+    },
+    {
+      "ms" : 11334,
+      "text" : " up",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11336,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 11338,
+      "text" : " with",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11461,
+      "text" : " test",
+      "type" : "text"
+    },
+    {
+      "ms" : 11464,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11464,
+      "text" : " cosine",
+      "type" : "text"
+    },
+    {
+      "ms" : 11466,
+      "text" : " test",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11466,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 11468,
+      "text" : " The",
+      "type" : "text"
+    },
+    {
+      "ms" : 11470,
+      "text" : " cosine.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11470,
+      "text" : " inverse",
+      "type" : "text"
+    },
+    {
+      "ms" : 11472,
+      "text" : " The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11514,
+      "text" : " transform",
+      "type" : "text"
+    },
+    {
+      "ms" : 11517,
+      "text" : " inverse",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11527,
+      "text" : " uses",
+      "type" : "text"
+    },
+    {
+      "ms" : 11530,
+      "text" : " transform",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11641,
+      "text" : " those",
+      "type" : "text"
+    },
+    {
+      "ms" : 11644,
+      "text" : " uses",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11644,
+      "text" : " strengths",
+      "type" : "text"
+    },
+    {
+      "ms" : 11647,
+      "text" : " those",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11647,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 11650,
+      "text" : " strengths",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11650,
+      "text" : " phases",
+      "type" : "text"
+    },
+    {
+      "ms" : 11652,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11662,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 11665,
+      "text" : " phases",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11665,
+      "text" : " put",
+      "type" : "text"
+    },
+    {
+      "ms" : 11667,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11667,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 11670,
+      "text" : " put",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11670,
+      "text" : " original",
+      "type" : "text"
+    },
+    {
+      "ms" : 11672,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11672,
+      "text" : " wave",
+      "type" : "text"
+    },
+    {
+      "ms" : 11673,
+      "text" : " original",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11686,
+      "text" : " back",
+      "type" : "text"
+    },
+    {
+      "ms" : 11688,
+      "text" : " wave",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11696,
+      "text" : " together",
+      "type" : "text"
+    },
+    {
+      "ms" : 11699,
+      "text" : " back",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11724,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 11941,
+      "text" : " together.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 2607,
+  "firstTextMS" : 1677,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9162,
+      "outputTokens" : 510,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "23",
+  "totalMS" : 11941,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9162,
+    "outputTokens" : 510,
+    "reasoningTokens" : 0
+  }
+}

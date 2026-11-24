@@ -1,0 +1,200 @@
+{
+  "answerText" : "Yes, it looks connected.\n\nThe Wi-Fi icon in your menu bar shows a strong signal.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1824,
+      "text" : "Yes",
+      "type" : "text"
+    },
+    {
+      "ms" : 1825,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1926,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 1927,
+      "text" : "Yes,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1927,
+      "text" : " looks",
+      "type" : "text"
+    },
+    {
+      "ms" : 1928,
+      "text" : " it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1928,
+      "text" : " connected",
+      "type" : "text"
+    },
+    {
+      "ms" : 1928,
+      "text" : " looks",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1929,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1929,
+      "text" : " connected.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1929,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 1930,
+      "text" : " Wi",
+      "type" : "text"
+    },
+    {
+      "ms" : 1930,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1931,
+      "text" : "-Fi",
+      "type" : "text"
+    },
+    {
+      "ms" : 1931,
+      "text" : " icon",
+      "type" : "text"
+    },
+    {
+      "ms" : 1932,
+      "text" : " Wi-Fi",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1950,
+      "text" : " in",
+      "type" : "text"
+    },
+    {
+      "ms" : 1951,
+      "text" : " icon",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1951,
+      "text" : " your",
+      "type" : "text"
+    },
+    {
+      "ms" : 1952,
+      "text" : " in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1952,
+      "text" : " menu",
+      "type" : "text"
+    },
+    {
+      "ms" : 1952,
+      "text" : " your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1994,
+      "text" : " bar",
+      "type" : "text"
+    },
+    {
+      "ms" : 1995,
+      "text" : " menu",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2009,
+      "text" : " shows",
+      "type" : "text"
+    },
+    {
+      "ms" : 2010,
+      "text" : " bar",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2032,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2036,
+      "text" : " shows",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2088,
+      "text" : " strong",
+      "type" : "text"
+    },
+    {
+      "ms" : 2089,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2099,
+      "text" : " signal",
+      "type" : "text"
+    },
+    {
+      "ms" : 2100,
+      "text" : " strong",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2100,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2422,
+      "text" : " signal.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1824,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9042,
+      "outputTokens" : 23,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "30",
+  "totalMS" : 2422,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9042,
+    "outputTokens" : 23,
+    "reasoningTokens" : 0
+  }
+}

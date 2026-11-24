@@ -1,0 +1,233 @@
+{
+  "answerText" : "Merge preserves, rebase rewrites.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2448,
+      "text" : "Merge",
+      "type" : "text"
+    },
+    {
+      "ms" : 2448,
+      "text" : " preserves",
+      "type" : "text"
+    },
+    {
+      "ms" : 2449,
+      "text" : "Merge",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2449,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2449,
+      "text" : " re",
+      "type" : "text"
+    },
+    {
+      "ms" : 2450,
+      "text" : " preserves,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2450,
+      "text" : "base",
+      "type" : "text"
+    },
+    {
+      "ms" : 2531,
+      "text" : " rew",
+      "type" : "text"
+    },
+    {
+      "ms" : 2532,
+      "text" : " rebase",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2532,
+      "text" : "rites",
+      "type" : "text"
+    },
+    {
+      "ms" : 2532,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2533,
+      "text" : " rewrites.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3223,
+      "raw" : "say(\"Merging main into your feature branch keeps D and E as they are, then joins E and F in a new merge commit.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3624,
+      "raw" : "canvas(id: \"git\", title: \"Bringing main into feature\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3716,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3792,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3924,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"\nflowchart LR\n  A --> B --> C",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4097,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"\nflowchart LR\n  A --> B --> C\n  C --> F[\"F · main\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4247,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"\nflowchart LR\n  A --> B --> C\n  C --> F[\"F · main\"]\n  C --> D --> E",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4423,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"\nflowchart LR\n  A --> B --> C\n  C --> F[\"F · main\"]\n  C --> D --> E\n  F --> M[\"M · feature\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4527,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"\nflowchart LR\n  A --> B --> C\n  C --> F[\"F · main\"]\n  C --> D --> E\n  F --> M[\"M · feature\"]\n  E --> M",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4552,
+      "raw" : "diagram(on: \"git\", id: \"merge\", text: \"\"\"\nflowchart LR\n  A --> B --> C\n  C --> F[\"F · main\"]\n  C --> D --> E\n  F --> M[\"M · feature\"]\n  E --> M\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5048,
+      "raw" : "say(\"Rebasing instead replays your changes after F, creating new commits with new IDs and a straight history.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5344,
+      "raw" : "diagram(on: \"git\", id: \"rebase\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5428,
+      "raw" : "diagram(on: \"git\", id: \"rebase\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5998,
+      "raw" : "diagram(on: \"git\", id: \"rebase\", text: \"\"\"\nflowchart LR\n  A --> B --> C --> F[\"F · main\"] --> Dp[\"D′\"] --> Ep[\"E′ · feature\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6056,
+      "raw" : "diagram(on: \"git\", id: \"rebase\", text: \"\"\"\nflowchart LR\n  A --> B --> C --> F[\"F · main\"] --> Dp[\"D′\"] --> Ep[\"E′ · feature\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6578,
+      "raw" : "say(\"Main stays put either way. If teammates are already working from your feature branch, merging is usually safer.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7132,
+      "raw" : "card(on: \"git\", text: \"**Shared feature branch:** Prefer merging.\\n\\n**Private feature branch:** Rebase if you want linear history.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7266,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3223,
+  "firstTextMS" : 2448,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9174,
+      "outputTokens" : 243,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "40",
+  "totalMS" : 7326,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9174,
+    "outputTokens" : 243,
+    "reasoningTokens" : 0
+  }
+}

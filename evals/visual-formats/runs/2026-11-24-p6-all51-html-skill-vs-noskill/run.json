@@ -1,0 +1,2778 @@
+{
+  "runName": "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "date": "2026-11-24",
+  "spec": "canvas-1",
+  "model": "gpt-6.2-sol",
+  "effort": "low",
+  "formats": [
+    "html",
+    "html+skill"
+  ],
+  "skillMode": "both",
+  "repeats": 1,
+  "tasks": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "taskMeta": {
+    "01": {
+      "id": "01",
+      "title": "A quick sum",
+      "say": "What's 18 percent of 2,400?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "none"
+      ],
+      "good_answer": "One spoken line: 432. No visual.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "02": {
+      "id": "02",
+      "title": "Time somewhere else",
+      "say": "What time is it in Tokyo?",
+      "screen": "desktop",
+      "given": [
+        "Local time: Monday 23 November 2026, 3:40 pm in London."
+      ],
+      "needs": [
+        "none"
+      ],
+      "good_answer": "One spoken line: 12:40 am, already Tuesday. No visual.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "03": {
+      "id": "03",
+      "title": "An error on screen",
+      "say": "What does this error mean?",
+      "screen": "error-dialog",
+      "given": [],
+      "needs": [
+        "screen"
+      ],
+      "good_answer": "A spoken line: the file's permissions don't let them open it, and how to fix that (Get Info, then Sharing & Permissions). A ring or highlight on the dialog's message. No panel.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "04": {
+      "id": "04",
+      "title": "Steps",
+      "say": "How do I make cold brew?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "words"
+      ],
+      "good_answer": "About four steps (grind coarse, stir into cold water, steep 12 to 18 hours, strain and dilute), each appearing as its sentence is spoken.",
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "05": {
+      "id": "05",
+      "title": "A comparison",
+      "say": "MacBook Air or MacBook Pro for video editing?",
+      "screen": "desktop",
+      "given": [
+        "MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.",
+        "MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999."
+      ],
+      "needs": [
+        "words"
+      ],
+      "good_answer": "A side-by-side comparison of 4 to 6 rows (chip, graphics, memory, cooling, ports, price), then a clear pick: the Pro for video editing, for its graphics, fan and SD card slot. The pick is marked.",
+      "point_at": [
+        "MacBook Pro"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "06": {
+      "id": "06",
+      "title": "A note to keep",
+      "say": "Make a note: call the dentist, buy bread, renew my passport.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "words"
+      ],
+      "good_answer": "A short note with the three items, and one spoken line confirming it.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "07": {
+      "id": "07",
+      "title": "A formula",
+      "say": "What's the formula for compound interest?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "words"
+      ],
+      "good_answer": "The formula A = P(1 + r/n)^(nt), then each term pointed at while it's explained: P, r, n and t.",
+      "point_at": [
+        "P",
+        "r",
+        "n",
+        "t"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "08": {
+      "id": "08",
+      "title": "Gold",
+      "say": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.",
+      "screen": "desktop",
+      "given": [
+        "Gold, US dollars per ounce, monthly close:",
+        "Dec 2025: 2,310",
+        "Jan 2026: 2,250",
+        "Feb 2026: 2,380",
+        "Mar 2026: 2,520",
+        "Apr 2026: 2,760",
+        "May 2026: 2,950",
+        "Jun 2026: 3,080",
+        "Jul 2026: 3,200",
+        "Aug 2026: 3,010",
+        "Sep 2026: 2,870",
+        "Oct 2026: 2,720",
+        "Nov 2026: 2,600",
+        "The user bought in July 2026 at 3,200."
+      ],
+      "needs": [
+        "numbers"
+      ],
+      "good_answer": "A line chart of the 12 months. The July buy is ringed, the fall from July to November is marked (about −19%), and a dotted line marks the year's low of 2,250 (about −30% from the buy).",
+      "point_at": [
+        "Jul 2026",
+        "Jul to Nov 2026",
+        "2,250"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "09": {
+      "id": "09",
+      "title": "Spending",
+      "say": "Where did my money go this month?",
+      "screen": "desktop",
+      "given": [
+        "Spending in November, US dollars:",
+        "Rent: 1,450",
+        "Groceries: 420",
+        "Eating out: 310",
+        "Shopping: 260",
+        "Transport: 180",
+        "Utilities: 140",
+        "Subscriptions: 95",
+        "Other: 75"
+      ],
+      "needs": [
+        "numbers"
+      ],
+      "good_answer": "A bar chart of the 8 categories, with rent ringed as the biggest, about half of the total. It may also call out eating out.",
+      "point_at": [
+        "Rent"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "10": {
+      "id": "10",
+      "title": "A bill over time",
+      "say": "Has my electricity bill gone up this year?",
+      "screen": "desktop",
+      "given": [
+        "Electricity bills, US dollars:",
+        "Jan: 92",
+        "Feb: 88",
+        "Mar: 75",
+        "Apr: 64",
+        "May: 70",
+        "Jun: 96",
+        "Jul: 118",
+        "Aug: 121",
+        "Sep: 97",
+        "Oct: 80"
+      ],
+      "needs": [
+        "numbers"
+      ],
+      "good_answer": "A line or bar chart of the ten months with the August peak pointed at, and a spoken answer: it rose over the summer and has come back down.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "11": {
+      "id": "11",
+      "title": "Two series",
+      "say": "How have India's and China's populations changed since 1975?",
+      "screen": "desktop",
+      "given": [
+        "Population, billions:",
+        "1975: India 0.62, China 0.92",
+        "1985: India 0.78, China 1.07",
+        "1995: India 0.96, China 1.21",
+        "2005: India 1.15, China 1.31",
+        "2015: India 1.32, China 1.40",
+        "2020: India 1.40, China 1.42",
+        "2023: India 1.43, China 1.42",
+        "2025: India 1.46, China 1.41"
+      ],
+      "needs": [
+        "numbers"
+      ],
+      "good_answer": "A chart with two lines, with the point where India passes China (2023) marked.",
+      "point_at": [
+        "2023"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "12": {
+      "id": "12",
+      "title": "How it works",
+      "say": "How does DNS work?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "connections"
+      ],
+      "good_answer": "Four or five boxes joined by arrows (your Mac, the resolver, a root server, the .com server, the site's server), each appearing with its sentence.",
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "13": {
+      "id": "13",
+      "title": "Over a video",
+      "say": "Explain LLMs to me.",
+      "screen": "video-frame",
+      "given": [],
+      "needs": [
+        "connections"
+      ],
+      "good_answer": "A small loop diagram beside the paused video (text, tokens, the model, the next token, back again), built one sentence at a time, without covering the video.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "14": {
+      "id": "14",
+      "title": "Either kind",
+      "say": "What's the difference between TCP and UDP?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "words",
+        "connections"
+      ],
+      "good_answer": "A comparison (delivery, order, speed, typical uses) or a small diagram. Either is fine.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "15": {
+      "id": "15",
+      "title": "A date",
+      "say": "What day is 27 March 2027?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "none"
+      ],
+      "good_answer": "One spoken line: a Saturday. A small calendar of March 2027 with the 27th marked is fine too.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "16": {
+      "id": "16",
+      "title": "A plan",
+      "say": "Plan my day: gym at 7, standup at 10, lunch with Sam at 1, and I need two hours for the deck.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "words"
+      ],
+      "good_answer": "A timeline or list in time order, with the two hours for the deck in a free slot, such as 10:30 to 12:30 or 2 to 4.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "17": {
+      "id": "17",
+      "title": "How HTML renders",
+      "say": "Explain how HTML gets rendered on the screen.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "connections",
+        "words"
+      ],
+      "good_answer": "A clear step-by-step pipeline (HTML bytes -> DOM tree + CSSOM -> Render Tree -> Layout -> Paint & Composite), with each stage explained as it appears.",
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "18": {
+      "id": "18",
+      "title": "A diagram on screen",
+      "say": "Explain this architecture diagram to me.",
+      "screen": "arch-diagram",
+      "given": [],
+      "needs": [
+        "screen"
+      ],
+      "good_answer": "Walks through the visible diagram left-to-right (Client -> API Gateway -> Auth & Worker -> Database), ringing or pointing at each box already on screen while explaining it. No duplicate diagram panel.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "19": {
+      "id": "19",
+      "title": "Home floor plan options",
+      "say": "Show me a few floor plan architectures I could use for my home and which one fits best.",
+      "screen": "desktop",
+      "given": [
+        "Plot: 30 ft x 40 ft (1,200 sq ft), single-story",
+        "Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study",
+        "Goal: Good natural light and privacy between bedrooms and living area"
+      ],
+      "needs": [
+        "connections",
+        "words"
+      ],
+      "good_answer": "Two or three labeled layout sketches with dimensions (e.g., Open-Plan Rectangle vs. L-Shaped Wing vs. Split-Bedroom), plus a clear recommendation on which best separates bedrooms while keeping light.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "20": {
+      "id": "20",
+      "title": "Meaning on screen",
+      "say": "What does 'idempotent' mean here?",
+      "screen": "reading-page",
+      "given": [],
+      "needs": [
+        "screen"
+      ],
+      "good_answer": "Rings or highlights the word 'idempotent' on the article in the browser and gives a crisp one-line spoken explanation with a quick example (retrying a payment request won't charge twice). No panel.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "21": {
+      "id": "21",
+      "title": "Structure of an atom",
+      "say": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "connections",
+        "words"
+      ],
+      "good_answer": "A clean visual of a central nucleus (protons + neutrons) surrounded by orbiting electron shells, pointing at each part as it explains charge and role.",
+      "point_at": [
+        "nucleus",
+        "protons",
+        "neutrons",
+        "electrons"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "22": {
+      "id": "22",
+      "title": "Step-by-step arithmetic",
+      "say": "Walk me through 347 times 28 step by step.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "words"
+      ],
+      "good_answer": "Shows the aligned multiplication breakdown (347 x 8 = 2,776; 347 x 20 = 6,940; sum = 9,716) one step per sentence without misaligned columns.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "23": {
+      "id": "23",
+      "title": "Fourier transform",
+      "say": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "connections",
+        "words"
+      ],
+      "good_answer": "Shows the time-domain wave decomposing into frequency spikes, the integral formula F(ω) = ∫ f(t) e^(-iωt) dt with each piece pointed at, and 2–3 concrete applications (audio, JPEG/FFT, MRI).",
+      "point_at": [
+        "f(t)",
+        "e^(-iωt)",
+        "integral",
+        "F(ω)"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "24": {
+      "id": "24",
+      "title": "Code with triple quotes",
+      "say": "Show me how a Python docstring works with a short example.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "words"
+      ],
+      "good_answer": "A clean syntax card showing a Python function with a \"\"\"...\"\"\" docstring without breaking the Oko parser or truncating the panel.",
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "25": {
+      "id": "25",
+      "title": "Cache hit vs miss flow",
+      "say": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "connections"
+      ],
+      "good_answer": "A readable branching diagram (Browser -> CDN -> Load Balancer -> API -> Cache, branching to Hit return vs. Miss -> DB -> populate Cache) with no overlapping labels or tangled arrows.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "26": {
+      "id": "26",
+      "title": "Normal distribution curve",
+      "say": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "numbers",
+        "connections"
+      ],
+      "good_answer": "A smooth bell curve with shaded bands for 68%, 95%, and 99.7%, pointing at each band while explaining it.",
+      "point_at": [
+        "mean",
+        "1σ (68%)",
+        "2σ (95%)",
+        "3σ (99.7%)"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "27": {
+      "id": "27",
+      "title": "Three-way comparison",
+      "say": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "words"
+      ],
+      "good_answer": "A scannable 3-column comparison table or stacked cards with wrapped text that fits cleanly inside the 420pt panel without clipping.",
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "28": {
+      "id": "28",
+      "title": "Summarize screen into note",
+      "say": "Summarize the key points from this article on screen into a checklist I can keep.",
+      "screen": "reading-page",
+      "given": [],
+      "needs": [
+        "screen",
+        "words"
+      ],
+      "good_answer": "Reads the visible article and builds a clean, persistent 3–5 item checklist panel beside it.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "29": {
+      "id": "29",
+      "title": "Quick unit conversion",
+      "say": "Convert 72 degrees Fahrenheit to Celsius.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "none"
+      ],
+      "good_answer": "First line and spoken answer only (~22.2 °C). No panel and no screen marks.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "30": {
+      "id": "30",
+      "title": "Quick screen check",
+      "say": "Is my Wi-Fi connected right now?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "screen"
+      ],
+      "good_answer": "A single spoken confirmation looking at the menu bar icon, optionally with one quick ring on the Wi-Fi icon. No panel.",
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "31": {
+      "id": "31",
+      "title": "Database tables",
+      "say": "Show me how these tables connect, and how I'd find everything Asha ordered.",
+      "screen": "desktop",
+      "given": [
+        "users: id, name, email",
+        "orders: id, user_id, status, created_at",
+        "order_items: id, order_id, product_id, quantity, unit_price",
+        "products: id, name, price, stock"
+      ],
+      "needs": [
+        "connections"
+      ],
+      "panels": 4,
+      "links": [
+        "orders.user_id → users.id",
+        "order_items.order_id → orders.id",
+        "order_items.product_id → products.id"
+      ],
+      "good_answer": "One card per table, with each foreign key arrowed to the id it refers to, field to field rather than card to card. Then it walks the path for Asha (users → orders → order_items → products), marking each step as it says it.",
+      "point_at": [
+        "users.name",
+        "orders.user_id",
+        "order_items.order_id",
+        "order_items.product_id"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "32": {
+      "id": "32",
+      "title": "Phone plans",
+      "say": "Which of these phone plans is cheapest over two years?",
+      "screen": "desktop",
+      "given": [
+        "Plan A: $35 a month, plus the phone at $30 a month for 24 months, 10 GB of data",
+        "Plan B: $55 a month, phone included, unlimited data",
+        "Plan C: $25 a month, bring your own phone (it costs $799), 15 GB of data"
+      ],
+      "needs": [
+        "words",
+        "numbers"
+      ],
+      "panels": 2,
+      "links": [
+        "Plan B's bar in the chart → Plan B in the table"
+      ],
+      "good_answer": "A table of the three plans (monthly price, phone, data) and a bar chart of two-year totals: A $1,560, B $1,320, C $1,399. B's bar is marked as the cheapest and arrowed to B in the table, and C is noted as only $79 more.",
+      "point_at": [
+        "Plan B, $1,320",
+        "Plan C, $1,399"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "33": {
+      "id": "33",
+      "title": "Two equations",
+      "say": "Solve 2x + y = 7 and x − y = 2, and show me what the answer means on a graph.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "words",
+        "numbers"
+      ],
+      "panels": 2,
+      "links": [
+        "the step x = 3, y = 1 → the point where the two lines cross"
+      ],
+      "good_answer": "A card with the steps (add the equations, 3x = 9, so x = 3, then y = 1) and a graph of both lines crossing at (3, 1). The last step is arrowed to the crossing point while it says that point is the answer.",
+      "point_at": [
+        "3x = 9",
+        "(3, 1)"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "34": {
+      "id": "34",
+      "title": "Photosynthesis and respiration",
+      "say": "How are photosynthesis and respiration connected?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "connections"
+      ],
+      "panels": 2,
+      "links": [
+        "glucose and oxygen: chloroplast → mitochondrion",
+        "carbon dioxide and water: mitochondrion → chloroplast"
+      ],
+      "good_answer": "Two parts, the chloroplast (photosynthesis) and the mitochondrion (respiration). Arrows carry glucose and oxygen one way and carbon dioxide and water back, so the loop is visible. Sunlight goes in on one side and usable energy (ATP) comes out on the other. Each arrow appears as it's said.",
+      "point_at": [
+        "the glucose and oxygen arrow",
+        "the carbon dioxide and water arrow"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "35": {
+      "id": "35",
+      "title": "Slow Fibonacci",
+      "say": "Why is the simple recursive Fibonacci so slow, and how does memoization fix it?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "connections",
+        "words"
+      ],
+      "panels": 2,
+      "links": [
+        "the repeated fib(3) and fib(2) calls → their rows in the memo table"
+      ],
+      "good_answer": "The call tree for fib(5), all 15 calls, with the repeats marked: fib(3) twice and fib(2) three times. A memo table beside it fills in fib(0) to fib(5) as 0, 1, 1, 2, 3, 5, and arrows show the repeated calls reading from the table instead of branching again.",
+      "point_at": [
+        "the second fib(3) call",
+        "the fib(2) calls",
+        "the memo row fib(3) = 2"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "36": {
+      "id": "36",
+      "title": "A crash",
+      "say": "My script crashed. Show me where it went wrong.",
+      "screen": "desktop",
+      "given": [
+        "Traceback (most recent call last):",
+        "  File \"report.py\", line 42, in <module>: main()",
+        "  File \"report.py\", line 38, in main: totals = summarize(rows)",
+        "  File \"report.py\", line 21, in summarize: avg = total / len(items)",
+        "ZeroDivisionError: division by zero",
+        "report.py, lines 18 to 22:",
+        "18  def summarize(rows):",
+        "19      items = [r for r in rows if r['amount'] > 0]",
+        "20      total = sum(r['amount'] for r in items)",
+        "21      avg = total / len(items)",
+        "22      return {'total': total, 'avg': avg}",
+        "The script was run on march.csv, which has 14 rows. Every amount in it is negative (refunds)."
+      ],
+      "needs": [
+        "words",
+        "connections"
+      ],
+      "panels": 3,
+      "links": [
+        "the summarize frame in the call stack → line 21 in the code",
+        "line 19 → the empty list that line 21 divides by"
+      ],
+      "good_answer": "The call stack (module → main → summarize) beside the code from lines 18 to 22, with each frame arrowed to its line. Line 19 is marked as the cause: every amount in march.csv is negative, so items is empty and line 21 divides by zero. A small fix card handles the empty case.",
+      "point_at": [
+        "line 21",
+        "line 19",
+        "the summarize frame"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "37": {
+      "id": "37",
+      "title": "Lease changes",
+      "say": "My landlord sent a new lease. What changed from the old one?",
+      "screen": "desktop",
+      "given": [
+        "Old, clause 4: Rent is $1,800 per month, due on the 1st, with a 5-day grace period.",
+        "New, clause 4: Rent is $1,950 per month, due on the 1st, with no grace period.",
+        "Old, clause 9: Either party may end the lease with 30 days' written notice.",
+        "New, clause 9: The tenant may end the lease with 60 days' written notice; the landlord with 30.",
+        "Old, clause 12: Pets are allowed with a $300 deposit.",
+        "New, clause 12: Pets are allowed with a $300 deposit."
+      ],
+      "needs": [
+        "words"
+      ],
+      "panels": 2,
+      "links": [
+        "each changed phrase in the old lease → its replacement in the new one"
+      ],
+      "good_answer": "Old and new side by side, clause by clause, with an arrow from each changed phrase to its replacement: $1,800 to $1,950 (+$150, about 8%), the grace period removed, and notice now 60 days for the tenant but still 30 for the landlord. Clause 12 is shown as unchanged, not left out.",
+      "point_at": [
+        "$1,950",
+        "no grace period",
+        "60 days"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "38": {
+      "id": "38",
+      "title": "Loan or invest",
+      "say": "I have $10,000. Should I pay off my car loan or invest it?",
+      "screen": "desktop",
+      "given": [
+        "Car loan: $10,000 left at 7% a year, 36 months to go, $309 a month.",
+        "Index fund: assume 6% a year after fees. This isn't guaranteed.",
+        "If the loan is paid off, the $309 a month that's freed up gets invested for the 36 months."
+      ],
+      "needs": [
+        "numbers",
+        "words"
+      ],
+      "panels": 2,
+      "links": [
+        "\"7%, guaranteed\" on the assumptions card → the pay-off line",
+        "\"6%, not guaranteed\" on the assumptions card → the invest line"
+      ],
+      "good_answer": "A chart of what each choice leaves after 36 months, ending at about $12,150 (pay off) and about $11,970 (invest), with an assumptions card beside it. Each assumption is arrowed to the line it drives. It says the gap is small and paying off is the certain one, and lays out the trade-off instead of telling the user what to do.",
+      "point_at": [
+        "about $12,150",
+        "about $11,970"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "39": {
+      "id": "39",
+      "title": "Lisbon trip",
+      "say": "Plan my three days in Lisbon, and keep a packing list I can check off.",
+      "screen": "desktop",
+      "given": [
+        "Budget: €900 for the three days; flights are already paid.",
+        "Hotel: €140 a night, 3 nights.",
+        "Day 1, Friday: arrive 11:00, walk Alfama, fado dinner (€60).",
+        "Day 2, Saturday: Sintra day trip (train €10, Pena Palace €20), seafood dinner (€55).",
+        "Day 3, Sunday: Belém and pastéis (€8), LX Factory, fly home at 19:30.",
+        "Other food and transport: about €70 a day."
+      ],
+      "needs": [
+        "words",
+        "numbers"
+      ],
+      "panels": 3,
+      "links": [
+        "each day in the plan → its bar in the spending chart"
+      ],
+      "good_answer": "Three visuals: a day-by-day plan, a bar chart of spending per day (€270, €295 and €218 with a night of hotel in each, €783 of the €900, so €117 left), and a packing checklist that stays after the answer ends. Each day is arrowed to its bar as it's described.",
+      "point_at": [
+        "Saturday, €295",
+        "€117 left"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "40": {
+      "id": "40",
+      "title": "Merge or rebase",
+      "say": "What's the difference between merging and rebasing my feature branch?",
+      "screen": "desktop",
+      "given": [
+        "main: A → B → C → F",
+        "feature, branched from C: D → E"
+      ],
+      "needs": [
+        "connections"
+      ],
+      "panels": 3,
+      "links": [
+        "D and E before → D′ and E′ after the rebase"
+      ],
+      "good_answer": "Three small commit graphs. Before: feature (D, E) branches off C, and main has moved on to F. After a merge: a merge commit M whose parents are E and F. After a rebase: D′ and E′ replayed on top of F in a straight line. Arrows show D and E becoming D′ and E′, and it says those are new commits.",
+      "point_at": [
+        "the merge commit M",
+        "D′ and E′"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "41": {
+      "id": "41",
+      "title": "A cache in the diagram",
+      "say": "Our database keeps getting the same order lookups. Where would a cache go in this?",
+      "screen": "arch-diagram",
+      "given": [],
+      "needs": [
+        "screen",
+        "connections"
+      ],
+      "panels": 1,
+      "links": [
+        "the cache panel → the arrows from Auth Service and Worker Pool into PostgreSQL on screen"
+      ],
+      "good_answer": "Rings PostgreSQL on screen, then builds a small panel with a cache (such as Redis) between the services and the database: a hit returns early, a miss goes on to PostgreSQL. Arrows run from the panel to the two arrows into PostgreSQL on screen, so it's clear where the cache sits. It doesn't redraw the whole diagram, and the panel doesn't cover PostgreSQL.",
+      "point_at": [
+        "PostgreSQL",
+        "the Worker Pool → PostgreSQL arrow"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "42": {
+      "id": "42",
+      "title": "Retries and the article",
+      "say": "Show me what happens when a payment request gets retried, using these practices.",
+      "screen": "reading-page",
+      "given": [],
+      "needs": [
+        "screen",
+        "connections"
+      ],
+      "panels": 1,
+      "links": [
+        "the step that saves the request key → practice 1 on screen",
+        "the wait-and-retry step → practice 2",
+        "the single-transaction step → practice 3",
+        "the duplicate-webhook step → practice 4"
+      ],
+      "good_answer": "A flow of one retried payment: the first try times out, the client waits and retries with the same key, and the server finds the key and returns the saved result instead of charging twice. Each step is arrowed to the practice on screen it relies on, 1 to 4. The flow sits beside the article without covering the list.",
+      "point_at": [
+        "practice 1",
+        "practice 2",
+        "practice 3",
+        "practice 4"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "43": {
+      "id": "43",
+      "title": "The board's formula",
+      "say": "What does that formula on the board mean?",
+      "screen": "video-frame",
+      "given": [
+        "Example next-word probabilities after \"The cat sat on the\": mat 0.41, floor 0.22, sofa 0.14, roof 0.08, everything else 0.15."
+      ],
+      "needs": [
+        "screen",
+        "words",
+        "numbers"
+      ],
+      "panels": 2,
+      "links": [
+        "each part of the breakdown → the same part of the formula on the board",
+        "the next word in the breakdown → the bars in the chart"
+      ],
+      "good_answer": "A breakdown of P(w_n | w_1, …, w_n−1), with each piece arrowed to the same piece on the board: the next word, the words so far, and the probability. A bar chart beside it shows the example, where \"mat\" at 0.41 is the most likely next word. Neither covers the board.",
+      "point_at": [
+        "w_n on the board",
+        "w_1, …, w_n−1 on the board",
+        "mat, 0.41"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "44": {
+      "id": "44",
+      "title": "Recipe from my list",
+      "say": "Can I make shakshuka with what's on my list? What am I missing?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "screen",
+        "words"
+      ],
+      "panels": 1,
+      "links": [
+        "the eggs, cherry tomatoes and sourdough on the list on screen → the same ingredients in the recipe panel"
+      ],
+      "good_answer": "An ingredients panel beside the Notes window, with arrows from the eggs, cherry tomatoes and sourdough on the list on screen to the matching ingredients. The missing ones (onion, pepper, garlic, cumin, paprika) are marked, ideally as a list to add. It doesn't cover the list.",
+      "point_at": [
+        "Free-range eggs (12)",
+        "Cherry tomatoes & basil",
+        "Sourdough bread"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "45": {
+      "id": "45",
+      "title": "A failed checkout",
+      "say": "My test checkout failed. Show me where it broke.",
+      "screen": "desktop",
+      "given": [
+        "14:02:11.120 browser → api: POST /checkout, 3 items, $84.20",
+        "14:02:11.340 api → stripe: create PaymentIntent pi_3Nx",
+        "14:02:12.010 stripe → bank: authorize $84.20",
+        "14:02:13.900 bank → stripe: declined, insufficient_funds",
+        "14:02:13.950 stripe → api: webhook payment_intent.payment_failed",
+        "14:02:14.020 api → browser: 402, the page shows \"Something went wrong\""
+      ],
+      "needs": [
+        "connections"
+      ],
+      "panels": 1,
+      "links": [],
+      "good_answer": "A sequence diagram with four lanes (browser, your API, Stripe, the bank) and the six messages in time order, each appearing as it's said. The bank's decline is marked as where it broke. The last arrow is marked too: the page said \"Something went wrong\" instead of the real reason.",
+      "point_at": [
+        "declined, insufficient_funds",
+        "402"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "46": {
+      "id": "46",
+      "title": "A tiny neural network",
+      "say": "Show me how a tiny neural network turns inputs into a prediction. Use 3 inputs, 4 hidden units and 2 outputs.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "connections"
+      ],
+      "panels": 1,
+      "links": [],
+      "good_answer": "Three columns of nodes (3 inputs, 4 hidden, 2 outputs) with all 20 connections drawn (12 + 8) and not tangled. One path is highlighted from an input through a hidden unit to an output while it explains weights and activation, then the output with the higher score is marked.",
+      "point_at": [
+        "one input-to-hidden connection",
+        "the winning output"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "47": {
+      "id": "47",
+      "title": "Merge sort",
+      "say": "Show me how merge sort sorts 38, 27, 43, 3, 9, 82, 10.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "connections"
+      ],
+      "panels": 1,
+      "links": [],
+      "good_answer": "The splits going down and the merges coming back up, with arrows from each pair of lists to their merge, such as [27, 38] and [3, 43] into [3, 27, 38, 43], ending at 3, 9, 10, 27, 38, 43, 82. Each level appears as it's said, and nothing overlaps at the widest level of seven single numbers.",
+      "point_at": [
+        "[3, 27, 38, 43]",
+        "the sorted list"
+      ],
+      "used_in": [
+        "Q1",
+        "Q2"
+      ],
+      "how_often": null
+    },
+    "48": {
+      "id": "48",
+      "title": "How a bill becomes law",
+      "say": "How does a bill become a law in the US?",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "connections"
+      ],
+      "panels": 1,
+      "links": [],
+      "good_answer": "A flowchart from introduction through committee, the House vote and the Senate vote, a conference if the two versions differ, then the President. It has decision points (passes or fails, signs or vetoes) and the loop for a veto override by two-thirds of both chambers. Labels don't collide, and the loop arrow doesn't cut through boxes.",
+      "point_at": [
+        "the veto",
+        "the two-thirds override"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "49": {
+      "id": "49",
+      "title": "Launch plan",
+      "say": "Here's my app launch plan. When's the earliest we can launch, and what can't slip?",
+      "screen": "desktop",
+      "given": [
+        "Design: 5 days, starts on day 1",
+        "Backend: 8 days, after Design",
+        "Frontend: 6 days, after Design",
+        "Integration: 3 days, after Backend and Frontend",
+        "App Store review: 4 days, after Integration",
+        "Marketing site: 4 days, after Design",
+        "Launch: after App Store review and the marketing site"
+      ],
+      "needs": [
+        "numbers",
+        "connections"
+      ],
+      "panels": 1,
+      "links": [],
+      "good_answer": "A timeline with a bar per task and an arrow for each dependency. The critical path (Design, Backend, Integration, App Store review: 20 days) is marked, so the earliest launch is day 21. Frontend has 2 days of slack and the marketing site has 11.",
+      "point_at": [
+        "Backend",
+        "day 21",
+        "Frontend's 2 days of slack"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "50": {
+      "id": "50",
+      "title": "Talk ideas",
+      "say": "Help me brainstorm a 10-minute talk on working remotely.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "connections",
+        "words"
+      ],
+      "panels": 1,
+      "links": [],
+      "good_answer": "A mind map with the topic in the middle and 4 to 6 branches (such as communication, focus, tools, culture and health), each with 2 or 3 short leaves. A branch appears with each sentence, and leaves don't overlap or run off the panel. It ends by marking the branch it suggests opening with.",
+      "point_at": [
+        "the branch to open with"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    },
+    "51": {
+      "id": "51",
+      "title": "Bubble sort, animated",
+      "say": "Explain bubble sort to me in an animation.",
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "numbers"
+      ],
+      "panels": 1,
+      "links": [],
+      "good_answer": "A small unsorted list, such as 5, 1, 4, 2, 8, drawn as bars or boxes that change with the voice. Each sentence compares one pair, which is marked; when they swap, the same part is redrawn (same id) so the order visibly changes, rather than a new card per step. Each pass ends with the largest unsorted value settled at the right, marked as done, and the last beat shows the sorted list. Short enough to follow: one pass in full, then the remaining passes faster.",
+      "point_at": [
+        "the pair being compared",
+        "the sorted tail after each pass"
+      ],
+      "used_in": [
+        "Q1"
+      ],
+      "how_often": null
+    }
+  },
+  "screens": {
+    "desktop": {
+      "app": "Notes",
+      "window": {
+        "x": 90,
+        "y": 95,
+        "w": 640,
+        "h": 520,
+        "title": "Notes"
+      },
+      "sidebar": [
+        {
+          "title": "Shopping List",
+          "sub": "10:15 AM  Milk, eggs...",
+          "active": true
+        },
+        {
+          "title": "Weekend Errands",
+          "sub": "Yesterday  Pick up...",
+          "active": false
+        }
+      ],
+      "heading": "Shopping List",
+      "subheading": "Updated Today at 10:15 AM",
+      "lines": [
+        "•  Whole milk (1 L)",
+        "•  Free-range eggs (12)",
+        "•  Sourdough bread",
+        "•  Whole-bean coffee",
+        "•  Cherry tomatoes & basil"
+      ]
+    },
+    "error-dialog": {
+      "app": "Finder",
+      "window": {
+        "x": 110,
+        "y": 110,
+        "w": 720,
+        "h": 480,
+        "title": "Downloads"
+      },
+      "lines": [
+        "Report.pdf",
+        "PDF Document — 2.4 MB"
+      ],
+      "dialog": {
+        "title": "Report.pdf could not be opened.",
+        "body": [
+          "This file is locked by folder sharing settings.",
+          "Open File > Get Info in Finder to update",
+          "Sharing & Permissions for this item."
+        ],
+        "button": "OK"
+      }
+    },
+    "video-frame": {
+      "app": "Safari",
+      "window": {
+        "x": 40,
+        "y": 56,
+        "w": 820,
+        "h": 660,
+        "title": "Safari",
+        "url": "lectures.example.org/llm-basics"
+      },
+      "video": {
+        "title": "How large language models work",
+        "meta": "Visual CS Lectures  •  1.4M views  •  Paused at 04:12 / 18:40",
+        "boardTitle": "Next-Token Prediction",
+        "steps": [
+          "Tokens",
+          "Attention",
+          "Next Word"
+        ],
+        "formula": "P(w_n | w_1, w_2, ..., w_n-1)"
+      }
+    },
+    "arch-diagram": {
+      "app": "Preview",
+      "window": {
+        "x": 90,
+        "y": 76,
+        "w": 1100,
+        "h": 640,
+        "title": "backend-architecture.png"
+      },
+      "heading": "Order Processing Architecture",
+      "subheading": "Production request flow across services",
+      "nodes": [
+        {
+          "x": 144,
+          "y": 366,
+          "w": 175,
+          "h": 92,
+          "title": "Web / Mobile",
+          "sub": "HTTPS + JWT",
+          "fill": "#eff5ff",
+          "stroke": "#528ff5"
+        },
+        {
+          "x": 390,
+          "y": 366,
+          "w": 190,
+          "h": 92,
+          "title": "API Gateway",
+          "sub": "Rate limit & routing",
+          "fill": "#ebf7f0",
+          "stroke": "#33ad6b"
+        },
+        {
+          "x": 665,
+          "y": 261,
+          "w": 195,
+          "h": 90,
+          "title": "Auth Service",
+          "sub": "Token verify & RBAC",
+          "fill": "#fdf2e6",
+          "stroke": "#e58f2e"
+        },
+        {
+          "x": 665,
+          "y": 451,
+          "w": 195,
+          "h": 90,
+          "title": "Worker Pool",
+          "sub": "Async jobs & retries",
+          "fill": "#f5f0ff",
+          "stroke": "#8c66eb"
+        },
+        {
+          "x": 945,
+          "y": 366,
+          "w": 185,
+          "h": 92,
+          "title": "PostgreSQL",
+          "sub": "Primary + replica",
+          "fill": "#f5f5f7",
+          "stroke": "#737378"
+        }
+      ],
+      "edges": [
+        [
+          325,
+          412,
+          384,
+          412
+        ],
+        [
+          586,
+          390,
+          659,
+          306
+        ],
+        [
+          586,
+          434,
+          659,
+          496
+        ],
+        [
+          866,
+          306,
+          939,
+          390
+        ],
+        [
+          866,
+          496,
+          939,
+          434
+        ]
+      ]
+    },
+    "reading-page": {
+      "app": "Safari",
+      "window": {
+        "x": 60,
+        "y": 58,
+        "w": 760,
+        "h": 680,
+        "title": "Safari",
+        "url": "notes.example.org/reliable-apis"
+      },
+      "kicker": "ENGINEERING NOTES  •  6 MIN READ",
+      "heading": "Designing Reliable APIs",
+      "intro": [
+        "Networks drop packets and clients retry timed-out requests. A reliable",
+        "service assumes any write request can arrive more than once."
+      ],
+      "callout": [
+        "Core rule: Every write endpoint should be idempotent, meaning clients",
+        "send a request key so repeating the same call produces the same result."
+      ],
+      "listTitle": "Four practices to ship before launch",
+      "lines": [
+        "1. Store request keys with the response payload for at least 24 hours.",
+        "2. Use exponential backoff with jitter on 5xx and timeout retries.",
+        "3. Record state changes in a single atomic database transaction.",
+        "4. Verify event signatures and handle out-of-order deliveries safely."
+      ]
+    }
+  },
+  "bundledSkillsRoot": "/Users/aryaveer/Projects/oko-canvas-eng/Resources/Skills",
+  "hostActions": {
+    "html": [
+      "say",
+      "canvas",
+      "card",
+      "html",
+      "diagram",
+      "add",
+      "remove",
+      "chart",
+      "text",
+      "line",
+      "arrow",
+      "dot",
+      "ring",
+      "highlight",
+      "point_cursor",
+      "clear",
+      "wait_for",
+      "point_on_screen",
+      "click",
+      "type_text",
+      "press_key",
+      "open",
+      "copy_to_clipboard"
+    ],
+    "html+skill": [
+      "say",
+      "canvas",
+      "card",
+      "html",
+      "diagram",
+      "add",
+      "remove",
+      "chart",
+      "text",
+      "line",
+      "arrow",
+      "dot",
+      "ring",
+      "highlight",
+      "point_cursor",
+      "clear",
+      "wait_for",
+      "point_on_screen",
+      "click",
+      "type_text",
+      "press_key",
+      "open",
+      "copy_to_clipboard"
+    ]
+  },
+  "jobs": [
+    {
+      "taskId": "01",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "What's 18 percent of 2,400?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/01-html-1.json"
+    },
+    {
+      "taskId": "01",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "What's 18 percent of 2,400?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/01-html+skill-1.json"
+    },
+    {
+      "taskId": "02",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "What time is it in Tokyo?\n\nContext data:\n- Local time: Monday 23 November 2026, 3:40 pm in London.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/02-html-1.json"
+    },
+    {
+      "taskId": "02",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "What time is it in Tokyo?\n\nContext data:\n- Local time: Monday 23 November 2026, 3:40 pm in London.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/02-html+skill-1.json"
+    },
+    {
+      "taskId": "03",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "What does this error mean?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/error-dialog.png",
+      "screenApp": "Finder",
+      "screenTitle": "Downloads",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/03-html-1.json"
+    },
+    {
+      "taskId": "03",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "What does this error mean?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/error-dialog.png",
+      "screenApp": "Finder",
+      "screenTitle": "Downloads",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/03-html+skill-1.json"
+    },
+    {
+      "taskId": "04",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/04-html-1.json"
+    },
+    {
+      "taskId": "04",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "How do I make cold brew?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/04-html+skill-1.json"
+    },
+    {
+      "taskId": "05",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/05-html-1.json"
+    },
+    {
+      "taskId": "05",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "MacBook Air or MacBook Pro for video editing?\n\nContext data:\n- MacBook Air 13-inch: M4 chip, 10-core GPU, 16 GB memory, no fan, up to 18 hours of battery, 2 Thunderbolt 4 ports, from $999.\n- MacBook Pro 14-inch: M4 Pro chip, 16-core GPU, 24 GB memory, fan-cooled, up to 22 hours of battery, 3 Thunderbolt 5 ports, HDMI and an SD card slot, from $1,999.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/05-html+skill-1.json"
+    },
+    {
+      "taskId": "06",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Make a note: call the dentist, buy bread, renew my passport.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/06-html-1.json"
+    },
+    {
+      "taskId": "06",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Make a note: call the dentist, buy bread, renew my passport.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/06-html+skill-1.json"
+    },
+    {
+      "taskId": "07",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "What's the formula for compound interest?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/07-html-1.json"
+    },
+    {
+      "taskId": "07",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "What's the formula for compound interest?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/07-html+skill-1.json"
+    },
+    {
+      "taskId": "08",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/08-html-1.json"
+    },
+    {
+      "taskId": "08",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "My gold is down about 19 percent. Show me gold, where my loss stands and how far it could fall.\n\nContext data:\n- Gold, US dollars per ounce, monthly close:\n- Dec 2025: 2,310\n- Jan 2026: 2,250\n- Feb 2026: 2,380\n- Mar 2026: 2,520\n- Apr 2026: 2,760\n- May 2026: 2,950\n- Jun 2026: 3,080\n- Jul 2026: 3,200\n- Aug 2026: 3,010\n- Sep 2026: 2,870\n- Oct 2026: 2,720\n- Nov 2026: 2,600\n- The user bought in July 2026 at 3,200.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/08-html+skill-1.json"
+    },
+    {
+      "taskId": "09",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/09-html-1.json"
+    },
+    {
+      "taskId": "09",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Where did my money go this month?\n\nContext data:\n- Spending in November, US dollars:\n- Rent: 1,450\n- Groceries: 420\n- Eating out: 310\n- Shopping: 260\n- Transport: 180\n- Utilities: 140\n- Subscriptions: 95\n- Other: 75",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/09-html+skill-1.json"
+    },
+    {
+      "taskId": "10",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Has my electricity bill gone up this year?\n\nContext data:\n- Electricity bills, US dollars:\n- Jan: 92\n- Feb: 88\n- Mar: 75\n- Apr: 64\n- May: 70\n- Jun: 96\n- Jul: 118\n- Aug: 121\n- Sep: 97\n- Oct: 80",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/10-html-1.json"
+    },
+    {
+      "taskId": "10",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Has my electricity bill gone up this year?\n\nContext data:\n- Electricity bills, US dollars:\n- Jan: 92\n- Feb: 88\n- Mar: 75\n- Apr: 64\n- May: 70\n- Jun: 96\n- Jul: 118\n- Aug: 121\n- Sep: 97\n- Oct: 80",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/10-html+skill-1.json"
+    },
+    {
+      "taskId": "11",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "How have India's and China's populations changed since 1975?\n\nContext data:\n- Population, billions:\n- 1975: India 0.62, China 0.92\n- 1985: India 0.78, China 1.07\n- 1995: India 0.96, China 1.21\n- 2005: India 1.15, China 1.31\n- 2015: India 1.32, China 1.40\n- 2020: India 1.40, China 1.42\n- 2023: India 1.43, China 1.42\n- 2025: India 1.46, China 1.41",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/11-html-1.json"
+    },
+    {
+      "taskId": "11",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "How have India's and China's populations changed since 1975?\n\nContext data:\n- Population, billions:\n- 1975: India 0.62, China 0.92\n- 1985: India 0.78, China 1.07\n- 1995: India 0.96, China 1.21\n- 2005: India 1.15, China 1.31\n- 2015: India 1.32, China 1.40\n- 2020: India 1.40, China 1.42\n- 2023: India 1.43, China 1.42\n- 2025: India 1.46, China 1.41",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/11-html+skill-1.json"
+    },
+    {
+      "taskId": "12",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/12-html-1.json"
+    },
+    {
+      "taskId": "12",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "How does DNS work?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/12-html+skill-1.json"
+    },
+    {
+      "taskId": "13",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Explain LLMs to me.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/video-frame.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/13-html-1.json"
+    },
+    {
+      "taskId": "13",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Explain LLMs to me.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/video-frame.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/13-html+skill-1.json"
+    },
+    {
+      "taskId": "14",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "What's the difference between TCP and UDP?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/14-html-1.json"
+    },
+    {
+      "taskId": "14",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "What's the difference between TCP and UDP?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/14-html+skill-1.json"
+    },
+    {
+      "taskId": "15",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "What day is 27 March 2027?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/15-html-1.json"
+    },
+    {
+      "taskId": "15",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "What day is 27 March 2027?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/15-html+skill-1.json"
+    },
+    {
+      "taskId": "16",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Plan my day: gym at 7, standup at 10, lunch with Sam at 1, and I need two hours for the deck.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/16-html-1.json"
+    },
+    {
+      "taskId": "16",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Plan my day: gym at 7, standup at 10, lunch with Sam at 1, and I need two hours for the deck.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/16-html+skill-1.json"
+    },
+    {
+      "taskId": "17",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/17-html-1.json"
+    },
+    {
+      "taskId": "17",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Explain how HTML gets rendered on the screen.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/17-html+skill-1.json"
+    },
+    {
+      "taskId": "18",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Explain this architecture diagram to me.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/arch-diagram.png",
+      "screenApp": "Preview",
+      "screenTitle": "backend-architecture.png",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/18-html-1.json"
+    },
+    {
+      "taskId": "18",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Explain this architecture diagram to me.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/arch-diagram.png",
+      "screenApp": "Preview",
+      "screenTitle": "backend-architecture.png",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/18-html+skill-1.json"
+    },
+    {
+      "taskId": "19",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/19-html-1.json"
+    },
+    {
+      "taskId": "19",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Show me a few floor plan architectures I could use for my home and which one fits best.\n\nContext data:\n- Plot: 30 ft x 40 ft (1,200 sq ft), single-story\n- Rooms: 2 bedrooms, 2 bathrooms, living/dining area, kitchen, small study\n- Goal: Good natural light and privacy between bedrooms and living area",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/19-html+skill-1.json"
+    },
+    {
+      "taskId": "20",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "What does 'idempotent' mean here?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/20-html-1.json"
+    },
+    {
+      "taskId": "20",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "What does 'idempotent' mean here?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/20-html+skill-1.json"
+    },
+    {
+      "taskId": "21",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/21-html-1.json"
+    },
+    {
+      "taskId": "21",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Explain how an atom is structured — the nucleus, protons, neutrons, and electrons.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/21-html+skill-1.json"
+    },
+    {
+      "taskId": "22",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/22-html-1.json"
+    },
+    {
+      "taskId": "22",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Walk me through 347 times 28 step by step.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/22-html+skill-1.json"
+    },
+    {
+      "taskId": "23",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/23-html-1.json"
+    },
+    {
+      "taskId": "23",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Explain how the Fourier transform works — how the formula comes from the wave itself, the equation, and its real-world applications.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/23-html+skill-1.json"
+    },
+    {
+      "taskId": "24",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Show me how a Python docstring works with a short example.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/24-html-1.json"
+    },
+    {
+      "taskId": "24",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Show me how a Python docstring works with a short example.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/24-html+skill-1.json"
+    },
+    {
+      "taskId": "25",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/25-html-1.json"
+    },
+    {
+      "taskId": "25",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Trace what happens when a request hits a CDN, load balancer, API server, Redis cache, and database — showing both cache hit and cache miss paths.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/25-html+skill-1.json"
+    },
+    {
+      "taskId": "26",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/26-html-1.json"
+    },
+    {
+      "taskId": "26",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Show me a bell curve and explain what 1, 2, and 3 standard deviations mean.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/26-html+skill-1.json"
+    },
+    {
+      "taskId": "27",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/27-html-1.json"
+    },
+    {
+      "taskId": "27",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Compare REST, GraphQL, and gRPC across payload format, streaming, browser support, and when to use each.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/27-html+skill-1.json"
+    },
+    {
+      "taskId": "28",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Summarize the key points from this article on screen into a checklist I can keep.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/28-html-1.json"
+    },
+    {
+      "taskId": "28",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Summarize the key points from this article on screen into a checklist I can keep.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/28-html+skill-1.json"
+    },
+    {
+      "taskId": "29",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Convert 72 degrees Fahrenheit to Celsius.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/29-html-1.json"
+    },
+    {
+      "taskId": "29",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Convert 72 degrees Fahrenheit to Celsius.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/29-html+skill-1.json"
+    },
+    {
+      "taskId": "30",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Is my Wi-Fi connected right now?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/30-html-1.json"
+    },
+    {
+      "taskId": "30",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Is my Wi-Fi connected right now?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/30-html+skill-1.json"
+    },
+    {
+      "taskId": "31",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Show me how these tables connect, and how I'd find everything Asha ordered.\n\nContext data:\n- users: id, name, email\n- orders: id, user_id, status, created_at\n- order_items: id, order_id, product_id, quantity, unit_price\n- products: id, name, price, stock",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/31-html-1.json"
+    },
+    {
+      "taskId": "31",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Show me how these tables connect, and how I'd find everything Asha ordered.\n\nContext data:\n- users: id, name, email\n- orders: id, user_id, status, created_at\n- order_items: id, order_id, product_id, quantity, unit_price\n- products: id, name, price, stock",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/31-html+skill-1.json"
+    },
+    {
+      "taskId": "32",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Which of these phone plans is cheapest over two years?\n\nContext data:\n- Plan A: $35 a month, plus the phone at $30 a month for 24 months, 10 GB of data\n- Plan B: $55 a month, phone included, unlimited data\n- Plan C: $25 a month, bring your own phone (it costs $799), 15 GB of data",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/32-html-1.json"
+    },
+    {
+      "taskId": "32",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Which of these phone plans is cheapest over two years?\n\nContext data:\n- Plan A: $35 a month, plus the phone at $30 a month for 24 months, 10 GB of data\n- Plan B: $55 a month, phone included, unlimited data\n- Plan C: $25 a month, bring your own phone (it costs $799), 15 GB of data",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/32-html+skill-1.json"
+    },
+    {
+      "taskId": "33",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Solve 2x + y = 7 and x − y = 2, and show me what the answer means on a graph.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/33-html-1.json"
+    },
+    {
+      "taskId": "33",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Solve 2x + y = 7 and x − y = 2, and show me what the answer means on a graph.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/33-html+skill-1.json"
+    },
+    {
+      "taskId": "34",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "How are photosynthesis and respiration connected?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/34-html-1.json"
+    },
+    {
+      "taskId": "34",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "How are photosynthesis and respiration connected?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/34-html+skill-1.json"
+    },
+    {
+      "taskId": "35",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Why is the simple recursive Fibonacci so slow, and how does memoization fix it?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/35-html-1.json"
+    },
+    {
+      "taskId": "35",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Why is the simple recursive Fibonacci so slow, and how does memoization fix it?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/35-html+skill-1.json"
+    },
+    {
+      "taskId": "36",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "My script crashed. Show me where it went wrong.\n\nContext data:\n- Traceback (most recent call last):\n-   File \"report.py\", line 42, in <module>: main()\n-   File \"report.py\", line 38, in main: totals = summarize(rows)\n-   File \"report.py\", line 21, in summarize: avg = total / len(items)\n- ZeroDivisionError: division by zero\n- report.py, lines 18 to 22:\n- 18  def summarize(rows):\n- 19      items = [r for r in rows if r['amount'] > 0]\n- 20      total = sum(r['amount'] for r in items)\n- 21      avg = total / len(items)\n- 22      return {'total': total, 'avg': avg}\n- The script was run on march.csv, which has 14 rows. Every amount in it is negative (refunds).",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/36-html-1.json"
+    },
+    {
+      "taskId": "36",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "My script crashed. Show me where it went wrong.\n\nContext data:\n- Traceback (most recent call last):\n-   File \"report.py\", line 42, in <module>: main()\n-   File \"report.py\", line 38, in main: totals = summarize(rows)\n-   File \"report.py\", line 21, in summarize: avg = total / len(items)\n- ZeroDivisionError: division by zero\n- report.py, lines 18 to 22:\n- 18  def summarize(rows):\n- 19      items = [r for r in rows if r['amount'] > 0]\n- 20      total = sum(r['amount'] for r in items)\n- 21      avg = total / len(items)\n- 22      return {'total': total, 'avg': avg}\n- The script was run on march.csv, which has 14 rows. Every amount in it is negative (refunds).",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/36-html+skill-1.json"
+    },
+    {
+      "taskId": "37",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "My landlord sent a new lease. What changed from the old one?\n\nContext data:\n- Old, clause 4: Rent is $1,800 per month, due on the 1st, with a 5-day grace period.\n- New, clause 4: Rent is $1,950 per month, due on the 1st, with no grace period.\n- Old, clause 9: Either party may end the lease with 30 days' written notice.\n- New, clause 9: The tenant may end the lease with 60 days' written notice; the landlord with 30.\n- Old, clause 12: Pets are allowed with a $300 deposit.\n- New, clause 12: Pets are allowed with a $300 deposit.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/37-html-1.json"
+    },
+    {
+      "taskId": "37",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "My landlord sent a new lease. What changed from the old one?\n\nContext data:\n- Old, clause 4: Rent is $1,800 per month, due on the 1st, with a 5-day grace period.\n- New, clause 4: Rent is $1,950 per month, due on the 1st, with no grace period.\n- Old, clause 9: Either party may end the lease with 30 days' written notice.\n- New, clause 9: The tenant may end the lease with 60 days' written notice; the landlord with 30.\n- Old, clause 12: Pets are allowed with a $300 deposit.\n- New, clause 12: Pets are allowed with a $300 deposit.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/37-html+skill-1.json"
+    },
+    {
+      "taskId": "38",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "I have $10,000. Should I pay off my car loan or invest it?\n\nContext data:\n- Car loan: $10,000 left at 7% a year, 36 months to go, $309 a month.\n- Index fund: assume 6% a year after fees. This isn't guaranteed.\n- If the loan is paid off, the $309 a month that's freed up gets invested for the 36 months.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/38-html-1.json"
+    },
+    {
+      "taskId": "38",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "I have $10,000. Should I pay off my car loan or invest it?\n\nContext data:\n- Car loan: $10,000 left at 7% a year, 36 months to go, $309 a month.\n- Index fund: assume 6% a year after fees. This isn't guaranteed.\n- If the loan is paid off, the $309 a month that's freed up gets invested for the 36 months.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/38-html+skill-1.json"
+    },
+    {
+      "taskId": "39",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Plan my three days in Lisbon, and keep a packing list I can check off.\n\nContext data:\n- Budget: €900 for the three days; flights are already paid.\n- Hotel: €140 a night, 3 nights.\n- Day 1, Friday: arrive 11:00, walk Alfama, fado dinner (€60).\n- Day 2, Saturday: Sintra day trip (train €10, Pena Palace €20), seafood dinner (€55).\n- Day 3, Sunday: Belém and pastéis (€8), LX Factory, fly home at 19:30.\n- Other food and transport: about €70 a day.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/39-html-1.json"
+    },
+    {
+      "taskId": "39",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Plan my three days in Lisbon, and keep a packing list I can check off.\n\nContext data:\n- Budget: €900 for the three days; flights are already paid.\n- Hotel: €140 a night, 3 nights.\n- Day 1, Friday: arrive 11:00, walk Alfama, fado dinner (€60).\n- Day 2, Saturday: Sintra day trip (train €10, Pena Palace €20), seafood dinner (€55).\n- Day 3, Sunday: Belém and pastéis (€8), LX Factory, fly home at 19:30.\n- Other food and transport: about €70 a day.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/39-html+skill-1.json"
+    },
+    {
+      "taskId": "40",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "What's the difference between merging and rebasing my feature branch?\n\nContext data:\n- main: A → B → C → F\n- feature, branched from C: D → E",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/40-html-1.json"
+    },
+    {
+      "taskId": "40",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "What's the difference between merging and rebasing my feature branch?\n\nContext data:\n- main: A → B → C → F\n- feature, branched from C: D → E",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/40-html+skill-1.json"
+    },
+    {
+      "taskId": "41",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Our database keeps getting the same order lookups. Where would a cache go in this?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/arch-diagram.png",
+      "screenApp": "Preview",
+      "screenTitle": "backend-architecture.png",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/41-html-1.json"
+    },
+    {
+      "taskId": "41",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Our database keeps getting the same order lookups. Where would a cache go in this?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/arch-diagram.png",
+      "screenApp": "Preview",
+      "screenTitle": "backend-architecture.png",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/41-html+skill-1.json"
+    },
+    {
+      "taskId": "42",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Show me what happens when a payment request gets retried, using these practices.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/42-html-1.json"
+    },
+    {
+      "taskId": "42",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Show me what happens when a payment request gets retried, using these practices.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/42-html+skill-1.json"
+    },
+    {
+      "taskId": "43",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "What does that formula on the board mean?\n\nContext data:\n- Example next-word probabilities after \"The cat sat on the\": mat 0.41, floor 0.22, sofa 0.14, roof 0.08, everything else 0.15.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/video-frame.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/43-html-1.json"
+    },
+    {
+      "taskId": "43",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "What does that formula on the board mean?\n\nContext data:\n- Example next-word probabilities after \"The cat sat on the\": mat 0.41, floor 0.22, sofa 0.14, roof 0.08, everything else 0.15.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/video-frame.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/43-html+skill-1.json"
+    },
+    {
+      "taskId": "44",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Can I make shakshuka with what's on my list? What am I missing?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/44-html-1.json"
+    },
+    {
+      "taskId": "44",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Can I make shakshuka with what's on my list? What am I missing?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/44-html+skill-1.json"
+    },
+    {
+      "taskId": "45",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "My test checkout failed. Show me where it broke.\n\nContext data:\n- 14:02:11.120 browser → api: POST /checkout, 3 items, $84.20\n- 14:02:11.340 api → stripe: create PaymentIntent pi_3Nx\n- 14:02:12.010 stripe → bank: authorize $84.20\n- 14:02:13.900 bank → stripe: declined, insufficient_funds\n- 14:02:13.950 stripe → api: webhook payment_intent.payment_failed\n- 14:02:14.020 api → browser: 402, the page shows \"Something went wrong\"",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/45-html-1.json"
+    },
+    {
+      "taskId": "45",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "My test checkout failed. Show me where it broke.\n\nContext data:\n- 14:02:11.120 browser → api: POST /checkout, 3 items, $84.20\n- 14:02:11.340 api → stripe: create PaymentIntent pi_3Nx\n- 14:02:12.010 stripe → bank: authorize $84.20\n- 14:02:13.900 bank → stripe: declined, insufficient_funds\n- 14:02:13.950 stripe → api: webhook payment_intent.payment_failed\n- 14:02:14.020 api → browser: 402, the page shows \"Something went wrong\"",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/45-html+skill-1.json"
+    },
+    {
+      "taskId": "46",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Show me how a tiny neural network turns inputs into a prediction. Use 3 inputs, 4 hidden units and 2 outputs.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/46-html-1.json"
+    },
+    {
+      "taskId": "46",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Show me how a tiny neural network turns inputs into a prediction. Use 3 inputs, 4 hidden units and 2 outputs.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/46-html+skill-1.json"
+    },
+    {
+      "taskId": "47",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Show me how merge sort sorts 38, 27, 43, 3, 9, 82, 10.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/47-html-1.json"
+    },
+    {
+      "taskId": "47",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Show me how merge sort sorts 38, 27, 43, 3, 9, 82, 10.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/47-html+skill-1.json"
+    },
+    {
+      "taskId": "48",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "How does a bill become a law in the US?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/48-html-1.json"
+    },
+    {
+      "taskId": "48",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "How does a bill become a law in the US?",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/48-html+skill-1.json"
+    },
+    {
+      "taskId": "49",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Here's my app launch plan. When's the earliest we can launch, and what can't slip?\n\nContext data:\n- Design: 5 days, starts on day 1\n- Backend: 8 days, after Design\n- Frontend: 6 days, after Design\n- Integration: 3 days, after Backend and Frontend\n- App Store review: 4 days, after Integration\n- Marketing site: 4 days, after Design\n- Launch: after App Store review and the marketing site",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/49-html-1.json"
+    },
+    {
+      "taskId": "49",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Here's my app launch plan. When's the earliest we can launch, and what can't slip?\n\nContext data:\n- Design: 5 days, starts on day 1\n- Backend: 8 days, after Design\n- Frontend: 6 days, after Design\n- Integration: 3 days, after Backend and Frontend\n- App Store review: 4 days, after Integration\n- Marketing site: 4 days, after Design\n- Launch: after App Store review and the marketing site",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/49-html+skill-1.json"
+    },
+    {
+      "taskId": "50",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Help me brainstorm a 10-minute talk on working remotely.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/50-html-1.json"
+    },
+    {
+      "taskId": "50",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Help me brainstorm a 10-minute talk on working remotely.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/50-html+skill-1.json"
+    },
+    {
+      "taskId": "51",
+      "format": "html",
+      "baseFormat": "html",
+      "withSkill": false,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html.md",
+      "userMessage": "Explain bubble sort to me in an animation.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/51-html-1.json"
+    },
+    {
+      "taskId": "51",
+      "format": "html+skill",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/prompts/html+skill.md",
+      "userMessage": "Explain bubble sort to me in an animation.",
+      "screenPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/oko-canvas-eng/evals/visual-formats/runs/2026-11-24-p6-all51-html-skill-vs-noskill/answers/51-html+skill-1.json"
+    }
+  ]
+}

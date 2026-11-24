@@ -1,0 +1,93 @@
+{
+  "answerText" : "New to-do note\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2277,
+      "text" : "New",
+      "type" : "text"
+    },
+    {
+      "ms" : 2278,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 2278,
+      "text" : "New",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2278,
+      "text" : "-do",
+      "type" : "text"
+    },
+    {
+      "ms" : 2278,
+      "text" : " note",
+      "type" : "text"
+    },
+    {
+      "ms" : 2279,
+      "text" : " to-do",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2283,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2284,
+      "text" : " note\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2654,
+      "raw" : "press_key(keys: \"cmd+n\", label: \"Create a new note\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3256,
+      "raw" : "type_text(text: \"To Do\\n• Call the dentist\\n• Buy bread\\n• Renew my passport\", label: \"Add your three tasks\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 3413,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2654,
+  "firstTextMS" : 2277,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9052,
+      "outputTokens" : 59,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "06",
+  "totalMS" : 3432,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9052,
+    "outputTokens" : 59,
+    "reasoningTokens" : 0
+  }
+}

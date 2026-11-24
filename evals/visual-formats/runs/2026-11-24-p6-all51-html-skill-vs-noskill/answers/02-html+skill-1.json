@@ -1,0 +1,255 @@
+{
+  "answerText" : "12:40 a.m. in Tokyo.\n\nThat’s Tuesday, November 24, 2026, based on the London time you gave.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 4355,
+      "text" : "12",
+      "type" : "text"
+    },
+    {
+      "ms" : 4356,
+      "text" : ":",
+      "type" : "text"
+    },
+    {
+      "ms" : 4417,
+      "text" : "40",
+      "type" : "text"
+    },
+    {
+      "ms" : 4446,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 4446,
+      "text" : "12:40",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4458,
+      "text" : ".m",
+      "type" : "text"
+    },
+    {
+      "ms" : 4458,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 4459,
+      "text" : " in",
+      "type" : "text"
+    },
+    {
+      "ms" : 4459,
+      "text" : " a.m.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4459,
+      "text" : " Tokyo",
+      "type" : "text"
+    },
+    {
+      "ms" : 4459,
+      "text" : " in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4464,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4465,
+      "text" : " Tokyo.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4465,
+      "text" : "That",
+      "type" : "text"
+    },
+    {
+      "ms" : 4465,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 4465,
+      "text" : " Tuesday",
+      "type" : "text"
+    },
+    {
+      "ms" : 4466,
+      "text" : "That’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4466,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 4470,
+      "text" : " November",
+      "type" : "text"
+    },
+    {
+      "ms" : 4470,
+      "text" : " Tuesday,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4471,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4471,
+      "text" : " November",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4471,
+      "text" : "24",
+      "type" : "text"
+    },
+    {
+      "ms" : 4471,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 4522,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4522,
+      "text" : " 24,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4523,
+      "text" : "202",
+      "type" : "text"
+    },
+    {
+      "ms" : 4526,
+      "text" : "6",
+      "type" : "text"
+    },
+    {
+      "ms" : 4547,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 4590,
+      "text" : " based",
+      "type" : "text"
+    },
+    {
+      "ms" : 4591,
+      "text" : " 2026,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4827,
+      "text" : " on",
+      "type" : "text"
+    },
+    {
+      "ms" : 4829,
+      "text" : " based",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4829,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 4831,
+      "text" : " on",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4831,
+      "text" : " London",
+      "type" : "text"
+    },
+    {
+      "ms" : 4832,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4832,
+      "text" : " time",
+      "type" : "text"
+    },
+    {
+      "ms" : 4833,
+      "text" : " London",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4833,
+      "text" : " you",
+      "type" : "text"
+    },
+    {
+      "ms" : 4834,
+      "text" : " time",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4834,
+      "text" : " gave",
+      "type" : "text"
+    },
+    {
+      "ms" : 4835,
+      "text" : " you",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4835,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 5058,
+      "text" : " gave.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 4355,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9169,
+      "outputTokens" : 43,
+      "reasoningTokens" : 8
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "02",
+  "totalMS" : 5058,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9169,
+    "outputTokens" : 43,
+    "reasoningTokens" : 8
+  }
+}

@@ -20,6 +20,7 @@ final class VisualFormatEvalTests: XCTestCase {
         struct Job: Decodable {
             let taskId: String
             let format: String
+            let withSkill: Bool?
             let `repeat`: Int
             let promptPath: String
             let userMessage: String
@@ -59,6 +60,7 @@ final class VisualFormatEvalTests: XCTestCase {
         let candidatePath: String?
         if let p = json["path"] as? String { candidatePath = p }
         else if let p = json["file_path"] as? String { candidatePath = p }
+        else if let cmd = json["cmd"] as? String { candidatePath = extractReadOnlyPath(from: cmd) }
         else if let cmd = json["command"] as? String { candidatePath = extractReadOnlyPath(from: cmd) }
         else { candidatePath = nil }
 
@@ -109,6 +111,14 @@ final class VisualFormatEvalTests: XCTestCase {
         XCTAssertTrue(ok.allowed)
         XCTAssertEqual(ok.reply, "# Canvas Skill")
         XCTAssertEqual(ok.recordedPath, "canvas/SKILL.md")
+
+        let okExecCmd = Self.serveBundledSkillRead(
+            call: .init(id: "1b", name: "exec_command", arguments: "{\"cmd\":\"cat '\(skillFile.path)'\"}"),
+            skillsRoot: skills
+        )
+        XCTAssertTrue(okExecCmd.allowed)
+        XCTAssertEqual(okExecCmd.reply, "# Canvas Skill")
+        XCTAssertEqual(okExecCmd.recordedPath, "canvas/SKILL.md")
 
         let deniedOutside = Self.serveBundledSkillRead(
             call: .init(id: "2", name: "read_file", arguments: "{\"path\":\"\(outside.path)\"}"),
@@ -189,8 +199,10 @@ final class VisualFormatEvalTests: XCTestCase {
             let thread = "eval-\(UUID().uuidString.lowercased())"
             var commentaryItems = Set<String>()
 
-            let skillsRoot: URL? = manifest.bundledSkillsRoot.map { URL(fileURLWithPath: $0, isDirectory: true) }
-                ?? SkillCatalog.bundledDirectory()
+            let skillsRoot: URL? = (job.withSkill == false)
+                ? nil
+                : (manifest.bundledSkillsRoot.map { URL(fileURLWithPath: $0, isDirectory: true) }
+                    ?? SkillCatalog.bundledDirectory())
 
             for round in 1...Self.maximumRounds {
                 if round > 1 { record("request", ["round": .integer(round)]) }

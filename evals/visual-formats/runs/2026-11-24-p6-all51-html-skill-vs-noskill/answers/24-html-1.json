@@ -1,0 +1,331 @@
+{
+  "answerText" : "A docstring documents code.\n\n\n```python\ndef double(n):\n    \"\"\"Return twice the input.\"\"\"\n    return n * 2\n\nprint(double(3))        # 6\nprint(double.__doc__)   # Return twice the input.\n```",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2543,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 2549,
+      "text" : " doc",
+      "type" : "text"
+    },
+    {
+      "ms" : 2549,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2582,
+      "text" : "string",
+      "type" : "text"
+    },
+    {
+      "ms" : 2615,
+      "text" : " documents",
+      "type" : "text"
+    },
+    {
+      "ms" : 2615,
+      "text" : " docstring",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2615,
+      "text" : " code",
+      "type" : "text"
+    },
+    {
+      "ms" : 2616,
+      "text" : " documents",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2636,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2636,
+      "text" : " code.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3222,
+      "raw" : "say(\"Put a string first inside a function, and Python saves it as that function’s documentation.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3395,
+      "raw" : "canvas(id: \"docs\", title: \"How a docstring works\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4237,
+      "raw" : "card(on: \"docs\", id: \"lookup\", text: \"**First line inside the function:** the docstring\\n\\n**Read it back:** `double.__doc__` or `help(double)`\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4273,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4273,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 4337,
+      "text" : "```python\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4338,
+      "text" : "See the code in the conversation.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4349,
+      "text" : "def",
+      "type" : "text"
+    },
+    {
+      "ms" : 4381,
+      "text" : " double",
+      "type" : "text"
+    },
+    {
+      "ms" : 4421,
+      "text" : "(n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4424,
+      "text" : "):\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4440,
+      "text" : "   ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4458,
+      "text" : " \"\"\"",
+      "type" : "text"
+    },
+    {
+      "ms" : 4489,
+      "text" : "Return",
+      "type" : "text"
+    },
+    {
+      "ms" : 4489,
+      "text" : " twice",
+      "type" : "text"
+    },
+    {
+      "ms" : 4507,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 4530,
+      "text" : " input",
+      "type" : "text"
+    },
+    {
+      "ms" : 4554,
+      "text" : ".\"\"\"\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4581,
+      "text" : "   ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4602,
+      "text" : " return",
+      "type" : "text"
+    },
+    {
+      "ms" : 4639,
+      "text" : " n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4640,
+      "text" : " *",
+      "type" : "text"
+    },
+    {
+      "ms" : 4665,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4688,
+      "text" : "2",
+      "type" : "text"
+    },
+    {
+      "ms" : 4694,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4708,
+      "text" : "print",
+      "type" : "text"
+    },
+    {
+      "ms" : 4736,
+      "text" : "(double",
+      "type" : "text"
+    },
+    {
+      "ms" : 4758,
+      "text" : "(",
+      "type" : "text"
+    },
+    {
+      "ms" : 4779,
+      "text" : "3",
+      "type" : "text"
+    },
+    {
+      "ms" : 4797,
+      "text" : "))",
+      "type" : "text"
+    },
+    {
+      "ms" : 4811,
+      "text" : "       ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4838,
+      "text" : " #",
+      "type" : "text"
+    },
+    {
+      "ms" : 4874,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 4885,
+      "text" : "6",
+      "type" : "text"
+    },
+    {
+      "ms" : 4900,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4920,
+      "text" : "print",
+      "type" : "text"
+    },
+    {
+      "ms" : 4924,
+      "text" : "(double",
+      "type" : "text"
+    },
+    {
+      "ms" : 4954,
+      "text" : ".__",
+      "type" : "text"
+    },
+    {
+      "ms" : 4966,
+      "text" : "doc",
+      "type" : "text"
+    },
+    {
+      "ms" : 4992,
+      "text" : "__)",
+      "type" : "text"
+    },
+    {
+      "ms" : 5008,
+      "text" : "  ",
+      "type" : "text"
+    },
+    {
+      "ms" : 5039,
+      "text" : " #",
+      "type" : "text"
+    },
+    {
+      "ms" : 5058,
+      "text" : " Return",
+      "type" : "text"
+    },
+    {
+      "ms" : 5094,
+      "text" : " twice",
+      "type" : "text"
+    },
+    {
+      "ms" : 5104,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 5125,
+      "text" : " input",
+      "type" : "text"
+    },
+    {
+      "ms" : 5126,
+      "text" : ".\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5165,
+      "text" : "```",
+      "type" : "text"
+    }
+  ],
+  "firstStatementMS" : 3222,
+  "firstTextMS" : 2543,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9046,
+      "outputTokens" : 136,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "24",
+  "totalMS" : 5407,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9046,
+    "outputTokens" : 136,
+    "reasoningTokens" : 0
+  }
+}

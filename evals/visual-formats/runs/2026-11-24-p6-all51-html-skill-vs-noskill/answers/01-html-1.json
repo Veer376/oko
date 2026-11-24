@@ -1,0 +1,40 @@
+{
+  "answerText" : "432",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 6805,
+      "text" : "432",
+      "type" : "text"
+    },
+    {
+      "ms" : 6966,
+      "text" : "432",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 6805,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 9044,
+      "outputTokens" : 5,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "01",
+  "totalMS" : 6967,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 9044,
+    "outputTokens" : 5,
+    "reasoningTokens" : 0
+  }
+}

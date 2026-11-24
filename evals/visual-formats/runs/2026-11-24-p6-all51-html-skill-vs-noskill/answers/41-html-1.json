@@ -1,0 +1,191 @@
+{
+  "answerText" : "Beside the order reader.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2708,
+      "text" : "Bes",
+      "type" : "text"
+    },
+    {
+      "ms" : 2709,
+      "text" : "ide",
+      "type" : "text"
+    },
+    {
+      "ms" : 2709,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2710,
+      "text" : "Beside",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2713,
+      "text" : " order",
+      "type" : "text"
+    },
+    {
+      "ms" : 2714,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2795,
+      "text" : " reader",
+      "type" : "text"
+    },
+    {
+      "ms" : 2796,
+      "text" : " order",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2800,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2800,
+      "text" : " reader.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3591,
+      "raw" : "say(\"Put the cache beside whichever service reads orders, after the permission check. The diagram doesn't show a dedicated order reader, so start by tracing which service makes those repeated queries.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3938,
+      "raw" : "canvas(id: \"orders\", title: \"Order lookup with a cache\", w: 520)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4196,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4269,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4497,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Permission check] --> R[Order reader]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4774,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Permission check] --> R[Order reader]\n  R -->|Check first| C[Order cache]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5024,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Permission check] --> R[Order reader]\n  R -->|Check first| C[Order cache]\n  R -->|On cache miss| P[PostgreSQL]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5077,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart LR\n  A[Permission check] --> R[Order reader]\n  R -->|Check first| C[Order cache]\n  R -->|On cache miss| P[PostgreSQL]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5603,
+      "raw" : "say(\"On a miss, read from Postgres and fill the cache. When an order update commits, invalidate its cached entry.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6252,
+      "raw" : "card(on: \"orders\", id: \"freshness\", text: \"Fill on miss · Invalidate after commit · Use a short TTL as a backstop\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6434,
+      "raw" : "say(\"Postgres stays the source of truth.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6867,
+      "raw" : "ring(x: 738, y: 456, w: 145, h: 117)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7248,
+      "raw" : "arrow(from: \"orders.flow:PostgreSQL\", to: [810, 515])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7498,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3591,
+  "firstTextMS" : 2708,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9055,
+      "outputTokens" : 237,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "41",
+  "totalMS" : 7594,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9055,
+    "outputTokens" : 237,
+    "reasoningTokens" : 0
+  }
+}

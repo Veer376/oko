@@ -1,0 +1,234 @@
+{
+  "answerText" : "The bank declined it.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1856,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 1880,
+      "text" : " bank",
+      "type" : "text"
+    },
+    {
+      "ms" : 1880,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1880,
+      "text" : " declined",
+      "type" : "text"
+    },
+    {
+      "ms" : 1881,
+      "text" : " bank",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1924,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 1924,
+      "text" : " declined",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1925,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1925,
+      "text" : " it.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2495,
+      "raw" : "say(\"The checkout broke at bank authorization. The bank declined the eighty-four dollar and twenty cent payment for insufficient funds.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2829,
+      "raw" : "canvas(id: \"checkout\", title: \"Where checkout failed\", w: 600)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3108,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3215,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3258,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant Browser",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3328,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant Browser\n    participant API",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3420,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant Browser\n    participant API\n    participant Stripe",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3477,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant Browser\n    participant API\n    participant Stripe\n    participant Bank",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3860,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant Browser\n    participant API\n    participant Stripe\n    participant Bank\n    Browser->>API: 14:02:11.120 · POST /checkout",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4325,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant Browser\n    participant API\n    participant Stripe\n    participant Bank\n    Browser->>API: 14:02:11.120 · POST /checkout\n    API->>Stripe: 14:02:11.340 · Create PaymentIntent pi_3Nx",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4798,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant Browser\n    participant API\n    participant Stripe\n    participant Bank\n    Browser->>API: 14:02:11.120 · POST /checkout\n    API->>Stripe: 14:02:11.340 · Create PaymentIntent pi_3Nx\n    Stripe->>Bank: 14:02:12.010 · Authorize $84.20",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5225,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant Browser\n    participant API\n    participant Stripe\n    participant Bank\n    Browser->>API: 14:02:11.120 · POST /checkout\n    API->>Stripe: 14:02:11.340 · Create PaymentIntent pi_3Nx\n    Stripe->>Bank: 14:02:12.010 · Authorize $84.20\n    Bank-->>Stripe: 14:02:13.900 · DECLINED — insufficient_funds",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5270,
+      "raw" : "diagram(on: \"checkout\", id: \"trace\", text: \"\"\"\nsequenceDiagram\n    participant Browser\n    participant API\n    participant Stripe\n    participant Bank\n    Browser->>API: 14:02:11.120 · POST /checkout\n    API->>Stripe: 14:02:11.340 · Create PaymentIntent pi_3Nx\n    Stripe->>Bank: 14:02:12.010 · Authorize $84.20\n    Bank-->>Stripe: 14:02:13.900 · DECLINED — insufficient_funds\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5823,
+      "raw" : "say(\"Stripe reported the decline, and your API returned a 402. The page showed a generic error instead of the decline reason.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6015,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6429,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"\n    Stripe-->>API: 14:02:13.950 · payment_intent.payment_failed",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6805,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"\n    Stripe-->>API: 14:02:13.950 · payment_intent.payment_failed\n    API-->>Browser: 14:02:14.020 · HTTP 402",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6989,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"\n    Stripe-->>API: 14:02:13.950 · payment_intent.payment_failed\n    API-->>Browser: 14:02:14.020 · HTTP 402\n    Note over Browser: Something went wrong",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7030,
+      "raw" : "add(to: \"checkout.trace\", text: \"\"\"\n    Stripe-->>API: 14:02:13.950 · payment_intent.payment_failed\n    API-->>Browser: 14:02:14.020 · HTTP 402\n    Note over Browser: Something went wrong\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7185,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2495,
+  "firstTextMS" : 1856,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9177,
+      "outputTokens" : 265,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "45",
+  "totalMS" : 7238,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9177,
+    "outputTokens" : 265,
+    "reasoningTokens" : 0
+  }
+}

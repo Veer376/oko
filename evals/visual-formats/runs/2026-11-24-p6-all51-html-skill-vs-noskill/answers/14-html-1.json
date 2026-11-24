@@ -1,0 +1,127 @@
+{
+  "answerText" : "Reliability is the difference.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2141,
+      "text" : "Reli",
+      "type" : "text"
+    },
+    {
+      "ms" : 2141,
+      "text" : "ability",
+      "type" : "text"
+    },
+    {
+      "ms" : 2141,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 2142,
+      "text" : "Reliability",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2142,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2143,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2143,
+      "text" : " difference",
+      "type" : "text"
+    },
+    {
+      "ms" : 2143,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2143,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2144,
+      "text" : " difference.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2738,
+      "raw" : "say(\"TCP resends lost data and delivers it in order, which is what you want for a file download.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2900,
+      "raw" : "canvas(id: \"transport\", title: \"TCP vs. UDP\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3839,
+      "raw" : "card(on: \"transport\", id: \"tcp\", text: \"**TCP** · Connects first, retries lost data, and delivers it in order.\\n\\nExample: file downloads.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4258,
+      "raw" : "say(\"UDP sends each packet without built-in retries or ordering, which is useful for live calls where late audio may be worse than a brief gap.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5355,
+      "raw" : "card(on: \"transport\", id: \"udp\", text: \"**UDP** · Sends packets without a connection handshake, automatic retries, or an ordering guarantee.\\n\\nExample: live voice calls.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5360,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2738,
+  "firstTextMS" : 2141,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 9042,
+      "outputTokens" : 159,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "14",
+  "totalMS" : 5366,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 9042,
+    "outputTokens" : 159,
+    "reasoningTokens" : 0
+  }
+}

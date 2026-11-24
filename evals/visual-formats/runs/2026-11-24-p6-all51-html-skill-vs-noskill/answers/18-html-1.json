@@ -1,0 +1,272 @@
+{
+  "answerText" : "How orders flow.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2049,
+      "text" : "How",
+      "type" : "text"
+    },
+    {
+      "ms" : 2049,
+      "text" : " orders",
+      "type" : "text"
+    },
+    {
+      "ms" : 2049,
+      "text" : "How",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2050,
+      "text" : " flow",
+      "type" : "text"
+    },
+    {
+      "ms" : 2050,
+      "text" : " orders",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2050,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2051,
+      "text" : " flow.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2724,
+      "raw" : "say(\"Start on the left. The web or mobile app sends a secure request with a token to the API gateway, which limits request volume and routes traffic.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2928,
+      "raw" : "canvas(id: \"orders\", title: \"Order processing\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3195,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3286,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3548,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart LR\n  C[Web or mobile] --> G[API gateway]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3593,
+      "raw" : "diagram(on: \"orders\", id: \"flow\", text: \"\"\"\nflowchart LR\n  C[Web or mobile] --> G[API gateway]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4013,
+      "raw" : "ring(x: 379, y: 515, w: 149, h: 115)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4374,
+      "raw" : "arrow(from: \"orders.flow:API gateway\", to: [379, 515])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 4779,
+      "raw" : "say(\"The upper branch checks whether the token is valid and what the user's role allows them to do.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5153,
+      "raw" : "add(to: \"orders.flow\", text: \"  G --> A[Auth service]\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 5571,
+      "raw" : "ring(x: 596, y: 383, w: 152, h: 112)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 5928,
+      "raw" : "arrow(from: \"orders.flow:Auth service\", to: [596, 383])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 6533,
+      "raw" : "say(\"The lower branch handles work in the background, so it doesn't have to finish before the app gets a response. Workers can retry failed jobs.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 6880,
+      "raw" : "add(to: \"orders.flow\", text: \"  G --> W[Worker pool]\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 7295,
+      "raw" : "ring(x: 596, y: 620, w: 152, h: 113)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 7674,
+      "raw" : "arrow(from: \"orders.flow:Worker pool\", to: [596, 620])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 8012,
+      "raw" : "say(\"Both services connect to PostgreSQL, shown with a primary and a replica.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 8202,
+      "raw" : "add(to: \"orders.flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 8396,
+      "raw" : "add(to: \"orders.flow\", text: \"\"\"\n  A --> D[PostgreSQL]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 8483,
+      "raw" : "add(to: \"orders.flow\", text: \"\"\"\n  A --> D[PostgreSQL]\n  W --> D",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 8529,
+      "raw" : "add(to: \"orders.flow\", text: \"\"\"\n  A --> D[PostgreSQL]\n  W --> D\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 8952,
+      "raw" : "ring(x: 810, y: 515, w: 145, h: 115)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 9328,
+      "raw" : "arrow(from: \"orders.flow:PostgreSQL\", to: [810, 515])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 17,
+      "ms" : 9836,
+      "raw" : "say(\"One thing the diagram doesn't show is how the gateway makes sure a request is authorized before handing work to a worker.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 18,
+      "ms" : 10277,
+      "raw" : "card(on: \"orders\", text: \"Not shown: how authorization is enforced before a job is handed off.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10474,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2724,
+  "firstTextMS" : 2049,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7296,
+      "inputTokens" : 9047,
+      "outputTokens" : 424,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-24-p6-all51-html-skill-vs-noskill",
+  "task" : "18",
+  "totalMS" : 10552,
+  "usage" : {
+    "cachedInputTokens" : 7296,
+    "inputTokens" : 9047,
+    "outputTokens" : 424,
+    "reasoningTokens" : 0
+  }
+}
