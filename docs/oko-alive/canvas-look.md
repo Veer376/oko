@@ -2,7 +2,7 @@
 
 A design spec from 25 November 2026, not built yet. It widens the canvas colours, gives each canvas its own light, draws pictures in as they arrive, and gives Oko a small set of sounds. What the agent writes is in [Canvas](canvas.md); this page is what Oko does with it.
 
-Design owns the values, timings, sound recipes and wording here. Engineering builds them as written and reports anything that doesn't work under "For design" rather than changing them.
+The engineering brief is [canvas-look-engineering-prompt.md](canvas-look-engineering-prompt.md). Design owns the values, timings, sound recipes and wording here. Engineering builds them as written and reports anything that doesn't work under "For design" rather than changing them.
 
 ## Why
 
