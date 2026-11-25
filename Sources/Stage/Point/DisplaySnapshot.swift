@@ -125,7 +125,7 @@ struct NativeDisplayEnvironmentProbe: DisplayEnvironmentProbing {
             displays[id] = .init(boundsCG: CGDisplayBounds(id), scale: screen.backingScaleFactor)
         }
         let selfPID = ProcessInfo.processInfo.processIdentifier
-        let front = NSWorkspace.shared.frontmostApplication
+        let front = NativeProcessIdentity.frontmostApplication
         let externalPID = front?.processIdentifier == selfPID ? nil : front?.processIdentifier
         let externalBundle = front?.processIdentifier == selfPID ? nil : front?.bundleIdentifier
         var windowBounds: CGRect?

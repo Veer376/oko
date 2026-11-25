@@ -23,7 +23,7 @@ final class NativeQuickActionFieldVerifier: QuickActionFieldVerifying {
 
     func focusedField(pid: Int32?) -> FocusedFieldState? {
         guard AXIsProcessTrusted() else { return nil }
-        let targetPID = pid ?? NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let targetPID = pid ?? NativeProcessIdentity.frontmostApplication?.processIdentifier
         guard let targetPID else { return nil }
         let app = AXUIElementCreateApplication(targetPID)
         AXUIElementSetMessagingTimeout(app, 0.15)

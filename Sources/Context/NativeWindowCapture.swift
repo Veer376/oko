@@ -22,7 +22,7 @@ final class SceneTargetTracker: NSObject {
     /// Fix the source before Oko presents. AX acquisition can happen later.
     func contextSource() -> WindowContextSource? {
         let foreground = NSWorkspace.shared.frontmostApplication
-        let app = foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? lastExternal : foreground
+        let app = NativeProcessIdentity.resolved(foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? lastExternal : foreground)
         guard let app, !app.isTerminated, let bundle = app.bundleIdentifier, let launched = NativeProcessIdentity.startDate(app) else { return nil }
         let candidate = try? select().get()
         let target = candidate.flatMap { target in
@@ -34,7 +34,7 @@ final class SceneTargetTracker: NSObject {
     func select() -> Result<SceneTarget, SceneCaptureFailure> {
         guard CGPreflightScreenCaptureAccess() else { return .failure(.permissionDenied) }
         let foreground = NSWorkspace.shared.frontmostApplication
-        let app = foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? lastExternal : foreground
+        let app = NativeProcessIdentity.resolved(foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? lastExternal : foreground)
         guard let app, !app.isTerminated, let launched = NativeProcessIdentity.startDate(app),
               let bundle = app.bundleIdentifier,
               let rows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],
