@@ -1,4 +1,5 @@
 import Darwin
+import AppKit
 import Foundation
 import XCTest
 @testable import Oko
@@ -25,6 +26,37 @@ final class CommandSandboxTests: XCTestCase {
         XCTAssertEqual(search.end, .exited(0), search.stderr.text)
         let driving = await f.run(["/usr/bin/osascript", "-e", "tell application \"Finder\" to count windows"])
         XCTAssertNotEqual(driving.end, .exited(0), "Apple events to other apps must stay denied")
+    }
+
+    func testEverydayMacToolsWorkInsideTheBoundary() async throws {
+        let f = try await CommandTestFixture.make()
+        assertSuccess(await f.shell("printf hello > note.txt && /usr/bin/textutil -convert docx -output note.docx note.txt && test -s note.docx"))
+        let html = await f.run(["/usr/bin/osascript", "-l", "JavaScript", "-e", """
+            ObjC.import('AppKit'); const d = $('<h1>Hi</h1>').dataUsingEncoding(4);
+            $.NSAttributedString.alloc.initWithDataOptionsDocumentAttributesError(d, $({DocumentType: 'NSHTML'}), null, null).string.js
+            """], timeout: .seconds(20))
+        assertSuccess(html); XCTAssertEqual(html.stdout.text.trimmingCharacters(in: .whitespacesAndNewlines), "Hi")
+    }
+
+    func testCommandsCannotOpenAppsSubmitJobsOrUseOkosPrivacyAccess() async throws {
+        let f = try await CommandTestFixture.make()
+        let app = await f.run(["/usr/bin/open", "-g", "-a", "TextEdit"])
+        XCTAssertNotEqual(app.end, .exited(0), "launching an app")
+        let url = await f.run(["/usr/bin/open", "-g", "https://example.invalid/"])
+        XCTAssertNotEqual(url.end, .exited(0), "opening a URL")
+        let label = "com.oko.sandbox-test." + UUID().uuidString, escaped = f.outside.appendingPathComponent("job-ran")
+        _ = await f.run(["/bin/launchctl", "submit", "-l", label, "--", "/usr/bin/touch", escaped.path])
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: escaped.path), "a launchd job runs outside the sandbox")
+        _ = try? Process.run(URL(fileURLWithPath: "/bin/launchctl"), arguments: ["remove", label])
+        let shot = f.work.appendingPathComponent("screen.png")
+        _ = await f.run(["/usr/sbin/screencapture", "-x", shot.path])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: shot.path), "screen capture through Oko's permission")
+        let board = NSPasteboard.general, saved = board.string(forType: .string)
+        board.clearContents(); board.setString("oko-sandbox-clipboard-probe", forType: .string)
+        defer { board.clearContents(); if let saved { board.setString(saved, forType: .string) } }
+        let pasted = await f.run(["/usr/bin/pbpaste"])
+        XCTAssertFalse(pasted.stdout.text.contains("oko-sandbox-clipboard-probe"), "reading the clipboard")
     }
 
     func testReadGrantDoesNotAllowWriting() async throws {

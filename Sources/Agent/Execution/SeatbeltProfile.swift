@@ -1,14 +1,56 @@
 import Darwin
 import Foundation
 
-/// Adapted from openai/codex rust-v0.157.0 seatbelt.rs (Apache-2.0).
-/// Match files literally, folders recursively, and protected paths last.
+/// Grant resolution and protected-path handling adapted from openai/codex rust-v0.157.0 seatbelt.rs (Apache-2.0).
+///
+/// Allow by default, then deny what protects the user. macOS tools quietly need system services
+/// and files that no allow-list anticipates (Spotlight, PDFKit, text layout, temporary items), so
+/// the boundary names the risks instead:
+///
+///     files     contents inside the user's private roots (home, /Volumes, the per-user temp and cache
+///               folder) read only from the workspace, grants and listed files; writes only there
+///     network   no IP traffic either way and no Unix sockets (DNS, local daemons), unless granted;
+///               no system downloader
+///     apps      no Apple events, no launching apps or opening URLs, no launchd jobs
+///     privacy   no permission service (microphone, camera, screen, accessibility, contacts…),
+///               clipboard or keychain
+///
+/// Protected folders, read-only carve-outs and grant roots are denied last, so they win.
 struct SeatbeltProfile: Sendable {
     static let executable = "/usr/bin/sandbox-exec"
     let text: String
     let parameters: [String]
 
-    enum Failure: Error { case invalidPath, unavailableResource }
+    enum Failure: Error { case invalidPath }
+
+    /// Where the user's own data lives. Reads here need the workspace, a grant or a listed file.
+    static let privateRoots: [String] = {
+        var roots = ["/Volumes"]
+        if let home = try? canonical(FileManager.default.homeDirectoryForCurrentUser.path) { roots.append(home) }
+        if let user = userTemporaryDirectory.map({ URL(fileURLWithPath: $0).deletingLastPathComponent().path }) { roots.append(user) }
+        return roots
+    }()
+
+    /// Cocoa writes files through a replacement folder inside the per-user temp folder.
+    static let temporaryItems: String? = userTemporaryDirectory.map { $0 + "/TemporaryItems" }
+
+    private static let userTemporaryDirectory: String? = {
+        var buffer = [CChar](repeating: 0, count: Int(PATH_MAX))
+        guard confstr(_CS_DARWIN_USER_TEMP_DIR, &buffer, buffer.count) > 0 else { return nil }
+        let path = String(cString: buffer)
+        return try? canonical(path.hasSuffix("/") ? String(path.dropLast()) : path)
+    }()
+
+    /// Services that would hand a command something the boundary withholds.
+    private static let deniedServices = [
+        // Opening apps, documents and URLs (a URL in the browser is a way out).
+        "com.apple.coreservices.launchservicesd", "com.apple.lsd.open", "com.apple.coreservices.quarantine-resolver",
+        // Oko's own permissions: microphone, camera, screen, accessibility, contacts, calendars, photos.
+        "com.apple.tccd", "com.apple.tccd.system",
+        // Clipboard and keychain.
+        "com.apple.pasteboard.1", "com.apple.SecurityServer", "com.apple.securityd.xpc",
+    ]
+    private static let downloaders = ["com.apple.nsurlsessiond", "com.apple.nsurlsessiond.NSURLSessionProxyService"]
 
     init(policy: CommandSandboxPolicy) throws {
         let grants = try policy.grants.map { ($0, try Self.grantPath($0)) }
@@ -29,43 +71,45 @@ struct SeatbeltProfile: Sendable {
         let readOnly = Array(Set(baselineReads.filter { read in
             !writes.contains(read) && writes.contains { Self.contains($0, read) }
         } + metadata + (try policy.protectedReadOnly.flatMap(Self.protectedSpellings)))).sorted()
-        var sections = try [Self.resource("seatbelt_base_policy"), Self.resource("seatbelt_read_only_platform_defaults")]
-        // Codex's process profile adds this separately from :minimal for bundled developer tools.
-        sections.append("(allow file-read* (subpath \"/Applications\"))")
-        // Spotlight answers file searches (names, kinds, dates, sources; reading a result still needs a grant).
-        // The OSA components, system appearance and fonts let osascript use macOS frameworks such as PDFKit and
-        // text layout. All are read-only system files; Apple events to other apps stay denied below.
-        sections.append("(allow mach-lookup (global-name \"com.apple.metadata.mds\"))")
-        sections.append("(allow file-read* (subpath \"/System/Library/Components\") (subpath \"/System/Library/CoreServices/SystemAppearance.bundle\") (subpath \"/System/Library/Fonts\") (subpath \"/Library/Fonts\"))")
+        // Git stops without the user's global config (name, email); read only, and skipped when absent.
+        let readableFiles = policy.readableFiles.flatMap { url -> [String] in
+            guard let spellings = try? Self.protectedSpellings(url), FileManager.default.isReadableFile(atPath: url.path) else { return [] }
+            return spellings
+        }
+        let fileGrants = grants.filter { $0.0.kind == .file }
+
         var parameters: [String] = []
         func parameter(_ path: String) -> String {
             let key = "PATH_\(parameters.count)"
             parameters.append("-D\(key)=\(path)")
             return "(param \"\(key)\")"
         }
-        for path in Set(reads + writes).sorted() {
-            sections.append("(allow file-read* (subpath \(parameter(path))))")
+        func anyOf(_ filters: [String]) -> String { "(require-any \(filters.joined(separator: " ")))" }
+        let temporary = Self.temporaryItems.map { ["(subpath \(parameter($0)))"] } ?? []
+
+        var sections = ["(version 1)", "(allow default)"]
+        let writable = Set(writes).sorted().map { "(subpath \(parameter($0)))" } +
+            fileGrants.filter { $0.0.access == .write }.map { "(literal \(parameter($0.1)))" } + temporary +
+            ["(literal \"/dev/null\")", "(literal \"/dev/tty\")", "(literal \"/dev/dtracehelper\")", "(subpath \"/dev/fd\")"]
+        sections.append("(deny file-write* (require-not \(anyOf(writable))))")
+        let readable = Set(reads + writes).sorted().map { "(subpath \(parameter($0)))" } +
+            (readableFiles + fileGrants.map(\.1)).map { "(literal \(parameter($0)))" } + temporary
+        let privateRoots = Self.privateRoots.map { "(subpath \(parameter($0)))" }
+        // Contents and folder listings only: metadata stays readable so `cd` and path lookups
+        // through the home folder to the workspace keep working.
+        sections.append("(deny file-read-data file-read-xattr (require-all \(anyOf(privateRoots)) (require-not \(anyOf(readable)))))")
+        for (_, path) in fileGrants.filter({ $0.0.access == .write }) {
+            sections.append("(deny file-write-create (require-all (literal \(parameter(path))) (vnode-type DIRECTORY)))")
         }
-        for path in Set(writes).sorted() {
-            sections.append("(allow file-write* (subpath \(parameter(path))))")
+        if !policy.networkAllowed {
+            sections += ["(deny network-outbound (remote ip) (remote unix-socket))", "(deny network-inbound (local ip))",
+                         "(deny mach-lookup \(Self.downloaders.map { "(global-name \"\($0)\")" }.joined(separator: " ")))"]
         }
-        // Git stops without the user's global config (name, email); read only, and skipped when absent.
-        for url in policy.readableFiles {
-            guard let spellings = try? Self.protectedSpellings(url), FileManager.default.isReadableFile(atPath: url.path) else { continue }
-            for path in spellings { sections.append("(allow file-read* (literal \(parameter(path))))") }
-        }
-        for (resource, path) in grants where resource.kind == .file {
-            let p = parameter(path)
-            sections.append("(allow file-read* (literal \(p)))")
-            if resource.access == .write {
-                sections.append("(allow file-write* (literal \(p)))")
-                sections.append("(deny file-write-create (require-all (literal \(p)) (vnode-type DIRECTORY)))")
-            }
-        }
-        if policy.networkAllowed {
-            sections += ["(allow network-outbound)\n(allow network-inbound)", try Self.resource("seatbelt_network_policy")]
-        }
-        // Late explicit denies also override allowances in the platform-default resource.
+        sections += ["(deny appleevent-send)", "(deny job-creation)",
+                     "(deny mach-lookup \(Self.deniedServices.map { "(global-name \"\($0)\")" }.joined(separator: " ")))",
+                     // Web content may load remote resources through WebKit's own networking process.
+                     "(deny mach-lookup (xpc-service-name \"com.apple.WebKit.Networking\"))"]
+        // Late explicit denies override everything above.
         // Both literal and subpath are needed to prevent first-time creation at a boundary.
         for path in readOnly {
             let p = parameter(path)
@@ -89,10 +133,8 @@ struct SeatbeltProfile: Sendable {
         for path in anchors.sorted() {
             sections.append("(deny file-write-unlink (require-all (vnode-type DIRECTORY) (literal \(parameter(path)))))")
         }
-        sections += ["(deny mach-lookup (xpc-service-name-prefix \"\"))",
-                     "(deny appleevent-send)",
-                     // Codex: these fcntls mutate files even through read-only descriptors.
-                     "(deny system-fcntl (fcntl-command 80 110))"]
+        // Codex: these fcntls mutate files even through read-only descriptors.
+        sections.append("(deny system-fcntl (fcntl-command 80 110))")
         text = sections.joined(separator: "\n")
         self.parameters = parameters
     }
@@ -101,14 +143,6 @@ struct SeatbeltProfile: Sendable {
 
     private static func contains(_ root: String, _ path: String) -> Bool {
         root == "/" || root == path || path.hasPrefix(root + "/")
-    }
-
-    private static func resource(_ name: String) throws -> String {
-        guard let url = Bundle.main.url(forResource: name, withExtension: "sbpl", subdirectory: "HarnessSandbox"),
-              let text = try? String(contentsOf: url, encoding: .utf8), !text.isEmpty else {
-            throw Failure.unavailableResource
-        }
-        return text
     }
 
     static func directory(_ url: URL, writable: Bool = false) throws -> String {
@@ -153,7 +187,7 @@ struct SeatbeltProfile: Sendable {
         guard url.isFileURL, url.path.hasPrefix("/"), !url.path.contains("\0") else { throw Failure.invalidPath }
     }
 
-    private static func canonical(_ path: String) throws -> String {
+    fileprivate static func canonical(_ path: String) throws -> String {
         guard let pointer = realpath(path, nil) else { throw Failure.invalidPath }
         defer { free(pointer) }
         return String(cString: pointer)

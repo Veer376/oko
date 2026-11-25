@@ -4,8 +4,16 @@ What the agent's shell commands (`exec_command`, harness mode) can touch, and wh
 
 ## How it works
 
-- Every command runs in a macOS sandbox (Seatbelt). By default it can read and write only the **workspace** (Oko's scratch folder). It can also read the user's skills folder and global git config (`~/.gitconfig`, `~/.config/git`). Everything else is blocked, including the Internet.
-- Commands can also ask **Spotlight** (`mdfind`, `mdls`) and run **macOS's built-in frameworks** through `osascript` (PDFKit, text layout). Spotlight shows names, kinds, dates and sources of files anywhere in the home folder, and which files contain a word; opening a result still needs a grant. The scripting side reads only system files (scripting components, appearance, fonts). Apple events to other apps stay blocked.
+- Every command runs in a macOS sandbox (Seatbelt) that **allows by default and blocks what protects the user**. macOS tools quietly need system services and files no allow-list anticipates, so the sandbox names the risks instead:
+
+  | Blocked | What that means |
+  |---|---|
+  | **Your files** | Inside the home folder, external drives (`/Volumes`) and the per-user temp folder, a command reads only the workspace, grants, the skills folder and git config, and writes only the workspace and write grants. |
+  | **The Internet** | No IP traffic in or out, no Unix sockets (DNS, local daemons such as Docker) and no system downloader, unless the network is granted. |
+  | **Other apps** | No Apple events, no launching apps or opening URLs, no launchd jobs. |
+  | **Oko's own permissions** | No permission service (microphone, camera, screen, accessibility, contacts…), clipboard or keychain. |
+
+  Everything else, such as system files, Spotlight and macOS frameworks through `osascript` (PDFKit, text layout, Word and HTML conversion), works as on any Mac. The rules live in `SeatbeltProfile.swift`; `CommandSandboxTests` checks each block.
 - Oko uses `zsh -f` to skip user startup files and runs commands with its supplied environment.
 - Oko sets `TMPDIR` and zsh's `TMPPREFIX` inside `Scratch/Temporary` so tools and shell here-documents can create temporary files within the workspace.
 - **Grants** open more. A grant names a file or folder (read, or read and edit) or network access, scoped to *this chat* or *always*. All current grants apply to every command, with no further asking.
@@ -23,12 +31,12 @@ What the agent's shell commands (`exec_command`, harness mode) can touch, and wh
 
 1. **Ask in the user's terms: folders and Internet, never commands.** An Oko user can't judge `npm install`, but can judge "change files in Projects".
 2. **The model says what it needs; Oko enforces; the user decides.** Oko can't work out a command's folders from its text, and the path a command was blocked on is a symptom, not the need. So Oko doesn't ask automatically after a block. It tells the model how to ask.
-3. **Reads outside the workspace stay closed.** Opening them would remove most cards, but everything a command reads goes to the model provider.
+3. **The user's files stay closed without a grant.** Opening them would remove most cards, but everything a command reads goes to the model provider.
 4. **The network stays behind a card.** Open files plus the Internet would let a prompt injection send files anywhere, and `npm install` or `curl … | sh` would run strangers' code.
 5. **`.git` is ordinary content.** In a folder the user lets the agent edit, the agent can commit and add hooks the user asks for. A planted hook is no worse than a planted `package.json` script, which that same permission already allows.
 6. **One `description` per command** labels the command row and explains the approval card.
 7. **Harness only.** Codex mode is being left behind.
-8. **Spotlight and system frameworks are open; other apps are not.** Without them the agent can't find a file or read a PDF on a stock Mac (no Python, no Poppler). A search reveals where files are and which mention a word, never their text. Scripts can't drive other apps (no Apple events), so editing in Pages or Word goes through computer use, where the user sees it.
+8. **Allow by default, block the risks** (25 Nov 2026). The earlier deny-by-default profile broke ordinary tools one by one and silently: Spotlight returned nothing, `osascript` couldn't load, `textutil` couldn't save, HTML conversion failed. Blocking named risks instead keeps the guarantees that matter (your files, the Internet, other apps, Oko's permissions) and lets everything else work. The cost: a block list is only as complete as its list. A system service that fetches from the Internet on a command's behalf would be a hole, so each known one (DNS, the background downloader, WebKit's network process) is blocked and tested, and new ones join the list when found. Spotlight shows where files are and which mention a word, never their text.
 
 ## Parked (revisit together, as a proper security design)
 
@@ -44,6 +52,7 @@ What the agent's shell commands (`exec_command`, harness mode) can touch, and wh
 - **git push and pull.** These need the Internet card and the user's stored git credentials (keychain); not supported.
 - **Git config includes.** If `~/.gitconfig` includes or references a file elsewhere, commands may not be able to read it.
 - **xcrun noise.** Apple's `git` wrapper prints "couldn't create cache file … Operation not permitted" in the sandbox. It is harmless, but it can trigger the permission hint.
+- **Tools that sandbox themselves** (`qlmanage`) fail inside Oko's sandbox: macOS refuses a second sandbox.
 - **Background processes** (servers, watchers). Commands run to completion, at most 120 s, and their children are killed. To be designed together with scheduling.
 
-Code: `Sources/Agent/Harness/Tools/ExecCommand/` (schema, consent, result text), `Sources/Agent/Harness/Execution/` (sandbox), `Sources/Permissions/ResourcePermissions.swift` (grants), `Sources/Agent/AgentPrompts.swift` (runtime context).
+Code: `Sources/Agent/Tools/ExecCommand/` (schema, consent, result text), `Sources/Agent/Execution/` (sandbox), `Sources/Permissions/ResourcePermissions.swift` (grants), `Sources/Agent/AgentPrompts.swift` (runtime context).

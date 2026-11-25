@@ -138,7 +138,6 @@
 		627EE710A38322295300F2D1 /* BoundedSpeechPhrasePlannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE698DDFD48DA37815F1D0D /* BoundedSpeechPhrasePlannerTests.swift */; };
 		638A013924BD97085DC1B33E /* CanvasMediaRewriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13C1F73E36EE9327438EE954 /* CanvasMediaRewriter.swift */; };
 		6444C43D8AC3B1B54487F456 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D6244BBF22ABCBA66E4E0B8F /* Assets.xcassets */; };
-		64B71ACA4D2AFB500879E3B4 /* HarnessSandbox in Resources */ = {isa = PBXBuildFile; fileRef = F6FC91AD58492008D61AE34C /* HarnessSandbox */; };
 		6680E27FE711A13A867A3C07 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6209A7C96327BB0AEFC07D7 /* SettingsWindowController.swift */; };
 		67141260C0EBB06245D438F0 /* OpenFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FECF058975BBC974D3F418B /* OpenFile.swift */; };
 		6724DFEAAAC6FCC0560896D8 /* DiagnosticStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E5E04EFF37B3E82B7C458F5 /* DiagnosticStoreTests.swift */; };
@@ -649,7 +648,6 @@
 		F4B14F6E021D8979BF33FB66 /* AppDirectories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDirectories.swift; sourceTree = "<group>"; };
 		F5673B5A06F8E2C48315EE8C /* CommandTestFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandTestFixture.swift; sourceTree = "<group>"; };
 		F6DD80032E16C87B9E539CC5 /* ComputerUseReceipt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseReceipt.swift; sourceTree = "<group>"; };
-		F6FC91AD58492008D61AE34C /* HarnessSandbox */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HarnessSandbox; path = Resources/HarnessSandbox; sourceTree = SOURCE_ROOT; };
 		F703948642D47C84A6494CAF /* ComputerUseProcess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseProcess.swift; sourceTree = "<group>"; };
 		F93CC7EA411FD7C5A1994F48 /* ComputerUseSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseSettings.swift; sourceTree = "<group>"; };
 		F9D424E10396207EB24AB578 /* ComputerUseVerification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseVerification.swift; sourceTree = "<group>"; };
@@ -729,7 +727,6 @@
 		10CD83F888B19C656A5B1E59 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				F6FC91AD58492008D61AE34C /* HarnessSandbox */,
 				935A783978B9F8BE04E86CA8 /* HarnessSandboxLicenses */,
 				BD3283F6FF3493B06DEC9DF2 /* Skills */,
 				D1C189863E09A28ABE568A53 /* Sounds */,
@@ -1744,7 +1741,6 @@
 				2D59FDAC440CABF22DEA38BA /* API.md in Resources */,
 				6444C43D8AC3B1B54487F456 /* Assets.xcassets in Resources */,
 				A76DB7C82B69773FB905A540 /* FluidAudio.txt in Resources */,
-				64B71ACA4D2AFB500879E3B4 /* HarnessSandbox in Resources */,
 				FFCA886CF8CAFEA7814C355A /* HarnessSandboxLicenses in Resources */,
 				74515519520E889B5C688CEF /* NOTICE.txt in Resources */,
 				1435FAE1834FE4B8D6B4F68E /* Parakeet-Ultra.txt in Resources */,

@@ -51,13 +51,9 @@ targets:
         excludes:
           - "**/__pycache__/**"
           - "**/*.pyc"
-          - HarnessSandbox
           - HarnessSandboxLicenses
           - Skills
           - Sounds
-      - path: Resources/HarnessSandbox
-        type: folder
-        buildPhase: resources
       - path: Resources/HarnessSandboxLicenses
         type: folder
         buildPhase: resources
