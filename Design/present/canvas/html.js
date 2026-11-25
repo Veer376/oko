@@ -21,7 +21,7 @@
 
 export { HTML_PART_BASE } from './html-base.js';
 import { HTML_PART_BASE } from './html-base.js';
-import { arrive, leave } from './motion.js';
+import { arrive, leave, drawSvgElements, finishDrawing } from './motion.js';
 
 /** SVG elements that may point at another element of the same part, by `href="#id"` only. */
 const SAME_PART_REFS = new Set(['use', 'textpath', 'lineargradient', 'radialgradient', 'pattern', 'mpath', 'feimage']);
@@ -294,12 +294,23 @@ function removeElement(shadow, id, animate, onSettle) {
   return true;
 }
 
-/** Marks newly added elements in `seen` and plays arrive() on outermost new ones when animating. */
+/** Marks newly added elements in `seen`; draws new SVG shapes in order and plays arrive() on new HTML elements. */
 function animateNewElements(shadow, seen, animate) {
   const fresh = [...shadow.querySelectorAll('*')].filter((e) => e.tagName !== 'STYLE' && !seen.has(e));
   const outermost = fresh.filter((e) => !e.parentElement || seen.has(e.parentElement));
   fresh.forEach((e) => seen.add(e));
-  if (animate) outermost.forEach((e, i) => arrive(e, i));
+  if (!animate || !outermost.length) return;
+  const htmlRoots = [];
+  const svgRoots = [];
+  for (const el of outermost) {
+    if (el instanceof SVGElement) svgRoots.push(el);
+    else {
+      htmlRoots.push(el);
+      for (const nestedSvg of el.querySelectorAll('svg')) svgRoots.push(nestedSvg);
+    }
+  }
+  htmlRoots.forEach((e, i) => arrive(e, i));
+  if (svgRoots.length) drawSvgElements(svgRoots, { scope: shadow, host: shadow.host });
 }
 
 /** Ensures every <svg> in the shadow root carries Oko's signature <linearGradient id="glow">. */
@@ -350,6 +361,7 @@ export class HtmlParts {
       if (kept.node.parentElement !== container) container.append(kept.node);
       kept.onSettle = onSettle;
       if (chunks.length > kept.chunks.length) {
+        if (animate) finishDrawing(kept.shadow);
         void kept.node.offsetHeight; // settle the current style first, so the new rules transition from it
         const maxIdx = Math.max(kept.maxChunkIndex, chunks.length - 1);
         if (maxIdx > kept.maxChunkIndex) {

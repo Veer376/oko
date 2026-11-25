@@ -65,6 +65,10 @@
   --canvas-tone: 240ms;    /* a colour or opacity changes: lighting up, dimming */
   --canvas-leave: 200ms;   /* something leaves */
   --canvas-draw: 460ms;    /* a line draws itself */
+  --canvas-draw-min: 220ms;
+  --canvas-draw-max: 900ms;
+  --canvas-draw-overlap: 0.4;
+  --canvas-draw-budget: 1400ms;
   --canvas-stagger: 60ms;  /* between things arriving on the same beat */
   --canvas-rise: 6px;      /* how far an arrival rises */
   --canvas-grow: 0.985;    /* a canvas arrives from this scale */
@@ -75,9 +79,9 @@
 /* Reduce Motion: nothing travels, springs or draws; arrivals and colour changes become short fades.
    A host can ask for it with data-motion="reduce" on .oko-stage. */
 @media (prefers-reduced-motion: reduce) {
-  .oko-canvases { --canvas-enter: 160ms; --canvas-move: 0ms; --canvas-tone: 160ms; --canvas-leave: 120ms; --canvas-draw: 0ms; --canvas-stagger: 0ms; --canvas-rise: 0px; --canvas-grow: 1; --canvas-spring: linear; }
+  .oko-canvases { --canvas-enter: 160ms; --canvas-move: 0ms; --canvas-tone: 160ms; --canvas-leave: 120ms; --canvas-draw: 0ms; --canvas-draw-min: 0ms; --canvas-draw-max: 0ms; --canvas-draw-budget: 0ms; --canvas-stagger: 0ms; --canvas-rise: 0px; --canvas-grow: 1; --canvas-spring: linear; }
 }
-.oko-stage[data-motion="reduce"] .oko-canvases { --canvas-enter: 160ms; --canvas-move: 0ms; --canvas-tone: 160ms; --canvas-leave: 120ms; --canvas-draw: 0ms; --canvas-stagger: 0ms; --canvas-rise: 0px; --canvas-grow: 1; --canvas-spring: linear; }
+.oko-stage[data-motion="reduce"] .oko-canvases { --canvas-enter: 160ms; --canvas-move: 0ms; --canvas-tone: 160ms; --canvas-leave: 120ms; --canvas-draw: 0ms; --canvas-draw-min: 0ms; --canvas-draw-max: 0ms; --canvas-draw-budget: 0ms; --canvas-stagger: 0ms; --canvas-rise: 0px; --canvas-grow: 1; --canvas-spring: linear; }
 /* Paper inside: the sheet's colours, for paper and glass-paper. */
 .oko-stage:is([data-canvas-style="paper"], [data-canvas-style="glass-paper"]) .oko-canvases {
   --oko-surface: light-dark(#FBFAF7, #111112);

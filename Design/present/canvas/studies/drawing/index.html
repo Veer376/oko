@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas drawing in</title>
+<link rel="stylesheet" href="/Design/oko.css">
+<link rel="stylesheet" href="../../canvas.css">
+<style>
+  :root { color-scheme: light; }
+  body {
+    margin: 0;
+    background: var(--oko-canvas);
+    color: var(--oko-text);
+    font: 14px/1.5 var(--oko-font);
+  }
+  header.page {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 12px 20px;
+    background: color-mix(in srgb, var(--oko-canvas) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--oko-border);
+  }
+  header.page h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  button {
+    font: inherit;
+    font-size: 12.5px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--oko-border);
+    background: var(--oko-surface);
+    color: inherit;
+    cursor: pointer;
+  }
+  button[aria-pressed="true"] {
+    background: var(--oko-text);
+    color: var(--oko-canvas);
+    border-color: var(--oko-text);
+  }
+  label.toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--oko-border);
+    background: var(--oko-surface);
+    cursor: pointer;
+  }
+  .clock { font: 12px var(--oko-font-mono); color: var(--oko-secondary); }
+  .caption { flex-basis: 100%; min-height: 20px; font-size: 13px; color: var(--oko-secondary); font-style: italic; }
+  main {
+    display: grid;
+    grid-template-columns: minmax(480px, 1fr) 440px;
+    gap: 20px;
+    padding: 18px 20px 60px;
+    align-items: start;
+  }
+  .stage-wrap {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid var(--oko-border);
+    background: var(--oko-tint);
+    min-height: 460px;
+  }
+  .readout {
+    border-radius: 12px;
+    border: 1px solid var(--oko-border);
+    background: var(--oko-surface);
+    padding: 12px 14px;
+    max-height: 760px;
+    overflow: auto;
+  }
+  .readout h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--oko-secondary); }
+  .readout table { width: 100%; border-collapse: collapse; font: 11.5px/1.4 var(--oko-font-mono); }
+  .readout th, .readout td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--oko-line); }
+  .readout td.num { text-align: right; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Drawing in</h1>
+  <div class="controls" id="replays"></div>
+  <button id="play">Replay</button>
+  <button id="step">Next beat</button>
+  <label class="toggle"><input type="checkbox" id="reduce-motion"> Reduce Motion</label>
+  <span class="clock" id="clock">0.0 s</span>
+  <div class="caption" id="caption"></div>
+</header>
+<main>
+  <div class="stage-wrap" id="frame"></div>
+  <aside class="readout">
+    <h2>Per-element draw schedule</h2>
+    <table>
+      <thead><tr><th>#</th><th>El</th><th>Kind</th><th class="num">Len</th><th class="num">Start</th><th class="num">Dur</th></tr></thead>
+      <tbody id="schedule-body"></tbody>
+    </table>
+  </aside>
+</main>
+<script type="module" src="./drawing.js"></script>
+</body>
+</html>

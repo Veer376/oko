@@ -17,7 +17,7 @@ import { baseFormat, check, parseName, parsePartialStatement, safeStreamingHtmlP
 import { renderMarkdown, escapeHtml } from './markdown.js';
 import { diagramSvg } from './diagram.js';
 import { HtmlParts, sanitizeHtml } from './html.js';
-import { arrive } from './motion.js';
+import { arrive, animateChart, animateDiagramEdges, finishDrawing } from './motion.js';
 import { handLoop, roundRect } from '../ideas/hand.js';
 import { PEN_DEFAULTS, INK } from '../ideas/pen.js';
 
@@ -349,6 +349,10 @@ export class Stage {
     this.layoutIssues = [];
     this.ink.replaceChildren();
     this.labels.replaceChildren();
+    if (this.beat !== undefined && beat !== undefined && beat > this.beat) {
+      finishDrawing(this.root);
+      for (const entry of this.htmlParts.cache.values()) finishDrawing(entry.shadow);
+    }
     this.beat = beat;
     this.staggerByBeat = new Map();
     const anyFresh = animate ?? ([...this.canvases.values()].some((c) => c.fresh || c.parts.some((p) => p.fresh)) || this.drawings.some((d) => d.fresh));
@@ -651,6 +655,10 @@ export class Stage {
           cachedPart.geometry = p.geometry;
           cachedPart.chartIssues = this.layoutIssues.slice(before);
         }
+        if (this.animating && p.fresh) {
+          const chartSvg = node.querySelector('svg.oko-chart-svg');
+          animateChart(chartSvg, { kind: a.kind, plot: p.geometry?.plot, scope: this.root });
+        }
       } else if (cachedPart?.chartIssues?.length) {
         this.layoutIssues.push(...cachedPart.chartIssues);
       }
@@ -691,6 +699,19 @@ export class Stage {
           } else {
             arrive(n, newIdx++);
           }
+        }
+      }
+      if (svgEl && cachedPart) {
+        if (!cachedPart.seenEdges) cachedPart.seenEdges = new Set();
+        if (this.animating) {
+          animateDiagramEdges(svgEl, cachedPart.seenEdges, { scope: this.root });
+        } else {
+          svgEl.querySelectorAll('path.flowchart-link, .edgePath path, line.messageLine0, line.messageLine1, path.transition')
+            .forEach((edgeEl, idx) => {
+              const id = edgeEl.id || edgeEl.closest('[id]')?.id || '';
+              const d = edgeEl.getAttribute('d') || `${edgeEl.getAttribute('x1')},${edgeEl.getAttribute('y1')},${edgeEl.getAttribute('x2')},${edgeEl.getAttribute('y2')}`;
+              cachedPart.seenEdges.add(id ? `${id}:${idx}` : `${edgeEl.localName}:${d.slice(0, 48)}`);
+            });
         }
       }
       return { x, y, w: node.offsetWidth, h: node.offsetHeight };
