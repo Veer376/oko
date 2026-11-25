@@ -433,7 +433,13 @@ export class Stage {
       const body = el('div', 'oko-body', section);
       const content = el('div', 'oko-content', body);
       const draw = svg('svg', { class: 'oko-draw', width: W }, body);
-      cached = { section, bar, titleEl, controlsEl, body, content, draw, parts: new Map(), drawings: new Map() };
+      cached = { section, bar, titleEl, controlsEl, body, content, draw, parts: new Map(), drawings: new Map(), userScrolledUp: false, programmaticScroll: false, lastBodyH: 0 };
+      body.addEventListener('scroll', () => {
+        if (!cached.programmaticScroll) {
+          cached.userScrolledUp = (body.scrollHeight - body.scrollTop - body.clientHeight) > 28;
+        }
+        this.drawInk();
+      }, { passive: true });
       this.canvasNodes.set(c.id, cached);
     }
     const { section, titleEl, controlsEl, body, content, draw } = cached;
@@ -815,8 +821,23 @@ export class Stage {
       c.x = side === 'right' ? edge - (c.w + 2) : edge;
       c.y = y;
       Object.assign(c.el.style, { left: `${c.x}px`, top: `${c.y}px` });
-      c.body.style.height = `${h - BAR - 2}px`;
-      c.body.onscroll = () => this.drawInk();
+      const visibleH = h - BAR - 2;
+      c.body.style.height = `${visibleH}px`;
+      const cached = c._cached;
+      if (cached) {
+        if (c.bodyH > cached.lastBodyH && c.bodyH > visibleH && !cached.userScrolledUp) {
+          cached.programmaticScroll = true;
+          if (this.animating && typeof c.body.scrollTo === 'function') {
+            c.body.scrollTo({ top: c.body.scrollHeight, behavior: 'smooth' });
+            clearTimeout(cached._scrollTimer);
+            cached._scrollTimer = setTimeout(() => { cached.programmaticScroll = false; }, 450);
+          } else {
+            c.body.scrollTop = c.body.scrollHeight;
+            cached.programmaticScroll = false;
+          }
+        }
+        cached.lastBodyH = c.bodyH;
+      }
       column = Math.max(column, c.w + 2);
       y += h + CANVAS_GAP;
     }

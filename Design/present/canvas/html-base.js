@@ -82,4 +82,12 @@ border:1.5px solid var(--edge);background:var(--surface);font-weight:600;line-he
 :where(.card,.pill,.box):where(.accent,.focus,.success,.warning,.danger,.blue,.pink,.violet,.teal){color:inherit;
 border-color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,var(--surface))}
 :where(.card,.pill,.box):where(.focus){box-shadow:var(--lit)}
+@keyframes oko-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.92)}}
+@keyframes oko-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes oko-spin{to{transform:rotate(360deg)}}
+@keyframes oko-wave{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+:where(.anim-pulse){animation:oko-pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+:where(.anim-float){animation:oko-float 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+:where(.anim-spin){animation:oko-spin 12s linear infinite;transform-box:fill-box;transform-origin:center}
+:where(.anim-wave){animation:oko-wave 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
 `;

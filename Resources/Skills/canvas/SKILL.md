@@ -48,15 +48,16 @@ Oko animates every change you write: positions and sizes glide, colours and opac
 - To change what is shown, add a `<style>` with new rules for those ids: `add(to: "c.part", text: "<style>#n3{left:120px}</style>")`. A later rule always wins, over earlier rules and inline styles.
 - To move things, change where they are: `left` and `top` inside a `position:relative` box, or `transform` on an SVG `<g>`. Give that box a fixed height that fits every state. To swap two items, swap their positions, not their text: text that changes just pops.
 - To change text, write the element again with the same `id`. Keep its classes, or its look jumps.
-- To add inside an element: `add(to: "c.part:#id", text: …)`. Shapes added to a picture go inside `<svg>…</svg>`, which draws in the picture's coordinates.
+- To add inside an element: `add(to: "c.part:#id", text: …)`. When targeting an `<svg>` or `<g>` id, raw SVG elements (`<g>`, `<path>`, `<circle>`, `<text>`, etc.) are automatically parsed in the SVG namespace — no extra `<svg>…</svg>` wrapper is needed.
 - To take something away: `remove(at: "c.part:#id")`. What stood around it glides into the space.
-- Never write `transition`, `animation`, `@keyframes`, `<animate>` or scripts. Oko plays the same motion for every answer, and keeps it calm when the user asks for less motion.
+- Never write `transition`, `<animate>` or scripts. Oko animates state changes automatically. For calm ambient loops (a live status dot, orbiting SVG ring, rising steam, waveform bars), use Oko's built-in `.anim-pulse`, `.anim-float`, `.anim-spin`, `.anim-wave` classes (you may add `animation-delay` or a short `@keyframes` when needed — Oko automatically stops loops under Reduce Motion).
 
 ## 5. Light what the voice is on
 
 Ink at rest, light for what the current sentence is about.
 
 - Light the current thing with a rule, so a later beat can take the light off: `#x{border-color:var(--focus);box-shadow:var(--lit)}`. In SVG: `stroke:var(--focus)`.
+- For a highlighted line of text or code, use `class="hl"` or `background:var(--focus-soft)` (never solid `var(--focus)` behind dark text).
 - When the voice moves on, take the light off (`border-color:var(--edge);box-shadow:none`) and dim what is done: `opacity:var(--dim)`.
 - One lit thing, or one lit group, at a time.
 - `--success`, `--warning` and `--danger` mean something. Use them only with words that say it ("found", "too big").
@@ -68,10 +69,11 @@ Write no colours, fonts, font sizes, shadows or corner radii of your own. Use th
 
 - Ink: `--text`, `--secondary`, `--faint`, `--line`. A box's resting border: `--edge`.
 - Fills, soft to strong: `--fill`, `--fill-2`, `--fill-3`.
-- Light: `--focus`, its halo `--lit`, and `--dim` (an opacity for what is done).
+- Light: `--focus`, soft highlight `--focus-soft` (or `.hl`), halo `--lit`, and `--dim` (an opacity for what is done).
 - Kinds and meaning: `--blue`, `--pink`, `--violet`, `--teal`, `--success`, `--warning`, `--danger`, and classes of the same names. On a `card`, `pill` or `box`, the class colours the border and background. On words, it colours the words. In SVG it sets `currentColor`.
 - Blocks: `card`, `pill`, `box` (a cell or tile), `big` (a large figure or letter), `row`, `col`, `cols` (equal columns), `small`, `muted`, `mono`.
-- In `<svg>`, text is 12 points in Oko's font and lines are `--secondary`. A fill, stroke or font size you write on a shape wins.
+- Ambient motion (reduced-motion safe): `.anim-pulse`, `.anim-float`, `.anim-spin`, `.anim-wave`.
+- In `<svg>`, text is 12 points in Oko's font, lines are `--secondary`, `<polyline>` and stroked `<path stroke="…">` default to `fill:none`, and `[stroke-dasharray]` defaults to `stroke-linecap:butt`. A fill, stroke or font size you write on a shape wins.
 
 ## 7. Size and draw
 
@@ -154,4 +156,4 @@ add(to: "py.pic", text: """
 - The opening `html()` is under about 600 characters, and each `add()` under about 300.
 - Every id a later beat or mark uses is drawn by then.
 - What you place fits the part's width.
-- No colours, fonts, transitions or animations of your own.
+- No colours, fonts, transitions or scripts of your own.
