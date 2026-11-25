@@ -41,6 +41,7 @@ export const HTML_PART_BASE = `
 --fill-3:color-mix(in srgb,var(--oko-text) 30%,var(--oko-surface));--tint:var(--fill-2);
 --edge:color-mix(in srgb,var(--oko-text) 22%,transparent);--surface:var(--canvas-card-fill,var(--oko-tint));
 --blue:var(--oko-blue);--pink:var(--oko-pink);--violet:var(--oko-violet);--teal:var(--oko-teal);--focus:var(--blue);
+--focus-soft:color-mix(in srgb,var(--focus) 16%,transparent);
 --accent:var(--oko-text);--success:var(--oko-success);--warning:var(--oko-warning);--danger:var(--oko-error);
 --error:var(--oko-error);--mono:var(--oko-font-mono);
 --lit:0 0 0 3px color-mix(in srgb,var(--focus) 18%,transparent);--dim:.35;
@@ -60,10 +61,13 @@ table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:ta
 th,td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}
 svg{overflow:visible;max-width:100%} svg:not([fill]){fill:currentColor} svg:not([font-size]){font-size:12px}
 svg:not([font-family]){font-family:var(--oko-font)} svg:not([stroke-linecap]){stroke-linecap:round} svg:not([stroke-linejoin]){stroke-linejoin:round}
+svg [stroke-dasharray]:not([stroke-linecap]){stroke-linecap:butt}
 svg :is(line,polyline):not([stroke],[stroke] *){stroke:var(--secondary)}
+svg polyline:not([fill]),svg path[stroke]:not([fill]){fill:none}
+:where(.hl){background:var(--focus-soft);border-radius:4px}
 :where(.card){padding:9px 12px;border-radius:var(--canvas-card-radius,12px);background:var(--surface);border:1px solid var(--canvas-card-rim,var(--line))}
 :where(.pill){display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:var(--surface);border:1px solid var(--line)}
-:where(.box){display:inline-grid;place-items:center;min-width:2.6em;min-height:2.6em;padding:4px 10px;border-radius:calc(var(--canvas-card-radius,14px) * .7);
+:where(.box){display:inline-block;align-content:center;vertical-align:middle;min-width:2.6em;min-height:2.6em;padding:4px 10px;border-radius:calc(var(--canvas-card-radius,14px) * .7);
 border:1.5px solid var(--edge);background:var(--surface);font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;text-align:center}
 :where(.big){font-size:26px;font-weight:600;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 :where(.row){display:flex;gap:8px;align-items:center;flex-wrap:wrap} :where(.col){display:flex;flex-direction:column;gap:8px}

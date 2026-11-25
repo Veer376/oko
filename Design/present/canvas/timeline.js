@@ -106,12 +106,15 @@ export function buildTimeline(answer, { lift, seconds } = {}) {
     }
     items.push({ t, kind: 'statement', raw: st.raw, index: st.index ?? st.seq, beat: Math.max(0, st.beat), isSay: st.isSay, arrival: st.arrival });
   }
-  // Attach recorded partial statements before their completed statement arrives.
+  // Attach recorded partial statements before their completed statement arrives,
+  // never earlier than the owning beat's say()/canvas() start.
   const completedAt = new Map(items.filter((i) => i.kind === 'statement').map((i) => [i.index, i.t]));
   for (const p of partials) {
+    const owner = beats[p.beat];
+    const t = Math.max(p.arrival, owner ? owner.start : 0);
     const done = completedAt.get(p.index);
-    if (done !== undefined && p.arrival >= done) continue;
-    items.push({ t: p.arrival, kind: 'partial', raw: p.raw, index: p.index, beat: Math.max(0, p.beat), isSay: false, arrival: p.arrival });
+    if (done !== undefined && t >= done) continue;
+    items.push({ t, kind: 'partial', raw: p.raw, index: p.index, beat: Math.max(0, p.beat), isSay: false, arrival: p.arrival });
   }
 
   // 4. Lifted prose blocks appear once the voice has reached them.

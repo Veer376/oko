@@ -31,6 +31,7 @@ const SMIL = new Set(['animate', 'animatemotion', 'animatetransform', 'set', 'di
 /** Attributes that load something or go somewhere, on any element. */
 const LOADS = new Set(['src', 'srcset', 'action', 'formaction', 'background', 'poster', 'data', 'ping', 'lowsrc', 'dynsrc', 'codebase', 'archive']);
 const ACTIVE = 'script, iframe, object, embed, link, meta, img, image, video, audio, form, input, button, textarea, select, base, foreignObject';
+const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /**
  * Model HTML as nodes, with anything active or external removed: scripts, embeds, forms, images,
@@ -45,11 +46,26 @@ const ACTIVE = 'script, iframe, object, embed, link, meta, img, image, video, au
  *
  * It parses once, in an inert template, and the caller inserts these same nodes: markup that is
  * sanitized, serialized and parsed again can mean something else the second time.
+ * When `svgContext` is true (e.g., appending into an `<svg>` or `<g>`), the fragment is parsed
+ * inside a synthetic `<svg>` wrapper so HTML5 foreign-content rules assign the SVG namespace and
+ * preserve camelCase tag/attribute names (`linearGradient`, `viewBox`, etc.).
  */
-export function sanitizeFragment(html) {
+export function sanitizeFragment(html, { svgContext = false } = {}) {
   const t = document.createElement('template');
-  t.innerHTML = html;
-  const root = t.content;
+  let root;
+  if (svgContext) {
+    t.innerHTML = `<svg>${html}</svg>`;
+    root = document.createDocumentFragment();
+    const wrapper = t.content.firstElementChild;
+    if (wrapper) {
+      while (wrapper.firstChild) root.append(wrapper.firstChild);
+      wrapper.remove();
+    }
+    while (t.content.firstChild) root.append(t.content.firstChild);
+  } else {
+    t.innerHTML = html;
+    root = t.content;
+  }
   root.querySelectorAll(ACTIVE).forEach((n) => n.remove());
   root.querySelectorAll('a').forEach((a) => a.replaceWith(...a.childNodes));
   root.querySelectorAll('*').forEach((n) => {
@@ -320,6 +336,7 @@ export class HtmlParts {
       }
       return { node: kept.node, missing: kept.missing };
     }
+    if (kept && kept.node.isConnected) kept.node.remove();
     const node = document.createElement('div');
     container.append(node);
     const shadow = node.attachShadow({ mode: 'open' });
@@ -351,7 +368,9 @@ export class HtmlParts {
  * plain wrapper left empty; the rest goes inside `into` (an element id) or at the end of the part.
  */
 function append(shadow, { text, into }, chunkIndex, animate = false, seen = new WeakSet()) {
-  const frag = sanitizeFragment(text);
+  const target = into ? shadow.getElementById(into) : null;
+  const svgContext = !!target && target.namespaceURI === SVG_NS;
+  const frag = sanitizeFragment(text, { svgContext });
   const layerName = `c${chunkIndex}`;
   frag.querySelectorAll('style').forEach((s) => {
     const body = chunkIndex > 0 ? importantCss(s.textContent) : s.textContent;
@@ -369,11 +388,18 @@ function append(shadow, { text, into }, chunkIndex, animate = false, seen = new 
     const shown = el.id && shadow.getElementById(el.id);
     if (!shown) return false;
     const parent = el.parentElement;
-    if (shown.tagName === el.tagName && shown.namespaceURI === el.namespaceURI) {
-      updateElementInPlace(shown, el, animate, seen);
+    let incoming = el;
+    // If an add() without :#svgId replaces an existing SVG element by #id, re-parse in SVG namespace.
+    if (shown.namespaceURI === SVG_NS && el.namespaceURI !== SVG_NS) {
+      const upgraded = sanitizeFragment(el.outerHTML, { svgContext: true }).firstElementChild;
+      if (upgraded) incoming = upgraded;
+    }
+    if (shown.tagName === incoming.tagName && shown.namespaceURI === incoming.namespaceURI) {
+      updateElementInPlace(shown, incoming, animate, seen);
       el.remove();
     } else {
-      shown.replaceWith(el);
+      shown.replaceWith(incoming);
+      if (incoming !== el) el.remove();
     }
     pruneEmptyWrappers(parent);
     return true;
@@ -387,7 +413,6 @@ function append(shadow, { text, into }, chunkIndex, animate = false, seen = new 
     if (!frag.contains(d)) continue;
     applyIdMatch(d);
   }
-  const target = into ? shadow.getElementById(into) : null;
   (target || shadow).append(frag);
   return !into || !!target;
 }

@@ -215,25 +215,24 @@ export class Stage {
     const v = validate(parsed.partial, this.spec, this.format);
     if (v.skip || !v.call) return { applied: false };
     const { name, args } = v.call;
+    // Never open an untitled canvas prematurely from a partial statement.
+    const c = args.on ? this.canvases.get(args.on) : null;
+    if (!c) return { applied: false };
     const item = { name, args, raw, beat: meta.beat ?? 0, fresh: false, streaming: true, index: meta.index, order: this.order };
     if (name === 'card') {
       let text = String(args.text || '');
       const fences = (text.match(/```/g) || []).length;
       if (fences % 2 === 1) text += '\n```';
-      this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: 'card', text, chunks: [{ text, index: item.index }] });
+      this.addPart(c, { ...item, kind: 'card', text, chunks: [{ text, index: item.index }] });
       return { applied: true, kind: 'card' };
     }
-    if (name === 'html') {
-      const safe = safeStreamingHtmlPrefix(args.text);
-      if (!safe) return { applied: false };
-      this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: 'html', text: safe, chunks: [{ text: safe, index: item.index }] });
-      return { applied: true, kind: 'html' };
-    }
+    // Partial html() cuts off flex/grid/SVG containers mid-stream; wait for the complete call.
+    if (name === 'html') return { applied: false };
     if (name === 'diagram') {
       const lines = String(args.text || '').split('\n').filter((l) => l.trim());
       if (lines.length < 2) return { applied: false };
       const safe = lines.slice(0, -1).join('\n');
-      this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: 'diagram', text: safe, chunks: [{ text: safe, index: item.index }] });
+      this.addPart(c, { ...item, kind: 'diagram', text: safe, chunks: [{ text: safe, index: item.index }] });
       return { applied: true, kind: 'diagram' };
     }
     return { applied: false };
@@ -378,7 +377,10 @@ export class Stage {
         this.inkDrawings.push(d);
       }
     }
-    for (const c of this.canvases.values()) this.drawCanvasDrawings(c, canvasDrawingsMap.get(c.id));
+    for (const c of this.canvases.values()) {
+      c._drawings = canvasDrawingsMap.get(c.id);
+      this.drawCanvasDrawings(c, c._drawings);
+    }
     this.leavingParts.clear();
     this.drawInk();
     this.drawActions();
@@ -514,6 +516,7 @@ export class Stage {
     if (p.kind === 'html') {
       const built = this.htmlParts.build(`${c.id}.${a.id ?? `#${p.index}`}`, p.chunks, c.content, () => this.settleSoon(), { animate: animatePart });
       const node = built.node;
+      if (prev && prev.node !== node && prev.node.isConnected) prev.node.remove();
       for (const m of built.missing) {
         const msg = m.remove
           ? `remove(): no element "#${m.remove}" in ${c.id}.${a.id ?? 'html'}`
@@ -902,7 +905,7 @@ export class Stage {
         if (c.content) c.content.style.minHeight = `${c.bodyH}px`;
       }
       this.placeCanvases();
-      for (const c of this.canvases.values()) this.drawCanvasDrawings(c);
+      for (const c of this.canvases.values()) this.drawCanvasDrawings(c, c._drawings);
       this.drawInk();
       this.onRedraw?.();
     });
@@ -943,7 +946,7 @@ export class Stage {
 
   // ── Drawings inside a canvas ──────────────────────────────────────────────
 
-  drawCanvasDrawings(c, drawings = c.parts.filter((q) => q.drawing)) {
+  drawCanvasDrawings(c, drawings = c._drawings || c.parts.filter((q) => q.drawing)) {
     const cache = c._cached?.drawings || new Map();
     const seen = new Set();
     for (const p of drawings) {
