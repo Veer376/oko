@@ -311,9 +311,6 @@ export class Stage {
         part.fresh = part.fresh || item.fresh;
         break;
       }
-      case 'remove':
-        this.clearTarget(args.at, item, meta, raw, 'remove');
-        break;
       case 'ring': case 'highlight': case 'point_cursor': case 'point_on_screen':
         this.marks.push(item);
         break;

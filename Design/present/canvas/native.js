@@ -37,7 +37,7 @@ function targetCanvasId(raw) {
     const n = to && parseName(to);
     return { name, canvasId: n ? n.canvas : null };
   }
-  if (name === 'remove' || name === 'clear') {
+  if (name === 'clear') {
     const at = argVal('at') ?? (args[0]?.name === null && args[0]?.value?.type === 'string' ? args[0].value.value : null);
     if (!at) return { name, canvasId: null };
     const n = parseName(at);

@@ -278,7 +278,7 @@ final class StagePacer {
 
     static func isCanvasAction(_ action: OkoAction) -> Bool {
         switch action.name {
-        case "canvas", "card", "chart", "diagram", "html", "add", "remove":
+        case "canvas", "card", "chart", "diagram", "html", "add":
             return true
         case "clear":
             return action.argument(named: "at", positionalIndex: 0)?.stringValue != nil

@@ -1,4 +1,4 @@
-// Browser-side P7 motion engine verification checks (100 ms spacing, in-place #id, remove(at), Reduce Motion).
+// Browser-side P7 motion engine verification checks (100 ms spacing, in-place #id, clear(at), Reduce Motion).
 import { Stage } from './render.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -39,23 +39,23 @@ export async function runMotionChecks() {
   const item1After = sr.getElementById('item1');
   const inPlaceIdKept = item1Before === item1After && item1After.classList.contains('hi') && item1After.textContent === 'One updated';
 
-  // C. remove(at) on HTML #id + flow sibling + whole part + missing target issue.
+  // C. clear(at) on HTML #id + flow sibling + whole part + missing target issue.
   const item2YBefore = sr.getElementById('item2').getBoundingClientRect().top;
-  stage.apply('remove(at: "m.h1:#item1")', { index: 5, beat: 4, fresh: true });
+  stage.apply('clear(at: "m.h1:#item1")', { index: 5, beat: 4, fresh: true });
   stage.render({ beat: 4, animate: true });
   await sleep(400);
   const item1Removed = !sr.getElementById('item1');
   const item2YAfter = sr.getElementById('item2').getBoundingClientRect().top;
   const siblingMovedUp = item2YAfter < item2YBefore - 2;
 
-  stage.apply('remove(at: "m.c2")', { index: 6, beat: 5, fresh: true });
+  stage.apply('clear(at: "m.c2")', { index: 6, beat: 5, fresh: true });
   stage.render({ beat: 5, animate: true });
   const c2Leaving = !!stage.canvasLayer.querySelector('.oko-card.oko-leave');
   await sleep(350);
   const c2Gone = stage.canvasLayer.querySelectorAll('.oko-card').length === 1;
 
   const issuesBefore = stage.issues.length;
-  stage.apply('remove(at: "m.nope:#ghost")', { index: 7, beat: 5, fresh: true });
+  stage.apply('clear(at: "m.nope:#ghost")', { index: 7, beat: 5, fresh: true });
   const missingReported = stage.issues.length > issuesBefore;
 
   // D. Reduce Motion tokens: fades only, zero travel/move/draw/stagger.

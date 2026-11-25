@@ -55,7 +55,7 @@ A name carries its own surface, so a statement that uses only names needs no `on
 | `ring(at, label?)` or `ring(on?, x, y, w, h, label?)` | An outline around an area | Oko draws a ring around a small thing and a frame around a large one |
 | `highlight(at, label?)`, `highlight(from, to, label?)` or `highlight(on?, x, y, w, h, label?)` | A soft wash over an area | `from` and `to` cover a run of chart rows or card lines |
 | `point_cursor(x, y, label?)` or `point_cursor(at, label?)` | Oko's cursor glides there | |
-| `clear(at?)` | No target: clears the screen marks. `"canvas"`: empties it. `"canvas.part"` or `"canvas.part:#id"`: takes that part or html element away with the leave motion, and what stood around it glides into the space | `remove(at)` is its old name and still works; the prompt teaches only `clear` |
+| `clear(at?)` | No target: clears the screen marks. `"canvas"`: empties it. `"canvas.part"` or `"canvas.part:#id"`: takes that part or html element away with the leave motion, and what stood around it glides into the space | `remove(at)` was folded into it |
 | `say(text)` | A spoken sentence | |
 
 `wait_for` and the desktop actions (`open`, `copy_to_clipboard`, `point_on_screen`, `click`, `type_text`, `press_key`, `insert_here`) are unchanged. Today's `frame` is now `ring`, and `point` is now `dot`.

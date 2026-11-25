@@ -108,8 +108,8 @@ final class OkoActionParserTests: XCTestCase {
 
         // Guard against prompt drift: every action in OkoActionKind is documented as a call in
         // Sources/Agent/prompts.md, except the old names the parser still accepts (frame is now ring,
-        // point is now dot, spec.json "renamed"; remove still runs but the prompt teaches clear).
-        let renamed: Set<OkoActionKind> = [.frame, .point, .remove]
+        // point is now dot; spec.json "renamed").
+        let renamed: Set<OkoActionKind> = [.frame, .point]
         let mainPrompt = try AgentPrompts.main
         for kind in OkoActionKind.allCases where !renamed.contains(kind) {
             XCTAssertTrue(mainPrompt.contains(kind.rawValue + "("),
