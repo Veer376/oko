@@ -37,6 +37,7 @@
   .oko-native .oko-canvas-controls { opacity: 0.78; gap: 6px; align-items: center; }
   .oko-native .oko-canvas:hover .oko-canvas-controls,
   .oko-native .oko-canvas:focus-within .oko-canvas-controls { opacity: 1; }
+  .oko-native .oko-expand,
   .oko-native .oko-minimize,
   .oko-native .oko-close {
     width: 22px;
@@ -49,9 +50,14 @@
     line-height: 1;
     transition: background-color 120ms ease, color 120ms ease;
   }
+  .oko-native .oko-expand:hover,
   .oko-native .oko-minimize:hover {
     background: color-mix(in srgb, var(--oko-text) 10%, transparent);
     color: var(--oko-text);
+  }
+  .oko-native .oko-expand.is-expanded {
+    color: var(--oko-text);
+    background: color-mix(in srgb, var(--oko-text) 8%, transparent);
   }
   .oko-native .oko-close:hover {
     background: color-mix(in srgb, var(--oko-error) 16%, transparent);
@@ -61,6 +67,7 @@
   .oko-native .oko-body { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; overscroll-behavior: contain; }
   .oko-native .oko-card { min-width: 0; overflow-wrap: anywhere; overflow-x: auto; }
   .oko-native .oko-card .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+  .oko-native .oko-diagram { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
   .oko-native .oko-html { overflow-x: auto; contain: layout style; }
 </style>
 </head>

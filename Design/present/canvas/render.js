@@ -35,6 +35,7 @@ const TOP = 40;           // first canvas, below the menu bar
 const CANVAS_GAP = 12;    // between canvases in a column
 const COLUMN_GAP = 14;    // between columns
 const PLACED_MAX = 220;   // a placed card without w fits its text up to this width
+const MIN_DIAGRAM_SCALE = 0.72; // floor on Mermaid shrink so 13px labels stay legible; wider diagrams scroll horizontally
 const FADE = [1, 0.84, 0.34]; // StagePacer's beat ages; gone after three
 const HIGHLIGHT = ['#ffc423', '#ff532d', '#ff349d', '#884bff']; // the default pointer palette
 const SVG = 'http://www.w3.org/2000/svg';
@@ -420,8 +421,13 @@ export class Stage {
     return Math.min(n, 8);
   }
 
+  maxAutoCanvasWidth() {
+    return 720;
+  }
+
   buildCanvas(c) {
-    const W = c.w;
+    if (c.baseW === undefined) c.baseW = c.w;
+    let W = c.w;
     let cached = this.canvasNodes.get(c.id);
     const isNew = !cached || !cached.section.isConnected;
     if (isNew) {
@@ -452,11 +458,17 @@ export class Stage {
     const wantTitle = c.title || c.id;
     if (titleEl.textContent !== wantTitle) titleEl.textContent = wantTitle;
     section.classList.toggle('is-collapsed', !!c.collapsed);
+    section.classList.toggle('is-expanded', !!c.expanded);
+    const expGlyph = c.expanded ? '⤡' : '⤢';
+    const expTitle = c.expanded ? 'Restore size' : 'Expand canvas';
+    const expCls = c.expanded ? 'oko-expand is-expanded' : 'oko-expand';
     const minGlyph = c.collapsed ? '+' : '–';
-    const minTitle = c.collapsed ? 'Expand' : 'Collapse';
-    const wantControls = `${c.keep ? '<span class="oko-kept" title="Kept">●</span>' : ''}<span class="oko-minimize" title="${minTitle}" role="button">${minGlyph}</span><span class="oko-close" title="Close" role="button">×</span>`;
+    const minTitle = c.collapsed ? 'Uncollapse' : 'Collapse';
+    const wantControls = `${c.keep ? '<span class="oko-kept" title="Kept">●</span>' : ''}<span class="${expCls}" title="${expTitle}" role="button">${expGlyph}</span><span class="oko-minimize" title="${minTitle}" role="button">${minGlyph}</span><span class="oko-close" title="Close" role="button">×</span>`;
     if (controlsEl.innerHTML !== wantControls) {
       controlsEl.innerHTML = wantControls;
+      const expBtn = controlsEl.querySelector('.oko-expand');
+      if (expBtn) expBtn.onclick = (e) => { e.stopPropagation(); this.onCanvasExpand?.(c.id, section); };
       const minBtn = controlsEl.querySelector('.oko-minimize');
       if (minBtn) minBtn.onclick = (e) => { e.stopPropagation(); this.onCanvasMinimize?.(c.id, section); };
       const closeBtn = controlsEl.querySelector('.oko-close');
@@ -471,12 +483,35 @@ export class Stage {
     // valid measured bodyH and re-measure when expanded.
     const isHidden = !!c.collapsed;
     const seenParts = new Set();
-    let bottom = 0;
+    const builtParts = [];
+    let widestDiagram = 0;
     for (const p of c.parts) {
-      if (p.drawing) { bottom = Math.max(bottom, this.drawingBottom(p)); continue; }
+      if (p.drawing) { builtParts.push({ p, drawing: true }); continue; }
       const partKey = `${p.kind}:${p.args.id ?? `#${p.index}`}`;
       seenParts.add(partKey);
       const node = this.buildPart(c, p, cached, partKey);
+      builtParts.push({ p, partKey, node, drawing: false });
+      if (!isHidden && !c.expanded && p.kind === 'diagram' && p.args.w === undefined) {
+        const vb = node.querySelector('svg')?.viewBox?.baseVal;
+        if (vb && vb.width > 0) widestDiagram = Math.max(widestDiagram, vb.width);
+      }
+    }
+    // Auto-widen canvas within bounds when a diagram's natural width exceeds the current canvas width.
+    if (!isHidden && !c.expanded && widestDiagram > 0) {
+      const neededW = Math.ceil(widestDiagram + 2 * MARGIN);
+      const targetW = Math.min(neededW, this.maxAutoCanvasWidth());
+      if (targetW > c.w) {
+        c.w = targetW;
+        W = targetW;
+        section.style.width = `${W + 2}px`;
+        content.style.width = `${W}px`;
+        draw.setAttribute('width', W);
+      }
+    }
+    let bottom = 0;
+    for (const entry of builtParts) {
+      const { p, partKey, node, drawing } = entry;
+      if (drawing) { bottom = Math.max(bottom, this.drawingBottom(p)); continue; }
       if (!isHidden) {
         const r = this.positionPart(c, p, node, bottom, cached.parts.get(partKey));
         p.rect = r;
@@ -669,17 +704,27 @@ export class Stage {
       return { x, y, w: node.offsetWidth, h: node.offsetHeight };
     }
     if (p.kind === 'diagram') {
-      // Mermaid's own size, shrunk to fit the canvas; never stretched past it.
+      // Mermaid's own size, shrunk to fit the canvas down to MIN_DIAGRAM_SCALE; wider diagrams
+      // stay legible and scroll horizontally inside .oko-diagram instead of crushing into ants.
       const svgEl = node.querySelector('svg');
       const room = a.w ?? (placed ? W - x - MARGIN : W - 2 * MARGIN);
+      let renderedW = room;
       if (svgEl) {
         const vb = svgEl.viewBox.baseVal;
         const natural = vb && vb.width ? vb.width : room;
-        const w = Math.min(natural, room);
-        Object.assign(svgEl.style, { maxWidth: 'none', width: `${w}px`, height: vb && vb.width ? `${(w * vb.height) / vb.width}px` : 'auto', display: 'block', margin: placed ? '0' : '0 auto' });
+        const minReadable = Math.round(natural * MIN_DIAGRAM_SCALE);
+        renderedW = natural <= room ? natural : Math.max(room, minReadable);
+        const overflows = renderedW > room + 0.5;
+        Object.assign(svgEl.style, {
+          maxWidth: 'none',
+          width: `${renderedW}px`,
+          height: vb && vb.width ? `${(renderedW * vb.height) / vb.width}px` : 'auto',
+          display: 'block',
+          margin: placed || overflows ? '0' : '0 auto',
+        });
         svgEl.removeAttribute('height');
       }
-      s.width = `${placed ? Math.min(room, node.querySelector('svg') ? parseFloat(svgEl.style.width) : room) : room}px`;
+      s.width = `${placed ? Math.min(room, renderedW) : room}px`;
       if (cachedPart?._oldRects && cachedPart._oldRects.size && this.animating && svgEl) {
         const oldRects = cachedPart._oldRects;
         cachedPart._oldRects = null;

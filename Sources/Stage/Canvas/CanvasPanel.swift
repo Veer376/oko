@@ -49,7 +49,7 @@ final class CanvasPanel: NSPanel {
     private var dragStartRect: CGRect = .zero
 
     private static let titleBarHeight: CGFloat = 36
-    private static let controlsReservedWidth: CGFloat = 96
+    private static let controlsReservedWidth: CGFloat = 124
     private static let edgeMargin: CGFloat = 24
 
     init(webView: WKWebView, passThrough: PassThrough = .outsideCanvases) {

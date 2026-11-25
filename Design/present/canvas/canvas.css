@@ -396,7 +396,7 @@
 /* Diagrams: Mermaid SVG straight on the canvas. diagram.js gives Mermaid a base theme; these rules
    draw it from the canvas style's tokens, so a style or appearance change needs no redraw. Labels
    keep the weight Mermaid measured them in, or they clip. */
-.oko-diagram { color: var(--oko-text); font: 13px/1.3 var(--oko-font); } /* matches FONT in diagram.js */
+.oko-diagram { color: var(--oko-text); font: 13px/1.3 var(--oko-font); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; } /* matches FONT in diagram.js */
 .oko-diagram :is(.node rect, .node path, .node polygon, .node circle, .node ellipse, rect.actor, .note, .labelBox, .cluster rect) {
   fill: var(--canvas-node-fill) !important;
   stroke: var(--canvas-node-stroke) !important;

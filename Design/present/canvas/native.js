@@ -66,6 +66,13 @@ class NativeStage extends Stage {
       if (section.dataset.leaving === '1') return;
       section.dataset.leaving = '1';
       section.style.pointerEvents = 'none';
+      // Freeze surviving canvases where they sit so closing one never teleports another into its slot.
+      for (const [otherId, other] of this.canvases.entries()) {
+        if (otherId === id || other.userPos) continue;
+        if (Number.isFinite(other.x) && Number.isFinite(other.y)) {
+          other.userPos = { x: other.x, y: other.y };
+        }
+      }
       this.dismissedIds.add(id);
       this.canvases.delete(id);
       this.canvasNodes.delete(id);
@@ -83,6 +90,52 @@ class NativeStage extends Stage {
     this.onCanvasMinimize = (id) => {
       this.toggleCollapse(id);
     };
+
+    this.onCanvasExpand = (id) => {
+      this.toggleExpand(id);
+    };
+  }
+
+  maxAutoCanvasWidth() {
+    const vw = this.viewportWidth || 1280;
+    return Math.min(760, Math.max(420, Math.round(vw * 0.56)));
+  }
+
+  /** Toggles a canvas between its normal/auto-fit width and a wide inspection width (~72% viewport). */
+  toggleExpand(id) {
+    const c = this.canvases.get(id);
+    if (!c) return;
+    if (!c.expanded) {
+      if (c.collapsed) {
+        c.collapsed = false;
+        if (c.el) c.el.classList.remove('is-collapsed');
+      }
+      c.restoreW = c.w;
+      c.restoreUserPos = c.userPos ? { ...c.userPos } : null;
+      const maxW = Math.max(420, (this.viewportWidth || 1280) - 2 * PAD);
+      const wideW = Math.min(maxW, Math.max(680, Math.round((this.viewportWidth || 1280) * 0.72)));
+      c.expanded = true;
+      c.w = wideW;
+      // Anchor expanded canvas cleanly inside the viewport without snapping other canvases.
+      const curX = Number.isFinite(c.x) ? c.x : (this.viewportWidth - wideW - PAD);
+      const curY = Number.isFinite(c.y) ? c.y : PAD;
+      c.userPos = {
+        x: Math.max(PAD, Math.min(curX, Math.max(PAD, this.viewportWidth - wideW - 2 - PAD))),
+        y: Math.max(PAD, curY),
+      };
+      this.bringToFront(id);
+    } else {
+      c.expanded = false;
+      c.w = c.restoreW || c.baseW || 420;
+      c.userPos = c.restoreUserPos ? { ...c.restoreUserPos } : null;
+      delete c.restoreW;
+      delete c.restoreUserPos;
+    }
+    this.buildCanvas(c);
+    this.placeCanvases();
+    this.drawCanvasDrawings(c, c._drawings);
+    this.report();
+    post({ type: 'interact', kind: 'expand', id });
   }
 
   /** Collapses or expands a single canvas, re-measuring its true body height and drawings on expand. */
