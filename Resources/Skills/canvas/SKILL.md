@@ -50,7 +50,7 @@ Oko animates every change you write: positions and sizes glide, colours and opac
 - To change text, write the element again with the same `id`. Keep its classes, or its look jumps.
 - To add inside an element: `add(to: "c.part:#id", text: …)`. When targeting an `<svg>` or `<g>` id, raw SVG elements (`<g>`, `<path>`, `<circle>`, `<text>`, etc.) are automatically parsed in the SVG namespace — no extra `<svg>…</svg>` wrapper is needed.
 - To take something away: `remove(at: "c.part:#id")`. What stood around it glides into the space.
-- Never write `transition`, `<animate>` or scripts. Oko animates state changes automatically. For calm ambient loops (a live status dot, orbiting SVG ring, rising steam, waveform bars), use Oko's built-in `.anim-pulse`, `.anim-float`, `.anim-spin`, `.anim-wave` classes (you may add `animation-delay` or a short `@keyframes` when needed — Oko automatically stops loops under Reduce Motion).
+- Never write `transition`, `animation`, `@keyframes`, `<animate>` or scripts. For a calm loop (a live status dot, an orbiting ring, rising steam, waveform bars), use Oko's `anim-pulse`, `anim-float`, `anim-spin` or `anim-wave` class; Oko stops loops under Reduce Motion.
 
 ## 5. Light what the voice is on
 
@@ -156,4 +156,4 @@ add(to: "py.pic", text: """
 - The opening `html()` is under about 600 characters, and each `add()` under about 300.
 - Every id a later beat or mark uses is drawn by then.
 - What you place fits the part's width.
-- No colours, fonts, transitions or scripts of your own.
+- No colours, fonts, transitions or animations of your own.
