@@ -42,6 +42,32 @@
       }
     },
     {
+      "raw": "canvas(id: \"ins\", title: \"Inserting\", accent: \"amber\")",
+      "expect": {
+        "name": "canvas",
+        "arguments": [
+          {
+            "name": "id",
+            "value": {
+              "string": "ins"
+            }
+          },
+          {
+            "name": "title",
+            "value": {
+              "string": "Inserting"
+            }
+          },
+          {
+            "name": "accent",
+            "value": {
+              "string": "amber"
+            }
+          }
+        ]
+      }
+    },
+    {
       "raw": "text(on: \"c\", x: 20.5, y: -4, text: \"Hi\")",
       "expect": {
         "name": "text",

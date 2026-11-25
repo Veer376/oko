@@ -56,6 +56,9 @@ css = ['/* Generated from Design/tokens.json. Edit that file, not this one. */',
        f'  --oko-font-width: {signature["type"]["width"]}%;', f'  --oko-font-mono: "{signature["type"]["mono"]}", ui-monospace, "SF Mono", Menlo, monospace;']
 for name, value in data['colors'].items():
     css.append(f'  --oko-{name}: light-dark(#{value["light"]}, #{value["dark"]});')
+for hue, steps in data.get('shades', {}).items():
+    for step, value in steps.items():
+        css.append(f'  --oko-{hue}-{step}: light-dark(#{value["light"]}, #{value["dark"]});')
 for name, value in signature['colors'].items():
     css.append(f'  --oko-signature-{name}: #{value};')
 for name, value in signature['opacity'].items():

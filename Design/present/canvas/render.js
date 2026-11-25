@@ -199,7 +199,7 @@ export class Stage {
     let c = this.canvases.get(id);
     if (!c) {
       this.issue(meta, 'adjusted', `drew on "${id}" before canvas() opened it`, raw);
-      c = { id, title: '', w: 420, keep: false, parts: [], fresh: meta.fresh, index: meta.index };
+      c = { id, title: '', w: 420, keep: false, accent: 'blue', parts: [], fresh: meta.fresh, index: meta.index };
       this.canvases.set(id, c);
     }
     return c;
@@ -251,8 +251,8 @@ export class Stage {
         break;
       case 'canvas': {
         const c = this.canvases.get(args.id);
-        if (c) Object.assign(c, { title: args.title, w: args.w, keep: args.keep });
-        else this.canvases.set(args.id, { id: args.id, title: args.title, w: args.w, keep: args.keep, parts: [], fresh: item.fresh, index: item.index });
+        if (c) Object.assign(c, { title: args.title, w: args.w, keep: args.keep, accent: args.accent || 'blue' });
+        else this.canvases.set(args.id, { id: args.id, title: args.title, w: args.w, keep: args.keep, accent: args.accent || 'blue', parts: [], fresh: item.fresh, index: item.index });
         break;
       }
       case 'card': case 'chart': case 'circle': case 'diagram': case 'html':
@@ -444,6 +444,7 @@ export class Stage {
     }
     const { section, titleEl, controlsEl, body, content, draw } = cached;
     section.style.width = `${W + 2}px`;
+    section.dataset.accent = c.accent || 'blue';
     const wantTitle = c.title || c.id;
     if (titleEl.textContent !== wantTitle) titleEl.textContent = wantTitle;
     section.classList.toggle('is-collapsed', !!c.collapsed);
@@ -496,6 +497,7 @@ export class Stage {
     }
     if (!isHidden) {
       this.checkOverlaps(c);
+      this.checkGlowLimit(c);
       c.bodyH = Math.max(bottom + MARGIN, 48);
       c.savedBodyH = c.bodyH;
       content.style.height = `${c.bodyH}px`;
@@ -643,8 +645,14 @@ export class Stage {
       const h = a.h ?? 200;
       Object.assign(s, { width: `${w}px`, height: `${h}px` });
       if (!node.querySelector('svg.oko-chart-svg')) {
+        const before = this.layoutIssues.length;
         this.buildChart(node, p, w, h);
-        if (cachedPart) cachedPart.geometry = p.geometry;
+        if (cachedPart) {
+          cachedPart.geometry = p.geometry;
+          cachedPart.chartIssues = this.layoutIssues.slice(before);
+        }
+      } else if (cachedPart?.chartIssues?.length) {
+        this.layoutIssues.push(...cachedPart.chartIssues);
       }
       return { x, y, w, h };
     }
@@ -720,6 +728,29 @@ export class Stage {
     }
   }
 
+  /** At most one glow element (`.glow` or `url(#glow)`) per canvas. */
+  checkGlowLimit(c) {
+    let count = 0;
+    let secondIndex = c.index;
+    for (const p of c.parts) {
+      if (p.kind !== 'html' || !p.node?.shadowRoot) continue;
+      for (const el of p.node.shadowRoot.querySelectorAll('*')) {
+        if (el.tagName === 'STYLE' || el.tagName === 'linearGradient') continue;
+        const hasGlow = el.classList?.contains('glow')
+          || /url\(#glow\)/i.test(el.getAttribute('fill') || '')
+          || /url\(#glow\)/i.test(el.getAttribute('stroke') || '')
+          || /url\(#glow\)/i.test(el.getAttribute('style') || '');
+        if (hasGlow) {
+          count++;
+          if (count === 2) secondIndex = p.index;
+        }
+      }
+    }
+    if (count > 1) {
+      this.layoutIssues.push({ index: secondIndex, message: `canvas "${c.id}" has ${count} glows (at most 1 per canvas)` });
+    }
+  }
+
   buildChart(node, p, width, height) {
     const a = p.args;
     const lines = String(a.rows).trim().split('\n').map((l) => l.split(',').map((s) => s.trim())).filter((r) => r.length && r[0] !== '');
@@ -727,8 +758,12 @@ export class Stage {
     let series = ['value'];
     let data = lines;
     if (lines.length && lines[0].slice(1).some((v) => Number.isNaN(num(v)))) { series = lines[0].slice(1); data = lines.slice(1); }
+    if (series.length > 9) {
+      this.layoutIssues.push({ index: p.index, message: `chart has ${series.length} series (9 max); fold the rest into Other` });
+      series = series.slice(0, 9);
+    }
     const rows = data.map((r) => {
-      if (r.length - 1 > series.length) this.layoutIssues.push({ index: p.index, message: `chart row "${r[0]}" has extra values (write numbers without commas)` });
+      if (r.length - 1 > series.length && series.length < 9) this.layoutIssues.push({ index: p.index, message: `chart row "${r[0]}" has extra values (write numbers without commas)` });
       return { label: r[0], values: series.map((_, k) => num(r[k + 1])) };
     });
     const all = rows.flatMap((r) => r.values).filter((v) => Number.isFinite(v));
@@ -743,18 +778,24 @@ export class Stage {
     lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
     const tickWidth = Math.max(...ticks.map((t) => `${fmt(t)}${unit}`.length)) * 6.4 + 10;
     const top = a.title ? 28 : 12;
-    const legend = series.length > 1 ? 18 : 0;
+    const legendCols = series.length > 1 ? Math.min(series.length, Math.max(1, Math.floor((width - tickWidth - 8) / 68))) : 1;
+    const legendRows = series.length > 1 ? Math.ceil(series.length / legendCols) : 0;
+    const legend = legendRows * 16;
     const plot = { x: tickWidth, y: top + legend, w: width - tickWidth - 8, h: height - top - legend - 24 };
     const Y = (v) => plot.y + plot.h - ((v - lo) / (hi - lo)) * plot.h;
     p.geometry.plot = plot;
     p.geometry.y = Y;
 
     if (a.title) svg('text', { x: 0, y: 15, class: 'oko-chart-title' }, s).textContent = a.title;
+    const legendStep = series.length > 1 ? Math.min(96, plot.w / legendCols) : 96;
     series.forEach((name, k) => {
       if (series.length < 2) return;
-      const lx = plot.x + k * 96;
-      svg('rect', { x: lx, y: top + 3, width: 10, height: 10, rx: 2, class: `oko-series-${k % 4}` }, s);
-      svg('text', { x: lx + 14, y: top + 12, class: 'oko-chart-legend' }, s).textContent = name;
+      const col = k % legendCols;
+      const row = Math.floor(k / legendCols);
+      const lx = plot.x + col * legendStep;
+      const ly = top + row * 16;
+      svg('rect', { x: lx, y: ly + 2, width: 10, height: 10, rx: 2, class: `oko-series-${k}` }, s);
+      svg('text', { x: lx + 14, y: ly + 11, class: 'oko-chart-legend' }, s).textContent = name;
     });
     for (const t of ticks) {
       const y = Y(t);
@@ -775,7 +816,7 @@ export class Stage {
           if (!Number.isFinite(v)) return;
           const y0 = Y(Math.max(0, v)), y1 = Y(Math.min(0, v));
           const x = bx + (band - inner) / 2 + k * bw;
-          svg('rect', { x, y: y0, width: Math.max(1, bw - (series.length > 1 ? 2 : 0)), height: Math.max(1, y1 - y0), rx: 3, class: `oko-series-${k % 4}` }, g);
+          svg('rect', { x, y: y0, width: Math.max(1, bw - (series.length > 1 ? 2 : 0)), height: Math.max(1, y1 - y0), rx: 3, class: `oko-series-${k}` }, g);
           if (showValues) svg('text', { x: x + bw / 2, y: y0 - 5, 'text-anchor': 'middle', class: 'oko-chart-value' }, g).textContent = `${fmt(v)}${unit}`;
         });
         // The row is its bars plus their value and label, so a ring encloses all three.
@@ -791,13 +832,13 @@ export class Stage {
     });
     if (a.kind === 'line') {
       points.forEach((pts, k) => {
-        svg('path', { d: pathD(pts.map((q) => [q[0], q[1]])), class: `oko-chart-line oko-stroke-${k % 4}` }, s);
+        svg('path', { d: pathD(pts.map((q) => [q[0], q[1]])), class: `oko-chart-line oko-stroke-${k}` }, s);
         // A line labels its ends and extremes only; a value on every point crowds the curve.
         const ys = pts.map((q) => q[1]);
         const labelled = new Set([0, pts.length - 1, ys.indexOf(Math.min(...ys)), ys.indexOf(Math.max(...ys))]);
         pts.forEach((q, j) => {
           const g = s.querySelector(`g[data-row="${CSS.escape(rows[q[2]].label)}"]`);
-          svg('circle', { cx: q[0], cy: q[1], r: 3.2, class: `oko-series-${k % 4}` }, g);
+          svg('circle', { cx: q[0], cy: q[1], r: 3.2, class: `oko-series-${k}` }, g);
           if (showValues && labelled.has(j)) svg('text', { x: q[0], y: q[1] - 8, 'text-anchor': 'middle', class: 'oko-chart-value' }, g).textContent = `${fmt(rows[q[2]].values[k])}${unit}`;
         });
       });
@@ -1186,17 +1227,20 @@ export class Stage {
       }
       // line or arrow across surfaces, or between canvases
       let pts;
+      let accentCanvas = null;
       if (a.points) pts = pairs(a.points).map(fromScreen);
       else {
         const from = this.stageEnd(a.from), to = this.stageEnd(a.to);
         if (!from || !to) { this.layoutIssues.push({ index: d.index, message: `"${!from ? a.from : a.to}" doesn't resolve` }); continue; }
         const fc = from.point || center(from.rect), tc = to.point || center(to.rect);
         pts = [from.point || edgePoint(from.rect, tc, 4), to.point || edgePoint(to.rect, fc, 6)];
+        if (d.kind === 'arrow') accentCanvas = to.canvas || from.canvas;
       }
       const item = persistent;
       const box = { x: Math.min(...pts.map((p) => p[0])), y: Math.min(...pts.map((p) => p[1])), w: 1, h: 1 };
       const ink = this.inkAt(box, this.isLink(d)); // a link between canvases sits on canvas paper
       const g = this.inkGroup(item, ink);
+      if (accentCanvas) g.dataset.accent = accentCanvas.accent || 'blue';
       const dashed = a.class?.includes('dashed') ? ' oko-pen-dashed' : a.class?.includes('dotted') ? ' oko-pen-dotted' : '';
       g.setAttribute('class', g.getAttribute('class') + dashed);
       const dpath = a.class?.includes('smooth') ? smoothD(pts) : pathD(pts);
@@ -1236,6 +1280,7 @@ export class Stage {
       const r = target.rect;
       const ink = this.inkAt(r, !!target.canvas);
       const g = this.inkGroup(m, ink);
+      if (m.name === 'ring' && target.canvas) g.dataset.accent = target.canvas.accent || 'blue';
       if (m.name === 'highlight') {
         const pad = { x: r.x - 3, y: r.y - 2, w: r.w + 6, h: r.h + 4 };
         svg('rect', { ...{ x: pad.x, y: pad.y, width: Math.max(2, pad.w), height: Math.max(2, pad.h) }, rx: Math.min(4, pad.h * 0.25), class: 'oko-highlight', fill: 'url(#oko-highlight)' }, g);

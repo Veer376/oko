@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas palette</title>
+<link rel="stylesheet" href="/Design/oko.css">
+<link rel="stylesheet" href="../../canvas.css">
+<style>
+  :root { color-scheme: light; }
+  body {
+    margin: 0;
+    background: var(--oko-canvas);
+    color: var(--oko-text);
+    font: 14px/1.5 var(--oko-font);
+  }
+  header.page {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    padding: 12px 24px;
+    background: color-mix(in srgb, var(--oko-canvas) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--oko-border);
+  }
+  header.page h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .controls button {
+    font: inherit;
+    font-size: 13px;
+    padding: 4px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--oko-border);
+    background: var(--oko-surface);
+    color: inherit;
+    cursor: pointer;
+  }
+  .controls button[aria-pressed="true"] {
+    background: var(--oko-text);
+    color: var(--oko-canvas);
+    border-color: var(--oko-text);
+  }
+  .sep { width: 1px; height: 20px; background: var(--oko-border); margin: 0 4px; }
+  main { padding: 20px 24px 72px; display: flex; flex-direction: column; gap: 36px; max-width: 1480px; }
+  section.block > h2 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+  section.block > p.lead { margin: 0 0 14px; color: var(--oko-secondary); font-size: 13px; }
+
+  .ramp-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .ramp-panel {
+    border-radius: 14px;
+    padding: 16px;
+    border: 1px solid var(--oko-border);
+    background: var(--oko-surface);
+    color: var(--oko-text);
+  }
+  .ramp-panel[data-theme="dark"] { color-scheme: dark; }
+  .ramp-panel[data-theme="light"] { color-scheme: light; }
+  .ramp-panel h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--oko-secondary); }
+  .ramp-grid { display: grid; grid-template-columns: 76px repeat(5, minmax(0, 1fr)); gap: 6px; align-items: center; }
+  .ramp-head { font-size: 11px; color: var(--oko-secondary); text-align: center; }
+  .ramp-label { font-size: 12px; font-weight: 500; font-family: var(--oko-font-mono); }
+  .swatch {
+    border-radius: 8px;
+    padding: 8px 6px;
+    text-align: center;
+    font: 11px/1.3 var(--oko-font-mono);
+    border: 1px solid color-mix(in srgb, var(--oko-text) 10%, transparent);
+  }
+
+  .checker-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .checker-card {
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--oko-border);
+    background: var(--oko-surface);
+  }
+  .checker-card h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+  .checker-card table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .checker-card th, .checker-card td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--oko-line); }
+  .checker-card td.num { font-family: var(--oko-font-mono); text-align: right; }
+  .checker-card .pass { color: var(--oko-success); font-weight: 600; }
+  .checker-card .note { color: var(--oko-secondary); font-size: 12px; margin-top: 8px; }
+
+  .stage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 16px; }
+  .stage-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stage-card header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12px;
+    color: var(--oko-secondary);
+  }
+  .stage-card header strong { color: var(--oko-text); font-size: 13px; }
+  .stage-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--oko-border);
+  }
+  .stage-frame[data-mode="light"] {
+    color-scheme: light;
+    background: var(--oko-tint);
+  }
+  .stage-frame[data-mode="dark"] {
+    color-scheme: dark;
+    background: var(--oko-canvas);
+  }
+  .issues-bar {
+    font: 11px/1.4 var(--oko-font-mono);
+    color: var(--oko-secondary);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--oko-tint);
+  }
+  @media (max-width: 960px) {
+    .ramp-pair, .checker-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Canvas palette</h1>
+  <div class="controls" id="mode-controls" role="group" aria-label="Appearance">
+    <button data-mode="light" aria-pressed="true">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+  </div>
+  <div class="sep"></div>
+  <div class="controls" id="style-controls" role="group" aria-label="Canvas style">
+    <button data-style="glass" aria-pressed="true">Glass</button>
+    <button data-style="paper" aria-pressed="false">Paper</button>
+    <button data-style="glass-paper" aria-pressed="false">Glass + Paper</button>
+  </div>
+  <div class="sep"></div>
+  <div class="controls" id="diagram-controls" role="group" aria-label="Diagram beat">
+    <button data-beat="1" aria-pressed="false">Beat 1</button>
+    <button data-beat="2" aria-pressed="false">Beat 2</button>
+    <button data-beat="3" aria-pressed="true">Beat 3</button>
+  </div>
+</header>
+<main>
+  <section class="block" id="ramps-section">
+    <h2>1. Eight hues, five shades each</h2>
+    <p class="lead">All 40 shades from Design/tokens.json in light and dark, ordered by categorical separation.</p>
+    <div class="ramp-pair" id="ramps"></div>
+  </section>
+
+  <section class="block" id="checker-section">
+    <h2>2. Categorical colour checker</h2>
+    <p class="lead">Computed live against the canvas grounds (CIEDE2000, Viénot CVD simulation, WCAG contrast) for shade 3 in kinds order.</p>
+    <div class="checker-grid" id="checker"></div>
+  </section>
+
+  <section class="block" id="accents-section">
+    <h2>3. Skill insertion example across all 8 accents</h2>
+    <p class="lead">The same answer replayed with each canvas(accent:), showing --focus, --lit, and a ring pointing into the canvas.</p>
+    <div class="stage-grid" id="accents"></div>
+  </section>
+
+  <section class="block" id="charts-section">
+    <h2>4. Charts: 1, 4, and 9 series (plus 10-series checker issue)</h2>
+    <p class="lead">Series 0 stays ink, then the 8 hues in kinds order with no cycling. More than 9 series reports a layout issue.</p>
+    <div class="stage-grid" id="charts"></div>
+  </section>
+
+  <section class="block" id="diagram-section">
+    <h2>5. Diagram hues and moving focus across 3 add()s</h2>
+    <p class="lead">Nodes keep :::&lt;hue&gt; and class &lt;ids&gt; &lt;hue&gt;; only the latest class &lt;id&gt; focus stays lit.</p>
+    <div class="stage-grid" id="diagrams"></div>
+  </section>
+
+  <section class="block" id="glow-section">
+    <h2>6. Glow: HTML class and SVG gradient (and >1 glow checker issue)</h2>
+    <p class="lead">At most one glow per canvas; a second glow on the same canvas reports a layout issue.</p>
+    <div class="stage-grid" id="glows"></div>
+  </section>
+</main>
+<script type="module" src="./palette.js"></script>
+</body>
+</html>

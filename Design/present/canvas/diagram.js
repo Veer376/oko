@@ -72,14 +72,40 @@ function variables(theme) {
   };
 }
 
-/** Drops styling the model wrote; Oko owns the look. */
+const ALLOWED_CLASSES = new Set(['blue', 'orange', 'violet', 'green', 'pink', 'amber', 'teal', 'red', 'focus']);
+
+/**
+ * Drops styling the model wrote while keeping Oko's 8 hue classes and `focus`.
+ * Only the latest `focus` class assignment is kept so earlier lit nodes return to rest.
+ */
 export function cleanSource(text) {
-  return text
-    .split('\n')
-    .filter((line) => !/^\s*(style|classDef|linkStyle)\s/.test(line) && !/^\s*%%\{.*\}%%\s*$/.test(line))
-    .map((line) => line.replace(/:::[\w-]+/g, ''))
-    .join('\n')
-    .trim();
+  const lines = text.split('\n');
+  let lastFocusLine = -1;
+  const kept = [];
+  for (const raw of lines) {
+    if (/^\s*(style|classDef|linkStyle)\s/.test(raw) || /^\s*%%\{.*\}%%\s*$/.test(raw)) continue;
+    const classMatch = raw.match(/^\s*class\s+([^\s]+)\s+([\w-]+)\s*;?\s*$/);
+    if (classMatch) {
+      const cls = classMatch[2];
+      if (!ALLOWED_CLASSES.has(cls)) continue;
+      if (cls === 'focus') lastFocusLine = kept.length;
+      kept.push(raw);
+      continue;
+    }
+    const cleaned = raw.replace(/:::([\w-]+)/g, (m, cls) => (ALLOWED_CLASSES.has(cls) ? m : ''));
+    if (/:::focus\b/.test(cleaned)) lastFocusLine = kept.length;
+    kept.push(cleaned);
+  }
+  if (lastFocusLine >= 0) {
+    for (let i = 0; i < lastFocusLine; i++) {
+      if (/^\s*class\s+[^\s]+\s+focus\s*;?\s*$/.test(kept[i])) {
+        kept[i] = null;
+      } else {
+        kept[i] = kept[i].replace(/:::focus\b/g, '');
+      }
+    }
+  }
+  return kept.filter((l) => l !== null).join('\n').trim();
 }
 
 let box = null;

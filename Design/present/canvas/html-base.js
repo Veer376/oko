@@ -33,6 +33,14 @@ const TRANSITION = [
   'stroke-dashoffset var(--oko-draw) var(--oko-ease)',
 ].join(',');
 
+export const HUES = ['blue', 'orange', 'violet', 'green', 'pink', 'amber', 'teal', 'red'];
+const HUE_VARS = HUES.flatMap((h) => [
+  `--${h}:var(--oko-${h})`,
+  ...[1, 2, 3, 4, 5].map((n) => `--${h}-${n}:var(--oko-${h}-${n})`),
+]).join(';');
+const HUE_TONES = HUES.map((h) => `:where(.${h}){--tone:var(--${h})}`).join(' ');
+const ALL_TONE_SEL = ['.accent', '.focus', '.success', '.warning', '.danger', ...HUES.map((h) => `.${h}`)].join(',');
+
 /** Oko's look inside an HTML part: tokens, type, defaults, a few classes, and motion. */
 export const HTML_PART_BASE = `
 :host{display:block;color:var(--oko-text);font:14px/1.45 var(--oko-font);
@@ -40,7 +48,7 @@ export const HTML_PART_BASE = `
 --fill:color-mix(in srgb,var(--oko-text) 8%,var(--oko-surface));--fill-2:color-mix(in srgb,var(--oko-text) 16%,var(--oko-surface));
 --fill-3:color-mix(in srgb,var(--oko-text) 30%,var(--oko-surface));--tint:var(--fill-2);
 --edge:color-mix(in srgb,var(--oko-text) 22%,transparent);--surface:var(--canvas-card-fill,var(--oko-tint));
---blue:var(--oko-blue);--pink:var(--oko-pink);--violet:var(--oko-violet);--teal:var(--oko-teal);--focus:var(--blue);
+${HUE_VARS};--focus:var(--canvas-focus,var(--blue));
 --focus-soft:color-mix(in srgb,var(--focus) 16%,transparent);
 --accent:var(--oko-text);--success:var(--oko-success);--warning:var(--oko-warning);--danger:var(--oko-error);
 --error:var(--oko-error);--mono:var(--oko-font-mono);
@@ -74,14 +82,14 @@ border:1.5px solid var(--edge);background:var(--surface);font-weight:600;line-he
 :where(.cols){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 :where(.row,.col,.cols):not(:last-child){margin-bottom:10px}
 :where(.accent){--tone:var(--accent)} :where(.focus){--tone:var(--focus)} :where(.success){--tone:var(--success)}
-:where(.warning){--tone:var(--warning)} :where(.danger){--tone:var(--danger)} :where(.blue){--tone:var(--blue)}
-:where(.pink){--tone:var(--pink)} :where(.violet){--tone:var(--violet)} :where(.teal){--tone:var(--teal)}
-:where(.accent,.focus,.success,.warning,.danger,.blue,.pink,.violet,.teal){color:color-mix(in oklab,var(--tone) 72%,var(--text))}
+:where(.warning){--tone:var(--warning)} :where(.danger){--tone:var(--danger)} ${HUE_TONES}
+:where(${ALL_TONE_SEL}){color:color-mix(in oklab,var(--tone) 72%,var(--text))}
 :where(.accent,.focus):not(.card,.pill,.box){font-weight:600}
-:where(svg) :where(.accent,.focus,.success,.warning,.danger,.blue,.pink,.violet,.teal){color:var(--tone)}
-:where(.card,.pill,.box):where(.accent,.focus,.success,.warning,.danger,.blue,.pink,.violet,.teal){color:inherit;
+:where(svg) :where(${ALL_TONE_SEL}){color:var(--tone)}
+:where(.card,.pill,.box):where(${ALL_TONE_SEL}){color:inherit;
 border-color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,var(--surface))}
 :where(.card,.pill,.box):where(.focus){box-shadow:var(--lit)}
+:where(.glow){border:1.5px solid transparent;background:linear-gradient(135deg,color-mix(in srgb,var(--oko-signature-downloadWarm) 10%,var(--surface)),color-mix(in srgb,var(--oko-signature-downloadRose) 10%,var(--surface)),color-mix(in srgb,var(--oko-signature-downloadViolet) 10%,var(--surface)),color-mix(in srgb,var(--oko-signature-downloadCool) 10%,var(--surface))) padding-box,linear-gradient(135deg,var(--oko-signature-downloadWarm),var(--oko-signature-downloadRose),var(--oko-signature-downloadViolet),var(--oko-signature-downloadCool)) border-box}
 @keyframes oko-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.92)}}
 @keyframes oko-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes oko-spin{to{transform:rotate(360deg)}}

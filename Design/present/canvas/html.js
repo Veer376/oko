@@ -302,6 +302,37 @@ function animateNewElements(shadow, seen, animate) {
   if (animate) outermost.forEach((e, i) => arrive(e, i));
 }
 
+/** Ensures every <svg> in the shadow root carries Oko's signature <linearGradient id="glow">. */
+function injectGlowGradients(shadow) {
+  const stops = [
+    ['0%', 'var(--oko-signature-downloadWarm)'],
+    ['33%', 'var(--oko-signature-downloadRose)'],
+    ['67%', 'var(--oko-signature-downloadViolet)'],
+    ['100%', 'var(--oko-signature-downloadCool)'],
+  ];
+  for (const svgEl of shadow.querySelectorAll('svg')) {
+    if (svgEl.querySelector('#glow')) continue;
+    let defs = svgEl.querySelector(':scope > defs');
+    if (!defs) {
+      defs = document.createElementNS(SVG_NS, 'defs');
+      svgEl.prepend(defs);
+    }
+    const grad = document.createElementNS(SVG_NS, 'linearGradient');
+    grad.setAttribute('id', 'glow');
+    grad.setAttribute('x1', '0%');
+    grad.setAttribute('y1', '0%');
+    grad.setAttribute('x2', '100%');
+    grad.setAttribute('y2', '100%');
+    for (const [offset, color] of stops) {
+      const stop = document.createElementNS(SVG_NS, 'stop');
+      stop.setAttribute('offset', offset);
+      stop.setAttribute('stop-color', color);
+      grad.append(stop);
+    }
+    defs.append(grad);
+  }
+}
+
 export class HtmlParts {
   constructor() {
     this.cache = new Map();
@@ -331,6 +362,7 @@ export class HtmlParts {
             : append(kept.shadow, chunk, kept.chunks.length + i, animate, kept.seen);
           if (!ok) kept.missing.push(chunk);
         });
+        injectGlowGradients(kept.shadow);
         animateNewElements(kept.shadow, kept.seen, animate);
         kept.chunks = [...chunks];
       }
@@ -356,6 +388,7 @@ export class HtmlParts {
         : append(shadow, chunk, i, animate && i === chunks.length - 1, seen);
       if (!ok) entry.missing.push(chunk);
     });
+    injectGlowGradients(shadow);
     animateNewElements(shadow, seen, animate);
     this.cache.set(key, entry);
     return { node, missing: entry.missing };

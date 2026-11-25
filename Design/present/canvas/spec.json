@@ -30,7 +30,8 @@
         "id": {"type": "id", "required": true},
         "title": {"type": "string", "required": true},
         "w": {"type": "number", "min": 320, "max": 640, "default": 420},
-        "keep": {"type": "bool", "default": false}
+        "keep": {"type": "bool", "default": false},
+        "accent": {"type": "string", "values": ["blue", "orange", "violet", "green", "pink", "amber", "teal", "red"], "default": "blue"}
       }
     },
     "card": {

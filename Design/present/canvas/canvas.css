@@ -129,6 +129,7 @@
   box-sizing: border-box;
   overflow: hidden;
   pointer-events: auto;
+  --canvas-focus: var(--oko-blue);
   color: var(--oko-text);
   background: var(--canvas-ground);
   -webkit-backdrop-filter: var(--canvas-blur);
@@ -138,6 +139,15 @@
   box-shadow: var(--canvas-shadow);
   font: 14px/1.45 var(--oko-font);
 }
+:is(.oko-canvas, .oko-ink-item)[data-accent="blue"] { --canvas-focus: var(--oko-blue); }
+:is(.oko-canvas, .oko-ink-item)[data-accent="orange"] { --canvas-focus: var(--oko-orange); }
+:is(.oko-canvas, .oko-ink-item)[data-accent="violet"] { --canvas-focus: var(--oko-violet); }
+:is(.oko-canvas, .oko-ink-item)[data-accent="green"] { --canvas-focus: var(--oko-green); }
+:is(.oko-canvas, .oko-ink-item)[data-accent="pink"] { --canvas-focus: var(--oko-pink); }
+:is(.oko-canvas, .oko-ink-item)[data-accent="amber"] { --canvas-focus: light-dark(var(--oko-amber-4), var(--oko-amber-3)); }
+:is(.oko-canvas, .oko-ink-item)[data-accent="teal"] { --canvas-focus: var(--oko-teal); }
+:is(.oko-canvas, .oko-ink-item)[data-accent="red"] { --canvas-focus: var(--oko-red); }
+.oko-ink-item[data-accent] .oko-pen { stroke: var(--canvas-focus); }
 .oko-stage:is([data-canvas-style="paper"], [data-canvas-style="glass-paper"]) .oko-canvas { font-size: 14.5px; line-height: 1.5; }
 /* Oko's warm-to-cool light, used once: a hairline along the top edge. */
 .oko-canvas::before {
@@ -271,19 +281,27 @@
 .oko-chart-grid { stroke: var(--oko-line); }
 .oko-chart-base { stroke: var(--oko-border); }
 .oko-chart-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-/* Series: ink first, then the data colours in their validated order (blue, pink, violet). Warning,
-   success and danger keep their meaning and are never a series; a chart that means good or bad
-   says so with its class. */
+/* Series: ink first, then the 8 hues in the validated kinds order (9 series max, no repeating). */
 .oko-series-0 { fill: var(--oko-text); }
 .oko-series-1 { fill: var(--oko-blue); }
-.oko-series-2 { fill: var(--oko-pink); }
+.oko-series-2 { fill: var(--oko-orange); }
 .oko-series-3 { fill: var(--oko-violet); }
+.oko-series-4 { fill: var(--oko-green); }
+.oko-series-5 { fill: var(--oko-pink); }
+.oko-series-6 { fill: var(--oko-amber); }
+.oko-series-7 { fill: var(--oko-teal); }
+.oko-series-8 { fill: var(--oko-red); }
 .oko-stroke-0 { stroke: var(--oko-text); }
 .oko-stroke-1 { stroke: var(--oko-blue); }
-.oko-stroke-2 { stroke: var(--oko-pink); }
+.oko-stroke-2 { stroke: var(--oko-orange); }
 .oko-stroke-3 { stroke: var(--oko-violet); }
+.oko-stroke-4 { stroke: var(--oko-green); }
+.oko-stroke-5 { stroke: var(--oko-pink); }
+.oko-stroke-6 { stroke: var(--oko-amber); }
+.oko-stroke-7 { stroke: var(--oko-teal); }
+.oko-stroke-8 { stroke: var(--oko-red); }
 .oko-chart rect.oko-series-0 { fill: var(--canvas-bar); }
-.oko-chart g > rect:is(.oko-series-0, .oko-series-1, .oko-series-2, .oko-series-3) { rx: var(--canvas-bar-radius); } /* bars, not legend swatches */
+.oko-chart g > rect:is(.oko-series-0, .oko-series-1, .oko-series-2, .oko-series-3, .oko-series-4, .oko-series-5, .oko-series-6, .oko-series-7, .oko-series-8) { rx: var(--canvas-bar-radius); } /* bars, not legend swatches */
 .oko-chart.is-success .oko-series-0 { fill: var(--oko-success); } .oko-chart.is-success .oko-stroke-0 { stroke: var(--oko-success); }
 .oko-chart.is-warning .oko-series-0 { fill: var(--oko-warning); } .oko-chart.is-warning .oko-stroke-0 { stroke: var(--oko-warning); }
 .oko-chart.is-danger .oko-series-0 { fill: var(--oko-error); } .oko-chart.is-danger .oko-stroke-0 { stroke: var(--oko-error); }
@@ -292,8 +310,9 @@
 /* ── Lines, arrows and dots on a canvas ─────────────────────────────────── */
 
 .oko-draw .oko-path, .oko-draw .oko-head { fill: none; stroke: var(--canvas-edge); stroke-width: var(--canvas-edge-width); stroke-linecap: round; stroke-linejoin: round; }
+.oko-draw .oko-arrow:not(.is-muted, .is-success, .is-warning, .is-danger) :is(.oko-path, .oko-head) { stroke: var(--canvas-focus); }
 .oko-draw .oko-dot-fill { fill: var(--oko-text); }
-.oko-draw .is-accent .oko-path, .oko-draw .is-accent .oko-head { stroke: var(--oko-text); }
+.oko-draw .is-accent .oko-path, .oko-draw .is-accent .oko-head { stroke: var(--canvas-focus); }
 .oko-draw .is-muted .oko-path, .oko-draw .is-muted .oko-head { stroke: var(--oko-faint); }
 .oko-draw .is-success .oko-path, .oko-draw .is-success .oko-head { stroke: var(--oko-success); } .oko-draw .is-success .oko-dot-fill { fill: var(--oko-success); }
 .oko-draw .is-warning .oko-path, .oko-draw .is-warning .oko-head { stroke: var(--oko-warning); } .oko-draw .is-warning .oko-dot-fill { fill: var(--oko-warning); }
@@ -379,6 +398,15 @@
   stroke: var(--canvas-node-stroke) !important;
   stroke-width: 1px !important;
 }
+.oko-diagram .node.blue :is(rect, path, polygon, circle, ellipse) { fill: var(--oko-blue-1) !important; stroke: var(--oko-blue-3) !important; stroke-width: 1.25px !important; }
+.oko-diagram .node.orange :is(rect, path, polygon, circle, ellipse) { fill: var(--oko-orange-1) !important; stroke: var(--oko-orange-3) !important; stroke-width: 1.25px !important; }
+.oko-diagram .node.violet :is(rect, path, polygon, circle, ellipse) { fill: var(--oko-violet-1) !important; stroke: var(--oko-violet-3) !important; stroke-width: 1.25px !important; }
+.oko-diagram .node.green :is(rect, path, polygon, circle, ellipse) { fill: var(--oko-green-1) !important; stroke: var(--oko-green-3) !important; stroke-width: 1.25px !important; }
+.oko-diagram .node.pink :is(rect, path, polygon, circle, ellipse) { fill: var(--oko-pink-1) !important; stroke: var(--oko-pink-3) !important; stroke-width: 1.25px !important; }
+.oko-diagram .node.amber :is(rect, path, polygon, circle, ellipse) { fill: var(--oko-amber-1) !important; stroke: var(--oko-amber-3) !important; stroke-width: 1.25px !important; }
+.oko-diagram .node.teal :is(rect, path, polygon, circle, ellipse) { fill: var(--oko-teal-1) !important; stroke: var(--oko-teal-3) !important; stroke-width: 1.25px !important; }
+.oko-diagram .node.red :is(rect, path, polygon, circle, ellipse) { fill: var(--oko-red-1) !important; stroke: var(--oko-red-3) !important; stroke-width: 1.25px !important; }
+.oko-diagram .node.focus :is(rect, path, polygon, circle, ellipse) { stroke: var(--canvas-focus) !important; stroke-width: 1.75px !important; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--canvas-focus) 45%, transparent)); }
 .oko-diagram .node rect { rx: var(--canvas-node-radius); ry: var(--canvas-node-radius); }
 .oko-diagram :is(.nodeLabel, .label, .messageText, .noteText, .labelText, .loopText, text.actor, text.actor tspan) { color: var(--oko-text) !important; fill: var(--oko-text) !important; }
 .oko-diagram :is(.edgeLabel, .edgeLabel p, .labelBkg) { color: var(--oko-secondary) !important; background-color: var(--canvas-label-bg) !important; }
