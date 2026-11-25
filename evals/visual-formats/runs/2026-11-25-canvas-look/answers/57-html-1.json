@@ -1,0 +1,369 @@
+{
+  "answerText" : "Merge joins. Rebase replays.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2456,
+      "text" : "Merge",
+      "type" : "text"
+    },
+    {
+      "ms" : 2548,
+      "text" : " joins",
+      "type" : "text"
+    },
+    {
+      "ms" : 2549,
+      "text" : "Merge",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2549,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2549,
+      "text" : " Re",
+      "type" : "text"
+    },
+    {
+      "ms" : 2549,
+      "text" : " joins.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2550,
+      "text" : "base",
+      "type" : "text"
+    },
+    {
+      "ms" : 2551,
+      "text" : " re",
+      "type" : "text"
+    },
+    {
+      "ms" : 2551,
+      "text" : " Rebase",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2573,
+      "text" : "plays",
+      "type" : "text"
+    },
+    {
+      "ms" : 2598,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2599,
+      "text" : " replays.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3132,
+      "raw" : "say(\"Start with the same split: main adds B, and your feature branch adds F1 and F2.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3573,
+      "raw" : "canvas(id: \"git\", title: \"Updating a feature branch\", w: 520, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3894,
+      "raw" : "html(on: \"git\", id: \"demo\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4126,
+      "raw" : "html(on: \"git\", id: \"demo\", text: \"\"\"\n<div class=\"card\"><b>Same starting point</b>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4516,
+      "raw" : "html(on: \"git\", id: \"demo\", text: \"\"\"\n<div class=\"card\"><b>Same starting point</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5145,
+      "raw" : "html(on: \"git\", id: \"demo\", text: \"\"\"\n<div class=\"card\"><b>Same starting point</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 26H120 M30 26L120 72H205\" fill=\"none\" stroke=\"var(--secondary)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5724,
+      "raw" : "html(on: \"git\", id: \"demo\", text: \"\"\"\n<div class=\"card\"><b>Same starting point</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 26H120 M30 26L120 72H205\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<text x=\"16\" y=\"23\">A</text><text x=\"116\" y=\"21\">B · main</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6341,
+      "raw" : "html(on: \"git\", id: \"demo\", text: \"\"\"\n<div class=\"card\"><b>Same starting point</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 26H120 M30 26L120 72H205\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<text x=\"16\" y=\"23\">A</text><text x=\"116\" y=\"21\">B · main</text>\n<text x=\"110\" y=\"92\">F1</text><text x=\"191\" y=\"92\">F2 · feature</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6564,
+      "raw" : "html(on: \"git\", id: \"demo\", text: \"\"\"\n<div class=\"card\"><b>Same starting point</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 26H120 M30 26L120 72H205\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<text x=\"16\" y=\"23\">A</text><text x=\"116\" y=\"21\">B · main</text>\n<text x=\"110\" y=\"92\">F1</text><text x=\"191\" y=\"92\">F2 · feature</text>\n</svg><div id=\"results\"></div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6608,
+      "raw" : "html(on: \"git\", id: \"demo\", text: \"\"\"\n<div class=\"card\"><b>Same starting point</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 26H120 M30 26L120 72H205\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<text x=\"16\" y=\"23\">A</text><text x=\"116\" y=\"21\">B · main</text>\n<text x=\"110\" y=\"92\">F1</text><text x=\"191\" y=\"92\">F2 · feature</text>\n</svg><div id=\"results\"></div></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7141,
+      "raw" : "say(\"On feature, git merge main keeps the original commits and joins both branches at M, a new commit with two parents.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7391,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7688,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git merge main</b>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8065,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git merge main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8718,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git merge main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 26H120 M30 26L120 72H205\" fill=\"none\" stroke=\"var(--secondary)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9359,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git merge main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 26H120 M30 26L120 72H205\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<path d=\"M120 26L295 72H205\" fill=\"none\" stroke=\"var(--blue-5)\" stroke-width=\"2\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9950,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git merge main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 26H120 M30 26L120 72H205\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<path d=\"M120 26L295 72H205\" fill=\"none\" stroke=\"var(--blue-5)\" stroke-width=\"2\"/>\n<text x=\"16\" y=\"23\">A</text><text x=\"116\" y=\"21\">B · main</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10901,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git merge main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 26H120 M30 26L120 72H205\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<path d=\"M120 26L295 72H205\" fill=\"none\" stroke=\"var(--blue-5)\" stroke-width=\"2\"/>\n<text x=\"16\" y=\"23\">A</text><text x=\"116\" y=\"21\">B · main</text>\n<text x=\"110\" y=\"92\">F1</text><text x=\"193\" y=\"92\">F2</text><text x=\"280\" y=\"92\">M · feature</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10916,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git merge main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 26H120 M30 26L120 72H205\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<path d=\"M120 26L295 72H205\" fill=\"none\" stroke=\"var(--blue-5)\" stroke-width=\"2\"/>\n<text x=\"16\" y=\"23\">A</text><text x=\"116\" y=\"21\">B · main</text>\n<text x=\"110\" y=\"92\">F1</text><text x=\"193\" y=\"92\">F2</text><text x=\"280\" y=\"92\">M · feature</text>\n</svg></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10958,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git merge main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 26H120 M30 26L120 72H205\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<path d=\"M120 26L295 72H205\" fill=\"none\" stroke=\"var(--blue-5)\" stroke-width=\"2\"/>\n<text x=\"16\" y=\"23\">A</text><text x=\"116\" y=\"21\">B · main</text>\n<text x=\"110\" y=\"92\">F1</text><text x=\"193\" y=\"92\">F2</text><text x=\"280\" y=\"92\">M · feature</text>\n</svg></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 11667,
+      "raw" : "say(\"Reset to the same starting point. This time, git rebase main takes the changes from F1 and replays them on top of B, creating a new commit.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11911,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 12262,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git rebase main</b>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 12650,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git rebase main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13081,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git rebase main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 40H120\" fill=\"none\" stroke=\"var(--secondary)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13656,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git rebase main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 40H120\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<path d=\"M120 40H205\" fill=\"none\" stroke=\"var(--teal-5)\" stroke-width=\"2\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 14237,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git rebase main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 40H120\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<path d=\"M120 40H205\" fill=\"none\" stroke=\"var(--teal-5)\" stroke-width=\"2\"/>\n<text x=\"16\" y=\"34\">A</text><text x=\"95\" y=\"34\">B · main</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 14569,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git rebase main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 40H120\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<path d=\"M120 40H205\" fill=\"none\" stroke=\"var(--teal-5)\" stroke-width=\"2\"/>\n<text x=\"16\" y=\"34\">A</text><text x=\"95\" y=\"34\">B · main</text>\n<text x=\"193\" y=\"34\">F1′</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 15770,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git rebase main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 40H120\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<path d=\"M120 40H205\" fill=\"none\" stroke=\"var(--teal-5)\" stroke-width=\"2\"/>\n<text x=\"16\" y=\"34\">A</text><text x=\"95\" y=\"34\">B · main</text>\n<text x=\"193\" y=\"34\">F1′</text>\n<g id=\"f2\" style=\"opacity:0\"><path d=\"M205 40H295\" fill=\"none\" stroke=\"var(--teal-5)\" stroke-width=\"2\"/><text x=\"280\" y=\"34\">F2′ · feature</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 17324,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git rebase main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 40H120\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<path d=\"M120 40H205\" fill=\"none\" stroke=\"var(--teal-5)\" stroke-width=\"2\"/>\n<text x=\"16\" y=\"34\">A</text><text x=\"95\" y=\"34\">B · main</text>\n<text x=\"193\" y=\"34\">F1′</text>\n<g id=\"f2\" style=\"opacity:0\"><path d=\"M205 40H295\" fill=\"none\" stroke=\"var(--teal-5)\" stroke-width=\"2\"/><text x=\"280\" y=\"34\">F2′ · feature</text></g>\n<g id=\"old\" fill=\"var(--secondary)\"><path d=\"M30 40L120 72H205\" fill=\"none\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\"/><text x=\"110\" y=\"92\">F1</text><text x=\"193\" y=\"92\">F2</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 17411,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git rebase main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 40H120\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<path d=\"M120 40H205\" fill=\"none\" stroke=\"var(--teal-5)\" stroke-width=\"2\"/>\n<text x=\"16\" y=\"34\">A</text><text x=\"95\" y=\"34\">B · main</text>\n<text x=\"193\" y=\"34\">F1′</text>\n<g id=\"f2\" style=\"opacity:0\"><path d=\"M205 40H295\" fill=\"none\" stroke=\"var(--teal-5)\" stroke-width=\"2\"/><text x=\"280\" y=\"34\">F2′ · feature</text></g>\n<g id=\"old\" fill=\"var(--secondary)\"><path d=\"M30 40L120 72H205\" fill=\"none\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\"/><text x=\"110\" y=\"92\">F1</text><text x=\"193\" y=\"92\">F2</text></g>\n</svg></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 17454,
+      "raw" : "add(to: \"git.demo:#results\", text: \"\"\"\n<div class=\"box\"><b class=\"mono\">git rebase main</b>\n<svg viewBox=\"0 0 400 100\" fill=\"var(--text)\">\n<path d=\"M30 40H120\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<path d=\"M120 40H205\" fill=\"none\" stroke=\"var(--teal-5)\" stroke-width=\"2\"/>\n<text x=\"16\" y=\"34\">A</text><text x=\"95\" y=\"34\">B · main</text>\n<text x=\"193\" y=\"34\">F1′</text>\n<g id=\"f2\" style=\"opacity:0\"><path d=\"M205 40H295\" fill=\"none\" stroke=\"var(--teal-5)\" stroke-width=\"2\"/><text x=\"280\" y=\"34\">F2′ · feature</text></g>\n<g id=\"old\" fill=\"var(--secondary)\"><path d=\"M30 40L120 72H205\" fill=\"none\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\"/><text x=\"110\" y=\"92\">F1</text><text x=\"193\" y=\"92\">F2</text></g>\n</svg></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 18126,
+      "raw" : "say(\"Then it replays F2 and moves feature to the new tip. You get a straight line with new commit IDs, and main stays at B either way.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 18723,
+      "raw" : "add(to: \"git.demo\", text: \"<style>#f2{opacity:1!important}#old{opacity:.25}</style>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 18845,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3132,
+  "firstTextMS" : 2456,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9162,
+      "outputTokens" : 819,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-25-canvas-look",
+  "task" : "57",
+  "totalMS" : 18917,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9162,
+    "outputTokens" : 819,
+    "reasoningTokens" : 0
+  }
+}

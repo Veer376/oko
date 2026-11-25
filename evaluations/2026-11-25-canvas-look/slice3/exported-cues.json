@@ -1,0 +1,74 @@
+[
+  {
+    "cue": "canvasOpen",
+    "file": "Resources/Sounds/canvasOpen.wav",
+    "targetPeakDb": -22.0,
+    "measuredPeakDb": -22.0,
+    "peakDiffDb": 0.0,
+    "targetMs": 300,
+    "measuredMs": 300.0,
+    "lengthDiffMs": 0.0,
+    "bytes": 28844,
+    "under30KB": true
+  },
+  {
+    "cue": "canvasClose",
+    "file": "Resources/Sounds/canvasClose.wav",
+    "targetPeakDb": -26.0,
+    "measuredPeakDb": -26.0,
+    "peakDiffDb": 0.0,
+    "targetMs": 220,
+    "measuredMs": 220.0,
+    "lengthDiffMs": 0.0,
+    "bytes": 21164,
+    "under30KB": true
+  },
+  {
+    "cue": "markLand",
+    "file": "Resources/Sounds/markLand.wav",
+    "targetPeakDb": -24.0,
+    "measuredPeakDb": -24.0,
+    "peakDiffDb": 0.0,
+    "targetMs": 140,
+    "measuredMs": 140.0,
+    "lengthDiffMs": 0.0,
+    "bytes": 13484,
+    "under30KB": true
+  },
+  {
+    "cue": "listenStart",
+    "file": "Resources/Sounds/listenStart.wav",
+    "targetPeakDb": -24.0,
+    "measuredPeakDb": -24.0,
+    "peakDiffDb": 0.0,
+    "targetMs": 180,
+    "measuredMs": 180.0,
+    "lengthDiffMs": 0.0,
+    "bytes": 17324,
+    "under30KB": true
+  },
+  {
+    "cue": "listenEnd",
+    "file": "Resources/Sounds/listenEnd.wav",
+    "targetPeakDb": -24.0,
+    "measuredPeakDb": -24.0,
+    "peakDiffDb": 0.0,
+    "targetMs": 180,
+    "measuredMs": 180.0,
+    "lengthDiffMs": 0.0,
+    "bytes": 17324,
+    "under30KB": true
+  },
+  {
+    "cue": "listenCancel",
+    "file": "Resources/Sounds/listenCancel.wav",
+    "targetPeakDb": -26.0,
+    "measuredPeakDb": -26.0,
+    "peakDiffDb": 0.0,
+    "targetMs": 200,
+    "measuredMs": 200.0,
+    "lengthDiffMs": 0.0,
+    "bytes": 19244,
+    "under30KB": true
+  }
+]

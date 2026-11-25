@@ -1,0 +1,346 @@
+{
+  "answerText" : "Watch the numbers swap.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2138,
+      "text" : "Watch",
+      "type" : "text"
+    },
+    {
+      "ms" : 2138,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2139,
+      "text" : "Watch",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2190,
+      "text" : " numbers",
+      "type" : "text"
+    },
+    {
+      "ms" : 2190,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2298,
+      "text" : " swap",
+      "type" : "text"
+    },
+    {
+      "ms" : 2299,
+      "text" : " numbers",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2299,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2299,
+      "text" : " swap.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3265,
+      "raw" : "say(\"Bubble sort compares two neighbors at a time, starting on the left. First up: three and one.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3500,
+      "raw" : "canvas(id: \"bubble\", title: \"Bubble sort\", w: 420, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3689,
+      "raw" : "html(on: \"bubble\", id: \"tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3776,
+      "raw" : "html(on: \"bubble\", id: \"tiles\", text: \"\"\"\n<div class=\"card\"><div class=\"row\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4459,
+      "raw" : "html(on: \"bubble\", id: \"tiles\", text: \"\"\"\n<div class=\"card\"><div class=\"row\">\n<div id=\"three\" class=\"box big\">3</div><div id=\"one\" class=\"box big\">1</div><div id=\"two\" class=\"box big\">2</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4995,
+      "raw" : "html(on: \"bubble\", id: \"tiles\", text: \"\"\"\n<div class=\"card\"><div class=\"row\">\n<div id=\"three\" class=\"box big\">3</div><div id=\"one\" class=\"box big\">1</div><div id=\"two\" class=\"box big\">2</div>\n</div><p id=\"caption\" class=\"small\">Pass 1 · Compare 3 and 1</p></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5872,
+      "raw" : "html(on: \"bubble\", id: \"tiles\", text: \"\"\"\n<div class=\"card\"><div class=\"row\">\n<div id=\"three\" class=\"box big\">3</div><div id=\"one\" class=\"box big\">1</div><div id=\"two\" class=\"box big\">2</div>\n</div><p id=\"caption\" class=\"small\">Pass 1 · Compare 3 and 1</p></div>\n<style>.box{order:0;min-width:64px;text-align:center}#two{order:2}#one{order:1}#three,#one{background:var(--focus)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5916,
+      "raw" : "html(on: \"bubble\", id: \"tiles\", text: \"\"\"\n<div class=\"card\"><div class=\"row\">\n<div id=\"three\" class=\"box big\">3</div><div id=\"one\" class=\"box big\">1</div><div id=\"two\" class=\"box big\">2</div>\n</div><p id=\"caption\" class=\"small\">Pass 1 · Compare 3 and 1</p></div>\n<style>.box{order:0;min-width:64px;text-align:center}#two{order:2}#one{order:1}#three,#one{background:var(--focus)}</style>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6175,
+      "raw" : "say(\"Three is bigger than one, so they swap.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6359,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6694,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#one{order:0}#three{order:1}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7135,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#one{order:0}#three{order:1}</style>\n<p id=\"caption\" class=\"small\">Pass 1 · Swap 3 and 1</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7178,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#one{order:0}#three{order:1}</style>\n<p id=\"caption\" class=\"small\">Pass 1 · Swap 3 and 1</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7439,
+      "raw" : "say(\"Now move one spot right and compare three and two.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7646,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8062,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#one{background:var(--fill)}#two{background:var(--focus)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8500,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#one{background:var(--fill)}#two{background:var(--focus)}</style>\n<p id=\"caption\" class=\"small\">Pass 1 · Compare 3 and 2</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8548,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#one{background:var(--fill)}#two{background:var(--focus)}</style>\n<p id=\"caption\" class=\"small\">Pass 1 · Compare 3 and 2</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 9017,
+      "raw" : "say(\"They swap too. Three has bubbled all the way to the end, so we can leave it there.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9210,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9807,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#two{order:1;background:var(--fill)}#three{order:2;background:var(--green-2)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 10292,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#two{order:1;background:var(--fill)}#three{order:2;background:var(--green-2)}</style>\n<p id=\"caption\" class=\"small\">Pass 1 complete · 3 is in its final spot</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 10309,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#two{order:1;background:var(--fill)}#three{order:2;background:var(--green-2)}</style>\n<p id=\"caption\" class=\"small\">Pass 1 complete · 3 is in its final spot</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 10736,
+      "raw" : "say(\"Start again on the left. One and two are already in order, so there's no swap.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 10941,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 11234,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#one,#two{background:var(--focus)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 11707,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#one,#two{background:var(--focus)}</style>\n<p id=\"caption\" class=\"small\">Pass 2 · Compare 1 and 2 · No swap</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 11751,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#one,#two{background:var(--focus)}</style>\n<p id=\"caption\" class=\"small\">Pass 2 · Compare 1 and 2 · No swap</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 12008,
+      "raw" : "say(\"A whole pass with no swaps means we're done.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 12215,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 12529,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#one,#two{background:var(--green-2)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 12952,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#one,#two{background:var(--green-2)}</style>\n<p id=\"caption\" class=\"small\">Sorted · 1, 2, 3</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 12996,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#one,#two{background:var(--green-2)}</style>\n<p id=\"caption\" class=\"small\">Sorted · 1, 2, 3</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13169,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3265,
+  "firstTextMS" : 2138,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9154,
+      "outputTokens" : 550,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-25-canvas-look",
+  "task" : "51",
+  "totalMS" : 13223,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9154,
+    "outputTokens" : 550,
+    "reasoningTokens" : 0
+  }
+}

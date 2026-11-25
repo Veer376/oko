@@ -1,0 +1,283 @@
+{
+  "answerText" : "They cross at (3, 1).\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2398,
+      "text" : "They",
+      "type" : "text"
+    },
+    {
+      "ms" : 2398,
+      "text" : " cross",
+      "type" : "text"
+    },
+    {
+      "ms" : 2399,
+      "text" : "They",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2399,
+      "text" : " at",
+      "type" : "text"
+    },
+    {
+      "ms" : 2400,
+      "text" : " cross",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2400,
+      "text" : " (",
+      "type" : "text"
+    },
+    {
+      "ms" : 2400,
+      "text" : " at",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2400,
+      "text" : "3",
+      "type" : "text"
+    },
+    {
+      "ms" : 2405,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2411,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2411,
+      "text" : " (3,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2433,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 2472,
+      "text" : ").\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2472,
+      "text" : " 1).\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3056,
+      "raw" : "say(\"Add the equations. The y terms cancel, leaving three x equals nine, so x is three.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3311,
+      "raw" : "canvas(id: \"solution\", title: \"Where the lines cross\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3896,
+      "raw" : "card(on: \"solution\", id: \"algebra\", text: \"**Add:** 3x = 9 → x = 3\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4200,
+      "raw" : "say(\"Put three into the second equation and you get y equals one.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4741,
+      "raw" : "add(to: \"solution.algebra\", text: \"**Substitute:** 3 − y = 2 → y = 1\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5098,
+      "raw" : "say(\"On the graph, the blue line slopes down and the orange line slopes up.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5367,
+      "raw" : "html(on: \"solution\", id: \"graph\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5973,
+      "raw" : "html(on: \"solution\", id: \"graph\", text: \"\"\"\n<svg id=\"plot\" viewBox=\"0 0 350 250\" width=\"100%\" aria-label=\"Graph of the two equations\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6547,
+      "raw" : "html(on: \"solution\", id: \"graph\", text: \"\"\"\n<svg id=\"plot\" viewBox=\"0 0 350 250\" width=\"100%\" aria-label=\"Graph of the two equations\">\n<path d=\"M38 180H312 M46 226V20\" fill=\"none\" stroke=\"var(--secondary)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7307,
+      "raw" : "html(on: \"solution\", id: \"graph\", text: \"\"\"\n<svg id=\"plot\" viewBox=\"0 0 350 250\" width=\"100%\" aria-label=\"Graph of the two equations\">\n<path d=\"M38 180H312 M46 226V20\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<text x=\"319\" y=\"185\" fill=\"var(--text)\">x</text><text x=\"39\" y=\"16\" fill=\"var(--text)\">y</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7859,
+      "raw" : "html(on: \"solution\", id: \"graph\", text: \"\"\"\n<svg id=\"plot\" viewBox=\"0 0 350 250\" width=\"100%\" aria-label=\"Graph of the two equations\">\n<path d=\"M38 180H312 M46 226V20\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<text x=\"319\" y=\"185\" fill=\"var(--text)\">x</text><text x=\"39\" y=\"16\" fill=\"var(--text)\">y</text>\n<path d=\"M46 40L296 240\" stroke=\"var(--blue-5)\" stroke-width=\"3\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8355,
+      "raw" : "html(on: \"solution\", id: \"graph\", text: \"\"\"\n<svg id=\"plot\" viewBox=\"0 0 350 250\" width=\"100%\" aria-label=\"Graph of the two equations\">\n<path d=\"M38 180H312 M46 226V20\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<text x=\"319\" y=\"185\" fill=\"var(--text)\">x</text><text x=\"39\" y=\"16\" fill=\"var(--text)\">y</text>\n<path d=\"M46 40L296 240\" stroke=\"var(--blue-5)\" stroke-width=\"3\"/>\n<path d=\"M46 220L296 120\" stroke=\"var(--orange-5)\" stroke-width=\"3\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8947,
+      "raw" : "html(on: \"solution\", id: \"graph\", text: \"\"\"\n<svg id=\"plot\" viewBox=\"0 0 350 250\" width=\"100%\" aria-label=\"Graph of the two equations\">\n<path d=\"M38 180H312 M46 226V20\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<text x=\"319\" y=\"185\" fill=\"var(--text)\">x</text><text x=\"39\" y=\"16\" fill=\"var(--text)\">y</text>\n<path d=\"M46 40L296 240\" stroke=\"var(--blue-5)\" stroke-width=\"3\"/>\n<path d=\"M46 220L296 120\" stroke=\"var(--orange-5)\" stroke-width=\"3\"/>\n<text x=\"59\" y=\"43\" fill=\"var(--blue-5)\">y = 7 − 2x</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9474,
+      "raw" : "html(on: \"solution\", id: \"graph\", text: \"\"\"\n<svg id=\"plot\" viewBox=\"0 0 350 250\" width=\"100%\" aria-label=\"Graph of the two equations\">\n<path d=\"M38 180H312 M46 226V20\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<text x=\"319\" y=\"185\" fill=\"var(--text)\">x</text><text x=\"39\" y=\"16\" fill=\"var(--text)\">y</text>\n<path d=\"M46 40L296 240\" stroke=\"var(--blue-5)\" stroke-width=\"3\"/>\n<path d=\"M46 220L296 120\" stroke=\"var(--orange-5)\" stroke-width=\"3\"/>\n<text x=\"59\" y=\"43\" fill=\"var(--blue-5)\">y = 7 − 2x</text>\n<text x=\"225\" y=\"107\" fill=\"var(--orange-5)\">y = x − 2</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9534,
+      "raw" : "html(on: \"solution\", id: \"graph\", text: \"\"\"\n<svg id=\"plot\" viewBox=\"0 0 350 250\" width=\"100%\" aria-label=\"Graph of the two equations\">\n<path d=\"M38 180H312 M46 226V20\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<text x=\"319\" y=\"185\" fill=\"var(--text)\">x</text><text x=\"39\" y=\"16\" fill=\"var(--text)\">y</text>\n<path d=\"M46 40L296 240\" stroke=\"var(--blue-5)\" stroke-width=\"3\"/>\n<path d=\"M46 220L296 120\" stroke=\"var(--orange-5)\" stroke-width=\"3\"/>\n<text x=\"59\" y=\"43\" fill=\"var(--blue-5)\">y = 7 − 2x</text>\n<text x=\"225\" y=\"107\" fill=\"var(--orange-5)\">y = x − 2</text>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9581,
+      "raw" : "html(on: \"solution\", id: \"graph\", text: \"\"\"\n<svg id=\"plot\" viewBox=\"0 0 350 250\" width=\"100%\" aria-label=\"Graph of the two equations\">\n<path d=\"M38 180H312 M46 226V20\" fill=\"none\" stroke=\"var(--secondary)\"/>\n<text x=\"319\" y=\"185\" fill=\"var(--text)\">x</text><text x=\"39\" y=\"16\" fill=\"var(--text)\">y</text>\n<path d=\"M46 40L296 240\" stroke=\"var(--blue-5)\" stroke-width=\"3\"/>\n<path d=\"M46 220L296 120\" stroke=\"var(--orange-5)\" stroke-width=\"3\"/>\n<text x=\"59\" y=\"43\" fill=\"var(--blue-5)\">y = 7 − 2x</text>\n<text x=\"225\" y=\"107\" fill=\"var(--orange-5)\">y = x − 2</text>\n</svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 9952,
+      "raw" : "say(\"They meet at three, one. That’s the only point that satisfies both equations.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 10205,
+      "raw" : "add(to: \"solution.graph:#plot\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 10824,
+      "raw" : "add(to: \"solution.graph:#plot\", text: \"\"\"\n<path d=\"M46 160H196V180\" fill=\"none\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 11257,
+      "raw" : "add(to: \"solution.graph:#plot\", text: \"\"\"\n<path d=\"M46 160H196V180\" fill=\"none\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\"/>\n<circle cx=\"196\" cy=\"160\" r=\"5\" fill=\"var(--text)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 12575,
+      "raw" : "add(to: \"solution.graph:#plot\", text: \"\"\"\n<path d=\"M46 160H196V180\" fill=\"none\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\"/>\n<circle cx=\"196\" cy=\"160\" r=\"5\" fill=\"var(--text)\"/>\n<g fill=\"var(--text)\"><text x=\"204\" y=\"153\">(3, 1)</text><text x=\"190\" y=\"198\">3</text><text x=\"30\" y=\"165\">1</text><text x=\"30\" y=\"198\">0</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 12658,
+      "raw" : "add(to: \"solution.graph:#plot\", text: \"\"\"\n<path d=\"M46 160H196V180\" fill=\"none\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\"/>\n<circle cx=\"196\" cy=\"160\" r=\"5\" fill=\"var(--text)\"/>\n<g fill=\"var(--text)\"><text x=\"204\" y=\"153\">(3, 1)</text><text x=\"190\" y=\"198\">3</text><text x=\"30\" y=\"165\">1</text><text x=\"30\" y=\"198\">0</text></g>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12751,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3056,
+  "firstTextMS" : 2398,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9173,
+      "outputTokens" : 522,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-25-canvas-look",
+  "task" : "33",
+  "totalMS" : 12809,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9173,
+    "outputTokens" : 522,
+    "reasoningTokens" : 0
+  }
+}

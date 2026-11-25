@@ -1,0 +1,2430 @@
+{
+  "current": {
+    "runName": "2026-11-25-canvas-look",
+    "all": {
+      "answers": 22,
+      "errors": 0,
+      "totalCanvases": 23,
+      "canvasesWithAccent": 5,
+      "accentCounts": {
+        "teal": 4,
+        "blue": 1
+      },
+      "hueCounts": {
+        "amber": 2,
+        "blue": 9,
+        "orange": 6,
+        "teal": 4,
+        "green": 3
+      },
+      "shadeCounts": {
+        "amber-2": 1,
+        "blue-2": 3,
+        "blue-4": 2,
+        "orange-4": 2,
+        "teal-4": 1,
+        "blue-3": 2,
+        "blue-5": 2,
+        "orange-5": 1,
+        "green-2": 3,
+        "teal-5": 1
+      },
+      "glowAnswers": 0,
+      "animClassAnswers": 0,
+      "totalIssues": 0,
+      "answersWithIssues": 0,
+      "issueDetails": [],
+      "answersWithRawColors": 0,
+      "rawColorHits": [],
+      "answersWithMotionViolations": 0,
+      "motionHits": [],
+      "medianFirstSpokenMS": 2516,
+      "maxFirstSpokenMS": 22266,
+      "medianFirstTextMS": 2469,
+      "medianFirstStatementMS": 3295,
+      "medianTotalMS": 13809
+    },
+    "byFormat": {
+      "html+skill": {
+        "answers": 11,
+        "errors": 0,
+        "totalCanvases": 12,
+        "canvasesWithAccent": 4,
+        "accentCounts": {
+          "teal": 4
+        },
+        "hueCounts": {
+          "orange": 3,
+          "teal": 3,
+          "green": 1,
+          "blue": 3,
+          "amber": 1
+        },
+        "shadeCounts": {
+          "teal-4": 1,
+          "green-2": 1
+        },
+        "glowAnswers": 0,
+        "animClassAnswers": 0,
+        "totalIssues": 0,
+        "answersWithIssues": 0,
+        "issueDetails": [],
+        "answersWithRawColors": 0,
+        "rawColorHits": [],
+        "answersWithMotionViolations": 0,
+        "motionHits": [],
+        "medianFirstSpokenMS": 5156,
+        "maxFirstSpokenMS": 22266,
+        "medianFirstTextMS": 5156,
+        "medianFirstStatementMS": 5542,
+        "medianTotalMS": 16477
+      },
+      "html": {
+        "answers": 11,
+        "errors": 0,
+        "totalCanvases": 11,
+        "canvasesWithAccent": 1,
+        "accentCounts": {
+          "blue": 1
+        },
+        "hueCounts": {
+          "amber": 1,
+          "blue": 6,
+          "orange": 3,
+          "green": 2,
+          "teal": 1
+        },
+        "shadeCounts": {
+          "amber-2": 1,
+          "blue-2": 3,
+          "blue-4": 2,
+          "orange-4": 2,
+          "blue-3": 2,
+          "blue-5": 2,
+          "orange-5": 1,
+          "green-2": 2,
+          "teal-5": 1
+        },
+        "glowAnswers": 0,
+        "animClassAnswers": 0,
+        "totalIssues": 0,
+        "answersWithIssues": 0,
+        "issueDetails": [],
+        "answersWithRawColors": 0,
+        "rawColorHits": [],
+        "answersWithMotionViolations": 0,
+        "motionHits": [],
+        "medianFirstSpokenMS": 2399,
+        "maxFirstSpokenMS": 7290,
+        "medianFirstTextMS": 2378,
+        "medianFirstStatementMS": 3115,
+        "medianTotalMS": 13223
+      }
+    },
+    "rows": [
+      {
+        "file": "19-html+skill-1.json",
+        "task": "19",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 9,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 22266,
+        "firstTextMS": 22184,
+        "firstStatementMS": 23203,
+        "totalMS": 34245
+      },
+      {
+        "file": "19-html-1.json",
+        "task": "19",
+        "format": "html",
+        "error": null,
+        "stmts": 10,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "amber",
+          "blue"
+        ],
+        "shadeVars": [
+          "amber-2",
+          "blue-2"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 7290,
+        "firstTextMS": 7203,
+        "firstStatementMS": 8281,
+        "totalMS": 24167
+      },
+      {
+        "file": "21-html+skill-1.json",
+        "task": "21",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [
+          "orange",
+          "teal"
+        ],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 3086,
+        "firstTextMS": 3085,
+        "firstStatementMS": 3532,
+        "totalMS": 7560
+      },
+      {
+        "file": "21-html-1.json",
+        "task": "21",
+        "format": "html",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue",
+          "orange"
+        ],
+        "shadeVars": [
+          "blue-4",
+          "blue-2",
+          "orange-4"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2080,
+        "firstTextMS": 2062,
+        "firstStatementMS": 2603,
+        "totalMS": 8873
+      },
+      {
+        "file": "26-html+skill-1.json",
+        "task": "26",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 9,
+        "canvases": 1,
+        "accents": [
+          "teal"
+        ],
+        "hueVars": [
+          "teal"
+        ],
+        "shadeVars": [
+          "teal-4"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 6225,
+        "firstTextMS": 6176,
+        "firstStatementMS": 7001,
+        "totalMS": 17497
+      },
+      {
+        "file": "26-html-1.json",
+        "task": "26",
+        "format": "html",
+        "error": null,
+        "stmts": 14,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue"
+        ],
+        "shadeVars": [
+          "blue-4",
+          "blue-3",
+          "blue-2"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2483,
+        "firstTextMS": 2482,
+        "firstStatementMS": 3324,
+        "totalMS": 20881
+      },
+      {
+        "file": "33-html+skill-1.json",
+        "task": "33",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 8,
+        "canvases": 2,
+        "accents": [
+          null,
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2091,
+        "firstTextMS": 2086,
+        "firstStatementMS": 3230,
+        "totalMS": 8232
+      },
+      {
+        "file": "33-html-1.json",
+        "task": "33",
+        "format": "html",
+        "error": null,
+        "stmts": 9,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue",
+          "orange"
+        ],
+        "shadeVars": [
+          "blue-5",
+          "orange-5"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2399,
+        "firstTextMS": 2398,
+        "firstStatementMS": 3056,
+        "totalMS": 12809
+      },
+      {
+        "file": "51-html+skill-1.json",
+        "task": "51",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 11,
+        "canvases": 1,
+        "accents": [
+          "teal"
+        ],
+        "hueVars": [
+          "green"
+        ],
+        "shadeVars": [
+          "green-2"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 5594,
+        "firstTextMS": 5589,
+        "firstStatementMS": 6221,
+        "totalMS": 16477
+      },
+      {
+        "file": "51-html-1.json",
+        "task": "51",
+        "format": "html",
+        "error": null,
+        "stmts": 13,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "green"
+        ],
+        "shadeVars": [
+          "green-2"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2139,
+        "firstTextMS": 2138,
+        "firstStatementMS": 3265,
+        "totalMS": 13223
+      },
+      {
+        "file": "52-html+skill-1.json",
+        "task": "52",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 4520,
+        "firstTextMS": 4519,
+        "firstStatementMS": 4875,
+        "totalMS": 12583
+      },
+      {
+        "file": "52-html-1.json",
+        "task": "52",
+        "format": "html",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "green"
+        ],
+        "shadeVars": [
+          "green-2"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2061,
+        "firstTextMS": 2058,
+        "firstStatementMS": 2588,
+        "totalMS": 8873
+      },
+      {
+        "file": "53-html+skill-1.json",
+        "task": "53",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2261,
+        "firstTextMS": 2260,
+        "firstStatementMS": 2741,
+        "totalMS": 7048
+      },
+      {
+        "file": "53-html-1.json",
+        "task": "53",
+        "format": "html",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 1729,
+        "firstTextMS": 1728,
+        "firstStatementMS": 2207,
+        "totalMS": 6569
+      },
+      {
+        "file": "54-html+skill-1.json",
+        "task": "54",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 27,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [
+          "blue",
+          "orange"
+        ],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 5156,
+        "firstTextMS": 5156,
+        "firstStatementMS": 5542,
+        "totalMS": 19379
+      },
+      {
+        "file": "54-html-1.json",
+        "task": "54",
+        "format": "html",
+        "error": null,
+        "stmts": 27,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 1660,
+        "firstTextMS": 1559,
+        "firstStatementMS": 2130,
+        "totalMS": 16470
+      },
+      {
+        "file": "55-html+skill-1.json",
+        "task": "55",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2183,
+        "firstTextMS": 2182,
+        "firstStatementMS": 2902,
+        "totalMS": 7753
+      },
+      {
+        "file": "55-html-1.json",
+        "task": "55",
+        "format": "html",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2652,
+        "firstTextMS": 2587,
+        "firstStatementMS": 3115,
+        "totalMS": 8304
+      },
+      {
+        "file": "56-html+skill-1.json",
+        "task": "56",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 12,
+        "canvases": 1,
+        "accents": [
+          "teal"
+        ],
+        "hueVars": [
+          "amber",
+          "blue"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 7995,
+        "firstTextMS": 7995,
+        "firstStatementMS": 8710,
+        "totalMS": 18135
+      },
+      {
+        "file": "56-html-1.json",
+        "task": "56",
+        "format": "html",
+        "error": null,
+        "stmts": 11,
+        "canvases": 1,
+        "accents": [
+          "blue"
+        ],
+        "hueVars": [
+          "orange",
+          "blue"
+        ],
+        "shadeVars": [
+          "orange-4",
+          "blue-3"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2447,
+        "firstTextMS": 2378,
+        "firstStatementMS": 3336,
+        "totalMS": 14395
+      },
+      {
+        "file": "57-html+skill-1.json",
+        "task": "57",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 15,
+        "canvases": 1,
+        "accents": [
+          "teal"
+        ],
+        "hueVars": [
+          "blue",
+          "orange",
+          "teal"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 6632,
+        "firstTextMS": 6548,
+        "firstStatementMS": 7178,
+        "totalMS": 19743
+      },
+      {
+        "file": "57-html-1.json",
+        "task": "57",
+        "format": "html",
+        "error": null,
+        "stmts": 9,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue",
+          "teal"
+        ],
+        "shadeVars": [
+          "blue-5",
+          "teal-5"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2549,
+        "firstTextMS": 2456,
+        "firstStatementMS": 3132,
+        "totalMS": 18917
+      }
+    ]
+  },
+  "current_51_57": {
+    "runName": "2026-11-25-canvas-look",
+    "all": {
+      "answers": 14,
+      "errors": 0,
+      "totalCanvases": 14,
+      "canvasesWithAccent": 4,
+      "accentCounts": {
+        "teal": 3,
+        "blue": 1
+      },
+      "hueCounts": {
+        "green": 3,
+        "blue": 5,
+        "orange": 3,
+        "amber": 1,
+        "teal": 2
+      },
+      "shadeCounts": {
+        "green-2": 3,
+        "orange-4": 1,
+        "blue-3": 1,
+        "blue-5": 1,
+        "teal-5": 1
+      },
+      "glowAnswers": 0,
+      "animClassAnswers": 0,
+      "totalIssues": 0,
+      "answersWithIssues": 0,
+      "issueDetails": [],
+      "answersWithRawColors": 0,
+      "rawColorHits": [],
+      "answersWithMotionViolations": 0,
+      "motionHits": [],
+      "medianFirstSpokenMS": 2498,
+      "maxFirstSpokenMS": 7995,
+      "medianFirstTextMS": 2417,
+      "medianFirstStatementMS": 3199,
+      "medianTotalMS": 13809
+    },
+    "byFormat": {
+      "html+skill": {
+        "answers": 7,
+        "errors": 0,
+        "totalCanvases": 7,
+        "canvasesWithAccent": 3,
+        "accentCounts": {
+          "teal": 3
+        },
+        "hueCounts": {
+          "green": 1,
+          "blue": 3,
+          "orange": 2,
+          "amber": 1,
+          "teal": 1
+        },
+        "shadeCounts": {
+          "green-2": 1
+        },
+        "glowAnswers": 0,
+        "animClassAnswers": 0,
+        "totalIssues": 0,
+        "answersWithIssues": 0,
+        "issueDetails": [],
+        "answersWithRawColors": 0,
+        "rawColorHits": [],
+        "answersWithMotionViolations": 0,
+        "motionHits": [],
+        "medianFirstSpokenMS": 5156,
+        "maxFirstSpokenMS": 7995,
+        "medianFirstTextMS": 5156,
+        "medianFirstStatementMS": 5542,
+        "medianTotalMS": 16477
+      },
+      "html": {
+        "answers": 7,
+        "errors": 0,
+        "totalCanvases": 7,
+        "canvasesWithAccent": 1,
+        "accentCounts": {
+          "blue": 1
+        },
+        "hueCounts": {
+          "green": 2,
+          "orange": 1,
+          "blue": 2,
+          "teal": 1
+        },
+        "shadeCounts": {
+          "green-2": 2,
+          "orange-4": 1,
+          "blue-3": 1,
+          "blue-5": 1,
+          "teal-5": 1
+        },
+        "glowAnswers": 0,
+        "animClassAnswers": 0,
+        "totalIssues": 0,
+        "answersWithIssues": 0,
+        "issueDetails": [],
+        "answersWithRawColors": 0,
+        "rawColorHits": [],
+        "answersWithMotionViolations": 0,
+        "motionHits": [],
+        "medianFirstSpokenMS": 2139,
+        "maxFirstSpokenMS": 2652,
+        "medianFirstTextMS": 2138,
+        "medianFirstStatementMS": 3115,
+        "medianTotalMS": 13223
+      }
+    },
+    "rows": [
+      {
+        "file": "51-html+skill-1.json",
+        "task": "51",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 11,
+        "canvases": 1,
+        "accents": [
+          "teal"
+        ],
+        "hueVars": [
+          "green"
+        ],
+        "shadeVars": [
+          "green-2"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 5594,
+        "firstTextMS": 5589,
+        "firstStatementMS": 6221,
+        "totalMS": 16477
+      },
+      {
+        "file": "51-html-1.json",
+        "task": "51",
+        "format": "html",
+        "error": null,
+        "stmts": 13,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "green"
+        ],
+        "shadeVars": [
+          "green-2"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2139,
+        "firstTextMS": 2138,
+        "firstStatementMS": 3265,
+        "totalMS": 13223
+      },
+      {
+        "file": "52-html+skill-1.json",
+        "task": "52",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 4520,
+        "firstTextMS": 4519,
+        "firstStatementMS": 4875,
+        "totalMS": 12583
+      },
+      {
+        "file": "52-html-1.json",
+        "task": "52",
+        "format": "html",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "green"
+        ],
+        "shadeVars": [
+          "green-2"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2061,
+        "firstTextMS": 2058,
+        "firstStatementMS": 2588,
+        "totalMS": 8873
+      },
+      {
+        "file": "53-html+skill-1.json",
+        "task": "53",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2261,
+        "firstTextMS": 2260,
+        "firstStatementMS": 2741,
+        "totalMS": 7048
+      },
+      {
+        "file": "53-html-1.json",
+        "task": "53",
+        "format": "html",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 1729,
+        "firstTextMS": 1728,
+        "firstStatementMS": 2207,
+        "totalMS": 6569
+      },
+      {
+        "file": "54-html+skill-1.json",
+        "task": "54",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 27,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [
+          "blue",
+          "orange"
+        ],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 5156,
+        "firstTextMS": 5156,
+        "firstStatementMS": 5542,
+        "totalMS": 19379
+      },
+      {
+        "file": "54-html-1.json",
+        "task": "54",
+        "format": "html",
+        "error": null,
+        "stmts": 27,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 1660,
+        "firstTextMS": 1559,
+        "firstStatementMS": 2130,
+        "totalMS": 16470
+      },
+      {
+        "file": "55-html+skill-1.json",
+        "task": "55",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2183,
+        "firstTextMS": 2182,
+        "firstStatementMS": 2902,
+        "totalMS": 7753
+      },
+      {
+        "file": "55-html-1.json",
+        "task": "55",
+        "format": "html",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2652,
+        "firstTextMS": 2587,
+        "firstStatementMS": 3115,
+        "totalMS": 8304
+      },
+      {
+        "file": "56-html+skill-1.json",
+        "task": "56",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 12,
+        "canvases": 1,
+        "accents": [
+          "teal"
+        ],
+        "hueVars": [
+          "amber",
+          "blue"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 7995,
+        "firstTextMS": 7995,
+        "firstStatementMS": 8710,
+        "totalMS": 18135
+      },
+      {
+        "file": "56-html-1.json",
+        "task": "56",
+        "format": "html",
+        "error": null,
+        "stmts": 11,
+        "canvases": 1,
+        "accents": [
+          "blue"
+        ],
+        "hueVars": [
+          "orange",
+          "blue"
+        ],
+        "shadeVars": [
+          "orange-4",
+          "blue-3"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2447,
+        "firstTextMS": 2378,
+        "firstStatementMS": 3336,
+        "totalMS": 14395
+      },
+      {
+        "file": "57-html+skill-1.json",
+        "task": "57",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 15,
+        "canvases": 1,
+        "accents": [
+          "teal"
+        ],
+        "hueVars": [
+          "blue",
+          "orange",
+          "teal"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 6632,
+        "firstTextMS": 6548,
+        "firstStatementMS": 7178,
+        "totalMS": 19743
+      },
+      {
+        "file": "57-html-1.json",
+        "task": "57",
+        "format": "html",
+        "error": null,
+        "stmts": 9,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue",
+          "teal"
+        ],
+        "shadeVars": [
+          "blue-5",
+          "teal-5"
+        ],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2549,
+        "firstTextMS": 2456,
+        "firstStatementMS": 3132,
+        "totalMS": 18917
+      }
+    ]
+  },
+  "p6_overlap": {
+    "runName": "2026-11-24-p6-all51-html-skill-vs-noskill",
+    "all": {
+      "answers": 10,
+      "errors": 0,
+      "totalCanvases": 10,
+      "canvasesWithAccent": 0,
+      "accentCounts": {},
+      "hueCounts": {
+        "blue": 3,
+        "pink": 1,
+        "violet": 2,
+        "teal": 2
+      },
+      "shadeCounts": {},
+      "glowAnswers": 0,
+      "animClassAnswers": 0,
+      "totalIssues": 0,
+      "answersWithIssues": 0,
+      "issueDetails": [],
+      "answersWithRawColors": 0,
+      "rawColorHits": [],
+      "answersWithMotionViolations": 0,
+      "motionHits": [],
+      "medianFirstSpokenMS": 5003,
+      "maxFirstSpokenMS": 10677,
+      "medianFirstTextMS": 5002,
+      "medianFirstStatementMS": 5625,
+      "medianTotalMS": 15241
+    },
+    "byFormat": {
+      "html+skill": {
+        "answers": 5,
+        "errors": 0,
+        "totalCanvases": 5,
+        "canvasesWithAccent": 0,
+        "accentCounts": {},
+        "hueCounts": {
+          "blue": 1,
+          "pink": 1,
+          "violet": 1
+        },
+        "shadeCounts": {},
+        "glowAnswers": 0,
+        "animClassAnswers": 0,
+        "totalIssues": 0,
+        "answersWithIssues": 0,
+        "issueDetails": [],
+        "answersWithRawColors": 0,
+        "rawColorHits": [],
+        "answersWithMotionViolations": 0,
+        "motionHits": [],
+        "medianFirstSpokenMS": 5748,
+        "maxFirstSpokenMS": 10677,
+        "medianFirstTextMS": 5747,
+        "medianFirstStatementMS": 6307,
+        "medianTotalMS": 16495
+      },
+      "html": {
+        "answers": 5,
+        "errors": 0,
+        "totalCanvases": 5,
+        "canvasesWithAccent": 0,
+        "accentCounts": {},
+        "hueCounts": {
+          "blue": 2,
+          "teal": 2,
+          "violet": 1
+        },
+        "shadeCounts": {},
+        "glowAnswers": 0,
+        "animClassAnswers": 0,
+        "totalIssues": 0,
+        "answersWithIssues": 0,
+        "issueDetails": [],
+        "answersWithRawColors": 0,
+        "rawColorHits": [],
+        "answersWithMotionViolations": 0,
+        "motionHits": [],
+        "medianFirstSpokenMS": 2997,
+        "maxFirstSpokenMS": 6650,
+        "medianFirstTextMS": 2996,
+        "medianFirstStatementMS": 3424,
+        "medianTotalMS": 13987
+      }
+    },
+    "rows": [
+      {
+        "file": "19-html+skill-1.json",
+        "task": "19",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 2,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 10677,
+        "firstTextMS": 10677,
+        "firstStatementMS": 11047,
+        "totalMS": 23263
+      },
+      {
+        "file": "19-html-1.json",
+        "task": "19",
+        "format": "html",
+        "error": null,
+        "stmts": 8,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 6650,
+        "firstTextMS": 6650,
+        "firstStatementMS": 7529,
+        "totalMS": 19135
+      },
+      {
+        "file": "21-html+skill-1.json",
+        "task": "21",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 9,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2570,
+        "firstTextMS": 2531,
+        "firstStatementMS": 3101,
+        "totalMS": 7813
+      },
+      {
+        "file": "21-html-1.json",
+        "task": "21",
+        "format": "html",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2997,
+        "firstTextMS": 2996,
+        "firstStatementMS": 3424,
+        "totalMS": 10858
+      },
+      {
+        "file": "26-html+skill-1.json",
+        "task": "26",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 9,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue",
+          "pink",
+          "violet"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 5579,
+        "firstTextMS": 5578,
+        "firstStatementMS": 6283,
+        "totalMS": 16495
+      },
+      {
+        "file": "26-html-1.json",
+        "task": "26",
+        "format": "html",
+        "error": null,
+        "stmts": 9,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue",
+          "teal",
+          "violet"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 1901,
+        "firstTextMS": 1900,
+        "firstStatementMS": 2749,
+        "totalMS": 13987
+      },
+      {
+        "file": "33-html+skill-1.json",
+        "task": "33",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 5748,
+        "firstTextMS": 5747,
+        "firstStatementMS": 6451,
+        "totalMS": 10881
+      },
+      {
+        "file": "33-html-1.json",
+        "task": "33",
+        "format": "html",
+        "error": null,
+        "stmts": 8,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue",
+          "teal"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 4426,
+        "firstTextMS": 4425,
+        "firstStatementMS": 4967,
+        "totalMS": 17567
+      },
+      {
+        "file": "51-html+skill-1.json",
+        "task": "51",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 13,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 5974,
+        "firstTextMS": 5973,
+        "firstStatementMS": 6307,
+        "totalMS": 18619
+      },
+      {
+        "file": "51-html-1.json",
+        "task": "51",
+        "format": "html",
+        "error": null,
+        "stmts": 11,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2186,
+        "firstTextMS": 2180,
+        "firstStatementMS": 3029,
+        "totalMS": 13865
+      }
+    ]
+  },
+  "p6_51_57": {
+    "runName": "2026-11-24-p6-all51-html-skill-vs-noskill",
+    "all": {
+      "answers": 2,
+      "errors": 0,
+      "totalCanvases": 2,
+      "canvasesWithAccent": 0,
+      "accentCounts": {},
+      "hueCounts": {},
+      "shadeCounts": {},
+      "glowAnswers": 0,
+      "animClassAnswers": 0,
+      "totalIssues": 0,
+      "answersWithIssues": 0,
+      "issueDetails": [],
+      "answersWithRawColors": 0,
+      "rawColorHits": [],
+      "answersWithMotionViolations": 0,
+      "motionHits": [],
+      "medianFirstSpokenMS": 4080,
+      "maxFirstSpokenMS": 5974,
+      "medianFirstTextMS": 4077,
+      "medianFirstStatementMS": 4668,
+      "medianTotalMS": 16242
+    },
+    "byFormat": {
+      "html+skill": {
+        "answers": 1,
+        "errors": 0,
+        "totalCanvases": 1,
+        "canvasesWithAccent": 0,
+        "accentCounts": {},
+        "hueCounts": {},
+        "shadeCounts": {},
+        "glowAnswers": 0,
+        "animClassAnswers": 0,
+        "totalIssues": 0,
+        "answersWithIssues": 0,
+        "issueDetails": [],
+        "answersWithRawColors": 0,
+        "rawColorHits": [],
+        "answersWithMotionViolations": 0,
+        "motionHits": [],
+        "medianFirstSpokenMS": 5974,
+        "maxFirstSpokenMS": 5974,
+        "medianFirstTextMS": 5973,
+        "medianFirstStatementMS": 6307,
+        "medianTotalMS": 18619
+      },
+      "html": {
+        "answers": 1,
+        "errors": 0,
+        "totalCanvases": 1,
+        "canvasesWithAccent": 0,
+        "accentCounts": {},
+        "hueCounts": {},
+        "shadeCounts": {},
+        "glowAnswers": 0,
+        "animClassAnswers": 0,
+        "totalIssues": 0,
+        "answersWithIssues": 0,
+        "issueDetails": [],
+        "answersWithRawColors": 0,
+        "rawColorHits": [],
+        "answersWithMotionViolations": 0,
+        "motionHits": [],
+        "medianFirstSpokenMS": 2186,
+        "maxFirstSpokenMS": 2186,
+        "medianFirstTextMS": 2180,
+        "medianFirstStatementMS": 3029,
+        "medianTotalMS": 13865
+      }
+    },
+    "rows": [
+      {
+        "file": "51-html+skill-1.json",
+        "task": "51",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 13,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 5974,
+        "firstTextMS": 5973,
+        "firstStatementMS": 6307,
+        "totalMS": 18619
+      },
+      {
+        "file": "51-html-1.json",
+        "task": "51",
+        "format": "html",
+        "error": null,
+        "stmts": 11,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2186,
+        "firstTextMS": 2180,
+        "firstStatementMS": 3029,
+        "totalMS": 13865
+      }
+    ]
+  },
+  "p6b_51_57": {
+    "runName": "2026-11-24-p6b-animation-skill-vs-noskill",
+    "all": {
+      "answers": 24,
+      "errors": 0,
+      "totalCanvases": 24,
+      "canvasesWithAccent": 0,
+      "accentCounts": {},
+      "hueCounts": {
+        "blue": 9,
+        "pink": 4,
+        "teal": 1,
+        "violet": 1
+      },
+      "shadeCounts": {},
+      "glowAnswers": 0,
+      "animClassAnswers": 0,
+      "totalIssues": 0,
+      "answersWithIssues": 0,
+      "issueDetails": [],
+      "answersWithRawColors": 0,
+      "rawColorHits": [],
+      "answersWithMotionViolations": 0,
+      "motionHits": [],
+      "medianFirstSpokenMS": 3711,
+      "maxFirstSpokenMS": 8424,
+      "medianFirstTextMS": 3687,
+      "medianFirstStatementMS": 4215,
+      "medianTotalMS": 15004
+    },
+    "byFormat": {
+      "html+skill": {
+        "answers": 12,
+        "errors": 0,
+        "totalCanvases": 12,
+        "canvasesWithAccent": 0,
+        "accentCounts": {},
+        "hueCounts": {
+          "blue": 5,
+          "pink": 4
+        },
+        "shadeCounts": {},
+        "glowAnswers": 0,
+        "animClassAnswers": 0,
+        "totalIssues": 0,
+        "answersWithIssues": 0,
+        "issueDetails": [],
+        "answersWithRawColors": 0,
+        "rawColorHits": [],
+        "answersWithMotionViolations": 0,
+        "motionHits": [],
+        "medianFirstSpokenMS": 5438,
+        "maxFirstSpokenMS": 8424,
+        "medianFirstTextMS": 5437,
+        "medianFirstStatementMS": 5894,
+        "medianTotalMS": 16210
+      },
+      "html": {
+        "answers": 12,
+        "errors": 0,
+        "totalCanvases": 12,
+        "canvasesWithAccent": 0,
+        "accentCounts": {},
+        "hueCounts": {
+          "blue": 4,
+          "teal": 1,
+          "violet": 1
+        },
+        "shadeCounts": {},
+        "glowAnswers": 0,
+        "animClassAnswers": 0,
+        "totalIssues": 0,
+        "answersWithIssues": 0,
+        "issueDetails": [],
+        "answersWithRawColors": 0,
+        "rawColorHits": [],
+        "answersWithMotionViolations": 0,
+        "motionHits": [],
+        "medianFirstSpokenMS": 2229,
+        "maxFirstSpokenMS": 5113,
+        "medianFirstTextMS": 2228,
+        "medianFirstStatementMS": 2795,
+        "medianTotalMS": 13661
+      }
+    },
+    "rows": [
+      {
+        "file": "52-html+skill-1.json",
+        "task": "52",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 9,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 5357,
+        "firstTextMS": 5356,
+        "firstStatementMS": 5762,
+        "totalMS": 14441
+      },
+      {
+        "file": "52-html+skill-2.json",
+        "task": "52",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 9,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 4634,
+        "firstTextMS": 4628,
+        "firstStatementMS": 5103,
+        "totalMS": 13885
+      },
+      {
+        "file": "52-html-1.json",
+        "task": "52",
+        "format": "html",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 4009,
+        "firstTextMS": 3985,
+        "firstStatementMS": 4446,
+        "totalMS": 11755
+      },
+      {
+        "file": "52-html-2.json",
+        "task": "52",
+        "format": "html",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 3530,
+        "firstTextMS": 3530,
+        "firstStatementMS": 4018,
+        "totalMS": 10698
+      },
+      {
+        "file": "53-html+skill-1.json",
+        "task": "53",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2157,
+        "firstTextMS": 2133,
+        "firstStatementMS": 2834,
+        "totalMS": 7616
+      },
+      {
+        "file": "53-html+skill-2.json",
+        "task": "53",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 9,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2586,
+        "firstTextMS": 2586,
+        "firstStatementMS": 3035,
+        "totalMS": 7592
+      },
+      {
+        "file": "53-html-1.json",
+        "task": "53",
+        "format": "html",
+        "error": null,
+        "stmts": 9,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2206,
+        "firstTextMS": 2205,
+        "firstStatementMS": 2568,
+        "totalMS": 7602
+      },
+      {
+        "file": "53-html-2.json",
+        "task": "53",
+        "format": "html",
+        "error": null,
+        "stmts": 9,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 1975,
+        "firstTextMS": 1974,
+        "firstStatementMS": 2469,
+        "totalMS": 7187
+      },
+      {
+        "file": "54-html+skill-1.json",
+        "task": "54",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 29,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 5629,
+        "firstTextMS": 5623,
+        "firstStatementMS": 6026,
+        "totalMS": 21569
+      },
+      {
+        "file": "54-html+skill-2.json",
+        "task": "54",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 24,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [
+          "blue",
+          "pink"
+        ],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 5769,
+        "firstTextMS": 5764,
+        "firstStatementMS": 6072,
+        "totalMS": 21024
+      },
+      {
+        "file": "54-html-1.json",
+        "task": "54",
+        "format": "html",
+        "error": null,
+        "stmts": 15,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 1897,
+        "firstTextMS": 1896,
+        "firstStatementMS": 2511,
+        "totalMS": 17977
+      },
+      {
+        "file": "54-html-2.json",
+        "task": "54",
+        "format": "html",
+        "error": null,
+        "stmts": 15,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 4621,
+        "firstTextMS": 4597,
+        "firstStatementMS": 5100,
+        "totalMS": 20473
+      },
+      {
+        "file": "55-html+skill-1.json",
+        "task": "55",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2940,
+        "firstTextMS": 2939,
+        "firstStatementMS": 3340,
+        "totalMS": 8357
+      },
+      {
+        "file": "55-html+skill-2.json",
+        "task": "55",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 6,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2026,
+        "firstTextMS": 2025,
+        "firstStatementMS": 2450,
+        "totalMS": 7148
+      },
+      {
+        "file": "55-html-1.json",
+        "task": "55",
+        "format": "html",
+        "error": null,
+        "stmts": 6,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 1727,
+        "firstTextMS": 1718,
+        "firstStatementMS": 2212,
+        "totalMS": 7071
+      },
+      {
+        "file": "55-html-2.json",
+        "task": "55",
+        "format": "html",
+        "error": null,
+        "stmts": 7,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 2252,
+        "firstTextMS": 2251,
+        "firstStatementMS": 2731,
+        "totalMS": 8342
+      },
+      {
+        "file": "56-html+skill-1.json",
+        "task": "56",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 11,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "pink",
+          "blue"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 5518,
+        "firstTextMS": 5517,
+        "firstStatementMS": 7181,
+        "totalMS": 17979
+      },
+      {
+        "file": "56-html+skill-2.json",
+        "task": "56",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 11,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 8424,
+        "firstTextMS": 8423,
+        "firstStatementMS": 8939,
+        "totalMS": 19387
+      },
+      {
+        "file": "56-html-1.json",
+        "task": "56",
+        "format": "html",
+        "error": null,
+        "stmts": 13,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 5113,
+        "firstTextMS": 5112,
+        "firstStatementMS": 5660,
+        "totalMS": 17925
+      },
+      {
+        "file": "56-html-2.json",
+        "task": "56",
+        "format": "html",
+        "error": null,
+        "stmts": 13,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 3891,
+        "firstTextMS": 3844,
+        "firstStatementMS": 4411,
+        "totalMS": 15566
+      },
+      {
+        "file": "57-html+skill-1.json",
+        "task": "57",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 16,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue",
+          "pink"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 6145,
+        "firstTextMS": 6106,
+        "firstStatementMS": 7128,
+        "totalMS": 22726
+      },
+      {
+        "file": "57-html+skill-2.json",
+        "task": "57",
+        "format": "html+skill",
+        "error": null,
+        "stmts": 15,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue",
+          "pink"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 6198,
+        "firstTextMS": 6197,
+        "firstStatementMS": 6738,
+        "totalMS": 22860
+      },
+      {
+        "file": "57-html-1.json",
+        "task": "57",
+        "format": "html",
+        "error": null,
+        "stmts": 12,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue",
+          "teal"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 1897,
+        "firstTextMS": 1740,
+        "firstStatementMS": 2379,
+        "totalMS": 16337
+      },
+      {
+        "file": "57-html-2.json",
+        "task": "57",
+        "format": "html",
+        "error": null,
+        "stmts": 12,
+        "canvases": 1,
+        "accents": [
+          null
+        ],
+        "hueVars": [
+          "blue",
+          "violet"
+        ],
+        "shadeVars": [],
+        "hueClasses": [],
+        "diagClasses": [],
+        "glowUsed": false,
+        "animClasses": [],
+        "rawColors": [],
+        "motionViolations": [],
+        "issueCount": 0,
+        "issues": [],
+        "firstSpokenMS": 1934,
+        "firstTextMS": 1903,
+        "firstStatementMS": 2858,
+        "totalMS": 19333
+      }
+    ]
+  }
+}

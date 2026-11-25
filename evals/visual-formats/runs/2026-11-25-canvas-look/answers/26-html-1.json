@@ -1,0 +1,347 @@
+{
+  "answerText" : "The 68–95–99.7 rule\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2482,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 2482,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2483,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2483,
+      "text" : "68",
+      "type" : "text"
+    },
+    {
+      "ms" : 2483,
+      "text" : "–",
+      "type" : "text"
+    },
+    {
+      "ms" : 2483,
+      "text" : "95",
+      "type" : "text"
+    },
+    {
+      "ms" : 2483,
+      "text" : "–",
+      "type" : "text"
+    },
+    {
+      "ms" : 2505,
+      "text" : "99",
+      "type" : "text"
+    },
+    {
+      "ms" : 2546,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2548,
+      "text" : "7",
+      "type" : "text"
+    },
+    {
+      "ms" : 2573,
+      "text" : " rule",
+      "type" : "text"
+    },
+    {
+      "ms" : 2574,
+      "text" : " 68–95–99.7",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2590,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2591,
+      "text" : " rule\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3324,
+      "raw" : "say(\"The peak is the average. A standard deviation measures how spread out the values are, so we can use it like a ruler to measure distance from the average.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3774,
+      "raw" : "canvas(id: \"normal\", title: \"The bell curve\", w: 480, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4040,
+      "raw" : "html(on: \"normal\", id: \"curve\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4837,
+      "raw" : "html(on: \"normal\", id: \"curve\", text: \"\"\"\n<svg viewBox=\"0 0 400 165\" role=\"img\" aria-label=\"Normal curve with standard deviation marks\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6474,
+      "raw" : "html(on: \"normal\", id: \"curve\", text: \"\"\"\n<svg viewBox=\"0 0 400 165\" role=\"img\" aria-label=\"Normal curve with standard deviation marks\">\n<defs><clipPath id=\"bell\"><path d=\"M20 130 C48 130 76 130 100 115 C123 101 139 68 150 57 C169 28 181 20 200 20 C219 20 231 28 250 57 C261 68 277 101 300 115 C324 130 352 130 380 130 Z\"/></clipPath></defs>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6850,
+      "raw" : "html(on: \"normal\", id: \"curve\", text: \"\"\"\n<svg viewBox=\"0 0 400 165\" role=\"img\" aria-label=\"Normal curve with standard deviation marks\">\n<defs><clipPath id=\"bell\"><path d=\"M20 130 C48 130 76 130 100 115 C123 101 139 68 150 57 C169 28 181 20 200 20 C219 20 231 28 250 57 C261 68 277 101 300 115 C324 130 352 130 380 130 Z\"/></clipPath></defs>\n<g id=\"bands\" clip-path=\"url(#bell)\"></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6854,
+      "raw" : "html(on: \"normal\", id: \"curve\", text: \"\"\"\n<svg viewBox=\"0 0 400 165\" role=\"img\" aria-label=\"Normal curve with standard deviation marks\">\n<defs><clipPath id=\"bell\"><path d=\"M20 130 C48 130 76 130 100 115 C123 101 139 68 150 57 C169 28 181 20 200 20 C219 20 231 28 250 57 C261 68 277 101 300 115 C324 130 352 130 380 130 Z\"/></clipPath></defs>\n<g id=\"bands\" clip-path=\"url(#bell)\"></g>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6907,
+      "raw" : "html(on: \"normal\", id: \"curve\", text: \"\"\"\n<svg viewBox=\"0 0 400 165\" role=\"img\" aria-label=\"Normal curve with standard deviation marks\">\n<defs><clipPath id=\"bell\"><path d=\"M20 130 C48 130 76 130 100 115 C123 101 139 68 150 57 C169 28 181 20 200 20 C219 20 231 28 250 57 C261 68 277 101 300 115 C324 130 352 130 380 130 Z\"/></clipPath></defs>\n<g id=\"bands\" clip-path=\"url(#bell)\"></g>\n</svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7163,
+      "raw" : "add(to: \"normal.curve:#bands\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7781,
+      "raw" : "add(to: \"normal.curve:#bands\", text: \"\"\"\n<rect id=\"wide\" x=\"50\" y=\"0\" width=\"300\" height=\"130\" fill=\"var(--fill-2)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8414,
+      "raw" : "add(to: \"normal.curve:#bands\", text: \"\"\"\n<rect id=\"wide\" x=\"50\" y=\"0\" width=\"300\" height=\"130\" fill=\"var(--fill-2)\"/>\n<rect id=\"middle\" x=\"100\" y=\"0\" width=\"200\" height=\"130\" fill=\"var(--fill-2)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 9037,
+      "raw" : "add(to: \"normal.curve:#bands\", text: \"\"\"\n<rect id=\"wide\" x=\"50\" y=\"0\" width=\"300\" height=\"130\" fill=\"var(--fill-2)\"/>\n<rect id=\"middle\" x=\"100\" y=\"0\" width=\"200\" height=\"130\" fill=\"var(--fill-2)\"/>\n<rect id=\"center\" x=\"150\" y=\"0\" width=\"100\" height=\"130\" fill=\"var(--fill-2)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10945,
+      "raw" : "add(to: \"normal.curve:#bands\", text: \"\"\"\n<rect id=\"wide\" x=\"50\" y=\"0\" width=\"300\" height=\"130\" fill=\"var(--fill-2)\"/>\n<rect id=\"middle\" x=\"100\" y=\"0\" width=\"200\" height=\"130\" fill=\"var(--fill-2)\"/>\n<rect id=\"center\" x=\"150\" y=\"0\" width=\"100\" height=\"130\" fill=\"var(--fill-2)\"/>\n<path d=\"M20 130 C48 130 76 130 100 115 C123 101 139 68 150 57 C169 28 181 20 200 20 C219 20 231 28 250 57 C261 68 277 101 300 115 C324 130 352 130 380 130\" fill=\"none\" stroke=\"var(--text)\" stroke-width=\"3\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 11466,
+      "raw" : "add(to: \"normal.curve:#bands\", text: \"\"\"\n<rect id=\"wide\" x=\"50\" y=\"0\" width=\"300\" height=\"130\" fill=\"var(--fill-2)\"/>\n<rect id=\"middle\" x=\"100\" y=\"0\" width=\"200\" height=\"130\" fill=\"var(--fill-2)\"/>\n<rect id=\"center\" x=\"150\" y=\"0\" width=\"100\" height=\"130\" fill=\"var(--fill-2)\"/>\n<path d=\"M20 130 C48 130 76 130 100 115 C123 101 139 68 150 57 C169 28 181 20 200 20 C219 20 231 28 250 57 C261 68 277 101 300 115 C324 130 352 130 380 130\" fill=\"none\" stroke=\"var(--text)\" stroke-width=\"3\"/>\n<path d=\"M200 20V130\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 11496,
+      "raw" : "add(to: \"normal.curve:#bands\", text: \"\"\"\n<rect id=\"wide\" x=\"50\" y=\"0\" width=\"300\" height=\"130\" fill=\"var(--fill-2)\"/>\n<rect id=\"middle\" x=\"100\" y=\"0\" width=\"200\" height=\"130\" fill=\"var(--fill-2)\"/>\n<rect id=\"center\" x=\"150\" y=\"0\" width=\"100\" height=\"130\" fill=\"var(--fill-2)\"/>\n<path d=\"M20 130 C48 130 76 130 100 115 C123 101 139 68 150 57 C169 28 181 20 200 20 C219 20 231 28 250 57 C261 68 277 101 300 115 C324 130 352 130 380 130\" fill=\"none\" stroke=\"var(--text)\" stroke-width=\"3\"/>\n<path d=\"M200 20V130\" stroke=\"var(--secondary)\" stroke-dasharray=\"4 4\"/>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11714,
+      "raw" : "add(to: \"normal.curve\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12411,
+      "raw" : "add(to: \"normal.curve\", text: \"\"\"\n<svg viewBox=\"0 0 400 30\" aria-label=\"From minus three to plus three standard deviations\" style=\"display:block;margin-top:-8%\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13617,
+      "raw" : "add(to: \"normal.curve\", text: \"\"\"\n<svg viewBox=\"0 0 400 30\" aria-label=\"From minus three to plus three standard deviations\" style=\"display:block;margin-top:-8%\">\n<path d=\"M20 2H380 M50 2v5 M100 2v5 M150 2v5 M200 2v5 M250 2v5 M300 2v5 M350 2v5\" stroke=\"var(--secondary)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 15975,
+      "raw" : "add(to: \"normal.curve\", text: \"\"\"\n<svg viewBox=\"0 0 400 30\" aria-label=\"From minus three to plus three standard deviations\" style=\"display:block;margin-top:-8%\">\n<path d=\"M20 2H380 M50 2v5 M100 2v5 M150 2v5 M200 2v5 M250 2v5 M300 2v5 M350 2v5\" stroke=\"var(--secondary)\"/>\n<g text-anchor=\"middle\" fill=\"var(--text)\"><text x=\"50\" y=\"24\">−3σ</text><text x=\"100\" y=\"24\">−2σ</text><text x=\"150\" y=\"24\">−1σ</text><text x=\"200\" y=\"24\">Mean</text><text x=\"250\" y=\"24\">+1σ</text><text x=\"300\" y=\"24\">+2σ</text><text x=\"350\" y=\"24\">+3σ</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16038,
+      "raw" : "add(to: \"normal.curve\", text: \"\"\"\n<svg viewBox=\"0 0 400 30\" aria-label=\"From minus three to plus three standard deviations\" style=\"display:block;margin-top:-8%\">\n<path d=\"M20 2H380 M50 2v5 M100 2v5 M150 2v5 M200 2v5 M250 2v5 M300 2v5 M350 2v5\" stroke=\"var(--secondary)\"/>\n<g text-anchor=\"middle\" fill=\"var(--text)\"><text x=\"50\" y=\"24\">−3σ</text><text x=\"100\" y=\"24\">−2σ</text><text x=\"150\" y=\"24\">−1σ</text><text x=\"200\" y=\"24\">Mean</text><text x=\"250\" y=\"24\">+1σ</text><text x=\"300\" y=\"24\">+2σ</text><text x=\"350\" y=\"24\">+3σ</text></g>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16081,
+      "raw" : "add(to: \"normal.curve\", text: \"\"\"\n<svg viewBox=\"0 0 400 30\" aria-label=\"From minus three to plus three standard deviations\" style=\"display:block;margin-top:-8%\">\n<path d=\"M20 2H380 M50 2v5 M100 2v5 M150 2v5 M200 2v5 M250 2v5 M300 2v5 M350 2v5\" stroke=\"var(--secondary)\"/>\n<g text-anchor=\"middle\" fill=\"var(--text)\"><text x=\"50\" y=\"24\">−3σ</text><text x=\"100\" y=\"24\">−2σ</text><text x=\"150\" y=\"24\">−1σ</text><text x=\"200\" y=\"24\">Mean</text><text x=\"250\" y=\"24\">+1σ</text><text x=\"300\" y=\"24\">+2σ</text><text x=\"350\" y=\"24\">+3σ</text></g>\n</svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 16561,
+      "raw" : "say(\"Go one standard deviation in either direction from the average, and you capture about 68 percent of the values.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 17064,
+      "raw" : "add(to: \"normal.curve\", text: \"<style>#center{fill:var(--blue-4)}</style>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 17532,
+      "raw" : "card(on: \"normal\", id: \"rule\", text: \"**Within ±1σ:** about 68%\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 18024,
+      "raw" : "say(\"Go two in either direction, and you capture about 95 percent total, including that middle 68 percent.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 18525,
+      "raw" : "add(to: \"normal.curve\", text: \"<style>#middle{fill:var(--blue-3)}</style>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 18923,
+      "raw" : "add(to: \"normal.rule\", text: \"**Within ±2σ:** about 95%\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 19706,
+      "raw" : "say(\"Go three in either direction, and you capture about 99.7 percent. For a normal bell curve, only about 3 in 1,000 values fall outside that range.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 20213,
+      "raw" : "add(to: \"normal.curve\", text: \"<style>#wide{fill:var(--blue-2)}</style>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 20636,
+      "raw" : "add(to: \"normal.rule\", text: \"**Within ±3σ:** about 99.7%\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 20809,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3324,
+  "firstTextMS" : 2482,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 3968,
+      "inputTokens" : 9168,
+      "outputTokens" : 919,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-25-canvas-look",
+  "task" : "26",
+  "totalMS" : 20881,
+  "usage" : {
+    "cachedInputTokens" : 3968,
+    "inputTokens" : 9168,
+    "outputTokens" : 919,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,245 @@
+{
+  "answerText" : "x = 3, y = 1\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2086,
+      "text" : "x",
+      "type" : "text"
+    },
+    {
+      "ms" : 2090,
+      "text" : " =",
+      "type" : "text"
+    },
+    {
+      "ms" : 2091,
+      "text" : "x",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2114,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2115,
+      "text" : " =",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2117,
+      "text" : "3",
+      "type" : "text"
+    },
+    {
+      "ms" : 2135,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2160,
+      "text" : " y",
+      "type" : "text"
+    },
+    {
+      "ms" : 2160,
+      "text" : " 3,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2182,
+      "text" : " =",
+      "type" : "text"
+    },
+    {
+      "ms" : 2183,
+      "text" : " y",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2208,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2208,
+      "text" : " =",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2227,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 2249,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2250,
+      "text" : " 1\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3230,
+      "raw" : "say(\"Add the equations and the y terms cancel. That leaves three x equals nine, so x is three. Put that into the second equation and y is one.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3721,
+      "raw" : "canvas(id: \"solution\", title: \"Solving by elimination\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4794,
+      "raw" : "card(on: \"solution\", id: \"work\", text: \"Add: (2x + y) + (x − y) = 7 + 2\\n\\n3x = 9 → x = 3\\n\\nSubstitute: 3 − y = 2 → y = 1\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5258,
+      "raw" : "say(\"On the graph, the first equation slopes down and the second slopes up.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5560,
+      "raw" : "canvas(id: \"graph\", title: \"Where the two lines meet\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6175,
+      "raw" : "chart(on: \"graph\", id: \"lines\", kind: \"line\", title: \"x along the bottom, y up the side\", rows: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6312,
+      "raw" : "chart(on: \"graph\", id: \"lines\", kind: \"line\", title: \"x along the bottom, y up the side\", rows: \"\"\"\nx,y = 7 − 2x,y = x − 2",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6423,
+      "raw" : "chart(on: \"graph\", id: \"lines\", kind: \"line\", title: \"x along the bottom, y up the side\", rows: \"\"\"\nx,y = 7 − 2x,y = x − 2\n0,7,-2",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6535,
+      "raw" : "chart(on: \"graph\", id: \"lines\", kind: \"line\", title: \"x along the bottom, y up the side\", rows: \"\"\"\nx,y = 7 − 2x,y = x − 2\n0,7,-2\n1,5,-1",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6671,
+      "raw" : "chart(on: \"graph\", id: \"lines\", kind: \"line\", title: \"x along the bottom, y up the side\", rows: \"\"\"\nx,y = 7 − 2x,y = x − 2\n0,7,-2\n1,5,-1\n2,3,0",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6787,
+      "raw" : "chart(on: \"graph\", id: \"lines\", kind: \"line\", title: \"x along the bottom, y up the side\", rows: \"\"\"\nx,y = 7 − 2x,y = x − 2\n0,7,-2\n1,5,-1\n2,3,0\n3,1,1",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6915,
+      "raw" : "chart(on: \"graph\", id: \"lines\", kind: \"line\", title: \"x along the bottom, y up the side\", rows: \"\"\"\nx,y = 7 − 2x,y = x − 2\n0,7,-2\n1,5,-1\n2,3,0\n3,1,1\n4,-1,2",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7083,
+      "raw" : "chart(on: \"graph\", id: \"lines\", kind: \"line\", title: \"x along the bottom, y up the side\", rows: \"\"\"\nx,y = 7 − 2x,y = x − 2\n0,7,-2\n1,5,-1\n2,3,0\n3,1,1\n4,-1,2\n5,-3,3",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7087,
+      "raw" : "chart(on: \"graph\", id: \"lines\", kind: \"line\", title: \"x along the bottom, y up the side\", rows: \"\"\"\nx,y = 7 − 2x,y = x − 2\n0,7,-2\n1,5,-1\n2,3,0\n3,1,1\n4,-1,2\n5,-3,3\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7682,
+      "raw" : "say(\"They cross at three comma one. That’s the only point that lies on both lines, so it’s the only pair that satisfies both equations.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 8043,
+      "raw" : "ring(at: \"graph.lines:3\", label: \"(3, 1)\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8225,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3230,
+  "firstTextMS" : 2086,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 9280,
+      "outputTokens" : 316,
+      "reasoningTokens" : 10
+    }
+  ],
+  "run" : "2026-11-25-canvas-look",
+  "task" : "33",
+  "totalMS" : 8232,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 9280,
+    "outputTokens" : 316,
+    "reasoningTokens" : 10
+  }
+}

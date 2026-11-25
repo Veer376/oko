@@ -1,0 +1,210 @@
+{
+  "answerText" : "The gap keeps growing.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2182,
+      "text" : "The",
+      "type" : "text"
+    },
+    {
+      "ms" : 2182,
+      "text" : " gap",
+      "type" : "text"
+    },
+    {
+      "ms" : 2183,
+      "text" : "The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2349,
+      "text" : " keeps",
+      "type" : "text"
+    },
+    {
+      "ms" : 2349,
+      "text" : " gap",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2390,
+      "text" : " growing",
+      "type" : "text"
+    },
+    {
+      "ms" : 2391,
+      "text" : " keeps",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2391,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2392,
+      "text" : " growing.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2902,
+      "raw" : "say(\"Start with a thousand dollars at five percent, and leave it alone for thirty years.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3255,
+      "raw" : "canvas(id: \"interest\", title: \"$1,000 at 5% for 30 years\", w: 520, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3732,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"Balance by year\", unit: \"$\", rows: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3901,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"Balance by year\", unit: \"$\", rows: \"\"\"\nYear,Simple interest,Compound interest",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4041,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"Balance by year\", unit: \"$\", rows: \"\"\"\nYear,Simple interest,Compound interest\n0,1000,1000",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4217,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"Balance by year\", unit: \"$\", rows: \"\"\"\nYear,Simple interest,Compound interest\n0,1000,1000\n5,1250,1276",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4374,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"Balance by year\", unit: \"$\", rows: \"\"\"\nYear,Simple interest,Compound interest\n0,1000,1000\n5,1250,1276\n10,1500,1629",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4546,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"Balance by year\", unit: \"$\", rows: \"\"\"\nYear,Simple interest,Compound interest\n0,1000,1000\n5,1250,1276\n10,1500,1629\n15,1750,2079",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4721,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"Balance by year\", unit: \"$\", rows: \"\"\"\nYear,Simple interest,Compound interest\n0,1000,1000\n5,1250,1276\n10,1500,1629\n15,1750,2079\n20,2000,2653",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4846,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"Balance by year\", unit: \"$\", rows: \"\"\"\nYear,Simple interest,Compound interest\n0,1000,1000\n5,1250,1276\n10,1500,1629\n15,1750,2079\n20,2000,2653\n25,2250,3386",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5002,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"Balance by year\", unit: \"$\", rows: \"\"\"\nYear,Simple interest,Compound interest\n0,1000,1000\n5,1250,1276\n10,1500,1629\n15,1750,2079\n20,2000,2653\n25,2250,3386\n30,2500,4322",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5043,
+      "raw" : "chart(on: \"interest\", id: \"growth\", kind: \"line\", title: \"Balance by year\", unit: \"$\", rows: \"\"\"\nYear,Simple interest,Compound interest\n0,1000,1000\n5,1250,1276\n10,1500,1629\n15,1750,2079\n20,2000,2653\n25,2250,3386\n30,2500,4322\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5510,
+      "raw" : "say(\"Simple interest adds fifty dollars every year, while compound interest also earns interest on what you’ve already earned.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6217,
+      "raw" : "card(on: \"interest\", id: \"why\", text: \"**Simple:** $50 every year\\n\\n**Compound:** 5% of the growing balance each year\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6588,
+      "raw" : "say(\"By year thirty, compounding puts you about eighteen hundred and twenty-two dollars ahead.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7206,
+      "raw" : "card(on: \"interest\", id: \"finish\", text: \"**Year 30:** $4,322 compounded vs. $2,500 simple\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7679,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2902,
+  "firstTextMS" : 2182,
+  "format" : "html+skill",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9264,
+      "outputTokens" : 266,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-25-canvas-look",
+  "task" : "55",
+  "totalMS" : 7753,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9264,
+    "outputTokens" : 266,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,367 @@
+{
+  "answerText" : "Same in, different out.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1559,
+      "text" : "Same",
+      "type" : "text"
+    },
+    {
+      "ms" : 1660,
+      "text" : " in",
+      "type" : "text"
+    },
+    {
+      "ms" : 1660,
+      "text" : "Same",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1660,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1661,
+      "text" : " different",
+      "type" : "text"
+    },
+    {
+      "ms" : 1661,
+      "text" : " in,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1661,
+      "text" : " out",
+      "type" : "text"
+    },
+    {
+      "ms" : 1662,
+      "text" : " different",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1662,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1662,
+      "text" : " out.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2130,
+      "raw" : "say(\"Let’s add A, B, then C to both, and see what comes out first.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2508,
+      "raw" : "canvas(id: \"order\", title: \"Stack vs. queue\", w: 440)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2773,
+      "raw" : "html(on: \"order\", id: \"demo\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2883,
+      "raw" : "html(on: \"order\", id: \"demo\", text: \"\"\"\n<div class=\"cols\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3645,
+      "raw" : "html(on: \"order\", id: \"demo\", text: \"\"\"\n<div class=\"cols\">\n<div class=\"col\"><b>Stack</b><span class=\"small\">In and out at the top</span><div id=\"stack\" class=\"col\"></div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4417,
+      "raw" : "html(on: \"order\", id: \"demo\", text: \"\"\"\n<div class=\"cols\">\n<div class=\"col\"><b>Stack</b><span class=\"small\">In and out at the top</span><div id=\"stack\" class=\"col\"></div></div>\n<div class=\"col\"><b>Queue</b><span class=\"small\">Out at front, in at back</span><div id=\"queue\" class=\"row\"></div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4483,
+      "raw" : "html(on: \"order\", id: \"demo\", text: \"\"\"\n<div class=\"cols\">\n<div class=\"col\"><b>Stack</b><span class=\"small\">In and out at the top</span><div id=\"stack\" class=\"col\"></div></div>\n<div class=\"col\"><b>Queue</b><span class=\"small\">Out at front, in at back</span><div id=\"queue\" class=\"row\"></div></div>\n</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4788,
+      "raw" : "html(on: \"order\", id: \"demo\", text: \"\"\"\n<div class=\"cols\">\n<div class=\"col\"><b>Stack</b><span class=\"small\">In and out at the top</span><div id=\"stack\" class=\"col\"></div></div>\n<div class=\"col\"><b>Queue</b><span class=\"small\">Out at front, in at back</span><div id=\"queue\" class=\"row\"></div></div>\n</div>\n<p id=\"beat\" class=\"small\">Both start empty.</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4809,
+      "raw" : "html(on: \"order\", id: \"demo\", text: \"\"\"\n<div class=\"cols\">\n<div class=\"col\"><b>Stack</b><span class=\"small\">In and out at the top</span><div id=\"stack\" class=\"col\"></div></div>\n<div class=\"col\"><b>Queue</b><span class=\"small\">Out at front, in at back</span><div id=\"queue\" class=\"row\"></div></div>\n</div>\n<p id=\"beat\" class=\"small\">Both start empty.</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4992,
+      "raw" : "say(\"A goes into both first.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5541,
+      "raw" : "add(to: \"order.demo:#stack\", text: \"\"\"<div class=\"box\" id=\"sa\">A</div>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6091,
+      "raw" : "add(to: \"order.demo:#queue\", text: \"\"\"<div class=\"box\" id=\"qa\">A</div>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6931,
+      "raw" : "add(to: \"order.demo\", text: \"\"\"<style>#stack{flex-direction:column-reverse;}</style><p id=\"beat\" class=\"small\">Added A</p>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7304,
+      "raw" : "say(\"B goes on top of A in the stack, but behind A in the queue.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7881,
+      "raw" : "add(to: \"order.demo:#stack\", text: \"\"\"<div class=\"box\" id=\"sb\">B</div>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 8429,
+      "raw" : "add(to: \"order.demo:#queue\", text: \"\"\"<div class=\"box\" id=\"qb\">B</div>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 8962,
+      "raw" : "add(to: \"order.demo\", text: \"\"\"<p id=\"beat\" class=\"small\">Added B</p>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 9272,
+      "raw" : "say(\"C takes the top of the stack and the back of the queue.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 9840,
+      "raw" : "add(to: \"order.demo:#stack\", text: \"\"\"<div class=\"box\" id=\"sc\">C</div>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 10399,
+      "raw" : "add(to: \"order.demo:#queue\", text: \"\"\"<div class=\"box\" id=\"qc\">C</div>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 10973,
+      "raw" : "add(to: \"order.demo\", text: \"\"\"<p id=\"beat\" class=\"small\">Added C</p>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 11340,
+      "raw" : "say(\"Now take one out. The stack gives us C, but the queue gives us A.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 11522,
+      "raw" : "remove(at: \"order.demo:#sc\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 17,
+      "ms" : 11695,
+      "raw" : "remove(at: \"order.demo:#qa\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 18,
+      "ms" : 12383,
+      "raw" : "add(to: \"order.demo\", text: \"\"\"<p id=\"beat\" class=\"small\">Out so far: Stack C · Queue A</p>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 19,
+      "ms" : 12563,
+      "raw" : "say(\"B comes out next in both.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 20,
+      "ms" : 12768,
+      "raw" : "remove(at: \"order.demo:#sb\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 21,
+      "ms" : 12919,
+      "raw" : "remove(at: \"order.demo:#qb\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 22,
+      "ms" : 13677,
+      "raw" : "add(to: \"order.demo\", text: \"\"\"<p id=\"beat\" class=\"small\">Out so far: Stack C → B · Queue A → B</p>\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 23,
+      "ms" : 14772,
+      "raw" : "say(\"A is last out of the stack, and C is last out of the queue. A stack reverses the order; a queue keeps it.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 24,
+      "ms" : 14773,
+      "raw" : "remove(at: \"order.demo:#sa\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 25,
+      "ms" : 14775,
+      "raw" : "remove(at: \"order.demo:#qc\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 26,
+      "ms" : 15027,
+      "raw" : "add(to: \"order.demo\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 26,
+      "ms" : 16200,
+      "raw" : "add(to: \"order.demo\", text: \"\"\"\n<div id=\"beat\" class=\"cols\"><div><b>C → B → A</b><br><span class=\"small\">Last in, first out</span></div><div><b>A → B → C</b><br><span class=\"small\">First in, first out</span></div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 26,
+      "ms" : 16248,
+      "raw" : "add(to: \"order.demo\", text: \"\"\"\n<div id=\"beat\" class=\"cols\"><div><b>C → B → A</b><br><span class=\"small\">Last in, first out</span></div><div><b>A → B → C</b><br><span class=\"small\">First in, first out</span></div></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 16396,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2130,
+  "firstTextMS" : 1559,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9164,
+      "outputTokens" : 741,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-25-canvas-look",
+  "task" : "54",
+  "totalMS" : 16470,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9164,
+    "outputTokens" : 741,
+    "reasoningTokens" : 0
+  }
+}

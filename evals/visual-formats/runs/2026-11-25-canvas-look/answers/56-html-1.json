@@ -1,0 +1,343 @@
+{
+  "answerText" : "One orbit, four seasons\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2378,
+      "text" : "One",
+      "type" : "text"
+    },
+    {
+      "ms" : 2446,
+      "text" : " orbit",
+      "type" : "text"
+    },
+    {
+      "ms" : 2447,
+      "text" : "One",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2447,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2552,
+      "text" : " four",
+      "type" : "text"
+    },
+    {
+      "ms" : 2553,
+      "text" : " orbit,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2553,
+      "text" : " seasons",
+      "type" : "text"
+    },
+    {
+      "ms" : 2553,
+      "text" : " four",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2623,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2624,
+      "text" : " seasons\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3336,
+      "raw" : "say(\"Watch Earth go around the Sun. Its axis stays tilted about twenty-three and a half degrees, pointing the same way throughout the year.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3774,
+      "raw" : "canvas(id: \"seasons\", title: \"Earth’s orbit and seasons\", w: 520, keep: true, accent: \"blue\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3942,
+      "raw" : "html(on: \"seasons\", id: \"orbit\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4221,
+      "raw" : "html(on: \"seasons\", id: \"orbit\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4792,
+      "raw" : "html(on: \"seasons\", id: \"orbit\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\">\n<ellipse cx=\"180\" cy=\"110\" rx=\"122\" ry=\"72\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5253,
+      "raw" : "html(on: \"seasons\", id: \"orbit\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\">\n<ellipse cx=\"180\" cy=\"110\" rx=\"122\" ry=\"72\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n<circle cx=\"180\" cy=\"110\" r=\"28\" fill=\"var(--orange-4)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5746,
+      "raw" : "html(on: \"seasons\", id: \"orbit\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\">\n<ellipse cx=\"180\" cy=\"110\" rx=\"122\" ry=\"72\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n<circle cx=\"180\" cy=\"110\" r=\"28\" fill=\"var(--orange-4)\"/>\n<text x=\"180\" y=\"115\" text-anchor=\"middle\" fill=\"var(--text)\">Sun</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7093,
+      "raw" : "html(on: \"seasons\", id: \"orbit\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\">\n<ellipse cx=\"180\" cy=\"110\" rx=\"122\" ry=\"72\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n<circle cx=\"180\" cy=\"110\" r=\"28\" fill=\"var(--orange-4)\"/>\n<text x=\"180\" y=\"115\" text-anchor=\"middle\" fill=\"var(--text)\">Sun</text>\n<g id=\"earth\"><circle r=\"17\" fill=\"var(--blue-3)\"/><path d=\"M-11 25L11-25\" stroke=\"var(--text)\" stroke-width=\"2\"/><text x=\"14\" y=\"-19\" fill=\"var(--text)\">N</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7146,
+      "raw" : "html(on: \"seasons\", id: \"orbit\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\">\n<ellipse cx=\"180\" cy=\"110\" rx=\"122\" ry=\"72\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n<circle cx=\"180\" cy=\"110\" r=\"28\" fill=\"var(--orange-4)\"/>\n<text x=\"180\" y=\"115\" text-anchor=\"middle\" fill=\"var(--text)\">Sun</text>\n<g id=\"earth\"><circle r=\"17\" fill=\"var(--blue-3)\"/><path d=\"M-11 25L11-25\" stroke=\"var(--text)\" stroke-width=\"2\"/><text x=\"14\" y=\"-19\" fill=\"var(--text)\">N</text></g>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7466,
+      "raw" : "html(on: \"seasons\", id: \"orbit\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\">\n<ellipse cx=\"180\" cy=\"110\" rx=\"122\" ry=\"72\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n<circle cx=\"180\" cy=\"110\" r=\"28\" fill=\"var(--orange-4)\"/>\n<text x=\"180\" y=\"115\" text-anchor=\"middle\" fill=\"var(--text)\">Sun</text>\n<g id=\"earth\"><circle r=\"17\" fill=\"var(--blue-3)\"/><path d=\"M-11 25L11-25\" stroke=\"var(--text)\" stroke-width=\"2\"/><text x=\"14\" y=\"-19\" fill=\"var(--text)\">N</text></g>\n</svg>\n<style>#earth{transform:translate(180px,182px)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7782,
+      "raw" : "html(on: \"seasons\", id: \"orbit\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\">\n<ellipse cx=\"180\" cy=\"110\" rx=\"122\" ry=\"72\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n<circle cx=\"180\" cy=\"110\" r=\"28\" fill=\"var(--orange-4)\"/>\n<text x=\"180\" y=\"115\" text-anchor=\"middle\" fill=\"var(--text)\">Sun</text>\n<g id=\"earth\"><circle r=\"17\" fill=\"var(--blue-3)\"/><path d=\"M-11 25L11-25\" stroke=\"var(--text)\" stroke-width=\"2\"/><text x=\"14\" y=\"-19\" fill=\"var(--text)\">N</text></g>\n</svg>\n<style>#earth{transform:translate(180px,182px)}</style>\n<p id=\"season\" class=\"pill\">March equinox</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7800,
+      "raw" : "html(on: \"seasons\", id: \"orbit\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\">\n<ellipse cx=\"180\" cy=\"110\" rx=\"122\" ry=\"72\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\n<circle cx=\"180\" cy=\"110\" r=\"28\" fill=\"var(--orange-4)\"/>\n<text x=\"180\" y=\"115\" text-anchor=\"middle\" fill=\"var(--text)\">Sun</text>\n<g id=\"earth\"><circle r=\"17\" fill=\"var(--blue-3)\"/><path d=\"M-11 25L11-25\" stroke=\"var(--text)\" stroke-width=\"2\"/><text x=\"14\" y=\"-19\" fill=\"var(--text)\">N</text></g>\n</svg>\n<style>#earth{transform:translate(180px,182px)}</style>\n<p id=\"season\" class=\"pill\">March equinox</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8417,
+      "raw" : "say(\"In June, the north tilts toward the Sun. More direct sunlight and longer days bring summer in the north and winter in the south.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8645,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8959,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"\n<style>#earth{transform:translate(58px,110px)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9428,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"\n<style>#earth{transform:translate(58px,110px)}</style>\n<p id=\"season\" class=\"pill\">June solstice · North: summer · South: winter</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9473,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"\n<style>#earth{transform:translate(58px,110px)}</style>\n<p id=\"season\" class=\"pill\">June solstice · North: summer · South: winter</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9927,
+      "raw" : "say(\"By September, neither hemisphere tilts toward the Sun, and day and night are roughly equal.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10132,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10448,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"\n<style>#earth{transform:translate(180px,38px)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10907,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"\n<style>#earth{transform:translate(180px,38px)}</style>\n<p id=\"season\" class=\"pill\">September equinox · North: fall · South: spring</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10957,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"\n<style>#earth{transform:translate(180px,38px)}</style>\n<p id=\"season\" class=\"pill\">September equinox · North: fall · South: spring</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 11411,
+      "raw" : "say(\"In December, the north tilts away. Now the south gets the more direct sunlight and longer days.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 11675,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 11980,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"\n<style>#earth{transform:translate(302px,110px)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 12442,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"\n<style>#earth{transform:translate(302px,110px)}</style>\n<p id=\"season\" class=\"pill\">December solstice · North: winter · South: summer</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 12476,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"\n<style>#earth{transform:translate(302px,110px)}</style>\n<p id=\"season\" class=\"pill\">December solstice · North: winter · South: summer</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 13122,
+      "raw" : "say(\"Back in March, day and night are roughly equal again. It’s the tilt, not Earth’s distance from the Sun, that drives the seasons.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 13345,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 13673,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"\n<style>#earth{transform:translate(180px,182px)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 14123,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"\n<style>#earth{transform:translate(180px,182px)}</style>\n<p id=\"season\" class=\"pill\">March equinox · North: spring · South: fall</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 14168,
+      "raw" : "add(to: \"seasons.orbit\", text: \"\"\"\n<style>#earth{transform:translate(180px,182px)}</style>\n<p id=\"season\" class=\"pill\">March equinox · North: spring · South: fall</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 14332,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3336,
+  "firstTextMS" : 2378,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 7552,
+      "inputTokens" : 9160,
+      "outputTokens" : 636,
+      "reasoningTokens" : 31
+    }
+  ],
+  "run" : "2026-11-25-canvas-look",
+  "task" : "56",
+  "totalMS" : 14395,
+  "usage" : {
+    "cachedInputTokens" : 7552,
+    "inputTokens" : 9160,
+    "outputTokens" : 636,
+    "reasoningTokens" : 31
+  }
+}

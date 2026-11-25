@@ -1,0 +1,218 @@
+{
+  "answerText" : "Found in three checks.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2058,
+      "text" : "Found",
+      "type" : "text"
+    },
+    {
+      "ms" : 2060,
+      "text" : " in",
+      "type" : "text"
+    },
+    {
+      "ms" : 2061,
+      "text" : "Found",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2064,
+      "text" : " three",
+      "type" : "text"
+    },
+    {
+      "ms" : 2064,
+      "text" : " in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2066,
+      "text" : " checks",
+      "type" : "text"
+    },
+    {
+      "ms" : 2067,
+      "text" : " three",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2067,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2067,
+      "text" : " checks.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2588,
+      "raw" : "say(\"Start in the middle. Fifteen is too small, so keep only the numbers to its right.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2967,
+      "raw" : "canvas(id: \"search\", title: \"Binary search for 23\", w: 440)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3273,
+      "raw" : "html(on: \"search\", id: \"list\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5200,
+      "raw" : "html(on: \"search\", id: \"list\", text: \"\"\"\n<div class=\"row\"><span class=\"box\" id=\"a\">3</span><span class=\"box\" id=\"b\">7</span><span class=\"box\" id=\"c\">11</span><span class=\"box\" id=\"d\">15</span><span class=\"box\" id=\"e\">23</span><span class=\"box\" id=\"f\">31</span><span class=\"box\" id=\"g\">42</span></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5441,
+      "raw" : "html(on: \"search\", id: \"list\", text: \"\"\"\n<div class=\"row\"><span class=\"box\" id=\"a\">3</span><span class=\"box\" id=\"b\">7</span><span class=\"box\" id=\"c\">11</span><span class=\"box\" id=\"d\">15</span><span class=\"box\" id=\"e\">23</span><span class=\"box\" id=\"f\">31</span><span class=\"box\" id=\"g\">42</span></div>\n<style>#d{background:var(--focus)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5733,
+      "raw" : "html(on: \"search\", id: \"list\", text: \"\"\"\n<div class=\"row\"><span class=\"box\" id=\"a\">3</span><span class=\"box\" id=\"b\">7</span><span class=\"box\" id=\"c\">11</span><span class=\"box\" id=\"d\">15</span><span class=\"box\" id=\"e\">23</span><span class=\"box\" id=\"f\">31</span><span class=\"box\" id=\"g\">42</span></div>\n<style>#d{background:var(--focus)}</style>\n<p id=\"note\">15 is too small → search right</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5775,
+      "raw" : "html(on: \"search\", id: \"list\", text: \"\"\"\n<div class=\"row\"><span class=\"box\" id=\"a\">3</span><span class=\"box\" id=\"b\">7</span><span class=\"box\" id=\"c\">11</span><span class=\"box\" id=\"d\">15</span><span class=\"box\" id=\"e\">23</span><span class=\"box\" id=\"f\">31</span><span class=\"box\" id=\"g\">42</span></div>\n<style>#d{background:var(--focus)}</style>\n<p id=\"note\">15 is too small → search right</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6199,
+      "raw" : "say(\"The middle of what's left is thirty-one. That's too big, so look to its left.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6398,
+      "raw" : "add(to: \"search.list\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6993,
+      "raw" : "add(to: \"search.list\", text: \"\"\"\n<style>#a,#b,#c,#d{opacity:.35;background:var(--fill)}#f{background:var(--focus)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7352,
+      "raw" : "add(to: \"search.list\", text: \"\"\"\n<style>#a,#b,#c,#d{opacity:.35;background:var(--fill)}#f{background:var(--focus)}</style>\n<p id=\"note\">31 is too big → search left</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7353,
+      "raw" : "add(to: \"search.list\", text: \"\"\"\n<style>#a,#b,#c,#d{opacity:.35;background:var(--fill)}#f{background:var(--focus)}</style>\n<p id=\"note\">31 is too big → search left</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7683,
+      "raw" : "say(\"Only twenty-three is left. Check it, and you've got a match.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7885,
+      "raw" : "add(to: \"search.list\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8437,
+      "raw" : "add(to: \"search.list\", text: \"\"\"\n<style>#f,#g{opacity:.35;background:var(--fill)}#e{background:var(--green-2)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8643,
+      "raw" : "add(to: \"search.list\", text: \"\"\"\n<style>#f,#g{opacity:.35;background:var(--fill)}#e{background:var(--green-2)}</style>\n<p id=\"note\">23 matches!</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8684,
+      "raw" : "add(to: \"search.list\", text: \"\"\"\n<style>#f,#g{opacity:.35;background:var(--fill)}#e{background:var(--green-2)}</style>\n<p id=\"note\">23 matches!</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8809,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2588,
+  "firstTextMS" : 2058,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 9164,
+      "outputTokens" : 341,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-25-canvas-look",
+  "task" : "52",
+  "totalMS" : 8873,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 9164,
+    "outputTokens" : 341,
+    "reasoningTokens" : 0
+  }
+}

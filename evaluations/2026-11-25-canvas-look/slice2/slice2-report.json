@@ -1,0 +1,60 @@
+{
+  "engines": {
+    "chromium": {
+      "errors": [],
+      "assertions": {
+        "openLine300Dur": 460,
+        "openLineMidOffsetGt0": true,
+        "openLineEndOffset0": true,
+        "closedShapeKind": "closed",
+        "closedFillDelayRatio": 0.6,
+        "textDelayRatio": 0.5,
+        "dashedKind": "dashed-fade",
+        "dashPreserved": true,
+        "budgetMaxEndMs": 1400,
+        "budgetUnder1400": true,
+        "capFadesCount": 6,
+        "updatedIdRedrawCount": 0,
+        "barCount": 4,
+        "lineDurMs": 620,
+        "dotCount": 4,
+        "reduceKind": "reduce-fade"
+      },
+      "sheets": {
+        "pythagoras": "/Users/aryaveer/Projects/oko-canvas-eng/evaluations/2026-11-25-canvas-look/slice2/sheet-chromium-pythagoras.png",
+        "bar-chart": "/Users/aryaveer/Projects/oko-canvas-eng/evaluations/2026-11-25-canvas-look/slice2/sheet-chromium-bar-chart.png"
+      }
+    },
+    "webkit": {
+      "errors": [],
+      "assertions": {
+        "openLine300Dur": 460,
+        "openLineMidOffsetGt0": true,
+        "openLineEndOffset0": true,
+        "closedShapeKind": "closed",
+        "closedFillDelayRatio": 0.6,
+        "textDelayRatio": 0.5,
+        "dashedKind": "dashed-fade",
+        "dashPreserved": true,
+        "budgetMaxEndMs": 1400,
+        "budgetUnder1400": true,
+        "capFadesCount": 6,
+        "updatedIdRedrawCount": 0,
+        "barCount": 4,
+        "lineDurMs": 620,
+        "dotCount": 4,
+        "reduceKind": "reduce-fade"
+      },
+      "sheets": {
+        "pythagoras": "/Users/aryaveer/Projects/oko-canvas-eng/evaluations/2026-11-25-canvas-look/slice2/sheet-webkit-pythagoras.png",
+        "p6-26": "/Users/aryaveer/Projects/oko-canvas-eng/evaluations/2026-11-25-canvas-look/slice2/sheet-webkit-p6-26.png",
+        "p6b-52": "/Users/aryaveer/Projects/oko-canvas-eng/evaluations/2026-11-25-canvas-look/slice2/sheet-webkit-p6b-52.png",
+        "p6b-53": "/Users/aryaveer/Projects/oko-canvas-eng/evaluations/2026-11-25-canvas-look/slice2/sheet-webkit-p6b-53.png",
+        "p6b-56": "/Users/aryaveer/Projects/oko-canvas-eng/evaluations/2026-11-25-canvas-look/slice2/sheet-webkit-p6b-56.png",
+        "p6b-57": "/Users/aryaveer/Projects/oko-canvas-eng/evaluations/2026-11-25-canvas-look/slice2/sheet-webkit-p6b-57.png",
+        "bar-chart": "/Users/aryaveer/Projects/oko-canvas-eng/evaluations/2026-11-25-canvas-look/slice2/sheet-webkit-bar-chart.png",
+        "line-chart": "/Users/aryaveer/Projects/oko-canvas-eng/evaluations/2026-11-25-canvas-look/slice2/sheet-webkit-line-chart.png"
+      }
+    }
+  }
+}

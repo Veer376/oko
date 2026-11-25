@@ -1,0 +1,216 @@
+{
+  "engines": {
+    "chromium": {
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)"
+      ],
+      "checker": {
+        "light": {
+          "worstNormal": {
+            "pair": "pink/amber",
+            "de": 22.8
+          },
+          "worstCvdAdjacent": {
+            "pair": "green/pink",
+            "type": "deutan",
+            "de": 8.4
+          },
+          "worstFirst4": {
+            "pair": "blue/violet",
+            "de": 27.9
+          },
+          "amber3Contrast": 2.4,
+          "amber4Contrast": 4
+        },
+        "dark": {
+          "worstNormal": {
+            "pair": "amber/teal",
+            "de": 20.6
+          },
+          "worstCvdAdjacent": {
+            "pair": "green/pink",
+            "type": "deutan",
+            "de": 7.1
+          },
+          "worstFirst4": {
+            "pair": "blue/violet",
+            "de": 29.7
+          },
+          "amber3Contrast": 5.3,
+          "amber4Contrast": 7.8
+        }
+      },
+      "swatchCount": 80,
+      "swatchMismatches": [],
+      "modeChecks": {
+        "light": {
+          "accentMismatches": [],
+          "issuesCheck": {
+            "chart10": "Checker issues: chart has 10 series (9 max); fold the rest into Other",
+            "glow1Html": "Checker issues: none",
+            "glow1Svg": "Checker issues: none",
+            "glow2": "Checker issues: canvas \"g2\" has 2 glows (at most 1 per canvas)"
+          },
+          "diagramBeats": [
+            {
+              "beat": 1,
+              "focused": [
+                "Client"
+              ]
+            },
+            {
+              "beat": 2,
+              "focused": [
+                "Gateway"
+              ]
+            },
+            {
+              "beat": 3,
+              "focused": [
+                "DB"
+              ]
+            }
+          ]
+        },
+        "dark": {
+          "accentMismatches": [],
+          "issuesCheck": {
+            "chart10": "Checker issues: chart has 10 series (9 max); fold the rest into Other",
+            "glow1Html": "Checker issues: none",
+            "glow1Svg": "Checker issues: none",
+            "glow2": "Checker issues: canvas \"g2\" has 2 glows (at most 1 per canvas)"
+          },
+          "diagramBeats": [
+            {
+              "beat": 1,
+              "focused": [
+                "Client"
+              ]
+            },
+            {
+              "beat": 2,
+              "focused": [
+                "Gateway"
+              ]
+            },
+            {
+              "beat": 3,
+              "focused": [
+                "DB"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "webkit": {
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)"
+      ],
+      "checker": {
+        "light": {
+          "worstNormal": {
+            "pair": "pink/amber",
+            "de": 22.8
+          },
+          "worstCvdAdjacent": {
+            "pair": "green/pink",
+            "type": "deutan",
+            "de": 8.4
+          },
+          "worstFirst4": {
+            "pair": "blue/violet",
+            "de": 27.9
+          },
+          "amber3Contrast": 2.4,
+          "amber4Contrast": 4
+        },
+        "dark": {
+          "worstNormal": {
+            "pair": "amber/teal",
+            "de": 20.6
+          },
+          "worstCvdAdjacent": {
+            "pair": "green/pink",
+            "type": "deutan",
+            "de": 7.1
+          },
+          "worstFirst4": {
+            "pair": "blue/violet",
+            "de": 29.7
+          },
+          "amber3Contrast": 5.3,
+          "amber4Contrast": 7.8
+        }
+      },
+      "swatchCount": 80,
+      "swatchMismatches": [],
+      "modeChecks": {
+        "light": {
+          "accentMismatches": [],
+          "issuesCheck": {
+            "chart10": "Checker issues: chart has 10 series (9 max); fold the rest into Other",
+            "glow1Html": "Checker issues: none",
+            "glow1Svg": "Checker issues: none",
+            "glow2": "Checker issues: canvas \"g2\" has 2 glows (at most 1 per canvas)"
+          },
+          "diagramBeats": [
+            {
+              "beat": 1,
+              "focused": [
+                "Client"
+              ]
+            },
+            {
+              "beat": 2,
+              "focused": [
+                "Gateway"
+              ]
+            },
+            {
+              "beat": 3,
+              "focused": [
+                "DB"
+              ]
+            }
+          ]
+        },
+        "dark": {
+          "accentMismatches": [],
+          "issuesCheck": {
+            "chart10": "Checker issues: chart has 10 series (9 max); fold the rest into Other",
+            "glow1Html": "Checker issues: none",
+            "glow1Svg": "Checker issues: none",
+            "glow2": "Checker issues: canvas \"g2\" has 2 glows (at most 1 per canvas)"
+          },
+          "diagramBeats": [
+            {
+              "beat": 1,
+              "focused": [
+                "Client"
+              ]
+            },
+            {
+              "beat": 2,
+              "focused": [
+                "Gateway"
+              ]
+            },
+            {
+              "beat": 3,
+              "focused": [
+                "DB"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

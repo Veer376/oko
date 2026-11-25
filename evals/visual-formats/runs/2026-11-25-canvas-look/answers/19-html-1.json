@@ -1,0 +1,500 @@
+{
+  "answerText" : "Buffered rectangle fits best.\n\n\nWindow orientation and shading matter more for daylight than whether the living room is at the front or the back. ([bsesc.energy.gov](https://bsesc.energy.gov/energy-basics/natural-light-and-daylighting?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3389,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3391,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3899,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7135,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7203,
+      "text" : "Buffered",
+      "type" : "text"
+    },
+    {
+      "ms" : 7289,
+      "text" : " rectangle",
+      "type" : "text"
+    },
+    {
+      "ms" : 7290,
+      "text" : "Buffered",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8077,
+      "text" : " fits",
+      "type" : "text"
+    },
+    {
+      "ms" : 8078,
+      "text" : " rectangle",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8078,
+      "text" : " best",
+      "type" : "text"
+    },
+    {
+      "ms" : 8078,
+      "text" : " fits",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8078,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 8079,
+      "text" : " best.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 8281,
+      "raw" : "say(\"I'd start with a rectangle: living up front, bedrooms at the back, and two baths and a short hall in between.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 8718,
+      "raw" : "canvas(id: \"plans\", title: \"Three layout concepts · not to scale\", w: 620)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8980,
+      "raw" : "html(on: \"plans\", id: \"options\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9224,
+      "raw" : "html(on: \"plans\", id: \"options\", text: \"\"\"\n<div id=\"plans\" class=\"cols\"></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9357,
+      "raw" : "html(on: \"plans\", id: \"options\", text: \"\"\"\n<div id=\"plans\" class=\"cols\"></div>\n<style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9699,
+      "raw" : "html(on: \"plans\", id: \"options\", text: \"\"\"\n<div id=\"plans\" class=\"cols\"></div>\n<style>\n#plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9858,
+      "raw" : "html(on: \"plans\", id: \"options\", text: \"\"\"\n<div id=\"plans\" class=\"cols\"></div>\n<style>\n#plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n.plan{display:grid;grid-template-columns:1fr 1fr;gap:3px}",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10032,
+      "raw" : "html(on: \"plans\", id: \"options\", text: \"\"\"\n<div id=\"plans\" class=\"cols\"></div>\n<style>\n#plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n.plan{display:grid;grid-template-columns:1fr 1fr;gap:3px}\n.plan .box{padding:5px;text-align:center}",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10219,
+      "raw" : "html(on: \"plans\", id: \"options\", text: \"\"\"\n<div id=\"plans\" class=\"cols\"></div>\n<style>\n#plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n.plan{display:grid;grid-template-columns:1fr 1fr;gap:3px}\n.plan .box{padding:5px;text-align:center}\n.wide{grid-column:span 2}",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10415,
+      "raw" : "html(on: \"plans\", id: \"options\", text: \"\"\"\n<div id=\"plans\" class=\"cols\"></div>\n<style>\n#plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n.plan{display:grid;grid-template-columns:1fr 1fr;gap:3px}\n.plan .box{padding:5px;text-align:center}\n.wide{grid-column:span 2}\n.living{background:var(--amber-2)}",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10595,
+      "raw" : "html(on: \"plans\", id: \"options\", text: \"\"\"\n<div id=\"plans\" class=\"cols\"></div>\n<style>\n#plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n.plan{display:grid;grid-template-columns:1fr 1fr;gap:3px}\n.plan .box{padding:5px;text-align:center}\n.wide{grid-column:span 2}\n.living{background:var(--amber-2)}\n.bed{background:var(--blue-2)}",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10812,
+      "raw" : "html(on: \"plans\", id: \"options\", text: \"\"\"\n<div id=\"plans\" class=\"cols\"></div>\n<style>\n#plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n.plan{display:grid;grid-template-columns:1fr 1fr;gap:3px}\n.plan .box{padding:5px;text-align:center}\n.wide{grid-column:span 2}\n.living{background:var(--amber-2)}\n.bed{background:var(--blue-2)}\n.out{border:1px dashed var(--line)}",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10892,
+      "raw" : "html(on: \"plans\", id: \"options\", text: \"\"\"\n<div id=\"plans\" class=\"cols\"></div>\n<style>\n#plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n.plan{display:grid;grid-template-columns:1fr 1fr;gap:3px}\n.plan .box{padding:5px;text-align:center}\n.wide{grid-column:span 2}\n.living{background:var(--amber-2)}\n.bed{background:var(--blue-2)}\n.out{border:1px dashed var(--line)}\n</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10892,
+      "raw" : "html(on: \"plans\", id: \"options\", text: \"\"\"\n<div id=\"plans\" class=\"cols\"></div>\n<style>\n#plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n.plan{display:grid;grid-template-columns:1fr 1fr;gap:3px}\n.plan .box{padding:5px;text-align:center}\n.wide{grid-column:span 2}\n.living{background:var(--amber-2)}\n.bed{background:var(--blue-2)}\n.out{border:1px dashed var(--line)}\n</style>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 11187,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 11765,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>1 · Buffered rectangle</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 12194,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>1 · Buffered rectangle</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 12578,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>1 · Buffered rectangle</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>\n<div class=\"box\">Study</div><div class=\"box\">2 baths</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 12828,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>1 · Buffered rectangle</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>\n<div class=\"box\">Study</div><div class=\"box\">2 baths</div>\n<div class=\"box wide\">Short hall</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 13289,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>1 · Buffered rectangle</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>\n<div class=\"box\">Study</div><div class=\"box\">2 baths</div>\n<div class=\"box wide\">Short hall</div>\n<div class=\"box bed\">Bedroom 1</div><div class=\"box bed\">Bedroom 2</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 13724,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>1 · Buffered rectangle</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>\n<div class=\"box\">Study</div><div class=\"box\">2 baths</div>\n<div class=\"box wide\">Short hall</div>\n<div class=\"box bed\">Bedroom 1</div><div class=\"box bed\">Bedroom 2</div>\n</div><p class=\"small\">Best starting point: no bedroom doors off the living room.</p></section>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 13847,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>1 · Buffered rectangle</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>\n<div class=\"box\">Study</div><div class=\"box\">2 baths</div>\n<div class=\"box wide\">Short hall</div>\n<div class=\"box bed\">Bedroom 1</div><div class=\"box bed\">Bedroom 2</div>\n</div><p class=\"small\">Best starting point: no bedroom doors off the living room.</p></section>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 14820,
+      "raw" : "say(\"A split-bedroom plan separates the bedrooms from each other, but puts the living area closer to both.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 14821,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 15287,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>2 · Split bedrooms</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 16256,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>2 · Split bedrooms</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box bed\">Bedroom 1</div><div class=\"box\">Bath 1 / entry</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 16258,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>2 · Split bedrooms</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box bed\">Bedroom 1</div><div class=\"box\">Bath 1 / entry</div>\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 16640,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>2 · Split bedrooms</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box bed\">Bedroom 1</div><div class=\"box\">Bath 1 / entry</div>\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>\n<div class=\"box\">Study / bath 2</div><div class=\"box bed\">Bedroom 2</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 16943,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>2 · Split bedrooms</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box bed\">Bedroom 1</div><div class=\"box\">Bath 1 / entry</div>\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>\n<div class=\"box\">Study / bath 2</div><div class=\"box bed\">Bedroom 2</div>\n</div><p class=\"small\">Better if the sleepers need separation from each other.</p></section>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 16943,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>2 · Split bedrooms</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box bed\">Bedroom 1</div><div class=\"box\">Bath 1 / entry</div>\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>\n<div class=\"box\">Study / bath 2</div><div class=\"box bed\">Bedroom 2</div>\n</div><p class=\"small\">Better if the sleepers need separation from each other.</p></section>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 17545,
+      "raw" : "say(\"An L-shaped plan gives the living room and study a place to open onto a private patio, but trades some indoor space for it.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 17764,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 18448,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>3 · L-shaped patio</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 18814,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>3 · L-shaped patio</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 19276,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>3 · L-shaped patio</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>\n<div class=\"box\">Study / 2 baths</div><div class=\"box out\">Open patio</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 19637,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>3 · L-shaped patio</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>\n<div class=\"box\">Study / 2 baths</div><div class=\"box out\">Open patio</div>\n<div class=\"box bed\">Bedroom 1</div><div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 20082,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>3 · L-shaped patio</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>\n<div class=\"box\">Study / 2 baths</div><div class=\"box out\">Open patio</div>\n<div class=\"box bed\">Bedroom 1</div><div></div>\n<div class=\"box bed\">Bedroom 2</div><div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 20564,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>3 · L-shaped patio</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>\n<div class=\"box\">Study / 2 baths</div><div class=\"box out\">Open patio</div>\n<div class=\"box bed\">Bedroom 1</div><div></div>\n<div class=\"box bed\">Bedroom 2</div><div></div>\n</div><p class=\"small\">Worth testing if nearby homes block light or overlook side windows.</p></section>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 20564,
+      "raw" : "add(to: \"plans.options:#plans\", text: \"\"\"\n<section><b>3 · L-shaped patio</b><div class=\"small muted\">Street / entry ↓</div><div class=\"plan\">\n<div class=\"box living\">Living / dining</div><div class=\"box living\">Kitchen</div>\n<div class=\"box\">Study / 2 baths</div><div class=\"box out\">Open patio</div>\n<div class=\"box bed\">Bedroom 1</div><div></div>\n<div class=\"box bed\">Bedroom 2</div><div></div>\n</div><p class=\"small\">Worth testing if nearby homes block light or overlook side windows.</p></section>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 21752,
+      "raw" : "say(\"The twelve hundred square feet is your lot, not your house. Check the buildable footprint first, then put the living room on the side with the best unobstructed daylight, even if that means flipping the plan.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 22293,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 22294,
+      "raw" : "card(on: \"plans\", text: \"**Before sizing rooms:** Confirm local setbacks and the buildable footprint, then check which sides are shaded by neighboring buildings. Give both bedrooms and the study exterior windows where the site allows.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 22294,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 22449,
+      "text" : "Window orientation and",
+      "type" : "text"
+    },
+    {
+      "ms" : 22450,
+      "text" : "Window orientation",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 22461,
+      "text" : " shading matter more for daylight than",
+      "type" : "text"
+    },
+    {
+      "ms" : 22461,
+      "text" : " and shading matter more for daylight",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 22588,
+      "text" : " whether the living",
+      "type" : "text"
+    },
+    {
+      "ms" : 22590,
+      "text" : " than whether the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 22758,
+      "text" : " room is at",
+      "type" : "text"
+    },
+    {
+      "ms" : 22759,
+      "text" : " living room is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 23102,
+      "text" : " the front or the back. ",
+      "type" : "text"
+    },
+    {
+      "ms" : 23103,
+      "text" : " at the front or the back.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 23305,
+      "text" : "([bsesc.energy.gov](https://bsesc.energy.gov/energy-basics/natural-light-and-daylighting?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 23339,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 24167,
+      "text" : " (the bsesc energy dot G O V file, linked in the conversation)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 8281,
+  "firstTextMS" : 7203,
+  "format" : "html",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 3968,
+      "inputTokens" : 13397,
+      "outputTokens" : 843,
+      "reasoningTokens" : 35
+    }
+  ],
+  "run" : "2026-11-25-canvas-look",
+  "task" : "19",
+  "totalMS" : 24167,
+  "usage" : {
+    "cachedInputTokens" : 3968,
+    "inputTokens" : 13397,
+    "outputTokens" : 843,
+    "reasoningTokens" : 35
+  }
+}
