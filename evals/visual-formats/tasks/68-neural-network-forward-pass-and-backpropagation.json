@@ -1,0 +1,22 @@
+{
+  "id": "68",
+  "title": "Neural network forward pass and backpropagation",
+  "say": "Animate a small 2-3-1 neural network doing a forward pass to compute a prediction and loss, then backpropagating the error gradients backward to update the weights.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "diagram",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A clean 2-3-1 layered SVG network with labeled nodes and connecting edges. Beat 1 lights up inputs, Beat 2 propagates activations to the hidden layer, Beat 3 computes output and loss badge, Beat 4 reverses highlight direction right-to-left showing gradient flow and updated weight badges.",
+  "point_at": [
+    "the hidden layer activations",
+    "the backward gradient flow"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}

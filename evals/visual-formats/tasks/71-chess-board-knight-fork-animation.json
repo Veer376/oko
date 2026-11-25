@@ -1,0 +1,25 @@
+{
+  "id": "71",
+  "title": "Chess board knight fork animation",
+  "say": "Draw a chess board (files a-h, ranks 1-8) and animate a White Knight jumping to fork the Black King and Black Rook at the same time, showing the L-shaped move and both attack lines.",
+  "screen": "desktop",
+  "given": [
+    "White Knight starts on d5, jumps to c7, forking Black King on e8 and Black Rook on a8"
+  ],
+  "needs": [
+    "scene",
+    "diagram",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A properly aligned 8x8 checkered SVG board with a-h and 1-8 labels and clear piece glyphs/icons on d5, e8, and a8. Animates the Knight moving in an L-shape from d5 to c7, then lights up both fork attack lines (c7->e8 and c7->a8) with a check/fork callout.",
+  "point_at": [
+    "the Knight L-shaped jump from d5 to c7",
+    "the simultaneous fork lines to e8 and a8"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}

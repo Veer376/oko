@@ -1,0 +1,23 @@
+{
+  "id": "65",
+  "title": "Total solar eclipse umbra and penumbra geometry",
+  "say": "Draw and animate a total solar eclipse showing the Sun, Moon, and Earth with tangent light rays forming the dark umbra cone and lighter penumbra, as the Moon moves into alignment.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "diagram",
+    "scene",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "Cleanly spaced Sun, Moon, and Earth in an SVG with accurate upper/lower tangent rays defining the dark umbra cone and lighter penumbra. Across beats, the Moon glides into the Sun-Earth line, the umbra tip touches Earth, and a totality spot lights up on Earth with labeled umbra and penumbra.",
+  "point_at": [
+    "the dark umbra cone touching Earth",
+    "the wider penumbra shadow"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}

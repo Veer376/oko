@@ -1,0 +1,25 @@
+{
+  "id": "70",
+  "title": "Distributed microservice trace waterfall",
+  "say": "Build an interactive-looking distributed trace waterfall for a slow checkout request (640 ms total) showing Gateway, Auth, Inventory, a failing Payment call with a retry spike, and Postgres, highlighting the critical path.",
+  "screen": "desktop",
+  "given": [
+    "Spans: Gateway 0-640ms, Auth 15-85ms, Inventory 90-190ms, Payment attempt 1 (timeout) 195-455ms, Payment retry 2 (ok) 460-570ms, Postgres commit 575-625ms"
+  ],
+  "needs": [
+    "ui-mockup",
+    "numbers",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A crisp HTML/CSS + SVG trace timeline with aligned millisecond ticks (0-640ms), span bars positioned accurately in time, status pills (OK / TIMEOUT / RETRY), and progressive highlighting that isolates the 260ms Payment timeout + retry as the bottleneck.",
+  "point_at": [
+    "the timed-out Payment attempt 1 span",
+    "the retry recovery and total 640ms critical path"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}

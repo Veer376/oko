@@ -1,0 +1,28 @@
+{
+  "id": "73",
+  "title": "Live animated one-page SaaS landing website",
+  "say": "Build a complete, complex, animated one-page product website live for a Mac app called Pulse right on the canvas: start with the top navbar (brand mark, links, live pulsing dot, CTA), then build the hero section with headline, buttons, and an animated SVG orbital graphic, then add a 3-card bento feature grid with animated CSS waveforms and metrics, then add a 2-tier pricing section (Starter $0 vs Pro $19/mo) and animate highlighting the Pro tier as recommended, and finish with a clean footer.",
+  "screen": "desktop",
+  "given": [
+    "Brand: Pulse (ambient Mac focus & voice workspace)",
+    "Sections: Navbar -> Hero + animated SVG visual -> 3-card Bento features (Waveform, Latency 18ms, Sync) -> 2-tier Pricing (Starter $0, Pro $19/mo highlighted) -> Footer",
+    "Include smooth CSS @keyframes animations (pulsing live dot, floating/orbiting hero SVG, animated waveform bars) and section-by-section live build"
+  ],
+  "needs": [
+    "ui-mockup",
+    "animation",
+    "illustration"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A cohesive, polished single-page website built live section-by-section inside one scrollable canvas: crisp top nav bar with pulsing status dot, balanced hero with typography + CTA + animated SVG orbital graphic, 3-card bento feature grid with animated waveform bars and metrics, 2-tier pricing cards where Pro transitions into a highlighted recommended state, and a compact footer — all without overlapping text, broken SVG namespaces, or layout jumps.",
+  "point_at": [
+    "the animated hero orbital graphic",
+    "the 3-card bento feature grid",
+    "the highlighted Pro $19/mo pricing card"
+  ],
+  "used_in": [
+    "extreme-website"
+  ],
+  "how_often": null
+}

@@ -1,0 +1,27 @@
+{
+  "id": "61",
+  "title": "Array insertion with fruit baskets and C code",
+  "say": "Explain inserting a pineapple at index 2 of an array of 6 fruit baskets (indices 0 to 5) using a C for-loop that shifts elements right, showing the highlighted code lines and the baskets shifting step by step.",
+  "screen": "desktop",
+  "given": [
+    "C code: for(i = 5; i > 2; i--) { arr[i] = arr[i-1]; } arr[2] = pineapple();",
+    "Initial baskets: 0=watermelon, 1=strawberry, 2=orange, 3=banana, 4=pear, 5=empty; pineapple waiting in a separate picnic basket"
+  ],
+  "needs": [
+    "code",
+    "scene",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "Combines a highlighted C code block with 6 labeled index baskets (0..5) and a waiting pineapple basket. Each beat highlights the active loop line, visibly shifts the fruit from i-1 to i (4->5, 3->4, 2->3) leaving index 2 open, then highlights arr[2] = pineapple() and drops the pineapple into index 2.",
+  "point_at": [
+    "the active highlighted C loop line",
+    "the fruit shifting from i-1 to i",
+    "the pineapple landing in index 2"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}

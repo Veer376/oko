@@ -1,0 +1,22 @@
+{
+  "id": "66",
+  "title": "Four-stroke engine cylinder cutaway",
+  "say": "Animate the four strokes of an internal combustion engine (intake, compression, power spark, exhaust) with a cutaway cylinder, moving piston, intake and exhaust valves, and spark plug.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "diagram",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A cutaway SVG cylinder with intake valve, exhaust valve, spark plug, piston, and connecting rod. Each beat corresponds to one stroke: intake (intake valve open, piston down), compression (valves closed, piston up), power (spark flash, piston driven down), exhaust (exhaust valve open, piston pushing gas out).",
+  "point_at": [
+    "the moving piston and open valve",
+    "the spark ignition during the power stroke"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}

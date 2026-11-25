@@ -1,0 +1,22 @@
+{
+  "id": "69",
+  "title": "CSS Flexbox vs Grid live layout reflow",
+  "say": "Show a complex HTML layout comparing CSS Flexbox (1D wrapping row with justify-content changes) against CSS Grid (2D header, sidebar, main, and footer areas) using live styled cards that reflow across beats.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "ui-mockup",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "Uses real HTML/CSS layout containers (not crude ASCII) to show numbered cards reflowing cleanly as flex-direction / justify-content changes, then contrasts with a 2D CSS Grid dashboard (header, sidebar, main, footer) where items span rows and columns simultaneously without overflow or overlap.",
+  "point_at": [
+    "the Flexbox main-axis reflow",
+    "the 2D CSS Grid spanning areas"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}

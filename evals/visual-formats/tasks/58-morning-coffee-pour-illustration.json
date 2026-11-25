@@ -1,0 +1,22 @@
+{
+  "id": "58",
+  "title": "Morning coffee pour illustration",
+  "say": "Draw me a person pouring coffee from a gooseneck kettle into a mug on a table, step by step, in SVG in Canvas.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "scene",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A recognizable, well-proportioned SVG scene built across beats: table and mug, a person with head, torso, and arm holding a tilted gooseneck kettle, a thin curved pour stream landing cleanly inside the mug, rising coffee level, and wispy steam curls above the mug.",
+  "point_at": [
+    "the kettle spout and pour stream",
+    "the mug filling with coffee"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}

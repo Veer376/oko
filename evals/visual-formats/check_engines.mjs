@@ -35,12 +35,14 @@ const DEFAULT_VIEWER_TASKS = [
 ];
 
 function parseArgs(argv) {
-  const out = { outDir: '/tmp/oko-canvas-engines-diff', run: null, tasks: null, motion: false };
+  const out = { outDir: '/tmp/oko-canvas-engines-diff', run: null, tasks: null, motion: false, contactSheets: false, step: 2.0 };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--out' && argv[i + 1]) out.outDir = argv[++i];
     else if (argv[i] === '--run' && argv[i + 1]) out.run = argv[++i];
     else if (argv[i] === '--tasks' && argv[i + 1]) out.tasks = argv[++i];
     else if (argv[i] === '--motion') out.motion = true;
+    else if (argv[i] === '--contact-sheets') out.contactSheets = true;
+    else if (argv[i] === '--step' && argv[i + 1]) out.step = Number(argv[++i]);
   }
   return out;
 }
@@ -283,6 +285,147 @@ async function main() {
   const baseUrl = `http://127.0.0.1:${port}`;
 
   try {
+    if (args.contactSheets) {
+      if (!args.run) throw new Error('Pass --run <run-name> with --contact-sheets');
+      const runDir = path.join(__dirname, 'runs', args.run);
+      const manifest = JSON.parse(fs.readFileSync(path.join(runDir, 'run.json'), 'utf8'));
+      const outDir = path.join(runDir, 'contact_sheets');
+      const frameDir = path.join(outDir, 'frames');
+      fs.mkdirSync(frameDir, { recursive: true });
+
+      const browser = await launchBrowser(pw, 'webkit');
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+      const page = await context.newPage();
+
+      for (const taskId of manifest.tasks) {
+        const answerPath = path.join(runDir, 'answers', `${taskId}-html-1.json`);
+        if (!fs.existsSync(answerPath)) continue;
+        const answer = JSON.parse(fs.readFileSync(answerPath, 'utf8'));
+        const taskMeta = manifest.taskMeta[taskId];
+
+        const pageErrors = [];
+        const onErr = (e) => pageErrors.push(String(e));
+        page.on('pageerror', onErr);
+
+        await page.goto('about:blank');
+        const url = `${baseUrl}/evals/visual-formats/viewer/#run=${encodeURIComponent(args.run)}&task=${encodeURIComponent(taskId)}&mode=html&repeat=1&zoom=canvases`;
+        await page.goto(url, { waitUntil: 'networkidle' });
+        await page.waitForTimeout(900);
+
+        const info = await page.evaluate(() => {
+          const clock = document.querySelector('#clock')?.textContent || '0 / 1 s';
+          const m = clock.match(/\/\s*([\d.]+)\s*s/);
+          const duration = m ? parseFloat(m[1]) : 1;
+          const factsText = document.querySelector('.stage-label .facts')?.textContent || '';
+          const issues = [...document.querySelectorAll('#side .issues li')].map((li) => ({
+            kind: li.className,
+            message: li.textContent.trim(),
+          }));
+          const statements = [...document.querySelectorAll('#side .statements li')].map((li) => ({
+            index: Number(li.dataset.index),
+            t: Number(li.dataset.t),
+            ignored: li.classList.contains('ignored'),
+            bad: li.classList.contains('bad'),
+            raw: li.querySelector('.raw')?.textContent || '',
+          }));
+          return { duration, factsText, issues, statements };
+        });
+
+        const dur = Math.max(0.5, info.duration);
+        const step = dur / args.step > 11 ? Math.ceil((dur / 11) * 2) / 2 : args.step;
+        const times = [];
+        for (let t = 0; t < dur - 0.15; t += step) times.push(Number(t.toFixed(1)));
+        times.push(Number(dur.toFixed(1)));
+
+        const frames = [];
+        for (const t of times) {
+          const sliderVal = Math.max(0, Math.min(1000, Math.round((t / dur) * 1000)));
+          await page.evaluate((val) => {
+            const el = document.querySelector('#time');
+            el.value = String(val);
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+          }, sliderVal);
+          await page.waitForTimeout(220);
+
+          const snap = await page.evaluate(() => {
+            const capEl = document.querySelector('#caption');
+            const caption = (capEl?.textContent || '').trim();
+            const waiting = capEl?.classList.contains('waiting') || false;
+            const visibleStmts = document.querySelectorAll('#side .statements li:not(.future)').length;
+
+            const SVG_TAGS = new Set(['g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon', 'text', 'tspan', 'defs', 'use', 'lineargradient', 'radialgradient', 'stop', 'clippath', 'mask']);
+            let svgCount = 0;
+            let htmlNamespaceSvgTags = 0;
+            const badSvgTagExamples = [];
+            let strokedPathsWithoutFillNone = 0;
+            let overflowingCanvases = 0;
+            let zeroSizeSvgs = 0;
+
+            const inspectRoot = (root) => {
+              root.querySelectorAll('*').forEach((el) => {
+                const tag = el.localName.toLowerCase();
+                if (tag === 'svg') {
+                  svgCount++;
+                  const r = el.getBoundingClientRect();
+                  if (r.width < 2 || r.height < 2) zeroSizeSvgs++;
+                }
+                if (SVG_TAGS.has(tag) && el.namespaceURI !== 'http://www.w3.org/2000/svg') {
+                  htmlNamespaceSvgTags++;
+                  if (badSvgTagExamples.length < 5) badSvgTagExamples.push(`<${tag} id="${el.id || ''}">`);
+                }
+                if (el.namespaceURI === 'http://www.w3.org/2000/svg') {
+                  if (tag === 'polyline' && !el.hasAttribute('fill')) strokedPathsWithoutFillNone++;
+                  if (tag === 'path' && el.hasAttribute('stroke') && !el.hasAttribute('fill')) strokedPathsWithoutFillNone++;
+                }
+                if (el.shadowRoot) inspectRoot(el.shadowRoot);
+              });
+            };
+            const stages = document.querySelector('#stages');
+            if (stages) {
+              inspectRoot(stages);
+              stages.querySelectorAll('.oko-canvas-body, .oko-part').forEach((b) => {
+                if (b.scrollWidth > b.clientWidth + 4) overflowingCanvases++;
+              });
+            }
+            return {
+              caption,
+              waiting,
+              visibleStmts,
+              dom: { svgCount, htmlNamespaceSvgTags, badSvgTagExamples, strokedPathsWithoutFillNone, overflowingCanvases, zeroSizeSvgs },
+            };
+          });
+
+          const imgPath = path.join(frameDir, `${taskId}_t${t.toFixed(1).padStart(4, '0')}s.png`);
+          await page.locator('#stages').screenshot({ path: imgPath });
+          frames.push({ t, ...snap, imagePath: imgPath });
+        }
+
+        page.off('pageerror', onErr);
+
+        const audit = {
+          taskId,
+          title: taskMeta.title,
+          prompt: taskMeta.say,
+          given: taskMeta.given || [],
+          goodAnswer: taskMeta.good_answer,
+          model: answer.model,
+          effort: answer.effort,
+          usage: answer.usage,
+          error: answer.error || null,
+          durationSeconds: dur,
+          factsText: info.factsText,
+          pageErrors,
+          issues: info.issues,
+          statements: info.statements,
+          frames,
+        };
+        fs.writeFileSync(path.join(outDir, `${taskId}-audit.json`), JSON.stringify(audit, null, 2) + '\n');
+        const lastDom = frames[frames.length - 1]?.dom || {};
+        console.log(`Task ${taskId}: ${frames.length} frames, dur=${dur.toFixed(1)}s, issues=${info.issues.length}, svgNsDrops=${lastDom.htmlNamespaceSvgTags}, noFillNone=${lastDom.strokedPathsWithoutFillNone}, overflow=${lastDom.overflowingCanvases}`);
+      }
+      await browser.close();
+      return;
+    }
     if (args.motion) {
       const results = {};
       let failed = false;

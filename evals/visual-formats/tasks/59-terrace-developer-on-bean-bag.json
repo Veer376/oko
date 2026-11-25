@@ -1,0 +1,22 @@
+{
+  "id": "59",
+  "title": "Terrace developer on bean bag",
+  "say": "Draw a software engineer working on a terrace with their laptop perched on the terrace railing fence, sitting on a bean bag, shaking their leg, and typing, animated step by step in Canvas.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "scene",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "An atmospheric terrace SVG built in beats: terrace floor and railing/fence with city or sky backdrop, a laptop perched securely on the railing with a glowing code screen, a bean bag with a seated developer leaning forward with hands on the keyboard, animated leg-bouncing motion and typing/code lines appearing on the laptop screen.",
+  "point_at": [
+    "the laptop on the terrace railing",
+    "the developer shaking their leg on the bean bag"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}

@@ -1,0 +1,26 @@
+{
+  "id": "64",
+  "title": "Rod cutting DP with wooden logs and prices",
+  "say": "Explain the rod-cutting dynamic programming problem for a wooden log of length 4 with prices len 1 = Rs 2, len 2 = Rs 5, len 3 = Rs 6, len 4 = Rs 8, showing the cut log segments and price badges to find the best ₹10 split.",
+  "screen": "desktop",
+  "given": [
+    "Rod length: 4",
+    "Prices: length 1 = ₹2, length 2 = ₹5, length 3 = ₹6, length 4 = ₹8"
+  ],
+  "needs": [
+    "diagram",
+    "numbers",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "Shows the length-4 log with dashed cut guides and the price table/badges (1: ₹2, 2: ₹5, 3: ₹6, 4: ₹8), then steps through candidate cuts (4 -> ₹8, 1+3 -> ₹8, 2+2 -> ₹10) visually splitting the log and highlighting 2+2 = ₹10 as optimal.",
+  "point_at": [
+    "the price table for lengths 1 to 4",
+    "the optimal 2+2 cut totaling ₹10"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}

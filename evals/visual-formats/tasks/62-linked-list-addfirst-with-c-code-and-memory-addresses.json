@@ -1,0 +1,27 @@
+{
+  "id": "62",
+  "title": "Linked list addFirst with C code and memory addresses",
+  "say": "Animate inserting 30 at the front of a singly linked list (20 at address 2024 pointing to 10 at address 1024 pointing to NULL) with the C addFirst(int val) code highlighted line by line, showing malloc at address 3024, data and next fields, and the head pointer moving.",
+  "screen": "desktop",
+  "given": [
+    "C code: void addFirst(int val) { struct node *newNode = malloc(sizeof(struct node)); newNode->data = val; newNode->next = head; head = newNode; }",
+    "Existing list: head -> [20 | 1024] at 2024 -> [10 | NULL] at 1024; new node allocated at 3024 with val = 30"
+  ],
+  "needs": [
+    "code",
+    "diagram",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "Shows the C function with per-beat line highlighting alongside split [data | next] node boxes labeled with memory addresses (3024, 2024, 1024), pointer arrows, and a head callout badge. Beat by beat: malloc creates empty node at 3024, sets data=30, sets next=2024 with an arrow to node 2024, then slides the head badge from 2024 to 3024.",
+  "point_at": [
+    "the highlighted C statement",
+    "the newly allocated node at 3024",
+    "the head pointer moving to 3024"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}

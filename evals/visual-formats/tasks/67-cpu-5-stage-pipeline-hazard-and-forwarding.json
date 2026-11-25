@@ -1,0 +1,26 @@
+{
+  "id": "67",
+  "title": "CPU 5-stage pipeline hazard and forwarding",
+  "say": "Animate a 5-stage CPU pipeline (IF, ID, EX, MEM, WB) for an ADD followed by a dependent SUB instruction, showing the RAW data hazard, a stall bubble, and how EX-to-EX forwarding removes the stall.",
+  "screen": "desktop",
+  "given": [
+    "Instruction 1: ADD R1, R2, R3",
+    "Instruction 2: SUB R4, R1, R5"
+  ],
+  "needs": [
+    "diagram",
+    "code",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A cycle-by-cycle grid (Cycles 1-7) with stage pills (IF, ID, EX, MEM, WB) for ADD and SUB. Highlights the R1 dependency conflict when SUB needs R1 in EX before ADD reaches WB, inserts a STALL bubble, then draws a forwarding bypass arrow from ADD EX to SUB EX eliminating the stall.",
+  "point_at": [
+    "the RAW hazard on R1",
+    "the EX-to-EX forwarding path"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}

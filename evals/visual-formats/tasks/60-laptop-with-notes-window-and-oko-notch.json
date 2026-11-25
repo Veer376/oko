@@ -1,0 +1,22 @@
+{
+  "id": "60",
+  "title": "Laptop with Notes window and Oko notch",
+  "say": "Draw a MacBook laptop showing an open Notes window inside the screen and the Oko notch at the top bezel, and animate Oko listening and adding a bullet to the note.",
+  "screen": "desktop",
+  "given": [],
+  "needs": [
+    "ui-mockup",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A crisp laptop frame (bezel, screen, keyboard base) containing a recognizable macOS Notes window (sidebar + note title + bullet lines) and the pill-shaped Oko notch centered at the top edge of the display. Across beats, the Oko notch expands/lights up in listening state, then appends a new bullet item inside the Notes window.",
+  "point_at": [
+    "the Oko notch at the top bezel",
+    "the newly added bullet inside the Notes window"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}

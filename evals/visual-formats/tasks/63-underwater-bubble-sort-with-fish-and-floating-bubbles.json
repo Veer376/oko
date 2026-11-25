@@ -1,0 +1,25 @@
+{
+  "id": "63",
+  "title": "Underwater bubble sort with fish and floating bubbles",
+  "say": "Animate bubble sort on [50, 40, 10, 30, 20] as an underwater scene with seaweed, glossy floating numbered bubbles, and a small blue fish swimming up to compare and swap adjacent bubbles so the largest bubbles rise.",
+  "screen": "desktop",
+  "given": [
+    "Values: 50, 40, 10, 30, 20"
+  ],
+  "needs": [
+    "scene",
+    "numbers",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "An underwater SVG scene with subtle wave surface, seaweed silhouettes, numbered translucent bubbles, and a recognizable fish that moves beneath compared pairs. Across beats, the fish nudges adjacent out-of-order bubbles to swap positions and settles the largest value in place while keeping numbers crisp and readable.",
+  "point_at": [
+    "the fish nudging the compared bubble pair",
+    "the largest bubble settling in place"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}

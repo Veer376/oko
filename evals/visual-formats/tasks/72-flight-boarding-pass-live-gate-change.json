@@ -1,0 +1,24 @@
+{
+  "id": "72",
+  "title": "Flight boarding pass live gate change",
+  "say": "Build a rich HTML flight boarding pass for flight OK 402 from DEL to SFO (Seat 14A, Group 2, Gate B12, Boarding 21:15) with a route arc SVG and barcode, then animate a live gate change to Gate C08 and a 25-minute delay.",
+  "screen": "desktop",
+  "given": [
+    "Flight OK 402, DEL -> SFO, Seat 14A, Group 2, Gate B12 -> C08, Boarding 21:15 -> 21:40 (+25m delay)"
+  ],
+  "needs": [
+    "ui-mockup",
+    "animation"
+  ],
+  "panels": 1,
+  "links": [],
+  "good_answer": "A polished multi-section HTML/CSS boarding pass card with a DEL->SFO flight arc SVG, structured metadata grid (Flight, Seat, Group, Gate, Boarding), and a barcode strip. Across beats, a warning delay badge appears, Gate B12 transitions to highlighted Gate C08, and Boarding updates to 21:40.",
+  "point_at": [
+    "the gate change from B12 to C08",
+    "the updated 21:40 delayed boarding time"
+  ],
+  "used_in": [
+    "extreme-svg-html"
+  ],
+  "how_often": null
+}
