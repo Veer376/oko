@@ -16,7 +16,7 @@
 import { baseFormat, check, parseName, parsePartialStatement, parseStatement, safeStreamingHtmlPrefix, validate } from './spec.js';
 import { renderMarkdown, escapeHtml } from './markdown.js';
 import { diagramSvg } from './diagram.js';
-import { HtmlParts, sanitizeHtml } from './html.js';
+import { HtmlParts, MEDIA_URL, sanitizeHtml } from './html.js';
 import { arrive, animateChart, animateDiagramEdges, finishDrawing } from './motion.js';
 import { handLoop, roundRect } from '../ideas/hand.js';
 import { PEN_DEFAULTS, INK } from '../ideas/pen.js';
@@ -277,7 +277,7 @@ export class Stage {
         else this.canvases.set(args.id, { id: args.id, title: args.title, w: args.w, keep: args.keep, accent: args.accent || 'blue', parts: [], fresh: item.fresh, index: item.index });
         break;
       }
-      case 'card': case 'chart': case 'circle': case 'diagram': case 'html':
+      case 'card': case 'chart': case 'circle': case 'diagram': case 'html': case 'image':
         this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: name, text: args.text, chunks: [{ text: args.text, index: item.index }] });
         break;
       case 'text':
@@ -634,6 +634,9 @@ export class Stage {
     const a = p.args;
     const prev = cached.parts.get(partKey);
     const animatePart = this.animating && p.fresh;
+    if (p.kind === 'image') {
+      return this.renderImagePart(c, p, cached, partKey, prev, animatePart);
+    }
     if (p.kind === 'html') {
       const built = this.htmlParts.build(`${c.id}.${a.id ?? `#${p.index}`}`, p.chunks, c.content, () => this.settleSoon(), { animate: animatePart });
       const node = built.node;
@@ -736,6 +739,171 @@ export class Stage {
     return node;
   }
 
+  scheduleImageRemeasure(c) {
+    if (!c || this._imgRemeasureRaf) return;
+    this._imgRemeasureRaf = requestAnimationFrame(() => {
+      this._imgRemeasureRaf = 0;
+      if (!this.canvases.has(c.id)) return;
+      this.buildCanvas(c);
+      this.placeCanvases();
+      this.drawCanvasDrawings(c, c._drawings);
+      if (typeof this.report === 'function') this.report();
+    });
+  }
+
+  openLightbox(src, alt, caption) {
+    document.querySelector('.oko-lightbox')?.remove();
+    const overlay = document.createElement('div');
+    overlay.className = 'oko-lightbox';
+    const img = document.createElement('img');
+    img.className = 'oko-lightbox__img';
+    img.src = src;
+    img.alt = alt || '';
+    overlay.append(img);
+    if (caption) {
+      const cap = document.createElement('div');
+      cap.className = 'oko-lightbox__caption';
+      cap.textContent = caption;
+      overlay.append(cap);
+    }
+    const close = () => {
+      overlay.remove();
+      window.removeEventListener('keydown', onKey);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    overlay.addEventListener('click', (e) => { e.stopPropagation(); close(); });
+    window.addEventListener('keydown', onKey);
+    document.body.append(overlay);
+  }
+
+  renderImagePart(c, p, cached, partKey, prev, animatePart) {
+    const a = p.args;
+    const rawSrc = String(a.src || '').trim();
+    const isUnavailable = rawSrc === 'oko-canvas://app/media/00000000000000000000000000000000';
+    const srcAllowed = !isUnavailable && (MEDIA_URL.test(rawSrc) || this.allowAnyImageSrc);
+    const altText = a.alt || 'Image unavailable';
+    const captionText = a.caption || '';
+
+    const applyVisualProps = (figure, frame, imgEl, capEl) => {
+      figure.className = 'oko-part oko-image';
+      figure.classList.add(...classList(a.class));
+      figure.dataset.index = p.index ?? '';
+      imgEl.alt = a.alt || '';
+      imgEl.style.objectFit = a.fit === 'cover' ? 'cover' : 'contain';
+      if (a.aspect && /^\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?$/.test(a.aspect)) {
+        frame.style.aspectRatio = a.aspect;
+        imgEl.style.width = '100%';
+        imgEl.style.height = '100%';
+      } else {
+        frame.style.aspectRatio = '';
+        imgEl.style.width = a.fit === 'cover' ? '100%' : 'auto';
+        imgEl.style.height = a.h ? `${a.h}px` : 'auto';
+      }
+      if (a.h) imgEl.style.maxHeight = `${a.h}px`;
+      else imgEl.style.maxHeight = '360px';
+      if (captionText) {
+        capEl.textContent = captionText;
+        capEl.hidden = false;
+      } else {
+        capEl.textContent = '';
+        capEl.hidden = true;
+      }
+    };
+
+    const setErrorState = (figure, fallbackEl) => {
+      figure.dataset.state = 'error';
+      fallbackEl.textContent = altText;
+      fallbackEl.hidden = false;
+      this.onMediaError?.(c.id, a.id);
+      this.scheduleImageRemeasure(c);
+    };
+
+    if (prev && prev.node.isConnected && prev.kind === 'image') {
+      const { node: figure, frame, imgEl, fallbackEl, capEl } = prev;
+      applyVisualProps(figure, frame, imgEl, capEl);
+      if (rawSrc !== prev.src) {
+        prev.src = rawSrc;
+        prev.loadSeq = (prev.loadSeq || 0) + 1;
+        const seq = prev.loadSeq;
+        if (!srcAllowed) {
+          setErrorState(figure, fallbackEl);
+        } else {
+          const probe = new Image();
+          probe.onload = () => {
+            if (prev.loadSeq !== seq || !figure.isConnected) return;
+            fallbackEl.hidden = true;
+            imgEl.src = rawSrc;
+            figure.dataset.state = 'loaded';
+            this.scheduleImageRemeasure(c);
+          };
+          probe.onerror = () => {
+            if (prev.loadSeq !== seq || !figure.isConnected) return;
+            setErrorState(figure, fallbackEl);
+          };
+          probe.src = rawSrc;
+        }
+      }
+      return figure;
+    }
+
+    const figure = document.createElement('figure');
+    const frame = el('div', 'oko-image__frame', figure);
+    const imgEl = document.createElement('img');
+    imgEl.className = 'oko-image__img';
+    imgEl.decoding = 'async';
+    const fallbackEl = el('div', 'oko-image__fallback', frame);
+    fallbackEl.hidden = true;
+    frame.append(imgEl);
+    const capEl = document.createElement('figcaption');
+    capEl.className = 'oko-image__caption';
+    figure.append(capEl);
+    c.content.append(figure);
+
+    applyVisualProps(figure, frame, imgEl, capEl);
+    if (animatePart) {
+      figure.classList.add('oko-enter');
+      figure.style.setProperty('--oko-delay', `calc(${this.nextStagger(p.beat)} * var(--canvas-stagger))`);
+    }
+
+    const entry = { node: figure, kind: 'image', frame, imgEl, fallbackEl, capEl, src: rawSrc, loadSeq: 1 };
+    cached.parts.set(partKey, entry);
+
+    figure.addEventListener('click', (e) => {
+      if (figure.dataset.state !== 'loaded') return;
+      e.stopPropagation();
+      this.openLightbox(imgEl.src, imgEl.alt, capEl.hidden ? '' : capEl.textContent);
+    });
+
+    if (!srcAllowed) {
+      setErrorState(figure, fallbackEl);
+      return figure;
+    }
+
+    figure.dataset.state = 'loading';
+    const seq = entry.loadSeq;
+    imgEl.addEventListener('load', () => {
+      if (entry.loadSeq !== seq || !figure.isConnected) return;
+      fallbackEl.hidden = true;
+      figure.dataset.state = 'loaded';
+      this.scheduleImageRemeasure(c);
+    });
+    imgEl.addEventListener('error', () => {
+      if (entry.loadSeq !== seq || !figure.isConnected) return;
+      setErrorState(figure, fallbackEl);
+    });
+    imgEl.src = rawSrc;
+    if (imgEl.complete) {
+      if (imgEl.naturalWidth > 0) {
+        fallbackEl.hidden = true;
+        figure.dataset.state = 'loaded';
+        this.scheduleImageRemeasure(c);
+      } else {
+        setErrorState(figure, fallbackEl);
+      }
+    }
+    return figure;
+  }
+
   positionPart(c, p, node, bottom, cachedPart) {
     const a = p.args;
     const W = c.w;
@@ -775,6 +943,10 @@ export class Stage {
         this.layoutIssues.push(...cachedPart.chartIssues);
       }
       return { x, y, w, h };
+    }
+    if (p.kind === 'image') {
+      s.width = `${a.w ?? (placed ? W - x - MARGIN : W - 2 * MARGIN)}px`;
+      return { x, y, w: node.offsetWidth, h: node.offsetHeight };
     }
     if (p.kind === 'html') {
       s.width = `${a.w ?? (placed ? W - x - MARGIN : W - 2 * MARGIN)}px`;

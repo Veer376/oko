@@ -77,25 +77,27 @@ final class CanvasWebView: NSObject {
     }
 
     /// The policy the page carries in its meta tag too (Design/present/canvas/native.html).
-    static let policy = "default-src 'none'; style-src oko-canvas: 'unsafe-inline'; font-src oko-canvas:; base-uri 'none'; form-action 'none'"
+    static let policy = "default-src 'none'; style-src oko-canvas: 'unsafe-inline'; font-src oko-canvas:; img-src oko-canvas:; base-uri 'none'; form-action 'none'"
 
     /// Blocks every load, then lets the app's own page, styles and fonts through.
     static let rules = """
     [
       {"trigger": {"url-filter": ".*"}, "action": {"type": "block"}},
-      {"trigger": {"url-filter": "^oko-canvas://app/", "resource-type": ["document", "style-sheet", "font"]},
+      {"trigger": {"url-filter": "^oko-canvas://app/", "resource-type": ["document", "style-sheet", "font", "image"]},
        "action": {"type": "ignore-previous-rules"}}
     ]
     """
 
     let webView: WKWebView
     let files: CanvasAppFiles
+    let mediaStore: CanvasMediaStore
     let world = WKContentWorld.world(name: "oko-canvas")
     let lockdown: Lockdown
 
     /// Navigations and window opens the page attempted; all are refused after the first load.
     private(set) var refusedNavigations: [String] = []
     private(set) var blocked: [(uri: String, directive: String)] = []
+    private(set) var mediaErrors: [(canvasId: String, id: String?)] = []
     private(set) var latestLayout: CanvasLayout?
     private(set) var paintedAt: [Int: CFTimeInterval] = [:]
     private(set) var libraryInjections: [(name: String, seconds: Double)] = []
@@ -115,26 +117,40 @@ final class CanvasWebView: NSObject {
     private static var compiledRules: WKContentRuleList?
     private(set) static var ruleCompileSeconds: Double?
 
-    private init(webView: WKWebView, files: CanvasAppFiles, lockdown: Lockdown) {
+    private init(webView: WKWebView, files: CanvasAppFiles, mediaStore: CanvasMediaStore, lockdown: Lockdown) {
         self.webView = webView
         self.files = files
+        self.mediaStore = mediaStore
         self.lockdown = lockdown
         super.init()
     }
 
     /// Production factory: loads renderer, vendor scripts, and assets from the app bundle's `CanvasWeb` directory.
-    static func make(bundle: URL, lockdown: Lockdown = .full, eager: Set<String> = ["marked", "katex"]) async throws -> CanvasWebView {
-        let files = CanvasAppFiles(bundle: bundle, policy: lockdown.policy ? policy : nil)
-        return try await make(scriptsRoot: bundle, files: files, lockdown: lockdown, eager: eager)
+    static func make(
+        bundle: URL,
+        lockdown: Lockdown = .full,
+        eager: Set<String> = ["marked", "katex"],
+        mediaStore: CanvasMediaStore? = nil
+    ) async throws -> CanvasWebView {
+        let store = mediaStore ?? CanvasMediaStore()
+        let files = CanvasAppFiles(bundle: bundle, policy: lockdown.policy ? policy : nil, mediaStore: store)
+        return try await make(scriptsRoot: bundle, files: files, mediaStore: store, lockdown: lockdown, eager: eager)
     }
 
     /// Repository/proof factory: loads renderer and vendor scripts from `build` (bundle.mjs output).
-    static func make(repository: URL, build: URL, lockdown: Lockdown = .full, eager: Set<String> = ["marked", "katex"]) async throws -> CanvasWebView {
-        let files = CanvasAppFiles(repository: repository, build: build, policy: lockdown.policy ? policy : nil)
-        return try await make(scriptsRoot: build, files: files, lockdown: lockdown, eager: eager)
+    static func make(
+        repository: URL,
+        build: URL,
+        lockdown: Lockdown = .full,
+        eager: Set<String> = ["marked", "katex"],
+        mediaStore: CanvasMediaStore? = nil
+    ) async throws -> CanvasWebView {
+        let store = mediaStore ?? CanvasMediaStore()
+        let files = CanvasAppFiles(repository: repository, build: build, policy: lockdown.policy ? policy : nil, mediaStore: store)
+        return try await make(scriptsRoot: build, files: files, mediaStore: store, lockdown: lockdown, eager: eager)
     }
 
-    private static func make(scriptsRoot: URL, files: CanvasAppFiles, lockdown: Lockdown, eager: Set<String>) async throws -> CanvasWebView {
+    private static func make(scriptsRoot: URL, files: CanvasAppFiles, mediaStore: CanvasMediaStore, lockdown: Lockdown, eager: Set<String>) async throws -> CanvasWebView {
         func read(_ name: String) throws -> String {
             let url = scriptsRoot.appendingPathComponent(name)
             guard let text = try? String(contentsOf: url, encoding: .utf8) else { throw Failure.missing(url.path) }
@@ -177,7 +193,7 @@ final class CanvasWebView: NSObject {
         webView.allowsBackForwardNavigationGestures = false
         webView.allowsLinkPreview = false
 
-        let canvas = CanvasWebView(webView: webView, files: files, lockdown: lockdown)
+        let canvas = CanvasWebView(webView: webView, files: files, mediaStore: mediaStore, lockdown: lockdown)
         canvas.libraries = vendor.filter { !eager.contains($0.key) }
         let handler = MessageHandler(owner: canvas)
         configuration.userContentController.add(handler, contentWorld: world, name: "oko")
@@ -270,8 +286,13 @@ final class CanvasWebView: NSObject {
         webView.callAsyncJavaScript("okoCanvas.toggleCollapse(id)", arguments: ["id": id], in: nil, in: world, completionHandler: nil)
     }
 
+    func allowRemoteMediaURLs(from text: String) {
+        mediaStore.allowRemoteURLs(from: text)
+    }
+
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied {
-        let result = try await call("return okoCanvas.apply(raw, { index, beat })", ["raw": raw, "index": index, "beat": beat])
+        let rewritten = CanvasMediaRewriter.rewrite(raw, using: mediaStore)
+        let result = try await call("return okoCanvas.apply(raw, { index, beat })", ["raw": rewritten, "index": index, "beat": beat])
         return try Self.decode(CanvasApplied.self, from: result)
     }
 
@@ -283,11 +304,13 @@ final class CanvasWebView: NSObject {
     }
 
     func reset() async throws {
+        mediaStore.clear()
         _ = try await call("okoCanvas.reset()", [:])
     }
 
     /// Plays `.oko-leave` on open canvases and resolves once the leave animation finishes.
     func dismiss() async throws {
+        mediaStore.clear()
         _ = try await call("return await okoCanvas.dismiss()", [:])
     }
 
@@ -313,6 +336,7 @@ final class CanvasWebView: NSObject {
     }
 
     func close() {
+        mediaStore.clear()
         webView.stopLoading()
         webView.configuration.userContentController.removeAllScriptMessageHandlers(from: world)
         webView.configuration.userContentController.removeAllScriptMessageHandlers()
@@ -343,6 +367,10 @@ final class CanvasWebView: NSObject {
             if let id = message["id"] as? String { onCanvasDismissed?(id) }
         case "interact":
             if let kind = message["kind"] as? String { onUserInteraction?(kind) }
+        case "mediaError":
+            let canvasId = message["canvasId"] as? String ?? ""
+            let id = message["id"] as? String
+            mediaErrors.append((canvasId: canvasId, id: id))
         case "library":
             if let name = message["name"] as? String { Task { await inject(name) } }
         default:

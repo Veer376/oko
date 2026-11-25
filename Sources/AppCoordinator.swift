@@ -1041,6 +1041,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .message(let identity, let message):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech { speech.receive(message: message) }
         case .block(let identity, let event): okoActions.dispatch(event, identity: identity)
+        case .mediaProvenance(_, let text): stage.allowCanvasRemoteMediaURLs(from: text)
         case .completed(let identity, let text):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech {
                 speech.completeTurn(fallbackFinalText: text)
@@ -1108,6 +1109,7 @@ final class AppCoordinator: NSObject, ObservableObject {
                           (self.onboarding.isReady || (self.onboarding.shown && self.onboarding.step == .keys && self.onboarding.questionID == id)) else {
                         submission.scene?.discard(); submission.additionalScenes.forEach { $0.discard() }; submission.attachments.forEach { $0.discard() }; return
                     }
+                    self.stage.allowCanvasRemoteMediaURLs(from: submission.text)
                     if let submitted = self.agent.submit(submission.text, trace: request.trace, scene: submission.scene,
                         attachments: submission.attachments + [attachment].compactMap { $0 }, preview: draftPreview, skills: submission.skills,
                         additionalScenes: submission.additionalScenes, additionalPreviews: additional, origin: .voice(id), controlPolicy: self.nextControlPolicy) {
@@ -1348,6 +1350,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         if let scene = submission.scene { trace.bindScene(scene.id) }
         activeTrace = trace
         refreshOverlay()
+        stage.allowCanvasRemoteMediaURLs(from: submission.text)
         if let id = agent.submit(submission.text, trace: trace, scene: submission.scene,
                      attachments: submission.attachments, preview: preview, skills: submission.skills,
                      additionalScenes: submission.additionalScenes, additionalPreviews: additionalPreviews, origin: .composer, controlPolicy: nextControlPolicy) {

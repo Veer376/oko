@@ -29,8 +29,9 @@ const FRAGMENT = /^\s*#[\w:.-]+\s*$/;
 /** SVG animations, which could otherwise rewrite a link or a handler while the part plays. */
 const SMIL = new Set(['animate', 'animatemotion', 'animatetransform', 'set', 'discard']);
 /** Attributes that load something or go somewhere, on any element. */
-const LOADS = new Set(['src', 'srcset', 'action', 'formaction', 'background', 'poster', 'data', 'ping', 'lowsrc', 'dynsrc', 'codebase', 'archive']);
-const ACTIVE = 'script, iframe, object, embed, link, meta, img, image, video, audio, form, input, button, textarea, select, base, foreignObject';
+const LOADS = new Set(['src', 'srcset', 'sizes', 'action', 'formaction', 'background', 'poster', 'data', 'ping', 'lowsrc', 'dynsrc', 'codebase', 'archive', 'usemap', 'ismap']);
+const ACTIVE = 'script, iframe, object, embed, link, meta, video, audio, form, input, button, textarea, select, base, foreignObject';
+export const MEDIA_URL = /^oko-canvas:\/\/app\/media\/[a-f0-9]{32}$/;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /**
@@ -74,12 +75,25 @@ export function sanitizeFragment(html, { svgContext = false } = {}) {
     if (SMIL.has(tag) && (animates.startsWith('on') || animates.endsWith('href'))) { n.remove(); return; }
     for (const a of [...n.attributes]) {
       const name = a.name.toLowerCase();
-      if (name.startsWith('on') || LOADS.has(name)) n.removeAttribute(a.name);
-      else if (name === 'href' || name === 'xlink:href') {
+      const local = (a.localName || name).toLowerCase();
+      if (name.startsWith('on') || local.startsWith('on')) {
+        n.removeAttribute(a.name);
+      } else if (tag === 'img' && local === 'src') {
+        if (!MEDIA_URL.test(a.value.trim())) n.removeAttribute(a.name);
+      } else if (tag === 'image' && local === 'href') {
+        if (!MEDIA_URL.test(a.value.trim())) n.removeAttribute(a.name);
+      } else if (LOADS.has(name) || LOADS.has(local)) {
+        n.removeAttribute(a.name);
+      } else if (local === 'href') {
         if (!(SAME_PART_REFS.has(tag) && FRAGMENT.test(a.value))) n.removeAttribute(a.name);
-      } else if (name === 'style') n.setAttribute('style', safeDeclarations(a.value));
-      else if (reachesOut(a.value)) n.removeAttribute(a.name);
+      } else if (name === 'style') {
+        n.setAttribute('style', safeDeclarations(a.value));
+      } else if (reachesOut(a.value)) {
+        n.removeAttribute(a.name);
+      }
     }
+    if (tag === 'img' && !n.hasAttribute('src')) { n.remove(); return; }
+    if (tag === 'image' && !n.hasAttribute('href') && !n.hasAttribute('xlink:href')) { n.remove(); return; }
   });
   root.querySelectorAll('style').forEach((st) => { st.textContent = safeSheet(st.textContent); });
   return root;
@@ -393,7 +407,14 @@ export class HtmlParts {
     shadow.append(layersEl, baseEl);
     const seen = new WeakSet();
     const entry = { node, shadow, layersEl, maxChunkIndex, chunks: [...chunks], missing: [], onSettle, seen };
-    shadow.addEventListener('transitionend', () => entry.onSettle?.());
+    let settleRaf = 0;
+    const scheduleSettle = () => {
+      if (settleRaf) return;
+      settleRaf = requestAnimationFrame(() => { settleRaf = 0; entry.onSettle?.(); });
+    };
+    shadow.addEventListener('transitionend', scheduleSettle);
+    shadow.addEventListener('load', scheduleSettle, true);
+    shadow.addEventListener('error', scheduleSettle, true);
     chunks.forEach((chunk, i) => {
       const ok = chunk.remove
         ? removeElement(shadow, chunk.remove, animate && i === chunks.length - 1, () => entry.onSettle?.())
@@ -402,6 +423,7 @@ export class HtmlParts {
     });
     injectGlowGradients(shadow);
     animateNewElements(shadow, seen, animate);
+    if ([...shadow.querySelectorAll('img')].some((img) => img.complete)) scheduleSettle();
     this.cache.set(key, entry);
     return { node, missing: entry.missing };
   }

@@ -50,7 +50,7 @@ final class StageCoordinator {
         snapshots: DisplaySnapshotStore,
         pacer: StagePacer = StagePacer(),
         presenter: any StageMarksPresenting = StageOverlayController(),
-        canvasPresenter: any CanvasPresenting = CanvasCoordinator(),
+        canvasPresenter: (any CanvasPresenting)? = nil,
         staleWatch: ScreenPointerStaleWatch = ScreenPointerStaleWatch(),
         watcher: any StageActionWatching = StageActionWatcher(),
         backdropSampler: StageBackdropSampler = StageBackdropSampler(),
@@ -59,7 +59,17 @@ final class StageCoordinator {
         self.snapshots = snapshots
         self.pacer = pacer
         self.presenter = presenter
-        self.canvasPresenter = canvasPresenter
+        let snapshotProvider: CanvasMediaStore.SnapshotPathProvider = { [weak snapshots] requestedID in
+            await MainActor.run {
+                guard let snap = snapshots?.current else { return nil }
+                if let requestedID, !requestedID.isEmpty, requestedID != "latest", requestedID != "active",
+                   snap.shortID != requestedID, snap.id.uuidString != requestedID {
+                    return nil
+                }
+                return URL(fileURLWithPath: snap.imagePath)
+            }
+        }
+        self.canvasPresenter = canvasPresenter ?? CanvasCoordinator(snapshotPathProvider: snapshotProvider)
         self.staleWatch = staleWatch
         self.watcher = watcher
         self.backdropSampler = backdropSampler
@@ -158,6 +168,11 @@ final class StageCoordinator {
     /// Updates the canvas surface style (Glass / Paper / Glass + Paper) for open and future canvases.
     func setCanvasStyle(_ style: CanvasStyle) {
         canvasPresenter.setStyle(style)
+    }
+
+    /// Registers trusted `https://` URLs (from user prompts or tool outputs) for canvas media loading.
+    func allowCanvasRemoteMediaURLs(from text: String) {
+        canvasPresenter.allowRemoteMediaURLs(from: text)
     }
 
     /// Called when the current turn's spoken or silent answer finishes.

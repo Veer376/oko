@@ -20,6 +20,8 @@ enum AgentExecutionEvent {
     case message(AgentSubmissionIdentity, AgentNarrationMessage)
     /// A block in a live answer of the running turn. Nothing else is allowed to act.
     case block(AgentSubmissionIdentity, OkoBlockEvent)
+    /// Trusted tool output text (`web_search`, `exec_command`) used to register allowed remote canvas media URLs.
+    case mediaProvenance(AgentSubmissionIdentity, String)
     case completed(AgentSubmissionIdentity, String)
     case failed(AgentSubmissionIdentity)
 }

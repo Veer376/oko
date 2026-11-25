@@ -466,3 +466,117 @@
 .oko-diagram svg { overflow: visible; }
 .oko-diagram.is-pending { min-height: 60px; color: var(--oko-faint); font-size: 12px; display: grid; place-items: center; }
 .oko-diagram.is-error { padding: 9px 12px; border-radius: 10px; border: 1px dashed var(--oko-error); color: var(--oko-error); font-size: 12px; }
+
+
+/* Image parts: zero-egress brokered media with loading shimmer, graceful fallback, and lightbox. */
+.oko-image {
+  margin: 0;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--canvas-card-fill, rgb(255 255 255 / 0.06));
+  border: 1px solid var(--canvas-card-rim, rgb(128 128 128 / 0.16));
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.oko-image.plain {
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.oko-image__frame {
+  position: relative;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 96px;
+  background: color-mix(in srgb, var(--oko-text, #888) 6%, transparent);
+}
+.oko-image[data-state="loading"] .oko-image__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--oko-text, #888) 12%, transparent) 50%,
+    transparent 100%
+  );
+  animation: oko-image-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes oko-image-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.oko-image__img {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 360px;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.oko-image[data-state="loaded"] .oko-image__frame {
+  min-height: 0;
+  background: transparent;
+}
+.oko-image[data-state="loaded"] .oko-image__img {
+  opacity: 1;
+  cursor: zoom-in;
+}
+.oko-image[data-state="error"] .oko-image__img {
+  display: none;
+}
+.oko-image__fallback {
+  padding: 18px 14px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--oko-muted, #888);
+}
+.oko-image__caption {
+  margin: 6px 4px 2px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--oko-muted, #888);
+}
+@media (prefers-color-scheme: dark) {
+  .oko-image.invert-dark .oko-image__img {
+    filter: invert(1) hue-rotate(180deg);
+  }
+}
+.oko-stage[data-theme="dark"] .oko-image.invert-dark .oko-image__img {
+  filter: invert(1) hue-rotate(180deg);
+}
+.oko-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgb(0 0 0 / 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: zoom-out;
+}
+.oko-lightbox__img {
+  max-width: min(92vw, 1200px);
+  max-height: 84vh;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.45);
+}
+.oko-lightbox__caption {
+  margin-top: 12px;
+  max-width: min(80vw, 760px);
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.88);
+  text-align: center;
+}

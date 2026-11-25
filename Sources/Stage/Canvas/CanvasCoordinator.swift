@@ -54,6 +54,7 @@ struct ReleasedCanvasStatement: Equatable, Sendable {
 protocol CanvasPresenting: AnyObject {
     var onSoundCue: ((ShortcutSoundPlayer.Cue) -> Void)? { get set }
     func applyCanvasStatement(_ statement: ReleasedCanvasStatement)
+    func allowRemoteMediaURLs(from text: String)
     func setStyle(_ style: CanvasStyle)
     func turnCompleted()
     func interrupt()
@@ -61,6 +62,7 @@ protocol CanvasPresenting: AnyObject {
 }
 
 extension CanvasPresenting {
+    func allowRemoteMediaURLs(from text: String) {}
     var onSoundCue: ((ShortcutSoundPlayer.Cue) -> Void)? {
         get { nil }
         set {}
@@ -76,6 +78,7 @@ protocol CanvasWebSurface: AnyObject {
     var onWebContentTerminated: (() -> Void)? { get set }
     var onCanvasDismissed: ((String) -> Void)? { get set }
     var onUserInteraction: (() -> Void)? { get set }
+    func allowRemoteMediaURLs(from text: String)
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied
     func setStyle(_ style: CanvasStyle) async throws
     func reset() async throws
@@ -87,6 +90,7 @@ protocol CanvasWebSurface: AnyObject {
 }
 
 extension CanvasWebSurface {
+    func allowRemoteMediaURLs(from text: String) {}
     func dismiss() async throws { try await reset() }
     var onCanvasDismissed: ((String) -> Void)? {
         get { nil }
@@ -177,6 +181,10 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         }
     }
 
+    func allowRemoteMediaURLs(from text: String) {
+        web.allowRemoteMediaURLs(from: text)
+    }
+
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied {
         try await web.apply(raw, index: index, beat: beat)
     }
@@ -261,6 +269,7 @@ final class CanvasCoordinator: CanvasPresenting {
     private var surface: (any CanvasWebSurface)?
     private var startupTask: Task<Void, Never>?
     private var pendingStatements: [ReleasedCanvasStatement] = []
+    private var pendingAllowedRemoteText: [String] = []
     private var isFlushing = false
     private var hasShownCanvas = false
     private var openCanvasIDs: Set<String> = []
@@ -280,6 +289,7 @@ final class CanvasCoordinator: CanvasPresenting {
         fadeDelay: Double = CanvasCoordinator.defaultFadeDelay,
         idleTeardownDelay: Double = CanvasCoordinator.defaultIdleTeardownDelay,
         workWindowProvider: @escaping WorkWindowProvider = CanvasCoordinator.frontmostWorkWindowFrame,
+        snapshotPathProvider: CanvasMediaStore.SnapshotPathProvider? = nil,
         surfaceFactory: SurfaceFactory? = nil
     ) {
         self.clock = clock
@@ -288,7 +298,15 @@ final class CanvasCoordinator: CanvasPresenting {
         self.fadeDelay = fadeDelay
         self.idleTeardownDelay = idleTeardownDelay
         self.workWindowProvider = workWindowProvider
-        self.surfaceFactory = surfaceFactory ?? { try await Self.makeLiveSurface(style: initialStyle) }
+        self.surfaceFactory = surfaceFactory ?? { try await Self.makeLiveSurface(style: initialStyle, snapshotPathProvider: snapshotPathProvider) }
+    }
+
+    func allowRemoteMediaURLs(from text: String) {
+        if let surface {
+            surface.allowRemoteMediaURLs(from: text)
+        } else {
+            pendingAllowedRemoteText.append(text)
+        }
     }
 
     func setStyle(_ nextStyle: CanvasStyle) {
@@ -377,6 +395,10 @@ final class CanvasCoordinator: CanvasPresenting {
                     return
                 }
                 self.attachSurface(created)
+                if !self.pendingAllowedRemoteText.isEmpty {
+                    for text in self.pendingAllowedRemoteText { created.allowRemoteMediaURLs(from: text) }
+                    self.pendingAllowedRemoteText.removeAll()
+                }
                 try? await created.setStyle(self.style)
                 let durationMS = Int(((CACurrentMediaTime() - start) * 1000).rounded())
                 self.emitDiagnostic(
@@ -578,13 +600,17 @@ final class CanvasCoordinator: CanvasPresenting {
         return nil
     }
 
-    private static func makeLiveSurface(style: CanvasStyle) async throws -> any CanvasWebSurface {
+    private static func makeLiveSurface(
+        style: CanvasStyle,
+        snapshotPathProvider: CanvasMediaStore.SnapshotPathProvider? = nil
+    ) async throws -> any CanvasWebSurface {
         guard let root = resolveBundleRoot() else {
             throw CanvasWebView.Failure.missing("CanvasWeb bundle resources")
         }
         let specURL = root.appendingPathComponent("spec.json")
         let spec = try JSONSerialization.jsonObject(with: Data(contentsOf: specURL))
-        let web = try await CanvasWebView.make(bundle: root, lockdown: .full)
+        let mediaStore = CanvasMediaStore(snapshotPathProvider: snapshotPathProvider)
+        let web = try await CanvasWebView.make(bundle: root, lockdown: .full, mediaStore: mediaStore)
         let panel = CanvasPanel(webView: web.webView, passThrough: .outsideCanvases)
         let screen = NSScreen.main ?? NSScreen.screens.first
         let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 803)

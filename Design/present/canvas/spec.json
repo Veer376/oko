@@ -37,6 +37,10 @@
     "screen": [
       "pill",
       "plain"
+    ],
+    "image": [
+      "invert-dark",
+      "plain"
     ]
   },
   "types": {
@@ -193,7 +197,7 @@
         "mermaid-html",
         "html"
       ],
-      "about": "Mermaid source (flowchart, sequenceDiagram, gantt, mindmap, stateDiagram-v2, erDiagram…). Oko lays it out and styles it.",
+      "about": "Mermaid source (flowchart, sequenceDiagram, gantt, mindmap, stateDiagram-v2, erDiagram\u2026). Oko lays it out and styles it.",
       "args": {
         "on": {
           "type": "canvas",
@@ -765,6 +769,76 @@
         ],
         [
           "files"
+        ]
+      ]
+    },
+    "image": {
+      "role": "part",
+      "formats": [
+        "canvas",
+        "html-words",
+        "mermaid",
+        "mermaid-html",
+        "html"
+      ],
+      "about": "Displays a local file, active screen crop, or session-approved HTTPS image/SVG.",
+      "args": {
+        "on": {
+          "type": "canvas",
+          "required": true
+        },
+        "id": {
+          "type": "id"
+        },
+        "src": {
+          "type": "string",
+          "required": true
+        },
+        "alt": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "fit": {
+          "type": "string",
+          "values": [
+            "contain",
+            "cover"
+          ],
+          "default": "contain"
+        },
+        "aspect": {
+          "type": "string"
+        },
+        "crop": {
+          "type": "numbers"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "class": {
+          "type": "class",
+          "classes": [
+            "tone",
+            "card",
+            "image"
+          ]
+        }
+      },
+      "together": [
+        [
+          "x",
+          "y"
         ]
       ]
     }

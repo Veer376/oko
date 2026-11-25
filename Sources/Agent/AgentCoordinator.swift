@@ -709,6 +709,12 @@ final class AgentCoordinator {
             }
             drainSteering()
         case .item(let turn, let value, let completed):
+            if completed, let itemType = value["type"].string, itemType == "webSearch" || itemType == "commandExecution" {
+                let text = Self.extractHTTPSURLsText(from: value)
+                if !text.isEmpty {
+                    executionObserver?(.mediaProvenance(submission.identity, text))
+                }
+            }
             guard var row = AgentTimelineProjection.item(value, turnID: turn, completed: completed) else { return }
             row.workspace = submission.workspace
             let echoedID = value["clientId"].string.flatMap(UUID.init(uuidString:))
@@ -1015,5 +1021,23 @@ final class AgentCoordinator {
             guard let self, self.generation == generation else { return }
             dismiss()
         }
+    }
+
+    private static func extractHTTPSURLsText(from value: JSONValue) -> String {
+        var chunks: [String] = []
+        func walk(_ node: JSONValue) {
+            switch node {
+            case .string(let s):
+                if s.contains("https://") || s.contains("HTTPS://") { chunks.append(s) }
+            case .array(let items):
+                for item in items { walk(item) }
+            case .object(let fields):
+                for field in fields.values { walk(field) }
+            default:
+                break
+            }
+        }
+        walk(value)
+        return chunks.joined(separator: "\n")
     }
 }

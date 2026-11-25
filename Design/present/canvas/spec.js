@@ -473,6 +473,27 @@ export function validate(action, spec, format = 'canvas', options = {}) {
     }
     for (const [k, a] of Object.entries(fn.args)) if (a.default !== undefined && !(k in args)) args[k] = a.default;
   }
+  if (action.name === 'image') {
+    if (args.aspect !== undefined) {
+      const trimmed = String(args.aspect).trim();
+      if (!/^\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?$/.test(trimmed)) {
+        issues.push({ level: 'ignored', message: `aspect: expected ratio like "16/9"` });
+        delete args.aspect;
+      } else {
+        args.aspect = trimmed;
+      }
+    }
+    if (args.crop !== undefined) {
+      const c = args.crop;
+      const valid = Array.isArray(c) && c.length === 4 && c.every((v) => Number.isFinite(v))
+        && c[0] >= 0 && c[1] >= 0 && c[0] < 1 && c[1] < 1
+        && c[2] > 0 && c[3] > 0 && c[0] + c[2] <= 1.0001 && c[1] + c[3] <= 1.0001;
+      if (!valid) {
+        issues.push({ level: 'ignored', message: 'crop: expected [x, y, w, h] normalized in 0..1' });
+        delete args.crop;
+      }
+    }
+  }
   return { call: { name: action.name, role: fn.role, args }, issues, skip: false };
 }
 

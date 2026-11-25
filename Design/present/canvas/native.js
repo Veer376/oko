@@ -91,6 +91,9 @@ class NativeStage extends Stage {
     this.onCanvasMinimize = (id) => {
       this.toggleCollapse(id);
     };
+    this.onMediaError = (canvasId, id) => {
+      post({ type: 'mediaError', canvasId, id: id ?? null });
+    };
 
     this.onCanvasExpand = (id) => {
       this.toggleExpand(id);
