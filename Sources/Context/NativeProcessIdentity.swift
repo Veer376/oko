@@ -4,22 +4,24 @@ import Darwin
 /// Process birth time shared by invocation capture and computer-use handles.
 /// LaunchServices can omit this for login-launched apps, including Finder.
 enum NativeProcessIdentity {
-    /// The frontmost app with a usable process ID. See `resolved`.
-    static var frontmostApplication: NSRunningApplication? { resolved(NSWorkspace.shared.frontmostApplication) }
+    /// The frontmost app's real process ID. See `processID`.
+    static var frontmostProcessID: pid_t? { NSWorkspace.shared.frontmostApplication.flatMap(processID) }
 
-    /// Some system apps (Preview on macOS 27) are listed by NSWorkspace with process ID -1 while
-    /// their real process runs, which defeats accessibility reads, screenshots and identity checks.
-    /// The real process is the owner of the front-most on-screen window with the same bundle ID.
-    static func resolved(_ app: NSRunningApplication?) -> NSRunningApplication? {
-        guard let app, app.processIdentifier <= 0, let bundle = app.bundleIdentifier,
+    /// Some system apps (Preview on macOS 27) report process ID -1 through NSRunningApplication,
+    /// even when looked up by their real ID, while the process runs. Accessibility reads,
+    /// screenshots and identity checks need the real one: the owner of the front-most on-screen
+    /// window with the same bundle ID. Nil when neither is known.
+    static func processID(_ app: NSRunningApplication) -> pid_t? {
+        if app.processIdentifier > 0 { return app.processIdentifier }
+        guard let bundle = app.bundleIdentifier,
               let rows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
-                as? [[String: Any]] else { return app }
+                as? [[String: Any]] else { return nil }
         for row in rows {
             guard let pid = row[kCGWindowOwnerPID as String] as? Int32, pid > 0,
-                  let owner = NSRunningApplication(processIdentifier: pid), owner.bundleIdentifier == bundle else { continue }
-            return owner
+                  NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == bundle else { continue }
+            return pid
         }
-        return app
+        return nil
     }
 
     static func startDate(_ app: NSRunningApplication) -> Date? {

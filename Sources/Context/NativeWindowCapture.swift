@@ -22,26 +22,27 @@ final class SceneTargetTracker: NSObject {
     /// Fix the source before Oko presents. AX acquisition can happen later.
     func contextSource() -> WindowContextSource? {
         let foreground = NSWorkspace.shared.frontmostApplication
-        let app = NativeProcessIdentity.resolved(foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? lastExternal : foreground)
-        guard let app, !app.isTerminated, let bundle = app.bundleIdentifier, let launched = NativeProcessIdentity.startDate(app) else { return nil }
+        let app = foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? lastExternal : foreground
+        guard let app, !app.isTerminated, let bundle = app.bundleIdentifier, let pid = NativeProcessIdentity.processID(app),
+              let launched = NativeProcessIdentity.startDate(app) else { return nil }
         let candidate = try? select().get()
         let target = candidate.flatMap { target in
-            target.processID == app.processIdentifier && target.processLaunchedAt == launched && target.bundleID == bundle ? target : nil
+            target.processID == pid && target.processLaunchedAt == launched && target.bundleID == bundle ? target : nil
         }
-        return .init(application: app.localizedName ?? bundle, bundleID: bundle, processID: app.processIdentifier,
+        return .init(application: app.localizedName ?? bundle, bundleID: bundle, processID: pid,
                      launchedAt: launched, screenshotTarget: target)
     }
     func select() -> Result<SceneTarget, SceneCaptureFailure> {
         guard CGPreflightScreenCaptureAccess() else { return .failure(.permissionDenied) }
         let foreground = NSWorkspace.shared.frontmostApplication
-        let app = NativeProcessIdentity.resolved(foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? lastExternal : foreground)
+        let app = foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? lastExternal : foreground
         guard let app, !app.isTerminated, let launched = NativeProcessIdentity.startDate(app),
-              let bundle = app.bundleIdentifier,
+              let bundle = app.bundleIdentifier, let pid = NativeProcessIdentity.processID(app),
               let rows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],
-              let row = NativeWindowCapture.selectWindow(processID: app.processIdentifier, rows: rows),
+              let row = NativeWindowCapture.selectWindow(processID: pid, rows: rows),
               let id = row[kCGWindowNumber as String] as? UInt32,
               let bounds = NativeWindowCapture.bounds(row) else { return .failure(.noWindow) }
-        return .success(.init(processID: app.processIdentifier, processLaunchedAt: launched,
+        return .success(.init(processID: pid, processLaunchedAt: launched,
             bundleID: bundle, application: app.localizedName ?? bundle, windowID: id,
             title: row[kCGWindowName as String] as? String ?? "Untitled window", bounds: bounds))
     }

@@ -55,7 +55,7 @@ struct NativeComposerInsertOS: ComposerInsertOS {
     var isTrusted: Bool { reader.isTrusted }
     var uptime: TimeInterval { ProcessInfo.processInfo.systemUptime }
     var now: Date { Date() }
-    var frontmostProcessID: Int32? { NativeProcessIdentity.frontmostApplication?.processIdentifier }
+    var frontmostProcessID: Int32? { NativeProcessIdentity.frontmostProcessID }
     func processMatches(_ source: WindowContextSource) -> Bool { reader.processMatches(source) }
     func attribute(_ node: AXUIElement, _ name: String) -> (value: CFTypeRef?, error: AXError) { reader.attribute(node, name) }
     func settable(_ node: AXUIElement, _ name: String) -> Bool? { reader.settable(node, name) }
