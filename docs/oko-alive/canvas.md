@@ -79,6 +79,8 @@ A chart with several series draws them in ink, then blue, pink and violet. Warni
 
 An `html()` part has Oko's colours as CSS variables, and a few classes ([html-base.js](../../Design/present/canvas/html-base.js)). One rule: ink at rest, light for what the voice is on now.
 
+Planned, not built: eight hues with five shades each, an accent per canvas, colour in diagrams, drawing in, and sounds. See [Canvas look](canvas-look.md).
+
 | What | Variables and classes |
 | --- | --- |
 | Ink for words, lines and edges | `--text`, `--secondary`, `--faint`, `--line` |
