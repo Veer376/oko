@@ -37,10 +37,11 @@ function targetCanvasId(raw) {
     const n = to && parseName(to);
     return { name, canvasId: n ? n.canvas : null };
   }
-  if (name === 'remove') {
-    const at = argVal('at');
-    const n = at && parseName(at);
-    return { name, canvasId: n ? n.canvas : null };
+  if (name === 'remove' || name === 'clear') {
+    const at = argVal('at') ?? (args[0]?.name === null && args[0]?.value?.type === 'string' ? args[0].value.value : null);
+    if (!at) return { name, canvasId: null };
+    const n = parseName(at);
+    return { name, canvasId: n ? n.canvas : at };
   }
   return { name, canvasId: null };
 }

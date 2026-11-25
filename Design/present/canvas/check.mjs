@@ -12,6 +12,19 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..', '..');
 const spec = JSON.parse(readFileSync(join(here, 'spec.json'), 'utf8'));
 let failures = 0;
+function validateBlockActions(actions, format) {
+  const seen = new Set();
+  const out = [];
+  for (const action of actions) {
+    const str = (k) => { const a = action.args.find((x) => x.name === k); return a?.value?.type === 'string' ? a.value.value : null; };
+    const key = str('on') && str('id') ? `${str('on')}|${action.name}|${str('id')}` : null;
+    const isUpdate = !!(key && seen.has(key));
+    const res = validate(action, spec, format, { isUpdate });
+    if (key && !res.skip) seen.add(key);
+    out.push({ action, res });
+  }
+  return out;
+}
 
 // 1. The parser reads every fixture statement the way OkoActionParser does.
 const tag = (v) => ({ [v.type]: v.value });
@@ -49,9 +62,9 @@ for (const file of existsSync(formatsDir) ? readdirSync(formatsDir).filter((f) =
   for (const body of okoBlocks(text)) {
     const parsed = parseBlock(body);
     if (parsed.error) { failures++; console.log(`✗ ${file}: block doesn't parse: ${parsed.error.reason} (line ${parsed.error.line})`); continue; }
-    for (const action of parsed.actions) {
+    for (const { action, res } of validateBlockActions(parsed.actions, format)) {
       count++;
-      for (const issue of validate(action, spec, format).issues) { failures++; console.log(`✗ ${file}: ${action.name}(): ${issue.message}`); }
+      for (const issue of res.issues) { failures++; console.log(`✗ ${file}: ${action.name}(): ${issue.message}`); }
     }
   }
   console.log(`${file}: ${count} example statements`);
@@ -64,9 +77,9 @@ if (existsSync(skillFile)) {
   for (const body of okoBlocks(readFileSync(skillFile, 'utf8'))) {
     const parsed = parseBlock(body);
     if (parsed.error) { failures++; console.log(`✗ canvas skill: block doesn't parse: ${parsed.error.reason} (line ${parsed.error.line})`); continue; }
-    for (const action of parsed.actions) {
+    for (const { action, res } of validateBlockActions(parsed.actions, 'html')) {
       count++;
-      for (const issue of validate(action, spec, 'html').issues) { failures++; console.log(`✗ canvas skill: ${action.name}(): ${issue.message}`); }
+      for (const issue of res.issues) { failures++; console.log(`✗ canvas skill: ${action.name}(): ${issue.message}`); }
     }
   }
   console.log(`canvas skill: ${count} example statements`);
@@ -82,9 +95,9 @@ for (let i = 0; i < argv.length; i++) {
   for (const body of okoBlocks(readFileSync(file, 'utf8'))) {
     const parsed = parseBlock(body);
     if (parsed.error) { failures++; console.log(`✗ ${file}: block doesn't parse: ${parsed.error.reason} (line ${parsed.error.line})`); continue; }
-    for (const action of parsed.actions) {
+    for (const { action, res } of validateBlockActions(parsed.actions, format)) {
       count++;
-      for (const issue of validate(action, spec, format).issues) { failures++; console.log(`✗ ${file}: ${action.name}(): ${issue.message}`); }
+      for (const issue of res.issues) { failures++; console.log(`✗ ${file}: ${action.name}(): ${issue.message}`); }
     }
   }
   console.log(`${file}: ${count} example statements (${format})`);

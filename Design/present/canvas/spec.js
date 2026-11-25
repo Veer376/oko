@@ -390,6 +390,9 @@ function checkType(argSpec, v, spec, issues, key) {
     case 'surface':
       if (v.type !== 'string') return bad('expected a canvas id or a chart name');
       return (ID.test(v.value) || parseName(v.value)) ? v.value : bad(`"${v.value}" isn't a canvas id or a chart name`);
+    case 'target':
+      if (v.type !== 'string' || (!ID.test(v.value) && !parseName(v.value))) return bad('expected canvas, canvas.part, or canvas.part:#id');
+      return v.value;
     case 'name':
       if (v.type !== 'string') return bad('expected a name in quotes');
       return parseName(v.value) ? v.value : bad(`"${v.value}" isn't a name like canvas.part`);
@@ -419,7 +422,7 @@ export function baseFormat(format = 'canvas') {
  * Checks one parsed statement against spec.json for a format.
  * Returns the call with plain values, the issues found, and whether Oko would skip it.
  */
-export function validate(action, spec, format = 'canvas') {
+export function validate(action, spec, format = 'canvas', options = {}) {
   const fmt = baseFormat(format);
   const issues = [];
   const fn = spec.functions[action.name];
@@ -450,31 +453,34 @@ export function validate(action, spec, format = 'canvas') {
     const value = checkType(argSpec, arg.value, spec, issues, key);
     if (value !== undefined) args[key] = value;
   }
-  for (const group of fn.together || []) {
-    const present = group.filter((k) => k in args);
-    if (present.length && present.length < group.length) {
-      issues.push({ level: 'ignored', message: `${group.join(' and ')} go together` });
-      for (const k of present) delete args[k];
+  const isUpdate = !!options.isUpdate;
+  if (!isUpdate) {
+    for (const group of fn.together || []) {
+      const present = group.filter((k) => k in args);
+      if (present.length && present.length < group.length) {
+        issues.push({ level: 'ignored', message: `${group.join(' and ')} go together` });
+        for (const k of present) delete args[k];
+      }
     }
+    const missing = Object.entries(fn.args).filter(([k, a]) => a.required && !(k in args)).map(([k]) => k);
+    if (missing.length) {
+      issues.push({ level: 'skipped', message: `missing ${missing.join(', ')}` });
+      return { call: null, issues, skip: true };
+    }
+    if (fn.oneOf && !fn.oneOf.some((g) => g.every((k) => k in args))) {
+      issues.push({ level: 'skipped', message: `needs ${fn.oneOf.map((g) => g.join(' + ')).join(', or ')}` });
+      return { call: null, issues, skip: true };
+    }
+    for (const [k, a] of Object.entries(fn.args)) if (a.default !== undefined && !(k in args)) args[k] = a.default;
   }
-  const missing = Object.entries(fn.args).filter(([k, a]) => a.required && !(k in args)).map(([k]) => k);
-  if (missing.length) {
-    issues.push({ level: 'skipped', message: `missing ${missing.join(', ')}` });
-    return { call: null, issues, skip: true };
-  }
-  if (fn.oneOf && !fn.oneOf.some((g) => g.every((k) => k in args))) {
-    issues.push({ level: 'skipped', message: `needs ${fn.oneOf.map((g) => g.join(' + ')).join(', or ')}` });
-    return { call: null, issues, skip: true };
-  }
-  for (const [k, a] of Object.entries(fn.args)) if (a.default !== undefined && !(k in args)) args[k] = a.default;
   return { call: { name: action.name, role: fn.role, args }, issues, skip: false };
 }
 
 /** Parses and checks a raw statement in one step. */
-export function check(raw, spec, format) {
+export function check(raw, spec, format, options) {
   const parsed = parseStatement(raw);
   if (parsed.error) return { call: null, issues: [{ level: 'skipped', message: `syntax: ${parsed.error.reason} (line ${parsed.error.line})` }], skip: true };
-  return validate(parsed.action, spec, format);
+  return validate(parsed.action, spec, format, options);
 }
 
 /** The function names a format offers, for Oko's host_actions list. */

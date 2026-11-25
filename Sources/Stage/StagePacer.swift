@@ -281,7 +281,8 @@ final class StagePacer {
         case "canvas", "card", "chart", "diagram", "html", "add", "remove":
             return true
         case "clear":
-            return action.argument(named: "on", positionalIndex: 0)?.stringValue != nil
+            return action.argument(named: "at", positionalIndex: 0)?.stringValue != nil
+                || action.argument(named: "on")?.stringValue != nil
                 || action.argument(named: "id")?.stringValue != nil
                 || action.arguments.isEmpty
         case "line", "arrow", "dot", "ring", "highlight", "text":

@@ -13,7 +13,7 @@
 //
 // Coordinates: the screen is 0–1000 on both axes; a canvas is points from the top-left of its body.
 // Every size here is in stage pixels, which are points at product size.
-import { baseFormat, check, parseName, parsePartialStatement, safeStreamingHtmlPrefix, validate } from './spec.js';
+import { baseFormat, check, parseName, parsePartialStatement, parseStatement, safeStreamingHtmlPrefix, validate } from './spec.js';
 import { renderMarkdown, escapeHtml } from './markdown.js';
 import { diagramSvg } from './diagram.js';
 import { HtmlParts, sanitizeHtml } from './html.js';
@@ -239,9 +239,30 @@ export class Stage {
     return { applied: false };
   }
 
+  /** True when a statement targets an existing part or named drawing of the same kind by id. */
+  isExistingTarget(action) {
+    if (!action || !['card', 'chart', 'circle', 'diagram', 'html', 'text', 'dot', 'line', 'arrow'].includes(action.name)) return false;
+    const strArg = (k) => {
+      const a = action.args.find((x) => x.name === k);
+      return a?.value?.type === 'string' ? a.value.value : null;
+    };
+    const id = strArg('id');
+    const on = strArg('on');
+    if (!id || !on) return false;
+    const chart = parseName(on);
+    const c = this.canvases.get(chart ? chart.canvas : on);
+    if (!c) return false;
+    const isDrawing = ['dot', 'line', 'arrow'].includes(action.name);
+    return c.parts.some((p) => !!p.drawing === isDrawing && p.kind === action.name && p.args.id === id);
+  }
+
   /** Applies one statement. Returns the check result so callers can list issues per statement. */
   apply(raw, meta = {}) {
-    const result = check(raw, this.spec, this.format);
+    const parsed = parseStatement(raw);
+    const isUpdate = !parsed.error && this.isExistingTarget(parsed.action);
+    const result = parsed.error
+      ? { call: null, issues: [{ level: 'skipped', message: `syntax: ${parsed.error.reason} (line ${parsed.error.line})` }], skip: true }
+      : validate(parsed.action, this.spec, this.format, { isUpdate });
     for (const i of result.issues) this.issue(meta, i.level, i.message, raw);
     if (result.skip || !result.call) return result;
     const { name, args } = result.call;
@@ -268,9 +289,9 @@ export class Stage {
         const chart = on && parseName(on);
         if (chart) {
           const c = this.canvasFor(chart.canvas, meta, raw);
-          c.parts.push({ ...item, kind: name, drawing: true, chart: chart.part });
+          this.addDrawing(c, { ...item, kind: name, drawing: true, chart: chart.part });
         } else if (on) {
-          this.canvasFor(on, meta, raw).parts.push({ ...item, kind: name, drawing: true });
+          this.addDrawing(this.canvasFor(on, meta, raw), { ...item, kind: name, drawing: true });
         } else {
           this.drawings.push({ ...item, kind: name });
         }
@@ -290,31 +311,22 @@ export class Stage {
         part.fresh = part.fresh || item.fresh;
         break;
       }
-      case 'remove': {
-        const n = parseName(args.at);
-        const c = n && this.canvases.get(n.canvas);
-        const p = c?.parts.find((q) => !q.drawing && q.args.id === n.part);
-        if (!c || !p) { this.issue(meta, 'skipped', `remove(): no target "${args.at}"`, raw); break; }
-        if (n.inside) {
-          if (p.kind !== 'html' || !n.inside.startsWith('#')) {
-            this.issue(meta, 'skipped', `remove(): "${args.at}" must target an #id inside an html part`, raw);
-            break;
-          }
-          p.chunks = [...p.chunks, { remove: n.inside.slice(1), index: item.index }];
-          p.fresh = p.fresh || item.fresh;
-        } else {
-          if (item.fresh) this.leavingParts.add(`${c.id}.${p.kind}:${p.args.id ?? `#${p.index}`}`);
-          c.parts = c.parts.filter((q) => q !== p);
-        }
+      case 'remove':
+        this.clearTarget(args.at, item, meta, raw, 'remove');
         break;
-      }
       case 'ring': case 'highlight': case 'point_cursor': case 'point_on_screen':
         this.marks.push(item);
         break;
-      case 'clear':
-        if (args.on) { const c = this.canvases.get(args.on); if (c) c.parts = []; }
-        else { this.marks = []; this.drawings = this.drawings.filter((d) => d.kind !== 'text' && this.isLink(d)); }
+      case 'clear': {
+        const target = args.at ?? args.on;
+        if (!target) {
+          this.marks = [];
+          this.drawings = this.drawings.filter((d) => d.kind !== 'text' && this.isLink(d));
+        } else {
+          this.clearTarget(target, item, meta, raw, 'clear');
+        }
         break;
+      }
       default:
         if (ROLE_DESKTOP.has(name)) this.actions.push(item);
     }
@@ -324,8 +336,67 @@ export class Stage {
   addPart(c, part) {
     const id = part.args.id;
     const at = id ? c.parts.findIndex((p) => !p.drawing && p.args.id === id) : -1;
-    if (at >= 0) c.parts[at] = part; // the same id replaces the part, in its place
-    else c.parts.push(part);
+    if (at >= 0) {
+      const prev = c.parts[at];
+      if (prev.kind === part.kind) {
+        const mergedArgs = { ...prev.args, ...part.args };
+        const hasNewText = part.args.text !== undefined;
+        c.parts[at] = {
+          ...prev,
+          ...part,
+          args: mergedArgs,
+          text: hasNewText ? part.text : prev.text,
+          chunks: hasNewText ? part.chunks : prev.chunks,
+          order: prev.order,
+          updated: true,
+        };
+      } else {
+        c.parts[at] = part;
+      }
+    } else {
+      c.parts.push(part);
+    }
+  }
+
+  addDrawing(c, drawing) {
+    const id = drawing.args.id;
+    const at = id ? c.parts.findIndex((p) => p.drawing && p.kind === drawing.kind && p.args.id === id) : -1;
+    if (at >= 0) {
+      const prev = c.parts[at];
+      const mergedArgs = { ...prev.args, ...drawing.args };
+      if (drawing.args.points !== undefined) { delete mergedArgs.from; delete mergedArgs.to; }
+      else if (drawing.args.from !== undefined || drawing.args.to !== undefined) { delete mergedArgs.points; }
+      if (drawing.kind === 'dot') {
+        if (drawing.args.x !== undefined || drawing.args.y !== undefined) delete mergedArgs.at;
+        else if (drawing.args.at !== undefined) { delete mergedArgs.x; delete mergedArgs.y; }
+      }
+      c.parts[at] = { ...prev, ...drawing, args: mergedArgs, order: prev.order, updated: true };
+    } else {
+      c.parts.push(drawing);
+    }
+  }
+
+  clearTarget(target, item, meta, raw, verb = 'clear') {
+    const n = parseName(target);
+    if (!n) {
+      const c = this.canvases.get(target);
+      if (c) c.parts = [];
+      return;
+    }
+    const c = this.canvases.get(n.canvas);
+    const p = c?.parts.find((q) => q.args.id === n.part);
+    if (!c || !p) { this.issue(meta, 'skipped', `${verb}(): no target "${target}"`, raw); return; }
+    if (n.inside) {
+      if (p.drawing || p.kind !== 'html' || !n.inside.startsWith('#')) {
+        this.issue(meta, 'skipped', `${verb}(): "${target}" must target an #id inside an html part`, raw);
+        return;
+      }
+      p.chunks = [...p.chunks, { remove: n.inside.slice(1), index: item.index }];
+      p.fresh = p.fresh || item.fresh;
+    } else {
+      if (!p.drawing && item.fresh) this.leavingParts.add(`${c.id}.${p.kind}:${p.args.id ?? `#${p.index}`}`);
+      c.parts = c.parts.filter((q) => q !== p);
+    }
   }
 
   /** A code block, table or equation from the answer's prose, shown on the "answer" canvas. */
@@ -486,7 +557,13 @@ export class Stage {
     const builtParts = [];
     let widestDiagram = 0;
     for (const p of c.parts) {
-      if (p.drawing) { builtParts.push({ p, drawing: true }); continue; }
+      if (p.drawing) {
+        if (p.kind === 'dot' && p.args.id && p.args.x !== undefined && p.args.y !== undefined) {
+          c.rects.set(p.args.id, { ...p, rect: { x: p.args.x - 4, y: p.args.y - 4, w: 8, h: 8 } });
+        }
+        builtParts.push({ p, drawing: true });
+        continue;
+      }
       const partKey = `${p.kind}:${p.args.id ?? `#${p.index}`}`;
       seenParts.add(partKey);
       const node = this.buildPart(c, p, cached, partKey);
@@ -577,6 +654,7 @@ export class Stage {
     }
     if (p.kind === 'card' && prev && prev.node.isConnected) {
       const node = prev.node;
+      node.className = ['oko-part', 'oko-card', ...classList(a.class)].join(' ');
       const isHtmlCard = this.spec.formats?.[this.format]?.cardText === 'html' && !p.lifted;
       if (!isHtmlCard && p.chunks && p.chunks.length > prev.chunksLen && prev.chunksLen > 0) {
         const added = p.chunks.slice(prev.chunksLen).map((ch) => ch.text).join('\n\n');
@@ -647,7 +725,9 @@ export class Stage {
       cached.parts.set(partKey, { node, kind: 'diagram', svg: d?.svg || null });
     } else if (p.kind === 'circle') {
       node.replaceChildren();
-      el('span', 'oko-circle-text', node).textContent = a.text || '';
+      const txt = a.text || '';
+      node.classList.toggle('has-text', Boolean(txt));
+      el('span', 'oko-circle-text', node).textContent = txt;
       cached.parts.set(partKey, { node, kind: 'circle', sig });
     } else if (p.kind === 'text') {
       node.textContent = a.text;
@@ -1079,7 +1159,7 @@ export class Stage {
     const seen = new Set();
     for (const p of drawings) {
       const a = p.args;
-      const key = `${p.kind}:${p.index ?? ''}:${p.chart ?? ''}:${JSON.stringify(a)}`;
+      const key = a.id ? `${p.kind}:id:${a.id}` : `${p.kind}:${p.index ?? ''}:${p.chart ?? ''}:${JSON.stringify(a)}`;
       const isDashedOrDotted = a.class?.includes('dashed') || a.class?.includes('dotted');
       const pathLengthAttr = isDashedOrDotted ? undefined : '1';
       let sig = '';
@@ -1122,19 +1202,22 @@ export class Stage {
         };
       }
       seen.add(key);
+      const clsStr = [`oko-${p.kind}`, ...classList(a.class)].filter(Boolean).join(' ');
+      const fullSig = `${sig}|${clsStr}`;
       const prev = cache.get(key);
-      if (prev && prev.g.isConnected && prev.sig === sig) continue;
+      if (prev && prev.g.isConnected && prev.sig === fullSig) continue;
       if (prev && prev.g.isConnected) {
+        prev.g.setAttribute('class', clsStr);
         prev.g.replaceChildren();
         buildFn(prev.g);
-        prev.sig = sig;
+        prev.sig = fullSig;
         continue;
       }
       const animateDraw = this.animating && p.fresh;
       const g = svg('g', { class: [`oko-${p.kind}`, ...classList(a.class), animateDraw ? 'oko-enter' : ''].filter(Boolean).join(' '), 'data-index': p.index ?? '' }, c.draw);
       if (animateDraw) g.style.setProperty('--oko-delay', `calc(${this.nextStagger(p.beat)} * var(--canvas-stagger))`);
       buildFn(g);
-      cache.set(key, { g, sig });
+      cache.set(key, { g, sig: fullSig });
     }
     for (const [key, prev] of [...cache.entries()]) {
       if (!seen.has(key)) { prev.g.remove(); cache.delete(key); }
