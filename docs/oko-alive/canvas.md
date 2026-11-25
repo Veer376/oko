@@ -73,20 +73,21 @@ How something looks is set with one `class` argument, a list of names separated 
 | Lines and arrows | `dashed`, `dotted`, `smooth` (a curve through `points`) |
 | Text on the screen | `pill` (the default there) or `plain` |
 
-A chart with several series draws them in ink, then blue, pink and violet. Warning, success and danger are never a series; they mean something.
+A chart with several series draws them in ink, then blue, orange, violet, green, pink, amber, teal, and red (9 series at most, no repeating). Warning, success and danger are never a series; they mean something.
 
 ## Colours and type in html parts
 
 An `html()` part has Oko's colours as CSS variables, and a few classes ([html-base.js](../../Design/present/canvas/html-base.js)). One rule: ink at rest, light for what the voice is on now.
 
-Planned, not built: eight hues with five shades each, an accent per canvas, colour in diagrams, drawing in, and sounds. See [Canvas look](canvas-look.md).
+Built on `canvas-eng`: eight hues with five shades each, an accent per canvas, colour in diagrams, drawing in, and sounds. See [Canvas look](canvas-look.md).
 
 | What | Variables and classes |
 | --- | --- |
 | Ink for words, lines and edges | `--text`, `--secondary`, `--faint`, `--line` |
 | Fills for areas | `--fill`, `--fill-2`, `--fill-3`: solid greys, soft to strong. `--tint` is an older name for `--fill-2` |
-| What the voice is on now | `--focus` (Oko's blue light), class `focus` |
-| Telling kinds apart, in this order | `--blue`, `--pink`, `--violet`, `--teal`, and classes of the same names |
+| What the voice is on now | `--focus` (from the canvas `accent`, default `blue`; light amber uses shade 4), `--lit`, class `focus` |
+| Hues and shades, in kinds order | `--blue`, `--orange`, `--violet`, `--green`, `--pink`, `--amber`, `--teal`, `--red`, each with shades `-1` (softest) to `-5` (strongest), and classes of the same names |
+| One signature highlight | `glow` class in HTML, `url(#glow)` in SVG (at most one per canvas) |
 | Meaning, always with words | `--success`, `--warning`, `--danger`, and classes of the same names |
 | Building blocks | `card`, `pill`, `box` (a cell or tile), `big` (one 26-point figure), `row`, `col`, `cols` (equal columns), `small`, `muted`, `mono` |
 

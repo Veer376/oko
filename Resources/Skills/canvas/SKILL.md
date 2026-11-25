@@ -47,6 +47,7 @@ Oko animates every change you write: positions and sizes glide, colours and opac
 
 - To change what is shown, add a `<style>` with new rules for those ids: `add(to: "c.part", text: "<style>#n3{left:120px}</style>")`. A later rule always wins, over earlier rules and inline styles.
 - To move things, change where they are: `left` and `top` inside a `position:relative` box, or `transform` on an SVG `<g>`. Give that box a fixed height that fits every state. To swap two items, swap their positions, not their text: text that changes just pops.
+- Oko draws lines and outlines in as they arrive, in the order you write them, and fades fills and words in after their shape. Write a picture in the order it should be drawn: axes before the curve, a shape before its label. A line you dash yourself just fades in.
 - To change text, write the element again with the same `id`. Keep its classes, or its look jumps.
 - To add inside an element: `add(to: "c.part:#id", text: …)`. When targeting an `<svg>` or `<g>` id, raw SVG elements (`<g>`, `<path>`, `<circle>`, `<text>`, etc.) are automatically parsed in the SVG namespace — no extra `<svg>…</svg>` wrapper is needed.
 - To take something away: `remove(at: "c.part:#id")`. What stood around it glides into the space.
@@ -61,7 +62,11 @@ Ink at rest, light for what the current sentence is about.
 - When the voice moves on, take the light off (`border-color:var(--edge);box-shadow:none`) and dim what is done: `opacity:var(--dim)`.
 - One lit thing, or one lit group, at a time.
 - `--success`, `--warning` and `--danger` mean something. Use them only with words that say it ("found", "too big").
-- To tell kinds apart (two lines, two containers), use `--blue`, `--pink`, `--violet`, `--teal`, in that order. Everything else stays ink.
+- Pick the canvas `accent` to suit the subject; `--focus` and `--lit` follow it.
+- To tell kinds apart (two lines, two containers), use the hues in this order: `--blue`, `--orange`, `--violet`, `--green`, `--pink`, `--amber`, `--teal`, `--red`. Skip the canvas's accent: it is the light. Everything else stays ink.
+- Shades: `-1` behind things (a region, a lane), `-2` soft fills, `-3` (the bare name) marks and lines, `-4` borders and coloured words, `-5` the deepest. For amounts, step from `-3` to `-5`.
+- Real things keep their own colour: the sun `--amber`, water `--blue`, leaves `--green`.
+- `glow` (in SVG, `fill` or `stroke` `url(#glow)`) gives Oko's gradient to the one thing that is the point. At most one per canvas.
 
 ## 6. Oko's look
 
@@ -70,7 +75,7 @@ Write no colours, fonts, font sizes, shadows or corner radii of your own. Use th
 - Ink: `--text`, `--secondary`, `--faint`, `--line`. A box's resting border: `--edge`.
 - Fills, soft to strong: `--fill`, `--fill-2`, `--fill-3`.
 - Light: `--focus`, soft highlight `--focus-soft` (or `.hl`), halo `--lit`, and `--dim` (an opacity for what is done).
-- Kinds and meaning: `--blue`, `--pink`, `--violet`, `--teal`, `--success`, `--warning`, `--danger`, and classes of the same names. On a `card`, `pill` or `box`, the class colours the border and background. On words, it colours the words. In SVG it sets `currentColor`.
+- Hues and meaning: `--blue`, `--orange`, `--violet`, `--green`, `--pink`, `--amber`, `--teal`, `--red`, each with shades `-1` to `-5`, then `--success`, `--warning`, `--danger`, and classes of the same names. On a `card`, `pill` or `box`, the class colours the border and background. On words, it colours the words. In SVG it sets `currentColor`.
 - Blocks: `card`, `pill`, `box` (a cell or tile), `big` (a large figure or letter), `row`, `col`, `cols` (equal columns), `small`, `muted`, `mono`.
 - Ambient motion (reduced-motion safe): `.anim-pulse`, `.anim-float`, `.anim-spin`, `.anim-wave`.
 - In `<svg>`, text is 12 points in Oko's font, lines are `--secondary`, `<polyline>` and stroked `<path stroke="…">` default to `fill:none`, and `[stroke-dasharray]` defaults to `stroke-linecap:butt`. A fill, stroke or font size you write on a shape wins.
@@ -95,7 +100,7 @@ Inserting in order.
 
 ```oko
 say("To insert 5 into a sorted list, find the first number bigger than 5.")
-canvas(id: "ins", title: "Inserting in order")
+canvas(id: "ins", title: "Inserting in order", accent: "teal")
 html(on: "ins", id: "list", text: """
 <style>#row{position:relative;height:76px}#row .box{position:absolute;top:0}</style>
 <div id="row"><div id="n2" class="box big" style="left:0">2</div><div id="n4" class="box big" style="left:80px">4</div><div id="n7" class="box big" style="left:160px">7</div><div id="n9" class="box big" style="left:240px">9</div></div>

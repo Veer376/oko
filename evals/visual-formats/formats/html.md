@@ -7,7 +7,7 @@ The format where a canvas can also hold HTML the model writes. It is the mermaid
 <!-- /swap:build -->
 
 <!-- swap:html -->
-- **HTML:** `html(on,id?,x?,y?,w?,text)`: HTML in `"""`, with inline `<svg>` and `<style>`; no scripts, images, links or forms. Oko gives it its look: classes `card`, `pill`, `box` (a cell or tile), `big`, `row`, `col`, `cols`, `small`, `muted`, `mono`; colours `var(--text)`, `--secondary`, `--line`, fills `--fill`, `--fill-2`, light `--focus` for what the voice is on, `--dim` for what it has passed, kinds `--blue`, `--pink`, `--violet`, `--teal`, meaning `--success`, `--warning`, `--danger` (also as classes). Write no colours, fonts, transitions or animations of your own. Open with a small skeleton (under ~600 characters: a bigger one makes the voice wait) and grow it per beat with `add(to: "canvas.part", text)`: `to: "canvas.part:#id"` appends inside that element, and an element whose `id` is already shown is updated. To change what's drawn, add a `<style>` with new rules: a later `add()` always wins, and Oko animates the change. `remove(at: "canvas.part:#id")` takes an element away. Name elements `"canvas.part:#id"`.
+- **HTML:** `html(on,id?,x?,y?,w?,text)`: HTML in `"""`, with inline `<svg>` and `<style>`; no scripts, images, links or forms. Oko gives it its look: classes `card`, `pill`, `box` (a cell or tile), `big`, `row`, `col`, `cols`, `small`, `muted`, `mono`; colours `var(--text)`, `--secondary`, `--line`, fills `--fill`, `--fill-2`, light `--focus` for what the voice is on, `--dim` for what it has passed, hues `--blue`, `--orange`, `--violet`, `--green`, `--pink`, `--amber`, `--teal`, `--red`, each with shades from `-1` (softest) to `-5` (strongest), such as `--teal-2`, meaning `--success`, `--warning`, `--danger` (also as classes). Write no colours, fonts, transitions or animations of your own. Open with a small skeleton (under ~600 characters: a bigger one makes the voice wait) and grow it per beat with `add(to: "canvas.part", text)`: `to: "canvas.part:#id"` appends inside that element, and an element whose `id` is already shown is updated. To change what's drawn, add a `<style>` with new rules: a later `add()` always wins, and Oko animates the change. `remove(at: "canvas.part:#id")` takes an element away. Name elements `"canvas.part:#id"`.
 <!-- /swap:html -->
 
 <!-- swap:more -->
@@ -32,7 +32,7 @@ ring(at: "sun.pic:#you", label: "You")
 <!-- /swap:more -->
 
 <!-- swap:parts -->
-- **Parts:** `canvas(id,title,w?,keep?)`; `chart(on,id?,x?,y?,w?,h?,kind:"bar"|"line",title?,unit?,rows)` (CSV; header for multi-series); `text(on?,x,y,text,align?,class?)` (canvas line or screen pill/`plain`); `line(on?,y?,points?,from?,to?,label?,class?)` (chart level, polyline `[x1,y1,...]`, or segment); `arrow(from,to,label?,class?)` (`[x,y]` or `"canvas.part[:target]"`); `dot(on?,x,y,label?)`.
+- **Parts:** `canvas(id,title,w?,keep?,accent?)` (`accent`: the hue Oko lights things with on that canvas, chosen to suit the subject; default `blue`); `chart(on,id?,x?,y?,w?,h?,kind:"bar"|"line",title?,unit?,rows)` (CSV; header for multi-series); `text(on?,x,y,text,align?,class?)` (canvas line or screen pill/`plain`); `line(on?,y?,points?,from?,to?,label?,class?)` (chart level, polyline `[x1,y1,...]`, or segment); `arrow(from,to,label?,class?)` (`[x,y]` or `"canvas.part[:target]"`); `dot(on?,x,y,label?)`.
 <!-- /swap:parts -->
 
 <!-- swap:classes -->

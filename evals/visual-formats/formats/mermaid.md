@@ -7,7 +7,7 @@ The format for structure. It is canvas.md with each `<!-- swap:NAME -->` block b
 <!-- /swap:build -->
 
 <!-- swap:diagrams -->
-- **Diagrams:** `diagram(on,id?,x?,y?,w?,text)`: Mermaid source in `"""` (`flowchart`, `sequenceDiagram`, `gantt`, `mindmap`, `stateDiagram-v2`, `erDiagram`, …). Oko lays it out and styles it; skip `style`, `classDef` and `%%{init}`. `add(to: "canvas.diagram", text)` appends Mermaid lines, so a diagram can grow with each `say`. Name a node by its label: `"loop.flow:Heater"`.
+- **Diagrams:** `diagram(on,id?,x?,y?,w?,text)`: Mermaid source in `"""` (`flowchart`, `sequenceDiagram`, `gantt`, `mindmap`, `stateDiagram-v2`, `erDiagram`, …). Oko lays it out and styles it; skip `style`, `classDef` and `%%{init}`. Colour a node with a hue (`A[Cache]:::teal`), and light the one the voice is on with a `class A focus` line in a later `add()`. `add(to: "canvas.diagram", text)` appends Mermaid lines, so a diagram can grow with each `say`. Name a node by its label: `"loop.flow:Heater"`.
 <!-- /swap:diagrams -->
 
 <!-- swap:loop -->
