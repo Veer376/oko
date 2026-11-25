@@ -283,7 +283,9 @@ final class ModifierHotkeyMonitorTests: XCTestCase {
 
         // Verify real built-in macOS system sounds resolve on this host.
         for cue in ShortcutSoundPlayer.Cue.allCases {
-            XCTAssertNotNil(NSSound(named: cue.systemSoundName), "Missing system sound \(cue.systemSoundName)")
+            if let name = cue.systemSoundName {
+                XCTAssertNotNil(NSSound(named: name), "Missing system sound \(name)")
+            }
         }
     }
 }

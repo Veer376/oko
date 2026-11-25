@@ -30,6 +30,7 @@ final class StageCoordinator {
     private var staleWatchStarted = false
     private var hasReceivedStageActions = false
     private var armedWaitForTurn = false
+    private var lastMarkLandBeat: Int?
     private var currentNotchActivity: StageNotchActivity?
     private var notchActivityClearTask: Task<Void, Never>?
 
@@ -41,6 +42,9 @@ final class StageCoordinator {
     var onWaitStatusChanged: (@MainActor (String?) -> Void)?
     var onNotchActivityChanged: (@MainActor (StageNotchActivity?) -> Void)?
     var onWaitMatched: (@MainActor (StageWaitSpec) -> Void)?
+    var onSoundCue: (@MainActor (ShortcutSoundPlayer.Cue) -> Void)? {
+        didSet { canvasPresenter.onSoundCue = onSoundCue }
+    }
 
     init(
         snapshots: DisplaySnapshotStore,
@@ -100,6 +104,7 @@ final class StageCoordinator {
         guard activeSubmission != identity else { return }
         activeSubmission = identity
         hasReceivedStageActions = false
+        lastMarkLandBeat = nil
         disarmWatcher()
         clearNotchActivity()
         staleWatchStarted = false
@@ -112,6 +117,7 @@ final class StageCoordinator {
     func turnSteered(_ turn: AgentSubmissionIdentity, by input: AgentSubmissionIdentity) {
         activeSubmission = turn
         hasReceivedStageActions = false
+        lastMarkLandBeat = nil
         disarmWatcher()
         clearNotchActivity()
         staleWatchStarted = false
@@ -178,6 +184,10 @@ final class StageCoordinator {
         ensureStaleWatch()
         let inkTone = backdropSampler.inkTone(for: released.mark, snapshot: snapshot)
         presenter.showMark(released, displaySignature: snapshot.signature, inkTone: inkTone)
+        if lastMarkLandBeat != released.beat {
+            lastMarkLandBeat = released.beat
+            onSoundCue?(.markLand)
+        }
         publishNotchActivity(.sketching, holdFor: max(1.15, released.drawDuration + 0.65))
     }
 

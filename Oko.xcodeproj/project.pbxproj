@@ -98,6 +98,7 @@
 		474A06EDD06861DC67E04E69 /* SidePanelTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFB63D55AA54C299D038457E /* SidePanelTokens.swift */; };
 		47E3C2B9B1B753ED345A5280 /* ComposerInsertTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59BBC1AD03091B29345A6D1B /* ComposerInsertTests.swift */; };
 		49431B482AE74EEC1002F61F /* SkillCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F82740152D590C620120BF /* SkillCatalog.swift */; };
+		49CA81747DB87C9B2D148A5F /* Sounds in Resources */ = {isa = PBXBuildFile; fileRef = D1C189863E09A28ABE568A53 /* Sounds */; };
 		49CFD22C78CBE4ECBAF87875 /* NativeProcessIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09C37BA20F293D6B56BD4CE5 /* NativeProcessIdentity.swift */; };
 		4AF194B94BFED9BF80320ACE /* InsertHereHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F2DCDFA851D3013A66D8064 /* InsertHereHandler.swift */; };
 		4B40BAF6C08800452545F302 /* IslandUI in Frameworks */ = {isa = PBXBuildFile; productRef = C2E2D9F8CFED56F9ED0BEF6B /* IslandUI */; };
@@ -186,6 +187,7 @@
 		9A0F541943A422AC708292E0 /* ComposerInserter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F777465A498BC8D5E6EB5A /* ComposerInserter.swift */; };
 		9A100D9361B0708D36B3F122 /* ComputerUseScriptTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C0348826A5DE57643AC33B /* ComputerUseScriptTests.swift */; };
 		9A71706175B6BD1DAC91F7F7 /* MicrophoneCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF3985A9DB84415B6229810D /* MicrophoneCapture.swift */; };
+		9A8CCF35AF7A5F44E2F39CDD /* ShortcutSoundPlayerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7517D44B74D6BE12FDF28EEB /* ShortcutSoundPlayerTests.swift */; };
 		9B9DE3F6BE51FE99CEB12B59 /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF9C2FACE9C716962EEF71BD /* AppCoordinator.swift */; };
 		9C628E2606029F749DB4847D /* QuickActionHandlersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A326685538FE4F187FB277 /* QuickActionHandlersTests.swift */; };
 		9C8012F33E1A430B6ACF8C4E /* ComputerUseOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72DA83FEE5689827B3A6D706 /* ComputerUseOperations.swift */; };
@@ -501,6 +503,7 @@
 		741560457241F8A073354DE8 /* Oko.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Oko.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		741863E006204333D3096FED /* AppBrand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBrand.swift; sourceTree = "<group>"; };
 		74BFEC82B1473C81F5425845 /* VoiceModelDownload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceModelDownload.swift; sourceTree = "<group>"; };
+		7517D44B74D6BE12FDF28EEB /* ShortcutSoundPlayerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutSoundPlayerTests.swift; sourceTree = "<group>"; };
 		761D65EE614B896DB686680E /* ComputerUseConsentPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseConsentPanel.swift; sourceTree = "<group>"; };
 		77585A36BAB185AD84A05301 /* HarnessWebSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessWebSearchTests.swift; sourceTree = "<group>"; };
 		78D4DDD63DB24267B6FD9EAD /* ProcessProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessProbe.swift; sourceTree = "<group>"; };
@@ -594,6 +597,7 @@
 		CF9C2FACE9C716962EEF71BD /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
 		D09A82BFB51DB1981DE15F51 /* AgentTimelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentTimelineTests.swift; sourceTree = "<group>"; };
 		D0ADAC12AF603799BBA272AF /* AccountSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSettingsView.swift; sourceTree = "<group>"; };
+		D1C189863E09A28ABE568A53 /* Sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Sounds; path = Resources/Sounds; sourceTree = SOURCE_ROOT; };
 		D43EC974FE148BE2E618C3AA /* VoiceModelInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceModelInstaller.swift; sourceTree = "<group>"; };
 		D496A62E1F412542A6B837F0 /* SkillMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillMetadata.swift; sourceTree = "<group>"; };
 		D6244BBF22ABCBA66E4E0B8F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -720,6 +724,7 @@
 				F6FC91AD58492008D61AE34C /* HarnessSandbox */,
 				935A783978B9F8BE04E86CA8 /* HarnessSandboxLicenses */,
 				BD3283F6FF3493B06DEC9DF2 /* Skills */,
+				D1C189863E09A28ABE568A53 /* Sounds */,
 				81B949594E49B8A604FC79D7 /* VoiceModels.json */,
 				FEB01B3EAB5C1DBCCCA4F5DA /* VoiceLicenses */,
 			);
@@ -881,6 +886,7 @@
 		31CF50CF578A51A6674B5F1C /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				7517D44B74D6BE12FDF28EEB /* ShortcutSoundPlayerTests.swift */,
 				AD1DE51A8DFAB3BC7024C8A7 /* Acceptance */,
 				884C71897362D445AE809134 /* Agent */,
 				8B3A4AF012303EB36F1C9FDC /* App */,
@@ -1732,6 +1738,7 @@
 				1435FAE1834FE4B8D6B4F68E /* Parakeet-Ultra.txt in Resources */,
 				9843B13CA5E3A2470A6C9104 /* Phonon.txt in Resources */,
 				D53ACB8AD99568AD5BAABA21 /* Skills in Resources */,
+				49CA81747DB87C9B2D148A5F /* Sounds in Resources */,
 				F81CFCF040C2C572A285A16C /* VoiceModels.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1756,7 +1763,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -euo pipefail\nNODE_BIN=\"$(PATH=\"/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin\" command -v node || true)\"\nif [ -z \"${NODE_BIN}\" ]; then\n  echo \"error: node not found in PATH for Design/present/canvas/bundle.mjs\" >&2\n  exit 1\nfi\n\"${NODE_BIN}\" \"${SRCROOT}/Design/present/canvas/bundle.mjs\"\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CanvasWeb\"\nmkdir -p \"${DEST}/vendor\" \"${DEST}/fonts\"\n/usr/bin/ditto \"${SRCROOT}/build/canvas-web/renderer.js\" \"${DEST}/renderer.js\"\nif [ -d \"${SRCROOT}/build/canvas-web/vendor\" ]; then\n  /usr/bin/ditto \"${SRCROOT}/build/canvas-web/vendor\" \"${DEST}/vendor\"\nfi\n/usr/bin/ditto \"${SRCROOT}/Design/present/canvas/native.html\" \"${DEST}/native.html\"\n/usr/bin/ditto \"${SRCROOT}/Design/present/canvas/canvas.css\" \"${DEST}/canvas.css\"\n/usr/bin/ditto \"${SRCROOT}/Design/present/canvas/spec.json\" \"${DEST}/spec.json\"\n/usr/bin/ditto \"${SRCROOT}/Design/oko.css\" \"${DEST}/oko.css\"\nfor font in \"${SRCROOT}/Packages/Island/Sources/IslandUI/Resources\"/Geist-*.ttf; do\n  [ -f \"${font}\" ] && /usr/bin/ditto \"${font}\" \"${DEST}/fonts/$(basename \"${font}\")\"\ndone\n";
+			shellScript = "set -euo pipefail\nNODE_BIN=\"$(PATH=\"/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin\" command -v node || true)\"\nif [ -z \"${NODE_BIN}\" ]; then\n  echo \"error: node not found in PATH for Design/present/canvas/bundle.mjs\" >&2\n  exit 1\nfi\n\"${NODE_BIN}\" \"${SRCROOT}/Design/present/canvas/bundle.mjs\"\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CanvasWeb\"\nmkdir -p \"${DEST}/vendor\" \"${DEST}/fonts\"\n/usr/bin/ditto \"${SRCROOT}/build/canvas-web/renderer.js\" \"${DEST}/renderer.js\"\nif [ -d \"${SRCROOT}/build/canvas-web/vendor\" ]; then\n  /usr/bin/ditto \"${SRCROOT}/build/canvas-web/vendor\" \"${DEST}/vendor\"\nfi\n/usr/bin/ditto \"${SRCROOT}/Design/present/canvas/native.html\" \"${DEST}/native.html\"\n/usr/bin/ditto \"${SRCROOT}/Design/present/canvas/canvas.css\" \"${DEST}/canvas.css\"\n/usr/bin/ditto \"${SRCROOT}/Design/present/canvas/spec.json\" \"${DEST}/spec.json\"\n/usr/bin/ditto \"${SRCROOT}/Design/oko.css\" \"${DEST}/oko.css\"\nfor font in \"${SRCROOT}/Packages/Island/Sources/IslandUI/Resources\"/Geist*.ttf; do\n  [ -f \"${font}\" ] && /usr/bin/ditto \"${font}\" \"${DEST}/fonts/$(basename \"${font}\")\"\ndone\n";
 		};
 		5FCC6DFF5E0ED270A28927AA /* Embed native voice workers */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -2081,6 +2088,7 @@
 				7068CE5A35D71030BAD938CB /* ResourcePermissionCoordinatorTests.swift in Sources */,
 				AC1B90EBBC8950B772A95985 /* ResourcePermissionTests.swift in Sources */,
 				BFB7634EEB4E113C4E432459 /* SceneCaptureTests.swift in Sources */,
+				9A8CCF35AF7A5F44E2F39CDD /* ShortcutSoundPlayerTests.swift in Sources */,
 				125A627BAEEF85CC1AD6C9E9 /* SidePanelComposerTests.swift in Sources */,
 				3D26A8BEE604861A5FF714D4 /* SidePanelPrimaryActionTests.swift in Sources */,
 				FFC13E350545EC810F910D10 /* SidePanelSubmissionIntegrationTests.swift in Sources */,

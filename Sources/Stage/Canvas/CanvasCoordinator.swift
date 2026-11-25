@@ -52,11 +52,19 @@ struct ReleasedCanvasStatement: Equatable, Sendable {
 /// deterministically without spawning a live `WKWebView`.
 @MainActor
 protocol CanvasPresenting: AnyObject {
+    var onSoundCue: ((ShortcutSoundPlayer.Cue) -> Void)? { get set }
     func applyCanvasStatement(_ statement: ReleasedCanvasStatement)
     func setStyle(_ style: CanvasStyle)
     func turnCompleted()
     func interrupt()
     func dismissAll()
+}
+
+extension CanvasPresenting {
+    var onSoundCue: ((ShortcutSoundPlayer.Cue) -> Void)? {
+        get { nil }
+        set {}
+    }
 }
 
 /// Abstracts the underlying canvas renderer surface so `CanvasCoordinator` can be tested offline.
@@ -255,9 +263,11 @@ final class CanvasCoordinator: CanvasPresenting {
     private var pendingStatements: [ReleasedCanvasStatement] = []
     private var isFlushing = false
     private var hasShownCanvas = false
+    private var openCanvasIDs: Set<String> = []
     private var keepCanvasIDs: Set<String> = []
     private(set) var pinnedByUser = false
     private(set) var style: CanvasStyle
+    var onSoundCue: ((ShortcutSoundPlayer.Cue) -> Void)?
 
     private var fadeTimer: (any StageTimerToken)?
     private var idleTeardownTimer: (any StageTimerToken)?
@@ -295,6 +305,10 @@ final class CanvasCoordinator: CanvasPresenting {
         if statement.actionName == "canvas", let id = statement.canvasID, statement.keep == true {
             keepCanvasIDs.insert(id)
         }
+        if statement.actionName == "canvas", let id = statement.canvasID, !openCanvasIDs.contains(id) {
+            openCanvasIDs.insert(id)
+            onSoundCue?(.canvasOpen)
+        }
         pendingStatements.append(statement)
         ensureSurfaceAndFlush()
     }
@@ -321,13 +335,18 @@ final class CanvasCoordinator: CanvasPresenting {
     }
 
     func dismissAll() {
+        let hadOpen = hasShownCanvas || !openCanvasIDs.isEmpty
         generation += 1
         cancelFadeTimer()
         cancelIdleTeardownTimer()
         pendingStatements.removeAll()
+        openCanvasIDs.removeAll()
         keepCanvasIDs.removeAll()
         pinnedByUser = false
         hasShownCanvas = false
+        if hadOpen {
+            onSoundCue?(.canvasClose)
+        }
         guard let surface else { return }
         let currentGen = generation
         Task { @MainActor [weak self] in
@@ -410,7 +429,9 @@ final class CanvasCoordinator: CanvasPresenting {
         }
         created.onCanvasDismissed = { [weak self] id in
             guard let self else { return }
+            self.openCanvasIDs.remove(id)
             self.keepCanvasIDs.remove(id)
+            self.onSoundCue?(.canvasClose)
         }
         created.onUserInteraction = { [weak self] in
             self?.setPinned(true)

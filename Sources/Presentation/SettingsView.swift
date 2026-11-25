@@ -146,6 +146,11 @@ struct SettingsView: View {
                         ForEach(CanvasStyle.allCases) { Text($0.title).tag($0) }
                     }
                 }
+                row("Sounds") {
+                    Toggle("Sounds", isOn: $coordinator.soundsEnabled)
+                        .labelsHidden().toggleStyle(.switch).controlSize(.small)
+                        .help("Play soft cues when a canvas opens, closes, or a mark lands.")
+                }
                 row("Gradient audio bars") {
                     Toggle("Gradient audio bars", isOn: $coordinator.gradientAudioBars)
                         .labelsHidden().toggleStyle(.switch).controlSize(.small)

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas sound</title>
+<link rel="stylesheet" href="/Design/oko.css">
+<style>
+  :root { color-scheme: light; }
+  body {
+    margin: 0;
+    background: var(--oko-canvas);
+    color: var(--oko-text);
+    font: 14px/1.5 var(--oko-font);
+  }
+  header.page {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 12px 24px;
+    background: color-mix(in srgb, var(--oko-canvas) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--oko-border);
+  }
+  header.page h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  button {
+    font: inherit;
+    font-size: 13px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--oko-border);
+    background: var(--oko-surface);
+    color: inherit;
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--oko-text);
+    color: var(--oko-canvas);
+    border-color: var(--oko-text);
+  }
+  label.toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--oko-border);
+    background: var(--oko-surface);
+    cursor: pointer;
+  }
+  main { padding: 20px 24px 64px; max-width: 1120px; display: flex; flex-direction: column; gap: 16px; }
+  p.lead { margin: 0 0 8px; color: var(--oko-secondary); font-size: 13px; }
+  .cue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+  .cue-card {
+    border-radius: 12px;
+    border: 1px solid var(--oko-border);
+    background: var(--oko-surface);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cue-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cue-head strong { font-size: 14px; font-family: var(--oko-font-mono); }
+  .cue-head .badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--oko-tint);
+    color: var(--oko-secondary);
+  }
+  .cue-desc { font-size: 12.5px; color: var(--oko-secondary); margin: 0; }
+  canvas.wave {
+    width: 100%;
+    height: 72px;
+    border-radius: 8px;
+    background: var(--oko-tint);
+    border: 1px solid var(--oko-line);
+    display: block;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    font: 11.5px/1.4 var(--oko-font-mono);
+  }
+  .metric { background: var(--oko-tint); padding: 5px 7px; border-radius: 6px; }
+  .metric span { display: block; font-size: 10px; color: var(--oko-secondary); }
+  .cue-actions { display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Canvas sound</h1>
+  <label class="toggle"><input type="checkbox" id="under-voice"> Under the voice (Phonon clip)</label>
+  <button id="export-all" class="primary">Download all 48 kHz mono WAVs</button>
+</header>
+<main>
+  <p class="lead">E major pentatonic (sine + 2nd harmonic −14 dB + 3rd −22 dB, 6 kHz LPF), rendered via Web Audio at 48 kHz mono (&lt; 30 KB each).</p>
+  <div class="cue-grid" id="cues"></div>
+</main>
+<script type="module" src="./sound.js"></script>
+</body>
+</html>

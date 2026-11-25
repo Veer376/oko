@@ -14,6 +14,7 @@ final class PointOnScreenHandler: OkoActionHandler {
     private let verifier: DisplaySignatureVerifier
     private let ledger: HostActionLedger?
     private let diagnostics: DiagnosticStore?
+    var onSoundCue: (@MainActor (ShortcutSoundPlayer.Cue) -> Void)?
 
     private var activeSubmission: AgentSubmissionIdentity?
     private var pointedThisTurn = false
@@ -70,6 +71,7 @@ final class PointOnScreenHandler: OkoActionHandler {
             guard let signature = snapshot?.signature else { return }
             pointedThisTurn = true
             presenter.show(point: mapped, label: label, signature: signature)
+            onSoundCue?(.markLand)
             let summary = (label?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 } ?? "Pointed on screen"
             ledger?.record(
                 .init(kind: .pointOnScreen, state: .done, message: summary),

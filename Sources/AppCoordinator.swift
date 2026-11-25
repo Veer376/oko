@@ -395,6 +395,12 @@ final class AppCoordinator: NSObject, ObservableObject {
             stage.setCanvasStyle(canvasStyle)
         }
     }
+    @Published var soundsEnabled = AppCoordinator.preferences.object(forKey: ShortcutSoundPlayer.okoSoundsPreferenceKey) as? Bool ?? true {
+        didSet {
+            guard oldValue != soundsEnabled else { return }
+            AppCoordinator.preferences.set(soundsEnabled, forKey: ShortcutSoundPlayer.okoSoundsPreferenceKey)
+        }
+    }
     private static let gradientAudioBarsKey = "Companion.gradientAudioBars"
     @Published var gradientAudioBars = AppCoordinator.preferences.object(forKey: AppCoordinator.gradientAudioBarsKey) as? Bool ?? true {
         didSet {
@@ -482,7 +488,10 @@ final class AppCoordinator: NSObject, ObservableObject {
         onWake: { [weak self] in self?.shortcut.start() }
     )
     private var manualRecording: Bool { recordingGesture == .manual || recordingGesture == .composer }
-    private let shortcutSounds = ShortcutSoundPlayer()
+    private lazy var shortcutSounds = ShortcutSoundPlayer(
+        okoSoundsEnabled: { [weak self] in self?.soundsEnabled ?? true },
+        isMicrophoneOpen: { [weak self] in self?.microphoneBlocksSpeech ?? false }
+    )
     private lazy var shortcut: ModifierHotkeyMonitor = ModifierHotkeyMonitor(
         onDown: { [weak self] in
             guard let self, !self.isQuitting, !self.manualRecording else { return }
@@ -746,6 +755,12 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
         stage.onWaitMatched = { [weak self] spec in
             self?.islandModel.announceWaitMatched(spec)
+        }
+        stage.onSoundCue = { [weak self] cue in
+            _ = self?.shortcutSounds.play(cue)
+        }
+        pointOnScreenHandler.onSoundCue = { [weak self] cue in
+            _ = self?.shortcutSounds.play(cue)
         }
         okoActions.onActionDispatched = { [weak self] kind, context in
             self?.pulseDesktopLiveActivity(for: kind, context: context)
