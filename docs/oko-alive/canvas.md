@@ -55,8 +55,7 @@ A name carries its own surface, so a statement that uses only names needs no `on
 | `ring(at, label?)` or `ring(on?, x, y, w, h, label?)` | An outline around an area | Oko draws a ring around a small thing and a frame around a large one |
 | `highlight(at, label?)`, `highlight(from, to, label?)` or `highlight(on?, x, y, w, h, label?)` | A soft wash over an area | `from` and `to` cover a run of chart rows or card lines |
 | `point_cursor(x, y, label?)` or `point_cursor(at, label?)` | Oko's cursor glides there | |
-| `clear(on?)` | Clears the screen marks, or empties a canvas | |
-| `remove(at)` | Takes an element of an html part (`"canvas.part:#id"`) or a whole part off a canvas | `html` format only. It leaves with the leave motion, and what stood around it glides into the space |
+| `clear(at?)` | No target: clears the screen marks. `"canvas"`: empties it. `"canvas.part"` or `"canvas.part:#id"`: takes that part or html element away with the leave motion, and what stood around it glides into the space | `remove(at)` is its old name and still works; the prompt teaches only `clear` |
 | `say(text)` | A spoken sentence | |
 
 `wait_for` and the desktop actions (`open`, `copy_to_clipboard`, `point_on_screen`, `click`, `type_text`, `press_key`, `insert_here`) are unchanged. Today's `frame` is now `ring`, and `point` is now `dot`.
@@ -134,7 +133,7 @@ Oko, not the model, places canvases: in a column beside the window the user is w
 
 ## Lifecycle
 
-A canvas stays for the answer, then fades **8 seconds** after the voice (or silent turn) ends, unless the model wrote `keep: true` or the user pinned it. The user closes it with ×. Writing a part again with the same id replaces it. On interruption (PTT barge-in or Stop), `StagePacer.stop()` drops pending canvas statements not yet sent while `CanvasCoordinator.interrupt()` keeps already-shown canvases on screen until dismissed or replaced. Scrolling or switching windows (`ScreenPointerStaleWatch`) clears screen marks only and never expires canvases.
+A canvas stays for the answer, then fades **8 seconds** after the voice (or silent turn) ends, unless the model wrote `keep: true` or the user pinned it. The user closes it with ×. Writing a part again with the same id updates it in place: only the arguments given change, the change animates, and attached arrows follow. On interruption (PTT barge-in or Stop), `StagePacer.stop()` drops pending canvas statements not yet sent while `CanvasCoordinator.interrupt()` keeps already-shown canvases on screen until dismissed or replaced. Scrolling or switching windows (`ScreenPointerStaleWatch`) clears screen marks only and never expires canvases.
 
 ## Code, tables and equations in the answer
 
