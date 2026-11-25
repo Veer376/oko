@@ -2,9 +2,9 @@ Canvas look: build colour, drawing in and sound, then deploy and verify everythi
 
 ## Before you start
 
-**Read the spec first.** The spec is `docs/oko-alive/canvas-look.md` on `visual-formats-canvas` (`0584462e`). Design owns its values, timings, sound recipes and wording. Build them exactly as written. If something can't work as specified, don't change it: build the closest thing, and report what you saw and why under "For design".
+**Read the spec first.** The spec is `docs/oko-alive/canvas-look.md` on `visual-formats-canvas` (`782e0b96` or later). Design owns its values, timings, sound recipes and wording. Build them exactly as written. If something can't work as specified, don't change it: build the closest thing, and report what you saw and why under "For design".
 
-**Rebase.** Rebase `canvas-eng` onto `visual-formats-canvas` (`0584462e`) first. Commit on `canvas-eng` after each slice. Don't push.
+**Rebase.** Rebase `canvas-eng` onto the current `visual-formats-canvas` first. Commit on `canvas-eng` after each slice. Don't push.
 
 **Uncommitted changes in the main checkout.** `/Users/aryaveer/Projects/mac-voice-companion` has uncommitted changes in:
 - `Design/present/canvas/native.html`, `native.js`, `render.js`, `spec.js`;
