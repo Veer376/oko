@@ -11,7 +11,7 @@ import Foundation
 ///               folder) read only from the workspace, grants and listed files; writes only there
 ///     network   no IP traffic either way and no Unix sockets (DNS, local daemons), unless granted;
 ///               no system downloader
-///     apps      no Apple events, no launching apps or opening URLs, no launchd jobs
+///     apps      no launchd jobs (they would run outside the sandbox); opening apps and URLs is allowed
 ///     privacy   no permission service (microphone, camera, screen, accessibility, contacts…),
 ///               clipboard or keychain
 ///
@@ -43,8 +43,6 @@ struct SeatbeltProfile: Sendable {
 
     /// Services that would hand a command something the boundary withholds.
     private static let deniedServices = [
-        // Opening apps, documents and URLs (a URL in the browser is a way out).
-        "com.apple.coreservices.launchservicesd", "com.apple.lsd.open", "com.apple.coreservices.quarantine-resolver",
         // Oko's own permissions: microphone, camera, screen, accessibility, contacts, calendars, photos.
         "com.apple.tccd", "com.apple.tccd.system",
         // Clipboard and keychain.
@@ -105,7 +103,7 @@ struct SeatbeltProfile: Sendable {
             sections += ["(deny network-outbound (remote ip) (remote unix-socket))", "(deny network-inbound (local ip))",
                          "(deny mach-lookup \(Self.downloaders.map { "(global-name \"\($0)\")" }.joined(separator: " ")))"]
         }
-        sections += ["(deny appleevent-send)", "(deny job-creation)",
+        sections += ["(deny job-creation)",
                      "(deny mach-lookup \(Self.deniedServices.map { "(global-name \"\($0)\")" }.joined(separator: " ")))",
                      // Web content may load remote resources through WebKit's own networking process.
                      "(deny mach-lookup (xpc-service-name \"com.apple.WebKit.Networking\"))"]

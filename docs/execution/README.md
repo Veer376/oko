@@ -10,8 +10,8 @@ What the agent's shell commands (`exec_command`, harness mode) can touch, and wh
   |---|---|
   | **Your files** | Inside the home folder, external drives (`/Volumes`) and the per-user temp folder, a command reads only the workspace, grants, the skills folder and git config, and writes only the workspace and write grants. |
   | **The Internet** | No IP traffic in or out, no Unix sockets (DNS, local daemons such as Docker) and no system downloader, unless the network is granted. |
-  | **Other apps** | No Apple events, no launching apps or opening URLs, no launchd jobs. |
-  | **Oko's own permissions** | No permission service (microphone, camera, screen, accessibility, contacts…), clipboard or keychain. |
+  | **Background jobs** | No launchd jobs: they would run outside the sandbox. Launching apps and opening URLs work. |
+  | **Oko's own permissions** | No permission service (microphone, camera, accessibility, contacts, and the consent that lets one app script another), clipboard or keychain. |
 
   Everything else, such as system files, Spotlight and macOS frameworks through `osascript` (PDFKit, text layout, Word and HTML conversion), works as on any Mac. The rules live in `SeatbeltProfile.swift`; `CommandSandboxTests` checks each block.
 - Oko uses `zsh -f` to skip user startup files and runs commands with its supplied environment.
@@ -36,7 +36,7 @@ What the agent's shell commands (`exec_command`, harness mode) can touch, and wh
 5. **`.git` is ordinary content.** In a folder the user lets the agent edit, the agent can commit and add hooks the user asks for. A planted hook is no worse than a planted `package.json` script, which that same permission already allows.
 6. **One `description` per command** labels the command row and explains the approval card.
 7. **Harness only.** Codex mode is being left behind.
-8. **Allow by default, block the risks** (25 Nov 2026). The earlier deny-by-default profile broke ordinary tools one by one and silently: Spotlight returned nothing, `osascript` couldn't load, `textutil` couldn't save, HTML conversion failed. Blocking named risks instead keeps the guarantees that matter (your files, the Internet, other apps, Oko's permissions) and lets everything else work. The cost: a block list is only as complete as its list. A system service that fetches from the Internet on a command's behalf would be a hole, so each known one (DNS, the background downloader, WebKit's network process) is blocked and tested, and new ones join the list when found. Spotlight shows where files are and which mention a word, never their text.
+8. **Allow by default, block the risks** (25 Nov 2026). The earlier deny-by-default profile broke ordinary tools one by one and silently: Spotlight returned nothing, `osascript` couldn't load, `textutil` couldn't save, HTML conversion failed. Blocking named risks instead keeps the guarantees that matter (your files, the Internet, background jobs, Oko's permissions) and lets everything else work. Launching apps and opening URLs were unblocked the same day: blocking them made the agent give up on ordinary requests. The cost: a block list is only as complete as its list. A system service that fetches from the Internet on a command's behalf would be a hole, so each known one (DNS, the background downloader, WebKit's network process) is blocked and tested, and new ones join the list when found. Spotlight shows where files are and which mention a word, never their text.
 
 ## Parked (revisit together, as a proper security design)
 
