@@ -5,6 +5,7 @@ What the agent's shell commands (`exec_command`, harness mode) can touch, and wh
 ## How it works
 
 - Every command runs in a macOS sandbox (Seatbelt). By default it can read and write only the **workspace** (Oko's scratch folder). It can also read the user's skills folder and global git config (`~/.gitconfig`, `~/.config/git`). Everything else is blocked, including the Internet.
+- Commands can also ask **Spotlight** (`mdfind`, `mdls`) and run **macOS's built-in frameworks** through `osascript` (PDFKit, text layout). Spotlight shows names, kinds, dates and sources of files anywhere in the home folder, and which files contain a word; opening a result still needs a grant. The scripting side reads only system files (scripting components, appearance, fonts). Apple events to other apps stay blocked.
 - Oko uses `zsh -f` to skip user startup files and runs commands with its supplied environment.
 - Oko sets `TMPDIR` and zsh's `TMPPREFIX` inside `Scratch/Temporary` so tools and shell here-documents can create temporary files within the workspace.
 - **Grants** open more. A grant names a file or folder (read, or read and edit) or network access, scoped to *this chat* or *always*. All current grants apply to every command, with no further asking.
@@ -27,6 +28,7 @@ What the agent's shell commands (`exec_command`, harness mode) can touch, and wh
 5. **`.git` is ordinary content.** In a folder the user lets the agent edit, the agent can commit and add hooks the user asks for. A planted hook is no worse than a planted `package.json` script, which that same permission already allows.
 6. **One `description` per command** labels the command row and explains the approval card.
 7. **Harness only.** Codex mode is being left behind.
+8. **Spotlight and system frameworks are open; other apps are not.** Without them the agent can't find a file or read a PDF on a stock Mac (no Python, no Poppler). A search reveals where files are and which mention a word, never their text. Scripts can't drive other apps (no Apple events), so editing in Pages or Word goes through computer use, where the user sees it.
 
 ## Parked (revisit together, as a proper security design)
 

@@ -275,6 +275,22 @@ final class WindowContextTests: XCTestCase {
         XCTAssertEqual(packet.json["focusedField"]["text"].string, "Helloworld")
     }
 
+    func testFrontWindowTitleAndOpenFileReachTheModel() throws {
+        var packet = WindowContextPacket(source: invocationSource(), invokedAt: Date())
+        XCTAssertEqual(packet.json["window"], .null)
+        packet.windowTitle = "Paper One.pdf – Page 4 of 23"
+        packet.document = "file:///Users/me/Downloads/Paper%20One.pdf"
+        let json = packet.json
+        XCTAssertEqual(json["window"]["title"].string, "Paper One.pdf – Page 4 of 23")
+        XCTAssertEqual(json["window"]["document"].string, "/Users/me/Downloads/Paper One.pdf")
+        let compact = try JSONDecoder().decode(ScreenContextModel.self, from: JSONEncoder().encode(json))
+        XCTAssertEqual(compact.displayPacket.json, json)
+        packet.document = "https://example.com/page"
+        XCTAssertEqual(packet.json["window"]["document"].string, "https://example.com/page")
+        packet.invocationWindowStatus = "changed"
+        XCTAssertEqual(packet.json["window"], .null)
+    }
+
     func testOutsideSelectionExcludesFocusedFieldAndProtectedContent() throws {
         var packet = WindowContextPacket(source: invocationSource(), invokedAt: Date())
         packet.focusedField = .init(signature: .init(role: "AXTextArea", identifier: "other-editor"),

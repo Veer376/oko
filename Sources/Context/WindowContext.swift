@@ -160,11 +160,29 @@ struct WindowContextPacket: Codable, Equatable, Sendable {
 /// Minimal prompt-facing shape. Never serialize snapshot-local indices, raw AX
 /// handles, capabilities, launch times or acquisition diagnostic paths.
 /// Those remain in the saved WindowContextPacket for the native safety checks.
+///
+/// What the model receives, every key optional (absent when unknown):
+///
+///     {
+///       "app":          { "bundle": "com.apple.Preview", "pid": 812, "windowId": 4711 },
+///       "window":       { "title": "paper.pdf – Page 4 of 23",
+///                         "document": "/Users/me/Downloads/paper.pdf" },   // open file path, or a page's web address
+///       "focusedField": { "role": "AXTextArea", "name": "Message", "within": "Compose > Reply",
+///                         "text": "Hi team", "selected": "team", "caret": 3, "partial": true },
+///       "selection":    { "text": "A passage", "role": "AXPDFDocument", "partial": true },   // replaces focusedField
+///       "screenshot":   { "scope": "display", "path": "/…/window.png", "pixels": [2560, 1664],
+///                         "snapshotId": "058b9d1a", "coordinateSpace": "normalized 0..1000, top-left origin" }
+///     }
 struct ScreenContextModel: Codable, Sendable {
     struct App: Codable, Sendable {
         let bundle: String
         let pid: Int32
         let windowId: UInt32?
+    }
+    /// The front window. `document` is the file it shows (as a path) or, in a browser, the page's address.
+    struct Window: Codable, Sendable {
+        let title: String?
+        let document: String?
     }
     struct Field: Codable, Sendable {
         let role: String
@@ -191,6 +209,7 @@ struct ScreenContextModel: Codable, Sendable {
     }
 
     let app: App?
+    let window: Window?
     let focusedField: Field?
     let selection: Selection?
     let screenshot: Screenshot?
@@ -201,6 +220,9 @@ struct ScreenContextModel: Codable, Sendable {
                 windowId: packet.invocationWindowStatus == "changed" ? nil :
                     (source.screenshotTarget?.windowID ?? packet.restoredWindowID))
         }
+        let title = Self.nonblank(packet.windowTitle), document = Self.nonblank(packet.document).map(Self.readableDocument)
+        window = packet.invocationWindowStatus == "changed" || (title == nil && document == nil)
+            ? nil : Window(title: title, document: document)
         if let outside = packet.outsideSelection {
             selection = Selection(text: outside.text, role: outside.role, partial: outside.partial ? true : nil)
             focusedField = nil
@@ -243,6 +265,7 @@ struct ScreenContextModel: Codable, Sendable {
             processID: $0.pid, launchedAt: Date(timeIntervalSince1970: 0)) }
         var packet = WindowContextPacket(source: source, invokedAt: Date(timeIntervalSince1970: 0))
         packet.restoredWindowID = app?.windowId
+        packet.windowTitle = window?.title; packet.document = window?.document
         if let selection {
             packet.outsideSelection = ContextOutsideSelection(text: selection.text, role: selection.role,
                 partial: selection.partial == true)
@@ -270,6 +293,12 @@ struct ScreenContextModel: Codable, Sendable {
 
     private static func nonblank(_ text: String?) -> String? {
         text.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+    }
+
+    /// Apps report open files as `file://` URLs; the model works with plain paths (`%20` becomes a space).
+    private static func readableDocument(_ document: String) -> String {
+        guard document.hasPrefix("file://"), let url = URL(string: document), url.isFileURL else { return document }
+        return url.path
     }
 
     private static func contextText(_ context: ContextText, selection: ContextSelection) -> String? {

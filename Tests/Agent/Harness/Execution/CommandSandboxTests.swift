@@ -16,6 +16,17 @@ final class CommandSandboxTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: f.outside.appendingPathComponent("new").path))
     }
 
+    func testSystemFrameworkScriptsRunButCannotDriveOtherApps() async throws {
+        let f = try await CommandTestFixture.make()
+        let script = await f.run(["/usr/bin/osascript", "-l", "JavaScript", "-e",
+                                  "ObjC.import('PDFKit'); $.PDFDocument.alloc.init.pageCount"])
+        assertSuccess(script); XCTAssertEqual(script.stdout.text.trimmingCharacters(in: .whitespacesAndNewlines), "0")
+        let search = await f.run(["/usr/bin/mdfind", "-count", "-onlyin", f.work.path, "kMDItemFSName == '*'"])
+        XCTAssertEqual(search.end, .exited(0), search.stderr.text)
+        let driving = await f.run(["/usr/bin/osascript", "-e", "tell application \"Finder\" to count windows"])
+        XCTAssertNotEqual(driving.end, .exited(0), "Apple events to other apps must stay denied")
+    }
+
     func testReadGrantDoesNotAllowWriting() async throws {
         let f = try await CommandTestFixture.make()
         let file = f.outside.appendingPathComponent("readable")

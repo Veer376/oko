@@ -32,6 +32,11 @@ struct SeatbeltProfile: Sendable {
         var sections = try [Self.resource("seatbelt_base_policy"), Self.resource("seatbelt_read_only_platform_defaults")]
         // Codex's process profile adds this separately from :minimal for bundled developer tools.
         sections.append("(allow file-read* (subpath \"/Applications\"))")
+        // Spotlight answers file searches (names, kinds, dates, sources; reading a result still needs a grant).
+        // The OSA components, system appearance and fonts let osascript use macOS frameworks such as PDFKit and
+        // text layout. All are read-only system files; Apple events to other apps stay denied below.
+        sections.append("(allow mach-lookup (global-name \"com.apple.metadata.mds\"))")
+        sections.append("(allow file-read* (subpath \"/System/Library/Components\") (subpath \"/System/Library/CoreServices/SystemAppearance.bundle\") (subpath \"/System/Library/Fonts\") (subpath \"/Library/Fonts\"))")
         var parameters: [String] = []
         func parameter(_ path: String) -> String {
             let key = "PATH_\(parameters.count)"
