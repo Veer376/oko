@@ -237,6 +237,8 @@ def prepare(args: argparse.Namespace) -> Path:
         "hostActions": {arm: host_actions(base_fmt) for arm, (base_fmt, _) in arm_meta.items()},
         "jobs": jobs,
     }
+    if args.endpoint:
+        manifest["endpoint"] = args.endpoint
     (run_dir / "run.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Prepared {len(jobs)} jobs in {run_dir.relative_to(ROOT)}")
     return run_dir
@@ -254,7 +256,9 @@ def run(args: argparse.Namespace) -> int:
     manifest = run_dir / "run.json"
     if not manifest.is_file():
         sys.exit(f"No run.json in {run_dir}. Run prepare first.")
-    if oko_is_running():
+    manifest_data = json.loads(manifest.read_text(encoding="utf-8"))
+    endpoint = args.endpoint or manifest_data.get("endpoint")
+    if not endpoint and oko_is_running():
         sys.exit("Quit Oko before this run: its ChatGPT session must keep sole use of its sign-in. "
                  "The run starts a test copy of Oko of its own; leave that one open until the run ends.")
 
@@ -280,6 +284,10 @@ def run(args: argparse.Namespace) -> int:
             for key in ("EnvironmentVariables", "TestingEnvironmentVariables"):
                 target.setdefault(key, {})["OKO_VISUAL_FORMAT_EVAL"] = "1"
                 target[key]["OKO_VISUAL_FORMAT_EVAL_CONFIG"] = str(manifest)
+                if endpoint:
+                    target[key]["OKO_VISUAL_FORMAT_EVAL_ENDPOINT"] = endpoint
+                if args.api_key:
+                    target[key]["OKO_VISUAL_FORMAT_EVAL_API_KEY"] = args.api_key
     with tempfile.NamedTemporaryFile(dir=plans[0].parent, prefix=".oko-visual-eval-", suffix=".xctestrun", delete=False) as tmp:
         plistlib.dump(plan, tmp)
         temp_plan = Path(tmp.name)
@@ -326,10 +334,16 @@ def main() -> int:
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--model", default="gpt-6-luna")
     p.add_argument("--effort", default="low")
+    p.add_argument("--endpoint", default=None,
+                   help="optional custom Responses HTTP endpoint (e.g. local CLIProxyAPI); default: none (use Oko sign-in)")
     p.add_argument("--force", action="store_true", help="rewrite run.json and prompts of an existing run")
     r = sub.add_parser("run", help="send every job without an answer, through Oko's harness")
     r.add_argument("run_dir")
     r.add_argument("--skip-build", action="store_true", help="reuse the last test build")
+    r.add_argument("--endpoint", default=None,
+                   help="optional custom Responses HTTP endpoint override; default: none (use manifest or Oko sign-in)")
+    r.add_argument("--api-key", default=None,
+                   help="optional Bearer token for --endpoint; omitted by default")
     s = sub.add_parser("status", help="count answers written")
     s.add_argument("run_dir")
     args = parser.parse_args()

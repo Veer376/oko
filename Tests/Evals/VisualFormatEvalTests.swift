@@ -32,9 +32,19 @@ final class VisualFormatEvalTests: XCTestCase {
         let runName: String
         let model: String
         let effort: String
+        let endpoint: String?
         let bundledSkillsRoot: String?
         let hostActions: [String: [String]]
         let jobs: [Job]
+    }
+
+    private struct StaticEndpointAuthorizer: ModelAuthorizing {
+        let endpoint: URL
+        let headers: [String: String]
+
+        func authorization() async throws -> ModelAuthorization {
+            ModelAuthorization(endpoint: endpoint, headers: headers)
+        }
     }
 
     private static let maximumRounds = 5
@@ -141,8 +151,24 @@ final class VisualFormatEvalTests: XCTestCase {
         let configPath = try XCTUnwrap(env["OKO_VISUAL_FORMAT_EVAL_CONFIG"], "Missing OKO_VISUAL_FORMAT_EVAL_CONFIG")
         let manifest = try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: URL(fileURLWithPath: configPath)))
 
-        let authorization = ChatGPTAuthorization()
-        let client = ModelClient(authorizer: authorization, socket: ModelSocket(connector: URLSessionModelSocket.connector()))
+        let rawEndpoint = (env["OKO_VISUAL_FORMAT_EVAL_ENDPOINT"] ?? manifest.endpoint)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let chatGPTAuth: ChatGPTAuthorization?
+        let client: ModelClient
+        if let rawEndpoint, !rawEndpoint.isEmpty {
+            let url = try XCTUnwrap(URL(string: rawEndpoint), "Invalid eval endpoint URL: \(rawEndpoint)")
+            var headers: [String: String] = [:]
+            if let key = env["OKO_VISUAL_FORMAT_EVAL_API_KEY"]?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty {
+                headers["Authorization"] = "Bearer \(key)"
+            }
+            chatGPTAuth = nil
+            // Custom HTTP gateways (e.g. CLIProxyAPI) use plain HTTP/SSE rather than Codex WebSockets.
+            client = ModelClient(authorizer: StaticEndpointAuthorizer(endpoint: url, headers: headers), socket: nil)
+        } else {
+            let authorization = ChatGPTAuthorization()
+            chatGPTAuth = authorization
+            client = ModelClient(authorizer: authorization, socket: ModelSocket(connector: URLSessionModelSocket.connector()))
+        }
         await client.prepareConnection()
         let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("oko-visual-eval-scratch")
         try? FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
@@ -154,7 +180,7 @@ final class VisualFormatEvalTests: XCTestCase {
             try encoder.encode(answer).write(to: URL(fileURLWithPath: job.outputPath), options: .atomic)
         }
         await client.closeConnection()
-        await authorization.shutdown()
+        await chatGPTAuth?.shutdown()
     }
 
     private func run(_ job: Manifest.Job, manifest: Manifest, client: ModelClient, scratch: URL) async -> JSONValue {
