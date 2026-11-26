@@ -45,10 +45,11 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var modelCatalogMessage: String?
     @Published private(set) var loadingModelCatalog = false
     private var modelCatalogTask: Task<Void, Never>?
+    private var modelCatalogToken = UUID()
     var harnessModel: String? { agent.harnessModel }
     var canSelectModel: Bool {
         canChangePanelConversation && !loadingModelCatalog && !isQuitting &&
-        account.identityState == .connected && !account.isChangingAccount
+        !account.isChangingAccount && (account.identityState == .connected || !openAIModels.isEmpty)
     }
     var reasoningOptions: [AgentReasoningEffort] {
         openAIModels.first { $0.id == selectedOpenAIModel }?.efforts ?? []
@@ -91,31 +92,53 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     func refreshModels() {
-        loadModelCatalog(refresh: true)
+        loadModelCatalog(refresh: true, forceRestart: true)
     }
 
-    private func loadModelCatalog(refresh: Bool) {
-        guard modelCatalogTask == nil, !isQuitting else { return }
+    private func loadModelCatalog(refresh: Bool, forceRestart: Bool = false) {
+        guard !isQuitting else { return }
+        if forceRestart {
+            modelCatalogTask?.cancel()
+            modelCatalogTask = nil
+        } else if modelCatalogTask != nil {
+            return
+        }
+        let token = UUID()
+        modelCatalogToken = token
         loadingModelCatalog = true
         publishModelChoices()
         modelCatalogTask = Task { [weak self] in
             guard let self else { return }
-            defer { loadingModelCatalog = false; modelCatalogTask = nil; publishModelChoices() }
+            defer {
+                if modelCatalogToken == token {
+                    loadingModelCatalog = false
+                    modelCatalogTask = nil
+                    publishModelChoices()
+                }
+            }
             do {
                 let models = try await agent.listOpenAIModels(refresh: refresh)
-                guard !Task.isCancelled, !isQuitting else { return }
+                guard modelCatalogToken == token, !Task.isCancelled, !isQuitting else { return }
                 openAIModels = models.filter { !$0.hidden }
+                let accountSettled = account.identityState != .unchecked && account.identityState != .checking
                 if canChangeAgentSelection,
-                   let model = openAIModels.first(where: { $0.id == selectedOpenAIModel }) ?? openAIModels.first {
+                   let model = openAIModels.first(where: { $0.id == selectedOpenAIModel })
+                       ?? (accountSettled ? openAIModels.first : nil) {
                     applyModelSelection(model.id, effort: model.preferredEffort(AppCoordinator.savedReasoning(for: model.id)))
                 }
-                modelCatalogMessage = openAIModels.isEmpty ? "OpenAI returned no models for the picker." : nil
-                if !openAIModels.contains(where: { $0.id == selectedOpenAIModel && ($0.efforts.isEmpty || $0.efforts.contains(selectedReasoningEffort)) }) {
-                    modelCatalogMessage = "Selected model or reasoning level is unavailable. Choose an advertised option."
+                modelCatalogMessage = openAIModels.isEmpty ? "No models available for the picker." : nil
+                if !openAIModels.isEmpty,
+                   !openAIModels.contains(where: { $0.id == selectedOpenAIModel && ($0.efforts.isEmpty || $0.efforts.contains(selectedReasoningEffort)) }) {
+                    modelCatalogMessage = accountSettled
+                        ? "Selected model or reasoning level is unavailable. Choose an advertised option."
+                        : nil
                 }
+                onboarding.refreshPrerequisites()
             } catch {
-                guard !Task.isCancelled, !isQuitting else { return }
-                modelCatalogMessage = "Could not refresh OpenAI models. " + ((error as? AgentError)?.userMessage ?? "Try refreshing again.")
+                guard modelCatalogToken == token, !Task.isCancelled, !isQuitting else { return }
+                openAIModels = []
+                modelCatalogMessage = "Could not refresh models. " + ((error as? AgentError)?.userMessage ?? "Try refreshing again.")
+                onboarding.refreshPrerequisites()
             }
         }
     }
@@ -128,6 +151,7 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     private func applyModelSelection(_ id: String, effort: AgentReasoningEffort) {
         guard agent.selectModel(id, effort: effort) else { return }
+        providerRegistry.select(modelID: id)
         guard selectedOpenAIModel != id || selectedReasoningEffort != effort else { return }
         selectedOpenAIModel = id; selectedReasoningEffort = effort
         AppCoordinator.preferences.set(id, forKey: "Agent.openAIModel"); saveReasoning()
@@ -280,7 +304,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard let self else { return .init() }
             let paths = VoiceModelPaths.bundled
             let voice = (try? paths.manifest().packs.allSatisfy { paths.isInstalled($0) }) == true
-            return .init(account: account.identityState == .connected, voice: voice,
+            return .init(account: account.identityState == .connected || !openAIModels.isEmpty, voice: voice,
                          microphone: AVCaptureDevice.authorizationStatus(for: .audio) == .authorized,
                          screen: CGPreflightScreenCaptureAccess(), accessibility: AXIsProcessTrusted())
         })
@@ -318,7 +342,9 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     private func accountIdentityChanged() {
         guard !isQuitting else { return }
-        if account.identityState == .connected { loadModelCatalog(refresh: false) }
+        if account.identityState != .unchecked && account.identityState != .checking {
+            loadModelCatalog(refresh: false, forceRestart: true)
+        }
         onboarding.refreshPrerequisites()
         if !onboarding.isReady, account.identityState != .unchecked, account.identityState != .checking, !onboarding.shown {
             showOnboarding()
@@ -565,13 +591,19 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     private lazy var harnessAuthorization = ChatGPTAuthorization(
         preferredModel: initialAgentSettings.openAIModel, preferredEffort: initialAgentSettings.effort.rawValue)
+    private lazy var providerRegistry = ModelProviderRegistry(
+        providers: [
+            ChatGPTProvider(authorization: harnessAuthorization),
+            CLIProxyProvider()
+        ],
+        initialModelID: initialAgentSettings.openAIModel)
     private lazy var harnessRuntime = makeHarnessRuntime()
     private func makeHarnessRuntime() -> OkoAgentRuntime {
-        let authorization = harnessAuthorization
-        return OkoAgentRuntime.makeDefault(settings: initialAgentSettings, authorizer: authorization,
+        let registry = providerRegistry
+        return OkoAgentRuntime.makeDefault(settings: initialAgentSettings, authorizer: registry,
             permissionStore: permissionStore, diagnostics: .shared,
-            configuration: { try await authorization.modelSelection(model: $0, effort: $1) },
-            modelCatalog: { try await authorization.models(refresh: $0) })
+            configuration: { try await registry.modelSelection(model: $0, effort: $1) },
+            modelCatalog: { try await registry.models(refresh: $0) })
     }
     private lazy var nativeComputerUse = ComputerUseBridge(store: permissionStore) { [weak self] in
         self?.sceneTracker.select() ?? .failure(.noWindow)
@@ -714,6 +746,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             showOnboarding()
         }
         account.refresh(includeDetails: false)
+        loadModelCatalog(refresh: false)
         setupObservers.append(NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification,
             object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
@@ -1226,7 +1259,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             await parakeetRuntime.shutdown()
             await audioDucking.shutdown()
             await agent.shutdown()
-            await harnessAuthorization.shutdown()
+            await providerRegistry.shutdown()
             await DiagnosticStore.shared.flush()
             NSApplication.shared.terminate(nil)
         }
@@ -1616,13 +1649,13 @@ extension AppCoordinator {
 
     private func verifySetupAccount() {
         let session = onboarding, token = session.token
-        guard account.identityState == .connected else { return }
+        guard account.identityState == .connected || !openAIModels.isEmpty else { return }
         session.busy = true; session.note = "Checking model access…"
         setupTask = Task {
             do {
-                _ = try await harnessAuthorization.modelSelection()
-                guard session.valid(token), !Task.isCancelled, account.identityState == .connected else { return }
-                session.note = nil; session.proof = "ChatGPT is connected."
+                _ = try await providerRegistry.modelSelection()
+                guard session.valid(token), !Task.isCancelled, (account.identityState == .connected || !openAIModels.isEmpty) else { return }
+                session.note = nil; session.proof = account.identityState == .connected ? "ChatGPT is connected." : "Model provider is connected."
                 session.busy = false
                 advanceSetup()
             } catch {
@@ -1647,12 +1680,15 @@ extension AppCoordinator {
         case .think:
             switch account.identityState {
             case .connected: verifySetupAccount()
-            case .signedOut: account.signIn()
+            case .signedOut:
+                if !openAIModels.isEmpty { verifySetupAccount() } else { account.signIn() }
             case .failed:
-                if account.snapshot?.summary.issue == nil { account.signIn() }
+                if !openAIModels.isEmpty { verifySetupAccount() }
+                else if account.snapshot?.summary.issue == nil { account.signIn() }
                 else { account.refresh(includeDetails: false) }
             case .unchecked, .checking:
                 if account.isAwaitingLogin { account.refresh(includeDetails: false) }
+                else if !openAIModels.isEmpty { verifySetupAccount() }
             }
         case .speak:
             if session.prerequisites.voice { advanceSetup() }

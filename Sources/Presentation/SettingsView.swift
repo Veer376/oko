@@ -229,7 +229,7 @@ struct SettingsView: View {
                 }
                 if let message = coordinator.modelCatalogMessage { note(message) }
                 note("Switching models keeps this chat and draft. The selected model answers your next request.")
-                    .help("OpenAI checks account access when you send.")
+                    .help("Your active provider checks access when you send.")
             }
         }
     }

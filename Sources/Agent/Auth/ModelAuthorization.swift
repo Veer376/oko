@@ -3,6 +3,15 @@ import Foundation
 struct ModelAuthorization: Sendable {
     let endpoint: URL
     let headers: [String: String]
+    /// Providers backed by a WebSocket-capable Responses endpoint prefer one persistent socket;
+    /// local HTTP-only proxies skip upgrade attempts and connect directly over HTTP.
+    let supportsSocket: Bool
+
+    init(endpoint: URL, headers: [String: String], supportsSocket: Bool = true) {
+        self.endpoint = endpoint
+        self.headers = headers
+        self.supportsSocket = supportsSocket
+    }
 
     func redact(_ value: String?) -> String? {
         guard var value else { return nil }

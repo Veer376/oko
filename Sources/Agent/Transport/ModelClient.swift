@@ -106,14 +106,14 @@ struct ModelClient: Sendable {
                         let authorization = try await authorizer.authorization()
                         try Task.checkCancellation()
                         var connection = ModelConnection(transport: .http)
-                        if let socket, onHeaders == nil {
+                        if let socket, authorization.supportsSocket, onHeaders == nil {
                             switch try await run(body, on: socket, authorization: authorization, record: record,
                                                  onConnection: onConnection, onSent: onSent, onTiming: onSocketTiming,
                                                  continuation: pair.continuation, onEvent: onEvent) {
                             case .completed: pair.continuation.finish(); return
                             case .unavailable(let reason, let code): connection.fallback = reason; connection.failureCode = code
                             }
-                        } else if socket != nil {
+                        } else if socket != nil, authorization.supportsSocket {
                             connection.fallback = .headersRequested // Response headers exist only over HTTP.
                         }
                         onConnection?(connection)

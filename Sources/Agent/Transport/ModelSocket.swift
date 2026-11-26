@@ -103,8 +103,8 @@ actor ModelSocket {
         guard preparation?.id == id else { return }
         preparation = nil
         guard !busy else { return }
-        // Signed out or unavailable: release a socket opened with the old credentials.
-        guard let authorization else { close(); return }
+        // Signed out, unavailable, or HTTP-only: release a socket opened with prior credentials.
+        guard let authorization, authorization.supportsSocket else { close(); return }
         prepare(authorization)
     }
 
