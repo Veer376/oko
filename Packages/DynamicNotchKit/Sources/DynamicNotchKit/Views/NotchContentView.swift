@@ -54,6 +54,10 @@ struct NotchContentView<Expanded, CompactLeading, CompactTrailing>: View where E
                     }
                     NotchView(dynamicNotch: dynamicNotch)
                         .foregroundStyle(.white)
+                        .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named("notchWindow")) }) {
+                            guard isCurrentSurface() else { return }
+                            dynamicNotch.updateHoverRect($0)
+                        }
                 } else {
                     NotchlessView(dynamicNotch: dynamicNotch)
                 }

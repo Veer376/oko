@@ -70,7 +70,6 @@ struct IslandAnswerDropView: View {
     var onVisibilityChanged: ((Bool) -> Void)? = nil
     @StateObject private var physics = LiquidDropPhysics()
     @State private var displayedLine: String?
-    @State private var isHoveringPill = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var anchorY: CGFloat {
@@ -164,9 +163,6 @@ struct IslandAnswerDropView: View {
         .opacity(opacity)
         .blur(radius: textBlur)
         .offset(y: physics.y.x)
-        .onHover { hovering in
-            isHoveringPill = hovering
-        }
         .onTapGesture {
             controller.openCompactSurface()
         }
@@ -209,17 +205,15 @@ struct IslandAnswerDropView: View {
     private var pillArrowButton: some View {
         ZStack {
             Circle()
-                .fill(IslandNotchStyle.text.opacity(isHoveringPill ? 0.18 : 0.09))
+                .fill(IslandNotchStyle.text.opacity(0.09))
             PillDownArrowShape()
                 .stroke(
-                    IslandNotchStyle.text.opacity(isHoveringPill ? 1.0 : 0.62),
+                    IslandNotchStyle.text.opacity(0.62),
                     style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round)
                 )
                 .frame(width: 9.5, height: 9.5)
-                .offset(y: isHoveringPill ? 0.65 : 0)
         }
         .frame(width: IslandAnswerDrop.arrowSlotSize, height: IslandAnswerDrop.arrowSlotSize)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: isHoveringPill)
     }
 
     private func pillRim(opacity: Double) -> some View {

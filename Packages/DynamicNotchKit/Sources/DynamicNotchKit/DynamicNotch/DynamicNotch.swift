@@ -53,18 +53,28 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
     private var selectedScreen: NSScreen?
     private var generation: UInt64 = 0
     private var visibleRect: CGRect = .zero
+    private var hoverRect: CGRect = .zero
     public var visibleFrame: CGRect? {
         guard state != .hidden, !visibleRect.isEmpty, let panel = windowController?.window else { return nil }
         return CGRect(x: panel.frame.minX + visibleRect.minX,
                       y: panel.frame.maxY - visibleRect.maxY,
                       width: visibleRect.width, height: visibleRect.height)
     }
+    /// Hover-trigger region excluding detached compact overlays (such as the click-only answer pill).
+    public var hoverFrame: CGRect? {
+        guard state != .hidden, let panel = windowController?.window else { return nil }
+        let rect = hoverRect.isEmpty ? visibleRect : hoverRect
+        guard !rect.isEmpty else { return nil }
+        return CGRect(x: panel.frame.minX + rect.minX,
+                      y: panel.frame.maxY - rect.maxY,
+                      width: rect.width, height: rect.height)
+    }
 
     /// The host's existing pointer monitors drive pass-through. A fixed backing
     /// window must never intercept the transparent area around the visible shape.
     public func updatePointerLocation(_ point: CGPoint) {
         refreshInput(at: point)
-        if visibleFrame?.contains(point) != true { updateHoverState(false) }
+        if hoverFrame?.contains(point) != true { updateHoverState(false) }
     }
     private func refreshInput(at point: CGPoint) {
         windowController?.window?.ignoresMouseEvents = visibleFrame?.contains(point) != true
@@ -128,7 +138,7 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
         generation &+= 1
         state = .hidden; isHovering = false
         windowController?.window?.contentView = nil
-        windowController?.close(); windowController = nil; selectedScreen = nil; visibleRect = .zero
+        windowController?.close(); windowController = nil; selectedScreen = nil; visibleRect = .zero; hoverRect = .zero
     }
     private func present(_ next: DynamicNotchState, on screen: NSScreen) {
         guard !Task.isCancelled else { return }
@@ -185,5 +195,10 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
               rect.width > 0, rect.height > 0 else { return }
         visibleRect = rect
         refreshInput(at: NSEvent.mouseLocation)
+    }
+    func updateHoverRect(_ rect: CGRect) {
+        guard rect.minX.isFinite, rect.minY.isFinite, rect.width.isFinite, rect.height.isFinite,
+              rect.width > 0, rect.height > 0 else { return }
+        hoverRect = rect
     }
 }

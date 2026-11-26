@@ -79,6 +79,7 @@ final class NotchSurface {
     func updatePointerLocation(_ point: CGPoint) { notch.updatePointerLocation(point) }
 
     var visibleFrame: CGRect? { notch.visibleFrame }
+    var hoverFrame: CGRect? { notch.hoverFrame }
 }
 
 /// Shared shoulder dimensions and motion policy. Explicit symmetric widths

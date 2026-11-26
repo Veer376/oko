@@ -195,7 +195,7 @@ public final class IslandController: ObservableObject {
     public func dispatch(_ input: IslandInput) {
         guard running else { return }
         let before = state
-        if case .interaction(.pointerEntered) = input, state.presentation != .details { approachFrame = visibleFrame }
+        if case .interaction(.pointerEntered) = input, state.presentation != .details { approachFrame = hoverFrame ?? visibleFrame }
         let transition = reduce(state: state, input: input, timing: timing)
         if transition.state != state { state = transition.state }
         let leftReader = before.presentation == .details && state.presentation != .details
@@ -276,8 +276,8 @@ public final class IslandController: ObservableObject {
     }
     func reconcilePointer() {
         guard native, running else { return }
-        let frame = state.displayKind == .physicalNotch ? notch?.visibleFrame : floating?.visibleFrame
         let point = NSEvent.mouseLocation, expanded = state.presentation == .details
+        let frame = expanded ? visibleFrame : hoverFrame
         notch?.updatePointerLocation(point)
         // A burst can be wider than the expanded card. Retain its measured
         // entry area until the pointer reaches the card, avoiding hover loops.
@@ -308,5 +308,6 @@ public final class IslandController: ObservableObject {
         notch?.setRequestKeyboardFocus(true); floating?.setRequestKeyboardFocus(true)
     }
     public var visibleFrame: CGRect? { state.displayKind == .physicalNotch ? notch?.visibleFrame : floating?.visibleFrame }
+    private var hoverFrame: CGRect? { state.displayKind == .physicalNotch ? notch?.hoverFrame : floating?.hoverFrame }
     public var pendingTimerCount: Int { timers.count }
 }

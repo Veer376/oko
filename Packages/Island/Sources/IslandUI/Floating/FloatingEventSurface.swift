@@ -89,12 +89,27 @@ final class FloatingEventSurface {
             height: rect.height
         )
     }
+
+    var hoverFrame: CGRect? {
+        guard panel.isVisible else { return nil }
+        guard let rect = bridge.hoverContentRect, rect.width > 1, rect.height > 1 else {
+            return nil
+        }
+        let panelFrame = panel.frame
+        return CGRect(
+            x: panelFrame.minX + rect.minX,
+            y: panelFrame.maxY - rect.maxY,
+            width: rect.width,
+            height: rect.height
+        )
+    }
 }
 
 @MainActor
 private final class FloatingSurfaceBridge: ObservableObject {
     var hasActiveVisual = false
     var activeContentRect: CGRect?
+    var hoverContentRect: CGRect?
     var onVisibilityChanged: ((Bool) -> Void)?
 }
 
@@ -372,13 +387,18 @@ struct FloatingEventView: View {
         if panelPhysics.isVisible {
             let w = max(24, panelPhysics.width.x)
             let h = max(18, panelPhysics.height.x)
-            bridge.activeContentRect = CGRect(x: (canvasWidth - w) / 2, y: panelPhysics.y.x, width: w, height: h)
+            let rect = CGRect(x: (canvasWidth - w) / 2, y: panelPhysics.y.x, width: w, height: h)
+            bridge.activeContentRect = rect
+            bridge.hoverContentRect = rect
         } else if pillPhysics.isVisible {
             let w = max(20, pillPhysics.width.x)
-            let h = max(16, pillPhysics.height.x) + (IslandAnswerDrop.line(in: controller.state) != nil ? IslandAnswerDrop.airGap + IslandAnswerDrop.pillHeight : 0)
+            let pillH = max(16, pillPhysics.height.x)
+            let h = pillH + (IslandAnswerDrop.line(in: controller.state) != nil ? IslandAnswerDrop.airGap + IslandAnswerDrop.pillHeight : 0)
             bridge.activeContentRect = CGRect(x: (canvasWidth - w) / 2, y: pillPhysics.y.x, width: w, height: h)
+            bridge.hoverContentRect = CGRect(x: (canvasWidth - w) / 2, y: pillPhysics.y.x, width: w, height: pillH)
         } else {
             bridge.activeContentRect = nil
+            bridge.hoverContentRect = nil
         }
         bridge.onVisibilityChanged?(active)
     }
