@@ -4,6 +4,7 @@
 // metadata-only diagnostics, work-window placement, and CanvasAppFiles bundle allowlist.
 
 import XCTest
+import WebKit
 @testable import Oko
 
 @MainActor
@@ -538,5 +539,114 @@ final class CanvasCoordinatorTests: XCTestCase {
         // 8. clearForHide restores full click-through
         panel.clearForHide()
         XCTAssertTrue(panel.ignoresMouseEvents)
+    }
+
+    func testResizeEdgesAndResizedRectClamping() {
+        let rect = CGRect(x: 100, y: 80, width: 420, height: 300)
+        // Interior center -> no resize edges
+        XCTAssertEqual(CanvasPanel.resizeEdges(for: CGPoint(x: 300, y: 200), in: rect), [])
+        // Left, right, top, bottom edges
+        XCTAssertEqual(CanvasPanel.resizeEdges(for: CGPoint(x: 103, y: 200), in: rect), .left)
+        XCTAssertEqual(CanvasPanel.resizeEdges(for: CGPoint(x: 517, y: 200), in: rect), .right)
+        XCTAssertEqual(CanvasPanel.resizeEdges(for: CGPoint(x: 250, y: 83), in: rect), .top)
+        XCTAssertEqual(CanvasPanel.resizeEdges(for: CGPoint(x: 250, y: 377), in: rect), .bottom)
+        // Corners
+        XCTAssertEqual(CanvasPanel.resizeEdges(for: CGPoint(x: 104, y: 84), in: rect), [.left, .top])
+        XCTAssertEqual(CanvasPanel.resizeEdges(for: CGPoint(x: 104, y: 376), in: rect), [.left, .bottom])
+        XCTAssertEqual(CanvasPanel.resizeEdges(for: CGPoint(x: 516, y: 376), in: rect), [.right, .bottom])
+        // Top-right controls zone must NOT hijack close/collapse buttons
+        XCTAssertEqual(CanvasPanel.resizeEdges(for: CGPoint(x: 500, y: 95), in: rect), [])
+
+        // Clamping min width/height & viewport margins
+        let shrunk = CanvasPanel.resizedRect(from: rect, edges: [.right, .bottom], dx: -400, dy: -300, viewportSize: CGSize(width: 1280, height: 800))
+        XCTAssertEqual(shrunk.width, CanvasPanel.minCanvasWidth, accuracy: 0.5)
+        XCTAssertEqual(shrunk.height, CanvasPanel.minCanvasHeight, accuracy: 0.5)
+
+        let grown = CanvasPanel.resizedRect(from: rect, edges: [.right, .bottom], dx: 2000, dy: 2000, viewportSize: CGSize(width: 1280, height: 800))
+        XCTAssertLessThanOrEqual(grown.maxX, 1280 - 24 + 0.5)
+        XCTAssertLessThanOrEqual(grown.maxY, 800 - 24 + 0.5)
+    }
+
+    func testOpenCanvasesSummaryAndRuntimeContext() throws {
+        let emptyCtx = try AgentPrompts.runtimeContext(workspace: URL(fileURLWithPath: "/tmp/work"), hostActions: ["open"])
+        XCTAssertFalse(emptyCtx.contains("open_canvases"), "Runtime context must omit open_canvases when none are open")
+
+        let summaries = [
+            OpenCanvasSummary(id: "coast", title: "Lighthouse", x: 100, y: 120, w: 420, h: 280, collapsed: false),
+            OpenCanvasSummary(id: "notes", title: "Notes", x: 620, y: 40, w: 360, h: 36, collapsed: true),
+        ]
+        let populatedCtx = try AgentPrompts.runtimeContext(workspace: URL(fileURLWithPath: "/tmp/work"), hostActions: ["open"], openCanvases: summaries)
+        XCTAssertTrue(populatedCtx.contains("\"open_canvases\""))
+        XCTAssertTrue(populatedCtx.contains("\"id\":\"coast\""))
+        XCTAssertTrue(populatedCtx.contains("\"title\":\"Lighthouse\""))
+        XCTAssertTrue(populatedCtx.contains("\"collapsed\":true"))
+        XCTAssertFalse(populatedCtx.contains("\"keep\""), "Open canvas summary should stay compact without keep or parts")
+    }
+
+    func testCanvasCoordinatesLiveSVGResizeOverlapBlurAndEdgeStrips() async throws {
+        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let build = repo.appendingPathComponent("build/canvas-web", isDirectory: true)
+        let specURL = repo.appendingPathComponent("Design/present/canvas/spec.json")
+        guard FileManager.default.fileExists(atPath: build.appendingPathComponent("renderer.js").path) else {
+            throw XCTSkip("build/canvas-web/renderer.js not built")
+        }
+        let spec = try JSONSerialization.jsonObject(with: Data(contentsOf: specURL))
+        let web = try await CanvasWebView.make(repository: repo, build: build, lockdown: .full)
+        defer { web.close() }
+        let panel = CanvasPanel(webView: web.webView, passThrough: .outsideCanvases)
+        let visible = CGRect(x: 0, y: 0, width: 1280, height: 800)
+        panel.placeFullscreen(in: visible)
+        defer { panel.stopFollowingPointer(); panel.clearForHide(); panel.close() }
+        try await web.load()
+        try await web.start(spec: spec, format: "html", theme: "light", style: .glass, maxHeight: 752, viewportWidth: 1280, viewportHeight: 800, columnX: 834, settle: "measure")
+
+        // 1. Coordinates x=100, y=120 -> ~128px, ~96px (not default right column at 834px)
+        let r1 = try await web.apply(#"canvas(id: "left", title: "Coffee", w: 420, x: 100, y: 120, keep: true)"#, index: 0, beat: 0)
+        XCTAssertTrue(r1.issues.isEmpty, "canvas() with x/y should have zero spec issues: \(r1.issues)")
+        _ = try await web.apply(##"html(on: "left", id: "pic", text: """<svg viewBox="0 0 388 220" style="width:100%;height:auto;display:block"><rect x="10" y="10" width="368" height="200" rx="12" fill="none" stroke="#111" stroke-width="4"/><circle cx="194" cy="110" r="60" fill="#8B5A2B" stroke="#111" stroke-width="4"/></svg>""")"##, index: 1, beat: 0)
+        try await Task.sleep(for: .milliseconds(420))
+
+        let leftBefore = try XCTUnwrap(web.latestLayout?.canvases.first(where: { $0.id == "left" }))
+        XCTAssertEqual(leftBefore.x, 128, accuracy: 4, "x: 100 on 1280px viewport should place canvas near 128px")
+        XCTAssertEqual(leftBefore.y, 96, accuracy: 4, "y: 120 on 800px viewport should place canvas near 96px")
+        XCTAssertEqual(leftBefore.title, "Coffee")
+
+        // 2. Live SVG width reflow during resizeCanvas() BEFORE finishResize()
+        let partWidthBefore = try await web.call(#"return document.querySelector('section[data-id="left"] .oko-part.oko-html').offsetWidth"#, [:]) as? Double ?? 0
+        XCTAssertEqual(partWidthBefore, 388, accuracy: 4)
+        web.resizeCanvas(id: "left", x: 128, y: 96, width: 620, height: 420)
+        try await Task.sleep(for: .milliseconds(120))
+        let partWidthDuringDrag = try await web.call(#"return document.querySelector('section[data-id="left"] .oko-part.oko-html').offsetWidth"#, [:]) as? Double ?? 0
+        XCTAssertEqual(partWidthDuringDrag, 586, accuracy: 4, "SVG container width must scale live during drag before finishResize")
+        web.finishResize(id: "left")
+        try await Task.sleep(for: .milliseconds(150))
+
+        // 3. Dedicated resize edge strips exist
+        let stripCount = try await web.call(#"return document.querySelectorAll('section[data-id="left"] .oko-resize-edge').length"#, [:]) as? Int ?? 0
+        XCTAssertEqual(stripCount, 7, "Each canvas must have 7 resize edge/corner cursor strips")
+
+        // 4. Overlapping canvas backdrop blur active on glass, none on paper (no cascade)
+        _ = try await web.apply(#"canvas(id: "top", title: "Top", w: 420, x: 200, y: 160, keep: true)"#, index: 2, beat: 0)
+        _ = try await web.apply(#"card(on: "top", text: "Overlapping card on top of Coffee.")"#, index: 3, beat: 0)
+        try await Task.sleep(for: .milliseconds(200))
+        let glassBlur = try await web.call(#"return getComputedStyle(document.querySelector('section[data-id="top"]')).backdropFilter || getComputedStyle(document.querySelector('section[data-id="top"]')).webkitBackdropFilter"#, [:]) as? String ?? ""
+        XCTAssertTrue(glassBlur.contains("blur("), "Glass canvas must have backdrop-filter blur to prevent sibling bleed-through, got: \(glassBlur)")
+
+        try await web.setStyle(.paper)
+        try await Task.sleep(for: .milliseconds(100))
+        let paperBlur = try await web.call(#"return getComputedStyle(document.querySelector('section[data-id="top"]')).backdropFilter || getComputedStyle(document.querySelector('section[data-id="top"]')).webkitBackdropFilter"#, [:]) as? String ?? ""
+        XCTAssertEqual(paperBlur, "none", "Paper style must remain unaffected (no blur cascade)")
+
+        // Restore glass and snapshot overlapping canvases for visual inspection
+        try await web.setStyle(.glass)
+        try await Task.sleep(for: .milliseconds(150))
+        let outDir = URL(fileURLWithPath: "/Users/aryaveer/.local-system/scratch/2026-11-26/canvas-visual-check", isDirectory: true)
+        try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
+        let cfg = WKSnapshotConfiguration()
+        cfg.rect = CGRect(x: 100, y: 70, width: 700, height: 480)
+        let img = try await web.webView.takeSnapshot(configuration: cfg)
+        if let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff), let png = rep.representation(using: .png, properties: [:]) {
+            try png.write(to: outDir.appendingPathComponent("overlap-blur-and-live-resize.png"))
+        }
     }
 }

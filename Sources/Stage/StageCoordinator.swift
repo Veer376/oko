@@ -185,6 +185,11 @@ final class StageCoordinator {
         canvasPresenter.dismissAll()
     }
 
+    /// Snapshot of currently open canvases for agent runtime context.
+    var openCanvases: [OpenCanvasSummary] {
+        canvasPresenter.openCanvases
+    }
+
     /// Stops all pending stage beats, disarms any active `wait_for`, and freezes active marks out.
     func stop() {
         disarmWatcher()

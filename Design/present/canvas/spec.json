@@ -86,6 +86,16 @@
           "max": 640,
           "default": 420
         },
+        "x": {
+          "type": "number",
+          "min": 0,
+          "max": 1000
+        },
+        "y": {
+          "type": "number",
+          "min": 0,
+          "max": 1000
+        },
         "keep": {
           "type": "bool",
           "default": false

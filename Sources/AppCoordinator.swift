@@ -603,7 +603,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         return OkoAgentRuntime.makeDefault(settings: initialAgentSettings, authorizer: registry,
             permissionStore: permissionStore, diagnostics: .shared,
             configuration: { try await registry.modelSelection(model: $0, effort: $1) },
-            modelCatalog: { try await registry.models(refresh: $0) })
+            modelCatalog: { try await registry.models(refresh: $0) },
+            openCanvases: { [weak self] in self?.stage.openCanvases ?? [] })
     }
     private lazy var nativeComputerUse = ComputerUseBridge(store: permissionStore) { [weak self] in
         self?.sceneTracker.select() ?? .failure(.noWindow)

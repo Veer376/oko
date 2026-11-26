@@ -209,6 +209,7 @@ class NativeStage extends Stage {
       c.collapsed = false;
       c.el.classList.remove('is-collapsed');
     }
+    c.el.classList.add('is-resizing');
     c.w = innerW;
     c.userSize = { w: innerW, h: outerH };
     c.userPos = { x: cx, y: cy };
@@ -226,12 +227,49 @@ class NativeStage extends Stage {
     if (c.content) c.content.style.width = `${innerW}px`;
     if (c.draw) c.draw.setAttribute('width', innerW);
     if (c.body) c.body.style.height = `${Math.max(0, outerH - BAR - 2)}px`;
+    // Live-reflow stacked parts (html/SVG, cards, images, diagrams) so content scales smoothly during drag.
+    const MARGIN = 16;
+    const PART_GAP = 10;
+    const stackedW = Math.max(80, innerW - 2 * MARGIN);
+    let bottom = 0;
+    for (const p of c.parts) {
+      if (p.drawing || !p.node) continue;
+      const a = p.args || {};
+      const placed = a.x !== undefined && a.y !== undefined;
+      if (!placed && a.w === undefined && ['html', 'card', 'image', 'diagram'].includes(p.kind)) {
+        p.node.style.width = `${stackedW}px`;
+        if (p.kind === 'diagram') {
+          const svgEl = p.node.querySelector('svg');
+          if (svgEl) {
+            const vb = svgEl.viewBox?.baseVal;
+            const natural = vb && vb.width ? vb.width : stackedW;
+            const renderedW = natural <= stackedW ? natural : Math.max(stackedW, Math.round(natural * 0.72));
+            svgEl.style.width = `${renderedW}px`;
+            if (vb && vb.width) svgEl.style.height = `${(renderedW * vb.height) / vb.width}px`;
+          }
+        }
+      }
+      if (!placed && p.kind !== 'circle' && p.kind !== 'text') {
+        const nextTop = bottom === 0 ? MARGIN : bottom + PART_GAP;
+        p.node.style.top = `${nextTop}px`;
+        bottom = Math.max(bottom, nextTop + p.node.offsetHeight);
+      } else if (p.rect) {
+        bottom = Math.max(bottom, p.rect.y + p.rect.h);
+      }
+    }
+    if (bottom > 0) {
+      const liveBodyH = Math.max(bottom + MARGIN, 48);
+      c.bodyH = liveBodyH;
+      if (c.content) c.content.style.height = `${liveBodyH}px`;
+      if (c.draw) c.draw.setAttribute('height', liveBodyH);
+    }
   }
 
   /** Finalizes an interactive edge/corner resize, re-rendering content & SVG overlays to fit. */
   finishResize(id) {
     const c = this.canvases.get(id);
     if (!c) return;
+    if (c.el) c.el.classList.remove('is-resizing');
     this.bringToFront(id);
     this.render({ beat: this.beat, animate: false });
     post({ type: 'interact', kind: 'resize', id });
@@ -293,8 +331,8 @@ class NativeStage extends Stage {
       ? Math.min(this.maxHeight, Math.max(160, this.viewportHeight - 2 * PAD))
       : Math.max(160, this.viewportHeight - 2 * PAD);
 
-    const column = list.filter((c) => !c.userPos);
-    const detached = list.filter((c) => !!c.userPos);
+    const column = list.filter((c) => !c.userPos && !c.modelPos);
+    const detached = list.filter((c) => !!c.userPos || !!c.modelPos);
 
     if (column.length) {
       const totalGaps = Math.max(0, column.length - 1) * GAP;
@@ -354,9 +392,16 @@ class NativeStage extends Stage {
       const bodyH = c.bodyH || c.savedBodyH || 48;
       const targetH = c.userSize ? c.userSize.h : (BAR + 2 + bodyH);
       const h = c.collapsed ? BAR + 2 : Math.min(targetH, availH);
+      const defaultX = this.columnX !== null ? this.columnX : (this.viewportWidth - w - PAD);
+      const rawX = c.userPos
+        ? c.userPos.x
+        : (c.modelPos?.x !== undefined ? (c.modelPos.x / 1000) * this.viewportWidth : defaultX);
+      const rawY = c.userPos
+        ? c.userPos.y
+        : (c.modelPos?.y !== undefined ? (c.modelPos.y / 1000) * this.viewportHeight : PAD);
       // Clamp rendered position inside viewport without mutating c.userPos so collapsing restores anchor.
-      const x = Math.max(PAD, Math.min(c.userPos.x, Math.max(PAD, this.viewportWidth - w - PAD)));
-      const y = Math.max(PAD, Math.min(c.userPos.y, Math.max(PAD, this.viewportHeight - h - PAD)));
+      const x = Math.max(PAD, Math.min(rawX, Math.max(PAD, this.viewportWidth - w - PAD)));
+      const y = Math.max(PAD, Math.min(rawY, Math.max(PAD, this.viewportHeight - h - PAD)));
       c.x = x;
       c.y = y;
       Object.assign(c.el.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${w}px` });
@@ -376,6 +421,11 @@ class NativeStage extends Stage {
     };
     if (!c.el._okoResizeCursorWired) {
       c.el._okoResizeCursorWired = true;
+      for (const side of ['l', 'r', 't', 'b', 'tl', 'bl', 'br']) {
+        const strip = document.createElement('div');
+        strip.className = `oko-resize-edge oko-resize-edge--${side}`;
+        c.el.append(strip);
+      }
       const EDGE = 8;
       const CORNER = 14;
       const updateCursor = (e) => {
@@ -452,7 +502,7 @@ class NativeStage extends Stage {
           }
         }
       }
-      return { id: c.id, ...rect({ x: c.x ?? c.el.offsetLeft, y: c.y ?? c.el.offsetTop, w, h }), parts, ids };
+      return { id: c.id, title: c.title || c.id, collapsed: !!c.collapsed, ...rect({ x: c.x ?? c.el.offsetLeft, y: c.y ?? c.el.offsetTop, w, h }), parts, ids };
     });
     const width = Math.max(this.viewportWidth, ...canvases.map((c) => c.x + c.w + PAD));
     const height = Math.max(this.viewportHeight, ...canvases.map((c) => c.y + c.h + PAD));

@@ -24,6 +24,7 @@ final class OkoAgentRuntime: AgentRunning {
     private var effort: String?
     private let configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)?
     private let modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])?
+    private let openCanvases: (@MainActor () -> [OpenCanvasSummary])?
     private var conversationID = UUID()
     private var thread: String { "oko-" + conversationID.uuidString.lowercased() }
     private var transcript = HarnessHistory()
@@ -37,23 +38,27 @@ final class OkoAgentRuntime: AgentRunning {
     init(client: ModelClient, model: String, effort: String, commands: HarnessCommandTool,
          skills: SkillCatalog = .empty, permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil,
          configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
-         modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil) {
+         modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil,
+         openCanvases: (@MainActor () -> [OpenCanvasSummary])? = nil) {
         self.client = client; self.model = model; self.effort = effort
         self.commands = commands; self.skills = skills
         self.permissionStore = permissionStore; self.diagnostics = diagnostics
         self.configuration = configuration; self.modelCatalog = modelCatalog
+        self.openCanvases = openCanvases
     }
 
     static func makeDefault(settings: AgentRuntimeSettings,
                             authorizer: (any ModelAuthorizing)? = nil,
                             permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil,
                             configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
-                            modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil) -> OkoAgentRuntime {
+                            modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil,
+                            openCanvases: (@MainActor () -> [OpenCanvasSummary])? = nil) -> OkoAgentRuntime {
         .init(client: ModelClient(authorizer: authorizer ?? UnconfiguredModelAuthorization(),
                                   socket: ModelSocket(connector: URLSessionModelSocket.connector())),
               model: settings.openAIModel, effort: settings.effort.rawValue,
               commands: .init(settings: settings), skills: .standard, permissionStore: permissionStore,
-              diagnostics: diagnostics, configuration: configuration, modelCatalog: modelCatalog)
+              diagnostics: diagnostics, configuration: configuration, modelCatalog: modelCatalog,
+              openCanvases: openCanvases)
     }
 
     func setComputerUseBridge(_ bridge: ComputerUseBridge?) {
@@ -183,7 +188,8 @@ final class OkoAgentRuntime: AgentRunning {
                 //   instructions = workspace + available host actions + granted resources
                 // Selected skill bodies belong to input.user, not the reusable developer prefix.
                 let instructionText = try AgentPrompts.runtimeContext(workspace: commands.workspace, hostActions: hostActions,
-                    granted: effective.grants + (effective.networkAllowed ? [.network] : []))
+                    granted: effective.grants + (effective.networkAllowed ? [.network] : []),
+                    openCanvases: openCanvases?() ?? [])
                 let developer = JSONValue.object(["type": .string("message"), "role": .string("developer"),
                     "content": .array([.object(["type": .string("input_text"),
                                                "text": .string(try AgentPrompts.shared + "\n\n" + catalog.prompt)])])])

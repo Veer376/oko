@@ -48,11 +48,24 @@ struct ReleasedCanvasStatement: Equatable, Sendable {
     let keep: Bool?
 }
 
+/// Compact summary of one currently open canvas, included in the agent's runtime context
+/// so follow-up turns know what is already on screen without duplicating canvases.
+struct OpenCanvasSummary: Equatable, Sendable {
+    let id: String
+    let title: String
+    let x: Int
+    let y: Int
+    let w: Int
+    let h: Int
+    let collapsed: Bool
+}
+
 /// Protocol boundary so `StageCoordinator` and `CanvasCoordinator` lifecycle can be unit-tested
 /// deterministically without spawning a live `WKWebView`.
 @MainActor
 protocol CanvasPresenting: AnyObject {
     var onSoundCue: ((ShortcutSoundPlayer.Cue) -> Void)? { get set }
+    var openCanvases: [OpenCanvasSummary] { get }
     func applyCanvasStatement(_ statement: ReleasedCanvasStatement)
     func allowRemoteMediaURLs(from text: String)
     func setStyle(_ style: CanvasStyle)
@@ -63,6 +76,7 @@ protocol CanvasPresenting: AnyObject {
 
 extension CanvasPresenting {
     func allowRemoteMediaURLs(from text: String) {}
+    var openCanvases: [OpenCanvasSummary] { [] }
     var onSoundCue: ((ShortcutSoundPlayer.Cue) -> Void)? {
         get { nil }
         set {}
@@ -285,6 +299,25 @@ final class CanvasCoordinator: CanvasPresenting {
     private(set) var pinnedByUser = false
     private(set) var style: CanvasStyle
     var onSoundCue: ((ShortcutSoundPlayer.Cue) -> Void)?
+
+    var openCanvases: [OpenCanvasSummary] {
+        guard hasShownCanvas, let layout = surface?.latestLayout, !layout.canvases.isEmpty else { return [] }
+        let vw = max(1.0, layout.width)
+        let vh = max(1.0, layout.height)
+        return layout.canvases.map { c in
+            let nx = min(1000, max(0, Int((c.x / vw * 1000.0).rounded())))
+            let ny = min(1000, max(0, Int((c.y / vh * 1000.0).rounded())))
+            return OpenCanvasSummary(
+                id: c.id,
+                title: (c.title?.isEmpty == false ? c.title! : c.id),
+                x: nx,
+                y: ny,
+                w: max(0, Int(c.w.rounded())),
+                h: max(0, Int(c.h.rounded())),
+                collapsed: c.collapsed ?? false
+            )
+        }
+    }
 
     private var fadeTimer: (any StageTimerToken)?
     private var idleTeardownTimer: (any StageTimerToken)?

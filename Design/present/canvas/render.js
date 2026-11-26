@@ -273,8 +273,14 @@ export class Stage {
         break;
       case 'canvas': {
         const c = this.canvases.get(args.id);
-        if (c) Object.assign(c, { title: args.title, w: args.w, keep: args.keep, accent: args.accent || 'blue' });
-        else this.canvases.set(args.id, { id: args.id, title: args.title, w: args.w, keep: args.keep, accent: args.accent || 'blue', parts: [], fresh: item.fresh, index: item.index });
+        const hasModelPos = args.x !== undefined || args.y !== undefined;
+        const modelPos = hasModelPos ? { x: args.x, y: args.y } : undefined;
+        if (c) {
+          Object.assign(c, { title: args.title, w: args.w, keep: args.keep, accent: args.accent || 'blue' });
+          if (modelPos) c.modelPos = modelPos;
+        } else {
+          this.canvases.set(args.id, { id: args.id, title: args.title, w: args.w, keep: args.keep, accent: args.accent || 'blue', modelPos, parts: [], fresh: item.fresh, index: item.index });
+        }
         break;
       }
       case 'card': case 'chart': case 'circle': case 'diagram': case 'html': case 'image':
@@ -1163,13 +1169,23 @@ export class Stage {
     for (const c of this.canvases.values()) {
       const full = BAR + 2 + c.bodyH;
       const h = Math.min(full, maxH);
-      if (y > TOP && y + h > SCREEN.h - MARGIN) {
-        edge = side === 'right' ? edge - column - COLUMN_GAP : edge + column + COLUMN_GAP;
-        y = TOP;
-        column = 0;
+      if (c.modelPos) {
+        const w = c.w + 2;
+        const rawX = c.modelPos.x !== undefined ? (c.modelPos.x / 1000) * SCREEN.w : (side === 'right' ? SCREEN.w - MARGIN - w : MARGIN);
+        const rawY = c.modelPos.y !== undefined ? (c.modelPos.y / 1000) * SCREEN.h : TOP;
+        c.x = Math.max(MARGIN, Math.min(rawX, Math.max(MARGIN, SCREEN.w - w - MARGIN)));
+        c.y = Math.max(TOP, Math.min(rawY, Math.max(TOP, SCREEN.h - h - MARGIN)));
+      } else {
+        if (y > TOP && y + h > SCREEN.h - MARGIN) {
+          edge = side === 'right' ? edge - column - COLUMN_GAP : edge + column + COLUMN_GAP;
+          y = TOP;
+          column = 0;
+        }
+        c.x = side === 'right' ? edge - (c.w + 2) : edge;
+        c.y = y;
+        column = Math.max(column, c.w + 2);
+        y += h + CANVAS_GAP;
       }
-      c.x = side === 'right' ? edge - (c.w + 2) : edge;
-      c.y = y;
       Object.assign(c.el.style, { left: `${c.x}px`, top: `${c.y}px` });
       const visibleH = h - BAR - 2;
       c.body.style.height = `${visibleH}px`;
@@ -1188,8 +1204,6 @@ export class Stage {
         }
         cached.lastBodyH = c.bodyH;
       }
-      column = Math.max(column, c.w + 2);
-      y += h + CANVAS_GAP;
     }
   }
 

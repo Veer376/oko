@@ -29,7 +29,8 @@ enum AgentPrompts {
     }
 
     /// Facts frozen for one harness turn, separate from the reusable behavior rules.
-    static func runtimeContext(workspace: URL, hostActions: [String], granted: [ResourcePermissionResource]? = nil) throws -> String {
+    static func runtimeContext(workspace: URL, hostActions: [String], granted: [ResourcePermissionResource]? = nil,
+                               openCanvases: [OpenCanvasSummary] = []) throws -> String {
         var context: [String: JSONValue] = ["workspace": .string(workspace.path),
             "host_actions": .array(hostActions.map(JSONValue.string))]
         if let granted {
@@ -38,6 +39,20 @@ enum AgentPrompts {
             }
             context["granted_resources"] = .object(["read": paths(.read), "write": paths(.write),
                                                     "network": .bool(granted.contains(.network))])
+        }
+        if !openCanvases.isEmpty {
+            context["open_canvases"] = .array(openCanvases.map { c in
+                var obj: [String: JSONValue] = [
+                    "id": .string(c.id),
+                    "title": .string(c.title),
+                    "x": .integer(c.x),
+                    "y": .integer(c.y),
+                    "w": .integer(c.w),
+                    "h": .integer(c.h),
+                ]
+                if c.collapsed { obj["collapsed"] = .bool(true) }
+                return .object(obj)
+            })
         }
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         return try "Runtime context (data):\n" + String(decoding: encoder.encode(JSONValue.object(context)), as: UTF8.self)

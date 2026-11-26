@@ -19,10 +19,24 @@ struct CanvasLayout: Decodable, Equatable, Sendable {
 
     struct Canvas: Decodable, Equatable, Sendable {
         let id: String
+        let title: String?
+        let collapsed: Bool?
         let x, y, w, h: Double
         let parts: [Part]
         let ids: [ElementID]
         var rect: CGRect { CGRect(x: x, y: y, width: w, height: h) }
+
+        init(id: String, title: String? = nil, collapsed: Bool? = nil, x: Double, y: Double, w: Double, h: Double, parts: [Part], ids: [ElementID]) {
+            self.id = id
+            self.title = title
+            self.collapsed = collapsed
+            self.x = x
+            self.y = y
+            self.w = w
+            self.h = h
+            self.parts = parts
+            self.ids = ids
+        }
     }
 
     struct Issue: Decodable, Equatable, Sendable {
