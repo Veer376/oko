@@ -1015,6 +1015,13 @@ final class AgentCoordinator {
         return try await computerUse.reconnect()
     }
     func disconnectComputerUse() async throws { try await computerUse?.disconnect() }
+    /// Retires any active turn and closes open model connections without permanently
+    /// closing the shared computer-use bridge before future conversations.
+    func resetForAccountChange() async {
+        resetRuntime()
+        await retiring?.value
+        try? await computerUse?.disconnect()
+    }
     func shutdown() async { resetRuntime(); await retiring?.value; try? await computerUse?.shutdown() }
     func dismiss() { guard task == nil, queued.isEmpty else { return }; display.phase = .idle }
     private func scheduleDismissal(after seconds: Double, generation: Int) {

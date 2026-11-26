@@ -165,10 +165,11 @@ final class OkoAgentRuntime: AgentRunning {
             var meter = HarnessTurnDiagnostics(diagnostics: diagnostics, context: diagnosticContext)
             do {
                 if let bridge, let hostRun { try bridge.register(hostRun, policy: policy, conversationID: conversationID) }
+                var providerID: String?
                 if let configuration {
                     let selected = try await configuration(model, effort)
                     try Task.checkCancellation()
-                    model = selected.slug; effort = selected.effort
+                    model = selected.slug; effort = selected.effort; providerID = selected.providerID
                 }
                 meter.configured(model: model, effort: effort)
                 meter.evidence.lastStage = .input
@@ -218,7 +219,7 @@ final class OkoAgentRuntime: AgentRunning {
                     // accepted calls, then append function_call_output before the next request:
                     //   [..., user, function_call, function_call_output] -> model -> answer or more calls
                     // Only pending is saved. The developer message is prepended anew, never accumulated.
-                    let history = [developer] + pending.requestItems
+                    let history = [developer] + pending.requestItems(forProvider: providerID)
                     let buildStart = ContinuousClock.now
                     let body = try await HarnessTurnInput.body(history: history, instructions: instructionText,
                         thread: selected, model: model, effort: effort, computerUse: bridge != nil && policy.enabled)
@@ -279,7 +280,7 @@ final class OkoAgentRuntime: AgentRunning {
                         await runner.shutdown()
                         if let bridge, let hostRun { try await bridge.end(hostRun) }
                         try Task.checkCancellation()
-                        pending.append(contentsOf: output.raw)
+                        pending.append(contentsOf: output.raw, provider: providerID)
                         transcript = pending; saveUser(); timeline.append(contentsOf: output.rows)
                         meter.evidence.answer = .text
                         if output.hasAnswerBlock {
@@ -295,7 +296,7 @@ final class OkoAgentRuntime: AgentRunning {
                     // Accept the complete batch before execution. Every accepted call is closed,
                     // even if cancellation arrives during a command or a synchronous observer.
                     meter.evidence.lastStage = .tools
-                    pending.append(contentsOf: output.raw)
+                    pending.append(contentsOf: output.raw, provider: providerID)
                     callIDs.formUnion(output.calls.map(\.id))
                     saveUser(); timeline.append(contentsOf: output.rows)
                     var limitReached = false, replan = false

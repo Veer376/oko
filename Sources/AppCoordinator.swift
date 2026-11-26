@@ -120,7 +120,10 @@ final class AppCoordinator: NSObject, ObservableObject {
                 let models = try await agent.listOpenAIModels(refresh: refresh)
                 guard modelCatalogToken == token, !Task.isCancelled, !isQuitting else { return }
                 openAIModels = models.filter { !$0.hidden }
-                let accountSettled = account.identityState != .unchecked && account.identityState != .checking
+                let accountSettled = account.identityState != .unchecked
+                    && account.identityState != .checking
+                    && !account.isAwaitingLogin
+                    && !account.isChangingAccount
                 if canChangeAgentSelection,
                    let model = openAIModels.first(where: { $0.id == selectedOpenAIModel })
                        ?? (accountSettled ? openAIModels.first : nil) {
@@ -348,7 +351,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             loadModelCatalog(refresh: false, forceRestart: true)
         }
         onboarding.refreshPrerequisites()
-        if !onboarding.isReady, account.identityState != .unchecked, account.identityState != .checking, !onboarding.shown {
+        if !onboarding.isReady, account.identityState != .unchecked, account.identityState != .checking,
+           !account.isAwaitingLogin, !account.isChangingAccount, !onboarding.shown {
             showOnboarding()
         }
         objectWillChange.send()
@@ -657,7 +661,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         modelCatalogTask?.cancel()
         await modelCatalogTask?.value
         openAIModels = []; modelCatalogMessage = nil; publishModelChoices()
-        await agent.shutdown()
+        await agent.resetForAccountChange()
         guard !isQuitting, !Task.isCancelled else { throw CancellationError() }
         let old = agent.conversationID
         agent.newConversation(); changePanelDraft(from: old)

@@ -24,6 +24,7 @@ struct ChatGPTModelSelection: Sendable, Equatable {
     let slug: String
     let name: String
     let effort: String?
+    var providerID: String? = nil
 }
 
 /// Display-only values. Credentials are never included in account snapshots.

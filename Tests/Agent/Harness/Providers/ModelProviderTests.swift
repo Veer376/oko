@@ -128,8 +128,11 @@ final class ModelProviderTests: XCTestCase {
         XCTAssertEqual(primaryAuth.endpoint.absoluteString, "https://primary.invalid/v1/responses")
         XCTAssertTrue(primaryAuth.supportsSocket)
 
+        let primarySelection = try await registry.modelSelection(model: "gpt-6-luna", effort: "low")
+        XCTAssertEqual(primarySelection, .init(slug: "gpt-6-luna", name: "GPT-6 Luna", effort: "low", providerID: "primary"))
+
         let geminiSelection = try await registry.modelSelection(model: "gemini-4-hydrogen-xhigh", effort: "medium")
-        XCTAssertEqual(geminiSelection, .init(slug: "gemini-4-hydrogen-xhigh", name: "Gemini 4 Hydrogen", effort: "medium"))
+        XCTAssertEqual(geminiSelection, .init(slug: "gemini-4-hydrogen-xhigh", name: "Gemini 4 Hydrogen", effort: "medium", providerID: "secondary"))
         let geminiAuth = try await registry.authorization()
         XCTAssertEqual(geminiAuth.endpoint.absoluteString, "http://127.0.0.1:18878/v1/responses")
         XCTAssertFalse(geminiAuth.supportsSocket)
@@ -255,6 +258,84 @@ final class ModelProviderTests: XCTestCase {
         app.selectReasoningEffort(.xhigh)
         XCTAssertEqual(app.selectedReasoningEffort, .xhigh)
     }
+
+    @MainActor
+    func testAppCoordinatorPreservesSelectedChatGPTModelWhileAwaitingLogin() async throws {
+        let suite = "AwaitingLoginModel." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let gptModel = try AgentModel(id: "gpt-6.2-sol", name: "GPT-6.2 Sol", defaultEffort: .medium,
+                                      efforts: [.low, .medium], inputModalities: ["text", "image"])
+        let geminiModel = try AgentModel(id: "gemini-4-hydrogen-xhigh", name: "Gemini 4 Hydrogen", defaultEffort: .low,
+                                         efforts: [.low, .medium], inputModalities: ["text", "image"])
+        let worker = CatalogStubWorker()
+        await MainActor.run { worker.catalog = [gptModel, geminiModel] }
+
+        let summary = Mutex(ChatGPTAccountSummary(accounts: [], activeID: nil, email: "user@example.com", signedIn: true,
+                                                  permitsInference: true, signingIn: false, model: nil, message: nil))
+        let store = AccountStore(
+            read: { .init(summary: summary.withLock { $0 }) },
+            login: { URL(string: "https://chatgpt.com/auth")! },
+            logout: {},
+            openLoginURL: { _ in true }
+        )
+        let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: StubVoice(), display: .init(), agent: agent,
+                                 setup: .completedFixture(), account: store)
+
+        store.refresh()
+        for _ in 0..<100 where store.isRefreshing || app.loadingModelCatalog { try await Task.sleep(for: .milliseconds(10)) }
+        app.selectOpenAIModel("gpt-6.2-sol")
+        XCTAssertEqual(app.selectedOpenAIModel, "gpt-6.2-sol")
+
+        // Signing in clears active inference tokens until browser OAuth finishes; interim polling
+        // must not overwrite the user's selected ChatGPT model with the proxy fallback.
+        worker.catalog = [geminiModel]
+        summary.withLock {
+            $0 = .init(accounts: [], activeID: nil, email: nil, signedIn: false,
+                      permitsInference: false, signingIn: true, model: nil, message: nil)
+        }
+        store.signIn()
+        for _ in 0..<100 where store.isChangingAccount { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(store.isAwaitingLogin)
+
+        store.refresh(includeDetails: false)
+        for _ in 0..<100 where store.isRefreshing || app.loadingModelCatalog { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(app.selectedOpenAIModel, "gpt-6.2-sol")
+        XCTAssertNil(app.modelCatalogMessage)
+
+        worker.catalog = [gptModel, geminiModel]
+        summary.withLock {
+            $0 = .init(accounts: [], activeID: nil, email: "user@example.com", signedIn: true,
+                      permitsInference: true, signingIn: false, model: nil, message: nil)
+        }
+        store.refresh(includeDetails: false)
+        for _ in 0..<100 where store.isRefreshing || app.loadingModelCatalog { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertFalse(store.isAwaitingLogin)
+        XCTAssertEqual(store.identityState, .connected)
+        XCTAssertEqual(app.selectedOpenAIModel, "gpt-6.2-sol")
+        await agent.shutdown()
+    }
+}
+
+@MainActor
+private final class CatalogStubWorker: AgentRunning {
+    var catalog: [AgentModel] = []
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+        ("", "")
+    }
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [AgentAttachment], workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+        ("", "")
+    }
+    func prepare(conversation: AgentConversation) async throws -> String? { conversation.threadID }
+    func listModels(refresh: Bool) async throws -> [AgentModel] { catalog }
+    func observeContent(_ handler: @escaping @MainActor (AgentClientEvent) -> Void) {}
+    func readHistory(threadID: String) async throws -> [AgentTimelineItem] { [] }
+    func stop() {}
+    func observeThread(_ handler: @escaping @MainActor (String) -> Void) {}
 }
 
 @MainActor

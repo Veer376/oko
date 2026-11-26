@@ -91,7 +91,9 @@ final class ModelProviderRegistry: Sendable, ModelAuthorizing {
         guard let provider = provider(for: target) else {
             throw ModelError.authorizationNotConfigured
         }
-        return try await provider.modelSelection(model: target, effort: effort)
+        var selection = try await provider.modelSelection(model: target, effort: effort)
+        if selection.providerID == nil { selection.providerID = provider.id }
+        return selection
     }
 
     func shutdown() async {

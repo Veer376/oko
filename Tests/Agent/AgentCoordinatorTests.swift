@@ -401,6 +401,40 @@ final class AgentCoordinatorTests: XCTestCase {
         XCTAssertEqual(session.display.answer, "final B")
         await session.shutdown()
     }
+
+    func testResetForAccountChangeLeavesComputerUseBridgeOpenWhileShutdownClosesIt() async throws {
+        let bridge = ComputerUseBridge { _, _ in throw ComputerUseProcessFailure.unavailable }
+        let runtime = try HarnessTestModel.runtime([
+            .init(body: HarnessTestModel.recording("text")),
+            .init(body: HarnessTestModel.recording("text")),
+            .init(body: HarnessTestModel.recording("text")),
+        ])
+        let session = AgentCoordinator(
+            defaults: defaults(),
+            settings: .standard,
+            harness: runtime,
+            computerUse: bridge,
+            publish: { _ in }
+        )
+
+        session.submit("First turn")
+        await wait { session.display.phase == .completed }
+        XCTAssertEqual(session.display.answer, "Sky.")
+
+        await session.resetForAccountChange()
+        session.newConversation()
+
+        session.submit("Turn after account change")
+        await wait { session.display.phase == .completed }
+        XCTAssertEqual(session.display.answer, "Sky.")
+
+        await session.shutdown()
+        session.newConversation()
+
+        session.submit("Turn after shutdown")
+        await wait { session.display.phase == .failed }
+        XCTAssertEqual(session.display.error, "The harness could not prepare the request.")
+    }
 }
 
 @MainActor

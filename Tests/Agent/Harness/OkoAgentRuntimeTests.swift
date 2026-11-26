@@ -667,4 +667,53 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertTrue(capturedText.contains("\"kind\":\"webSearchQuery\""))
         XCTAssertTrue(capturedText.contains("oko swift diagnostics"))
     }
+
+    func testSwitchingProvidersOmitsForeignReasoningItemsAndPreservesOwnReasoning() async throws {
+        let geminiReasoning = ModelStreamParserTests.sse(
+            #"{"type":"response.output_item.done","item":{"id":"rs_gemini_1","type":"reasoning","encrypted_content":"cpa-gemini-responses-carrier-v1:opaque","summary":[]}}"#,
+            #"{"type":"response.output_item.done","item":{"id":"msg_g1","type":"message","role":"assistant","content":[{"type":"output_text","text":"Gemini answer"}]}}"#,
+            ModelStreamParserTests.completed
+        )
+        let openaiReasoning = ModelStreamParserTests.sse(
+            #"{"type":"response.output_item.done","item":{"id":"rs_openai_2","type":"reasoning","encrypted_content":"oai-opaque-blob","summary":[]}}"#,
+            #"{"type":"response.output_item.done","item":{"id":"msg_o2","type":"message","role":"assistant","content":[{"type":"output_text","text":"ChatGPT answer"}]}}"#,
+            ModelStreamParserTests.completed
+        )
+        let geminiFollowup = ModelStreamParserTests.sse(
+            #"{"type":"response.output_item.done","item":{"id":"msg_g3","type":"message","role":"assistant","content":[{"type":"output_text","text":"Back on Gemini"}]}}"#,
+            ModelStreamParserTests.completed
+        )
+        let runtime = HarnessTestModel.runtime(
+            [reply(geminiReasoning), reply(openaiReasoning), reply(geminiFollowup)],
+            configuration: { model, effort in
+                let providerID = model.hasPrefix("gemini-") ? "cliproxy" : "chatgpt"
+                return .init(slug: model, name: model, effort: effort, providerID: providerID)
+            }
+        )
+
+        XCTAssertTrue(runtime.selectModel("gemini-4-hydrogen-xhigh", effort: .medium))
+        let first = try await run(runtime, "Start on Gemini")
+        XCTAssertEqual(first.text, "Gemini answer")
+
+        XCTAssertTrue(runtime.selectModel("gpt-6.2-sol", effort: .medium))
+        let second = try await run(runtime, "Continue on ChatGPT", thread: first.threadID)
+        XCTAssertEqual(second.text, "ChatGPT answer")
+
+        XCTAssertTrue(runtime.selectModel("gemini-4-hydrogen-xhigh", effort: .medium))
+        let third = try await run(runtime, "Return to Gemini", thread: second.threadID)
+        XCTAssertEqual(third.text, "Back on Gemini")
+
+        let posted = requests.values.withLock { $0 }
+        XCTAssertEqual(posted.count, 3)
+
+        let secondIDs = posted[1]["input"].array.compactMap { $0["id"].string }
+        XCTAssertFalse(secondIDs.contains("rs_gemini_1"))
+        XCTAssertTrue(secondIDs.contains("msg_g1"))
+
+        let thirdIDs = posted[2]["input"].array.compactMap { $0["id"].string }
+        XCTAssertTrue(thirdIDs.contains("rs_gemini_1"))
+        XCTAssertFalse(thirdIDs.contains("rs_openai_2"))
+        XCTAssertTrue(thirdIDs.contains("msg_g1"))
+        XCTAssertTrue(thirdIDs.contains("msg_o2"))
+    }
 }

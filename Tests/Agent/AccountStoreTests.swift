@@ -1,3 +1,4 @@
+import Synchronization
 import XCTest
 @testable import Oko
 
@@ -45,5 +46,32 @@ final class AccountStoreTests: XCTestCase {
         for _ in 0..<100 where store.isChangingAccount || store.isRefreshing { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertTrue(cancelled)
         XCTAssertFalse(store.isAwaitingLogin)
+    }
+
+    func testRefreshClearsAwaitingLoginBeforePublishingConnectedIdentity() async throws {
+        let current = Mutex(makeSummary(signedIn: false, permitsInference: false, signingIn: true))
+        let store = AccountStore(
+            read: { .init(summary: current.withLock { $0 }) },
+            login: { URL(string: "https://chatgpt.com/auth")! },
+            logout: {},
+            openLoginURL: { _ in true }
+        )
+        var observedStates: [(AccountStore.IdentityState, Bool)] = []
+        store.onIdentityChange = { [unowned store] in
+            observedStates.append((store.identityState, store.isAwaitingLogin))
+        }
+        store.signIn()
+        for _ in 0..<100 where store.isChangingAccount { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(store.isAwaitingLogin)
+
+        current.withLock { $0 = makeSummary(signedIn: true, permitsInference: true, signingIn: false) }
+        var completed = false
+        store.onLoginComplete = { completed = true }
+        store.refresh()
+        for _ in 0..<100 where store.isRefreshing { try await Task.sleep(for: .milliseconds(10)) }
+
+        XCTAssertTrue(completed)
+        XCTAssertEqual(observedStates.last?.0, .connected)
+        XCTAssertEqual(observedStates.last?.1, false)
     }
 }

@@ -60,22 +60,23 @@ final class AccountStore: ObservableObject {
                 guard token == revision, !Task.isCancelled else { return }
                 snapshot = identity
                 error = nil
+                let completedLogin = isAwaitingLogin && !identity.summary.signingIn
+                if completedLogin {
+                    isAwaitingLogin = false; authWatch?.cancel(); authWatch = nil
+                }
                 if let issue = identity.summary.issue {
                     error = issue; identityState = .failed(issue)
                 } else {
                     identityState = identity.summary.permitsInference && !identity.summary.signingIn ? .connected : .signedOut
                 }
                 message = identity.summary.message
-                if isAwaitingLogin && !identity.summary.signingIn {
-                    isAwaitingLogin = false; authWatch?.cancel(); authWatch = nil
-                    onLoginComplete?()
-                }
+                if completedLogin { onLoginComplete?() }
             } catch {
                 guard token == revision, !Task.isCancelled else { return }
                 let text = (error as? AgentError)?.userMessage ?? error.localizedDescription
                 self.error = text
-                identityState = (error as? AgentError) == .signInRequired ? .signedOut : .failed(text)
                 isAwaitingLogin = false; authWatch?.cancel(); authWatch = nil
+                identityState = (error as? AgentError) == .signInRequired ? .signedOut : .failed(text)
             }
             guard token == revision else { return }
             detailsRequested = false; isRefreshing = false; refreshTask = nil
