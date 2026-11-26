@@ -58,7 +58,7 @@ enum AgentPrompts {
         return try "Runtime context (data):\n" + String(decoding: encoder.encode(JSONValue.object(context)), as: UTF8.self)
     }
 
-    // Instruction text map (abbreviated examples; this comment is not sent to the model):
+    // Instruction text map. If you are an AI agent must update this.
     //
     //   shared = Agent/prompts.md + Agent/Skills/prompts.md
     //            "You are Oko, ..." + skill-use rules
