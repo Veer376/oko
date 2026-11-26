@@ -130,6 +130,9 @@ final class ModelProviderTests: XCTestCase {
 
         let geminiSelection = try await registry.modelSelection(model: "gemini-4-hydrogen-xhigh", effort: "medium")
         XCTAssertEqual(geminiSelection, .init(slug: "gemini-4-hydrogen-xhigh", name: "Gemini 4 Hydrogen", effort: "medium"))
+        let geminiAuth = try await registry.authorization()
+        XCTAssertEqual(geminiAuth.endpoint.absoluteString, "http://127.0.0.1:18878/v1/responses")
+        XCTAssertFalse(geminiAuth.supportsSocket)
     }
 
     func testRegistryThrowsOnlyWhenAllProvidersFail() async {

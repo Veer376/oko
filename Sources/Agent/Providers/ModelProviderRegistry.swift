@@ -31,16 +31,19 @@ final class ModelProviderRegistry: Sendable, ModelAuthorizing {
 
     func models(refresh: Bool = false) async throws -> [AgentModel] {
         guard !providers.isEmpty else { throw ModelError.authorizationNotConfigured }
-        let results = await withTaskGroup(of: (Int, Result<[AgentModel], Error>).self) { group in
-            for (index, provider) in providers.enumerated() {
-                group.addTask {
-                    do { return (index, .success(try await provider.models(refresh: refresh))) }
-                    catch { return (index, .failure(error)) }
+        let resultsByProvider = await withTaskGroup(of: (String, Result<[AgentModel], Error>).self) { group in
+            for provider in providers {
+                let providerID = provider.id
+                group.addTask { [provider, providerID, refresh] in
+                    do { return (providerID, .success(try await provider.models(refresh: refresh))) }
+                    catch { return (providerID, .failure(error)) }
                 }
             }
-            var collected: [(Int, Result<[AgentModel], Error>)] = []
-            for await item in group { collected.append(item) }
-            return collected.sorted { $0.0 < $1.0 }
+            var collected: [String: Result<[AgentModel], Error>] = [:]
+            for await (providerID, result) in group {
+                collected[providerID] = result
+            }
+            return collected
         }
 
         var combined: [AgentModel] = []
@@ -48,13 +51,13 @@ final class ModelProviderRegistry: Sendable, ModelAuthorizing {
         var seen = Set<String>()
         var firstError: Error?
 
-        for (index, result) in results {
+        for provider in providers {
+            guard let result = resultsByProvider[provider.id] else { continue }
             switch result {
             case .success(let models):
-                let providerID = providers[index].id
                 for model in models where seen.insert(model.id).inserted {
                     combined.append(model)
-                    newOwners[model.id] = providerID
+                    newOwners[model.id] = provider.id
                 }
             case .failure(let error):
                 if error is CancellationError { throw error }
