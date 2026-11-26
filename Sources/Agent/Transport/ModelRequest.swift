@@ -12,7 +12,7 @@ struct ModelRequest: Encodable, Sendable, Equatable {
     //     ...this turn's model/tool items, if following up after tools...
     //   ],
     //   "instructions": "Runtime context (data): ...",
-    //   "model": "...", "reasoning": {"effort":"low"},
+    //   "model": "...", "reasoning": {"effort":"low","summary":"auto"},
     //   "prompt_cache_key": "conversation key", "tool_choice": "auto",
     //   "parallel_tool_calls": false, "store": false, "stream": true,
     //   "include": ["reasoning.encrypted_content"]
