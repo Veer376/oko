@@ -100,6 +100,16 @@ final class CanvasMediaStoreAndRewriterTests: XCTestCase {
     }
 
     func testLocalPNGCropAndPDFRendering() async throws {
+        // Verify dot-prefixed Oko scratch root (~/.oko/scratch) is allowed while hidden children stay blocked.
+        let dotOkoScratch = tempDir.appendingPathComponent(".oko/scratch", isDirectory: true)
+        let dotOkoHarness = tempDir.appendingPathComponent(".oko/harness", isDirectory: true)
+        try FileManager.default.createDirectory(at: dotOkoScratch.appendingPathComponent(".hidden", isDirectory: true), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: dotOkoHarness, withIntermediateDirectories: true)
+        let policy = CanvasMediaStore.LocalPathPolicy.standard(extraAllowedRoots: [dotOkoScratch])
+        XCTAssertTrue(policy.isAllowed(dotOkoScratch.appendingPathComponent("Attachments/img.png")))
+        XCTAssertFalse(policy.isAllowed(dotOkoScratch.appendingPathComponent(".hidden/img.png")))
+        XCTAssertFalse(policy.isAllowed(dotOkoHarness.appendingPathComponent("accounts.json")))
+
         let pngURL = try writeTestPNG(name: "sample.png", width: 100, height: 80)
         let pdfURL = try writeTestPDF(name: "doc.pdf")
         let store = CanvasMediaStore()

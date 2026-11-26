@@ -60,15 +60,23 @@ struct SkillCatalog: Sendable {
     static func bundledDirectory(in bundle: Bundle = .main) -> URL? {
         bundle.resourceURL?.appendingPathComponent("Skills", isDirectory: true)
     }
+    static func okoDirectory(in home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
+        home.appendingPathComponent(".oko/skills", isDirectory: true)
+    }
     static func userDirectory(in home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
         home.appendingPathComponent(".agents/skills")
+    }
+    static func userDirectories(in home: URL = FileManager.default.homeDirectoryForCurrentUser) -> [URL] {
+        [okoDirectory(in: home), userDirectory(in: home)]
     }
     static var standard: Self {
         var roots: [Root] = []
         if let bundled = bundledDirectory() {
             roots.append(.init(url: bundled, scope: "bundled"))
         }
-        roots.append(.init(url: userDirectory(), scope: "user"))
+        for dir in userDirectories() {
+            roots.append(.init(url: dir, scope: "user"))
+        }
         return .init(roots: roots)
     }
     static let empty = Self(roots: [], includeProjectRoots: false)

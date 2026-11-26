@@ -29,7 +29,7 @@ struct ChatGPTCredentials: Codable, Sendable {
 /// Files are never followed through symlinks, and replacements start life as 0600.
 final class ChatGPTCredentialStore {
     static var directory: URL {
-        AppDirectories.root.appendingPathComponent("Harness", isDirectory: true)
+        AppDirectories.root.appendingPathComponent("harness", isDirectory: true)
     }
     private let directory: URL
     private let lockFD: Int32

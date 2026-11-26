@@ -5,23 +5,24 @@ import XCTest
 @MainActor
 final class ResourcePermissionTests: XCTestCase {
     func testDefaultStorageSharesOkoRootWithoutExposingPrivateStores() throws {
-        let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Oko", isDirectory: true)
+        let root = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".oko", isDirectory: true)
         let settings = AgentRuntimeSettings.standard
         XCTAssertEqual(AppDirectories.root, root)
-        XCTAssertEqual(settings.scratch, root.appendingPathComponent("Scratch", isDirectory: true))
-        XCTAssertEqual(settings.home, root.appendingPathComponent("Harness", isDirectory: true))
-        XCTAssertEqual(ChatGPTCredentialStore.directory, root.appendingPathComponent("Harness", isDirectory: true))
-        XCTAssertEqual(ResourcePermissionStore.defaultStorageURL, root.appendingPathComponent("Permissions/grants.json"))
-        XCTAssertEqual(VoiceModelPaths.bundled.models, root.appendingPathComponent("VoiceModels", isDirectory: true))
-        XCTAssertEqual(DiagnosticStore.defaultDirectory, root.appendingPathComponent("Diagnostics", isDirectory: true))
+        XCTAssertEqual(settings.scratch, root.appendingPathComponent("scratch", isDirectory: true))
+        XCTAssertEqual(settings.home, root.appendingPathComponent("harness", isDirectory: true))
+        XCTAssertEqual(ChatGPTCredentialStore.directory, root.appendingPathComponent("harness", isDirectory: true))
+        XCTAssertEqual(ResourcePermissionStore.defaultStorageURL, root.appendingPathComponent("permissions/grants.json"))
+        XCTAssertEqual(VoiceModelPaths.bundled.models, root.appendingPathComponent("voice-models", isDirectory: true))
+        XCTAssertEqual(DiagnosticStore.defaultDirectory, root.appendingPathComponent("diagnostics", isDirectory: true))
         XCTAssertEqual(InteractionTraceStore().directory, DiagnosticStore.defaultDirectory)
 
         let policy = CommandSandboxPolicy.standard(settings: settings)
         XCTAssertEqual(policy.writableFolders, [settings.scratch])
-        for name in ["Codex", "Harness", "Permissions"] {
+        for name in ["harness", "permissions", "voice-models", "Codex", "Harness", "Permissions"] {
             XCTAssertTrue(policy.deniedFolders.contains(root.appendingPathComponent(name)))
         }
+        XCTAssertFalse(policy.deniedFolders.contains(root.appendingPathComponent("skills")))
     }
 
     func testHarnessCredentialsStayDeniedInDefaultAndLaunchProfiles() throws {

@@ -50,22 +50,31 @@ struct CommandSandboxPolicy: Sendable {
     static func protectedFolders(agentHome: URL, userHome: URL) -> [URL] {
         let support = agentHome.deletingLastPathComponent()
         // The old stores are not loaded or migrated, but must remain private under a broad parent grant.
+        let previousOkoSupport = userHome.appendingPathComponent("Library/Application Support/Oko")
         let previousSupport = userHome.appendingPathComponent("Library/Application Support/MacVoiceCompanion")
         let codexLegacy = support.appendingPathComponent("Codex")
         let primary = agentHome.standardizedFileURL == codexLegacy.standardizedFileURL ? [agentHome] : [agentHome, codexLegacy]
-        return primary + [support.appendingPathComponent("Permissions"),
-                support.appendingPathComponent("Harness"), support.appendingPathComponent("APIConnections"),
-                support.appendingPathComponent("CLIProxyAPI"), userHome.appendingPathComponent(".codex"),
-                userHome.appendingPathComponent("Library/Application Support/CompanionComputerUse")] +
+        return primary + [
+                support.appendingPathComponent("permissions"),
+                support.appendingPathComponent("harness"),
+                support.appendingPathComponent("voice-models"),
+                support.appendingPathComponent("Permissions"),
+                support.appendingPathComponent("Harness"),
+                support.appendingPathComponent("APIConnections"),
+                support.appendingPathComponent("CLIProxyAPI"),
+                userHome.appendingPathComponent(".codex"),
+                userHome.appendingPathComponent("Library/Application Support/CompanionComputerUse"),
+            ] +
+            ["Codex", "Permissions", "Harness", "APIConnections", "CLIProxyAPI"].map { previousOkoSupport.appendingPathComponent($0) } +
             ["Codex", "Permissions", "Harness", "APIConnections", "CLIProxyAPI"].map { previousSupport.appendingPathComponent($0) }
     }
 
     static func standard(settings: AgentRuntimeSettings,
                          userHome: URL = FileManager.default.homeDirectoryForCurrentUser) -> Self {
-        let skills = SkillCatalog.userDirectory(in: userHome)
+        let skills = SkillCatalog.userDirectories(in: userHome)
         // A fresh installation may not have user skills. An absent optional root must not break all commands.
         let git = userHome.appendingPathComponent(".config/git")
-        let reads = [skills, git].filter { (try? SeatbeltProfile.directory($0)) != nil }
+        let reads = (skills + [git]).filter { (try? SeatbeltProfile.directory($0)) != nil }
         // Git reads the global config (name, email) on every command and stops if it is unreadable.
         return .init(readableFolders: reads, readableFiles: [userHome.appendingPathComponent(".gitconfig")],
                      writableFolders: [settings.scratch], deniedFolders: protectedFolders(agentHome: settings.home, userHome: userHome))

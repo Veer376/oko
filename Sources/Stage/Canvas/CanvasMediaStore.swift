@@ -117,14 +117,20 @@ final class CanvasMediaStore {
                 return false
             }
 
+            // Explicit Oko storage & temp carve-outs (e.g. ~/.oko/scratch) are evaluated before
+            // dotdir/Library/var denies, while still rejecting hidden entries *below* the carve-out root.
+            // Use the most specific matching carve-out so nested roots (e.g. a .oko/scratch inside tmp)
+            // evaluate hidden components relative to the nested carve-out rather than a broader ancestor.
+            if let carveOut = carveOutRoots
+                .filter({ Self.isWithin(candidate: comps, root: $0.pathComponents) })
+                .max(by: { $0.pathComponents.count < $1.pathComponents.count }) {
+                let relative = comps.dropFirst(carveOut.pathComponents.count)
+                return !relative.contains(where: { $0.hasPrefix(".") && $0 != "." && $0 != ".." })
+            }
+
             // Block dotfiles and dotdirs (e.g. .ssh, .aws, .gnupg, .config).
             if comps.contains(where: { $0.hasPrefix(".") && $0 != "." && $0 != ".." }) {
                 return false
-            }
-
-            // Explicit Oko storage & temp carve-outs are evaluated before ~/Library and /var denies.
-            if carveOutRoots.contains(where: { Self.isWithin(candidate: comps, root: $0.pathComponents) }) {
-                return true
             }
 
             // Block denied roots (~/Library, /System, /etc, /private/etc, /var).

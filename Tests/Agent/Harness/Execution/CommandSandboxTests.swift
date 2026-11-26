@@ -341,9 +341,20 @@ final class CommandSandboxTests: XCTestCase {
             ".": .string("write"), ".git": .string("read"), ".agents": .string("read"), ".codex": .string("read"), ".aws": .string("read")]),
             f.work.path: .string("write"), user.appendingPathComponent(".agents/skills").standardizedFileURL.path: .string("read")]
         let previous = user.appendingPathComponent("Library/Application Support/MacVoiceCompanion")
-        let protected = [home, f.root.appendingPathComponent("Permissions"), f.root.appendingPathComponent("Harness"),
-                            f.root.appendingPathComponent("APIConnections"), f.root.appendingPathComponent("CLIProxyAPI"),
-                            user.appendingPathComponent(".codex"), user.appendingPathComponent("Library/Application Support/CompanionComputerUse")] +
+        let previousOko = user.appendingPathComponent("Library/Application Support/Oko")
+        let protected = [
+            home,
+            f.root.appendingPathComponent("permissions"),
+            f.root.appendingPathComponent("harness"),
+            f.root.appendingPathComponent("voice-models"),
+            f.root.appendingPathComponent("Permissions"),
+            f.root.appendingPathComponent("Harness"),
+            f.root.appendingPathComponent("APIConnections"),
+            f.root.appendingPathComponent("CLIProxyAPI"),
+            user.appendingPathComponent(".codex"),
+            user.appendingPathComponent("Library/Application Support/CompanionComputerUse"),
+        ] +
+            ["Codex", "Permissions", "Harness", "APIConnections", "CLIProxyAPI"].map { previousOko.appendingPathComponent($0) } +
             ["Codex", "Permissions", "Harness", "APIConnections", "CLIProxyAPI"].map { previous.appendingPathComponent($0) }
         for path in protected {
             expected[path.standardizedFileURL.path] = .string("deny")

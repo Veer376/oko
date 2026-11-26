@@ -18,7 +18,7 @@ final class DiagnosticStore: @unchecked Sendable {
         if isTestHost { return .testHost }
         return .app
     }
-    static var defaultDirectory: URL { AppDirectories.root.appendingPathComponent("Diagnostics", isDirectory: true) }
+    static var defaultDirectory: URL { AppDirectories.root.appendingPathComponent("diagnostics", isDirectory: true) }
     /// Test hosts write to an isolated temporary journal so test runs never fill the user's 16 MiB budget.
     static var sharedDirectory: URL {
         if isTestHost {

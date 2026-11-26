@@ -229,7 +229,7 @@ final class ResourcePermissionStore: ObservableObject {
     private var waiters: [UUID: Waiter] = [:]
 
     static var defaultStorageURL: URL {
-        AppDirectories.root.appendingPathComponent("Permissions/grants.json")
+        AppDirectories.root.appendingPathComponent("permissions/grants.json")
     }
     static var defaultProtectedPaths: [URL] {
         let settings = AgentRuntimeSettings.standard, home = FileManager.default.homeDirectoryForCurrentUser

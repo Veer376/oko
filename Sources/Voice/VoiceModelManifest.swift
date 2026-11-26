@@ -115,7 +115,7 @@ struct VoiceModelPaths: Sendable {
     static let bundled = Self(
         manifestURL: Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/VoiceModels.json"),
         helpers: Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers", isDirectory: true),
-        models: AppDirectories.root.appendingPathComponent("VoiceModels", isDirectory: true)
+        models: AppDirectories.root.appendingPathComponent("voice-models", isDirectory: true)
     )
 
     func manifest() throws -> VoiceModelManifest { try .read(from: manifestURL) }

@@ -62,8 +62,8 @@ struct AgentRuntimeSettings: Sendable {
 
     static var standard: Self {
         let base = AppDirectories.root
-        return .init(home: base.appendingPathComponent("Harness", isDirectory: true),
-                     scratch: base.appendingPathComponent("Scratch", isDirectory: true))
+        return .init(home: base.appendingPathComponent("harness", isDirectory: true),
+                     scratch: base.appendingPathComponent("scratch", isDirectory: true))
     }
 
     /// Only app-owned paths are prepared.

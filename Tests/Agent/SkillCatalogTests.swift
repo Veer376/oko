@@ -133,5 +133,18 @@ final class SkillCatalogTests: XCTestCase {
         XCTAssertTrue(snapshot.prompt.hasPrefix("Skill catalog (data):\n"))
         XCTAssertTrue(snapshot.prompt.contains("\"name\":\"canvas\""))
         XCTAssertTrue(snapshot.prompt.contains(canvas.path))
+        let creator = try XCTUnwrap(snapshot.skills.first(where: { $0.name == "skill-creator" }))
+        XCTAssertEqual(creator.scope, "bundled")
+        XCTAssertTrue(creator.enabled)
+        XCTAssertTrue(creator.path.hasSuffix("/Skills/skill-creator/SKILL.md"))
+    }
+
+    func testUserDirectoriesIncludeBothDotOkoAndDotAgentsSkills() async throws {
+        let home = try folder()
+        let okoSkill = try write(home, ".oko/skills/my-oko-skill/SKILL.md", body("my-oko-skill"))
+        let agentSkill = try write(home, ".agents/skills/my-agent-skill/SKILL.md", body("my-agent-skill"))
+        let roots = SkillCatalog.userDirectories(in: home).map { SkillCatalog.Root(url: $0, scope: "user") }
+        let snapshot = try await SkillCatalog(roots: roots, includeProjectRoots: false).snapshot(workspace: home)
+        XCTAssertEqual(Set(snapshot.skills.map(\.path)), [okoSkill.path, agentSkill.path])
     }
 }
