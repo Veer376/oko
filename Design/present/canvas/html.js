@@ -18,6 +18,11 @@
 // Every declaration in a later add()'s <style> is marked !important, so it also beats an inline
 // style="…" from an earlier chunk; transitions still run. Rules inside @keyframes are left as they
 // are, since !important is invalid there.
+//
+// A <style> belongs to the part, wherever it arrived: append() moves it to the top of the part.
+//   add(to: "sun.pic:#moon", text: "<circle …/><style>#earth{opacity:.4}</style>")
+//     circle ─► inside #moon      style ─► top level of the part
+//   clear(at: "sun.pic:#moon")    the circle goes; #earth stays dimmed
 
 export { HTML_PART_BASE } from './html-base.js';
 import { HTML_PART_BASE } from './html-base.js';
@@ -433,15 +438,20 @@ export class HtmlParts {
  * Appends one chunk: any element (top-level or nested) whose id is already shown is updated
  * in place (same node, updated attributes/children, arrive() if text changed), pruning any
  * plain wrapper left empty; the rest goes inside `into` (an element id) or at the end of the part.
+ * Its `<style>`s go to the top level of the part, whatever `into` says.
  */
 function append(shadow, { text, into }, chunkIndex, animate = false, seen = new WeakSet()) {
   const target = into ? shadow.getElementById(into) : null;
   const svgContext = !!target && target.namespaceURI === SVG_NS;
   const frag = sanitizeFragment(text, { svgContext });
   const layerName = `c${chunkIndex}`;
-  frag.querySelectorAll('style').forEach((s) => {
-    const body = chunkIndex > 0 ? importantCss(s.textContent) : s.textContent;
-    s.textContent = wrapLayer(layerName, body);
+  // Rules are lifted out of the fragment, so clearing or replacing the element they arrived in keeps
+  // them in force. They are rebuilt as HTML <style> elements: one parsed inside an <svg> is an SVG one.
+  const sheets = [...frag.querySelectorAll('style')].map((s) => {
+    const sheet = document.createElement('style');
+    sheet.textContent = wrapLayer(layerName, chunkIndex > 0 ? importantCss(s.textContent) : s.textContent);
+    s.remove();
+    return sheet;
   });
   const pruneEmptyWrappers = (parent) => {
     while (parent && frag.contains(parent) && !parent.id && parent.attributes.length === 0
@@ -481,5 +491,6 @@ function append(shadow, { text, into }, chunkIndex, animate = false, seen = new 
     applyIdMatch(d);
   }
   (target || shadow).append(frag);
+  shadow.append(...sheets);
   return !into || !!target;
 }

@@ -24,14 +24,28 @@
 //   new and leaving elements      ─► arrive() and leave() in motion.js, played by the engine
 //   --lit is the focus halo, --dim the opacity for what the voice has moved past.
 // Reduce Motion: positions jump, colours still fade, and loops the model wrote play once.
+//
+// Loops (anim-pulse, anim-float, anim-spin, anim-wave) and a later rule on the same element:
+//   #glow{opacity:0}  on an anim-pulse element  ─► hidden at once, with no fade; its scale still pulses
+//   #bar{transform:…} on an anim-wave element   ─► sits where the rule says; the wave stops
+// A looping element takes no transition on the properties its loop animates. With one, WebKit keeps
+// the transition and the loop running against each other and the rule never shows.
 
 const MOVES = ['left', 'top', 'right', 'bottom', 'width', 'height', 'transform', 'translate', 'rotate', 'scale', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y'];
 const TONES = ['color', 'background-color', 'border-color', 'outline-color', 'box-shadow', 'opacity', 'fill', 'stroke', 'fill-opacity', 'stroke-opacity', 'stroke-width'];
-const TRANSITION = [
-  ...MOVES.map((p) => `${p} var(--oko-move) var(--oko-spring)`),
-  ...TONES.map((p) => `${p} var(--oko-tone) var(--oko-ease)`),
-  'stroke-dashoffset var(--oko-draw) var(--oko-ease)',
-].join(',');
+const TIMED = [
+  ...MOVES.map((p) => [p, 'var(--oko-move) var(--oko-spring)']),
+  ...TONES.map((p) => [p, 'var(--oko-tone) var(--oko-ease)']),
+  ['stroke-dashoffset', 'var(--oko-draw) var(--oko-ease)'],
+];
+/** The transition list, without the properties in `except`. */
+const transition = (except = []) => TIMED.filter(([p]) => !except.includes(p)).map((t) => t.join(' ')).join(',');
+const TRANSITION = transition();
+/** The tones that still fade under Reduce Motion. */
+const CALM_TONES = ['color', 'background-color', 'border-color', 'outline-color', 'box-shadow', 'opacity', 'fill', 'stroke'];
+/** What each loop's keyframes animate. */
+const PULSES = ['opacity', 'transform'];
+const TURNS = ['transform'];
 
 export const HUES = ['blue', 'orange', 'violet', 'green', 'pink', 'amber', 'teal', 'red'];
 const HUE_VARS = HUES.flatMap((h) => [
@@ -57,8 +71,9 @@ ${HUE_VARS};--focus:var(--canvas-focus,var(--blue));
 --oko-ease:var(--canvas-ease,cubic-bezier(.2,.7,.2,1));--oko-spring:var(--canvas-spring,cubic-bezier(.2,.7,.2,1))}
 *,*::before,*::after{box-sizing:border-box;transition:${TRANSITION}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-iteration-count:1!important;
-transition-property:color,background-color,border-color,outline-color,box-shadow,opacity,fill,stroke!important;
-transition-duration:var(--oko-tone)!important;transition-timing-function:var(--oko-ease)!important}}
+transition-property:${CALM_TONES.join(',')}!important;
+transition-duration:var(--oko-tone)!important;transition-timing-function:var(--oko-ease)!important}
+.anim-pulse{transition-property:${CALM_TONES.filter((p) => !PULSES.includes(p)).join(',')}!important}}
 p,ul,ol,table,pre,h1,h2,h3,h4{margin:0 0 6px} :is(p,ul,ol,table,pre):last-child{margin-bottom:0}
 h1,h2,h3,h4{font-weight:600;line-height:1.3} h1{font-size:17px;letter-spacing:-.01em} h2{font-size:15.5px} h3{font-size:14.5px}
 h4{font-size:12px;color:var(--secondary)} ul,ol{padding-left:20px} li{margin:2px 0} li::marker{color:var(--faint)}
@@ -94,8 +109,9 @@ border-color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,var(--surf
 @keyframes oko-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes oko-spin{to{transform:rotate(360deg)}}
 @keyframes oko-wave{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
-:where(.anim-pulse){animation:oko-pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+:where(.anim-pulse){animation:oko-pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center;transition:${transition(PULSES)}}
 :where(.anim-float){animation:oko-float 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 :where(.anim-spin){animation:oko-spin 12s linear infinite;transform-box:fill-box;transform-origin:center}
 :where(.anim-wave){animation:oko-wave 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+:where(.anim-float,.anim-spin,.anim-wave){transition:${transition(TURNS)}}
 `;

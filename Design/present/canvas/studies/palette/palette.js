@@ -1,5 +1,5 @@
 // Canvas palette study: renders all 8 hues x 5 shades, runs the categorical colour checker
-// live on the page, replays the skill's insertion example in all 8 accents, renders 1/4/9-series
+// live on the page, replays an insertion example in all 8 accents, renders 1/4/9-series
 // charts, a diagram whose lit node moves across 3 add()s, and glow examples across all 3 styles.
 import { Stage, fontsReady } from '../../render.js';
 import { ready } from '../../markdown.js';

@@ -111,6 +111,44 @@ export async function runUnitChecks(stage) {
     check('transitionend-fires-on-add', settled >= 1, `settled=${settled}`);
   }
 
+  // 5. A later rule beats one of Oko's loops on the properties the loop animates, and keeps beating it.
+  {
+    stage.innerHTML = '';
+    const parts = new HtmlParts();
+    const chunks = [{
+      text: '<svg id="s" viewBox="0 0 100 40"><circle id="dot" class="anim-pulse" cx="20" cy="20" r="10"/><rect id="bar" class="anim-wave" x="50" y="10" width="8" height="20"/></svg>',
+      into: null,
+    }];
+    parts.build('k5', chunks, stage);
+    await new Promise((r) => setTimeout(r, 300));
+    chunks.push({ text: '<style>#dot{opacity:0}#bar{transform:translateX(30px)}</style>', into: 's' });
+    const sr = parts.build('k5', chunks, stage).node.shadowRoot;
+    const seen = [];
+    for (let i = 0; i < 4; i++) {
+      await new Promise((r) => setTimeout(r, 330));
+      seen.push(`${getComputedStyle(sr.getElementById('dot')).opacity} ${getComputedStyle(sr.getElementById('bar')).transform}`);
+    }
+    check('later-rule-beats-loop', seen.every((s) => s === '0 matrix(1, 0, 0, 1, 30, 0)'), seen.join(' | '));
+  }
+
+  // 6. Rules that arrive inside an element stay in force after that element is cleared.
+  {
+    stage.innerHTML = '';
+    const parts = new HtmlParts();
+    const chunks = [{
+      text: '<svg id="s" viewBox="0 0 100 40"><g id="gone"><circle cx="20" cy="20" r="10"/></g><rect id="kept" x="50" y="10" width="8" height="20"/></svg>',
+      into: null,
+    }];
+    parts.build('k6', chunks, stage);
+    chunks.push({ text: '<circle cx="30" cy="20" r="4"/><style>#kept{opacity:.5}</style>', into: 'gone' });
+    chunks.push({ remove: 'gone' });
+    const res = parts.build('k6', chunks, stage);
+    const sr = res.node.shadowRoot;
+    await waitForTransitions(sr);
+    const opacity = getComputedStyle(sr.getElementById('kept')).opacity;
+    check('rules-outlive-cleared-element', !sr.getElementById('gone') && opacity === '0.5', `gone=${!sr.getElementById('gone')} opacity=${opacity}`);
+  }
+
   return results;
 }
 

@@ -1,4 +1,4 @@
-// Drawing-in study: replays both skill examples, P6 answer 26 (bell curve), P6b answers
+// Drawing-in study: replays a Pythagoras picture and an insertion, P6 answer 26 (bell curve), P6b answers
 // 52/53/56/57, a bar chart, a line chart, and a growing diagram, with a Reduce Motion toggle
 // and live per-element start/duration readout.
 import { Stage, fontsReady } from '../../render.js';
@@ -11,7 +11,7 @@ await Promise.all([ready(), fontsReady()]);
 const REPLAYS = [
   {
     id: 'pythagoras',
-    name: 'Pythagoras (skill)',
+    name: 'Pythagoras',
     statements: [
       'say("Take a right triangle with short sides 3 and 4. Its long side is 5.")',
       'canvas(id: "py", title: "Pythagoras", w: 360, accent: "teal")',
@@ -34,7 +34,7 @@ const REPLAYS = [
   },
   {
     id: 'insertion',
-    name: 'Insertion (skill)',
+    name: 'Insertion',
     statements: [
       'say("To insert 5 into a sorted list, find the first number bigger than 5.")',
       'canvas(id: "ins", title: "Inserting in order", accent: "teal")',

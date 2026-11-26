@@ -43,7 +43,7 @@ const TASKS = [
 ];
 
 // The canvas skill's examples, read from the skill itself so the study plays exactly what the model reads:
-//   **Things that move:** ````\nOpener.\n\n```oko … ``` ````  ──►  { id: 'skill-1', opener, statements }
+//   **A worked lesson:** ````\nOpener.\n\n```oko … ``` ````  ──►  { id: 'skill-1', opener, statements }
 const skill = await fetch('/Resources/Skills/canvas/SKILL.md').then((r) => (r.ok ? r.text() : '')).catch(() => '');
 for (const [i, m] of [...(skill.split('## Examples')[1] || '').matchAll(/\*\*([^*]+):\*\*\n````\n([^\n]+)\n\n```oko\n([\s\S]*?)```\n````/g)].entries()) {
   TASKS.push({ id: `skill-${i + 1}`, name: `Skill: ${m[1].toLowerCase()}`, shows: 'an example in the canvas skill', opener: m[2], statements: splitStatements(m[3]) });
