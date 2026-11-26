@@ -91,6 +91,12 @@ final class StageCoordinator {
         pacer.onInterruptCanvas = { [weak self] in
             self?.canvasPresenter.interrupt()
         }
+        pacer.onBeatReached = { [weak self] beat in
+            self?.canvasPresenter.beatStarted(beat)
+        }
+        pacer.onMarkNotDrawn = { [weak self] _ in
+            self?.diagnostics?.emit("stageMarkNotDrawn", subsystem: .ui, details: .init(outcome: .dropped))
+        }
         pacer.onArmWait = { [weak self] spec in
             self?.armWait(spec)
         }

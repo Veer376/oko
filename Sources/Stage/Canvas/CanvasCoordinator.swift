@@ -79,6 +79,8 @@ protocol CanvasPresenting: AnyObject {
     var openCanvases: [OpenCanvasSummary] { get }
     var onCanvasDismissed: ((String) -> Void)? { get set }
     func applyCanvasStatement(_ statement: ReleasedCanvasStatement)
+    /// The voice reached `beat`; marks drawn on a canvas dim as it moves on.
+    func beatStarted(_ beat: Int)
     func allowRemoteMediaURLs(from text: String)
     func setStyle(_ style: CanvasStyle)
     func focusCanvas(id: String)
@@ -88,6 +90,7 @@ protocol CanvasPresenting: AnyObject {
 }
 
 extension CanvasPresenting {
+    func beatStarted(_ beat: Int) {}
     func allowRemoteMediaURLs(from text: String) {}
     var openCanvases: [OpenCanvasSummary] { [] }
     func focusCanvas(id: String) {}
@@ -112,6 +115,7 @@ protocol CanvasWebSurface: AnyObject {
     var onUserInteraction: (() -> Void)? { get set }
     func allowRemoteMediaURLs(from text: String)
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied
+    func setBeat(_ beat: Int) async throws
     func setStyle(_ style: CanvasStyle) async throws
     func reset() async throws
     func dismiss() async throws
@@ -123,6 +127,7 @@ protocol CanvasWebSurface: AnyObject {
 }
 
 extension CanvasWebSurface {
+    func setBeat(_ beat: Int) async throws {}
     func allowRemoteMediaURLs(from text: String) {}
     func dismiss() async throws { try await reset() }
     func focusCanvas(id: String) {}
@@ -227,6 +232,10 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
 
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied {
         try await web.apply(raw, index: index, beat: beat)
+    }
+
+    func setBeat(_ beat: Int) async throws {
+        try await web.setBeat(beat)
     }
 
     func setStyle(_ style: CanvasStyle) async throws {
@@ -403,6 +412,17 @@ final class CanvasCoordinator: CanvasPresenting {
         }
         pendingStatements.append(statement)
         ensureSurfaceAndFlush()
+    }
+
+    /// Tells shown canvases the voice has moved on. A beat that starts before any canvas is up needs no
+    /// message: each statement carries its own beat, and the page never steps back.
+    func beatStarted(_ beat: Int) {
+        guard hasShownCanvas, let activeSurface = surface else { return }
+        let currentGen = generation
+        Task { [weak self] in
+            guard self?.generation == currentGen else { return }
+            try? await activeSurface.setBeat(beat)
+        }
     }
 
     /// Called when the current turn's voice/answer finishes. Fades out non-kept canvases after `fadeDelay`.

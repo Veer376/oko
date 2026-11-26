@@ -245,6 +245,10 @@ final class StagePacer {
     var onInterruptCanvas: (@MainActor () -> Void)?
     var onArmWait: (@MainActor (StageWaitSpec) -> Void)?
     var onUpdateBeatOpacity: (@MainActor (Int, Double) -> Void)?
+    /// The voice (or the reading clock) reached this beat. Canvases use it to dim their own marks.
+    var onBeatReached: (@MainActor (Int) -> Void)?
+    /// A mark the model wrote that neither the pen nor a canvas can place, by action name.
+    var onMarkNotDrawn: (@MainActor (String) -> Void)?
     var onClearMarks: (@MainActor (Double) -> Void)?
     var onClearMarksWithReason: (@MainActor (StageClearReason) -> Void)?
 
@@ -276,6 +280,9 @@ final class StagePacer {
         readingClockEndTime = 0
     }
 
+    /// Calls that draw a mark. One that reaches the pen without usable coordinates is reported, not dropped unseen.
+    static let markNames: Set<String> = ["ring", "frame", "highlight", "dot", "point", "line", "arrow", "text", "point_cursor", "point_on_screen"]
+
     static func isCanvasAction(_ action: OkoAction) -> Bool {
         switch action.name {
         case "canvas", "card", "chart", "diagram", "html", "image", "add":
@@ -285,10 +292,11 @@ final class StagePacer {
                 || action.argument(named: "on")?.stringValue != nil
                 || action.argument(named: "id")?.stringValue != nil
                 || action.arguments.isEmpty
+        // A drawing or mark belongs to the canvas when any end names a canvas or a part of one:
+        //   ring(at: "gold.price:Dec")   dot(at: "c.part")   highlight(from: "c.p:a", to: "c.p:b")   line(on: "c.chart", y: 3000)
+        // Ends given as numbers are places on the screen, drawn by the pen.
         case "line", "arrow", "dot", "ring", "highlight", "text":
-            return action.argument(named: "on")?.stringValue != nil
-                || action.argument(named: "to")?.stringValue != nil
-                || action.argument(named: "from")?.stringValue != nil
+            return ["on", "at", "from", "to"].contains { action.argument(named: $0)?.stringValue != nil }
         default:
             return false
         }
@@ -349,7 +357,10 @@ final class StagePacer {
             if !(action.name == "clear" && action.arguments.isEmpty) { return }
         }
 
-        guard let mark = StageMark(action: action) else { return }
+        guard let mark = StageMark(action: action) else {
+            if Self.markNames.contains(action.name) { onMarkNotDrawn?(action.name) }
+            return
+        }
         let targetBeat = resolveTargetBeat()
 
         if startedBeats.contains(targetBeat) {
@@ -363,6 +374,7 @@ final class StagePacer {
     func onBeatStarted(_ beat: Int, estimatedDuration: Double) {
         guard startedBeats.insert(beat).inserted else { return }
         activeBeat = beat
+        onBeatReached?(beat)
         let duration = max(0.5, estimatedDuration)
         beatDurations[beat] = duration
 

@@ -286,6 +286,10 @@ final class CanvasWebView: NSObject {
         _ = try await call("okoCanvas.setStyle(style)", ["style": style.rawValue])
     }
 
+    func setBeat(_ beat: Int) async throws {
+        _ = try await call("okoCanvas.setBeat(beat)", ["beat": beat])
+    }
+
     func setTheme(_ theme: String) async throws {
         _ = try await call("okoCanvas.setTheme(theme)", ["theme": theme])
     }

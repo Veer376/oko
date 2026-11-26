@@ -8,7 +8,7 @@ Serve the repository root, not just `Design/`, so the pages can reach the fonts 
 python3 evals/visual-formats/serve.py
 ```
 
-Then open `http://127.0.0.1:4178/Design/present/canvas/` for the specimens: every function and class on made-up screens, light and dark, in each canvas style, and the eval prompt's own examples replayed at Oko's pace. Red lines under a specimen are what Oko would report.
+Then open `http://127.0.0.1:4178/Design/present/canvas/` for the specimens: every function and class on made-up screens, light and dark, in each canvas style, and the worked examples of the eval prompt and of the app's own prompt (`Sources/Agent/prompts.md`) replayed at Oko's pace, so a changed example can be watched before it ships. Red lines under a specimen are what Oko would report.
 
 | File | What |
 | --- | --- |
@@ -27,18 +27,20 @@ Then open `http://127.0.0.1:4178/Design/present/canvas/` for the specimens: ever
 | `../../../Resources/Skills/canvas/SKILL.md` | The canvas skill: the contract for animations and pictures the model draws in `html()`, read only before those. `check.mjs` checks its examples |
 | `fixtures/statements.json` | Statements and their exact parse. `check.mjs` and `OkoCanvasFixtureTests` both run them, so the two parsers agree |
 | `check.mjs` | `node Design/present/canvas/check.mjs` checks the fixture and every example in the eval's prompts |
+| `test-native-ink-browser.html` | Opens the page native Oko loads (`native.js` with `native.html`'s styles) and checks that marks pointing into a canvas are drawn, follow their canvas, hide when it collapses and fade with the voice, while marks on the screen are left to Oko |
 
 Screen marks reuse `../ideas/hand.js` and `pen.js`, the shapes and ink already ported to Swift. When Markdown or math can't load (offline), cards fall back to plain text with line breaks.
 
 ## In native Oko
 
-Decided 24 November 2026 ([why](../../../docs/oko-alive/canvas.md#how-native-oko-draws-it)): each canvas body is drawn by these files in a WebKit web view, and Swift keeps the window, the timing and the ink. In `render.js`, `buildCanvas` is what ships; `placeCanvases` and `drawInk` stand in for the native side in the viewer.
+Decided 24 November 2026 ([why](../../../docs/oko-alive/canvas.md#how-native-oko-draws-it)): each canvas body is drawn by these files in a WebKit web view, and Swift keeps the window, the timing and the ink. In `render.js`, `buildCanvas` is what ships and `placeCanvases` stands in for the native side in the viewer. `drawInk` is shared in part: the page draws the marks that point into a canvas (decided 26 November 2026, so a mark moves, scrolls and collapses with its canvas), and Swift's pen draws the marks on the screen.
 
 ```
 Swift                                            web view (this folder)
 OkoActionParser ── statements, and partial ones ──► parts: cards, charts, diagrams, html
 StagePacer (beats)                                  layout, names, the canvas look and motion
-StagePenRenderer ◄── where parts and #ids landed ── content height, settled transitions
+StagePacer ── each beat the voice reaches ───────► marks that name a canvas part: ring(at:), highlight, dot(at:)
+StagePenRenderer: marks on the screen ◄── where parts and #ids landed ── content height, settled transitions
 panel placement, lifecycle, focus
 ```
 

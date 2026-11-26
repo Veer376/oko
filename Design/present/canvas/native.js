@@ -1,6 +1,7 @@
 // Draws canvases inside Oko's own web view. Oko (Swift) keeps a full-screen click-through panel
 // sized to the display's visible frame, per-canvas native frosted backdrops, pacing with the voice,
-// and every screen mark; this page draws each canvas body with Stage.buildCanvas, lays out
+// and every mark on the screen; this page draws each canvas body with Stage.buildCanvas, the marks
+// that point into a canvas (see drawCanvasInk), lays out
 // unmoved canvases in a column beside the active work window, lets each canvas be moved,
 // collapsed/expanded, scrolled, or closed independently, and tells Oko where each canvas, part
 // and #id landed.
@@ -138,6 +139,7 @@ class NativeStage extends Stage {
     this.buildCanvas(c);
     this.placeCanvases();
     this.drawCanvasDrawings(c, c._drawings);
+    this.drawCanvasInk({ quiet: true });
     this.report();
     post({ type: 'interact', kind: 'expand', id });
   }
@@ -167,6 +169,7 @@ class NativeStage extends Stage {
     }
     this.placeCanvases();
     if (!c.collapsed) this.drawCanvasDrawings(c);
+    this.drawCanvasInk({ quiet: true });
     this.report();
     post({ type: 'interact', kind: 'minimize', id });
   }
@@ -196,6 +199,7 @@ class NativeStage extends Stage {
       c.el.style.zIndex = String(c.zIndex);
     }
     Object.assign(c.el.style, { left: `${cx}px`, top: `${cy}px` });
+    this.drawCanvasInk({ quiet: true });
   }
 
   /** Resizes a single canvas interactively from native edge/corner dragging. */
@@ -270,6 +274,7 @@ class NativeStage extends Stage {
       if (c.content) c.content.style.height = `${liveBodyH}px`;
       if (c.draw) c.draw.setAttribute('height', liveBodyH);
     }
+    this.drawCanvasInk({ quiet: true });
   }
 
   /** Finalizes an interactive edge/corner resize, re-rendering content & SVG overlays to fit. */
@@ -313,6 +318,7 @@ class NativeStage extends Stage {
   render(options) {
     this.seq++;
     super.render(options);
+    for (const item of [...this.marks, ...this.drawings]) item.fresh = false;
     for (const c of this.canvases.values()) {
       c.fresh = false;
       for (const p of c.parts) p.fresh = false;
@@ -424,7 +430,13 @@ class NativeStage extends Stage {
   }
 
   attachScrollListener(c) {
+    // A body grows into its height after its parts are measured; marks wait for their target to be in view.
+    if (!c.body._okoInkObserver && typeof ResizeObserver === 'function') {
+      c.body._okoInkObserver = new ResizeObserver(() => this.drawCanvasInk({ quiet: true }));
+      c.body._okoInkObserver.observe(c.body);
+    }
     c.body.onscroll = () => {
+      this.drawCanvasInk({ quiet: true });
       this.report();
       const now = performance.now();
       if (now - this.lastScrollNotify > 250) {
@@ -484,8 +496,62 @@ class NativeStage extends Stage {
     }
   }
 
+  // Who draws a mark:
+  //
+  //   ring(at: "gold.price:Dec")            every end names a canvas part  ──► drawn here, moves with the canvas
+  //   highlight(from: "c.p:Oct", to: …)     ”
+  //   dot(at: …), arrow between two parts   ”
+  //   ring(x, y, w, h), point_cursor(…)     on the screen                  ──► Oko's pen, never sent to this page
+  //   arrow(from: "c.part", to: [x, y])     one end on the screen          ──► not drawn; reported as an issue
+  //
+  // A target that is collapsed away or scrolled out of its canvas is skipped until it is back in view.
   drawInk() {
+    this.drawCanvasInk();
     this.report();
+  }
+
+  /** Redraws the ink that points into canvases. `quiet` leaves the issue list as it was, for redraws no statement caused. */
+  drawCanvasInk({ quiet = false } = {}) {
+    const marks = this.marks, drawings = this.inkDrawings || [], issues = this.layoutIssues.length;
+    this.marks = marks.filter((m) => this.pointsIntoCanvas(m));
+    this.inkDrawings = drawings.filter((d) => this.pointsIntoCanvas(d));
+    try {
+      super.drawInk();
+    } finally {
+      this.marks = marks;
+      this.inkDrawings = drawings;
+    }
+    if (quiet) this.layoutIssues.length = issues;
+  }
+
+  /** Whether every end of a mark or drawing names something this page can show right now. */
+  pointsIntoCanvas(item) {
+    const a = item.args, kind = item.kind || item.name;
+    let names;
+    if (kind === 'ring' || kind === 'highlight') names = a.at ? [a.at] : a.from && a.to ? [a.from, a.to] : a.on ? [] : null;
+    else if (kind === 'dot') names = a.at ? [a.at] : null;
+    else if (kind === 'line' || kind === 'arrow') names = !a.points && typeof a.from === 'string' && typeof a.to === 'string' ? [a.from, a.to] : null;
+    else names = null; // screen text and the pointer belong to Oko's pen
+    if (!names) {
+      if ((kind === 'line' || kind === 'arrow') && [a.from, a.to].some((e) => typeof e === 'string')) {
+        const message = `${kind}(): an end on the screen can't be joined to a canvas yet; not drawn`;
+        if (!this.layoutIssues.some((i) => i.index === item.index && i.message === message)) this.layoutIssues.push({ index: item.index, message });
+      }
+      return false;
+    }
+    if (!names.length) return this.inView(this.canvases.get(a.on), null);
+    return names.every((name) => {
+      const r = this.resolveInCanvas(name);
+      return !r || this.inView(r.canvas, r.rect); // an unresolved name goes through, so the renderer reports it
+    });
+  }
+
+  /** Whether a rect inside a canvas (or the canvas itself) is on show: not collapsed, not scrolled out of the body. */
+  inView(c, r) {
+    if (!c || c.collapsed || !c.el?.isConnected || c.el.dataset.leaving === '1') return false;
+    if (!r) return true;
+    const mid = r.y + r.h / 2 - (c.body.scrollTop || 0);
+    return mid >= 0 && mid <= c.body.clientHeight;
   }
 
   drawActions() {}
@@ -627,8 +693,18 @@ globalThis.okoCanvas = {
   apply(raw, { index, beat } = {}) {
     const t0 = performance.now();
     const result = stage.apply(raw, { index, beat, fresh: true });
-    stage.render({ beat });
-    return { seq: stage.seq, ms: performance.now() - t0, issues: result.issues.map((i) => i.message) };
+    // A statement can land after the voice has moved on; the page never steps back a beat.
+    stage.render({ beat: Math.max(beat ?? 0, stage.beat ?? 0) });
+    // A statement that parsed but could not be placed (a name that doesn't resolve, an end this page can't reach) counts too.
+    const unplaced = index == null ? [] : stage.layoutIssues.filter((i) => i.index === index);
+    return { seq: stage.seq, ms: performance.now() - t0, issues: [...result.issues, ...unplaced].map((i) => i.message) };
+  },
+
+  /** The voice reached sentence `beat`: older marks dim, as Oko's own pen marks do. */
+  setBeat(beat) {
+    if (!stage || !Number.isFinite(beat) || beat <= (stage.beat ?? -1)) return;
+    stage.beat = beat;
+    stage.drawCanvasInk({ quiet: true });
   },
 
   resolve: (name) => stage.resolve(name),

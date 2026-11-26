@@ -46,6 +46,37 @@ final class StagePacerTests: XCTestCase {
         try OkoActionParser.parse(score).get()
     }
 
+    // Who draws a mark is decided by its ends: a name ("canvas.part") goes to the canvas, numbers go to the pen.
+    func testMarksThatNameACanvasGoToTheCanvasAndUnplaceableMarksAreReported() throws {
+        let pacer = StagePacer(clock: MockClock())
+        var toCanvas: [String] = [], toPen: [ReleasedStageMark] = [], notDrawn: [String] = [], beats: [Int] = []
+        pacer.onEmitCanvasStatement = { toCanvas.append($0.actionName) }
+        pacer.onEmitMark = { toPen.append($0) }
+        pacer.onMarkNotDrawn = { notDrawn.append($0) }
+        pacer.onBeatReached = { beats.append($0) }
+
+        pacer.beginTurn(speechActive: true)
+        let actions = try parseActions("""
+            say("Gold over six months.")
+            ring(at: "gold.price:Dec", label: "Today")
+            dot(at: "gold.price:Oct", label: "Peak")
+            highlight(at: "gold.price:Nov")
+            highlight(from: "gold.price:Oct", to: "gold.price:Dec")
+            line(on: "gold.price", y: 3000, label: "You bought")
+            ring(x: 100, y: 120, w: 200, h: 80, label: "On screen")
+            ring(label: "Nowhere")
+            """)
+        //                    say    ring(at) dot(at) hl(at) hl(from,to) line(on) ring(x,y) ring()
+        XCTAssertEqual(actions.map(StagePacer.isCanvasAction), [false, true, true, true, true, true, false, false])
+        for action in actions { pacer.receive(action) }
+        pacer.onBeatStarted(0, estimatedDuration: 2.0)
+
+        XCTAssertEqual(toCanvas, ["ring", "dot", "highlight", "highlight", "line"])
+        XCTAssertEqual(notDrawn, ["ring"], "A mark with no place is reported, not dropped unseen")
+        XCTAssertEqual(beats, [0], "Canvases hear each beat once, to dim their own marks")
+        XCTAssertTrue(toPen.count <= 1, "Only the screen ring is left for the pen")
+    }
+
     func testAudioDrivenBeatSyncStaggersMarksAndAppliesBeatTTLDimming() throws {
         let clock = MockClock()
         let pacer = StagePacer(clock: clock)
