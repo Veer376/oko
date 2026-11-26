@@ -2,14 +2,22 @@ import Foundation
 import Synchronization
 
 final class StubModelProtocol: URLProtocol, @unchecked Sendable {
+    struct Handle: Sendable {
+        fileprivate let owner: StubModelProtocol
+        func send(_ data: Data) { owner.send(data) }
+        func finish() { owner.finish() }
+        func fail(with code: URLError.Code) { owner.fail(with: code) }
+    }
+
     struct Reply: Sendable {
         var status = 200
         var headers: [String: String] = [:]
         var body = Data()
+        var sendHeaders = true
         var networkError: URLError.Code?
         var keepOpen = false
         var inspect: (@Sendable (URLRequest) -> Void)? = nil
-        var onStart: (@Sendable (StubModelProtocol) -> Void)? = nil
+        var onStart: (@Sendable (Handle) -> Void)? = nil
         var onStop: (@Sendable () -> Void)? = nil
     }
 
@@ -43,19 +51,23 @@ final class StubModelProtocol: URLProtocol, @unchecked Sendable {
         }
         stopped.withLock { $0 = reply.onStop }
         reply.inspect?(request)
-        reply.onStart?(self)
+        reply.onStart?(Handle(owner: self))
         if let code = reply.networkError {
             client?.urlProtocol(self, didFailWithError: URLError(code))
             return
         }
-        let headers = ["Content-Type": reply.status == 200 ? "text/event-stream; charset=utf-8" : "application/json"]
-            .merging(reply.headers) { _, provided in provided }
-        let response = HTTPURLResponse(url: url, statusCode: reply.status, httpVersion: "HTTP/1.1", headerFields: headers)!
-        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        if reply.sendHeaders {
+            let headers = ["Content-Type": reply.status == 200 ? "text/event-stream; charset=utf-8" : "application/json"]
+                .merging(reply.headers) { _, provided in provided }
+            let response = HTTPURLResponse(url: url, statusCode: reply.status, httpVersion: "HTTP/1.1", headerFields: headers)!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        }
         if !reply.body.isEmpty { client?.urlProtocol(self, didLoad: reply.body) }
         if !reply.keepOpen { client?.urlProtocolDidFinishLoading(self) }
     }
 
+    func send(_ data: Data) { client?.urlProtocol(self, didLoad: data) }
+    func finish() { client?.urlProtocolDidFinishLoading(self) }
     func fail(with code: URLError.Code) { client?.urlProtocol(self, didFailWithError: URLError(code)) }
 
     override func stopLoading() {

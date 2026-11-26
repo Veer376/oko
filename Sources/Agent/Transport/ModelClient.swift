@@ -47,8 +47,11 @@ struct ModelConnection: Codable, Sendable, Equatable {
 }
 
 struct ModelClient: Sendable {
-    // Allow quiet reasoning between SSE frames, but bound a stalled connection.
     static let streamIdleTimeout: TimeInterval = 60
+    /// Bounded wait until HTTP headers and the first response byte arrive; once streaming
+    /// starts, HTTP relies on TCP close or cancellation rather than an idle read timeout.
+    static let initialResponseTimeout: TimeInterval = 60
+    private static let streamReadTimeout: TimeInterval = 7 * 24 * 60 * 60
 
     struct ResponseHeaders: Sendable {
         let uptime: TimeInterval
@@ -63,16 +66,17 @@ struct ModelClient: Sendable {
 
     /// With a socket, requests ride one persistent connection and use HTTP whenever it cannot serve them.
     init(authorizer: any ModelAuthorizing, configuration: URLSessionConfiguration = .ephemeral, socket: ModelSocket? = nil,
-         retry: ModelRetryPolicy = .init(), sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }) {
+         retry: ModelRetryPolicy = .init(), initialTimeout: TimeInterval = ModelClient.initialResponseTimeout,
+         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }) {
         self.authorizer = authorizer
         self.retry = retry; self.sleep = sleep
         let configuration = configuration.copy() as! URLSessionConfiguration
-        configuration.timeoutIntervalForRequest = Self.streamIdleTimeout
+        configuration.timeoutIntervalForRequest = max(configuration.timeoutIntervalForResource, Self.streamReadTimeout)
         configuration.urlCache = nil
         configuration.httpCookieStorage = nil
         configuration.urlCredentialStorage = nil
         configuration.httpShouldSetCookies = false
-        transport = ModelTransport(configuration: configuration)
+        transport = ModelTransport(configuration: configuration, initialTimeout: initialTimeout)
         self.socket = socket
     }
 
@@ -307,8 +311,10 @@ private final class ModelTransport: Sendable {
 
     private let delegate = Delegate()
     private let session: URLSession
+    private let initialTimeout: TimeInterval
 
-    init(configuration: URLSessionConfiguration) {
+    init(configuration: URLSessionConfiguration, initialTimeout: TimeInterval) {
+        self.initialTimeout = initialTimeout
         session = URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
     }
 
@@ -317,46 +323,104 @@ private final class ModelTransport: Sendable {
     func start(_ request: URLRequest) -> (Chunks, URLSessionDataTask) {
         let pair = Chunks.makeStream()
         let task = session.dataTask(with: request)
-        delegate.register(task, continuation: pair.continuation)
-        pair.continuation.onTermination = { if case .cancelled = $0 { task.cancel() } }
+        delegate.register(task, continuation: pair.continuation, initialTimeout: initialTimeout)
+        pair.continuation.onTermination = { [delegate, task] termination in
+            if case .cancelled = termination {
+                delegate.cancel(taskIdentifier: task.taskIdentifier)
+                task.cancel()
+            }
+        }
         task.resume()
         return (pair.stream, task)
     }
 
-    // URLSession serializes delegate callbacks; the submitting Swift task can also
-    // register an entry, so protect ownership of the continuation table separately.
+    // URLSession serializes delegate callbacks; the submitting Swift task and timeout
+    // task also access the entry table, so protect ownership separately without holding
+    // the lock across task cancellation or continuation completion.
     private final class Delegate: NSObject, URLSessionDataDelegate, @unchecked Sendable {
-        private let lock = NSLock()
-        private var pending: [Int: Chunks.Continuation] = [:]
+        private struct Entry {
+            let continuation: Chunks.Continuation
+            let task: URLSessionTask
+            var timeout: Task<Void, Never>?
+            var awaitingFirstByte = true
+        }
 
-        func register(_ task: URLSessionTask, continuation: Chunks.Continuation) {
-            lock.withLock { pending[task.taskIdentifier] = continuation }
+        private let lock = NSLock()
+        private var pending: [Int: Entry] = [:]
+
+        func register(_ task: URLSessionTask, continuation: Chunks.Continuation, initialTimeout: TimeInterval) {
+            let taskID = task.taskIdentifier
+            let timeout = Task { [weak self] in
+                do { try await Task.sleep(for: .seconds(max(0, initialTimeout))) } catch { return }
+                self?.expireInitialResponse(for: taskID)
+            }
+            lock.withLock {
+                pending[taskID] = Entry(continuation: continuation, task: task, timeout: timeout)
+            }
+        }
+
+        func cancel(taskIdentifier: Int) {
+            let timer = lock.withLock { () -> Task<Void, Never>? in
+                guard var entry = pending[taskIdentifier] else { return nil }
+                let timer = entry.timeout
+                entry.timeout = nil
+                pending[taskIdentifier] = entry
+                return timer
+            }
+            timer?.cancel()
+        }
+
+        private func expireInitialResponse(for taskID: Int) {
+            let entry = lock.withLock { () -> Entry? in
+                guard let current = pending[taskID], current.awaitingFirstByte else { return nil }
+                return pending.removeValue(forKey: taskID)
+            }
+            guard let entry else { return }
+            entry.timeout?.cancel()
+            entry.continuation.finish(throwing: URLError(.timedOut))
+            entry.task.cancel()
         }
 
         func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64,
                         totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
             if totalBytesExpectedToSend > 0, totalBytesSent >= totalBytesExpectedToSend {
-                lock.withLock { pending[task.taskIdentifier] }?.yield(.sent)
+                lock.withLock { pending[task.taskIdentifier]?.continuation }?.yield(.sent)
             }
         }
 
         func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
                         completionHandler: @escaping @Sendable (URLSession.ResponseDisposition) -> Void) {
             guard let http = response as? HTTPURLResponse else {
-                lock.withLock { pending[dataTask.taskIdentifier] }?.finish(throwing: ModelError.invalidResponse)
+                let entry = lock.withLock { pending.removeValue(forKey: dataTask.taskIdentifier) }
+                entry?.timeout?.cancel()
+                entry?.continuation.finish(throwing: ModelError.invalidResponse)
                 completionHandler(.cancel)
                 return
             }
-            lock.withLock { pending[dataTask.taskIdentifier] }?.yield(.headers(http, ProcessInfo.processInfo.systemUptime))
+            lock.withLock { pending[dataTask.taskIdentifier]?.continuation }?.yield(.headers(http, ProcessInfo.processInfo.systemUptime))
             completionHandler(.allow)
         }
 
         func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-            lock.withLock { pending[dataTask.taskIdentifier] }?.yield(.body(data))
+            let (continuation, timer) = lock.withLock { () -> (Chunks.Continuation?, Task<Void, Never>?) in
+                guard var entry = pending[dataTask.taskIdentifier] else { return (nil, nil) }
+                var timer: Task<Void, Never>?
+                if entry.awaitingFirstByte, !data.isEmpty {
+                    entry.awaitingFirstByte = false
+                    timer = entry.timeout
+                    entry.timeout = nil
+                    pending[dataTask.taskIdentifier] = entry
+                }
+                return (entry.continuation, timer)
+            }
+            timer?.cancel()
+            continuation?.yield(.body(data))
         }
 
         func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-            lock.withLock { pending.removeValue(forKey: task.taskIdentifier) }?.finish(throwing: error)
+            let entry = lock.withLock { pending.removeValue(forKey: task.taskIdentifier) }
+            entry?.timeout?.cancel()
+            entry?.continuation.finish(throwing: error)
         }
 
         func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,

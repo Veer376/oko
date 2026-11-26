@@ -43,7 +43,7 @@ extension ModelClientTests {
             #"{"type":"response.output_item.done","item":{"type":"function_call","call_id":"c","name":"exec_command","arguments":"{}"}}"#]
         for frame in frames {
             let requests = Mutex(0)
-            let connection = Mutex<StubModelProtocol?>(nil)
+            let connection = Mutex<StubModelProtocol.Handle?>(nil)
             let inspect: @Sendable (URLRequest) -> Void = { _ in requests.withLock { $0 += 1 } }
             let client = retryClient([.init(body: ModelStreamParserTests.sse(frame), keepOpen: true, inspect: inspect,
                                            onStart: { value in connection.withLock { $0 = value } }),
