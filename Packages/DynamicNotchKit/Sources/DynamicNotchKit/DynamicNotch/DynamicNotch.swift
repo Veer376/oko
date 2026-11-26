@@ -28,6 +28,9 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
     /// Detached compact overlay rendered outside the notch mask in the same
     /// backing window, participating in measured hit-testing bounds.
     public var detachedOverlay: ((_ notchSize: CGSize) -> AnyView)?
+    /// Non-hit-testing ambient backdrop rendered behind the notch shell outside
+    /// its mask and outside measured hit-testing bounds.
+    public var backdropOverlay: ((_ notchSize: CGSize) -> AnyView)?
     let expandedContent: Expanded
     let compactLeadingContent: CompactLeading
     let compactTrailingContent: CompactTrailing

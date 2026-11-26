@@ -28,6 +28,9 @@ final class NotchSurface {
         notch.detachedOverlay = { notchSize in
             AnyView(IslandAnswerDropView(controller: controller, notchSize: notchSize))
         }
+        notch.backdropOverlay = { notchSize in
+            AnyView(IslandListeningGlowView(controller: controller, motion: motion, notchSize: notchSize))
+        }
         notch.transitionConfiguration.skipIntermediateHides = true
         notch.backingHeightFraction = IslandLayout.backingHeightFraction
         notch.glassDepth = IslandDesignTokens.notchGlassDepth

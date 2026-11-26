@@ -43,23 +43,29 @@ struct NotchContentView<Expanded, CompactLeading, CompactTrailing>: View where E
 
     var body: some View {
         ZStack(alignment: .top) {
-            if style.isNotch {
-                if dynamicNotch.state == .compact, let detached = dynamicNotch.detachedOverlay {
-                    detached(dynamicNotch.notchSize)
-                }
-                NotchView(dynamicNotch: dynamicNotch)
-                    .foregroundStyle(.white)
-            } else {
-                NotchlessView(dynamicNotch: dynamicNotch)
+            if style.isNotch, dynamicNotch.state == .compact, let backdrop = dynamicNotch.backdropOverlay {
+                backdrop(dynamicNotch.notchSize)
+                    .allowsHitTesting(false)
             }
-        }
-        .shadow(
-            color: .black.opacity(shadowOpacity),
-            radius: shadowRadius
-        )
-        .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named("notchWindow")) }) {
-            guard isCurrentSurface() else { return }
-            dynamicNotch.updateVisibleRect($0)
+            ZStack(alignment: .top) {
+                if style.isNotch {
+                    if dynamicNotch.state == .compact, let detached = dynamicNotch.detachedOverlay {
+                        detached(dynamicNotch.notchSize)
+                    }
+                    NotchView(dynamicNotch: dynamicNotch)
+                        .foregroundStyle(.white)
+                } else {
+                    NotchlessView(dynamicNotch: dynamicNotch)
+                }
+            }
+            .shadow(
+                color: .black.opacity(shadowOpacity),
+                radius: shadowRadius
+            )
+            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named("notchWindow")) }) {
+                guard isCurrentSurface() else { return }
+                dynamicNotch.updateVisibleRect($0)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .coordinateSpace(name: "notchWindow")
