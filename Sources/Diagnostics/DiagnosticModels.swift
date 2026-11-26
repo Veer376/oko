@@ -122,6 +122,7 @@ struct CanvasDiagnostic: Codable, Sendable, Equatable {
     }
     var action: Action?
     var beat: Int?
+    var keep: Bool?
     var issueCount: Int
     var canvasCount: Int
     var warm: Bool

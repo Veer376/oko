@@ -177,10 +177,10 @@ struct IslandSetupLight: View {
     // Luminous shimmering thread sampled directly from the Glacier spectrum.
     private static let glacierShimmerColors: [Color] = [
         .clear,
-        Color(red: 0x15 / 255.0, green: 0x98 / 255.0, blue: 0xFF / 255.0).opacity(0.35),
-        Color(red: 0x00 / 255.0, green: 0xD9 / 255.0, blue: 0xFF / 255.0).opacity(0.75),
-        Color(red: 0xBC / 255.0, green: 0xFF / 255.0, blue: 0xF5 / 255.0).opacity(0.95),
-        Color(red: 0x51 / 255.0, green: 0xFF / 255.0, blue: 0xDC / 255.0).opacity(0.55),
+        Color(red: 0x15 / 255.0, green: 0x98 / 255.0, blue: 0xFF / 255.0).opacity(0.28),
+        Color(red: 0x00 / 255.0, green: 0xD9 / 255.0, blue: 0xFF / 255.0).opacity(0.55),
+        Color(red: 0x7E / 255.0, green: 0xF4 / 255.0, blue: 0xFF / 255.0).opacity(0.72),
+        Color(red: 0x51 / 255.0, green: 0xFF / 255.0, blue: 0xDC / 255.0).opacity(0.42),
         .clear,
     ]
 
@@ -232,7 +232,7 @@ struct IslandSetupLight: View {
     }
 }
 
-private struct SetupQuitButton: View {
+struct SetupQuitButton: View {
     let action: () -> Void
     @State private var hovered = false
 

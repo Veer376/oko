@@ -515,6 +515,7 @@ final class CanvasCoordinator: CanvasPresenting {
                         outcome: applied.issues.isEmpty ? .completed : .incomplete,
                         action: CanvasDiagnostic.Action(rawValue: statement.actionName) ?? .other,
                         beat: statement.beat,
+                        keep: statement.keep,
                         durationMS: Int(applied.ms.rounded()),
                         issueCount: applied.issues.count,
                         canvasCount: canvasCount,
@@ -526,6 +527,7 @@ final class CanvasCoordinator: CanvasPresenting {
                         outcome: .failed,
                         action: CanvasDiagnostic.Action(rawValue: statement.actionName) ?? .other,
                         beat: statement.beat,
+                        keep: statement.keep,
                         durationMS: nil,
                         issueCount: 1,
                         canvasCount: activeSurface.latestLayout?.canvases.count ?? 0,
@@ -582,6 +584,7 @@ final class CanvasCoordinator: CanvasPresenting {
         outcome: DiagnosticOutcome,
         action: CanvasDiagnostic.Action?,
         beat: Int?,
+        keep: Bool? = nil,
         durationMS: Int?,
         issueCount: Int,
         canvasCount: Int,
@@ -591,6 +594,7 @@ final class CanvasCoordinator: CanvasPresenting {
         details.canvas = CanvasDiagnostic(
             action: action,
             beat: beat,
+            keep: keep,
             issueCount: issueCount,
             canvasCount: canvasCount,
             warm: warm

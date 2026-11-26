@@ -786,6 +786,9 @@ final class AgentCoordinator {
             var details = DiagnosticDetails()
             details.okoBlock = .init(event.block, position: event.position, disposition: refusal ?? .forwarded)
             diagnostics?.emit("okoBlock", subsystem: .agent, context: currentDiagnosticContext, details: details)
+            if let diagnosticContext = currentDiagnosticContext {
+                diagnostics?.content(event.block.body, kind: .okoBlock, context: diagnosticContext)
+            }
         }
         if refusal == nil { executionObserver?(.block(submission.identity, event)) }
     }

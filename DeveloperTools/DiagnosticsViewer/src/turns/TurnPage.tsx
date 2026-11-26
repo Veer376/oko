@@ -696,6 +696,16 @@ export function TurnPage({
           </li>
         )}
 
+        {!hideText && text?.okoBlocks?.map((block, bi) => (
+          <li className="obs-tx" key={`oko-block-${bi}`}>
+            <span className="obs-tx__ico" aria-hidden="true"><Terminal size={14} /></span>
+            <div>
+              <span className="obs-tx__who">Canvas / Oko block {text.okoBlocks && text.okoBlocks.length > 1 ? `#${bi + 1}` : ''}</span>
+              <pre className="obs-code">{block}</pre>
+            </div>
+          </li>
+        ))}
+
         {t.actions.map((a, ai) => (
           <li className="obs-tx" key={`action-${ai}`}>
             <span className="obs-tx__ico" aria-hidden="true"><Check size={14} /></span>

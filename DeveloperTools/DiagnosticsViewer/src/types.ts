@@ -381,4 +381,5 @@ export interface TurnTextResult {
   steps?: string[];
   searchQueries?: string[];
   commands?: TurnCommandText[];
+  okoBlocks?: string[];
 }

@@ -261,14 +261,14 @@ test('projected turns and the report carry no captured text', async t => {
 test('captured text: the first prompt or last transcript, and the last answer', async t => {
   const root = await useJournal(t);
   const all = await readTurnText(root);
-  assert.deepEqual(all.get(id(11)), { question: 'SECRET spoken question', answer: 'SECRET answer', steps: [], searchQueries: [], commands: [] });
+  assert.deepEqual(all.get(id(11)), { question: 'SECRET spoken question', answer: 'SECRET answer', steps: [], searchQueries: [], commands: [], okoBlocks: [] });
   assert.equal(all.get(id(12))?.answer, 'SECRET final answer');
   assert.ok(all.get(id(12))?.question?.startsWith('SECRET typed'));
   assert.equal(all.size, 2);
   const list = questionList(all);
   assert.equal(list[id(12)].length, LIST_LIMIT);
   assert.ok(list[id(12)].startsWith('SECRET typed question x'), 'whitespace collapsed');
-  assert.deepEqual(turnText(all, id(13)), { id: id(13), question: null, questionTruncated: false, answer: null, answerTruncated: false, steps: [], searchQueries: [], commands: [] });
+  assert.deepEqual(turnText(all, id(13)), { id: id(13), question: null, questionTruncated: false, answer: null, answerTruncated: false, steps: [], searchQueries: [], commands: [], okoBlocks: [] });
 });
 
 test('slice 5 fields project launchKind, build, call splits, composition, web searches, command sizes, steers and extended text', async t => {

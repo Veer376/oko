@@ -26,8 +26,8 @@ export const TEXT_LIMIT = 18_000;
 /** Longest question returned in the list. */
 export const LIST_LIMIT = 240;
 
-const ALLOWED_KINDS = new Set(['prompt', 'transcript', 'agentFinal', 'agentStep', 'webSearchQuery', 'toolCall', 'toolResult']);
-type PieceKind = 'prompt' | 'transcript' | 'agentFinal' | 'agentStep' | 'webSearchQuery' | 'toolCall' | 'toolResult';
+const ALLOWED_KINDS = new Set(['prompt', 'transcript', 'agentFinal', 'agentStep', 'webSearchQuery', 'toolCall', 'toolResult', 'okoBlock']);
+type PieceKind = 'prompt' | 'transcript' | 'agentFinal' | 'agentStep' | 'webSearchQuery' | 'toolCall' | 'toolResult' | 'okoBlock';
 
 export interface TurnText {
   question: string | null;
@@ -35,6 +35,7 @@ export interface TurnText {
   steps: string[];
   searchQueries: string[];
   commands: TurnCommandText[];
+  okoBlocks: string[];
 }
 
 interface Piece {
@@ -99,6 +100,7 @@ export async function readTurnText(root: string): Promise<Map<string, TurnText>>
     const question = sorted.find(piece => piece.kind === 'prompt') ?? sorted.findLast(piece => piece.kind === 'transcript');
     const answer = sorted.findLast(piece => piece.kind === 'agentFinal');
     const steps = sorted.filter(p => p.kind === 'agentStep').map(p => p.text.slice(0, 4_000));
+    const okoBlocks = sorted.filter(p => p.kind === 'okoBlock').map(p => p.text.slice(0, TEXT_LIMIT));
     const searchQueries: string[] = [];
     for (const p of sorted) {
       if (p.kind !== 'webSearchQuery') continue;
@@ -132,6 +134,7 @@ export async function readTurnText(root: string): Promise<Map<string, TurnText>>
       steps,
       searchQueries,
       commands: [...byTool.values()],
+      okoBlocks,
     });
   }
   return result;
@@ -142,7 +145,7 @@ const cut = (text: string | null, limit: number) =>
 
 /** One turn's text, cut to TEXT_LIMIT. */
 export function turnText(all: Map<string, TurnText>, id: string): TurnTextResult {
-  const text = all.get(id.toLowerCase()) ?? { question: null, answer: null, steps: [], searchQueries: [], commands: [] };
+  const text = all.get(id.toLowerCase()) ?? { question: null, answer: null, steps: [], searchQueries: [], commands: [], okoBlocks: [] };
   const question = cut(text.question, TEXT_LIMIT), answer = cut(text.answer, TEXT_LIMIT);
   return {
     id: id.toLowerCase(),
@@ -151,6 +154,7 @@ export function turnText(all: Map<string, TurnText>, id: string): TurnTextResult
     steps: text.steps,
     searchQueries: text.searchQueries,
     commands: text.commands,
+    okoBlocks: text.okoBlocks,
   };
 }
 
