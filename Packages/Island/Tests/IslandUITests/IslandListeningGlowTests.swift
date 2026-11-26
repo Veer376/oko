@@ -8,25 +8,25 @@ import XCTest
 final class IslandListeningGlowTests: XCTestCase {
     func testGlowActivatesOnlyDuringActiveCompactCapture() {
         let preparing = IslandActivitySnapshot(id: "t1", revision: 1, phase: .preparingMicrophone, microphoneActive: false)
-        XCTAssertFalse(HorizonGlowEngine.isListening(snapshot: preparing, presentation: .compact))
+        XCTAssertFalse(ListeningGlowEngine.isListening(snapshot: preparing, presentation: .compact))
 
         let listening = IslandActivitySnapshot(id: "t1", revision: 2, phase: .listening, microphoneActive: true)
-        XCTAssertTrue(HorizonGlowEngine.isListening(snapshot: listening, presentation: .compact))
-        XCTAssertFalse(HorizonGlowEngine.isListening(snapshot: listening, presentation: .details))
-        XCTAssertFalse(HorizonGlowEngine.isListening(snapshot: listening, presentation: .hidden))
+        XCTAssertTrue(ListeningGlowEngine.isListening(snapshot: listening, presentation: .compact))
+        XCTAssertFalse(ListeningGlowEngine.isListening(snapshot: listening, presentation: .details))
+        XCTAssertFalse(ListeningGlowEngine.isListening(snapshot: listening, presentation: .hidden))
 
         let sending = IslandActivitySnapshot(id: "t1", revision: 3, phase: .transcribing, microphoneActive: false)
-        XCTAssertFalse(HorizonGlowEngine.isListening(snapshot: sending, presentation: .compact))
+        XCTAssertFalse(ListeningGlowEngine.isListening(snapshot: sending, presentation: .compact))
 
         let failed = IslandActivitySnapshot(id: "t1", revision: 4, phase: .failed, microphoneActive: false)
-        XCTAssertFalse(HorizonGlowEngine.isListening(snapshot: failed, presentation: .compact))
+        XCTAssertFalse(ListeningGlowEngine.isListening(snapshot: failed, presentation: .compact))
 
         let attention = IslandActivitySnapshot(id: "t1", revision: 5, phase: .awaitingInput, microphoneActive: false)
-        XCTAssertFalse(HorizonGlowEngine.isListening(snapshot: attention, presentation: .compact))
+        XCTAssertFalse(ListeningGlowEngine.isListening(snapshot: attention, presentation: .compact))
     }
 
     func testCancelBeforeMicrophoneOpensNeverShowsGlow() {
-        var engine = HorizonGlowEngine()
+        var engine = ListeningGlowEngine()
         for _ in 0..<30 {
             engine.step(dt: 1.0 / 60.0, listening: false, inputLevel: 0.8, reducedMotion: false)
         }
@@ -35,7 +35,7 @@ final class IslandListeningGlowTests: XCTestCase {
     }
 
     func testEnterOvershootsAndExitCompletesWithinPointSevenSeconds() {
-        var engine = HorizonGlowEngine()
+        var engine = ListeningGlowEngine()
         var peakPresence = 0.0
         for _ in 0..<60 {
             engine.step(dt: 1.0 / 60.0, listening: true, inputLevel: 0.6, reducedMotion: false)
@@ -48,31 +48,34 @@ final class IslandListeningGlowTests: XCTestCase {
         for _ in 0..<42 {
             engine.step(dt: 1.0 / 60.0, listening: false, inputLevel: 0, reducedMotion: false)
         }
-        XCTAssertLessThan(engine.presence, 0.02, "Horizon exit must be essentially gone within 0.7 s")
+        XCTAssertLessThan(engine.presence, 0.02, "Bloom exit must be essentially gone within 0.7 s")
         XCTAssertGreaterThanOrEqual(engine.presence, 0, "Exit is critically damped and never dips negative")
     }
 
-    func testSilenceBreathingAndVoiceHeightScaling() {
-        var engine = HorizonGlowEngine()
-        var minFalloff = CGFloat.greatestFiniteMagnitude
-        var maxFalloff: CGFloat = 0
+    func testSilenceBreathingAndVoicePoolExpansion() {
+        var engine = ListeningGlowEngine()
+        var minScale = Double.greatestFiniteMagnitude
+        var maxScale: Double = 0
         for _ in 0..<240 { // 4 s covers a full 3.4 s breath cycle
             engine.step(dt: 1.0 / 60.0, listening: true, inputLevel: 0, reducedMotion: false)
-            minFalloff = min(minFalloff, engine.falloffHeight)
-            maxFalloff = max(maxFalloff, engine.falloffHeight)
+            if engine.clock > 1.0 {
+                minScale = min(minScale, engine.poolScaleY)
+                maxScale = max(maxScale, engine.poolScaleY)
+            }
         }
-        XCTAssertGreaterThanOrEqual(minFalloff, 9.9)
-        XCTAssertLessThanOrEqual(maxFalloff, 14.1)
-        XCTAssertGreaterThan(maxFalloff - minFalloff, 3.0, "Silence should breathe visibly")
+        XCTAssertGreaterThanOrEqual(minScale, 0.48)
+        XCTAssertLessThanOrEqual(maxScale, 0.62)
+        XCTAssertGreaterThan(maxScale - minScale, 0.06, "Silence should breathe visibly")
 
         for _ in 0..<30 {
             engine.step(dt: 1.0 / 60.0, listening: true, inputLevel: 1.0, reducedMotion: false)
         }
-        XCTAssertGreaterThan(engine.falloffHeight, 40.0, "Loud voice should extend falloff toward 44 pt")
+        XCTAssertGreaterThan(engine.poolScaleY, 0.9, "Loud voice should swell pool height toward 1.0x")
+        XCTAssertGreaterThan(engine.coreScaleY, 1.1, "Loud voice should extend core toward 1.2x")
     }
 
     func testReduceMotionFadesLinearlyWithoutOvershoot() {
-        var engine = HorizonGlowEngine()
+        var engine = ListeningGlowEngine()
         for _ in 0..<20 {
             engine.step(dt: 1.0 / 60.0, listening: true, inputLevel: 0.9, reducedMotion: true)
             XCTAssertLessThanOrEqual(engine.presence, 1.0001)
@@ -88,13 +91,13 @@ final class IslandListeningGlowTests: XCTestCase {
         XCTAssertTrue(engine.isSettled)
     }
 
-    func testHorizonCanvasDrawsUnderNotchAndDrawsNothingAtRest() throws {
+    func testBloomCanvasPoursUnderNotchAndDrawsNothingAtRest() throws {
         func litPixels(presence: Double, light: Bool) throws -> Int {
-            let view = HorizonGlowCanvas(
+            let view = BloomGlowCanvas(
                 presence: presence,
-                level: 0.65,
+                level: 0.72,
                 breath: 0.5,
-                shellWidth: 285,
+                shellWidth: 273,
                 notchHeight: 32,
                 isLightAppearance: light
             )
@@ -102,8 +105,8 @@ final class IslandListeningGlowTests: XCTestCase {
             renderer.scale = 1
             let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage))
             var count = 0
-            // Inspect band below notch underside (y = 32..60)
-            for y in 32..<min(60, bitmap.pixelsHigh) {
+            // Inspect deep bloom pool band below notch underside (y = 32..140)
+            for y in 32..<min(140, bitmap.pixelsHigh) {
                 for x in 0..<bitmap.pixelsWide {
                     if let color = bitmap.colorAt(x: x, y: y), color.alphaComponent > 0.05 {
                         count += 1
@@ -114,7 +117,7 @@ final class IslandListeningGlowTests: XCTestCase {
         }
 
         XCTAssertEqual(try litPixels(presence: 0, light: false), 0, "Zero glow pixels at rest")
-        XCTAssertGreaterThan(try litPixels(presence: 1, light: false), 500, "Dark mode glow should illuminate under the notch")
-        XCTAssertGreaterThan(try litPixels(presence: 1, light: true), 500, "Light mode glow should illuminate under the notch")
+        XCTAssertGreaterThan(try litPixels(presence: 1, light: false), 8000, "Dark mode Bloom pool should illuminate broadly under the notch")
+        XCTAssertGreaterThan(try litPixels(presence: 1, light: true), 8000, "Light mode Bloom pool should illuminate broadly under the notch")
     }
 }
