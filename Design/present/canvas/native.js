@@ -374,6 +374,51 @@ class NativeStage extends Stage {
         post({ type: 'interact', kind: 'scroll', id: c.id });
       }
     };
+    if (!c.el._okoResizeCursorWired) {
+      c.el._okoResizeCursorWired = true;
+      const EDGE = 8;
+      const CORNER = 14;
+      const updateCursor = (e) => {
+        const rect = c.el.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const controls = c.el.querySelector('.oko-canvas-controls');
+        if (controls) {
+          const cr = controls.getBoundingClientRect();
+          if (e.clientX >= cr.left - 4 && e.clientX <= cr.right + 4 && e.clientY >= cr.top - 4 && e.clientY <= cr.bottom + 4) {
+            delete c.el.dataset.resizeCursor;
+            return;
+          }
+        }
+        let left = x <= EDGE;
+        let right = (rect.width - x) <= EDGE;
+        let top = y <= EDGE;
+        let bottom = (rect.height - y) <= EDGE;
+        const count = (left ? 1 : 0) + (right ? 1 : 0) + (top ? 1 : 0) + (bottom ? 1 : 0);
+        if (count === 1) {
+          if (left || right) {
+            if (y <= CORNER) top = true;
+            else if ((rect.height - y) <= CORNER) bottom = true;
+          } else {
+            if (x <= CORNER) left = true;
+            else if ((rect.width - x) <= CORNER) right = true;
+          }
+        }
+        const horiz = left || right;
+        const vert = top || bottom;
+        if (horiz && vert) {
+          c.el.dataset.resizeCursor = ((left && top) || (right && bottom)) ? 'nwse' : 'nesw';
+        } else if (horiz) {
+          c.el.dataset.resizeCursor = 'ew';
+        } else if (vert) {
+          c.el.dataset.resizeCursor = 'ns';
+        } else {
+          delete c.el.dataset.resizeCursor;
+        }
+      };
+      c.el.addEventListener('mousemove', updateCursor, { passive: true });
+      c.el.addEventListener('mouseleave', () => { delete c.el.dataset.resizeCursor; }, { passive: true });
+    }
   }
 
   drawInk() {

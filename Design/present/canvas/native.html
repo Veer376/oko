@@ -34,6 +34,16 @@
   /* Native window chrome: draggable title bar, always-reachable controls, clean scrolling & overflow. */
   .oko-native .oko-bar { cursor: grab; user-select: none; -webkit-user-select: none; }
   .oko-native .oko-bar:active { cursor: grabbing; }
+  .oko-native .oko-canvas[data-resize-cursor="ew"] { cursor: ew-resize !important; }
+  .oko-native .oko-canvas[data-resize-cursor="ns"] { cursor: ns-resize !important; }
+  .oko-native .oko-canvas[data-resize-cursor="nwse"] { cursor: nwse-resize !important; }
+  .oko-native .oko-canvas[data-resize-cursor="nesw"] { cursor: nesw-resize !important; }
+  .oko-native .oko-canvas[data-resize-cursor] .oko-bar,
+  .oko-native .oko-canvas[data-resize-cursor] .oko-body,
+  .oko-native .oko-canvas[data-resize-cursor] .oko-content { cursor: inherit !important; }
+  .oko-native .oko-canvas[data-resize-cursor] {
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--oko-text) 28%, transparent), var(--oko-shadow, 0 18px 48px rgba(0,0,0,0.22));
+  }
   .oko-native .oko-canvas-controls { opacity: 0.78; gap: 6px; align-items: center; }
   .oko-native .oko-canvas:hover .oko-canvas-controls,
   .oko-native .oko-canvas:focus-within .oko-canvas-controls { opacity: 1; }
