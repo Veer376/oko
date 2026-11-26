@@ -92,32 +92,60 @@ final class IslandListeningGlowTests: XCTestCase {
     }
 
     func testBloomCanvasPoursUnderNotchAndDrawsNothingAtRest() throws {
-        func litPixels(presence: Double, light: Bool) throws -> Int {
+        struct BandCounts {
+            let leftSide: Int
+            let rightSide: Int
+            let bottom: Int
+        }
+
+        func sampleBands(presence: Double, light: Bool) throws -> BandCounts {
+            let shellWidth: CGFloat = 273
+            let notchHeight: CGFloat = 32
             let view = BloomGlowCanvas(
                 presence: presence,
                 level: 0.72,
                 breath: 0.5,
-                shellWidth: 273,
-                notchHeight: 32,
+                shellWidth: shellWidth,
+                notchHeight: notchHeight,
                 isLightAppearance: light
             )
             let renderer = ImageRenderer(content: view)
             renderer.scale = 1
             let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage))
-            var count = 0
-            // Inspect deep bloom pool band below notch underside (y = 32..140)
-            for y in 32..<min(140, bitmap.pixelsHigh) {
-                for x in 0..<bitmap.pixelsWide {
-                    if let color = bitmap.colorAt(x: x, y: y), color.alphaComponent > 0.05 {
-                        count += 1
+            let midX = bitmap.pixelsWide / 2
+            let notchLeft = midX - Int(shellWidth / 2)
+            let notchRight = midX + Int(shellWidth / 2)
+
+            func countPixels(xRange: Range<Int>, yRange: Range<Int>) -> Int {
+                var count = 0
+                for y in max(0, yRange.lowerBound)..<min(bitmap.pixelsHigh, yRange.upperBound) {
+                    for x in max(0, xRange.lowerBound)..<min(bitmap.pixelsWide, xRange.upperBound) {
+                        if let color = bitmap.colorAt(x: x, y: y), color.alphaComponent > 0.05 {
+                            count += 1
+                        }
                     }
                 }
+                return count
             }
-            return count
+
+            return BandCounts(
+                leftSide: countPixels(xRange: 0..<notchLeft, yRange: 2..<Int(notchHeight)),
+                rightSide: countPixels(xRange: notchRight..<bitmap.pixelsWide, yRange: 2..<Int(notchHeight)),
+                bottom: countPixels(xRange: notchLeft..<notchRight, yRange: Int(notchHeight)..<bitmap.pixelsHigh)
+            )
         }
 
-        XCTAssertEqual(try litPixels(presence: 0, light: false), 0, "Zero glow pixels at rest")
-        XCTAssertGreaterThan(try litPixels(presence: 1, light: false), 8000, "Dark mode Bloom pool should illuminate broadly under the notch")
-        XCTAssertGreaterThan(try litPixels(presence: 1, light: true), 8000, "Light mode Bloom pool should illuminate broadly under the notch")
+        let rest = try sampleBands(presence: 0, light: false)
+        XCTAssertEqual(rest.leftSide + rest.rightSide + rest.bottom, 0, "Zero glow pixels at rest")
+
+        let dark = try sampleBands(presence: 1, light: false)
+        XCTAssertGreaterThan(dark.leftSide, 500, "Dark mode Bloom should glow visibly along the left notch side")
+        XCTAssertGreaterThan(dark.rightSide, 500, "Dark mode Bloom should glow visibly along the right notch side")
+        XCTAssertGreaterThan(dark.bottom, 5000, "Dark mode Bloom should glow evenly along the bottom edge")
+
+        let light = try sampleBands(presence: 1, light: true)
+        XCTAssertGreaterThan(light.leftSide, 500, "Light mode Bloom should glow visibly along the left notch side")
+        XCTAssertGreaterThan(light.rightSide, 500, "Light mode Bloom should glow visibly along the right notch side")
+        XCTAssertGreaterThan(light.bottom, 5000, "Light mode Bloom should glow evenly along the bottom edge")
     }
 }

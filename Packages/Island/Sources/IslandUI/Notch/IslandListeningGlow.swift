@@ -105,25 +105,36 @@ struct BloomGlowCanvas: View {
         Color(.sRGB, red: 0x14 / 255, green: 0xc9 / 255, blue: 0x76 / 255),
         Color(.sRGB, red: 0x00 / 255, green: 0xae / 255, blue: 0xd6 / 255),
     ]
-    // Design/notch/listening-glow.js: mixWhite(c2, 0.55) on dark, c2 on light.
-    private static let darkCoreColor = Color(.sRGB, red: 179 / 255, green: 248 / 255, blue: 207 / 255)
-    private static let lightCoreColor = Color(.sRGB, red: 0x14 / 255, green: 0xc9 / 255, blue: 0x76 / 255)
+    // Brightened Citrus Tide stops (mixed ~40% toward white) for the inner dark-mode core rim.
+    private static let darkCoreColors: [Color] = [
+        Color(.sRGB, red: 1.00, green: 0.94, blue: 0.50),
+        Color(.sRGB, red: 0.84, green: 0.98, blue: 0.48),
+        Color(.sRGB, red: 0.60, green: 0.96, blue: 0.75),
+        Color(.sRGB, red: 0.48, green: 0.91, blue: 0.96),
+    ]
 
-    private static let poolBaseHeight: CGFloat = 146
-    private static let poolBlurRadius: CGFloat = 16
-    private static let coreBaseHeight: CGFloat = 40
-    private static let coreBlurRadius: CGFloat = 7
+    private static let notchBottomCornerRadius: CGFloat = 12
+    private static let poolBaseSpread: CGFloat = 28
+    private static let poolBlurRadius: CGFloat = 14
+    private static let coreBaseSpread: CGFloat = 11
+    private static let coreBlurRadius: CGFloat = 6
 
     private var gradient: Gradient {
         let colors = isLightAppearance ? Self.lightColors : Self.darkColors
         return Gradient(stops: zip(colors, Self.stopLocations).map { .init(color: $0, location: $1) })
     }
 
+    private var coreGradient: Gradient {
+        let colors = isLightAppearance ? Self.lightColors : Self.darkCoreColors
+        return Gradient(stops: zip(colors, Self.stopLocations).map { .init(color: $0, location: $1) })
+    }
+
     var body: some View {
         let p = max(0, presence)
-        let maxPoolWidth = shellWidth * 1.65 * 1.2
-        let canvasWidth = ceil(maxPoolWidth + Self.poolBlurRadius * 6)
-        let canvasHeight = ceil(notchHeight + Self.poolBaseHeight * 1.15 + Self.poolBlurRadius * 4)
+        let maxSpread = Self.poolBaseSpread * 1.2
+        let margin = maxSpread + Self.poolBlurRadius * 3
+        let canvasWidth = ceil(shellWidth + margin * 2)
+        let canvasHeight = ceil(notchHeight + margin)
 
         Canvas { context, size in
             guard p > 0.001, shellWidth > 0, notchHeight > 0 else { return }
@@ -136,79 +147,62 @@ struct BloomGlowCanvas: View {
         .accessibilityHidden(true)
     }
 
-    private func drawPool(in context: GraphicsContext, midX: CGFloat, p: Double) {
-        let baseW = shellWidth * 1.65
-        let baseH = Self.poolBaseHeight
-        let scaleX = CGFloat(0.55 + 0.45 * p + 0.12 * level)
-        let scaleY = CGFloat(p * (0.5 + 0.08 * breath * (1.0 - level) + 0.5 * level))
-        let w = baseW * scaleX
-        let h = baseH * scaleY
-        guard w > 1, h > 1 else { return }
+    private func notchHaloPath(midX: CGFloat, spread: CGFloat, cornerFactor: CGFloat) -> (Path, CGRect) {
+        let rect = CGRect(
+            x: midX - shellWidth / 2 - spread,
+            y: 0,
+            width: shellWidth + spread * 2,
+            height: notchHeight + spread
+        )
+        let bottomRadius = Self.notchBottomCornerRadius + spread * cornerFactor
+        let path = UnevenRoundedRectangle(
+            topLeadingRadius: 0,
+            bottomLeadingRadius: bottomRadius,
+            bottomTrailingRadius: bottomRadius,
+            topTrailingRadius: 0,
+            style: .continuous
+        ).path(in: rect)
+        return (path, rect)
+    }
 
-        let top = notchHeight - 12
-        let rect = CGRect(x: midX - w / 2, y: top, width: w, height: h)
-        let baseOpacity = isLightAppearance ? (0.42 + 0.30 * level) : (0.40 + 0.30 * level)
+    private func drawPool(in context: GraphicsContext, midX: CGFloat, p: Double) {
+        let spreadScale = p * (0.58 + 0.08 * breath * (1.0 - level) + 0.42 * level)
+        let spread = Self.poolBaseSpread * CGFloat(spreadScale)
+        guard spread > 0.5 else { return }
+
+        let (path, rect) = notchHaloPath(midX: midX, spread: spread, cornerFactor: 0.75)
+        let baseOpacity = isLightAppearance ? (0.48 + 0.28 * level) : (0.46 + 0.28 * level)
         let opacity = min(1, p * 1.6) * baseOpacity
 
         var layer = context
         layer.opacity = opacity
         layer.addFilter(.blur(radius: Self.poolBlurRadius))
-        layer.drawLayer { ctx in
-            ctx.fill(
-                Path(rect),
-                with: .linearGradient(
-                    gradient,
-                    startPoint: CGPoint(x: rect.minX, y: rect.midY),
-                    endPoint: CGPoint(x: rect.maxX, y: rect.midY)
-                )
+        layer.fill(
+            path,
+            with: .linearGradient(
+                gradient,
+                startPoint: CGPoint(x: rect.minX, y: rect.midY),
+                endPoint: CGPoint(x: rect.maxX, y: rect.midY)
             )
-            // Elliptical radial mask centered at (50%, 0%) with rx = 50%, ry = 100%.
-            ctx.blendMode = .destinationIn
-            var maskCtx = ctx
-            maskCtx.translateBy(x: midX, y: top)
-            maskCtx.scaleBy(x: w / 2, y: h)
-            let unitRect = CGRect(x: -1, y: 0, width: 2, height: 1)
-            maskCtx.fill(
-                Path(unitRect),
-                with: .radialGradient(
-                    Gradient(stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black.opacity(0.5), location: 0.42),
-                        .init(color: .clear, location: 1),
-                    ]),
-                    center: .zero,
-                    startRadius: 0,
-                    endRadius: 1
-                )
-            )
-        }
+        )
     }
 
     private func drawCore(in context: GraphicsContext, midX: CGFloat, p: Double) {
-        let w = shellWidth * 1.02
-        let h = Self.coreBaseHeight * CGFloat(p * (0.7 + 0.5 * level))
-        guard w > 1, h > 1 else { return }
+        let spread = Self.coreBaseSpread * CGFloat(p * (0.65 + 0.45 * level))
+        guard spread > 0.5 else { return }
 
-        let top = notchHeight - 8
-        let opacity = p * (isLightAppearance ? (0.20 + 0.30 * level) : (0.32 + 0.50 * level))
-        let coreColor = isLightAppearance ? Self.lightCoreColor : Self.darkCoreColor
+        let (path, rect) = notchHaloPath(midX: midX, spread: spread, cornerFactor: 0.65)
+        let opacity = p * (isLightAppearance ? (0.26 + 0.30 * level) : (0.36 + 0.42 * level))
 
         var layer = context
         layer.opacity = opacity
         layer.addFilter(.blur(radius: Self.coreBlurRadius))
-        layer.translateBy(x: midX, y: top)
-        layer.scaleBy(x: w / 2, y: h)
-        let unitRect = CGRect(x: -1, y: 0, width: 2, height: 1)
         layer.fill(
-            Path(unitRect),
-            with: .radialGradient(
-                Gradient(stops: [
-                    .init(color: coreColor, location: 0),
-                    .init(color: coreColor.opacity(0), location: 1),
-                ]),
-                center: .zero,
-                startRadius: 0,
-                endRadius: 1
+            path,
+            with: .linearGradient(
+                coreGradient,
+                startPoint: CGPoint(x: rect.minX, y: rect.midY),
+                endPoint: CGPoint(x: rect.maxX, y: rect.midY)
             )
         )
     }
