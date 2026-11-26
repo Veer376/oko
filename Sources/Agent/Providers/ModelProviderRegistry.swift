@@ -29,19 +29,30 @@ final class ModelProviderRegistry: Sendable, ModelAuthorizing {
         return try await provider.authorizer.authorization()
     }
 
+    /// Boxed outcome avoiding tuples and `Result` values across `withTaskGroup` in Release builds.
+    private struct ProviderCatalogResult: Sendable {
+        let providerID: String
+        let models: [AgentModel]?
+        let error: Error?
+    }
+
     func models(refresh: Bool = false) async throws -> [AgentModel] {
         guard !providers.isEmpty else { throw ModelError.authorizationNotConfigured }
-        let resultsByProvider = await withTaskGroup(of: (String, Result<[AgentModel], Error>).self) { group in
+        let results = await withTaskGroup(of: ProviderCatalogResult.self) { group in
             for provider in providers {
                 let providerID = provider.id
                 group.addTask { [provider, providerID, refresh] in
-                    do { return (providerID, .success(try await provider.models(refresh: refresh))) }
-                    catch { return (providerID, .failure(error)) }
+                    do {
+                        let models = try await provider.models(refresh: refresh)
+                        return ProviderCatalogResult(providerID: providerID, models: models, error: nil)
+                    } catch {
+                        return ProviderCatalogResult(providerID: providerID, models: nil, error: error)
+                    }
                 }
             }
-            var collected: [String: Result<[AgentModel], Error>] = [:]
-            for await (providerID, result) in group {
-                collected[providerID] = result
+            var collected: [String: ProviderCatalogResult] = [:]
+            for await entry in group {
+                collected[entry.providerID] = entry
             }
             return collected
         }
@@ -52,14 +63,13 @@ final class ModelProviderRegistry: Sendable, ModelAuthorizing {
         var firstError: Error?
 
         for provider in providers {
-            guard let result = resultsByProvider[provider.id] else { continue }
-            switch result {
-            case .success(let models):
+            guard let entry = results[provider.id] else { continue }
+            if let models = entry.models {
                 for model in models where seen.insert(model.id).inserted {
                     combined.append(model)
                     newOwners[model.id] = provider.id
                 }
-            case .failure(let error):
+            } else if let error = entry.error {
                 if error is CancellationError { throw error }
                 if firstError == nil { firstError = error }
             }
