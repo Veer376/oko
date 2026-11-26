@@ -302,8 +302,8 @@ final class CanvasCoordinator: CanvasPresenting {
 
     var openCanvases: [OpenCanvasSummary] {
         guard hasShownCanvas, let layout = surface?.latestLayout, !layout.canvases.isEmpty else { return [] }
-        let vw = max(1.0, layout.width)
-        let vh = max(1.0, layout.height)
+        let vw = max(1.0, layout.viewportWidth ?? layout.width)
+        let vh = max(1.0, layout.viewportHeight ?? layout.height)
         return layout.canvases.map { c in
             let nx = min(1000, max(0, Int((c.x / vw * 1000.0).rounded())))
             let ny = min(1000, max(0, Int((c.y / vh * 1000.0).rounded())))

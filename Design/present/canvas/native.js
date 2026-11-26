@@ -148,6 +148,10 @@ class NativeStage extends Stage {
     if (!c) return;
     if (!c.collapsed) {
       c.savedBodyH = c.bodyH || c.savedBodyH || 48;
+      if (!c.userPos && Number.isFinite(c.x) && Number.isFinite(c.y)) {
+        // Anchor collapsed pill at its current top-left corner so expanding grows cleanly to the right and down.
+        c.userPos = { x: c.x, y: c.y };
+      }
       c.collapsed = true;
       if (c.el) c.el.classList.add('is-collapsed');
     } else {
@@ -179,6 +183,7 @@ class NativeStage extends Stage {
   moveCanvas(id, x, y) {
     const c = this.canvases.get(id);
     if (!c || !c.el) return;
+    c.el.classList.add('is-dragging');
     const w = c.el.offsetWidth || (c.w + 2);
     const h = c.el.offsetHeight || (c.collapsed ? BAR + 2 : BAR + 2 + c.bodyH);
     const cx = Math.max(PAD, Math.min(x, Math.max(PAD, this.viewportWidth - w - PAD)));
@@ -215,6 +220,8 @@ class NativeStage extends Stage {
     c.userPos = { x: cx, y: cy };
     c.x = cx;
     c.y = cy;
+    c.renderW = outerW;
+    c.renderH = outerH;
     if (!c.zIndex || c.zIndex < this.topZ) {
       c.zIndex = ++this.topZ;
       c.el.style.zIndex = String(c.zIndex);
@@ -379,6 +386,8 @@ class NativeStage extends Stage {
         const x = Math.max(PAD, Math.min(defaultX, Math.max(PAD, this.viewportWidth - w - PAD)));
         c.x = x;
         c.y = y;
+        c.renderW = w;
+        c.renderH = h;
         Object.assign(c.el.style, { left: `${c.x}px`, top: `${c.y}px` });
         c.body.style.height = c.collapsed ? '0px' : `${Math.max(0, h - BAR - 2)}px`;
         this.attachScrollListener(c);
@@ -388,7 +397,9 @@ class NativeStage extends Stage {
 
     for (const c of detached) {
       const innerW = c.userSize ? c.userSize.w : c.w;
-      const w = innerW + 2;
+      const titleStr = c.title || c.id || '';
+      const pillW = Math.min(240, Math.max(150, Math.round(titleStr.length * 7.6 + 88)));
+      const w = c.collapsed ? Math.min(innerW + 2, pillW) : (innerW + 2);
       const bodyH = c.bodyH || c.savedBodyH || 48;
       const targetH = c.userSize ? c.userSize.h : (BAR + 2 + bodyH);
       const h = c.collapsed ? BAR + 2 : Math.min(targetH, availH);
@@ -404,6 +415,8 @@ class NativeStage extends Stage {
       const y = Math.max(PAD, Math.min(rawY, Math.max(PAD, this.viewportHeight - h - PAD)));
       c.x = x;
       c.y = y;
+      c.renderW = w;
+      c.renderH = h;
       Object.assign(c.el.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${w}px` });
       c.body.style.height = c.collapsed ? '0px' : `${Math.max(0, h - BAR - 2)}px`;
       this.attachScrollListener(c);
@@ -487,8 +500,8 @@ class NativeStage extends Stage {
       .sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0));
 
     const canvases = ordered.map((c) => {
-      const w = c.el.offsetWidth || (c.w + 2);
-      const h = c.el.offsetHeight || (c.collapsed ? BAR + 2 : BAR + 2 + (c.bodyH || 48));
+      const w = Number.isFinite(c.renderW) ? c.renderW : (c.el.offsetWidth || (c.w + 2));
+      const h = Number.isFinite(c.renderH) ? c.renderH : (c.el.offsetHeight || (c.collapsed ? BAR + 2 : BAR + 2 + (c.bodyH || 48)));
       const parts = c.collapsed ? [] : c.parts.filter((p) => p.rect && !p.drawing)
         .map((p) => ({ id: p.args.id ?? null, kind: p.kind, ...rect(this.toStage(c, p.rect)) }));
       const ids = [];
@@ -507,7 +520,16 @@ class NativeStage extends Stage {
     const width = Math.max(this.viewportWidth, ...canvases.map((c) => c.x + c.w + PAD));
     const height = Math.max(this.viewportHeight, ...canvases.map((c) => c.y + c.h + PAD));
     const issues = [...this.issues, ...this.layoutIssues].map((i) => ({ index: i.index == null ? null : String(i.index), message: i.message }));
-    post({ type: 'layout', seq: this.seq, width: tenth(width), height: tenth(height), canvases, issues });
+    post({
+      type: 'layout',
+      seq: this.seq,
+      width: tenth(width),
+      height: tenth(height),
+      viewportWidth: tenth(this.viewportWidth),
+      viewportHeight: tenth(this.viewportHeight),
+      canvases,
+      issues,
+    });
   }
 
   /** A name's rect in page points: a part, a chart row, a line of a card, an html #id or a diagram node. */
@@ -575,7 +597,11 @@ globalThis.okoCanvas = {
 
   finishMove(id) {
     if (!stage) return;
-    if (id) stage.bringToFront(id);
+    if (id) {
+      const c = stage.canvases.get(id);
+      if (c?.el) c.el.classList.remove('is-dragging');
+      stage.bringToFront(id);
+    }
     stage.report();
   },
 

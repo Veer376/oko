@@ -275,9 +275,19 @@ export class Stage {
         const c = this.canvases.get(args.id);
         const hasModelPos = args.x !== undefined || args.y !== undefined;
         const modelPos = hasModelPos ? { x: args.x, y: args.y } : undefined;
+        const explicitW = parsed.action?.args?.some((a) => a.name === 'w') ?? false;
         if (c) {
-          Object.assign(c, { title: args.title, w: args.w, keep: args.keep, accent: args.accent || 'blue' });
-          if (modelPos) c.modelPos = modelPos;
+          Object.assign(c, { title: args.title, keep: args.keep, accent: args.accent || 'blue' });
+          if (explicitW) {
+            c.w = args.w;
+            c.userSize = null;
+          } else if (!c.userSize) {
+            c.w = args.w;
+          }
+          if (modelPos) {
+            c.modelPos = modelPos;
+            c.userPos = null;
+          }
         } else {
           this.canvases.set(args.id, { id: args.id, title: args.title, w: args.w, keep: args.keep, accent: args.accent || 'blue', modelPos, parts: [], fresh: item.fresh, index: item.index });
         }
@@ -512,6 +522,9 @@ export class Stage {
         section.style.setProperty('--oko-delay', `calc(${this.nextStagger(c.beat)} * var(--canvas-stagger))`);
       }
       const bar = el('header', 'oko-bar', section);
+      const eyesEl = el('span', 'oko-bar-eyes', bar);
+      eyesEl.setAttribute('aria-hidden', 'true');
+      eyesEl.innerHTML = '<svg viewBox="0 0 14 10" width="14" height="10"><rect class="oko-eye oko-eye-l" x="1.6" y="0.8" width="3.6" height="8.4" rx="1.8" transform="rotate(-3 3.4 5)"/><rect class="oko-eye oko-eye-r" x="8.8" y="0.8" width="3.6" height="8.4" rx="1.8" transform="rotate(3 10.6 5)"/></svg>';
       const titleEl = el('span', 'oko-canvas-title', bar);
       const controlsEl = el('span', 'oko-canvas-controls', bar);
       const body = el('div', 'oko-body', section);

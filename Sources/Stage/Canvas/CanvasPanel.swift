@@ -2,13 +2,60 @@ import AppKit
 import QuartzCore
 import WebKit
 
-/// Host content view that receives `.activeAlways` `.cursorUpdate` events even when Oko is a
-/// non-activating background panel so resize edge cursors stay visible over other apps.
-private final class CanvasHostView: NSView {
-    var onCursorUpdate: ((NSEvent) -> Void)?
+/// Transparent overlay positioned ABOVE `WKWebView` that owns hit-testing and cursor rects
+/// exclusively on canvas resize edges and corners. Returning `nil` from `hitTest` everywhere else
+/// lets all interior clicks, scrolls, and title-bar buttons pass straight to `WKWebView`, while
+/// preventing WebKit from overriding the directional resize cursor on edges—even when Oko is a
+/// non-activating background panel.
+@MainActor
+private final class CanvasResizeOverlayView: NSView {
+    struct Region {
+        let rect: NSRect
+        let edges: CanvasPanel.ResizeEdges
+    }
+
+    var cursorProvider: ((CanvasPanel.ResizeEdges) -> NSCursor)?
+    private var regions: [Region] = []
+    private var areas: [NSTrackingArea] = []
+
+    func setRegions(_ next: [Region]) {
+        regions = next
+        for area in areas { removeTrackingArea(area) }
+        areas.removeAll()
+        let opts: NSTrackingArea.Options = [.cursorUpdate, .mouseEnteredAndExited, .activeAlways]
+        for region in regions {
+            let area = NSTrackingArea(rect: region.rect, options: opts, owner: self, userInfo: ["edges": region.edges.rawValue])
+            addTrackingArea(area)
+            areas.append(area)
+        }
+        window?.invalidateCursorRects(for: self)
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let local = convert(point, from: superview)
+        return regions.contains(where: { $0.rect.contains(local) }) ? self : nil
+    }
+
+    override func resetCursorRects() {
+        guard let cursorProvider else { return }
+        for region in regions {
+            addCursorRect(region.rect, cursor: cursorProvider(region.edges))
+        }
+    }
 
     override func cursorUpdate(with event: NSEvent) {
-        onCursorUpdate?(event)
+        if let raw = event.trackingArea?.userInfo?["edges"] as? Int,
+           let cursor = cursorProvider?(CanvasPanel.ResizeEdges(rawValue: raw)) {
+            cursor.set()
+        }
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        cursorUpdate(with: event)
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        NSCursor.arrow.set()
     }
 }
 
@@ -54,10 +101,10 @@ final class CanvasPanel: NSPanel {
 
     private(set) var userTopLeft: CGPoint?
 
-    private let hostView: CanvasHostView
+    private let hostView: NSView
     private let backdropContainer: NSView
+    private let resizeOverlay: CanvasResizeOverlayView
     private var backdropByID: [String: NSVisualEffectView] = [:]
-    private var resizeTrackingAreas: [NSTrackingArea] = []
     private var backdropCornerRadius: CGFloat = 22
     private var backdropEnabled: Bool = true
 
@@ -84,8 +131,9 @@ final class CanvasPanel: NSPanel {
         self.webView = webView
         self.passThrough = passThrough
         let initialRect = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 803)
-        self.hostView = CanvasHostView(frame: NSRect(origin: .zero, size: initialRect.size))
+        self.hostView = NSView(frame: NSRect(origin: .zero, size: initialRect.size))
         self.backdropContainer = NSView(frame: NSRect(origin: .zero, size: initialRect.size))
+        self.resizeOverlay = CanvasResizeOverlayView(frame: NSRect(origin: .zero, size: initialRect.size))
         super.init(contentRect: initialRect,
                    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         isOpaque = false
@@ -102,14 +150,14 @@ final class CanvasPanel: NSPanel {
 
         hostView.autoresizingMask = [.width, .height]
         backdropContainer.autoresizingMask = [.width, .height]
+        resizeOverlay.autoresizingMask = [.width, .height]
+        resizeOverlay.cursorProvider = { Self.cursor(for: $0) }
         webView.frame = NSRect(origin: .zero, size: initialRect.size)
         webView.autoresizingMask = [.width, .height]
         hostView.addSubview(backdropContainer)
         hostView.addSubview(webView)
+        hostView.addSubview(resizeOverlay, positioned: .above, relativeTo: webView)
         contentView = hostView
-        hostView.onCursorUpdate = { [weak self] event in
-            MainActor.assumeIsolated { self?.handleCursorUpdate(event) }
-        }
 
         if passThrough == .outsideCanvases {
             ignoresMouseEvents = true
@@ -444,20 +492,24 @@ final class CanvasPanel: NSPanel {
             resetResizeCursorIfNeeded()
             return
         }
+        Self.cursor(for: edges).set()
+        showingResizeCursor = true
+    }
+
+    static func cursor(for edges: ResizeEdges) -> NSCursor {
         let horizontal = edges.contains(.left) || edges.contains(.right)
         let vertical = edges.contains(.top) || edges.contains(.bottom)
         if horizontal && vertical {
             if (edges.contains(.left) && edges.contains(.top)) || (edges.contains(.right) && edges.contains(.bottom)) {
-                NSCursor.frameResize(position: .topLeft, directions: .all).set()
+                return NSCursor.frameResize(position: .topLeft, directions: .all)
             } else {
-                NSCursor.frameResize(position: .topRight, directions: .all).set()
+                return NSCursor.frameResize(position: .topRight, directions: .all)
             }
         } else if horizontal {
-            NSCursor.resizeLeftRight.set()
+            return NSCursor.resizeLeftRight
         } else {
-            NSCursor.resizeUpDown.set()
+            return NSCursor.resizeUpDown
         }
-        showingResizeCursor = true
     }
 
     private func resetResizeCursorIfNeeded() {
@@ -466,47 +518,23 @@ final class CanvasPanel: NSPanel {
         showingResizeCursor = false
     }
 
-    private func handleCursorUpdate(_ event: NSEvent) {
-        if resizingCanvasID != nil {
-            applyResizeCursor(for: resizeEdges)
+    /// Updates the native resize overlay above `WKWebView` with each canvas's resize edges and corners.
+    private func updateResizeTrackingAreas() {
+        let h = hostView.bounds.height
+        guard h > 0, !slots.isEmpty else {
+            resizeOverlay.setRegions([])
             return
         }
-        if let raw = event.trackingArea?.userInfo?["edges"] as? Int {
-            let edges = ResizeEdges(rawValue: raw)
-            if !edges.isEmpty {
-                applyResizeCursor(for: edges)
-                return
-            }
-        }
-        let pagePt = CGPoint(x: event.locationInWindow.x, y: frame.height - event.locationInWindow.y)
-        if let hit = slots.last(where: { $0.rect.contains(pagePt) }) {
-            applyResizeCursor(for: Self.resizeEdges(for: pagePt, in: hit.rect))
-        } else {
-            resetResizeCursorIfNeeded()
-        }
-    }
-
-    /// Registers `.activeAlways` `.cursorUpdate` tracking areas for each canvas's resize edges and
-    /// corners so macOS displays directional resize cursors even while another app is active.
-    private func updateResizeTrackingAreas() {
-        for area in resizeTrackingAreas {
-            hostView.removeTrackingArea(area)
-        }
-        resizeTrackingAreas.removeAll()
-        let h = hostView.bounds.height
-        guard h > 0, !slots.isEmpty else { return }
         let edge = Self.resizeEdgeThickness
         let corner = Self.resizeCornerThickness
         let ctrlW = Self.controlsReservedWidth
         let barH = Self.titleBarHeight
-        let options: NSTrackingArea.Options = [.cursorUpdate, .activeAlways]
+        var regions: [CanvasResizeOverlayView.Region] = []
 
         func addArea(pageRect r: CGRect, edges: ResizeEdges) {
             guard r.width > 0.5, r.height > 0.5 else { return }
             let local = NSRect(x: r.minX, y: h - r.maxY, width: r.width, height: r.height)
-            let area = NSTrackingArea(rect: local, options: options, owner: hostView, userInfo: ["edges": edges.rawValue])
-            hostView.addTrackingArea(area)
-            resizeTrackingAreas.append(area)
+            regions.append(.init(rect: local, edges: edges))
         }
 
         for slot in slots {
@@ -520,6 +548,7 @@ final class CanvasPanel: NSPanel {
             addArea(pageRect: CGRect(x: r.minX, y: r.maxY - corner, width: corner, height: corner), edges: [.left, .bottom])
             addArea(pageRect: CGRect(x: r.maxX - corner, y: r.maxY - corner, width: corner, height: corner), edges: [.right, .bottom])
         }
+        resizeOverlay.setRegions(regions)
     }
 
     private func isInTitleBarDragZone(_ pagePoint: CGPoint, canvasRect: CGRect) -> Bool {
@@ -540,18 +569,30 @@ final class CanvasPanel: NSPanel {
 
     // MARK: - Per-canvas native macOS frosted glass backdrop
 
-    private func updateBackdropFrame(for slot: CanvasSlot) {
+    private func updateBackdropFrame(for slot: CanvasSlot, animated: Bool = false) {
         guard backdropEnabled, let view = backdropByID[slot.id] else { return }
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        defer { CATransaction.commit() }
         let h = hostView.bounds.height
         let r = slot.rect
         let local = NSRect(x: r.minX + 0.5, y: h - r.maxY + 0.5, width: max(0, r.width - 1), height: max(0, r.height - 1))
-        view.frame = local
-        view.layer?.cornerRadius = backdropCornerRadius
-        view.layer?.cornerCurve = .continuous
-        view.isHidden = local.width < 2 || local.height < 2
+        let radius = r.height <= 42 ? min(backdropCornerRadius, 18) : backdropCornerRadius
+        let hidden = local.width < 2 || local.height < 2
+        if animated && !hidden && !view.isHidden && view.frame.width > 2 && view.frame != local {
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = 0.24
+                ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.22, 1.0, 0.36, 1.0)
+                ctx.allowsImplicitAnimation = true
+                view.animator().frame = local
+                view.layer?.cornerRadius = radius
+            }
+        } else {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            view.frame = local
+            view.layer?.cornerRadius = radius
+            view.layer?.cornerCurve = .continuous
+            view.isHidden = hidden
+            CATransaction.commit()
+        }
     }
 
     private func updateBackdrops() {
@@ -566,8 +607,10 @@ final class CanvasPanel: NSPanel {
         }
         for slot in slots {
             let view: NSVisualEffectView
+            let isNew: Bool
             if let existing = backdropByID[slot.id] {
                 view = existing
+                isNew = false
             } else {
                 let effect = NSVisualEffectView()
                 effect.material = .popover
@@ -579,12 +622,14 @@ final class CanvasPanel: NSPanel {
                 backdropContainer.addSubview(effect)
                 backdropByID[slot.id] = effect
                 view = effect
+                isNew = true
             }
             if backdropContainer.subviews.last !== view {
                 view.removeFromSuperview()
                 backdropContainer.addSubview(view)
             }
-            updateBackdropFrame(for: slot)
+            let shouldAnimate = !isNew && draggingCanvasID == nil && resizingCanvasID == nil
+            updateBackdropFrame(for: slot, animated: shouldAnimate)
         }
     }
 }

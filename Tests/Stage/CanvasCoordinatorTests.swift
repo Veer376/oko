@@ -621,6 +621,24 @@ final class CanvasCoordinatorTests: XCTestCase {
         web.finishResize(id: "left")
         try await Task.sleep(for: .milliseconds(150))
 
+        // 2b. Calling canvas(id: "left", x: 500, y: 500) without `w:` moves the canvas to x=640, y=356 (clamped: 800-420-24)
+        //     AND preserves the user's resized width (620px outer) instead of snapping internal SVG to 420px!
+        _ = try await web.apply(#"canvas(id: "left", title: "Coffee", x: 500, y: 500, keep: true)"#, index: 10, beat: 1)
+        try await Task.sleep(for: .milliseconds(250))
+        let leftMoved = try XCTUnwrap(web.latestLayout?.canvases.first(where: { $0.id == "left" }))
+        XCTAssertEqual(leftMoved.x, 640, accuracy: 6, "Model x:500 must override previous userPos and move canvas")
+        XCTAssertEqual(leftMoved.y, 356, accuracy: 6, "Model y:500 on 420px-tall canvas must move and clamp cleanly inside viewport")
+        XCTAssertEqual(leftMoved.w, 620, accuracy: 6, "Omitting w: on update must preserve user-resized width")
+
+        // 2c. Collapsing shrinks to a compact pill anchored at top-left, expanding restores width
+        web.toggleCollapse(id: "left")
+        try await Task.sleep(for: .milliseconds(200))
+        let leftCollapsed = try XCTUnwrap(web.latestLayout?.canvases.first(where: { $0.id == "left" }))
+        XCTAssertLessThanOrEqual(leftCollapsed.w, 240, "Collapsed canvas should shrink to a compact pill")
+        XCTAssertEqual(leftCollapsed.x, leftMoved.x, accuracy: 4, "Collapsed pill should stay anchored at top-left X")
+        web.toggleCollapse(id: "left")
+        try await Task.sleep(for: .milliseconds(200))
+
         // 3. Dedicated resize edge strips exist
         let stripCount = try await web.call(#"return document.querySelectorAll('section[data-id="left"] .oko-resize-edge').length"#, [:]) as? Int ?? 0
         XCTAssertEqual(stripCount, 7, "Each canvas must have 7 resize edge/corner cursor strips")

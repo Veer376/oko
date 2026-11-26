@@ -47,8 +47,20 @@ struct CanvasLayout: Decodable, Equatable, Sendable {
     let seq: Int
     let width: Double
     let height: Double
+    let viewportWidth: Double?
+    let viewportHeight: Double?
     let canvases: [Canvas]
     let issues: [Issue]
+
+    init(seq: Int, width: Double, height: Double, viewportWidth: Double? = nil, viewportHeight: Double? = nil, canvases: [Canvas], issues: [Issue]) {
+        self.seq = seq
+        self.width = width
+        self.height = height
+        self.viewportWidth = viewportWidth
+        self.viewportHeight = viewportHeight
+        self.canvases = canvases
+        self.issues = issues
+    }
 }
 
 /// What `okoCanvas.apply` returns for one statement.
