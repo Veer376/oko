@@ -196,11 +196,13 @@ final class OpenHandlerTests: XCTestCase {
         let block = OkoBlock(body: """
             open(path: "\(report)")
             open(path: "\(report)", with: "\(chosenApp.path)")
+            open(path: "Chosen App")
             """)
         router.dispatch(.init(turnID: "turn", itemID: "answer", position: 0, stage: .finished, source: .answer, block: block), identity: identity)
-        await settle(2)
-        XCTAssertEqual(opener.opened.count, 2)
+        await settle(3)
+        XCTAssertEqual(opener.opened.count, 3)
         XCTAssertTrue(opener.opened.contains(.document(URL(fileURLWithPath: report).resolvingSymlinksInPath(), application: chosenApp)))
-        XCTAssertEqual(reported.map(\.outcome.state), [.done, .done])
+        XCTAssertTrue(opener.opened.contains(.application(chosenApp)))
+        XCTAssertEqual(reported.map(\.outcome.state), [.done, .done, .done])
     }
 }

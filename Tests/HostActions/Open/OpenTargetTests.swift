@@ -227,6 +227,42 @@ final class OpenTargetTests: XCTestCase {
         XCTAssertEqual(OpenTarget.resolve("\(link.absoluteString)\nwith: \(safari.path)"),
                        .success(.web(link, application: safari.resolvingSymlinksInPath())))
     }
+
+    func testBareAppNamesResolveInsideAllowedFoldersAndStillEnforceRules() throws {
+        let nested = try openTestApp(root, "Applications/Utilities/Activity Monitor.app", id: "oko.test.activity")
+        let terminal = try openTestApp(root, "Applications/Terminal.app", id: "com.apple.Terminal", role: "Shell")
+        _ = terminal
+
+        XCTAssertEqual(seen("Tool"), .application(real("Applications/Tool.app")))
+        XCTAssertEqual(seen("tool"), .application(real("Applications/Tool.app")))
+        XCTAssertEqual(seen("Tool.app"), .application(real("Applications/Tool.app")))
+        XCTAssertEqual(seen("Activity Monitor"), .application(nested.path))
+
+        // Symlinked app pointing outside Applications must still be refused.
+        XCTAssertEqual(seen("Sneaky"), .refused(.applicationOutsideApplications))
+        // Relative paths and non-app filenames remain refused as relativePath.
+        XCTAssertEqual(seen("Applications/Tool.app"), .refused(.relativePath))
+        XCTAssertEqual(seen("Report.pdf"), .refused(.relativePath))
+        XCTAssertEqual(seen("NoSuchApp"), .refused(.relativePath))
+
+        // Bare app names also work in `with:` while keeping document safety checks.
+        XCTAssertEqual(OpenTarget.resolve("~/Report.pdf\nwith: Tool", rules: rules),
+                       .success(.document(realURL("Report.pdf"), application: editor)))
+        XCTAssertEqual(seen("~/Report.pdf\nwith: Terminal"), .refused(.unsafeApplication))
+        XCTAssertEqual(seen("Tool\nwith: Tool"), .refused(.applicationNotSupported))
+
+        // Standard macOS apps resolve by bare name (e.g. Notes, Finder).
+        if FileManager.default.fileExists(atPath: "/System/Applications/Notes.app") {
+            guard case .success(.application(let notesURL)) = OpenTarget.resolve("Notes") else {
+                return XCTFail("Notes should resolve by bare app name")
+            }
+            XCTAssertEqual(notesURL.lastPathComponent, "Notes.app")
+        }
+        guard case .success(.application(let finderURL)) = OpenTarget.resolve("Finder") else {
+            return XCTFail("Finder should resolve by bare app name")
+        }
+        XCTAssertEqual(finderURL.lastPathComponent, "Finder.app")
+    }
 }
 
 /// A real bundle on disk so the rules read the same metadata as for installed apps.

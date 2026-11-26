@@ -82,6 +82,76 @@ struct OpenRules: Sendable {
             return url.path.hasPrefix(path.hasSuffix("/") ? path : path + "/")
         }
     }
+
+    /// Finds an installed `.app` bundle matching a bare app name (such as `"Notes"` or `"Notes.app"`)
+    /// in `individualApplications` or `applicationFolders` (including one level of subfolders such as
+    /// `Utilities`). Symlinks are returned unresolved so `OpenFile` judges their real destination.
+    func application(named name: String) -> URL? {
+        guard !name.isEmpty, !name.contains("/"), name != ".", name != ".." else { return nil }
+        let baseName = name.lowercased().hasSuffix(".app") ? String(name.dropLast(4)) : name
+        guard !baseName.isEmpty else { return nil }
+        let targetFileName = baseName + ".app"
+        let fileManager = FileManager.default
+
+        for url in individualApplications where matchesAppName(url, baseName: baseName) {
+            if isAppBundle(at: url, fileManager: fileManager) { return url }
+        }
+
+        for folder in applicationFolders {
+            let direct = folder.appendingPathComponent(targetFileName, isDirectory: true)
+            if isAppBundle(at: direct, fileManager: fileManager) { return direct }
+
+            guard let children = try? fileManager.contentsOfDirectory(
+                at: folder,
+                includingPropertiesForKeys: [.isDirectoryKey, .isPackageKey],
+                options: [.skipsHiddenFiles]
+            ) else { continue }
+
+            for child in children where matchesAppName(child, baseName: baseName) {
+                if isAppBundle(at: child, fileManager: fileManager) { return child }
+            }
+
+            for child in children where isSearchableSubfolder(child) {
+                let nested = child.appendingPathComponent(targetFileName, isDirectory: true)
+                if isAppBundle(at: nested, fileManager: fileManager) { return nested }
+                guard let subchildren = try? fileManager.contentsOfDirectory(
+                    at: child,
+                    includingPropertiesForKeys: nil,
+                    options: [.skipsHiddenFiles]
+                ) else { continue }
+                for subchild in subchildren where matchesAppName(subchild, baseName: baseName) {
+                    if isAppBundle(at: subchild, fileManager: fileManager) { return subchild }
+                }
+            }
+        }
+        return nil
+    }
+
+    private func matchesAppName(_ url: URL, baseName: String) -> Bool {
+        url.pathExtension.caseInsensitiveCompare("app") == .orderedSame &&
+            url.deletingPathExtension().lastPathComponent.caseInsensitiveCompare(baseName) == .orderedSame
+    }
+
+    private func isSearchableSubfolder(_ url: URL) -> Bool {
+        guard url.pathExtension.caseInsensitiveCompare("app") != .orderedSame else { return false }
+        let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
+        return values?.isDirectory == true && values?.isPackage != true
+    }
+
+    private func isAppBundle(at url: URL, fileManager: FileManager) -> Bool {
+        let resolved = url.standardizedFileURL.resolvingSymlinksInPath()
+        var isDirectory: ObjCBool = false
+        guard fileManager.fileExists(atPath: resolved.path, isDirectory: &isDirectory), isDirectory.boolValue else {
+            return false
+        }
+        guard let bundle = Bundle(url: resolved),
+              bundle.bundleIdentifier?.isEmpty == false,
+              let executable = bundle.executableURL,
+              fileManager.isExecutableFile(atPath: executable.path) else {
+            return false
+        }
+        return true
+    }
 }
 
 extension OpenTarget {
@@ -96,9 +166,16 @@ extension OpenTarget {
         if items.count == 1 { return resolveItem(HostActionItem.unwrapped(item), application: nil, rules: rules) }
         guard lines.count <= 2 else { return .failure(.severalItems) }
         guard lines[1].hasPrefix("with:") else { return .failure(.invalidFormat) }
-        let path = HostActionItem.unwrapped(String(lines[1].dropFirst("with:".count)).trimmingCharacters(in: .whitespaces))
-        guard path.hasPrefix("/") else { return .failure(.invalidApplication) }
-        return OpenFile.chosenApplication(at: path, rules: rules).flatMap {
+        let rawApp = HostActionItem.unwrapped(String(lines[1].dropFirst("with:".count)).trimmingCharacters(in: .whitespaces))
+        let appPath: String
+        if rawApp.hasPrefix("/") {
+            appPath = rawApp
+        } else if let found = rules.application(named: rawApp) {
+            appPath = found.path
+        } else {
+            return .failure(.invalidApplication)
+        }
+        return OpenFile.chosenApplication(at: appPath, rules: rules).flatMap {
             resolveItem(HostActionItem.unwrapped(item), application: $0, rules: rules)
         }
     }
@@ -121,6 +198,9 @@ extension OpenTarget {
             guard let url = URL(string: text), url.isFileURL, url.path.hasPrefix("/") else { return .failure(.unsupportedLink) }
             return OpenFile.resolve(url.path, application: application, rules: rules)
         case nil:
+            if let app = rules.application(named: text) {
+                return OpenFile.resolve(app.path, application: application, rules: rules)
+            }
             return .failure(.relativePath)
         default:
             return .failure(.unsupportedLink)
