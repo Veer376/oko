@@ -193,6 +193,50 @@ class NativeStage extends Stage {
     Object.assign(c.el.style, { left: `${cx}px`, top: `${cy}px` });
   }
 
+  /** Resizes a single canvas interactively from native edge/corner dragging. */
+  resizeCanvas(id, x, y, width, height) {
+    const c = this.canvases.get(id);
+    if (!c || !c.el) return;
+    const maxW = Math.max(260, this.viewportWidth - 2 * PAD);
+    const maxH = Math.max(120, this.viewportHeight - 2 * PAD);
+    const outerW = Math.max(260, Math.min(width, maxW));
+    const outerH = Math.max(120, Math.min(height, maxH));
+    const innerW = Math.max(258, outerW - 2);
+    const cx = Math.max(PAD, Math.min(x, Math.max(PAD, this.viewportWidth - outerW - PAD)));
+    const cy = Math.max(PAD, Math.min(y, Math.max(PAD, this.viewportHeight - outerH - PAD)));
+
+    if (c.collapsed) {
+      c.collapsed = false;
+      c.el.classList.remove('is-collapsed');
+    }
+    c.w = innerW;
+    c.userSize = { w: innerW, h: outerH };
+    c.userPos = { x: cx, y: cy };
+    c.x = cx;
+    c.y = cy;
+    if (!c.zIndex || c.zIndex < this.topZ) {
+      c.zIndex = ++this.topZ;
+      c.el.style.zIndex = String(c.zIndex);
+    }
+    Object.assign(c.el.style, {
+      left: `${cx}px`,
+      top: `${cy}px`,
+      width: `${outerW}px`,
+    });
+    if (c.content) c.content.style.width = `${innerW}px`;
+    if (c.draw) c.draw.setAttribute('width', innerW);
+    if (c.body) c.body.style.height = `${Math.max(0, outerH - BAR - 2)}px`;
+  }
+
+  /** Finalizes an interactive edge/corner resize, re-rendering content & SVG overlays to fit. */
+  finishResize(id) {
+    const c = this.canvases.get(id);
+    if (!c) return;
+    this.bringToFront(id);
+    this.render({ beat: this.beat, animate: false });
+    post({ type: 'interact', kind: 'resize', id });
+  }
+
   /** Sets data-canvas-style on the stage root ('paper' or 'glass-paper'; removed for default glass). */
   setStyle(style) {
     if (style === 'paper' || style === 'glass-paper') this.root.dataset.canvasStyle = style;
@@ -305,15 +349,17 @@ class NativeStage extends Stage {
     }
 
     for (const c of detached) {
-      const w = c.w + 2;
+      const innerW = c.userSize ? c.userSize.w : c.w;
+      const w = innerW + 2;
       const bodyH = c.bodyH || c.savedBodyH || 48;
-      const h = c.collapsed ? BAR + 2 : Math.min(BAR + 2 + bodyH, availH);
+      const targetH = c.userSize ? c.userSize.h : (BAR + 2 + bodyH);
+      const h = c.collapsed ? BAR + 2 : Math.min(targetH, availH);
       // Clamp rendered position inside viewport without mutating c.userPos so collapsing restores anchor.
       const x = Math.max(PAD, Math.min(c.userPos.x, Math.max(PAD, this.viewportWidth - w - PAD)));
       const y = Math.max(PAD, Math.min(c.userPos.y, Math.max(PAD, this.viewportHeight - h - PAD)));
       c.x = x;
       c.y = y;
-      Object.assign(c.el.style, { left: `${c.x}px`, top: `${c.y}px` });
+      Object.assign(c.el.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${w}px` });
       c.body.style.height = c.collapsed ? '0px' : `${Math.max(0, h - BAR - 2)}px`;
       this.attachScrollListener(c);
     }
@@ -436,6 +482,14 @@ globalThis.okoCanvas = {
     if (!stage) return;
     if (id) stage.bringToFront(id);
     stage.report();
+  },
+
+  resizeCanvas(id, x, y, width, height) {
+    stage?.resizeCanvas(id, x, y, width, height);
+  },
+
+  finishResize(id) {
+    stage?.finishResize(id);
   },
 
   bringToFront(id) {

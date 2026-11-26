@@ -526,17 +526,11 @@ export class Stage {
     const wantTitle = c.title || c.id;
     if (titleEl.textContent !== wantTitle) titleEl.textContent = wantTitle;
     section.classList.toggle('is-collapsed', !!c.collapsed);
-    section.classList.toggle('is-expanded', !!c.expanded);
-    const expGlyph = c.expanded ? '⤡' : '⤢';
-    const expTitle = c.expanded ? 'Restore size' : 'Expand canvas';
-    const expCls = c.expanded ? 'oko-expand is-expanded' : 'oko-expand';
     const minGlyph = c.collapsed ? '+' : '–';
     const minTitle = c.collapsed ? 'Uncollapse' : 'Collapse';
-    const wantControls = `${c.keep ? '<span class="oko-kept" title="Kept">●</span>' : ''}<span class="${expCls}" title="${expTitle}" role="button">${expGlyph}</span><span class="oko-minimize" title="${minTitle}" role="button">${minGlyph}</span><span class="oko-close" title="Close" role="button">×</span>`;
+    const wantControls = `${c.keep ? '<span class="oko-kept" title="Kept">●</span>' : ''}<span class="oko-minimize" title="${minTitle}" role="button">${minGlyph}</span><span class="oko-close" title="Close" role="button">×</span>`;
     if (controlsEl.innerHTML !== wantControls) {
       controlsEl.innerHTML = wantControls;
-      const expBtn = controlsEl.querySelector('.oko-expand');
-      if (expBtn) expBtn.onclick = (e) => { e.stopPropagation(); this.onCanvasExpand?.(c.id, section); };
       const minBtn = controlsEl.querySelector('.oko-minimize');
       if (minBtn) minBtn.onclick = (e) => { e.stopPropagation(); this.onCanvasMinimize?.(c.id, section); };
       const closeBtn = controlsEl.querySelector('.oko-close');
@@ -565,13 +559,13 @@ export class Stage {
       seenParts.add(partKey);
       const node = this.buildPart(c, p, cached, partKey);
       builtParts.push({ p, partKey, node, drawing: false });
-      if (!isHidden && !c.expanded && p.kind === 'diagram' && p.args.w === undefined) {
+      if (!isHidden && !c.userSize && p.kind === 'diagram' && p.args.w === undefined) {
         const vb = node.querySelector('svg')?.viewBox?.baseVal;
         if (vb && vb.width > 0) widestDiagram = Math.max(widestDiagram, vb.width);
       }
     }
     // Auto-widen canvas within bounds when a diagram's natural width exceeds the current canvas width.
-    if (!isHidden && !c.expanded && widestDiagram > 0) {
+    if (!isHidden && !c.userSize && widestDiagram > 0) {
       const neededW = Math.ceil(widestDiagram + 2 * MARGIN);
       const targetW = Math.min(neededW, this.maxAutoCanvasWidth());
       if (targetW > c.w) {

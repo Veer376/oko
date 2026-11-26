@@ -147,6 +147,12 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         panel.onCanvasMoveEnded = { [weak web] id in
             web?.finishMove(id: id)
         }
+        panel.onCanvasResized = { [weak web] id, x, y, width, height in
+            web?.resizeCanvas(id: id, x: Double(x), y: Double(y), width: Double(width), height: Double(height))
+        }
+        panel.onCanvasResizeEnded = { [weak web] id in
+            web?.finishResize(id: id)
+        }
         panel.onCanvasFocused = { [weak web] id in
             web?.bringToFront(id: id)
         }
@@ -237,6 +243,8 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         panel.onUserInteraction = nil
         panel.onCanvasMoved = nil
         panel.onCanvasMoveEnded = nil
+        panel.onCanvasResized = nil
+        panel.onCanvasResizeEnded = nil
         panel.onCanvasFocused = nil
         panel.onCanvasToggleCollapse = nil
         panel.stopFollowingPointer()

@@ -238,6 +238,44 @@ final class VoiceModelInstallerTests: XCTestCase {
         }
     }
 
+    func testSetupProgressPacerStartsAtTenGlidesToTwentyInTwoSecondsAndSmoothlyCatchesUp() {
+        var pacer = IslandSetupProgressPacer(initialFraction: 0)
+        XCTAssertEqual(pacer.displayed, 0.10, accuracy: 0.0001)
+
+        // Even if the model jumps to 30% during the first 2 seconds, glide 10% -> 20% over 2s first.
+        let dt = 1.0 / 60.0
+        for _ in 0..<60 {
+            pacer.advance(by: dt, actual: 0.30, phase: .downloading)
+        }
+        XCTAssertEqual(pacer.displayed, 0.15, accuracy: 0.005)
+
+        for _ in 0..<60 {
+            pacer.advance(by: dt, actual: 0.30, phase: .downloading)
+        }
+        XCTAssertEqual(pacer.displayed, 0.20, accuracy: 0.005)
+
+        // After 2 seconds, catch up to 30% smoothly (never snapping in one frame).
+        let beforeStep = pacer.displayed
+        pacer.advance(by: dt, actual: 0.30, phase: .downloading)
+        XCTAssertLessThan(pacer.displayed - beforeStep, 0.005, "Catch-up must glide smoothly, not snap")
+
+        for _ in 0..<120 {
+            pacer.advance(by: dt, actual: 0.30, phase: .downloading)
+        }
+        XCTAssertEqual(pacer.displayed, 0.30, accuracy: 0.005)
+
+        // Monotonicity: lower actual values never move the bar backward.
+        let peak = pacer.displayed
+        pacer.advance(by: dt, actual: 0.15, phase: .downloading)
+        XCTAssertEqual(pacer.displayed, peak, accuracy: 0.0001)
+
+        // Completion glides cleanly to 100%.
+        for _ in 0..<240 {
+            pacer.advance(by: dt, actual: 1.0, phase: .ready)
+        }
+        XCTAssertEqual(pacer.displayed, 1.0, accuracy: 0.0001)
+    }
+
 }
 
 private final class ModelProgressLog: @unchecked Sendable {

@@ -278,6 +278,18 @@ final class CanvasWebView: NSObject {
         webView.callAsyncJavaScript("okoCanvas.finishMove(id)", arguments: ["id": id], in: nil, in: world, completionHandler: nil)
     }
 
+    func resizeCanvas(id: String, x: Double, y: Double, width: Double, height: Double) {
+        webView.callAsyncJavaScript(
+            "okoCanvas.resizeCanvas(id, x, y, width, height)",
+            arguments: ["id": id, "x": x, "y": y, "width": width, "height": height],
+            in: nil, in: world, completionHandler: nil
+        )
+    }
+
+    func finishResize(id: String) {
+        webView.callAsyncJavaScript("okoCanvas.finishResize(id)", arguments: ["id": id], in: nil, in: world, completionHandler: nil)
+    }
+
     func bringToFront(id: String) {
         webView.callAsyncJavaScript("okoCanvas.bringToFront(id)", arguments: ["id": id], in: nil, in: world, completionHandler: nil)
     }

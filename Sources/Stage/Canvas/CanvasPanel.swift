@@ -29,8 +29,18 @@ final class CanvasPanel: NSPanel {
     var onUserInteraction: (() -> Void)?
     var onCanvasMoved: ((String, CGFloat, CGFloat) -> Void)?
     var onCanvasMoveEnded: ((String) -> Void)?
+    var onCanvasResized: ((String, CGFloat, CGFloat, CGFloat, CGFloat) -> Void)?
+    var onCanvasResizeEnded: ((String) -> Void)?
     var onCanvasFocused: ((String) -> Void)?
     var onCanvasToggleCollapse: ((String) -> Void)?
+
+    struct ResizeEdges: OptionSet, Equatable {
+        let rawValue: Int
+        static let left   = ResizeEdges(rawValue: 1 << 0)
+        static let right  = ResizeEdges(rawValue: 1 << 1)
+        static let top    = ResizeEdges(rawValue: 1 << 2)
+        static let bottom = ResizeEdges(rawValue: 1 << 3)
+    }
 
     private(set) var userTopLeft: CGPoint?
 
@@ -45,12 +55,19 @@ final class CanvasPanel: NSPanel {
     private var monitors: [Any] = []
 
     private var draggingCanvasID: String?
+    private var resizingCanvasID: String?
+    private var resizeEdges: ResizeEdges = []
     private var dragStartMouse: CGPoint = .zero
     private var dragStartRect: CGRect = .zero
+    private var showingResizeCursor: Bool = false
 
     private static let titleBarHeight: CGFloat = 36
-    private static let controlsReservedWidth: CGFloat = 124
+    private static let controlsReservedWidth: CGFloat = 76
     private static let edgeMargin: CGFloat = 24
+    private static let resizeEdgeThickness: CGFloat = 8
+    private static let resizeCornerThickness: CGFloat = 14
+    static let minCanvasWidth: CGFloat = 260
+    static let minCanvasHeight: CGFloat = 120
 
     init(webView: WKWebView, passThrough: PassThrough = .outsideCanvases) {
         self.webView = webView
@@ -90,6 +107,11 @@ final class CanvasPanel: NSPanel {
                         self.draggingCanvasID = nil
                         self.onCanvasMoveEnded?(dragID)
                     }
+                    if ev.type == .leftMouseUp, let resizeID = self.resizingCanvasID {
+                        self.resizingCanvasID = nil
+                        self.resizeEdges = []
+                        self.onCanvasResizeEnded?(resizeID)
+                    }
                     self.followPointer()
                 }
             }
@@ -126,11 +148,16 @@ final class CanvasPanel: NSPanel {
     func resetUserPosition() {
         userTopLeft = nil
         draggingCanvasID = nil
+        resizingCanvasID = nil
+        resizeEdges = []
     }
 
     /// Clears slots, backdrops, drag state, and restores full click-through when hiding the panel.
     func clearForHide() {
         draggingCanvasID = nil
+        resizingCanvasID = nil
+        resizeEdges = []
+        resetResizeCursorIfNeeded()
         userTopLeft = nil
         slots = []
         updateBackdrops()
@@ -170,14 +197,16 @@ final class CanvasPanel: NSPanel {
 
     /// Updates the canvases' rects (with IDs, sorted bottom-to-top by z-order) in page points.
     func setCanvasSlots(_ newSlots: [CanvasSlot]) {
-        if let dragID = draggingCanvasID {
-            if let live = slots.first(where: { $0.id == dragID }),
-               newSlots.contains(where: { $0.id == dragID }) {
-                var merged = newSlots.filter { $0.id != dragID }
+        if let activeID = draggingCanvasID ?? resizingCanvasID {
+            if let live = slots.first(where: { $0.id == activeID }),
+               newSlots.contains(where: { $0.id == activeID }) {
+                var merged = newSlots.filter { $0.id != activeID }
                 merged.append(live) // Keep actively dragged canvas frontmost with its live drag rect.
                 slots = merged
             } else {
                 draggingCanvasID = nil
+                resizingCanvasID = nil
+                resizeEdges = []
                 slots = newSlots
             }
         } else {
@@ -207,12 +236,23 @@ final class CanvasPanel: NSPanel {
     /// Sets whether the panel takes the mouse for a pointer at `location`.
     /// Never intercepts drags originating in other apps (`pressedMouseButtons != 0 && draggingCanvasID == nil`).
     func followPointer(at location: CGPoint = NSEvent.mouseLocation) {
-        guard passThrough == .outsideCanvases, draggingCanvasID == nil else { return }
+        guard passThrough == .outsideCanvases, draggingCanvasID == nil, resizingCanvasID == nil else { return }
         if NSEvent.pressedMouseButtons != 0 && ignoresMouseEvents {
             return
         }
         let over = slots.contains { screenRect(forPage: $0.rect).contains(location) }
         if ignoresMouseEvents == over { ignoresMouseEvents = !over }
+        if over {
+            let pagePt = pagePoint(forScreen: location)
+            if let hit = slots.last(where: { $0.rect.contains(pagePt) }) {
+                let edges = Self.resizeEdges(for: pagePt, in: hit.rect)
+                applyResizeCursor(for: edges)
+            } else {
+                resetResizeCursorIfNeeded()
+            }
+        } else {
+            resetResizeCursorIfNeeded()
+        }
     }
 
     // MARK: - Independent per-canvas dragging & z-order focus
@@ -226,6 +266,15 @@ final class CanvasPanel: NSPanel {
                 onUserInteraction?()
                 promoteSlotToFront(id: hit.id)
                 onCanvasFocused?(hit.id)
+                let edges = Self.resizeEdges(for: pagePt, in: hit.rect)
+                if !edges.isEmpty {
+                    resizingCanvasID = hit.id
+                    resizeEdges = edges
+                    dragStartMouse = NSEvent.mouseLocation
+                    dragStartRect = hit.rect
+                    applyResizeCursor(for: edges)
+                    return
+                }
                 if isInTitleBarDragZone(pagePt, canvasRect: hit.rect) {
                     if event.clickCount == 2 {
                         onCanvasToggleCollapse?(hit.id)
@@ -238,6 +287,22 @@ final class CanvasPanel: NSPanel {
                 }
             }
         case .leftMouseDragged:
+            if let resizeID = resizingCanvasID, let idx = slots.firstIndex(where: { $0.id == resizeID }) {
+                let currentMouse = NSEvent.mouseLocation
+                let dx = currentMouse.x - dragStartMouse.x
+                let dy = -(currentMouse.y - dragStartMouse.y)
+                let nextRect = Self.resizedRect(
+                    from: dragStartRect,
+                    edges: resizeEdges,
+                    dx: dx,
+                    dy: dy,
+                    viewportSize: frame.size
+                )
+                slots[idx].rect = nextRect
+                updateBackdropFrame(for: slots[idx])
+                onCanvasResized?(resizeID, nextRect.minX, nextRect.minY, nextRect.width, nextRect.height)
+                return
+            }
             if let dragID = draggingCanvasID, let idx = slots.firstIndex(where: { $0.id == dragID }) {
                 let currentMouse = NSEvent.mouseLocation
                 let dx = currentMouse.x - dragStartMouse.x
@@ -252,11 +317,27 @@ final class CanvasPanel: NSPanel {
                 return
             }
         case .leftMouseUp:
+            if let resizeID = resizingCanvasID {
+                resizingCanvasID = nil
+                resizeEdges = []
+                onCanvasResizeEnded?(resizeID)
+                followPointer()
+                return
+            }
             if let dragID = draggingCanvasID {
                 draggingCanvasID = nil
                 onCanvasMoveEnded?(dragID)
                 followPointer()
                 return
+            }
+        case .mouseMoved:
+            if draggingCanvasID == nil && resizingCanvasID == nil {
+                let pagePt = CGPoint(x: event.locationInWindow.x, y: frame.height - event.locationInWindow.y)
+                if let hit = slots.last(where: { $0.rect.contains(pagePt) }) {
+                    applyResizeCursor(for: Self.resizeEdges(for: pagePt, in: hit.rect))
+                } else {
+                    resetResizeCursorIfNeeded()
+                }
             }
         case .scrollWheel:
             onUserInteraction?()
@@ -264,6 +345,106 @@ final class CanvasPanel: NSPanel {
             break
         }
         super.sendEvent(event)
+    }
+
+    static func resizeEdges(for pagePoint: CGPoint, in rect: CGRect) -> ResizeEdges {
+        guard rect.contains(pagePoint) else { return [] }
+        // Keep the top-right title-bar buttons (collapse, close) easy to click without hijacking them.
+        let controlsRect = CGRect(
+            x: rect.maxX - controlsReservedWidth,
+            y: rect.minY + 4,
+            width: max(0, controlsReservedWidth - 4),
+            height: max(0, titleBarHeight - 4)
+        )
+        if controlsRect.contains(pagePoint) { return [] }
+
+        let nearLeft = (pagePoint.x - rect.minX) <= resizeEdgeThickness
+        let nearRight = (rect.maxX - pagePoint.x) <= resizeEdgeThickness
+        let nearTop = (pagePoint.y - rect.minY) <= resizeEdgeThickness
+        let nearBottom = (rect.maxY - pagePoint.y) <= resizeEdgeThickness
+
+        var edges: ResizeEdges = []
+        if nearLeft { edges.insert(.left) }
+        if nearRight { edges.insert(.right) }
+        if nearTop { edges.insert(.top) }
+        if nearBottom { edges.insert(.bottom) }
+
+        // Expand corner grab zones slightly so diagonal drags feel effortless.
+        if edges.rawValue.nonzeroBitCount == 1 {
+            if (edges.contains(.left) || edges.contains(.right)) {
+                if (pagePoint.y - rect.minY) <= resizeCornerThickness && !controlsRect.contains(pagePoint) {
+                    edges.insert(.top)
+                } else if (rect.maxY - pagePoint.y) <= resizeCornerThickness {
+                    edges.insert(.bottom)
+                }
+            } else if (edges.contains(.top) || edges.contains(.bottom)) {
+                if (pagePoint.x - rect.minX) <= resizeCornerThickness {
+                    edges.insert(.left)
+                } else if (rect.maxX - pagePoint.x) <= resizeCornerThickness && !controlsRect.contains(pagePoint) {
+                    edges.insert(.right)
+                }
+            }
+        }
+        return edges
+    }
+
+    static func resizedRect(
+        from start: CGRect,
+        edges: ResizeEdges,
+        dx: CGFloat,
+        dy: CGFloat,
+        viewportSize: CGSize
+    ) -> CGRect {
+        var minX = start.minX
+        var maxX = start.maxX
+        var minY = start.minY
+        var maxY = start.maxY
+
+        let clampMinX = edgeMargin
+        let clampMaxX = max(edgeMargin + minCanvasWidth, viewportSize.width - edgeMargin)
+        let clampMinY = edgeMargin
+        let clampMaxY = max(edgeMargin + minCanvasHeight, viewportSize.height - edgeMargin)
+
+        if edges.contains(.left) {
+            minX = min(max(start.minX + dx, clampMinX), maxX - minCanvasWidth)
+        }
+        if edges.contains(.right) {
+            maxX = max(min(start.maxX + dx, clampMaxX), minX + minCanvasWidth)
+        }
+        if edges.contains(.top) {
+            minY = min(max(start.minY + dy, clampMinY), maxY - minCanvasHeight)
+        }
+        if edges.contains(.bottom) {
+            maxY = max(min(start.maxY + dy, clampMaxY), minY + minCanvasHeight)
+        }
+        return CGRect(x: minX, y: minY, width: max(minCanvasWidth, maxX - minX), height: max(minCanvasHeight, maxY - minY))
+    }
+
+    private func applyResizeCursor(for edges: ResizeEdges) {
+        guard !edges.isEmpty else {
+            resetResizeCursorIfNeeded()
+            return
+        }
+        let horizontal = edges.contains(.left) || edges.contains(.right)
+        let vertical = edges.contains(.top) || edges.contains(.bottom)
+        if horizontal && vertical {
+            if (edges.contains(.left) && edges.contains(.top)) || (edges.contains(.right) && edges.contains(.bottom)) {
+                NSCursor.frameResize(position: .topLeft, directions: .all).set()
+            } else {
+                NSCursor.frameResize(position: .topRight, directions: .all).set()
+            }
+        } else if horizontal {
+            NSCursor.resizeLeftRight.set()
+        } else {
+            NSCursor.resizeUpDown.set()
+        }
+        showingResizeCursor = true
+    }
+
+    private func resetResizeCursorIfNeeded() {
+        guard showingResizeCursor else { return }
+        NSCursor.arrow.set()
+        showingResizeCursor = false
     }
 
     private func isInTitleBarDragZone(_ pagePoint: CGPoint, canvasRect: CGRect) -> Bool {
