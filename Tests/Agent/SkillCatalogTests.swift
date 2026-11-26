@@ -86,6 +86,7 @@ final class SkillCatalogTests: XCTestCase {
         let linkedFile = try write(external, "file-skill/SKILL.md", body("linked-file"))
         _ = try write(external, "dir-skill/SKILL.md", body("linked-dir"))
         try FileManager.default.createDirectory(at: root.appendingPathComponent("file-link"), withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("file-link/references"), withDestinationURL: external)
         try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("file-link/SKILL.md"), withDestinationURL: linkedFile)
         try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("dir-link"), withDestinationURL: external.appendingPathComponent("dir-skill"))
         let snapshot = try await SkillCatalog(roots: [.init(url: root, scope: "user")], includeProjectRoots: false).snapshot(workspace: root)

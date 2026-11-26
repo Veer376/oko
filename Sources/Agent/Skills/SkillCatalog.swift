@@ -112,7 +112,10 @@ struct SkillCatalog: Sendable {
                 visited += 1
                 guard visited <= 4096, result.entries.count + result.unavailable.count < 256, bytes < 4_000_000 else { break }
                 if walk.level > 4 || [".git", "node_modules", "scripts", "references", "assets"].contains(entryURL.lastPathComponent) {
-                    walk.skipDescendants(); continue
+                    if (walk.fileAttributes?[.type] as? FileAttributeType) == .typeDirectory {
+                        walk.skipDescendants()
+                    }
+                    continue
                 }
                 let file: URL
                 if entryURL.lastPathComponent == "SKILL.md" {
