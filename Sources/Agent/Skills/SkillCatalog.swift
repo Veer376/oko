@@ -102,24 +102,37 @@ struct SkillCatalog: Sendable {
         var result = Snapshot(), seen = Set<String>(), bytes = 0
         for root in roots {
             let base = root.url.standardizedFileURL.resolvingSymlinksInPath()
+            let followSymlinks = root.scope == "user"
             // Relative entries avoid Foundation expanding /var to /private/var only on enumerated URLs.
             guard let walk = FileManager.default.enumerator(atPath: base.path) else { continue }
             var visited = 0
             for case let relative as String in walk {
                 try Task.checkCancellation()
-                let file = base.appendingPathComponent(relative)
+                let entryURL = base.appendingPathComponent(relative)
                 visited += 1
                 guard visited <= 4096, result.entries.count + result.unavailable.count < 256, bytes < 4_000_000 else { break }
-                if walk.level > 4 || [".git", "node_modules", "scripts", "references", "assets"].contains(file.lastPathComponent) {
+                if walk.level > 4 || [".git", "node_modules", "scripts", "references", "assets"].contains(entryURL.lastPathComponent) {
                     walk.skipDescendants(); continue
                 }
-                guard file.lastPathComponent == "SKILL.md", seen.insert(file.path).inserted else { continue }
+                let file: URL
+                if entryURL.lastPathComponent == "SKILL.md" {
+                    file = entryURL
+                } else if followSymlinks,
+                          let attrs = try? FileManager.default.attributesOfItem(atPath: entryURL.path),
+                          attrs[.type] as? FileAttributeType == .typeSymbolicLink {
+                    let candidate = entryURL.appendingPathComponent("SKILL.md")
+                    guard FileManager.default.fileExists(atPath: candidate.path) else { continue }
+                    file = candidate
+                } else {
+                    continue
+                }
+                guard seen.insert(file.path).inserted else { continue }
                 do {
-                    let body = try Self.read(file, under: base, limit: 128_000)
+                    let body = try Self.read(file, under: base, limit: 128_000, followSymlinks: followSymlinks)
                     let metadata = try SkillMetadata.header(body)
                     let yaml = file.deletingLastPathComponent().appendingPathComponent("agents/openai.yaml")
                     let implicit = FileManager.default.fileExists(atPath: yaml.path)
-                        ? try SkillMetadata.implicitInvocation(Self.read(yaml, under: base, limit: 32_000)) : true
+                        ? try SkillMetadata.implicitInvocation(Self.read(yaml, under: base, limit: 32_000, followSymlinks: followSymlinks)) : true
                     let skill = AgentSkill(name: metadata.name, path: file.path, description: metadata.description,
                                            scope: root.scope, enabled: !disabled.contains(file.path))
                     if skill.enabled {
@@ -137,20 +150,30 @@ struct SkillCatalog: Sendable {
         return result
     }
 
-    /// Pin each directory while opening a bounded regular file. No descendant symlink may escape a configured root.
-    private static func read(_ url: URL, under root: URL, limit: Int) throws -> String {
+    /// Reads a bounded regular file. User-scoped roots may follow symlinks (for linked local skills);
+    /// repository and bundled roots pin each directory with `O_NOFOLLOW` so symlinks cannot escape.
+    private static func read(_ url: URL, under root: URL, limit: Int, followSymlinks: Bool) throws -> String {
         guard url.path.hasPrefix(root.path + "/") else { throw SkillMetadata.Invalid() }
-        let parts = url.path.dropFirst(root.path.count + 1).split(separator: "/").map(String.init)
-        var fd = open(root.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
-        guard fd >= 0 else { throw SkillMetadata.Invalid() }
-        defer { close(fd) }
-        for (index, part) in parts.enumerated() {
-            guard part != ".", part != ".." else { throw SkillMetadata.Invalid() }
-            let flags = O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK | (index == parts.count - 1 ? 0 : O_DIRECTORY)
-            let child = openat(fd, part, flags)
-            guard child >= 0 else { throw SkillMetadata.Invalid() }
-            close(fd); fd = child
+        let fd: Int32
+        if followSymlinks {
+            let resolved = url.standardizedFileURL.resolvingSymlinksInPath()
+            fd = open(resolved.path, O_RDONLY | O_CLOEXEC | O_NONBLOCK)
+            guard fd >= 0 else { throw SkillMetadata.Invalid() }
+        } else {
+            let parts = url.path.dropFirst(root.path.count + 1).split(separator: "/").map(String.init)
+            var current = open(root.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+            guard current >= 0 else { throw SkillMetadata.Invalid() }
+            for (index, part) in parts.enumerated() {
+                guard part != ".", part != ".." else { close(current); throw SkillMetadata.Invalid() }
+                let flags = O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK | (index == parts.count - 1 ? 0 : O_DIRECTORY)
+                let child = openat(current, part, flags)
+                close(current)
+                guard child >= 0 else { throw SkillMetadata.Invalid() }
+                current = child
+            }
+            fd = current
         }
+        defer { close(fd) }
         var info = stat()
         guard fstat(fd, &info) == 0, info.st_mode & S_IFMT == S_IFREG, info.st_size <= limit else { throw SkillMetadata.Invalid() }
         let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: false)

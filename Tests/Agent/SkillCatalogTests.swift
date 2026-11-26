@@ -69,16 +69,28 @@ final class SkillCatalogTests: XCTestCase {
         XCTAssertThrowsError(try SkillMetadata.implicitInvocation("policy:\n  nested:\n    allow_implicit_invocation: false"))
     }
 
-    func testSymlinkAndOversizedInstructionsCannotEnterTheCatalog() async throws {
+    func testRepoSymlinksAndOversizedInstructionsCannotEnterTheCatalog() async throws {
         let root = try folder(), outside = try folder()
         let secret = try write(outside, "SKILL.md", body("outside"))
         try FileManager.default.createDirectory(at: root.appendingPathComponent("link"), withIntermediateDirectories: true)
         try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("link/SKILL.md"), withDestinationURL: secret)
         try write(root, "large/SKILL.md", body("large", String(repeating: "x", count: 128_001)))
-        let snapshot = try await SkillCatalog(roots: [.init(url: root, scope: "user")], includeProjectRoots: false).snapshot(workspace: root)
+        let snapshot = try await SkillCatalog(roots: [.init(url: root, scope: "repo")], includeProjectRoots: false).snapshot(workspace: root)
         XCTAssertTrue(snapshot.entries.isEmpty)
         XCTAssertEqual(snapshot.unavailable.count, 2)
         XCTAssertFalse(snapshot.prompt.contains("outside"))
+    }
+
+    func testUserSymlinkedSkillFileAndFolderEnterTheCatalog() async throws {
+        let root = try folder(), external = try folder()
+        let linkedFile = try write(external, "file-skill/SKILL.md", body("linked-file"))
+        _ = try write(external, "dir-skill/SKILL.md", body("linked-dir"))
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("file-link"), withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("file-link/SKILL.md"), withDestinationURL: linkedFile)
+        try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("dir-link"), withDestinationURL: external.appendingPathComponent("dir-skill"))
+        let snapshot = try await SkillCatalog(roots: [.init(url: root, scope: "user")], includeProjectRoots: false).snapshot(workspace: root)
+        XCTAssertEqual(Set(snapshot.entries.map(\.skill.name)), ["linked-file", "linked-dir"])
+        XCTAssertTrue(snapshot.unavailable.isEmpty)
     }
 
     func testExplicitInstructionsAreFrozenForContinuationsAndImplicitSkillUsesTheRealShell() async throws {
