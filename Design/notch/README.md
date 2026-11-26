@@ -37,4 +37,12 @@ Open [Attachments](./?scene=context#product) to try the shared attachment row. E
 
 Native `ConversationDraftAttachments` reads the existing `ComposerModel` in both surfaces. `ConversationAttachmentPill` supplies the separate preview/remove targets; notch clicks open the existing panel preview. Background context is excluded from the row. Removing an explicit attachment does not alter automatic context capture or its settings. Submitted attachments cannot be retracted. The voice shortcut keeps its existing submission flow. Source and fixture checks are separate from signed-app acceptance.
 
+## Listening glow
+
+Open [`/notch/listening-glow.html`](listening-glow.html) to compare four ways light can spill out from under the notch while the microphone captures: Bloom (a soft pool), Horizon (a lit lower edge), Cast (the listening bars thrown down as beams) and Frost (a frosted glass ledge). Each runs at true size on a dark and a light desktop crop, driven by one clock: rest, mic opening, listening, sending. The voice is the synthetic phrase from the [listening bars study](../icons/listen/), so the shoulder bars, the eyes and the light move together.
+
+`listening-glow.js` owns the turn, the meter, presence springs and the per-screen palettes; it writes shared values (`--p`, `--lv`, `--b`, and per-beam `--p0…3`, `--l0…3`) on the grid each frame. `listening-glow.css` turns them into each option's shape. Controls cover Loop or Hold to talk (letting go before the mic opens never shows light), Talking, Silent and Loud input, Citrus Tide, Ink and Aurora colour, slow motion, and Reduce Motion.
+
+Bloom is the chosen option. Its source sits behind the shell's lower edge, so the light hangs under the notch; beside the notch it rises from nothing at the top of the screen to full at the shell's bottom, so the top corners never show an edge. `BloomGlowCanvas` in `Packages/Island/Sources/IslandUI/Notch/IslandListeningGlow.swift` ports this shape and its numbers; change them here first.
+
 Open `/notch/glass.html` to compare surface materials over sample windows. See the [native notch contract](../../docs/ui/NOTCH_PANEL.md) for production behavior.

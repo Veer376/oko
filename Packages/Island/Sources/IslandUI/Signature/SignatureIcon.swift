@@ -20,7 +20,7 @@ public struct SignatureIcon: View {
     public enum Name: String, CaseIterable {
         case thinking, terminal, search, pointer, file, tool, skill, scrollDown, mic, speak, mute, pause, stop
         case copy, compose, send, plus, history, lock, question, folder, window, image, screenshot, settings, hide, check, chevron, close
-        case penStroke, waitCursor, waitMatched, typeText, insertCaret, keycap, copyDone
+        case penStroke, waitCursor, waitMatched, typeText, insertCaret, keycap, copyDone, canvas
 
         public init(toolSymbol: String) {
             switch toolSymbol {
@@ -37,6 +37,7 @@ public struct SignatureIcon: View {
             case "arrow.down.to.line", "arrow.down": self = .insertCaret
             case "command": self = .keycap
             case "doc.on.clipboard": self = .copyDone
+            case "rectangle.3.group", "canvas": self = .canvas
             default: self = .tool
             }
         }
@@ -52,6 +53,7 @@ public struct SignatureIcon: View {
             case "pencil.tip", "scribble", "sparkles": return .penStroke
             case "wait.cursor": return .waitCursor
             case "wait.matched": return .waitMatched
+            case "rectangle.3.group", "canvas": return .canvas
             default: return nil
             }
         }
@@ -110,6 +112,8 @@ public struct SignatureIcon: View {
             SignatureInsertIcon(live: live, size: size)
         case .keycap:
             SignatureKeycapIcon(live: live, engaged: isEngaged, size: size)
+        case .canvas:
+            SignatureCanvasIcon(live: live, engaged: isEngaged, size: size)
         default:
             TimelineView(.animation(minimumInterval: 1 / 30, paused: !live || reduced)) { context in
                 let time = live && !reduced ? max(0, context.date.timeIntervalSince(start)) : 0
@@ -150,6 +154,8 @@ public struct SignatureIcon: View {
             SignatureInsertIcon.frame(time: time, live: live, reduced: reduced, size: size)
         case .keycap:
             SignatureKeycapIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced, size: size)
+        case .canvas:
+            SignatureCanvasIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced, size: size)
         default:
             ZStack {
                 ForEach(Array(artwork(name).enumerated()), id: \.offset) { index, part in
@@ -221,7 +227,7 @@ public struct SignatureIcon: View {
         case .image: p.y = -1.2
         case .hide: p.x = 1.5
         case .settings: p.x = index == 1 ? -3.2 : 3.2
-        case .thinking, .search, .pointer, .file, .tool, .skill, .scrollDown, .copy, .copyDone, .send, .check, .chevron, .close, .screenshot, .penStroke, .waitCursor, .waitMatched, .typeText, .insertCaret, .keycap: break
+        case .thinking, .search, .pointer, .file, .tool, .skill, .scrollDown, .copy, .copyDone, .send, .check, .chevron, .close, .screenshot, .penStroke, .waitCursor, .waitMatched, .typeText, .insertCaret, .keycap, .canvas: break
         }
         return p
     }

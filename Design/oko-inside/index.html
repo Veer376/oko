@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Inside the Notch — Live Loop Simulation — Oko Design</title>
+  <link rel="icon" href="../brand/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../signature.css">
+  <link rel="stylesheet" href="../study.css">
+  <link rel="stylesheet" href="inside.css">
+</head>
+<body>
+  <nav class="study-nav" aria-label="Design studies">
+    <a class="study-nav__home" href="../">Oko / Design</a>
+    <div>
+      <a href="../icons/">Icons</a>
+      <a href="../eyes/">Eyes</a>
+      <a href="../notch/">Notch &amp; panel</a>
+      <a href="../oko-contract/">Oko contract</a>
+      <a href="./" aria-current="page">Inside the notch</a>
+    </div>
+  </nav>
+
+  <main class="study-main">
+    <header>
+      <p class="eyebrow">Design / oko-inside · Continuous Live Simulation</p>
+      <h1>Inside the Expanded Notch — Complete Live Play</h1>
+      <p class="study-lede">
+        Stripped down to what actually ships—no over-engineering. Watch the entire turn play on a continuous loop: <strong>Working Block 1</strong> → <strong>Prose</strong> → <strong>Working Block 2</strong> (coalesced Canvas, Key/Type, multi-gesture random Sketch, canonical Wait) → <strong>Right-Justified User Echo</strong> + <strong>Auto-Collapse</strong> + <strong>Kept Canvas Focus</strong>.
+      </p>
+    </header>
+
+    <section class="stage-wrap">
+      <div class="desktop-canvas" id="desktop-canvas">
+        <div class="expanded-notch">
+          <div class="notch-header">
+            <div class="notch-eyes" id="sim-eyes"><span class="notch-eye"></span><span class="notch-eye"></span></div>
+            <div class="notch-camera"></div>
+            <div class="notch-wing" id="sim-wing"></div>
+          </div>
+          <div class="notch-reader" id="sim-reader"></div>
+          <div class="notch-composer"><span>Ask Oko…</span><span class="kbd">⌥ Space</span></div>
+        </div>
+
+        <div class="player-bar">
+          <div class="player-top">
+            <span class="beat-caption" id="beat-caption">1 / 8 · Working Block 1</span>
+            <button type="button" class="play-btn" id="btn-play">Pause</button>
+          </div>
+          <div class="beat-track" aria-label="Jump to beat">
+            <button class="beat-pip" type="button" title="1. Working Block 1"></button>
+            <button class="beat-pip" type="button" title="2. Prose streams"></button>
+            <button class="beat-pip" type="button" title="3. Presenting Canvas"></button>
+            <button class="beat-pip" type="button" title="4. Key + Type"></button>
+            <button class="beat-pip" type="button" title="5. Random Sketch"></button>
+            <button class="beat-pip" type="button" title="6. Waiting for click"></button>
+            <button class="beat-pip" type="button" title="7. User Echo + Collapse"></button>
+            <button class="beat-pip" type="button" title="8. Kept Canvas Focus"></button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="plan-panel">
+        <h2>What We're Actually Shipping (5 Simple Rules)</h2>
+        <ul class="plan-list">
+          <li><strong>1. Dual collapsible working blocks.</strong> Reuse native <code>IslandActivityRow</code> above prose (research) and below prose (<code>oko</code> actions). No raw code ever shown.</li>
+          <li><strong>2. One row per canvas.</strong> Coalesce <code>canvas</code> + <code>card</code>/<code>chart</code>/<code>diagram</code>/<code>html</code>/<code>image</code>/<code>add</code> into one calm step. If <code>keep: true</code>, leave one quiet <code>Focus</code> pill below.</li>
+          <li><strong>3. Random multi-gesture sketch + existing icons.</strong> All screen marks use our live multi-gesture <code>SignaturePenStrokeIcon</code>; desktop actions reuse our existing bespoke icons; <code>wait_for</code> reuses our canonical <code>arrow.js</code> wait icon.</li>
+          <li><strong>4. Animate strictly the active step.</strong> The moment a step finishes, its icon freezes static and dims. On completion, the block collapses cleanly (only failures stay open).</li>
+          <li><strong>5. Right-justified User Action Echo.</strong> When you click or press a key to satisfy <code>wait_for</code>, it lands right-justified as a crisp Glass Etched Pill with the canonical cursor.</li>
+        </ul>
+
+        <div class="ctrl-row">
+          <span class="ctrl-label">Pick Presenting / Canvas Icon (live in Beat 3)</span>
+          <div class="loupe-row">
+            <button type="button" class="icon-pick" data-cicon="aperture">
+              <svg width="26" height="26" viewBox="0 0 16 16" fill="none">
+                <g class="ap-corners" stroke="#F4F3EE" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.2 5.2 V3.2 Q2.2 2.2 3.2 2.2 H5.2"/><path d="M10.8 2.2 H12.8 Q13.8 2.2 13.8 3.2 V5.2"/>
+                  <path d="M13.8 10.8 V12.8 Q13.8 13.8 12.8 13.8 H10.8"/><path d="M5.2 13.8 H3.2 Q2.2 13.8 2.2 12.8 V10.8"/>
+                </g>
+                <rect class="ap-core" x="5.0" y="5.0" width="6.0" height="6.0" rx="1.6" fill="#6CC4FF"/>
+              </svg>
+              <span>Aperture</span>
+            </button>
+            <button type="button" class="icon-pick is-active" data-cicon="bento">
+              <svg width="26" height="26" viewBox="0 0 16 16" fill="none">
+                <rect class="bento-t1" x="2.2" y="2.4" width="11.6" height="4.2" rx="1.4" fill="#6CC4FF"/>
+                <rect class="bento-t2" x="2.2" y="7.8" width="6.6" height="5.8" rx="1.4" fill="#F4F3EE"/>
+                <rect class="bento-t3" x="10.0" y="7.8" width="3.8" height="5.8" rx="1.4" fill="#55E6C1"/>
+              </svg>
+              <span>Bento</span>
+            </button>
+            <button type="button" class="icon-pick" data-cicon="horizon">
+              <svg width="26" height="26" viewBox="0 0 16 16" fill="none">
+                <rect class="hor-pane" x="2.6" y="2.6" width="10.8" height="7.6" rx="2.0" stroke="#F4F3EE" stroke-width="1.45" fill="rgba(108,196,255,0.16)"/>
+                <line class="hor-beam" x1="1.8" y1="13.0" x2="14.2" y2="13.0" stroke="#6CC4FF" stroke-width="2.0" stroke-linecap="round"/>
+              </svg>
+              <span>Horizon</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-row">
+          <span class="ctrl-label">Desktop backdrop</span>
+          <div class="seg">
+            <button type="button" class="is-active" data-bg="dark">Dark</button>
+            <button type="button" data-bg="light">Light</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="loop.js"></script>
+</body>
+</html>

@@ -138,6 +138,9 @@ public final class IslandController: ObservableObject {
         guard transition.effects.contains(.hostAction(action)) else { return false }
         return onCopyDraft(messageID)
     }
+    func focusCanvas(id: String) {
+        dispatch(.interaction(.actionSelected(.focusCanvas(id: id))))
+    }
     public func start(observeDesktop: Bool = true) {
         guard !running else { return }
         running = true; native = observeDesktop; lifecycle &+= 1

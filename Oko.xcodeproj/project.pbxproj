@@ -175,6 +175,7 @@
 		86DBD3E2273681EC7CBFCDC3 /* AccountSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0ADAC12AF603799BBA272AF /* AccountSettingsView.swift */; };
 		87E54002A129A12172002529 /* OkoActionRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D05E9FE9A74F3408CE2DD87 /* OkoActionRouter.swift */; };
 		881EF5F346FE42E00A402E8B /* ConversationPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = D78EB2E2D34BB1E52BE86604 /* ConversationPresentation.swift */; };
+		8B0B11B49BE75E84286090D2 /* OkoActionPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13478B8646C762CADA65B6E2 /* OkoActionPresentationTests.swift */; };
 		8C9E71F5222307CDDCF329B2 /* IslandComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24A06879CB697DBE0B6AA42B /* IslandComposer.swift */; };
 		8CA127679E28479989D19C1A /* AgentModelSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE456B078B3728D5A92EBCFE /* AgentModelSettingsTests.swift */; };
 		8D833CC8EF2E8C22ABDD1A09 /* ChatGPTAuthorizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43B896A46F0485F85EEFEFA2 /* ChatGPTAuthorizationTests.swift */; };
@@ -291,6 +292,7 @@
 		ED668977D5A4E8909FB45B8D /* ClipboardCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10B4381A58125DD522FB1865 /* ClipboardCopy.swift */; };
 		EFAEF579DE63EA2C9505229E /* ModelAuthorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC796854946AE8629F82F06A /* ModelAuthorization.swift */; };
 		F07AFB218A170F4D79BF6DBA /* ParakeetTranscriberTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DA3821511704420257241E7 /* ParakeetTranscriberTests.swift */; };
+		F08F5DC2FACCC605541E6E72 /* OkoActionPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E69176A56E38E870C1082D5 /* OkoActionPresentation.swift */; };
 		F08F75FC96BB6829DFD2582E /* KeyComboParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C4E50E02CED6A490F0B4576 /* KeyComboParser.swift */; };
 		F39E9CAFDE5CC3AFB5056034 /* CanvasAppFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85B54FC977FF48F9AD4471FD /* CanvasAppFiles.swift */; };
 		F4A7EC3C01B988D8754F6948 /* AgentCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73281DAA516FFD18F69A9D12 /* AgentCoordinator.swift */; };
@@ -344,20 +346,20 @@
 		E1471F439B14DDA49D084EE1 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = Agent;
+			dstPath = Agent/Skills;
 			dstSubfolderSpec = 7;
 			files = (
-				2175705076352AAD71B41DAA /* prompts.md in CopyFiles */,
+				2495874908A9A899D44B34F9 /* prompts.md in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E22A490C9D2A6067FE87C149 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = Agent/Skills;
+			dstPath = Agent;
 			dstSubfolderSpec = 7;
 			files = (
-				2495874908A9A899D44B34F9 /* prompts.md in CopyFiles */,
+				2175705076352AAD71B41DAA /* prompts.md in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -393,6 +395,7 @@
 		10B4381A58125DD522FB1865 /* ClipboardCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardCopy.swift; sourceTree = "<group>"; };
 		11F82740152D590C620120BF /* SkillCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillCatalog.swift; sourceTree = "<group>"; };
 		133692E1D427F05ADC93AADD /* OkoAgentRuntimeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OkoAgentRuntimeTests.swift; sourceTree = "<group>"; };
+		13478B8646C762CADA65B6E2 /* OkoActionPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OkoActionPresentationTests.swift; sourceTree = "<group>"; };
 		13C1F73E36EE9327438EE954 /* CanvasMediaRewriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasMediaRewriter.swift; sourceTree = "<group>"; };
 		13F9CF2742750F98C179E958 /* MicrophoneTapCompatibilityTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MicrophoneTapCompatibilityTests.m; sourceTree = "<group>"; };
 		13FFFFDA4B027D918A4013CA /* KeyComboParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyComboParserTests.swift; sourceTree = "<group>"; };
@@ -504,6 +507,7 @@
 		6D609D1E540E1003BD6A78B4 /* SidePanelModelChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidePanelModelChoice.swift; sourceTree = "<group>"; };
 		6DA3821511704420257241E7 /* ParakeetTranscriberTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParakeetTranscriberTests.swift; sourceTree = "<group>"; };
 		6E5CF7917877B9FB1E2E05B3 /* HostActionLedger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostActionLedger.swift; sourceTree = "<group>"; };
+		6E69176A56E38E870C1082D5 /* OkoActionPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OkoActionPresentation.swift; sourceTree = "<group>"; };
 		6EC425892AD825043E96C6A8 /* AudioDuckingCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioDuckingCoordinator.swift; sourceTree = "<group>"; };
 		6EEFB689BFD9FFAE32E75778 /* StreamingVoiceControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingVoiceControllerTests.swift; sourceTree = "<group>"; };
 		6FE698DDFD48DA37815F1D0D /* BoundedSpeechPhrasePlannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoundedSpeechPhrasePlannerTests.swift; sourceTree = "<group>"; };
@@ -946,6 +950,7 @@
 			isa = PBXGroup;
 			children = (
 				CEE567025163B11C33729BB0 /* OkoActionParserTests.swift */,
+				13478B8646C762CADA65B6E2 /* OkoActionPresentationTests.swift */,
 				6B367A35A37011FA18514737 /* OkoBlockScannerTests.swift */,
 				C88407A2946234ADBD8FBD08 /* OkoCanvasFixtureTests.swift */,
 			);
@@ -1146,6 +1151,7 @@
 				EDD4A192880F7C4A4958810C /* HostActionOutcome.swift */,
 				234FC50EBB57E0E9C4C446B8 /* OkoActionKind.swift */,
 				F41E729AD24947935BBAD7BC /* OkoActionParser.swift */,
+				6E69176A56E38E870C1082D5 /* OkoActionPresentation.swift */,
 				4D05E9FE9A74F3408CE2DD87 /* OkoActionRouter.swift */,
 				BABDD0D2F25FC68E4A5682AD /* OkoBlockEvent.swift */,
 				1E7A1AE6291CD74FEE71A8E2 /* OkoBlockScanner.swift */,
@@ -1293,6 +1299,13 @@
 				B31FFF006960E858AC01DDBE /* TestPaths.swift */,
 			);
 			path = Support;
+			sourceTree = "<group>";
+		};
+		946DF91AA752D167269B94A4 /* Harness */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Harness;
 			sourceTree = "<group>";
 		};
 		A249A8BA1F982DEA7FE0CD0E /* Execution */ = {
@@ -1556,6 +1569,7 @@
 		EC0847BB45FA1E5C84E9B8A6 /* Benchmarks */ = {
 			isa = PBXGroup;
 			children = (
+				946DF91AA752D167269B94A4 /* Harness */,
 				5565C29447D6EF6047D8049D /* Voice */,
 			);
 			path = Benchmarks;
@@ -1989,6 +2003,7 @@
 				3C0F6E06240680D5161FD560 /* NotchOnboarding.swift in Sources */,
 				DA8F232EDE7FD1B23AD5EBB3 /* OkoActionKind.swift in Sources */,
 				50CD6851D3868F444183083D /* OkoActionParser.swift in Sources */,
+				F08F5DC2FACCC605541E6E72 /* OkoActionPresentation.swift in Sources */,
 				87E54002A129A12172002529 /* OkoActionRouter.swift in Sources */,
 				F83571CB72CDA3ED469DF1BA /* OkoAgentRuntime.swift in Sources */,
 				0164FE06A9082C6ABDEED8A3 /* OkoApp.swift in Sources */,
@@ -2120,6 +2135,7 @@
 				54E4C44A12D6154D6FCC4DBD /* NativeSpeechSmokeTests.swift in Sources */,
 				12801F0645570C7DEBBA9BD0 /* NotchOnboardingTests.swift in Sources */,
 				3FBB49C7C9371842B9B36EA0 /* OkoActionParserTests.swift in Sources */,
+				8B0B11B49BE75E84286090D2 /* OkoActionPresentationTests.swift in Sources */,
 				18BF3734225A48C26837205F /* OkoAgentRuntimeTests.swift in Sources */,
 				D0A6D28FB2D97D612D379608 /* OkoBlockScannerTests.swift in Sources */,
 				75E4D6BE35A9C954FC9BFCA3 /* OkoCanvasFixtureTests.swift in Sources */,

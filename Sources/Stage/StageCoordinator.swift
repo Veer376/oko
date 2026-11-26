@@ -11,6 +11,7 @@ import Foundation
 enum StageNotchActivity: Equatable, Sendable {
     case speaking
     case sketching
+    case presentingCanvas
     case waitingForUser(StageWaitSpec)
 }
 
@@ -42,6 +43,12 @@ final class StageCoordinator {
     var onWaitStatusChanged: (@MainActor (String?) -> Void)?
     var onNotchActivityChanged: (@MainActor (StageNotchActivity?) -> Void)?
     var onWaitMatched: (@MainActor (StageWaitSpec) -> Void)?
+    var onMarkReleased: (@MainActor (ReleasedStageMark) -> Void)?
+    var onCanvasStatementReleased: (@MainActor (ReleasedCanvasStatement) -> Void)?
+    var onWaitArmed: (@MainActor (StageWaitSpec) -> Void)?
+    var onCanvasDismissed: (@MainActor (String) -> Void)? {
+        didSet { canvasPresenter.onCanvasDismissed = onCanvasDismissed }
+    }
     var onSoundCue: (@MainActor (ShortcutSoundPlayer.Cue) -> Void)? {
         didSet { canvasPresenter.onSoundCue = onSoundCue }
     }
@@ -79,7 +86,7 @@ final class StageCoordinator {
             self?.emitReleasedMark(released)
         }
         pacer.onEmitCanvasStatement = { [weak self] statement in
-            self?.canvasPresenter.applyCanvasStatement(statement)
+            self?.emitCanvasStatement(statement)
         }
         pacer.onInterruptCanvas = { [weak self] in
             self?.canvasPresenter.interrupt()
@@ -190,6 +197,11 @@ final class StageCoordinator {
         canvasPresenter.openCanvases
     }
 
+    /// Brings a kept canvas to the front when the user clicks its Focus pill.
+    func focusCanvas(id: String) {
+        canvasPresenter.focusCanvas(id: id)
+    }
+
     /// Stops all pending stage beats, disarms any active `wait_for`, and freezes active marks out.
     func stop() {
         disarmWatcher()
@@ -197,6 +209,14 @@ final class StageCoordinator {
         staleWatch.stop()
         staleWatchStarted = false
         pacer.stop()
+    }
+
+    private func emitCanvasStatement(_ statement: ReleasedCanvasStatement) {
+        canvasPresenter.applyCanvasStatement(statement)
+        if statement.actionName != "clear" {
+            publishNotchActivity(.presentingCanvas, holdFor: 2.4)
+        }
+        onCanvasStatementReleased?(statement)
     }
 
     private func emitReleasedMark(_ released: ReleasedStageMark) {
@@ -209,6 +229,7 @@ final class StageCoordinator {
             onSoundCue?(.markLand)
         }
         publishNotchActivity(.sketching, holdFor: max(1.15, released.drawDuration + 0.65))
+        onMarkReleased?(released)
     }
 
     private func armWait(_ spec: StageWaitSpec) {
@@ -226,6 +247,7 @@ final class StageCoordinator {
         presenter.setActiveWait(spec, displaySignature: signature, inkTone: waitTone)
         onWaitStatusChanged?(spec.pillStatusText)
         publishNotchActivity(.waitingForUser(spec), holdFor: nil)
+        onWaitArmed?(spec)
         let speakResponse = speechActiveForTurn
         watcher.start(
             spec: spec,

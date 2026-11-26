@@ -11,6 +11,7 @@ struct IslandLiveActivityView: View {
     let gradientEnabled: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var displayed: IslandLiveGlyph
+    @State private var displayedSince = Date.now
 
     init(activity: IslandLiveActivity, snapshot: IslandActivitySnapshot, active: Bool = true, gradientEnabled: Bool) {
         self.activity = activity; self.snapshot = snapshot; self.active = active
@@ -48,12 +49,18 @@ struct IslandLiveActivityView: View {
             let immediate = desired.kind == .preparingMicrophone || desired.kind == .attention ||
                 desired.kind == .waitingForUser || desired.kind == .listening || desired.kind == .speaking
             if !immediate && !reduceMotion {
-                do { try await Task.sleep(for: .milliseconds(70)) } catch { return }
+                let holdOff: TimeInterval = (displayed.kind == .tool && desired.kind == .working) ? 0.70 : 0.07
+                let remainingDwell: TimeInterval = displayed.kind == .tool ? max(0, 0.45 - Date.now.timeIntervalSince(displayedSince)) : 0
+                let delayMS = Int((max(holdOff, remainingDwell) * 1000).rounded())
+                if delayMS > 0 {
+                    do { try await Task.sleep(for: .milliseconds(delayMS)) } catch { return }
+                }
             }
             guard !Task.isCancelled else { return }
             let audio = desired.kind == .preparingMicrophone || desired.kind == .listening || desired.kind == .speaking
             withAnimation(reduceMotion || !active || audio ? nil : SignatureMotion.arrive(0.22)) {
                 displayed = desired
+                displayedSince = .now
             }
         }
         .accessibilityElement(children: .ignore)

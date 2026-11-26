@@ -39,6 +39,7 @@ final class OkoActionRouter {
     private let diagnostics: DiagnosticStore?
     private var diagnosticContext: DiagnosticContext?
     var onActionDispatched: (@MainActor (OkoActionKind, OkoActionContext) -> Void)?
+    var onActionExecuted: (@MainActor (OkoActionKind, OkoAction, OkoActionContext) -> Void)?
 
     init(diagnostics: DiagnosticStore? = .shared) {
         self.diagnostics = diagnostics
@@ -131,6 +132,7 @@ final class OkoActionRouter {
         }
         if let kind = OkoActionKind(rawValue: action.name) {
             onActionDispatched?(kind, actionContext)
+            onActionExecuted?(kind, action, actionContext)
         }
         handler.run(action, context: actionContext)
     }

@@ -46,6 +46,17 @@ struct ReleasedCanvasStatement: Equatable, Sendable {
     let rawText: String
     let canvasID: String?
     let keep: Bool?
+    let title: String?
+
+    init(index: Int, beat: Int, actionName: String, rawText: String, canvasID: String?, keep: Bool?, title: String? = nil) {
+        self.index = index
+        self.beat = beat
+        self.actionName = actionName
+        self.rawText = rawText
+        self.canvasID = canvasID
+        self.keep = keep
+        self.title = title
+    }
 }
 
 /// Compact summary of one currently open canvas, included in the agent's runtime context
@@ -66,9 +77,11 @@ struct OpenCanvasSummary: Equatable, Sendable {
 protocol CanvasPresenting: AnyObject {
     var onSoundCue: ((ShortcutSoundPlayer.Cue) -> Void)? { get set }
     var openCanvases: [OpenCanvasSummary] { get }
+    var onCanvasDismissed: ((String) -> Void)? { get set }
     func applyCanvasStatement(_ statement: ReleasedCanvasStatement)
     func allowRemoteMediaURLs(from text: String)
     func setStyle(_ style: CanvasStyle)
+    func focusCanvas(id: String)
     func turnCompleted()
     func interrupt()
     func dismissAll()
@@ -77,7 +90,12 @@ protocol CanvasPresenting: AnyObject {
 extension CanvasPresenting {
     func allowRemoteMediaURLs(from text: String) {}
     var openCanvases: [OpenCanvasSummary] { [] }
+    func focusCanvas(id: String) {}
     var onSoundCue: ((ShortcutSoundPlayer.Cue) -> Void)? {
+        get { nil }
+        set {}
+    }
+    var onCanvasDismissed: ((String) -> Void)? {
         get { nil }
         set {}
     }
@@ -99,6 +117,7 @@ protocol CanvasWebSurface: AnyObject {
     func dismiss() async throws
     func showPanel()
     func hidePanel()
+    func focusCanvas(id: String)
     func placePanel(width: Double, height: Double, canvases: [CGRect], workWindow: CGRect?)
     func close()
 }
@@ -106,6 +125,7 @@ protocol CanvasWebSurface: AnyObject {
 extension CanvasWebSurface {
     func allowRemoteMediaURLs(from text: String) {}
     func dismiss() async throws { try await reset() }
+    func focusCanvas(id: String) {}
     var onCanvasDismissed: ((String) -> Void)? {
         get { nil }
         set {}
@@ -233,6 +253,11 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         panel.orderOut(nil)
     }
 
+    func focusCanvas(id: String) {
+        web.bringToFront(id: id)
+        showPanel()
+    }
+
     func placePanel(width: Double, height: Double, canvases: [CGRect], workWindow: CGRect?) {
         syncViewportIfNeeded(workWindow: workWindow)
         if let layoutCanvases = web.latestLayout?.canvases {
@@ -299,6 +324,7 @@ final class CanvasCoordinator: CanvasPresenting {
     private(set) var pinnedByUser = false
     private(set) var style: CanvasStyle
     var onSoundCue: ((ShortcutSoundPlayer.Cue) -> Void)?
+    var onCanvasDismissed: ((String) -> Void)?
 
     var openCanvases: [OpenCanvasSummary] {
         guard hasShownCanvas, let layout = surface?.latestLayout, !layout.canvases.isEmpty else { return [] }
@@ -356,6 +382,13 @@ final class CanvasCoordinator: CanvasPresenting {
         Task { @MainActor in
             try? await surface.setStyle(nextStyle)
         }
+    }
+
+    func focusCanvas(id: String) {
+        guard let surface else { return }
+        cancelFadeTimer()
+        cancelIdleTeardownTimer()
+        surface.focusCanvas(id: id)
     }
 
     func applyCanvasStatement(_ statement: ReleasedCanvasStatement) {
@@ -495,6 +528,7 @@ final class CanvasCoordinator: CanvasPresenting {
             self.openCanvasIDs.remove(id)
             self.keepCanvasIDs.remove(id)
             self.onSoundCue?(.canvasClose)
+            self.onCanvasDismissed?(id)
         }
         created.onUserInteraction = { [weak self] in
             self?.setPinned(true)

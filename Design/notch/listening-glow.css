@@ -1,0 +1,192 @@
+/* Listening glow study. The page is the lab's black; each specimen is a crop
+   of the top centre of a 1512-point display at true size, with the notch in
+   the middle. Shared motion values arrive as custom properties on the grid
+   (see listening-glow.js); colours arrive per screen. Tokens: ../signature.css. */
+@property --wing { syntax: "<length>"; inherits: true; initial-value: 0px; }
+:root { --slow: 1; }
+
+.lg { width: min(1240px, 100%); margin: 0 auto; padding: 40px 24px 80px; }
+.lg-intro { margin-bottom: 26px; }
+.lg-intro .label { text-align: left; margin-bottom: 10px; }
+.lg-intro h1 { margin: 0 0 12px; font-size: clamp(24px, 3vw, 34px); line-height: 1.2; font-weight: 500; letter-spacing: -0.035em; }
+
+/* --- the dock: the only glass on the page ------------------------------------ */
+.lg-dock { position: sticky; top: 10px; z-index: 10; display: flex; flex-wrap: wrap; align-items: end; gap: 12px 24px; padding: 12px 16px; margin-bottom: 22px;
+  border: 1px solid var(--hair); border-radius: 18px; background: rgb(14 14 15 / 0.72);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); }
+.lg-group { display: grid; gap: 6px; }
+.lg-group .label { text-align: left; }
+.lg-switch { display: flex; flex-wrap: wrap; padding: 3px; border-radius: 999px; background: var(--wash); }
+.lg-switch button, .lg-hold { font-size: 12.5px; font-weight: 500; padding: 6px 13px; border-radius: 999px; color: var(--mute); transition: background 0.2s var(--out), color 0.2s var(--out), scale 0.25s var(--spring); }
+.lg-switch button:hover, .lg-hold:hover { color: var(--ink); }
+.lg-switch button:active, .lg-hold:active { scale: 0.95; }
+.lg-switch button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+.lg-hold { align-self: end; padding: 9px 16px; background: var(--wash); color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; }
+.lg-hold[aria-pressed="true"] { background: var(--ink); color: var(--ground); scale: 0.96; }
+.lg-readout { margin-left: auto; display: flex; align-items: center; gap: 10px; align-self: center; font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+.lg-phase { min-width: 92px; text-align: right; }
+.lg-meter { width: 64px; height: 3px; border-radius: 3px; background: var(--hair); overflow: hidden; }
+.lg-meter i { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; scale: 0.02 1; }
+
+/* --- the options -------------------------------------------------------------- */
+.lg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.lg-card { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--hair); border-radius: 18px; }
+.lg-card header { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 10px; }
+.lg-key { font: 500 11px/1 var(--mono); color: var(--mute); padding: 4px 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--hair); }
+.lg-card h2 { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+.lg-card header p { grid-column: 2; margin: 0; color: var(--mute); font-size: 13px; line-height: 1.5; text-wrap: pretty; }
+.lg-screens { display: grid; gap: 10px; }
+.lg-motion { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+.lg-motion div { display: flex; gap: 8px; font-size: 12.5px; color: var(--mute); }
+.lg-motion dt { font: 500 10.5px/1.6 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+.lg-motion dd { margin: 0; }
+
+/* --- a Mac, cropped to the top centre ----------------------------------------- */
+.mac { --notch: 185px; --k: 1; --shell: calc(var(--notch) + 2 * var(--wing));
+  position: relative; isolation: isolate; height: 196px; margin: 0; overflow: hidden; border-radius: 12px; box-shadow: 0 0 0 1px var(--hair);
+  transition: --wing calc(0.42s * var(--slow)) var(--spring); }
+.mac[data-live] { --wing: 44px; }
+.mac__screen { position: absolute; top: 0; left: 50%; width: 1512px; height: 100%; margin-left: -756px; }
+.mac__wall { position: absolute; inset: 0; }
+.mac[data-theme="dark"] .mac__wall { background:
+  radial-gradient(40% 140% at 34% -10%, #3a3f8f 0%, transparent 70%), radial-gradient(34% 120% at 66% -20%, #6b2f74 0%, transparent 70%),
+  radial-gradient(30% 90% at 50% 120%, #0f5c75 0%, transparent 70%), #0b0d1d; }
+.mac[data-theme="light"] .mac__wall { background:
+  radial-gradient(40% 140% at 32% -10%, #b9d4f2 0%, transparent 72%), radial-gradient(36% 130% at 70% -20%, #f3d3bf 0%, transparent 72%), #e8edf3; }
+
+/* The menu bar: as tall as the notch, translucent over the wallpaper. */
+.mb { position: absolute; inset: 0 0 auto; height: 32px; display: flex; justify-content: space-between; align-items: center; padding: 0 14px 0 18px;
+  font: 500 13px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; letter-spacing: -0.005em;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
+.mb__menus, .mb__extras { display: flex; align-items: center; gap: 19px; }
+.mb__extras { gap: 13px; }
+.mb b { font-weight: 700; }
+.mb svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.mb svg .f { fill: currentColor; stroke: none; }
+.mb__extras span { margin-left: 5px; }
+.mac[data-theme="dark"] .mb { color: rgb(255 255 255 / 0.9); background: rgb(12 12 28 / 0.28); }
+.mac[data-theme="light"] .mb { color: rgb(0 0 0 / 0.84); background: rgb(255 255 255 / 0.42); }
+
+/* A window under the menu bar, so the light falls on real content. */
+.win { position: absolute; top: 46px; left: 236px; right: 236px; bottom: -40px; border-radius: 10px; overflow: hidden; }
+.win__bar { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; font: 600 12.5px/1 -apple-system, BlinkMacSystemFont, sans-serif; }
+.win__bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+.win__bar i:nth-child(2) { background: #febc2e; } .win__bar i:nth-child(3) { background: #28c840; margin-right: 10px; }
+.win__tab { margin-left: 18px; padding: 6px 12px; border-radius: 7px; font-weight: 500; }
+.win--code { background: #1f1f24; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 20px 50px rgb(0 0 0 / 0.5); }
+.win--code .win__bar { background: #2a2a30; color: rgb(255 255 255 / 0.82); }
+.win--code .win__tab { background: rgb(255 255 255 / 0.07); color: rgb(255 255 255 / 0.62); }
+.win--code .win__tab:first-of-type { background: rgb(255 255 255 / 0.14); color: #fff; }
+.win__code { margin: 0; padding: 12px 0 0 460px; font: 12.5px/1.7 "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; color: #a9b0bd; }
+.win__code b { font-weight: 400; color: #ff7ab2; } .win__code i { font-style: normal; color: #6cc4ff; } .win__code u { text-decoration: none; color: #e5c07b; } .win__code s { text-decoration: none; color: #a8e08f; }
+.win--doc { background: #f3f2ef; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 20px 50px rgb(0 0 0 / 0.16); }
+.win--doc .win__bar { background: #ecebe8; color: rgb(0 0 0 / 0.72); justify-content: flex-start; }
+.win__page { width: 560px; margin: 10px auto 0; padding: 26px 44px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05); color: #1d1d1a; font-family: "Iowan Old Style", Georgia, serif; }
+.win__page small { font: 500 10.5px/1.4 "Geist Mono", ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8880; }
+.win__page h4 { margin: 8px 0 10px; font-size: 26px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; }
+.win__page p { margin: 0; font-size: 15px; line-height: 1.6; }
+
+.mac figcaption { position: absolute; left: 10px; bottom: 9px; padding: 4px 7px; border-radius: 6px; font: 500 10px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; }
+.mac[data-theme="dark"] figcaption { background: rgb(0 0 0 / 0.5); color: rgb(255 255 255 / 0.7); }
+.mac[data-theme="light"] figcaption { background: rgb(255 255 255 / 0.78); color: rgb(0 0 0 / 0.55); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06); }
+
+/* --- the island: the hardware notch plus the two live shoulders ------------------ */
+.isle { position: absolute; top: 0; left: 0; right: 0; margin-inline: auto; width: var(--shell); height: 32px; display: flex; background: #000; border-radius: 0 0 10px 10px; color: var(--ink); }
+.isle::before, .isle::after { content: ""; position: absolute; top: 0; width: 7px; height: 7px; background: radial-gradient(circle at 0 100%, transparent 6.4px, #000 7px); }
+.isle::before { left: -7px; } .isle::after { right: -7px; scale: -1 1; }
+.isle__wing { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; overflow: hidden; }
+.isle__camera { flex: none; width: var(--notch); display: grid; place-items: center; }
+.camera { width: 6px; height: 6px; border-radius: 50%; background: #0d0d10; box-shadow: 0 0 0 1px #17171b; }
+.isle__mark { flex: none; width: 28px; height: 26px; margin-left: 4px; display: grid; place-items: center; }
+.isle__mark .eyes { height: 15px; width: auto; overflow: visible; }
+.isle__glyph { position: absolute; right: 10px; top: 50%; translate: 0 -50%; width: 20px; height: 20px; display: grid; place-items: center; }
+.isle__glyph > * { grid-area: 1 / 1; transition: opacity 0.15s var(--out); }
+.mac:not([data-glyph="bars"]) .sig, .mac:not([data-glyph="spin"]) .spin { opacity: 0; }
+.spin { width: 11px; height: 11px; border: 1.5px solid rgb(var(--ink-rgb) / 0.22); border-top-color: currentColor; border-radius: 50%; animation: lg-spin calc(0.8s * var(--slow)) linear infinite; }
+@keyframes lg-spin { to { rotate: 360deg; } }
+
+/* The Citrus Tide listening bars, as in ../icons/listen/. */
+.sig { --unit-x: 1px; --unit-y: 1px; --signal-ink: var(--signal-dark); --signal-shading: linear-gradient(180deg, #fff5, transparent 47%, #0004);
+  display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 18px; gap: calc(var(--bar-gap, 0) * var(--unit-x)); }
+.sig i { display: block; flex: none; width: calc(var(--bar-width) * var(--unit-x)); height: calc(var(--bar-height, 3) * var(--unit-y)); border-radius: 999px;
+  background-image: var(--signal-shading), var(--signal-ink); background-repeat: no-repeat;
+  background-position: center, calc(-1 * var(--bar-x) * var(--unit-x)) center; background-size: 100% 100%, calc(var(--signal-width) * var(--unit-x)) 100%; }
+
+/* --- the light ---------------------------------------------------------------------
+   Drawn between the screen and the island, so the notch covers its source. On a
+   dark Mac it adds light (screen); on a light Mac it can only add colour. */
+.glow { position: absolute; inset: 0; pointer-events: none; }
+.mac[data-theme="dark"] .glow:not(.glow--frost) { mix-blend-mode: screen; }
+.glow > i { position: absolute; left: 50%; translate: -50% 0; }
+
+/* A. Bloom: a pool whose source sits behind the notch's lower edge. Its reach is the voice.
+   Beside the notch it climbs from nothing at the top of the screen (a smootherstep over
+   the notch height), so the corners never show an edge. */
+.glow--bloom { --top-fade: linear-gradient(180deg, transparent 0, rgb(0 0 0 / 0.1) 8px, rgb(0 0 0 / 0.5) 16px, rgb(0 0 0 / 0.9) 24px, #000 32px);
+  -webkit-mask: var(--top-fade); mask: var(--top-fade); }
+.glow--bloom .pool { --reach: calc(128px * var(--p) * (0.5 + 0.08 * var(--b) * (1 - var(--lv)) + 0.5 * var(--lv)));
+  --pool-mask: radial-gradient(50% max(1px, var(--reach)) at 50% 20px, #000, rgb(0 0 0 / 0.5) 42%, transparent 100%);
+  top: 0; width: calc(var(--shell) * 1.65 * (0.55 + 0.45 * var(--p) + 0.12 * var(--lv))); height: calc(20px + var(--reach));
+  background: linear-gradient(90deg, var(--c0), var(--c1) 36%, var(--c2) 64%, var(--c3));
+  -webkit-mask: var(--pool-mask); mask: var(--pool-mask); filter: blur(16px);
+  opacity: calc(min(1, var(--p) * 1.6) * (0.26 + 0.2 * var(--lv))); }
+.glow--bloom .core { top: 24px; width: calc(var(--shell) * 1.02); height: 40px; transform-origin: 50% 0;
+  background: radial-gradient(50% 100% at 50% 0, var(--core), transparent 100%); filter: blur(7px);
+  scale: 1 calc(var(--p) * (0.7 + 0.5 * var(--lv))); opacity: calc(var(--p) * (0.2 + 0.32 * var(--lv))); }
+.mac[data-theme="light"] .glow--bloom .pool { opacity: calc(min(1, var(--p) * 1.6) * (0.28 + 0.2 * var(--lv)) * var(--k)); }
+.mac[data-theme="light"] .glow--bloom .core { opacity: calc(var(--p) * (0.13 + 0.2 * var(--lv)) * var(--k)); }
+
+/* B. Horizon: a lit edge under the notch, shown only at the bottom and the
+   corners so the band still joins the hardware. It opens from the camera. */
+.glow--horizon > i { clip-path: inset(-40px calc((1 - min(1, var(--p))) * 50%)); }
+.glow--horizon .rim { top: 0; width: calc(var(--shell) + 4px); height: 34px; border-radius: 0 0 12px 12px;
+  background: linear-gradient(90deg, var(--c0), var(--c1) 36%, var(--c2) 64%, var(--c3));
+  -webkit-mask: linear-gradient(to bottom, transparent 16px, #000 30px); mask: linear-gradient(to bottom, transparent 16px, #000 30px);
+  opacity: calc(min(1, var(--p)) * (0.72 + 0.28 * var(--lv))); }
+.glow--horizon .falloff { top: 31px; width: calc(var(--shell) * 1.2); height: calc(10px + 34px * var(--lv) + 4px * var(--b) * (1 - var(--lv)));
+  background: linear-gradient(90deg, var(--c0), var(--c1) 36%, var(--c2) 64%, var(--c3));
+  -webkit-mask: linear-gradient(to bottom, #000, transparent), linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); -webkit-mask-composite: source-in;
+  mask: linear-gradient(to bottom, #000, transparent), linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-composite: intersect;
+  filter: blur(5px); opacity: calc(min(1, var(--p)) * (0.42 + 0.4 * var(--lv))); }
+.mac[data-theme="light"] .glow--horizon .falloff { opacity: calc(min(1, var(--p)) * (0.5 + 0.35 * var(--lv)) * var(--k)); }
+
+/* C. Cast: the bars thrown down as four beams, each with its own colour and delay. */
+.glow--cast .beam { top: 24px; width: calc(var(--shell) * 0.44); height: 150px; left: calc(50% + var(--x) * var(--shell)); transform-origin: 50% 0;
+  background: radial-gradient(50% 100% at 50% 0, var(--c), transparent 100%); filter: blur(10px);
+  scale: calc(0.7 + 0.3 * var(--pi)) calc(var(--pi) * (0.28 + 0.07 * var(--b) * (1 - var(--li)) + 0.72 * var(--li)));
+  opacity: calc(min(1, var(--pi) * 1.5) * (0.55 + 0.35 * var(--li))); }
+.glow--cast .beam:nth-child(1) { --x: -0.33; --c: var(--c0); --pi: var(--p0); --li: var(--l0); }
+.glow--cast .beam:nth-child(2) { --x: -0.11; --c: var(--c1); --pi: var(--p1); --li: var(--l1); }
+.glow--cast .beam:nth-child(3) { --x: 0.11; --c: var(--c2); --pi: var(--p2); --li: var(--l2); }
+.glow--cast .beam:nth-child(4) { --x: 0.33; --c: var(--c3); --pi: var(--p3); --li: var(--l3); }
+.mac[data-theme="light"] .glow--cast .beam { opacity: calc(min(1, var(--pi) * 1.5) * (0.42 + 0.3 * var(--li)) * var(--k)); }
+
+/* D. Frost: a ledge of frosted glass the notch sits on. It slides out from under
+   the notch, wider and lower; the voice lowers its edge. Light gathers at the lip. */
+.glow--frost > i { top: 0; border-radius: 0 0 21px 21px;
+  width: calc(var(--shell) + 28px * min(1, var(--p)));
+  height: calc(32px + (10px + 3px * var(--b) * (1 - var(--lv)) + 15px * var(--lv)) * var(--p)); }
+.glow--frost .shade { box-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.55); opacity: min(1, var(--p)); }
+.glow--frost .pane { background: rgb(255 255 255 / 0.03); box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25) brightness(1.12); backdrop-filter: blur(10px) saturate(1.25) brightness(1.12); }
+.glow--frost .tint { background: linear-gradient(90deg, var(--c0), var(--c1) 36%, var(--c2) 64%, var(--c3));
+  -webkit-mask: linear-gradient(to bottom, transparent 30%, #000); mask: linear-gradient(to bottom, transparent 30%, #000);
+  opacity: calc(min(1, var(--p)) * (0.16 + 0.18 * var(--lv))); }
+.mac[data-theme="light"] .glow--frost .shade { box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.3), 0 0 0 0.5px rgb(0 0 0 / 0.08); }
+.mac[data-theme="light"] .glow--frost .pane { background: rgb(255 255 255 / 0.25); box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.9);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4) brightness(1.04); backdrop-filter: blur(10px) saturate(1.4) brightness(1.04); }
+.mac[data-theme="light"] .glow--frost .tint { opacity: calc(min(1, var(--p)) * (0.22 + 0.2 * var(--lv)) * var(--k)); }
+
+/* --- the rules --------------------------------------------------------------- */
+.lg-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 30px; margin-top: 44px; }
+.lg-rules h2 { grid-column: 1 / -1; margin: 0 0 4px; font-size: 15px; font-weight: 500; }
+.lg-rules h3 { margin: 0 0 6px; padding-top: 10px; border-top: 1px solid var(--hair); font-size: 13.5px; font-weight: 600; }
+.lg-rules p { margin: 0; color: var(--mute); font-size: 13px; line-height: 1.6; text-wrap: pretty; }
+
+@media (max-width: 980px) { .lg-grid { grid-template-columns: 1fr; } .lg-rules { grid-template-columns: 1fr 1fr; } .lg-dock { position: static; } }
+@media (max-width: 560px) {
+  .lg { padding: 28px 16px 56px; }
+  .lg-readout { margin-left: 0; }
+  .lg-motion, .lg-rules { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }

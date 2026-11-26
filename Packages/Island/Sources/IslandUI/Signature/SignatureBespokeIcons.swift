@@ -1220,3 +1220,112 @@ struct SignatureKeycapIcon: View {
         .frame(width: size, height: size)
     }
 }
+
+// MARK: - 14. Canvas / Presenting: Bento (3 Sculpted Tiles)
+
+public struct SignatureCanvasIcon: View {
+    let live: Bool
+    let engaged: Bool
+    var size: CGFloat = 16
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @State private var start = Date.now
+
+    public init(live: Bool = false, engaged: Bool = false, size: CGFloat = 16) {
+        self.live = live
+        self.engaged = engaged
+        self.size = size
+    }
+
+    public var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !live)) { timeline in
+            let t = live ? max(0, timeline.date.timeIntervalSince(start)) : 0
+            Self.frame(time: t, live: live, engaged: engaged, reduced: reduced, size: size)
+        }
+        .onChange(of: live) { _, playing in if playing { start = .now } }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+
+    static func frame(time t: Double, live: Bool, engaged: Bool, reduced: Bool, size: CGFloat = 16) -> some View {
+        Canvas { ctx, sz in
+            let s = min(sz.width, sz.height) / 16.0
+            ctx.scaleBy(x: s, y: s)
+
+            let period = 2.2
+            // Start composed at t = 0 so initial frames are immediately crisp, then breathe & re-compose.
+            let p = live ? ((t + 0.85).truncatingRemainder(dividingBy: period) / period) : 0.55
+
+            func easeOutBack(_ x: Double) -> Double {
+                let c = min(1.0, max(0.0, x))
+                let u = c - 1.0
+                return 1.0 + 2.35 * u * u * u + 1.35 * u * u
+            }
+
+            func tileProgress(delay: Double) -> (alpha: Double, scale: Double, dy: Double) {
+                guard live else {
+                    return (engaged ? 1.0 : 0.90, 1.0, 0.0)
+                }
+                if reduced {
+                    let breath = 0.62 + 0.38 * (0.5 + 0.5 * sin(t * 2.0 * .pi / 2.2 - delay * 4.0))
+                    return (breath, 1.0, 0.0)
+                }
+                if p < delay {
+                    return (0.42, 0.90, 0.6)
+                }
+                let enterEnd = delay + 0.24
+                if p < enterEnd {
+                    let u = (p - delay) / 0.24
+                    let e = easeOutBack(u)
+                    return (0.42 + 0.58 * min(1.0, u * 1.4), 0.90 + 0.10 * e, 0.6 * (1.0 - min(1.0, e)))
+                }
+                if p > 0.86 {
+                    let out = (p - 0.86) / 0.14
+                    return (1.0 - 0.54 * out, 1.0 - 0.06 * out, 0.0)
+                }
+                return (1.0, 1.0, 0.0)
+            }
+
+            func drawTile(rect: CGRect, radius: CGFloat, delay: Double, fillAlpha: Double, strokeAlpha: Double, shading: GraphicsContext.Shading) {
+                let st = tileProgress(delay: delay)
+                var layer = ctx
+                let cx = rect.midX, cy = rect.midY
+                layer.translateBy(x: cx, y: cy + st.dy)
+                layer.scaleBy(x: st.scale, y: st.scale)
+                layer.translateBy(x: -cx, y: -cy)
+                let path = Path(roundedRect: rect, cornerRadius: radius)
+                if fillAlpha > 0.001 {
+                    var f = layer
+                    f.opacity = fillAlpha * st.alpha
+                    f.fill(path, with: shading)
+                }
+                if strokeAlpha > 0.001 {
+                    var sk = layer
+                    sk.opacity = strokeAlpha * st.alpha
+                    sk.stroke(path, with: shading, lineWidth: 1.15)
+                }
+            }
+
+            let topRect = CGRect(x: 1.6, y: 2.0, width: 12.8, height: 4.5)
+            let leftRect = CGRect(x: 1.6, y: 8.1, width: 7.3, height: 5.9)
+            let rightRect = CGRect(x: 10.3, y: 8.1, width: 4.1, height: 5.9)
+
+            let accentShading: GraphicsContext.Shading = {
+                guard live else { return .foreground }
+                let colors = IslandGradientToken.dynamicColors(at: reduced ? 0 : t)
+                return .linearGradient(
+                    Gradient(colors: colors),
+                    startPoint: CGPoint(x: rightRect.minX, y: rightRect.minY),
+                    endPoint: CGPoint(x: rightRect.maxX, y: rightRect.maxY)
+                )
+            }()
+
+            // 1. Wide top header tile
+            drawTile(rect: topRect, radius: 1.5, delay: 0.0, fillAlpha: 0.90, strokeAlpha: 0.0, shading: .foreground)
+            // 2. Bottom-left primary card tile (soft translucent interior + crisp rim)
+            drawTile(rect: leftRect, radius: 1.5, delay: 0.12, fillAlpha: 0.24, strokeAlpha: 0.90, shading: .foreground)
+            // 3. Bottom-right metric / accent tile (dynamic gradient while live, monochrome when settled)
+            drawTile(rect: rightRect, radius: 1.5, delay: 0.24, fillAlpha: 0.96, strokeAlpha: 0.0, shading: accentShading)
+        }
+        .frame(width: size, height: size)
+    }
+}
