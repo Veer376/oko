@@ -17,19 +17,27 @@ final class AgentInstructionTests: XCTestCase {
         XCTAssertEqual(AgentPrompts.hostActions, expectedActions)
         let none = try AgentPrompts.instructions(workspace: workspace, hostActions: [])
         let listed = try AgentPrompts.instructions(workspace: workspace, hostActions: AgentPrompts.hostActions)
-        let boundary = "\n\nRuntime context (data):\n"
-        for (instructions, actions) in [(none, [String]()), (listed, expectedActions)] {
+        // Runtime facts follow the shared rules: a heading, one meaning line per sent key, then the JSON alone on the last line.
+        let boundary = "\n\nRuntime context (data): facts about this turn.\n"
+        func facts(_ instructions: String) throws -> (meanings: [String], context: JSONValue) {
             let end = try XCTUnwrap(instructions.range(of: boundary, options: .backwards))
             XCTAssertEqual(String(instructions[..<end.lowerBound]), try AgentPrompts.shared)
-            let context = try JSONDecoder().decode(JSONValue.self, from: Data(instructions[end.upperBound...].utf8))
+            let lines = instructions[end.upperBound...].split(separator: "\n").map(String.init)
+            return (Array(lines.dropLast()), try JSONDecoder().decode(JSONValue.self, from: Data(try XCTUnwrap(lines.last).utf8)))
+        }
+        for (instructions, actions) in [(none, [String]()), (listed, expectedActions)] {
+            let (meanings, context) = try facts(instructions)
+            XCTAssertEqual(meanings, ["- `workspace`: the folder commands run in", "- `host_actions`: the `oko` calls available this turn"],
+                           "Only the keys this turn sends are explained")
             XCTAssertEqual(context["workspace"].string, workspace.path)
             XCTAssertEqual(context["host_actions"].array.compactMap(\.string), actions)
             XCTAssertEqual(context["granted_resources"], .null, "Codex mode passes no grants, so none are claimed")
         }
         let projects = try ResourcePermissionResource.file(FileManager.default.temporaryDirectory, access: .write)
         let granted = try AgentPrompts.instructions(workspace: workspace, hostActions: [], granted: [projects, .network])
-        let grantedEnd = try XCTUnwrap(granted.range(of: boundary, options: .backwards))
-        let grants = try JSONDecoder().decode(JSONValue.self, from: Data(granted[grantedEnd.upperBound...].utf8))["granted_resources"]
+        let grantedFacts = try facts(granted)
+        XCTAssertTrue(grantedFacts.meanings.contains { $0.hasPrefix("- `granted_resources`: ") })
+        let grants = grantedFacts.context["granted_resources"]
         XCTAssertEqual(grants["write"].array.compactMap(\.string), [projects.path])
         XCTAssertEqual(grants["read"].array, [])
         XCTAssertEqual(grants["network"], .bool(true))
@@ -46,8 +54,10 @@ final class AgentInstructionTests: XCTestCase {
         XCTAssertTrue(listed.contains("use `insert_here` for `focusedField`"))
         XCTAssertTrue(listed.contains("`http(s)://`"), "The open contract names http links, so the agent does not refuse them")
         XCTAssertTrue(listed.contains("`open(path,with?)` (max 3/reply"))
-        XCTAssertTrue(listed.contains("opening files in Terminal/launchers—explain, omit block"))
-        XCTAssertTrue(listed.contains("prefer showing on screen over prose"))
+        XCTAssertTrue(listed.contains("With `open`, refuse programs, installers, profiles, or opening files in Terminal/launchers—explain, omit block"))
+        XCTAssertTrue(listed.contains("Say what can be taken in once, by ear"), "Speak or show alone decides between voice and screen")
+        XCTAssertFalse(listed.contains("Always prefer showing"))
+        XCTAssertTrue(listed.contains("Keep how you work private"))
         XCTAssertTrue(listed.contains("Default to 1–2 crisp sentences"))
         XCTAssertTrue(listed.contains("speech-transcription slips"))
         XCTAssertFalse(listed.contains("responseMode"))

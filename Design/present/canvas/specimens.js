@@ -1,5 +1,5 @@
-// Specimen page: every canvas function and class drawn on a made-up screen, plus the eval
-// prompt's own examples replayed at Oko's pace. Serve the repository root (evals/visual-formats/serve.py).
+// Specimen page: every canvas function and class drawn on a made-up screen, plus the worked examples of
+// the eval prompt and of the app's own prompt (Sources/Agent/prompts.md) replayed at Oko's pace. Serve the repository root (evals/visual-formats/serve.py).
 import { Stage, fontsReady } from './render.js';
 import { ready, liftableBlocks } from './markdown.js';
 import { buildTimeline, exampleAnswer } from './timeline.js';
@@ -227,50 +227,63 @@ for (const sp of SPECIMENS) {
   stages.push({ stage, frame, draw });
 }
 
-// The eval prompt's examples, replayed with Oko's pacing.
-const formatText = await fetch('/evals/visual-formats/formats/canvas.md').then((r) => (r.ok ? r.text() : '')).catch(() => '');
-// Only the worked examples, without the <!-- swap:… --> markers the assembled prompt drops.
-const examples = (formatText.split('### Examples')[1] || '').replace(/^<!-- \/?swap:[\w-]+ -->\n/gm, '');
-const blocks = okoBlocks(examples);
-const openers = [...examples.matchAll(/````\n([^\n`]+)\n\n```oko/g)].map((m) => m[1]);
-const titles = [...examples.matchAll(/^\*\*([^*]+)\*\* (.+)$/gm)].map((m) => `Prompt example: ${m[1].replace(/\.$/, '')}`);
-blocks.forEach((body, i) => {
-  const parsed = parseBlock(body);
-  if (parsed.error) { section(titles[i] || `Prompt example ${i + 1}`, `Doesn't parse: ${parsed.error.reason}`); return; }
-  const raws = splitStatements(body);
-  const answer = exampleAnswer(openers[i] || '', raws);
-  const s = section(titles[i] || `Prompt example ${i + 1}`, 'Replayed at Oko’s pace. Press play.');
-  const frame = s.querySelector('.frame');
-  const stage = new Stage(frame, { spec });
-  const bar = document.createElement('div');
-  bar.className = 'transport';
-  bar.innerHTML = '<button>Play</button><span class="caption"></span>';
-  s.insertBefore(bar, frame);
-  stage.setScreen({ src: `${SCREENS}desktop.png`, window: windowOf('desktop') }).then(() => {
-    fit(stage, frame);
-    const tl = buildTimeline(answer, { lift: liftableBlocks });
-    const at = (t) => {
-      stage.reset();
-      for (const item of tl.items) if (item.t <= t) item.kind === 'lift' ? stage.lift(item.markdown, item) : stage.apply(item.raw, { ...item, fresh: item.t > t - 0.35 });
-      stage.render({ beat: tl.beatAt(t) });
-      bar.querySelector('.caption').textContent = tl.captionAt(t)?.text || '';
-      showIssues(s.querySelector('.issues'), stage);
-    };
-    at(tl.duration);
-    bar.querySelector('button').onclick = () => {
-      const t0 = performance.now();
-      let shown = -1;
-      const tick = () => {
-        const t = (performance.now() - t0) / 1000;
-        const count = tl.items.filter((i) => i.t <= t).length;
-        if (count !== shown || Math.floor(t * 4) !== Math.floor((t - 0.016) * 4)) { shown = count; at(t); }
-        if (t < tl.duration) requestAnimationFrame(tick);
+// Worked examples replayed with Oko's pacing: the eval prompt's, then the ones the app's own prompt ships.
+const exampleSources = [
+  { url: '/evals/visual-formats/formats/canvas.md', label: 'Prompt example' },
+  { url: '/Sources/Agent/prompts.md', label: 'App prompt example', format: 'html' },
+];
+for (const source of exampleSources) {
+  const text = await fetch(source.url).then((r) => (r.ok ? r.text() : '')).catch(() => '');
+  // Only the worked examples, without the <!-- swap:… --> markers the assembled prompt drops.
+  const section0 = (text.split('### Examples')[1] || '').split(/^## /m)[0];
+  replayExamples(section0.replace(/^<!-- \/?swap:[\w-]+ -->\n/gm, ''), source);
+}
+
+/** One play-able section per ```oko block in `examples`, titled by the bold label above its fence. */
+function replayExamples(examples, { label, format }) {
+  const blocks = okoBlocks(examples);
+  const openers = [...examples.matchAll(/````\n([^\n`]+)\n\n```oko/g)].map((m) => m[1]);
+  const titles = [...examples.matchAll(/^\*\*([^*]+)\*\*.*\n````/gm)].map((m) => `${label}: ${m[1].replace(/[.:]$/, '')}`);
+  blocks.forEach((body, i) => {
+    const parsed = parseBlock(body);
+    if (parsed.error) { section(titles[i] || `${label} ${i + 1}`, `Doesn't parse: ${parsed.error.reason}`); return; }
+    const raws = splitStatements(body);
+    const answer = exampleAnswer(openers[i] || '', raws);
+    const s = section(titles[i] || `${label} ${i + 1}`, 'Replayed at Oko’s pace. Press play.');
+    const frame = s.querySelector('.frame');
+    const stage = new Stage(frame, { spec, format });
+    const bar = document.createElement('div');
+    bar.className = 'transport';
+    bar.innerHTML = '<button>Play</button><span class="caption"></span>';
+    s.insertBefore(bar, frame);
+    stage.setScreen({ src: `${SCREENS}desktop.png`, window: windowOf('desktop') }).then(() => {
+      fit(stage, frame);
+      const tl = buildTimeline(answer, { lift: liftableBlocks });
+      const at = (t) => {
+        stage.reset();
+        for (const item of tl.items) if (item.t <= t) item.kind === 'lift' ? stage.lift(item.markdown, item) : stage.apply(item.raw, { ...item, fresh: item.t > t - 0.35 });
+        stage.render({ beat: tl.beatAt(t) });
+        bar.querySelector('.caption').textContent = tl.captionAt(t)?.text || '';
+        showIssues(s.querySelector('.issues'), stage);
       };
-      tick();
-    };
-    stages.push({ stage, frame, draw: () => at(tl.duration) });
+      at(tl.duration);
+      // The page can be driven to any moment, so a still of each beat can be checked without waiting for playback.
+      s.seek = at; s.timeline = tl;
+      bar.querySelector('button').onclick = () => {
+        const t0 = performance.now();
+        let shown = -1;
+        const tick = () => {
+          const t = (performance.now() - t0) / 1000;
+          const count = tl.items.filter((i) => i.t <= t).length;
+          if (count !== shown || Math.floor(t * 4) !== Math.floor((t - 0.016) * 4)) { shown = count; at(t); }
+          if (t < tl.duration) requestAnimationFrame(tick);
+        };
+        tick();
+      };
+      stages.push({ stage, frame, draw: () => at(tl.duration) });
+    });
   });
-});
+}
 
 /** The statements of a block, one string each, using the parser's own framing. */
 function splitStatements(body) {

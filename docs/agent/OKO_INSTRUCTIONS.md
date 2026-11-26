@@ -4,9 +4,25 @@ Oko uses one response style for typed and spoken requests. [Sources/Agent/prompt
 
 [Sources/Agent/Skills/prompts.md](../../Sources/Agent/Skills/prompts.md) owns skill selection and reading guidance. The catalog contributes only generated skill metadata. Explicitly selected skill bodies travel with the user's input; implicit skill and reference reads use `exec_command` with normal resource consent.
 
+## Order of the main prompt
+
+The prompt follows the decisions the model makes, from its situation down to syntax:
+
+```
+who Oko is and where it runs
+  → What you can do        show · act on screen · run commands · search · operate an app
+  → Choose and work        lightest reliable path first; read results; report truthfully
+  → Boundaries             confirmation, untrusted content, what `open` refuses, privacy of its workings
+  → How to answer          spoken style; speak or show
+  → The `oko` language     ways to show and act, canvas rules, call reference, examples
+  → Automated wakeups      `<host_event>`
+```
+
+Each fact has one owner. Tool mechanics stay in the tool's own description, the choice between tools stays here, and detail needed only for complex canvases stays in the canvas skill. The meaning of each runtime key is sent with the runtime facts, not in this cached text. Items waiting on a missing fact are in [parked prompt items](prompts.parked.md).
+
 ## Loading and assembly
 
-`AgentPrompts` loads the two bundled Markdown files once per process, renders the opening app name and appends JSON runtime facts: the working folder and available host actions. Markdown has no frontmatter, section-replacement configuration or voice override. Empty or missing resources fail loading rather than selecting a fallback prompt. `project.yml` copies the files into separate `Agent/` and `Agent/Skills/` resource folders so their identical filenames cannot collide.
+`AgentPrompts` loads the two bundled Markdown files once per process, renders the opening app name and appends runtime facts: one line of meaning for each key the turn sends, then the JSON (working folder, available host actions, grants and open canvases). Markdown has no frontmatter, section-replacement configuration or voice override. Empty or missing resources fail loading rather than selecting a fallback prompt. `project.yml` copies the files into separate `Agent/` and `Agent/Skills/` resource folders so their identical filenames cannot collide.
 
 Both runtimes receive the same main and skills text. Native Codex receives it through `developerInstructions` on thread creation/resumption. The direct Responses harness sends it through `instructions`, followed by the skill catalog. Workspace and host-action differences are data; they do not select another behavioral prompt. Tool descriptions and argument schemas remain owned by their tools.
 

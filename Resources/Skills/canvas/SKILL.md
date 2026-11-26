@@ -1,6 +1,6 @@
 ---
 name: canvas
-description: Oko's contract for complex visuals on a canvas. Read it before writing html() for an animation (something that moves or changes step by step) or a picture you draw yourself (a curve, a shape, a mechanism, a plan). Not for cards, charts, diagrams or screen marks; those need no skill.
+description: Oko's contract for complex visuals on a canvas. Read it before a complex explanation or a design in html(): an animation (something that moves or changes step by step), a picture you draw yourself (a curve, a shape, a mechanism, a plan) or a designed layout. Not for cards, charts, diagrams, screen marks or a simple html() layout; those need no skill.
 ---
 
 # Canvas: animations and pictures

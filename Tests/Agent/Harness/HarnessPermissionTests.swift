@@ -58,7 +58,7 @@ final class HarnessPermissionTests: XCTestCase {
         let prefix = try XCTUnwrap(first["input"].array.first)
         XCTAssertEqual(prefix["role"].string, "developer")
         XCTAssertEqual(second["input"].array.first, prefix)
-        XCTAssertTrue(prefix["content"].array.first?["text"].string?.contains("insert_here(text:") == true,
+        XCTAssertTrue(prefix["content"].array.first?["text"].string?.contains("`insert_here(text,replace?:\"all\")`") == true,
                       "The insertion rule is present even without a captured field")
         XCTAssertTrue(first["instructions"].string?.hasPrefix("Runtime context (data):") == true)
         XCTAssertNotEqual(first["instructions"], second["instructions"])

@@ -28,6 +28,15 @@ enum AgentPrompts {
         try shared + "\n\n" + runtimeContext(workspace: workspace, hostActions: hostActions, granted: granted)
     }
 
+    /// What each runtime fact means to the model, in the order explained. A key is explained only in a
+    /// turn that sends it, so the meaning travels with the data rather than in the cached behavior text.
+    private static let contextKeyMeanings: [(key: String, meaning: String)] = [
+        ("workspace", "the folder commands run in"),
+        ("host_actions", "the `oko` calls available this turn"),
+        ("granted_resources", "what commands can already use beyond the workspace: paths to read, paths to read and edit, and the network"),
+        ("open_canvases", "canvases still on screen, with their place and size"),
+    ]
+
     /// Facts frozen for one harness turn, separate from the reusable behavior rules.
     static func runtimeContext(workspace: URL, hostActions: [String], granted: [ResourcePermissionResource]? = nil,
                                openCanvases: [OpenCanvasSummary] = []) throws -> String {
@@ -55,7 +64,9 @@ enum AgentPrompts {
             })
         }
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        return try "Runtime context (data):\n" + String(decoding: encoder.encode(JSONValue.object(context)), as: UTF8.self)
+        let meanings = contextKeyMeanings.filter { context[$0.key] != nil }.map { "- `\($0.key)`: \($0.meaning)\n" }.joined()
+        return try "Runtime context (data): facts about this turn.\n" + meanings
+            + String(decoding: encoder.encode(JSONValue.object(context)), as: UTF8.self)
     }
 
     // Instruction text map. If you are an AI agent must update this.
@@ -65,10 +76,14 @@ enum AgentPrompts {
     //
     //   Turn request (assembled in Agent/OkoAgentRuntime.swift):
     //     input[0], role=developer: shared + skill catalog (names/descriptions, not all bodies)
-    //     instructions: Runtime context (data):
+    //     instructions: Runtime context (data): facts about this turn.
+    //       - `workspace`: the folder commands run in
+    //       - `host_actions`: the `oko` calls available this turn
+    //       - `granted_resources`: what commands can already use beyond the workspace: ...
     //       {"granted_resources":{"network":false,"read":[],"write":["/work"]},
     //        "host_actions":["open","copy_to_clipboard",...],"workspace":"/work"}
     //
+    // One meaning line per key the turn sends, then the JSON alone on the last line.
     // The runtime adds insert_here to host_actions only with a current unprotected focused field.
     // Runtime facts are frozen through one turn's tool loop and refreshed on the next turn.
     // User words, selected skill bodies, and captured evidence remain user input, outside this text.
