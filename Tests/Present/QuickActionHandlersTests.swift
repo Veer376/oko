@@ -261,7 +261,7 @@ final class QuickActionHandlersTests: XCTestCase {
         XCTAssertTrue(injector.pressed.isEmpty, "Must not press Return when typed text did not appear")
     }
 
-    func testPressKeyAndSingleActionPerTurnCap() {
+    func testPressKeyAndTwoActionPerTurnCap() {
         let (snap, live) = makeFixture()
         let store = DisplaySnapshotStore()
         store.replace(snap)
@@ -275,11 +275,45 @@ final class QuickActionHandlersTests: XCTestCase {
         clickHandler.turnStarted(sub)
         let first = OkoAction(name: "press_key", arguments: [.init(name: "keys", value: .string("cmd+k"))])
         let second = OkoAction(name: "press_key", arguments: [.init(name: "keys", value: .string("return"))])
+        let third = OkoAction(name: "press_key", arguments: [.init(name: "keys", value: .string("escape"))])
 
         pressHandler.run(first, context: makeContext(submission: sub))
         pressHandler.run(second, context: makeContext(submission: sub))
+        pressHandler.run(third, context: makeContext(submission: sub))
 
-        XCTAssertEqual(injector.pressed.count, 1)
-        XCTAssertEqual(injector.pressed.first?.displayLabel, "⌘K")
+        XCTAssertEqual(injector.pressed.map(\.displayLabel), ["⌘K", "Return"])
+    }
+
+    func testPressKeyFollowedByTypeTextRunsInOrderWithinTwoActionCap() async {
+        let (snap, live) = makeFixture()
+        let store = DisplaySnapshotStore()
+        store.replace(snap)
+        let presenter = MockPresenter()
+        let injector = MockInjector()
+        let fieldVerifier = MockFieldVerifier()
+        fieldVerifier.sequence = [
+            FocusedFieldState(isEditable: true, value: ""),
+            FocusedFieldState(isEditable: true, value: "echo hello")
+        ]
+        let coordinator = QuickActionCoordinator(snapshots: store, presenter: presenter, injector: injector, probe: MockProbe(live: live), fieldVerifier: fieldVerifier, diagnostics: nil)
+        let clickHandler = ClickActionHandler(coordinator: coordinator)
+        let pressHandler = PressKeyActionHandler(coordinator: coordinator)
+        let typeHandler = TypeTextActionHandler(coordinator: coordinator)
+
+        let sub = AgentSubmissionIdentity(id: UUID(), origin: .composer)
+        clickHandler.turnStarted(sub)
+        let clearLine = OkoAction(name: "press_key", arguments: [.init(name: "keys", value: .string("ctrl+u"))])
+        let typeCommand = OkoAction(name: "type_text", arguments: [.init(name: "text", value: .string("echo hello"))])
+        let thirdAction = OkoAction(name: "press_key", arguments: [.init(name: "keys", value: .string("return"))])
+
+        pressHandler.run(clearLine, context: makeContext(submission: sub))
+        typeHandler.run(typeCommand, context: makeContext(submission: sub))
+        pressHandler.run(thirdAction, context: makeContext(submission: sub))
+
+        try? await Task.sleep(for: .milliseconds(300))
+
+        XCTAssertEqual(injector.pressed.map(\.displayLabel), ["⌃U"])
+        XCTAssertEqual(injector.typed.count, 1)
+        XCTAssertEqual(injector.typed.first?.text, "echo hello")
     }
 }

@@ -62,11 +62,13 @@ final class NativeQuickActionFieldVerifier: QuickActionFieldVerifying {
     }
 }
 
-/// Shared per-turn coordinator enforcing single-shot discipline, turn ownership,
-/// display-signature staleness verification, interruptible cursor flight, and
-/// Accessibility permission fallback across `click`, `type_text`, and `press_key`.
+/// Shared per-turn coordinator enforcing per-turn action limits, sequential chaining,
+/// turn ownership, display-signature staleness verification, interruptible cursor flight,
+/// and Accessibility permission fallback across `click`, `type_text`, and `press_key`.
 @MainActor
 final class QuickActionCoordinator {
+    static let maxActionsPerTurn = 2
+
     private let snapshots: DisplaySnapshotStore
     private let presenter: any ScreenPointerPresenting
     private let injector: any InputInjecting
@@ -77,8 +79,8 @@ final class QuickActionCoordinator {
     private let diagnostics: DiagnosticStore?
 
     private var activeSubmission: AgentSubmissionIdentity?
-    private var actedThisTurn = false
-    private var pendingTask: Task<Void, Never>?
+    private var actionsThisTurn = 0
+    private var pendingTasks: [Task<Void, Never>] = []
 
     init(snapshots: DisplaySnapshotStore,
          presenter: any ScreenPointerPresenting,
@@ -99,22 +101,20 @@ final class QuickActionCoordinator {
     }
 
     func turnStarted(_ identity: AgentSubmissionIdentity) {
-        pendingTask?.cancel()
-        pendingTask = nil
+        cancel()
         activeSubmission = identity
-        actedThisTurn = false
+        actionsThisTurn = 0
     }
 
     func turnSteered(_ turn: AgentSubmissionIdentity, by input: AgentSubmissionIdentity) {
-        pendingTask?.cancel()
-        pendingTask = nil
+        cancel()
         activeSubmission = turn
-        actedThisTurn = false
+        actionsThisTurn = 0
     }
 
     func cancel() {
-        pendingTask?.cancel()
-        pendingTask = nil
+        for task in pendingTasks { task.cancel() }
+        pendingTasks.removeAll()
     }
 
     /// Executes `click(x:, y:, button:, label:, id:)`.
@@ -145,7 +145,7 @@ final class QuickActionCoordinator {
             }
 
             let targetSubmission = context.submission
-            pendingTask = Task { @MainActor [weak self] in
+            enqueue(for: targetSubmission) { [weak self] in
                 guard let self else { return }
                 let completedFlight = await self.presenter.performActionFlight(
                     to: mapped,
@@ -215,7 +215,7 @@ final class QuickActionCoordinator {
                 }
 
                 let targetSubmission = context.submission
-                pendingTask = Task { @MainActor [weak self] in
+                enqueue(for: targetSubmission) { [weak self] in
                     guard let self else { return }
                     let completedFlight = await self.presenter.performActionFlight(
                         to: mapped,
@@ -280,18 +280,23 @@ final class QuickActionCoordinator {
         }
 
         let targetPID = snapshot?.signature.frontmostPID ?? live.frontmostPID
-        let beforeFocus = fieldVerifier.focusedField(pid: targetPID)
-        if let beforeFocus, !beforeFocus.isEditable {
-            record(.unconfirmed, kind: .quickTypeText,
-                   message: "No editable text field is focused — click the field or pass x, y.",
-                   event: "quickActionFocusNotAcquired", context: context)
-            return
-        }
-
+        let isChainedAction = actionsThisTurn > 1
         let targetSubmission = context.submission
         let fallbackSignature = snapshot?.signature
-        pendingTask = Task { @MainActor [weak self] in
+        enqueue(for: targetSubmission) { [weak self] in
             guard let self, !Task.isCancelled, self.activeSubmission == targetSubmission else { return }
+            if isChainedAction {
+                // Give a preceding keystroke (e.g. ctrl+u) a moment to take effect before reading focus.
+                try? await Task.sleep(for: .milliseconds(50))
+                guard !Task.isCancelled, self.activeSubmission == targetSubmission else { return }
+            }
+            let beforeFocus = self.fieldVerifier.focusedField(pid: targetPID)
+            if let beforeFocus, !beforeFocus.isEditable {
+                self.record(.unconfirmed, kind: .quickTypeText,
+                            message: "No editable text field is focused — click the field or pass x, y.",
+                            event: "quickActionFocusNotAcquired", context: context)
+                return
+            }
             await self.typeAndVerify(text: text, submit: submit, pid: targetPID,
                                      beforeValue: beforeFocus?.value, cleanLabel: cleanLabel,
                                      at: nil, signature: fallbackSignature,
@@ -376,16 +381,37 @@ final class QuickActionCoordinator {
 
         let cleanLabel = Self.cleanLabel(label)
         let summary = cleanLabel ?? "Pressed \(combo.displayLabel)"
-        presenter.showKeyPress(combo: combo, label: summary, signature: snapshots.current?.signature)
-        injector.pressKey(combo)
-        record(.done, kind: .quickPressKey, message: summary, event: "quickActionExecuted", context: context)
+        let executeKey = { [weak self] in
+            guard let self else { return }
+            self.presenter.showKeyPress(combo: combo, label: summary, signature: self.snapshots.current?.signature)
+            self.injector.pressKey(combo)
+            self.record(.done, kind: .quickPressKey, message: summary, event: "quickActionExecuted", context: context)
+        }
+        if pendingTasks.isEmpty {
+            executeKey()
+        } else {
+            enqueue(for: context.submission) { executeKey() }
+        }
     }
 
     // MARK: - Helpers
 
+    private func enqueue(for submission: AgentSubmissionIdentity,
+                         _ work: @escaping @MainActor () async -> Void) {
+        let previous = pendingTasks.last
+        let task = Task { @MainActor [weak self] in
+            if let previous {
+                await previous.value
+            }
+            guard let self, !Task.isCancelled, self.activeSubmission == submission else { return }
+            await work()
+        }
+        pendingTasks.append(task)
+    }
+
     private func claimTurnSlot(context: OkoActionContext) -> Bool {
-        guard activeSubmission == context.submission, !actedThisTurn else { return false }
-        actedThisTurn = true
+        guard activeSubmission == context.submission, actionsThisTurn < Self.maxActionsPerTurn else { return false }
+        actionsThisTurn += 1
         return true
     }
 
