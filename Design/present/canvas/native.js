@@ -398,7 +398,7 @@ class NativeStage extends Stage {
     for (const c of detached) {
       const innerW = c.userSize ? c.userSize.w : c.w;
       const titleStr = c.title || c.id || '';
-      const pillW = Math.min(240, Math.max(150, Math.round(titleStr.length * 7.6 + 88)));
+      const pillW = Math.min(240, Math.max(140, Math.round(titleStr.length * 7.6 + 76)));
       const w = c.collapsed ? Math.min(innerW + 2, pillW) : (innerW + 2);
       const bodyH = c.bodyH || c.savedBodyH || 48;
       const targetH = c.userSize ? c.userSize.h : (BAR + 2 + bodyH);

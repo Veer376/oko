@@ -176,17 +176,17 @@
   font-weight: 600;
   letter-spacing: -0.008em;
 }
-/* Oko's signature eyes before the title: ratio 0.43, 3deg outward tilt, subtle idle blink. */
+/* Oko's signature eyes before the title: driven by Design/oko.css eye tokens, subtle idle blink. */
 .oko-bar-eyes {
   display: var(--canvas-eyes);
   flex: none;
-  width: 14px;
+  width: 16px;
   height: 10px;
-  margin-right: -4px;
+  margin-right: -2px;
   color: var(--oko-text);
   opacity: 0.88;
 }
-.oko-bar-eyes svg { display: block; width: 14px; height: 10px; overflow: visible; }
+.oko-bar-eyes svg { display: block; width: 16px; height: 10px; overflow: visible; }
 .oko-bar-eyes .oko-eye {
   fill: currentColor;
   transform-box: fill-box;

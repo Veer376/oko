@@ -50,10 +50,10 @@ Two tall rounded eyes, tilted outward at the top. No body, no outline, no second
 
 | Parameter | Value | Meaning |
 | --- | --- | --- |
-| `ratio` | 0.43 | eye width ÷ height |
-| `gap` | 0.92 | centre-to-centre distance, in eye heights |
-| `tilt` | 3° | each eye leans outward at the top |
-| `slant` | 30° | a lid, when one visits, descends toward the centre |
+| `ratio` | 0.62 | eye width ÷ height |
+| `gap` | 1.1 | centre-to-centre distance, in eye heights |
+| `tilt` | 0° | upright capsule eyes |
+| `slant` | 28° | a lid, when one visits, descends toward the centre |
 
 - **Small sizes.** Under about 20 pt per eye the mark is drawn 20% heavier, with calmer lids and a slightly smaller gaze range. The view picks this on its own.
 - **On a ball.** The eyes sit on a sphere. A glance turns it: the near eye thins at the rim, the far eye fattens, and a look down flattens both against the bottom edge. The curvature is fixed (80% of a full ball) and is not a control.

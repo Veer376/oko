@@ -47,7 +47,7 @@
   .oko-native .oko-resize-edge { position: absolute; z-index: 40; pointer-events: auto; }
   .oko-native .oko-resize-edge--l { left: 0; top: 14px; bottom: 14px; width: 8px; cursor: ew-resize; }
   .oko-native .oko-resize-edge--r { right: 0; top: 36px; bottom: 14px; width: 8px; cursor: ew-resize; }
-  .oko-native .oko-resize-edge--t { left: 14px; right: 76px; top: 0; height: 8px; cursor: ns-resize; }
+  .oko-native .oko-resize-edge--t { left: 14px; right: 56px; top: 0; height: 8px; cursor: ns-resize; }
   .oko-native .oko-resize-edge--b { left: 14px; right: 14px; bottom: 0; height: 8px; cursor: ns-resize; }
   .oko-native .oko-resize-edge--tl { left: 0; top: 0; width: 14px; height: 14px; cursor: nwse-resize; }
   .oko-native .oko-resize-edge--bl { left: 0; bottom: 0; width: 14px; height: 14px; cursor: nesw-resize; }
@@ -92,13 +92,12 @@
     border-radius: 18px;
   }
   .oko-native .oko-canvas.is-collapsed .oko-body {
-    height: 0px !important;
     opacity: 0;
     pointer-events: none;
     overflow: hidden;
   }
   .oko-native .oko-canvas.is-resizing .oko-part { transition: none !important; }
-  .oko-native .oko-body { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; overscroll-behavior: contain; }
+  .oko-native .oko-body { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; overscroll-behavior: contain; user-select: text; -webkit-user-select: text; }
   .oko-native .oko-card { min-width: 0; overflow-wrap: anywhere; overflow-x: auto; }
   .oko-native .oko-card .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
   .oko-native .oko-diagram { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }

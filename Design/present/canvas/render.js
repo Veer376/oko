@@ -274,7 +274,9 @@ export class Stage {
       case 'canvas': {
         const c = this.canvases.get(args.id);
         const hasModelPos = args.x !== undefined || args.y !== undefined;
-        const modelPos = hasModelPos ? { x: args.x, y: args.y } : undefined;
+        const modelPos = hasModelPos
+          ? { x: args.x ?? c?.modelPos?.x, y: args.y ?? c?.modelPos?.y }
+          : undefined;
         const explicitW = parsed.action?.args?.some((a) => a.name === 'w') ?? false;
         if (c) {
           Object.assign(c, { title: args.title, keep: args.keep, accent: args.accent || 'blue' });
@@ -524,7 +526,22 @@ export class Stage {
       const bar = el('header', 'oko-bar', section);
       const eyesEl = el('span', 'oko-bar-eyes', bar);
       eyesEl.setAttribute('aria-hidden', 'true');
-      eyesEl.innerHTML = '<svg viewBox="0 0 14 10" width="14" height="10"><rect class="oko-eye oko-eye-l" x="1.6" y="0.8" width="3.6" height="8.4" rx="1.8" transform="rotate(-3 3.4 5)"/><rect class="oko-eye oko-eye-r" x="8.8" y="0.8" width="3.6" height="8.4" rx="1.8" transform="rotate(3 10.6 5)"/></svg>';
+      const cs = getComputedStyle(this.root);
+      const eyeRatio = parseFloat(cs.getPropertyValue('--oko-eye-ratio')) || 0.62;
+      const eyeGap = parseFloat(cs.getPropertyValue('--oko-eye-gap')) || 1.1;
+      const eyeTilt = parseFloat(cs.getPropertyValue('--oko-eye-tilt')) || 0;
+      const eh = 8.0;
+      const ew = +(eh * eyeRatio).toFixed(2);
+      const erx = +(ew / 2).toFixed(2);
+      const half = (eh * eyeGap) / 2;
+      const cx = 8.0;
+      const cy = 5.0;
+      const xl = +(cx - half - ew / 2).toFixed(2);
+      const xr = +(cx + half - ew / 2).toFixed(2);
+      const ey = +(cy - eh / 2).toFixed(2);
+      const tl = eyeTilt ? ` transform="rotate(${-eyeTilt} ${+(cx - half).toFixed(2)} ${cy})"` : '';
+      const tr = eyeTilt ? ` transform="rotate(${eyeTilt} ${+(cx + half).toFixed(2)} ${cy})"` : '';
+      eyesEl.innerHTML = `<svg viewBox="0 0 16 10" width="16" height="10"><rect class="oko-eye oko-eye-l" x="${xl}" y="${ey}" width="${ew}" height="${eh}" rx="${erx}"${tl}/><rect class="oko-eye oko-eye-r" x="${xr}" y="${ey}" width="${ew}" height="${eh}" rx="${erx}"${tr}/></svg>`;
       const titleEl = el('span', 'oko-canvas-title', bar);
       const controlsEl = el('span', 'oko-canvas-controls', bar);
       const body = el('div', 'oko-body', section);
@@ -547,7 +564,7 @@ export class Stage {
     section.classList.toggle('is-collapsed', !!c.collapsed);
     const minGlyph = c.collapsed ? '+' : '–';
     const minTitle = c.collapsed ? 'Uncollapse' : 'Collapse';
-    const wantControls = `${c.keep ? '<span class="oko-kept" title="Kept">●</span>' : ''}<span class="oko-minimize" title="${minTitle}" role="button">${minGlyph}</span><span class="oko-close" title="Close" role="button">×</span>`;
+    const wantControls = `<span class="oko-minimize" title="${minTitle}" role="button">${minGlyph}</span><span class="oko-close" title="Close" role="button">×</span>`;
     if (controlsEl.innerHTML !== wantControls) {
       controlsEl.innerHTML = wantControls;
       const minBtn = controlsEl.querySelector('.oko-minimize');

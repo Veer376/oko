@@ -556,6 +556,9 @@ final class CanvasCoordinatorTests: XCTestCase {
         XCTAssertEqual(CanvasPanel.resizeEdges(for: CGPoint(x: 516, y: 376), in: rect), [.right, .bottom])
         // Top-right controls zone must NOT hijack close/collapse buttons
         XCTAssertEqual(CanvasPanel.resizeEdges(for: CGPoint(x: 500, y: 95), in: rect), [])
+        // Collapsed pill height (36pt) must NOT expose resize edges
+        let pillRect = CGRect(x: 100, y: 80, width: 180, height: 36)
+        XCTAssertEqual(CanvasPanel.resizeEdges(for: CGPoint(x: 102, y: 98), in: pillRect), [])
 
         // Clamping min width/height & viewport margins
         let shrunk = CanvasPanel.resizedRect(from: rect, edges: [.right, .bottom], dx: -400, dy: -300, viewportSize: CGSize(width: 1280, height: 800))
@@ -642,6 +645,17 @@ final class CanvasCoordinatorTests: XCTestCase {
         // 3. Dedicated resize edge strips exist
         let stripCount = try await web.call(#"return document.querySelectorAll('section[data-id="left"] .oko-resize-edge').length"#, [:]) as? Int ?? 0
         XCTAssertEqual(stripCount, 7, "Each canvas must have 7 resize edge/corner cursor strips")
+
+        // 3b. Signature eyes use Design/oko.css capsule tokens (ratio 0.62 -> w=4.96, h=8, rx=2.48, tilt=0), and ● dot is removed
+        let eyeW = try await web.call(#"return parseFloat(document.querySelector('section[data-id="left"] .oko-eye-l')?.getAttribute('width') || '0')"#, [:]) as? Double ?? 0
+        let eyeH = try await web.call(#"return parseFloat(document.querySelector('section[data-id="left"] .oko-eye-l')?.getAttribute('height') || '0')"#, [:]) as? Double ?? 0
+        XCTAssertEqual(eyeW / max(1, eyeH), 0.62, accuracy: 0.02, "Canvas eyes must match signature capsule ratio 0.62")
+        let keptDotCount = try await web.call(#"return document.querySelectorAll('section[data-id="left"] .oko-kept').length"#, [:]) as? Int ?? -1
+        XCTAssertEqual(keptDotCount, 0, "Non-clickable ● kept dot must be removed")
+
+        // 3c. Body text is selectable for copying
+        let bodySelect = try await web.call(#"return getComputedStyle(document.querySelector('section[data-id="left"] .oko-body')).webkitUserSelect || getComputedStyle(document.querySelector('section[data-id="left"] .oko-body')).userSelect"#, [:]) as? String ?? ""
+        XCTAssertEqual(bodySelect, "text", "Canvas body text must be selectable for copy")
 
         // 4. Overlapping canvas backdrop blur active on glass, none on paper (no cascade)
         _ = try await web.apply(#"canvas(id: "top", title: "Top", w: 420, x: 200, y: 160, keep: true)"#, index: 2, beat: 0)

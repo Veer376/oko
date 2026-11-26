@@ -1,4 +1,5 @@
 import AppKit
+import Darwin
 import QuartzCore
 import WebKit
 
@@ -78,7 +79,8 @@ final class CanvasPanel: NSPanel {
         var rect: CGRect
     }
 
-    override var canBecomeKey: Bool { false }
+    private var allowKeyForTextSelection = false
+    override var canBecomeKey: Bool { allowKeyForTextSelection }
     override var canBecomeMain: Bool { false }
 
     let webView: WKWebView
@@ -120,7 +122,7 @@ final class CanvasPanel: NSPanel {
     private var showingResizeCursor: Bool = false
 
     private static let titleBarHeight: CGFloat = 36
-    private static let controlsReservedWidth: CGFloat = 76
+    private static let controlsReservedWidth: CGFloat = 56
     private static let edgeMargin: CGFloat = 24
     private static let resizeEdgeThickness: CGFloat = 8
     private static let resizeCornerThickness: CGFloat = 14
@@ -136,6 +138,7 @@ final class CanvasPanel: NSPanel {
         self.resizeOverlay = CanvasResizeOverlayView(frame: NSRect(origin: .zero, size: initialRect.size))
         super.init(contentRect: initialRect,
                    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        Self.enableBackgroundCursorChangesOnce()
         isOpaque = false
         backgroundColor = .clear
         hasShadow = false
@@ -332,6 +335,7 @@ final class CanvasPanel: NSPanel {
                 onCanvasFocused?(hit.id)
                 let edges = Self.resizeEdges(for: pagePt, in: hit.rect)
                 if !edges.isEmpty {
+                    allowKeyForTextSelection = false
                     resizingCanvasID = hit.id
                     resizeEdges = edges
                     dragStartMouse = NSEvent.mouseLocation
@@ -340,6 +344,7 @@ final class CanvasPanel: NSPanel {
                     return
                 }
                 if isInTitleBarDragZone(pagePt, canvasRect: hit.rect) {
+                    allowKeyForTextSelection = false
                     if event.clickCount == 2 {
                         onCanvasToggleCollapse?(hit.id)
                         return
@@ -349,6 +354,9 @@ final class CanvasPanel: NSPanel {
                     dragStartRect = hit.rect
                     return
                 }
+                // Interior body click: allow non-activating key focus so text selection and Cmd+C work.
+                allowKeyForTextSelection = true
+                if !isKeyWindow { makeKey() }
             }
         case .leftMouseDragged:
             if let resizeID = resizingCanvasID, let idx = slots.firstIndex(where: { $0.id == resizeID }) {
@@ -414,8 +422,24 @@ final class CanvasPanel: NSPanel {
         super.sendEvent(event)
     }
 
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if flags == .command, event.charactersIgnoringModifiers?.lowercased() == "c" {
+            if NSApp.sendAction(#selector(NSText.copy(_:)), to: nil, from: self) {
+                return true
+            }
+            webView.evaluateJavaScript("window.getSelection()?.toString() ?? ''") { result, _ in
+                guard let text = result as? String, !text.isEmpty else { return }
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(text, forType: .string)
+            }
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+
     static func resizeEdges(for pagePoint: CGPoint, in rect: CGRect) -> ResizeEdges {
-        guard rect.contains(pagePoint) else { return [] }
+        guard rect.contains(pagePoint), rect.height > 42 else { return [] }
         // Keep the top-right title-bar buttons (collapse, close) easy to click without hijacking them.
         let controlsRect = CGRect(
             x: rect.maxX - controlsReservedWidth,
@@ -539,7 +563,7 @@ final class CanvasPanel: NSPanel {
 
         for slot in slots {
             let r = slot.rect
-            guard r.width >= corner * 2, r.height >= corner * 2 else { continue }
+            guard r.width >= corner * 2, r.height > 42 else { continue }
             addArea(pageRect: CGRect(x: r.minX, y: r.minY + corner, width: edge, height: r.height - corner * 2), edges: .left)
             addArea(pageRect: CGRect(x: r.maxX - edge, y: r.minY + barH, width: edge, height: r.height - barH - corner), edges: .right)
             addArea(pageRect: CGRect(x: r.minX + corner, y: r.minY, width: max(0, r.width - corner - ctrlW), height: edge), edges: .top)
@@ -549,6 +573,22 @@ final class CanvasPanel: NSPanel {
             addArea(pageRect: CGRect(x: r.maxX - corner, y: r.maxY - corner, width: corner, height: corner), edges: [.right, .bottom])
         }
         resizeOverlay.setRegions(regions)
+    }
+
+    /// Allows this background/non-activating app to update the WindowServer cursor on hover.
+    private static var didEnableBackgroundCursorChanges = false
+    private static func enableBackgroundCursorChangesOnce() {
+        guard !didEnableBackgroundCursorChanges else { return }
+        didEnableBackgroundCursorChanges = true
+        typealias MainConnFn = @convention(c) () -> Int32
+        typealias SetPropFn = @convention(c) (Int32, Int32, CFString, CFTypeRef) -> Int32
+        let rtldDefault = UnsafeMutableRawPointer(bitPattern: -2)
+        guard let mainSym = dlsym(rtldDefault, "CGSMainConnectionID"),
+              let propSym = dlsym(rtldDefault, "CGSSetConnectionProperty") else { return }
+        let mainConn = unsafeBitCast(mainSym, to: MainConnFn.self)
+        let setProp = unsafeBitCast(propSym, to: SetPropFn.self)
+        let cid = mainConn()
+        _ = setProp(cid, cid, "SetsCursorInBackground" as CFString, kCFBooleanTrue)
     }
 
     private func isInTitleBarDragZone(_ pagePoint: CGPoint, canvasRect: CGRect) -> Bool {
