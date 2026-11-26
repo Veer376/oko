@@ -119,6 +119,7 @@ struct BloomGlowCanvas: View {
     private static let coreBaseSpread: CGFloat = 11
     private static let coreBlurRadius: CGFloat = 6
     private static let intensityScale: Double = 0.70
+    private static let topCornerFadeHeight: CGFloat = 16
 
     private var gradient: Gradient {
         let colors = isLightAppearance ? Self.lightColors : Self.darkColors
@@ -140,8 +141,30 @@ struct BloomGlowCanvas: View {
         Canvas { context, size in
             guard p > 0.001, shellWidth > 0, notchHeight > 0 else { return }
             let midX = size.width / 2
-            drawPool(in: context, midX: midX, p: p)
-            drawCore(in: context, midX: midX, p: p)
+            context.drawLayer { layer in
+                drawPool(in: layer, midX: midX, p: p)
+                drawCore(in: layer, midX: midX, p: p)
+
+                // Taper smoothly to transparent where the notch meets the top bezel (y = 0)
+                // while preserving even intensity down both sides and across the bottom.
+                let fadeHeight = min(Self.topCornerFadeHeight, notchHeight * 0.55)
+                let fadeStop = min(1, fadeHeight / max(size.height, 1))
+                let midStop = fadeStop * 0.45
+                layer.blendMode = .destinationIn
+                layer.fill(
+                    Path(CGRect(origin: .zero, size: size)),
+                    with: .linearGradient(
+                        Gradient(stops: [
+                            .init(color: .clear, location: 0),
+                            .init(color: .black.opacity(0.45), location: midStop),
+                            .init(color: .black, location: fadeStop),
+                            .init(color: .black, location: 1),
+                        ]),
+                        startPoint: CGPoint(x: midX, y: 0),
+                        endPoint: CGPoint(x: midX, y: size.height)
+                    )
+                )
+            }
         }
         .frame(width: canvasWidth, height: canvasHeight, alignment: .top)
         .allowsHitTesting(false)

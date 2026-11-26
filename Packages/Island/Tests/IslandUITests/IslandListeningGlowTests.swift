@@ -96,6 +96,8 @@ final class IslandListeningGlowTests: XCTestCase {
             let leftSide: Int
             let rightSide: Int
             let bottom: Int
+            let topEdgeMaxAlpha: CGFloat
+            let lowerSideMaxAlpha: CGFloat
         }
 
         func sampleBands(presence: Double, light: Bool) throws -> BandCounts {
@@ -128,10 +130,29 @@ final class IslandListeningGlowTests: XCTestCase {
                 return count
             }
 
+            func maxAlpha(xRange: Range<Int>, y: Int) -> CGFloat {
+                guard y >= 0, y < bitmap.pixelsHigh else { return 0 }
+                var peak: CGFloat = 0
+                for x in max(0, xRange.lowerBound)..<min(bitmap.pixelsWide, xRange.upperBound) {
+                    if let color = bitmap.colorAt(x: x, y: y) {
+                        peak = max(peak, color.alphaComponent)
+                    }
+                }
+                return peak
+            }
+
             return BandCounts(
                 leftSide: countPixels(xRange: 0..<notchLeft, yRange: 2..<Int(notchHeight)),
                 rightSide: countPixels(xRange: notchRight..<bitmap.pixelsWide, yRange: 2..<Int(notchHeight)),
-                bottom: countPixels(xRange: notchLeft..<notchRight, yRange: Int(notchHeight)..<bitmap.pixelsHigh)
+                bottom: countPixels(xRange: notchLeft..<notchRight, yRange: Int(notchHeight)..<bitmap.pixelsHigh),
+                topEdgeMaxAlpha: max(
+                    maxAlpha(xRange: 0..<notchLeft, y: 0),
+                    maxAlpha(xRange: notchRight..<bitmap.pixelsWide, y: 0)
+                ),
+                lowerSideMaxAlpha: max(
+                    maxAlpha(xRange: 0..<notchLeft, y: Int(notchHeight) - 6),
+                    maxAlpha(xRange: notchRight..<bitmap.pixelsWide, y: Int(notchHeight) - 6)
+                )
             )
         }
 
@@ -142,10 +163,14 @@ final class IslandListeningGlowTests: XCTestCase {
         XCTAssertGreaterThan(dark.leftSide, 500, "Dark mode Bloom should glow visibly along the left notch side")
         XCTAssertGreaterThan(dark.rightSide, 500, "Dark mode Bloom should glow visibly along the right notch side")
         XCTAssertGreaterThan(dark.bottom, 5000, "Dark mode Bloom should glow evenly along the bottom edge")
+        XCTAssertLessThan(dark.topEdgeMaxAlpha, 0.08, "Top-left and top-right corners should fade cleanly at y = 0")
+        XCTAssertGreaterThan(dark.lowerSideMaxAlpha, dark.topEdgeMaxAlpha * 3, "Lower side edges should hold full glow intensity")
 
         let light = try sampleBands(presence: 1, light: true)
         XCTAssertGreaterThan(light.leftSide, 500, "Light mode Bloom should glow visibly along the left notch side")
         XCTAssertGreaterThan(light.rightSide, 500, "Light mode Bloom should glow visibly along the right notch side")
         XCTAssertGreaterThan(light.bottom, 5000, "Light mode Bloom should glow evenly along the bottom edge")
+        XCTAssertLessThan(light.topEdgeMaxAlpha, 0.08, "Light mode top corners should fade cleanly at y = 0")
+        XCTAssertGreaterThan(light.lowerSideMaxAlpha, light.topEdgeMaxAlpha * 3, "Light mode lower side edges should hold full glow intensity")
     }
 }
