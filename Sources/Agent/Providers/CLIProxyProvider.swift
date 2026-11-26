@@ -6,12 +6,19 @@ actor CLIProxyProvider: ModelProvider {
     struct CuratedModel: Sendable, Equatable {
         let id: String
         let name: String
+        var defaultEffort: AgentReasoningEffort? = nil
+        var efforts: [AgentReasoningEffort] = []
         var inputModalities: [String] = ["text", "image"]
     }
 
     static let defaultBaseURL = URL(string: "http://127.0.0.1:18878")!
     static let defaultCuratedModels: [CuratedModel] = [
-        .init(id: "gemini-4-hydrogen-xhigh", name: "Gemini 4 Hydrogen")
+        .init(
+            id: "gemini-4-hydrogen-xhigh",
+            name: "Gemini 4 Hydrogen",
+            defaultEffort: .low,
+            efforts: [.minimal, .low, .medium, .high, .xhigh]
+        )
     ]
 
     nonisolated let id = "cliproxy"
@@ -62,8 +69,8 @@ actor CLIProxyProvider: ModelProvider {
         }
         let models = try curatedModels.compactMap { entry -> AgentModel? in
             guard advertised.contains(entry.id) else { return nil }
-            return try AgentModel(id: entry.id, name: entry.name, defaultEffort: nil,
-                                  efforts: [], inputModalities: entry.inputModalities)
+            return try AgentModel(id: entry.id, name: entry.name, defaultEffort: entry.defaultEffort,
+                                  efforts: entry.efforts, inputModalities: entry.inputModalities)
         }
         cachedModels = models
         return models
@@ -75,7 +82,9 @@ actor CLIProxyProvider: ModelProvider {
         guard let selected = available.first(where: { $0.id == target }) ?? available.first else {
             throw AgentError.localRequestFailed("Local Gemini proxy is unavailable on \(baseURL.absoluteString).")
         }
-        return .init(slug: selected.id, name: selected.name, effort: nil)
+        let requested = effort.map { AgentReasoningEffort(rawValue: $0) }
+        let level = selected.efforts.isEmpty ? nil : selected.preferredEffort(requested).rawValue
+        return .init(slug: selected.id, name: selected.name, effort: level)
     }
 
     func shutdown() async {

@@ -30,17 +30,40 @@ final class ModelProviderTests: XCTestCase {
         let models = try await provider.models(refresh: true)
         XCTAssertEqual(models.map(\.id), ["gemini-4-hydrogen-xhigh"])
         XCTAssertEqual(models.map(\.name), ["Gemini 4 Hydrogen"])
-        XCTAssertTrue(models[0].efforts.isEmpty)
+        XCTAssertEqual(models[0].defaultEffort, .low)
+        XCTAssertEqual(models[0].efforts, [.minimal, .low, .medium, .high, .xhigh])
         XCTAssertEqual(models[0].inputModalities, ["text", "image"])
 
-        let selection = try await provider.modelSelection(model: "gemini-4-hydrogen-xhigh", effort: "low")
-        XCTAssertEqual(selection, .init(slug: "gemini-4-hydrogen-xhigh", name: "Gemini 4 Hydrogen", effort: nil))
+        let mediumSelection = try await provider.modelSelection(model: "gemini-4-hydrogen-xhigh", effort: "medium")
+        XCTAssertEqual(mediumSelection, .init(slug: "gemini-4-hydrogen-xhigh", name: "Gemini 4 Hydrogen", effort: "medium"))
+        let minimalSelection = try await provider.modelSelection(model: "gemini-4-hydrogen-xhigh", effort: "minimal")
+        XCTAssertEqual(minimalSelection, .init(slug: "gemini-4-hydrogen-xhigh", name: "Gemini 4 Hydrogen", effort: "minimal"))
+        let defaultSelection = try await provider.modelSelection(model: "gemini-4-hydrogen-xhigh", effort: nil)
+        XCTAssertEqual(defaultSelection, .init(slug: "gemini-4-hydrogen-xhigh", name: "Gemini 4 Hydrogen", effort: "low"))
+        let fallbackSelection = try await provider.modelSelection(model: "gemini-4-hydrogen-xhigh", effort: "unsupported")
+        XCTAssertEqual(fallbackSelection, .init(slug: "gemini-4-hydrogen-xhigh", name: "Gemini 4 Hydrogen", effort: "low"))
 
         let auth = try await provider.authorizer.authorization()
         XCTAssertEqual(auth.endpoint, baseURL.appendingPathComponent("v1/responses"))
         XCTAssertFalse(auth.supportsSocket)
         XCTAssertTrue(provider.owns(modelID: "gemini-4-hydrogen-xhigh"))
         XCTAssertFalse(provider.owns(modelID: "gpt-6-luna"))
+    }
+
+    func testCLIProxyProviderReturnsNilEffortWhenModelDeclaresNoEfforts() async throws {
+        let baseURL = URL(string: "http://proxy-test-default-\(UUID().uuidString).local:18878")!
+        let modelsURL = baseURL.appendingPathComponent("v1/models")
+        ProviderStubProtocol.enqueue(url: modelsURL, reply: .init(status: 200, body: Data("""
+        {"data":[{"id":"gemini-default-only"}]}
+        """.utf8)))
+
+        let provider = CLIProxyProvider(
+            baseURL: baseURL,
+            curatedModels: [.init(id: "gemini-default-only", name: "Gemini Default")],
+            configuration: stubConfiguration()
+        )
+        let selection = try await provider.modelSelection(model: "gemini-default-only", effort: "high")
+        XCTAssertEqual(selection, .init(slug: "gemini-default-only", name: "Gemini Default", effort: nil))
     }
 
     func testCLIProxyProviderClearsCacheWhenRefreshFails() async throws {
@@ -69,7 +92,7 @@ final class ModelProviderTests: XCTestCase {
 
     func testRegistryRoutesByModelOwnershipAndIsolatesProviderFailures() async throws {
         let primaryModel = try AgentModel(id: "gpt-6-luna", name: "GPT-6 Luna", defaultEffort: .low, efforts: [.low], inputModalities: ["text"])
-        let geminiModel = try AgentModel(id: "gemini-4-hydrogen-xhigh", name: "Gemini 4 Hydrogen", defaultEffort: nil, efforts: [], inputModalities: ["text", "image"])
+        let geminiModel = try AgentModel(id: "gemini-4-hydrogen-xhigh", name: "Gemini 4 Hydrogen", defaultEffort: .low, efforts: [.minimal, .low, .medium, .high, .xhigh], inputModalities: ["text", "image"])
 
         let primary = StubProvider(
             id: "primary",
@@ -104,6 +127,9 @@ final class ModelProviderTests: XCTestCase {
         let primaryAuth = try await registry.authorization()
         XCTAssertEqual(primaryAuth.endpoint.absoluteString, "https://primary.invalid/v1/responses")
         XCTAssertTrue(primaryAuth.supportsSocket)
+
+        let geminiSelection = try await registry.modelSelection(model: "gemini-4-hydrogen-xhigh", effort: "medium")
+        XCTAssertEqual(geminiSelection, .init(slug: "gemini-4-hydrogen-xhigh", name: "Gemini 4 Hydrogen", effort: "medium"))
     }
 
     func testRegistryThrowsOnlyWhenAllProvidersFail() async {
@@ -209,11 +235,22 @@ final class ModelProviderTests: XCTestCase {
             account: signedOutAccount
         )
         XCTAssertFalse(app.canSelectModel)
-        let model = try AgentModel(id: "gemini-4-hydrogen-xhigh", name: "Gemini 4 Hydrogen", defaultEffort: nil, efforts: [], inputModalities: ["text", "image"])
+        let model = try AgentModel(
+            id: "gemini-4-hydrogen-xhigh",
+            name: "Gemini 4 Hydrogen",
+            defaultEffort: .low,
+            efforts: [.minimal, .low, .medium, .high, .xhigh],
+            inputModalities: ["text", "image"]
+        )
         app.testModelCatalog([model])
         XCTAssertTrue(app.canSelectModel)
         app.selectOpenAIModel("gemini-4-hydrogen-xhigh")
         XCTAssertEqual(app.selectedOpenAIModel, "gemini-4-hydrogen-xhigh")
+        XCTAssertEqual(app.reasoningOptions, [.minimal, .low, .medium, .high, .xhigh])
+        XCTAssertTrue(app.selectThinking(.medium))
+        XCTAssertEqual(app.selectedReasoningEffort, .medium)
+        app.selectReasoningEffort(.xhigh)
+        XCTAssertEqual(app.selectedReasoningEffort, .xhigh)
     }
 }
 
