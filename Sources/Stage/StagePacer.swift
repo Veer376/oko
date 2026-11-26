@@ -336,7 +336,8 @@ final class StagePacer {
                 actionName: action.name,
                 rawText: raw,
                 canvasID: action.argument(named: "id", positionalIndex: 0)?.stringValue,
-                keep: action.argument(named: "keep")?.boolValue
+                keep: action.argument(named: "keep")?.boolValue,
+                title: action.argument(named: "title")?.stringValue
             )
             nextCanvasStatementIndex += 1
             if startedBeats.contains(targetBeat) {

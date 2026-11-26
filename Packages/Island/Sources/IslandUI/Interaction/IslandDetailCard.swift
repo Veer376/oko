@@ -167,6 +167,15 @@ struct IslandDetailCard: View {
                                     controller.copyDraft(messageID: message.id)
                                 }
                             }
+                            if !message.keptCanvases.isEmpty {
+                                VStack(alignment: .leading, spacing: 6) {
+                                    ForEach(message.keptCanvases) { canvas in
+                                        IslandKeptCanvasPill(canvas: canvas) {
+                                            controller.focusCanvas(id: canvas.id)
+                                        }
+                                    }
+                                }
+                            }
                             if let detail = message.detail {
                                 Text(detail).font(SignatureTypography.font(size: 10.5, mono: true))
                                     .foregroundStyle(IslandNotchStyle.secondary).textSelection(.enabled)
@@ -182,6 +191,11 @@ struct IslandDetailCard: View {
                     case .activity:
                         if let block = message.activity {
                             IslandActivityRow(block: block, isLive: controller.state.presentation == .details)
+                                .padding(.horizontal, 4)
+                        }
+                    case .userAction:
+                        if let action = message.userAction {
+                            IslandUserActionEcho(action: action)
                                 .padding(.horizontal, 4)
                         }
                     }
@@ -226,6 +240,7 @@ struct IslandDetailCard: View {
         let message = content.messages[index]
         let previous = content.messages[index - 1]
         if message.kind == .user { return 24 }
+        if message.kind == .userAction { return 10 }
         if message.kind == .activity { return 12 }
         if message.kind == .assistant && previous.kind == .activity { return 8 }
         return 14
@@ -234,8 +249,8 @@ struct IslandDetailCard: View {
 
 /// One turn's collapsible agent activity block inside the notch.
 /// Shows the live thinking icon while working, appends single-line tool rows
-/// one after another, and collapses smoothly into a clickable "Worked" row
-/// the moment streaming begins or the turn finishes.
+/// one after another, and collapses smoothly into a clickable settled row
+/// the moment streaming begins or the turn finishes (staying open only on failure).
 struct IslandActivityRow: View {
     let block: IslandActivityBlock
     let isLive: Bool
@@ -246,15 +261,15 @@ struct IslandActivityRow: View {
     init(block: IslandActivityBlock, isLive: Bool) {
         self.block = block
         self.isLive = isLive
-        _expanded = State(initialValue: block.status == .working)
+        _expanded = State(initialValue: block.status == .working || block.status == .failed)
     }
 
     private var isWorking: Bool { block.status == .working }
     private var canToggle: Bool { !block.items.isEmpty }
     private var labelText: String {
         switch block.status {
-        case .working: "Thinking"
-        case .completed: "Worked"
+        case .working: block.activeTitle ?? "Thinking"
+        case .completed: block.settledTitle ?? "Worked"
         case .interrupted: "Stopped"
         case .failed: "Failed"
         }
@@ -270,13 +285,14 @@ struct IslandActivityRow: View {
             } label: {
                 HStack(spacing: 6) {
                     if isWorking {
-                        SignatureIcon(.thinking, live: isLive)
+                        let headerIcon: SignatureIcon.Name = block.activeSymbol.map(SignatureIcon.Name.init(toolSymbol:)) ?? .thinking
+                        SignatureIcon(headerIcon, live: isLive, size: 15)
                             .frame(width: 15, height: 15)
                             .transition(.opacity)
                     }
                     Text(labelText)
                         .font(SignatureTypography.font(size: 12.5))
-                        .foregroundStyle(IslandNotchStyle.secondary)
+                        .foregroundStyle(block.status == .failed ? IslandNotchStyle.error : IslandNotchStyle.secondary)
                         .contentTransition(.opacity)
                     if !isWorking && canToggle && (hovered || expanded) {
                         SignatureIcon(.chevron)
@@ -292,7 +308,7 @@ struct IslandActivityRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(!canToggle)
+            .allowsHitTesting(canToggle)
             .onHover { inside in
                 withAnimation(reduced ? nil : SignatureMotion.arrive(0.16)) {
                     hovered = inside
@@ -305,15 +321,17 @@ struct IslandActivityRow: View {
             if expanded && !block.items.isEmpty {
                 VStack(alignment: .leading, spacing: 5) {
                     ForEach(block.items) { item in
+                        let activeStep = isWorking && item.status == "inProgress"
                         HStack(spacing: 7) {
-                            SignatureIcon(.init(toolSymbol: item.symbol), live: isLive && isWorking && item.status == "inProgress")
+                            SignatureIcon(.init(toolSymbol: item.symbol), live: isLive && activeStep, size: 14)
                                 .frame(width: 14, height: 14)
+                                .opacity(activeStep ? 1.0 : 0.68)
                             Text(item.title)
                                 .lineLimit(1)
                                 .truncationMode(.tail)
                         }
                         .font(SignatureTypography.font(size: 12))
-                        .foregroundStyle(IslandNotchStyle.secondary.opacity(isWorking && item.status == "inProgress" ? 0.95 : 0.72))
+                        .foregroundStyle(IslandNotchStyle.secondary.opacity(activeStep ? 0.95 : 0.72))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .modifier(IslandToolRowEntrance())
                         .accessibilityIdentifier("island.activity.item." + item.id)
@@ -335,10 +353,94 @@ struct IslandActivityRow: View {
         .animation(reduced ? nil : SignatureMotion.arrive(0.28), value: expanded)
         .onChange(of: block.status) { _, next in
             withAnimation(reduced ? nil : SignatureMotion.arrive(0.32)) {
-                expanded = next == .working
+                expanded = next == .working || next == .failed
             }
         }
         .accessibilityIdentifier("island.activity." + block.id)
+    }
+}
+
+/// Right-justified glass etched pill echoing a completed user desktop action (`wait_for` match).
+struct IslandUserActionEcho: View {
+    let action: IslandUserAction
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Spacer(minLength: 0)
+            HStack(spacing: 6) {
+                Canvas { ctx, sz in
+                    let s = min(sz.width, sz.height) / 16.0
+                    ctx.scaleBy(x: s, y: s)
+                    var arrowCtx = ctx
+                    arrowCtx.translateBy(x: 2.8, y: 2.4)
+                    arrowCtx.scaleBy(x: 11.0 / 24.0, y: 11.0 / 24.0)
+                    arrowCtx.opacity = 0.85
+                    arrowCtx.fill(SignaturePointerIcon.arrowPath, with: .foreground)
+                }
+                .frame(width: 12, height: 12)
+                .accessibilityHidden(true)
+
+                HStack(spacing: 4) {
+                    Text(action.verb)
+                        .foregroundStyle(IslandNotchStyle.secondary)
+                    if let target = action.target, !target.isEmpty {
+                        Text(target)
+                            .foregroundStyle(IslandNotchStyle.text.opacity(0.92))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
+                }
+                .font(SignatureTypography.font(size: 11.5))
+
+                if let app = action.appName, !app.isEmpty {
+                    Text(app)
+                        .font(SignatureTypography.font(size: 10, mono: true))
+                        .foregroundStyle(IslandNotchStyle.secondary.opacity(0.85))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1.5)
+                        .background(IslandNotchStyle.text.opacity(0.08), in: Capsule())
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(IslandNotchStyle.text.opacity(0.055), in: Capsule())
+            .overlay(Capsule().strokeBorder(IslandNotchStyle.text.opacity(0.13), lineWidth: 1))
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("island.user-action-echo")
+    }
+}
+
+/// Quiet Focus pill beneath assistant prose when a canvas stays open (`keep: true`).
+struct IslandKeptCanvasPill: View {
+    let canvas: IslandCanvasRef
+    let focus: @MainActor () -> Void
+
+    var body: some View {
+        Button(action: focus) {
+            HStack(spacing: 6) {
+                SignatureIcon(.canvas, live: false, size: 12)
+                    .foregroundStyle(IslandNotchStyle.secondary)
+                Text(canvas.title)
+                    .font(SignatureTypography.font(size: 11.5))
+                    .foregroundStyle(IslandNotchStyle.text.opacity(0.88))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Text("·")
+                    .foregroundStyle(IslandNotchStyle.secondary.opacity(0.6))
+                Text("Focus")
+                    .font(SignatureTypography.font(size: 11.5))
+                    .foregroundStyle(IslandNotchStyle.secondary)
+            }
+            .padding(.horizontal, 9)
+            .padding(.vertical, 4.5)
+            .background(IslandNotchStyle.text.opacity(0.055), in: Capsule())
+            .overlay(Capsule().strokeBorder(IslandNotchStyle.text.opacity(0.12), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Focus \(canvas.title)")
+        .accessibilityIdentifier("island.kept-canvas." + canvas.id)
     }
 }
 

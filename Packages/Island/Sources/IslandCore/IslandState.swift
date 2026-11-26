@@ -36,8 +36,35 @@ public struct IslandActivityBlock: Equatable, Sendable, Identifiable {
     public let id: String
     public let status: Status
     public let items: [IslandWorkActivity]
-    public init(id: String, status: Status, items: [IslandWorkActivity] = []) {
+    public let activeTitle: String?
+    public let settledTitle: String?
+    /// Optional header icon symbol while `.working` (defaults to `SignatureIcon.Name.thinking`).
+    public let activeSymbol: String?
+    public init(id: String, status: Status, items: [IslandWorkActivity] = [],
+                activeTitle: String? = nil, settledTitle: String? = nil,
+                activeSymbol: String? = nil) {
         self.id = id; self.status = status; self.items = items
+        self.activeTitle = activeTitle; self.settledTitle = settledTitle
+        self.activeSymbol = activeSymbol
+    }
+}
+
+/// A right-justified echo of a desktop action the user completed in response to `wait_for`.
+public struct IslandUserAction: Equatable, Sendable {
+    public let verb: String
+    public let target: String?
+    public let appName: String?
+    public init(verb: String, target: String? = nil, appName: String? = nil) {
+        self.verb = verb; self.target = target; self.appName = appName
+    }
+}
+
+/// Reference to a canvas kept open after a turn (`keep: true`) so the user can refocus it.
+public struct IslandCanvasRef: Equatable, Sendable, Identifiable {
+    public let id: String
+    public let title: String
+    public init(id: String, title: String) {
+        self.id = id; self.title = title
     }
 }
 
@@ -81,7 +108,7 @@ public struct IslandDraft: Equatable, Sendable {
 
 /// Read-only conversation rows. IDs come from the host's submitted timeline.
 public struct IslandMessage: Equatable, Sendable, Identifiable {
-    public enum Kind: Equatable, Sendable { case user, assistant, notice, failure, activity }
+    public enum Kind: Equatable, Sendable { case user, assistant, notice, failure, activity, userAction }
     public let id: String
     public let kind: Kind
     public let text: String
@@ -90,10 +117,14 @@ public struct IslandMessage: Equatable, Sendable, Identifiable {
     public var status: IslandMessageStatus?
     public var draft: IslandDraft?
     public var activity: IslandActivityBlock?
+    public var userAction: IslandUserAction?
+    public var keptCanvases: [IslandCanvasRef]
     public init(id: String, kind: Kind, text: String, detail: String? = nil, canSpeak: Bool = false,
-                status: IslandMessageStatus? = nil, draft: IslandDraft? = nil, activity: IslandActivityBlock? = nil) {
+                status: IslandMessageStatus? = nil, draft: IslandDraft? = nil, activity: IslandActivityBlock? = nil,
+                userAction: IslandUserAction? = nil, keptCanvases: [IslandCanvasRef] = []) {
         self.id = id; self.kind = kind; self.text = text; self.detail = detail; self.canSpeak = canSpeak
         self.status = status; self.draft = draft; self.activity = activity
+        self.userAction = userAction; self.keptCanvases = keptCanvases
     }
 }
 
@@ -286,6 +317,7 @@ public enum IslandHostAction: Equatable, Sendable {
     case permissionDecision(requestID: String, choice: IslandPermissionChoice)
     case copyResponse(messageID: String), speakResponse(messageID: String)
     case copyDraft(messageID: String)
+    case focusCanvas(id: String)
 }
 
 public enum IslandSetupMode: Equatable, Sendable { case none, required, background }

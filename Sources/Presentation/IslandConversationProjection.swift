@@ -12,7 +12,13 @@ struct IslandConversationProjection {
     let response: IslandResponse?
     let previousResponse: IslandResponse?
 
-    static func conversation(_ items: [AgentTimelineItem], turns: [AgentTurnInfo] = [], statuses: [String: IslandMessageStatus] = [:]) -> [IslandMessage] {
+    static func conversation(
+        _ items: [AgentTimelineItem],
+        turns: [AgentTurnInfo] = [],
+        statuses: [String: IslandMessageStatus] = [:],
+        okoBlocks: [String: IslandActivityBlock] = [:],
+        keptCanvases: [String: [IslandCanvasRef]] = [:]
+    ) -> [IslandMessage] {
         let turnByID = Dictionary(uniqueKeysWithValues: turns.map { ($0.id, $0) })
         var result: [IslandMessage] = []
         var pendingTools: [AgentTimelineItem] = []
@@ -20,6 +26,13 @@ struct IslandConversationProjection {
         var lastUserTurnID: String?
         var activitySegmentsForLastUser = 0
         var sawAssistantSinceLastUser = false
+        var emittedOkoTurnKeys: Set<String> = []
+
+        func resolveTurnKey(turnID: String?, fallbackUserID: String?) -> String? {
+            if let turnID, okoBlocks[turnID] != nil || keptCanvases[turnID] != nil { return turnID }
+            if let fallbackUserID, okoBlocks[fallbackUserID] != nil || keptCanvases[fallbackUserID] != nil { return fallbackUserID }
+            return turnID ?? fallbackUserID
+        }
 
         func flushTools(endedByAssistant: Bool) {
             guard !pendingTools.isEmpty else { return }
@@ -47,10 +60,17 @@ struct IslandConversationProjection {
                                 activity: .init(id: blockID, status: status, items: mapped)))
         }
 
+        func flushOkoBlockIfNeeded(for turnKey: String?) {
+            guard let turnKey, !emittedOkoTurnKeys.contains(turnKey), let block = okoBlocks[turnKey] else { return }
+            emittedOkoTurnKeys.insert(turnKey)
+            result.append(.init(id: block.id, kind: .activity, text: "", activity: block))
+        }
+
         for item in items {
             switch item.kind {
             case .user:
                 flushTools(endedByAssistant: false)
+                flushOkoBlockIfNeeded(for: resolveTurnKey(turnID: lastUserTurnID, fallbackUserID: lastUserID))
                 let id: String
                 switch item.origin {
                 case .voice(let invocation): id = invocation.uuidString
@@ -58,9 +78,11 @@ struct IslandConversationProjection {
                 case .composer: id = item.id
                 }
                 if case .hostEvent(let event) = item.origin {
-                    result.append(.init(id: id, kind: .notice, text: event.summary))
+                    let echo = OkoActionPresentation.userAction(from: event, rawText: item.text)
+                    result.append(.init(id: id, kind: .userAction, text: event.summary, userAction: echo))
                 } else if let hostSummary = HostEventEnvelope.displaySummary(for: item.text) {
-                    result.append(.init(id: id, kind: .notice, text: hostSummary))
+                    let echo = OkoActionPresentation.userAction(fromRawHostEvent: item.text, fallbackSummary: hostSummary)
+                    result.append(.init(id: id, kind: .userAction, text: hostSummary, userAction: echo))
                 } else {
                     let attachments = item.attachments.filter { $0.context == nil }.map(\.name)
                     let detail = attachments.joined(separator: " · ")
@@ -73,14 +95,23 @@ struct IslandConversationProjection {
                 sawAssistantSinceLastUser = false
             case .assistant:
                 let draft = item.draft.map { IslandDraft(text: $0, status: item.insertOutcome?.message, outcome: item.insertOutcome?.state.draftOutcome) }
+                let turnKey = resolveTurnKey(turnID: item.turnID ?? lastUserTurnID, fallbackUserID: lastUserID)
+                let hasOkoBlock = turnKey.flatMap { okoBlocks[$0] } != nil
+                let canvases = turnKey.flatMap { keptCanvases[$0] } ?? []
                 // What the host did for this answer, one line each. An insert shows on its draft.
-                let receipts = item.actions.filter { $0.kind != .insertHere }.map(\.message)
-                guard !item.text.isEmpty || draft != nil || !receipts.isEmpty else { continue }
+                // When Working Block 2 owns the oko actions, suppress redundant raw action receipts unless failed.
+                let receipts = item.actions.filter {
+                    $0.kind != .insertHere && (!hasOkoBlock || $0.state == .failed)
+                }.map(\.message)
+                guard !item.text.isEmpty || draft != nil || !receipts.isEmpty || hasOkoBlock || !canvases.isEmpty else { continue }
                 flushTools(endedByAssistant: true)
                 sawAssistantSinceLastUser = true
-                result.append(.init(id: item.id, kind: .assistant, text: item.displayText ?? item.text,
-                                    detail: receipts.isEmpty ? nil : receipts.joined(separator: "\n"),
-                                    canSpeak: item.status == "completed", draft: draft))
+                if !item.text.isEmpty || draft != nil || !receipts.isEmpty || !canvases.isEmpty {
+                    result.append(.init(id: item.id, kind: .assistant, text: item.displayText ?? item.text,
+                                        detail: receipts.isEmpty ? nil : receipts.joined(separator: "\n"),
+                                        canSpeak: item.status == "completed", draft: draft, keptCanvases: canvases))
+                }
+                flushOkoBlockIfNeeded(for: turnKey)
             case .notice:
                 guard !item.text.isEmpty else { continue }
                 flushTools(endedByAssistant: false)
@@ -95,9 +126,11 @@ struct IslandConversationProjection {
             }
         }
         flushTools(endedByAssistant: false)
+        flushOkoBlockIfNeeded(for: resolveTurnKey(turnID: lastUserTurnID, fallbackUserID: lastUserID))
         if let userID = lastUserID, let turnID = lastUserTurnID,
            turnByID[turnID]?.status == "inProgress",
-           activitySegmentsForLastUser == 0, !sawAssistantSinceLastUser {
+           activitySegmentsForLastUser == 0, !sawAssistantSinceLastUser,
+           !emittedOkoTurnKeys.contains(turnID), !emittedOkoTurnKeys.contains(userID) {
             let blockID = "activity:\(userID)"
             result.append(.init(id: blockID, kind: .activity, text: "",
                                 activity: .init(id: blockID, status: .working, items: [])))

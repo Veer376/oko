@@ -190,6 +190,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     private lazy var pointOnScreenHandler = PointOnScreenHandler(snapshots: displaySnapshots, presenter: stageOverlay, ledger: hostActions)
     private lazy var quickActions = QuickActionCoordinator(snapshots: displaySnapshots, presenter: stageOverlay, ledger: hostActions)
     private lazy var stage = StageCoordinator(snapshots: displaySnapshots, presenter: stageOverlay)
+    private let okoTimeline = OkoTimelineLedger()
+    private var activeOkoTurnKey: String?
     private var stageWaitStatus: String?
     private var stageNotchActivity: StageNotchActivity?
     private var desktopLiveActivity: IslandWorkActivity?
@@ -392,6 +394,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             ClipboardCopy.write(item.text)
         case .copyDraft(let messageID):
             _ = self?.copyNotchDraft(messageID: messageID)
+        case .focusCanvas(let id):
+            self?.stage.focusCanvas(id: id)
         case .speakResponse(let messageID):
             guard let self, let item = notchResponse(messageID) else { return }
             speakMessage(item)
@@ -452,11 +456,20 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var panelTimeline = AgentTimelineSnapshot() {
         didSet {
             panelPresentation.updateDelivery(panelTimeline)
-            notchMessages = IslandConversationProjection.conversation(panelTimeline.items, turns: panelTimeline.turns, statuses: panelPresentation.deliveryStatuses)
+            rebuildNotchMessages()
         }
     }
     // Reuse the immutable timeline projection when only the input meter changes.
     private var notchMessages: [IslandMessage] = []
+    private func rebuildNotchMessages() {
+        notchMessages = IslandConversationProjection.conversation(
+            panelTimeline.items,
+            turns: panelTimeline.turns,
+            statuses: panelPresentation.deliveryStatuses,
+            okoBlocks: okoTimeline.blocksByTurn(),
+            keptCanvases: okoTimeline.keptCanvasesByTurn()
+        )
+    }
     private lazy var panelActions = SidePanelActions(
         onSend: { [weak self] in self?.submitPanelDraft() },
         onToggleComposerVoice: { [weak self] in self?.toggleComposerVoiceInput() },
@@ -581,6 +594,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard let self else { return }
             narrationPolicy.end(); panelPresentation.updatePlaying(messageID: nil, warning: speechWarning)
             stage.turnCompleted()
+            okoTimeline.settleActiveTurn(status: .completed)
+            rebuildNotchMessages()
             refreshOverlay()
         }
     )
@@ -788,6 +803,49 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
         stage.onWaitMatched = { [weak self] spec in
             self?.islandModel.announceWaitMatched(spec)
+            if let self, let turnKey = self.currentOkoTurnKey() {
+                self.okoTimeline.settleStep(turnKey: turnKey, coalesceKey: "wait:\(spec.id)", status: "completed")
+                self.okoTimeline.settleTurn(turnKey, status: .completed)
+                self.rebuildNotchMessages()
+                self.refreshOverlay()
+            }
+        }
+        stage.onMarkReleased = { [weak self] released in
+            guard let self, let turnKey = self.currentOkoTurnKey() else { return }
+            let presentation = OkoActionPresentation.forStageMark(released.mark)
+            self.okoTimeline.recordStep(turnKey: turnKey, id: "stage:mark:\(released.id)", presentation: presentation)
+            self.rebuildNotchMessages()
+            self.refreshOverlay()
+        }
+        stage.onCanvasStatementReleased = { [weak self] statement in
+            guard let self, let turnKey = self.currentOkoTurnKey() else { return }
+            let presentation = OkoActionPresentation.forCanvasStatement(statement)
+            self.okoTimeline.recordStep(
+                turnKey: turnKey,
+                id: "stage:canvas:\(statement.canvasID ?? "default")",
+                presentation: presentation
+            )
+            if statement.actionName == "canvas", let canvasID = statement.canvasID, statement.keep == true {
+                let title = OkoActionPresentation.cleanCanvasTitle(statement.title)
+                    ?? OkoActionPresentation.prettifyCanvasID(canvasID)
+                    ?? "Canvas"
+                self.okoTimeline.recordKeptCanvas(turnKey: turnKey, id: canvasID, title: title)
+            }
+            self.rebuildNotchMessages()
+            self.refreshOverlay()
+        }
+        stage.onWaitArmed = { [weak self] spec in
+            guard let self, let turnKey = self.currentOkoTurnKey() else { return }
+            let presentation = OkoActionPresentation.forWaitSpec(spec)
+            self.okoTimeline.recordStep(turnKey: turnKey, id: "stage:wait:\(spec.id)", presentation: presentation)
+            self.rebuildNotchMessages()
+            self.refreshOverlay()
+        }
+        stage.onCanvasDismissed = { [weak self] id in
+            guard let self else { return }
+            self.okoTimeline.removeKeptCanvas(id: id)
+            self.rebuildNotchMessages()
+            self.refreshOverlay()
         }
         stage.onSoundCue = { [weak self] cue in
             _ = self?.shortcutSounds.play(cue)
@@ -797,6 +855,19 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
         okoActions.onActionDispatched = { [weak self] kind, context in
             self?.pulseDesktopLiveActivity(for: kind, context: context)
+        }
+        okoActions.onActionExecuted = { [weak self] kind, action, context in
+            guard let self, kind.category == .desktop else { return }
+            let turnKey = context.turnID.isEmpty ? IslandActivityProjection.activityID(for: context.submission) : context.turnID
+            self.activeOkoTurnKey = turnKey
+            let presentation = OkoActionPresentation.forDesktopAction(kind, action: action)
+            self.okoTimeline.recordStep(
+                turnKey: turnKey,
+                id: "oko:\(kind.rawValue):\(context.position)",
+                presentation: presentation
+            )
+            self.rebuildNotchMessages()
+            self.refreshOverlay()
         }
         speech.onBeatStarted = { [weak self] beat, duration in
             self?.stage.onBeatStarted(beat, estimatedDuration: duration)
@@ -1052,6 +1123,9 @@ final class AppCoordinator: NSObject, ObservableObject {
             let canSpeak = narrationPolicy.canStart(identity, microphoneBlocked: microphoneBlocksSpeech)
             stage.configureSpeechActive(canSpeak)
             okoActions.turnStarted(identity, context: context)
+            let turnKey = IslandActivityProjection.activityID(for: identity)
+            activeOkoTurnKey = turnKey
+            okoTimeline.beginTurn(turnKey)
             guard canSpeak else { return }
             stopSpeech(); narrationPolicy.start(identity)
             speech.begin(context: context, preload: true, automaticSubmissionID: identity.id)
@@ -1081,8 +1155,14 @@ final class AppCoordinator: NSObject, ObservableObject {
                 panelPresentation.updatePlaying(messageID: playingMessageID, warning: speechWarning)
             } else {
                 stage.turnCompleted()
+                okoTimeline.settleActiveTurn(status: .completed)
+                rebuildNotchMessages()
+                refreshOverlay()
             }
-        case .failed(let identity): if narrationPolicy.accepts(identity) { stopSpeech() }
+        case .failed(let identity):
+            okoTimeline.settleActiveTurn(status: .failed)
+            rebuildNotchMessages()
+            if narrationPolicy.accepts(identity) { stopSpeech() } else { refreshOverlay() }
         }
     }
     private func receiveVoiceTranscript(_ text: String, recordingID: UUID) {
@@ -1236,6 +1316,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         quickActions.cancel()
         pointOnScreenHandler.dismiss()
         stage.stop()
+        okoTimeline.settleActiveTurn(status: .interrupted)
+        rebuildNotchMessages()
         agent.interrupt()
         refreshOverlay()
         if let voiceToCancel, !agentWasActive { islandModel.announceVoiceCancellation(voiceToCancel) }
@@ -1397,6 +1479,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         islandInteractionID = UUID().uuidString
         cancelPendingHostEvent()
         stopSpeech(); stage.stop()
+        okoTimeline.clear()
+        activeOkoTurnKey = nil
         agent.newConversation()
         activeTrace?.event(.conversationRestarted)
         conversationTraceID = UUID(); activeTrace = nil
@@ -1494,6 +1578,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             case .waitingForUser(let spec):
                 let label = spec.label?.isEmpty == false ? spec.label! : "Waiting for you"
                 return .init(id: "stage:wait:\(spec.id)", title: label, symbol: "wait.cursor")
+            case .presentingCanvas:
+                return .init(id: "stage:canvas", title: "Presenting", symbol: "rectangle.3.group")
             case .sketching:
                 return .init(id: "stage:sketch", title: "Drawing", symbol: "pencil.tip")
             case .speaking:
@@ -1501,6 +1587,19 @@ final class AppCoordinator: NSObject, ObservableObject {
             }
         }
         return desktopLiveActivity
+    }
+
+    private func currentOkoTurnKey() -> String? {
+        if let turnID = panelTimeline.turns.last(where: { $0.status == "inProgress" })?.id {
+            activeOkoTurnKey = turnID
+            return turnID
+        }
+        if let activeOkoTurnKey { return activeOkoTurnKey }
+        if let identity = agentDisplay.submissionIdentity {
+            return IslandActivityProjection.activityID(for: identity)
+        }
+        return panelTimeline.items.last(where: { $0.kind == .user })?.turnID
+            ?? panelTimeline.items.last(where: { $0.kind == .user })?.id
     }
 
     private func pulseDesktopLiveActivity(for kind: OkoActionKind, context: OkoActionContext) {

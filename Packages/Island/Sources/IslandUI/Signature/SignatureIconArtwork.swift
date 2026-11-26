@@ -438,6 +438,15 @@ extension SignatureIcon {
             ]
         case .copyDone:
             return artwork(.copy)
+        case .canvas:
+            return [
+                Part(path: Path(roundedRect: CGRect(x: 1.6, y: 2.0, width: 12.8, height: 4.5), cornerRadius: 1.5),
+                     active: false, filled: true, stroke: 0, opacity: 0.90),
+                Part(path: Path(roundedRect: CGRect(x: 1.6, y: 8.1, width: 7.3, height: 5.9), cornerRadius: 1.5),
+                     active: false, filled: false, stroke: 1.15, opacity: 0.90),
+                Part(path: Path(roundedRect: CGRect(x: 10.3, y: 8.1, width: 4.1, height: 5.9), cornerRadius: 1.5),
+                     active: true, filled: true, stroke: 0, opacity: 0.96),
+            ]
         }
     }
 }
