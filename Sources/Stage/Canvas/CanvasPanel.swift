@@ -116,6 +116,7 @@ final class CanvasPanel: NSPanel {
 
     private var draggingCanvasID: String?
     private var resizingCanvasID: String?
+    private var suppressNextBackdropAnimation = false
     private var resizeEdges: ResizeEdges = []
     private var dragStartMouse: CGPoint = .zero
     private var dragStartRect: CGRect = .zero
@@ -393,6 +394,7 @@ final class CanvasPanel: NSPanel {
             if let resizeID = resizingCanvasID {
                 resizingCanvasID = nil
                 resizeEdges = []
+                suppressNextBackdropAnimation = true
                 updateResizeTrackingAreas()
                 onCanvasResizeEnded?(resizeID)
                 followPointer()
@@ -400,6 +402,7 @@ final class CanvasPanel: NSPanel {
             }
             if let dragID = draggingCanvasID {
                 draggingCanvasID = nil
+                suppressNextBackdropAnimation = true
                 updateResizeTrackingAreas()
                 onCanvasMoveEnded?(dragID)
                 followPointer()
@@ -636,6 +639,8 @@ final class CanvasPanel: NSPanel {
     }
 
     private func updateBackdrops() {
+        let suppressAnim = suppressNextBackdropAnimation
+        suppressNextBackdropAnimation = false
         let activeIDs = Set(slots.map(\.id))
         for (id, view) in backdropByID where !activeIDs.contains(id) {
             view.removeFromSuperview()
@@ -668,7 +673,7 @@ final class CanvasPanel: NSPanel {
                 view.removeFromSuperview()
                 backdropContainer.addSubview(view)
             }
-            let shouldAnimate = !isNew && draggingCanvasID == nil && resizingCanvasID == nil
+            let shouldAnimate = !isNew && !suppressAnim && draggingCanvasID == nil && resizingCanvasID == nil
             updateBackdropFrame(for: slot, animated: shouldAnimate)
         }
     }

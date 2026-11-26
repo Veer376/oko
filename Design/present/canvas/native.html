@@ -83,7 +83,7 @@
       width 260ms cubic-bezier(0.22, 1, 0.36, 1),
       border-radius 240ms ease;
   }
-  .oko-native .oko-canvas .oko-body {
+  .oko-native .oko-canvas:not(.is-resizing):not(.is-dragging) .oko-body {
     transition:
       height 260ms cubic-bezier(0.22, 1, 0.36, 1),
       opacity 180ms ease;
@@ -96,6 +96,8 @@
     pointer-events: none;
     overflow: hidden;
   }
+  .oko-native .oko-canvas.is-resizing,
+  .oko-native .oko-canvas.is-resizing .oko-body,
   .oko-native .oko-canvas.is-resizing .oko-part { transition: none !important; }
   .oko-native .oko-body { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; overscroll-behavior: contain; user-select: text; -webkit-user-select: text; }
   .oko-native .oko-card { min-width: 0; overflow-wrap: anywhere; overflow-x: auto; }
