@@ -119,7 +119,6 @@ struct BloomGlowCanvas: View {
     private static let coreBaseSpread: CGFloat = 11
     private static let coreBlurRadius: CGFloat = 6
     private static let intensityScale: Double = 0.70
-    private static let topCornerFadeHeight: CGFloat = 16
 
     private var gradient: Gradient {
         let colors = isLightAppearance ? Self.lightColors : Self.darkColors
@@ -145,21 +144,24 @@ struct BloomGlowCanvas: View {
                 drawPool(in: layer, midX: midX, p: p)
                 drawCore(in: layer, midX: midX, p: p)
 
-                // Taper smoothly to transparent where the notch meets the top bezel (y = 0)
-                // while preserving even intensity down both sides and across the bottom.
-                let fadeHeight = min(Self.topCornerFadeHeight, notchHeight * 0.55)
-                let fadeStop = min(1, fadeHeight / max(size.height, 1))
-                let midStop = fadeStop * 0.45
+                // C2-continuous Ken Perlin smootherstep fade across the upper ~72% of the notch height
+                // so the glow climbs cleanly up both flanks and dissolves organically into y = 0 with no shelf.
+                let fadeHeight = notchHeight * 0.72
+                let fadeEnd = min(1.0, Double(fadeHeight / max(size.height, 1)))
+                let steps = 12
+                var stops: [Gradient.Stop] = (0...steps).map { i in
+                    let t = Double(i) / Double(steps)
+                    let eased = t * t * t * (t * (6 * t - 15) + 10)
+                    return .init(color: .black.opacity(eased), location: t * fadeEnd)
+                }
+                if fadeEnd < 1.0 {
+                    stops.append(.init(color: .black, location: 1.0))
+                }
                 layer.blendMode = .destinationIn
                 layer.fill(
                     Path(CGRect(origin: .zero, size: size)),
                     with: .linearGradient(
-                        Gradient(stops: [
-                            .init(color: .clear, location: 0),
-                            .init(color: .black.opacity(0.45), location: midStop),
-                            .init(color: .black, location: fadeStop),
-                            .init(color: .black, location: 1),
-                        ]),
+                        Gradient(stops: stops),
                         startPoint: CGPoint(x: midX, y: 0),
                         endPoint: CGPoint(x: midX, y: size.height)
                     )
@@ -172,20 +174,41 @@ struct BloomGlowCanvas: View {
     }
 
     private func notchHaloPath(midX: CGFloat, spread: CGFloat, cornerFactor: CGFloat) -> (Path, CGRect) {
-        let rect = CGRect(
-            x: midX - shellWidth / 2 - spread,
-            y: 0,
-            width: shellWidth + spread * 2,
-            height: notchHeight + spread
+        let halfShell = shellWidth / 2
+        let leftOuter = midX - halfShell - spread
+        let rightOuter = midX + halfShell + spread
+        let bottomY = notchHeight + spread
+        let r = min(Self.notchBottomCornerRadius + spread * cornerFactor, spread + notchHeight * 0.5, halfShell + spread)
+        let flareY = max(notchHeight * 0.56, bottomY - r)
+
+        var path = Path()
+        // Start flush at the top-left notch corner and flare organically outward along the left edge.
+        path.move(to: CGPoint(x: midX - halfShell, y: 0))
+        path.addCurve(
+            to: CGPoint(x: leftOuter, y: flareY),
+            control1: CGPoint(x: midX - halfShell - spread * 0.20, y: flareY * 0.25),
+            control2: CGPoint(x: leftOuter, y: flareY * 0.62)
         )
-        let bottomRadius = Self.notchBottomCornerRadius + spread * cornerFactor
-        let path = UnevenRoundedRectangle(
-            topLeadingRadius: 0,
-            bottomLeadingRadius: bottomRadius,
-            bottomTrailingRadius: bottomRadius,
-            topTrailingRadius: 0,
-            style: .continuous
-        ).path(in: rect)
+        path.addLine(to: CGPoint(x: leftOuter, y: bottomY - r))
+        path.addQuadCurve(
+            to: CGPoint(x: leftOuter + r, y: bottomY),
+            control: CGPoint(x: leftOuter, y: bottomY)
+        )
+        path.addLine(to: CGPoint(x: rightOuter - r, y: bottomY))
+        path.addQuadCurve(
+            to: CGPoint(x: rightOuter, y: bottomY - r),
+            control: CGPoint(x: rightOuter, y: bottomY)
+        )
+        path.addLine(to: CGPoint(x: rightOuter, y: flareY))
+        // Mirror symmetrically back into the top-right notch corner.
+        path.addCurve(
+            to: CGPoint(x: midX + halfShell, y: 0),
+            control1: CGPoint(x: rightOuter, y: flareY * 0.62),
+            control2: CGPoint(x: midX + halfShell + spread * 0.20, y: flareY * 0.25)
+        )
+        path.closeSubpath()
+
+        let rect = CGRect(x: leftOuter, y: 0, width: rightOuter - leftOuter, height: bottomY)
         return (path, rect)
     }
 
@@ -195,7 +218,7 @@ struct BloomGlowCanvas: View {
         guard spread > 0.5 else { return }
 
         let (path, rect) = notchHaloPath(midX: midX, spread: spread, cornerFactor: 0.75)
-        let baseOpacity = isLightAppearance ? (0.48 + 0.28 * level) : (0.46 + 0.28 * level)
+        let baseOpacity = isLightAppearance ? (0.58 + 0.30 * level) : (0.46 + 0.28 * level)
         let opacity = min(1, p * 1.6) * baseOpacity * Self.intensityScale
 
         var layer = context
@@ -216,7 +239,7 @@ struct BloomGlowCanvas: View {
         guard spread > 0.5 else { return }
 
         let (path, rect) = notchHaloPath(midX: midX, spread: spread, cornerFactor: 0.65)
-        let opacity = p * (isLightAppearance ? (0.26 + 0.30 * level) : (0.36 + 0.42 * level)) * Self.intensityScale
+        let opacity = p * (isLightAppearance ? (0.32 + 0.36 * level) : (0.36 + 0.42 * level)) * Self.intensityScale
 
         var layer = context
         layer.opacity = opacity
