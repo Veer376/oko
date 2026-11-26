@@ -118,6 +118,7 @@ struct BloomGlowCanvas: View {
     private static let poolBlurRadius: CGFloat = 14
     private static let coreBaseSpread: CGFloat = 11
     private static let coreBlurRadius: CGFloat = 6
+    private static let intensityScale: Double = 0.70
 
     private var gradient: Gradient {
         let colors = isLightAppearance ? Self.lightColors : Self.darkColors
@@ -172,7 +173,7 @@ struct BloomGlowCanvas: View {
 
         let (path, rect) = notchHaloPath(midX: midX, spread: spread, cornerFactor: 0.75)
         let baseOpacity = isLightAppearance ? (0.48 + 0.28 * level) : (0.46 + 0.28 * level)
-        let opacity = min(1, p * 1.6) * baseOpacity
+        let opacity = min(1, p * 1.6) * baseOpacity * Self.intensityScale
 
         var layer = context
         layer.opacity = opacity
@@ -192,7 +193,7 @@ struct BloomGlowCanvas: View {
         guard spread > 0.5 else { return }
 
         let (path, rect) = notchHaloPath(midX: midX, spread: spread, cornerFactor: 0.65)
-        let opacity = p * (isLightAppearance ? (0.26 + 0.30 * level) : (0.36 + 0.42 * level))
+        let opacity = p * (isLightAppearance ? (0.26 + 0.30 * level) : (0.36 + 0.42 * level)) * Self.intensityScale
 
         var layer = context
         layer.opacity = opacity
