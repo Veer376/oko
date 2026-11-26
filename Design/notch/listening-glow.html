@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Listening glow — Oko</title>
+  <link rel="icon" href="../brand/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="../signature.css">
+  <link rel="stylesheet" href="../study.css">
+  <link rel="stylesheet" href="listening-glow.css">
+</head>
+<body>
+  <nav class="study-nav" aria-label="Design studies">
+    <a class="study-nav__home" href="../">Oko / Design</a>
+    <div><a href="./">Notch &amp; panel</a><a href="glass.html">Notch material</a><a href="../icons/listen/">Listening bars</a><a href="listening-glow.html" aria-current="page">Listening glow</a></div>
+  </nav>
+
+  <main class="lg">
+    <header class="lg-intro">
+      <p class="label">Notch studies / Listening</p>
+      <h1>Listening, lit from below.</h1>
+      <p class="study-lede">While the microphone is capturing, light spills out from under the notch, so you can tell from across the screen that Oko is hearing you. Four ways to do it. Each one runs on a dark Mac and a light Mac, at true size, from the same simulated voice.</p>
+    </header>
+
+    <div class="lg-dock" role="group" aria-label="Simulation">
+      <div class="lg-group">
+        <span class="label">Turn</span>
+        <div class="lg-switch" id="modes">
+          <button type="button" data-mode="loop" aria-pressed="true">Loop</button>
+          <button type="button" data-mode="hold" aria-pressed="false">Hold to talk</button>
+        </div>
+      </div>
+      <button type="button" class="lg-hold" id="hold" hidden aria-pressed="false">Hold here, or hold Space</button>
+      <div class="lg-group">
+        <span class="label">Voice</span>
+        <div class="lg-switch" id="voices">
+          <button type="button" data-voice="phrase" aria-pressed="true">Talking</button>
+          <button type="button" data-voice="silence" aria-pressed="false">Silent</button>
+          <button type="button" data-voice="loud" aria-pressed="false">Loud</button>
+        </div>
+      </div>
+      <div class="lg-group">
+        <span class="label">Colour</span>
+        <div class="lg-switch" id="palettes"></div>
+      </div>
+      <div class="lg-group">
+        <span class="label">Motion</span>
+        <div class="lg-switch">
+          <button type="button" id="slow" aria-pressed="false">Slow ×¼</button>
+          <button type="button" id="reduce" aria-pressed="false">Reduce Motion</button>
+        </div>
+      </div>
+      <div class="lg-readout" aria-hidden="true">
+        <span class="lg-phase" id="phase">Rest</span>
+        <span class="lg-meter"><i id="meter"></i></span>
+      </div>
+    </div>
+
+    <section class="lg-grid" id="grid" aria-label="Glow options"></section>
+
+    <section class="lg-rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">True for whichever you pick</h2>
+      <div>
+        <h3>Only while it really hears you</h3>
+        <p>The light arrives when the microphone is actually capturing, not while it opens. Let go before it opens and it never appears.</p>
+      </div>
+      <div>
+        <h3>Silence still shows</h3>
+        <p>With nothing said yet, the light stays low and breathes slowly. Your voice lifts it; it never goes dark mid-sentence.</p>
+      </div>
+      <div>
+        <h3>Out faster than in</h3>
+        <p>It leaves the moment capture stops, before the request is sent, so “sending” never looks like “still listening”.</p>
+      </div>
+      <div>
+        <h3>Never amber or red</h3>
+        <p>Amber means Oko needs you and red means something failed. The listening light keeps to the listening colours.</p>
+      </div>
+      <div>
+        <h3>A light Mac cannot be lit up</h3>
+        <p>On a white screen, light shows only as colour, or with Ink as a soft shadow. Judge each option on both screens.</p>
+      </div>
+      <div>
+        <h3>Reduce Motion</h3>
+        <p>No swelling with the voice and no breathing. The light fades in at a steady level and fades out.</p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="listening-glow.js"></script>
+</body>
+</html>

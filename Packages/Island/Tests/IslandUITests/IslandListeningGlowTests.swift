@@ -91,18 +91,11 @@ final class IslandListeningGlowTests: XCTestCase {
         XCTAssertTrue(engine.isSettled)
     }
 
-    func testBloomCanvasPoursUnderNotchAndDrawsNothingAtRest() throws {
-        struct BandCounts {
-            let leftSide: Int
-            let rightSide: Int
-            let bottom: Int
-            let topEdgeMaxAlpha: CGFloat
-            let lowerSideMaxAlpha: CGFloat
-        }
+    func testBloomCanvasPoursUnderNotchAndFadesAtTopCorners() throws {
+        let shellWidth: CGFloat = 273
+        let notchHeight: CGFloat = 32
 
-        func sampleBands(presence: Double, light: Bool) throws -> BandCounts {
-            let shellWidth: CGFloat = 273
-            let notchHeight: CGFloat = 32
+        func render(presence: Double, light: Bool) throws -> NSBitmapImageRep {
             let view = BloomGlowCanvas(
                 presence: presence,
                 level: 0.72,
@@ -113,64 +106,44 @@ final class IslandListeningGlowTests: XCTestCase {
             )
             let renderer = ImageRenderer(content: view)
             renderer.scale = 1
-            let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage))
-            let midX = bitmap.pixelsWide / 2
-            let notchLeft = midX - Int(shellWidth / 2)
-            let notchRight = midX + Int(shellWidth / 2)
-
-            func countPixels(xRange: Range<Int>, yRange: Range<Int>) -> Int {
-                var count = 0
-                for y in max(0, yRange.lowerBound)..<min(bitmap.pixelsHigh, yRange.upperBound) {
-                    for x in max(0, xRange.lowerBound)..<min(bitmap.pixelsWide, xRange.upperBound) {
-                        if let color = bitmap.colorAt(x: x, y: y), color.alphaComponent > 0.05 {
-                            count += 1
-                        }
-                    }
-                }
-                return count
-            }
-
-            func maxAlpha(xRange: Range<Int>, y: Int) -> CGFloat {
-                guard y >= 0, y < bitmap.pixelsHigh else { return 0 }
-                var peak: CGFloat = 0
-                for x in max(0, xRange.lowerBound)..<min(bitmap.pixelsWide, xRange.upperBound) {
-                    if let color = bitmap.colorAt(x: x, y: y) {
-                        peak = max(peak, color.alphaComponent)
-                    }
-                }
-                return peak
-            }
-
-            return BandCounts(
-                leftSide: countPixels(xRange: 0..<notchLeft, yRange: 2..<Int(notchHeight)),
-                rightSide: countPixels(xRange: notchRight..<bitmap.pixelsWide, yRange: 2..<Int(notchHeight)),
-                bottom: countPixels(xRange: notchLeft..<notchRight, yRange: Int(notchHeight)..<bitmap.pixelsHigh),
-                topEdgeMaxAlpha: max(
-                    maxAlpha(xRange: 0..<notchLeft, y: 0),
-                    maxAlpha(xRange: notchRight..<bitmap.pixelsWide, y: 0)
-                ),
-                lowerSideMaxAlpha: max(
-                    maxAlpha(xRange: 0..<notchLeft, y: Int(notchHeight) - 6),
-                    maxAlpha(xRange: notchRight..<bitmap.pixelsWide, y: Int(notchHeight) - 6)
-                )
-            )
+            return NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage))
         }
 
-        let rest = try sampleBands(presence: 0, light: false)
-        XCTAssertEqual(rest.leftSide + rest.rightSide + rest.bottom, 0, "Zero glow pixels at rest")
+        func alpha(_ bitmap: NSBitmapImageRep, x: Int, y: Int) -> CGFloat {
+            bitmap.colorAt(x: x, y: y)?.alphaComponent ?? 0
+        }
 
-        let dark = try sampleBands(presence: 1, light: false)
-        XCTAssertGreaterThan(dark.leftSide, 500, "Dark mode Bloom should glow visibly along the left notch side")
-        XCTAssertGreaterThan(dark.rightSide, 500, "Dark mode Bloom should glow visibly along the right notch side")
-        XCTAssertGreaterThan(dark.bottom, 5000, "Dark mode Bloom should glow evenly along the bottom edge")
-        XCTAssertLessThan(dark.topEdgeMaxAlpha, 0.08, "Top-left and top-right corners should fade cleanly at y = 0")
-        XCTAssertGreaterThan(dark.lowerSideMaxAlpha, dark.topEdgeMaxAlpha * 3, "Lower side edges should hold full glow intensity")
+        let rest = try render(presence: 0, light: false)
+        var restPixels = 0
+        for y in 0..<rest.pixelsHigh {
+            for x in 0..<rest.pixelsWide where alpha(rest, x: x, y: y) > 0.01 { restPixels += 1 }
+        }
+        XCTAssertEqual(restPixels, 0, "Zero glow pixels at rest")
 
-        let light = try sampleBands(presence: 1, light: true)
-        XCTAssertGreaterThan(light.leftSide, 500, "Light mode Bloom should glow visibly along the left notch side")
-        XCTAssertGreaterThan(light.rightSide, 500, "Light mode Bloom should glow visibly along the right notch side")
-        XCTAssertGreaterThan(light.bottom, 5000, "Light mode Bloom should glow evenly along the bottom edge")
-        XCTAssertLessThan(light.topEdgeMaxAlpha, 0.08, "Light mode top corners should fade cleanly at y = 0")
-        XCTAssertGreaterThan(light.lowerSideMaxAlpha, light.topEdgeMaxAlpha * 3, "Light mode lower side edges should hold full glow intensity")
+        for light in [false, true] {
+            let bitmap = try render(presence: 1, light: light)
+            let midX = bitmap.pixelsWide / 2
+            let shellEdges = [midX - Int(shellWidth / 2) - 2, midX + Int(shellWidth / 2) + 2]
+            let label = light ? "light" : "dark"
+
+            // The pool hangs under the notch: brightest just below the shell's centre.
+            let underCentre = alpha(bitmap, x: midX, y: Int(notchHeight) + 4)
+            XCTAssertGreaterThan(underCentre, 0.2, "\(label): visible light under the notch")
+            XCTAssertGreaterThan(alpha(bitmap, x: midX, y: Int(notchHeight) + 40), 0.02, "\(label): pool reaches down")
+
+            for edgeX in shellEdges {
+                // Beside the notch the light rises from nothing at the top of the screen,
+                // smoothly, and stays dimmer than the pool under the notch.
+                XCTAssertLessThan(alpha(bitmap, x: edgeX, y: 0), 0.01, "\(label): no light at the top corner")
+                var previous: CGFloat = 0
+                for y in 0..<Int(notchHeight) {
+                    let value = alpha(bitmap, x: edgeX, y: y)
+                    XCTAssertGreaterThanOrEqual(value + 0.005, previous, "\(label): corner light only rises downward (y=\(y))")
+                    XCTAssertLessThan(value - previous, 0.03, "\(label): no visible step at the corner (y=\(y))")
+                    previous = value
+                }
+                XCTAssertLessThan(previous, underCentre, "\(label): sides stay dimmer than the pool")
+            }
+        }
     }
 }
