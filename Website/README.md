@@ -11,6 +11,22 @@ npm run preview --prefix Website
 
 `Website/dist/` contains the pages; Vercel also deploys the root `api/` functions. Vite uses `APP_DISPLAY_NAME` from [Brand.xcconfig](../Configuration/Brand.xcconfig) and packages just the shared assets listed in [shared-assets.mjs](scripts/shared-assets.mjs). To preview another name, prefix the command with `APP_DISPLAY_NAME="Candidate Name"`.
 
+## Tutorials
+
+The "Watch it work" row plays recorded answers from [media/tutorials](media/tutorials): one video and one poster per tutorial, cut from the launch reels without their end cards (720×1280, 30 fps). The row scrolls sideways when the cards do not fit. [tutorials.js](site/tutorials.js) owns the videos: the tutorial in view plays silently, the others pause, and a click on one turns its sound on or off. Under reduced motion nothing plays until it is clicked.
+
+The notch owns the invitation. On `tutorials:watching` with the sound still off, the eyes take the `question` state and the notch asks once; after that it asks only while the pointer is on a tutorial. "Sound on" calls `setSound(true)`, "Not now" ends the asking for the visit, and the offer closes by itself after seven seconds or on `tutorials:left`.
+
+To add a tutorial, add its two files and one `<li class="reel" data-tutorial="…">` in [index.html](index.html).
+
+## Demos
+
+Each demo is one entry in `DEMOS` in [site.js](site/site.js), acted out by the notch on a window of the page when that window is in view.
+
+- **Show me** plays a recording of the app's canvas from [media/demos](media/demos): Oko's real drawing for the question, shortened to its first and last sentences and silent. The notch shows each sentence as the recording reaches it.
+- **Guide me** is for the visitor to do. [pen.js](site/pen.js) draws the app's loop around a control of a small simulated recorder; the loop tightens and takes colour as the pointer nears, and the demo waits, as the app does, until that control is clicked.
+- **Explain this**, **Write this** and **Do this** are simulated on plain windows.
+
 ## Waitlist
 
 A saved signup emits `waitlist:joined`. The notch owns the response: it stops any simulated demo and plays the shared eye rig's happy `done` act, which returns to idle. Reduced-motion settings are respected. Failed requests do not celebrate.

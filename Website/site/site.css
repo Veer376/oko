@@ -144,6 +144,27 @@ h2 { font-size: clamp(30px, 4.6vw, 58px); font-weight: 600; line-height: 1.03; l
 .replay:hover { background: rgb(11 11 10 / 0.06); }
 .replay:active { scale: 0.95; }
 
+/* The tutorials: recorded answers side by side, a row to swipe when they do not
+   fit. The one that plays is at full strength; the others wait, dimmed. The
+   space above the heading is where the notch opens to offer their sound. */
+.watch { display: grid; gap: clamp(26px, 4vw, 44px); padding: 156px 0 96px; }
+.watch__text { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.watch__text p:not(.kicker) { max-width: 30em; font-size: 17px; color: var(--soft); text-wrap: pretty; }
+.watch > .fine { text-align: center; }
+.reels { display: flex; gap: clamp(14px, 2.6vw, 30px); margin: 0 -24px; padding: 6px 24px 30px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; list-style: none; }
+.reels::-webkit-scrollbar { display: none; }
+.reel { flex: 0 0 min(74vw, 330px, (100dvh - 150px) * 0.5625); display: grid; align-content: start; justify-items: start; gap: 5px; scroll-snap-align: center; }
+.reel:first-child { margin-left: auto; }
+.reel:last-child { margin-right: auto; }
+.reel__screen { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; margin-bottom: 13px; padding: 0; overflow: hidden; border: 0; border-radius: 26px; background: #EDEBE4; color: var(--ink); cursor: pointer; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 34px 70px -30px rgb(0 0 0 / 0.3); transition: opacity 0.45s var(--ease), scale 0.45s var(--ease); }
+.reel__screen video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.reels:has([data-playing]) .reel:not([data-playing]) .reel__screen { opacity: 0.5; scale: 0.975; }
+.reel__sound { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 9px; border-radius: 999px; background: rgb(0 0 0 / 0.74); font-size: 12.5px; font-weight: 500; opacity: 0; transition: opacity 0.3s var(--ease); }
+.reel[data-playing] .reel__sound { opacity: 1; }
+.reel__sound .i { width: 15px; height: 15px; }
+.reel h3 { margin: 4px 0 0; font-size: 21px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+.reel__say { color: var(--soft); text-wrap: pretty; }
+
 /* Windows on the desktop. */
 .win { margin: 0; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 34px 70px -24px rgb(0 0 0 / 0.24); }
 .win__bar { position: relative; display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border-bottom: 1px solid rgb(0 0 0 / 0.07); font-size: 12.5px; color: var(--soft); }
@@ -167,6 +188,39 @@ h2 { font-size: clamp(30px, 4.6vw, 58px); font-weight: 600; line-height: 1.03; l
 .file[data-hidden] { opacity: 0; scale: 0.6; }
 .file.is-moving { translate: var(--dx) var(--dy); scale: 0.3; opacity: 0; }
 .file.is-gone { display: none; }
+
+/* A drawn answer: the canvas is the whole window. */
+.win--canvas video { display: block; width: 100%; height: auto; background: #FBFAF7; }
+/* A small recording app to be guided through. */
+.rec { position: relative; display: grid; grid-template-columns: minmax(150px, 0.42fr) 1fr; gap: 0; padding: 0; font: 13.5px/1.4 "Geist", ui-sans-serif, system-ui, sans-serif; }
+.rec__side { display: grid; align-content: start; gap: 2px; padding: 16px; white-space: nowrap; border-right: 1px solid rgb(0 0 0 / 0.07); background: rgb(0 0 0 / 0.02); }
+.rec__head { padding: 0 0 8px; font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); }
+.rec__row, .rec__tool { border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background 0.18s var(--ease), color 0.18s var(--ease); }
+.rec__row { padding: 7px 8px; }
+.rec__row:hover, .rec__tool:hover { background: rgb(0 0 0 / 0.06); }
+.rec__row.is-on { background: #0B0B0A; color: var(--ink); }
+.rec__main { display: grid; grid-template-rows: 1fr auto; gap: 12px; min-width: 0; padding: 16px; }
+.rec__view { display: grid; place-items: center; min-height: 132px; border-radius: 10px; background: #1B1C20; color: rgb(255 255 255 / 0.5); font-size: 12.5px; transition: background 0.4s var(--ease), color 0.4s var(--ease); }
+.rec__view[data-on] { background: linear-gradient(135deg, #2B3A55, #6C4E7C 55%, #C9785A); color: rgb(255 255 255 / 0.9); }
+.rec__tools { display: flex; gap: 6px; }
+.rec__tool { padding: 6px 12px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14); }
+.rec__sheet { display: grid; gap: 0; margin: 0; overflow: hidden; border-radius: 10px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); transition: opacity 0.35s var(--ease), translate 0.35s var(--ease); }
+.rec__sheet[data-hidden] { display: none; }
+.rec__sheet div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; }
+.rec__sheet div + div { border-top: 1px solid rgb(0 0 0 / 0.07); }
+.rec__sheet dt { color: var(--dim); }
+.rec__sheet dd { margin: 0; }
+
+/* The pen: the loop the app draws around a control while it waits for you. --near
+   runs 0 to 1 as the pointer approaches: the loop tightens and takes colour. */
+.pen { position: absolute; z-index: 2; pointer-events: none; --near: 0; --teal: #058D85; transition: opacity 0.4s var(--ease); }
+.pen svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; scale: calc(1 - 0.08 * var(--near)); transition: scale 0.25s var(--ease); }
+.pen path { fill: none; stroke: color-mix(in oklab, #111216, var(--teal) calc(var(--near) * 100%)); stroke-width: calc(1.8px + 0.7px * var(--near)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 calc(7px * var(--near)) rgb(5 141 133 / 0.7)); transition: stroke-dashoffset 0.7s var(--ease), stroke 0.2s var(--ease), stroke-width 0.2s var(--ease); }
+.pen[data-drawn] path { stroke-dashoffset: 0; }
+.pen[data-done] path { stroke: var(--teal); stroke-dasharray: 0.002 0.022; }
+.pen[data-gone] { opacity: 0; }
+.pen__label { position: absolute; left: 50%; bottom: calc(100% + 5px); translate: -50% 0; padding: 3px 10px; border-radius: 999px; background: var(--teal); color: var(--ink); font: 500 12px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; white-space: nowrap; opacity: 0; transition: opacity 0.3s var(--ease); }
+.pen[data-done] .pen__label { opacity: 1; }
 
 .plain { min-height: 92dvh; display: grid; align-content: center; justify-items: start; gap: 34px; padding: 96px 0; }
 .plain__lines { display: grid; gap: clamp(26px, 4vw, 48px); margin: 0; padding: 0; list-style: none; }
@@ -226,5 +280,5 @@ html[data-phase] .plain__lines li:not([data-seen]) { opacity: 0.16; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .notch, .notch *, .file, .mail__draft, .plain__lines li, .hint { transition-duration: 0.01s !important; animation: none !important; }
+  .notch, .notch *, .file, .mail__draft, .plain__lines li, .hint, .reel__screen, .reel__sound, .pen, .pen * { transition-duration: 0.01s !important; animation: none !important; }
 }

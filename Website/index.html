@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>{{app_name}} — Your Mac, awake.</title>
   <link rel="canonical" href="https://withoko.com/">
-  <meta name="description" content="{{app_name}} is a voice companion for your Mac. Hold a shortcut to ask a question, and share the active window for context when you want to.">
+  <meta name="description" content="{{app_name}} is a voice companion for your Mac. Hold a shortcut and ask: it answers out loud, draws the answer when a picture is clearer, and shows you where to click in the app you’re using.">
   <link rel="icon" href="assets/brand/favicon.svg">
   <link rel="stylesheet" href="assets/signature.css">
   <link rel="stylesheet" href="site/site.css">
@@ -34,12 +34,96 @@
   <main>
     <section class="hero" id="top">
       <h1>Your Mac, awake.</h1>
-      <p class="hero__lede">{{app_name}} is a voice companion that lives in your Mac’s notch. Hold a shortcut to ask a question. Attach the active window when you want to ask about what’s on screen.</p>
+      <p class="hero__lede">{{app_name}} is a voice companion that lives in your Mac’s notch. Hold a shortcut and ask. It answers out loud, draws the answer when a picture is clearer, and points to the right place in the app you’re using.</p>
       <div class="hero__go">
         <a class="button" href="#waitlist">Join the waitlist</a>
-        <a class="link" href="#explain">See the demos</a>
+        <a class="link" href="#watch">Watch it work</a>
       </div>
       <p class="fine">Apple silicon · macOS 15 or later</p>
+    </section>
+
+    <section class="watch" id="watch" aria-labelledby="watch-heading">
+      <div class="watch__text">
+        <p class="kicker">Watch it work</p>
+        <h2 id="watch-heading">Ask out loud. See the answer.</h2>
+        <p>Three things to try, each with {{app_name}}’s own voice.</p>
+      </div>
+      <ul class="reels">
+        <li class="reel" data-tutorial="draw">
+          <button class="reel__screen" type="button" aria-pressed="false" aria-label="Sound for: It draws the answer.">
+            <video src="media/tutorials/draw.mp4" poster="media/tutorials/draw.jpg" width="720" height="1280" muted loop playsinline preload="none"></video>
+            <span class="reel__sound" aria-hidden="true"></span>
+          </button>
+          <p class="kicker">Show me</p>
+          <h3>It draws the answer.</h3>
+          <p class="reel__say">“Show me how a rocket reaches orbit.”</p>
+        </li>
+        <li class="reel" data-tutorial="shortcut">
+          <button class="reel__screen" type="button" aria-pressed="false" aria-label="Sound for: It shows the keys to press.">
+            <video src="media/tutorials/shortcut.mp4" poster="media/tutorials/shortcut.jpg" width="720" height="1280" muted loop playsinline preload="none"></video>
+            <span class="reel__sound" aria-hidden="true"></span>
+          </button>
+          <p class="kicker">Remind me</p>
+          <h3>It shows the keys to press.</h3>
+          <p class="reel__say">“How do I show hidden files?”</p>
+        </li>
+        <li class="reel" data-tutorial="guide">
+          <button class="reel__screen" type="button" aria-pressed="false" aria-label="Sound for: It points, and waits for you.">
+            <video src="media/tutorials/guide.mp4" poster="media/tutorials/guide.jpg" width="720" height="1280" muted loop playsinline preload="none"></video>
+            <span class="reel__sound" aria-hidden="true"></span>
+          </button>
+          <p class="kicker">Guide me</p>
+          <h3>It points, and waits for you.</h3>
+          <p class="reel__say">“Where are the capture settings in OBS?”</p>
+        </li>
+      </ul>
+      <p class="fine">{{app_name}}’s real answers on a drawn Mac · A narrator asks · Waiting time is cut</p>
+    </section>
+
+    <section class="demo" id="show" data-demo="show">
+      <div class="demo__text">
+        <p class="kicker">Show me</p>
+        <h2>Ask to see it.</h2>
+        <p>Some answers are clearer as a picture. {{app_name}} draws while it talks.</p>
+        <button class="replay" type="button" data-replay="show">Play again</button>
+      </div>
+      <figure class="win win--canvas">
+        <video id="drawing" src="media/demos/rocket.mp4" poster="media/demos/rocket.jpg" width="958" height="650" muted playsinline preload="none"></video>
+        <figcaption>{{app_name}}’s real drawing · Shortened · Silent here</figcaption>
+      </figure>
+    </section>
+
+    <section class="demo demo--flip" id="guide" data-demo="guide">
+      <div class="demo__text">
+        <p class="kicker">Guide me</p>
+        <h2>Get shown where to click.</h2>
+        <p>{{app_name}} circles the place in the app you’re using, then waits for you. Try it: click where it circles.</p>
+        <button class="replay" type="button" data-replay="guide">Play again</button>
+      </div>
+      <figure class="win">
+        <div class="win__bar"><i></i><i></i><i></i><span>Recorder</span></div>
+        <div class="win__body rec" id="rec">
+          <div class="rec__side">
+            <p class="rec__head">Sources</p>
+            <button class="rec__row" type="button">Camera</button>
+            <button class="rec__row" type="button">Microphone</button>
+            <button class="rec__row" type="button" id="rec-source">Screen capture</button>
+          </div>
+          <div class="rec__main">
+            <p class="rec__view" id="rec-view">No source selected</p>
+            <div class="rec__tools">
+              <button class="rec__tool" type="button" id="rec-properties">Properties</button>
+              <button class="rec__tool" type="button">Filters</button>
+            </div>
+            <dl class="rec__sheet" id="rec-sheet" data-hidden>
+              <div><dt>Display</dt><dd>Built-in display</dd></div>
+              <div><dt>Frame rate</dt><dd>60</dd></div>
+              <div><dt>Show cursor</dt><dd>On</dd></div>
+            </dl>
+          </div>
+        </div>
+        <figcaption>Simulated app · Click where {{app_name}} circles</figcaption>
+      </figure>
     </section>
 
     <section class="demo" id="explain" data-demo="explain">

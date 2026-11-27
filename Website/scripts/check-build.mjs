@@ -18,6 +18,9 @@ for (const page of pages) {
     assert.match(html, /id="waitlist-status"[^>]*role="status"/);
     assert.match(html, /data-app-name="[^"]+"/);
     assert.match(html, /<script type="module"[^>]* src="\/assets\/[^"]+\.js"/);
+    const tutorials = [...html.matchAll(/<video src="(\/assets\/[^"]+\.mp4)" poster="(\/assets\/[^"]+\.jpg)"[^>]* muted[^>]* playsinline/g)];
+    assert(tutorials.length > 0, 'No muted, inline tutorial videos on the landing page');
+    await Promise.all(tutorials.flatMap(([, video, poster]) => [video, poster]).map((file) => readFile(resolve(dist, file.slice(1)))));
   }
   for (const [, asset] of html.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)) linkedAssets.add(asset);
 }

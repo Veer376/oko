@@ -9,7 +9,7 @@ const files = [
   'Website', 'api', 'vercel.json', '.github/workflows/website.yml',
   brandFile, fontLicense, ...Object.values(sharedAssets),
 ];
-const archive = execFileSync('git', ['archive', 'HEAD', ...files], { cwd: checkout, maxBuffer: 8 * 1024 * 1024 });
+const archive = execFileSync('git', ['archive', 'HEAD', ...files], { cwd: checkout, maxBuffer: 64 * 1024 * 1024 });
 const destination = mkdtempSync(join(tmpdir(), 'oko-website-'));
 execFileSync('tar', ['-xf', '-'], { cwd: destination, input: archive });
 console.log(destination);

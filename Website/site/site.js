@@ -1,10 +1,13 @@
 // The site is run by one thing: the notch. It opens the page as a black
 // curtain (the hello moment), shrinks into the notch and stays there, acts
-// out three demonstrations on the page's windows, takes you where you ask,
-// and lowers the curtain again at the end. One pair of eyes does all of it.
+// out the demonstrations on the page's windows, takes you where you ask,
+// offers the sound of the recorded tutorials, and lowers the curtain again
+// at the end. One pair of eyes does all of it.
 import { LiveMark } from '../assets/brand/mark.js';
 import { reduced } from '../assets/brand/shapes.js';
 import { icon } from '../assets/icons/icons.js';
+import { circle } from './pen.js';
+import { setSound } from './tutorials.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -121,7 +124,7 @@ addEventListener('pointermove', (event) => {
 root.addEventListener('pointerleave', () => eyes.clearPointer());
 
 // --- ask where to go -----------------------------------------------------------
-const PLACES = [['Explain this', '#explain'], ['Write this', '#write'], ['Do this', '#do'], ['What leaves your Mac', '#privacy'],
+const PLACES = [['Watch it work', '#watch'], ['Show me', '#show'], ['Guide me', '#guide'], ['Explain this', '#explain'], ['Write this', '#write'], ['Do this', '#do'], ['What leaves your Mac', '#privacy'],
   ['What you need', '#requirements'], ['Join the waitlist', '#waitlist'], ['Contact', 'mailto:contact@withoko.com']];
 
 function ask() {
@@ -215,7 +218,102 @@ async function rewrite(text, t) {
   for (const character of text) { draft.textContent += character; await wait(character === ' ' ? 26 : 13, t); }
 }
 
+// The drawn answer is a recording of the app's canvas. The notch shows the words
+// Oko says as the recording reaches them: [second of the recording, words].
+const drawing = $('drawing');
+const DRAWN = [
+  [0.4, 'The rocket lifts off vertically to get clear of the launch pad.'],
+  [3.5, 'Once the upper stage is moving fast enough to keep missing the ground as it falls, the engine shuts off and the spacecraft coasts in orbit.'],
+];
+/// Resolves when the video reaches `second` or ends, so the words stay with the picture even if it stalls.
+const reach = (video, second, t) => new Promise((done, cancel) => {
+  const check = () => {
+    if (!t.cancelled && video.currentTime < second && !video.ended) return;
+    video.removeEventListener('timeupdate', check);
+    video.removeEventListener('ended', check);
+    t.cancelled ? cancel(CANCEL) : done();
+  };
+  video.addEventListener('timeupdate', check);
+  video.addEventListener('ended', check);
+  check();
+});
+
+// The recorder behaves like an app whether or not Oko is guiding: a source can be
+// selected and its properties opened.
+const sources = [...document.querySelectorAll('.rec__row')], source = $('rec-source'), properties = $('rec-properties'), view = $('rec-view'), sheet = $('rec-sheet');
+const NO_SOURCE = view.textContent;
+for (const row of sources) {
+  row.addEventListener('click', () => {
+    for (const other of sources) other.classList.toggle('is-on', other === row);
+    view.dataset.on = '';
+    view.textContent = row.textContent;
+  });
+}
+properties.addEventListener('click', () => { delete sheet.dataset.hidden; });
+
+/// One step of guidance: the pen circles a control, the eyes look down at it and
+/// back at you, and nothing moves on until you click it.
+let ring = null;
+async function point(target, words, say, t) {
+  const clicked = new Promise((done, cancel) => {
+    t.dismiss = () => cancel(CANCEL);
+    target.addEventListener('click', () => done(true), { once: true });
+  });
+  clicked.catch(() => {}); // a cancelled step is reported by whichever wait is running
+  work('point');
+  open(say, answer(words), status('Waiting for your click'));
+  ring = circle(target);
+  if (!await Promise.race([wait(800, t), clicked])) eyes.setState('access');
+  await clicked;
+  delete t.dismiss;
+  eyes.setState('idle'); eyes.act('found');
+  ring.done(); // it leaves by itself
+  ring = null;
+  await wait(900, t);
+}
+
 const DEMOS = {
+  show: {
+    reset() { drawing.pause(); if (drawing.readyState) drawing.currentTime = 0; },
+    async run(t) {
+      await wait(700, t);
+      const say = await hear('Show me how a rocket reaches orbit.', t);
+      work('write');
+      open(say, status('Drawing'));
+      await wait(600, t);
+      // No motion wanted, or the browser will not play it: the finished drawing stays as the still picture.
+      const moving = !reduced.matches && await drawing.play().then(() => true, () => false);
+      if (t.cancelled) throw CANCEL;
+      eyes.setState(moving ? 'speaking' : 'idle');
+      for (const [second, words] of moving ? DRAWN : DRAWN.slice(-1)) {
+        if (moving) await reach(drawing, second, t);
+        open(say, answer(words));
+      }
+      if (!moving) return;
+      await reach(drawing, Infinity, t);
+      eyes.setState('idle'); eyes.act('done');
+    },
+  },
+  guide: {
+    reset() {
+      ring?.remove(); ring = null;
+      for (const row of sources) row.classList.remove('is-on');
+      delete view.dataset.on;
+      view.textContent = NO_SOURCE;
+      sheet.dataset.hidden = '';
+    },
+    async run(t) {
+      await wait(800, t);
+      const say = await hear('Where are the capture settings?', t);
+      work('read');
+      open(say, status('Looking · Recorder'));
+      await wait(1400, t);
+      await point(source, 'Select Screen capture.', say, t);
+      await point(properties, 'Now open its properties.', say, t);
+      eyes.act('done');
+      open(say, answer('There they are: the capture settings.'));
+    },
+  },
   explain: {
     reset() { sel.classList.remove('is-selected'); },
     async run(t) {
@@ -307,6 +405,7 @@ function play(name) {
   DEMOS[name].run(t).catch((error) => { if (error !== CANCEL) throw error; });
 }
 function stopDemo() {
+  dropOffer();
   if (token) {
     token.cancelled = true;
     token.dismiss?.();
@@ -326,6 +425,37 @@ const stage = new IntersectionObserver((entries) => {
 }, { threshold: 0.6 });
 document.querySelectorAll('[data-demo] .win').forEach((win) => stage.observe(win));
 document.querySelectorAll('[data-replay]').forEach((button) => button.addEventListener('click', () => play(button.dataset.replay)));
+
+// --- the tutorials: the notch offers their sound -------------------------------------
+// A tutorial plays silently where you look. The eyes tilt at you and the notch
+// asks once; after that only when your pointer is on a tutorial. "Not now" ends it.
+//
+//   tutorials:watching, still muted ─► eyes ask ─► Sound on ─► setSound(true) ─► tutorials:sound ─► a nod, rest
+//                                               ├► Not now ─► a small shake, never asked again
+//                                               └► no answer, or you scroll away ─► rest
+const OFFER_FOR = 7000;
+let offering = false, offered = false, declined = false, offerEnds = 0;
+
+/// Forgets the offer without touching the notch: something else has taken it over.
+function dropOffer() { offering = false; clearTimeout(offerEnds); }
+function endOffer(act) {
+  if (!offering) return;
+  dropOffer();
+  eyes.setState('idle');
+  if (act) eyes.act(act);
+  rest();
+}
+document.addEventListener('tutorials:watching', ({ detail }) => {
+  if (!detail.muted || declined || offering || phase !== 'page' || asking || playing) return;
+  if (offered && !detail.pointer) return;
+  offering = offered = true;
+  eyes.setState('question');
+  open(answer('This one talks. Want the sound?'),
+    actions(['Not now', () => { declined = true; endOffer('denied'); }], ['Sound on', () => setSound(true), true]));
+  offerEnds = setTimeout(endOffer, OFFER_FOR);
+});
+document.addEventListener('tutorials:sound', ({ detail }) => { if (detail.on) endOffer('approved'); });
+document.addEventListener('tutorials:left', () => endOffer());
 
 // --- what leaves your Mac: each line is read as it arrives -------------------------
 const lines = new IntersectionObserver((entries) => {
