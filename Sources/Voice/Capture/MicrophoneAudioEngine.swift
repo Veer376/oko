@@ -273,7 +273,7 @@ final class NativeMicrophoneAudioEngine: MicrophoneAudioEngine {
     func diagnostics() -> AudioEngineDiagnostic {
         let activeInput = boundInputDeviceID.flatMap(AudioDeviceDiagnostic.device(id:))
             ?? AudioDeviceDiagnostic.defaultDevice(input: true)
-        AudioEngineDiagnostic(
+        return AudioEngineDiagnostic(
             running: isRunning,
             inputHardware: inputFormat.map(AudioFormatDiagnostic.init),
             inputTap: clientFormat.map(AudioFormatDiagnostic.init),
