@@ -1,6 +1,6 @@
 # Oko website
 
-Vite builds the landing page, its simulated demos, and the three information pages from plain HTML, CSS and JavaScript. Run from the repository root with Node 24:
+Vite builds the landing page, its simulated demos, and the the preview download page and three information pages from plain HTML, CSS and JavaScript. Run from the repository root with Node 24:
 
 ```sh
 npm ci --prefix Website
@@ -48,3 +48,5 @@ When copying app branding or design updates into that repo, run `node Website/sc
 The notch uses the native design's blur and tint profile, with a 40% black undercoat to approximate the extra darkening provided by macOS's HUD material. Short queries reserve 104 px, so the material transition has room and the reading status does not resize the shell again. Blur applies to the expanded shell and is removed after it closes. The compact notch is black; the full-page curtain is explicitly opaque and never applies backdrop filtering, including during expansion. A resize observer fits the shell when text wraps or fonts load. Reduced transparency, increased contrast and browsers without backdrop filtering use solid black.
 
 At mobile widths (820 px and below), demos reserve space above their headings for the expanded notch. On touch devices, action buttons and footer links gain invisible 44 px tap areas; menu rows have a 44 px minimum height. Desktop demo spacing and button dimensions stay unchanged. The intro's visible Skip intro button uses the existing exit path and focuses the hero's primary action.
+
+The current test installer is described once in `releases/preview.json`. Vite renders its version, size, public GitHub Release URLs and checksum into the download page. The public `Veer376/oko-releases` repository contains installers and release notes only. DMGs are release assets, never committed into the website source. Replace the manifest only after publishing and checking the new asset. These previews have no in-app updater.

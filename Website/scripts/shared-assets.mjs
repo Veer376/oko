@@ -16,4 +16,4 @@ export const sharedAssets = {
   ),
 };
 export const fontLicense = `${fonts}/Geist-OFL.txt`;
-export const pages = ['index.html', 'privacy/index.html', 'terms/index.html', 'licenses/index.html'];
+export const pages = ['index.html', 'download/index.html', 'privacy/index.html', 'terms/index.html', 'licenses/index.html'];

@@ -11,6 +11,16 @@ if (!appName) throw new Error(`Set APP_DISPLAY_NAME in ${brandFile}.`);
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapedName = appName.replace(/[&<>"']/g, (character) => entities[character]);
+const preview = JSON.parse(readFileSync(resolve(root, 'releases/preview.json'), 'utf8'));
+const replacements = {
+  app_name: escapedName,
+  preview_version: preview.version,
+  preview_build: String(preview.build),
+  preview_size: String(Math.round(preview.bytes / 1024 ** 2)),
+  preview_download_url: preview.downloadURL,
+  preview_checksum_url: preview.checksumURL,
+  preview_sha256: preview.sha256,
+};
 
 // Use the same files at their real URLs in Vite's dev server and in production.
 const publicDir = resolve(root, 'assets/public');
@@ -34,7 +44,7 @@ export default defineConfig({
     name: 'oko-brand',
     transformIndexHtml: {
       order: 'pre',
-      handler: (html) => html.replaceAll('{{app_name}}', () => escapedName),
+      handler: (html) => html.replace(/\{\{([a-z0-9_]+)\}\}/g, (token, key) => replacements[key] ?? token),
     },
   }],
 });

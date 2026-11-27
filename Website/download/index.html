@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex">
+  <title>Download preview — {{app_name}}</title>
+  <link rel="canonical" href="https://withoko.com/download/">
+  <link rel="icon" href="../assets/brand/favicon.svg">
+  <link rel="stylesheet" href="../assets/signature.css">
+  <link rel="stylesheet" href="../site/site.css">
+</head>
+<body>
+  <a class="legal__home" href="../" aria-label="{{app_name}}, home"><img src="../assets/brand/eyes-small.svg" alt=""></a>
+  <main class="legal download">
+    <p class="kicker">Mac preview</p>
+    <h1>Take {{app_name}} for a spin.</h1>
+    <p class="download__lede">One app. Local voice. A little help with what’s on your screen.</p>
+    <p class="draft">This early build is locally signed and not yet notarized by Apple. macOS may ask you to allow it in Privacy &amp; Security. It does not update automatically.</p>
+    <div class="download__action">
+      <a class="button" id="download-preview" href="{{preview_download_url}}">Download for Mac</a>
+      <a class="link" href="#install">Installation steps</a>
+    </div>
+    <p class="download__meta">Version {{preview_version}} · Build {{preview_build}} · {{preview_size}} MiB<br>Apple silicon (M1 or newer) · macOS 15 or later</p>
+    <details class="download__checksum">
+      <summary>Verify the download</summary>
+      <p><a href="{{preview_checksum_url}}">Download the SHA-256 checksum</a></p>
+      <code>{{preview_sha256}}</code>
+    </details>
+    <h2 id="install">From download to first question</h2>
+    <ol>
+      <li><strong>Install one app.</strong> Open the DMG and drag {{app_name}} to Applications. Quit an older copy before replacing it, then open {{app_name}} from Applications.</li>
+      <li><strong>Allow this preview to open.</strong> If macOS blocks it, open System Settings → Privacy &amp; Security and choose Open Anyway for {{app_name}}. This exception is for this app; you do not need to disable Gatekeeper.</li>
+      <li><strong>Sign in and enable voice.</strong> Use your ChatGPT account. Setup downloads two local voice models, about 768 MB in total, then prepares them.</li>
+      <li><strong>Grant the requested permissions.</strong> Setup asks for Microphone, Screen Recording and Accessibility. Then try the shortcut and ask your first question.</li>
+    </ol>
+    <h2>Testing a fresh setup</h2>
+    <p>Open {{app_name}} from a separate macOS user account. That account has its own sign-in, permissions and model downloads. Deleting the app alone leaves the existing user’s saved data and models in place.</p>
+    <h2>Before you start</h2>
+    <p>Requests include the current window screenshot and available focused-field context, sent to OpenAI through your account. Voice processing runs locally after setup. Conversations and diagnostic content are saved on your Mac. Read <a href="../privacy/">what is stored and shared</a>.</p>
+    <p>The website demos are simulations. This is an early preview for hands-on testing, rather than a stable release.</p>
+    <h2>When there’s a new build</h2>
+    <p>Download it here, quit {{app_name}} and replace the app in Applications. Your downloaded voice models remain in your macOS account. This preview has no automatic updater.</p>
+    <nav class="download__footer" aria-label="Download information">
+      <a href="mailto:contact@withoko.com">Report a problem</a>
+      <a href="../privacy/">Privacy</a>
+      <a href="../terms/">Terms</a>
+      <a href="../licenses/">Licences</a>
+    </nav>
+  </main>
+</body>
+</html>

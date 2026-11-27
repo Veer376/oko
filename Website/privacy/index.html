@@ -15,9 +15,9 @@
   <main class="legal">
     <p class="kicker">Website and app preview</p>
     <h1>Privacy</h1>
-    <p class="draft">The app is not available to download yet. The information below describes this site and the current Mac preview.</p>
+    <p class="draft">A Mac preview is available for testing. This page describes the website and that preview.</p>
     <h2>This website</h2>
-    <p>The demos run in your browser. The site does not ask for an account, use your microphone or include analytics scripts. Vercel hosts the site and handles requests to serve its pages.</p>
+    <p>The demos run in your browser. The site does not ask for an account, use your microphone or include analytics scripts. Vercel hosts the site. GitHub hosts the downloadable installer. Those services process requests needed to serve pages and downloads.</p>
     <h2 id="waitlist">Waitlist</h2>
     <p>If you join the waitlist, we store your email address and signup date in Supabase to send beta invitations and launch updates. Vercel processes the signup request. Joining does not create an app account or guarantee access.</p>
     <p>To limit automated submissions, we temporarily store a one-way identifier derived from your IP address. The identifier changes daily; the waitlist database does not store your raw IP address. Old submission-limit records are removed as new requests arrive.</p>
@@ -25,9 +25,11 @@
     <h2>What stays on your Mac</h2>
     <p>{{app_name}} transcribes your voice and plays back spoken answers with models that run on your Mac.</p>
     <h2>What is sent, and to whom</h2>
-    <p>When you submit a request, the transcript or typed text and any attachments or included window context are sent to OpenAI using your ChatGPT account.</p>
+    <p>When you submit a request, the transcript or typed text, the current window screenshot, available focused-field context and attachments are sent to OpenAI using your ChatGPT account. Automatic window capture is on for voice requests.</p>
     <h2>Local records</h2>
-    <p>Conversations and diagnostic records may be stored on your Mac. Diagnostic records can include interaction content.</p>
+    <p>Conversations, account state, downloaded models and diagnostic records are stored on your Mac. This preview collects local diagnostics automatically; diagnostic records can include interaction text and tool results. These records are not automatically sent to us. Removing the app does not delete this local data.</p>
+    <h2>Model downloads</h2>
+    <p>Voice setup downloads Parakeet and Phonon model files from Hugging Face. Your audio is not sent there for transcription or speech playback.</p>
     <h2>Permissions</h2>
     <p>{{app_name}} requests Microphone for voice input, Screen Recording for screenshots, and Accessibility for reading window context and interacting with apps.</p>
     <h2>Contact</h2>
