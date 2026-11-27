@@ -183,6 +183,9 @@ async function type(target, text, t, perSecond = 26) {
 }
 const guard = (run) => () => run().catch((error) => { if (error !== CANCEL) throw error; });
 
+// Window furnishings name their icon in the markup; the shared set draws it.
+for (const spot of document.querySelectorAll('[data-icon]')) spot.innerHTML = icon(spot.dataset.icon);
+
 const said = () => { const p = el('p', 'n-say'); p.innerHTML = icon('mic'); p.words = p.appendChild(el('span')); return p; };
 const status = (text) => el('p', 'n-status', text);
 const answer = (text) => el('p', 'n-answer', text);
@@ -245,8 +248,8 @@ const NO_SOURCE = view.textContent;
 for (const row of sources) {
   row.addEventListener('click', () => {
     for (const other of sources) other.classList.toggle('is-on', other === row);
-    view.dataset.on = '';
-    view.textContent = row.textContent;
+    view.dataset.on = row.dataset.source;
+    view.textContent = row.textContent.trim();
   });
 }
 properties.addEventListener('click', () => { delete sheet.dataset.hidden; });

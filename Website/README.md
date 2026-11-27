@@ -25,7 +25,9 @@ Each demo is one entry in `DEMOS` in [site.js](site/site.js), acted out by the n
 
 - **Show me** plays a recording of the app's canvas from [media/demos](media/demos): Oko's real drawing for the question, shortened to its first and last sentences and silent. The notch shows each sentence as the recording reaches it.
 - **Guide me** is for the visitor to do. [pen.js](site/pen.js) draws the app's loop around a control of a small simulated recorder; the loop tightens and takes colour as the pointer nears, and the demo waits, as the app does, until that control is clicked.
-- **Explain this**, **Write this** and **Do this** are simulated on plain windows.
+- **Explain this**, **Write this** and **Do this** are simulated.
+
+The windows are small believable apps (a PDF reader, Mail, Finder, a recorder), styled in [windows.css](site/windows.css). Parts that only set the scene are `aria-hidden`; an element names its icon with `data-icon` and the shared icon set draws it. A window narrower than 470 px drops its side column.
 
 ## Waitlist
 

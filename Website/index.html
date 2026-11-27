@@ -10,6 +10,7 @@
   <link rel="icon" href="assets/brand/favicon.svg">
   <link rel="stylesheet" href="assets/signature.css">
   <link rel="stylesheet" href="site/site.css">
+  <link rel="stylesheet" href="site/windows.css">
 </head>
 <body>
   <!-- The notch is the only black thing on the page. It opens the page as a
@@ -101,19 +102,26 @@
         <button class="replay" type="button" data-replay="guide">Play again</button>
       </div>
       <figure class="win">
-        <div class="win__bar"><i></i><i></i><i></i><span>Recorder</span></div>
+        <div class="win__bar"><i></i><i></i><i></i>
+          <span class="win__title"><b>Recorder</b><small>Untitled scene</small></span>
+          <div class="win__tools" aria-hidden="true"><span class="rec__live"><i></i>00:00:00</span></div>
+        </div>
         <div class="win__body rec" id="rec">
           <div class="rec__side">
             <p class="rec__head">Sources</p>
-            <button class="rec__row" type="button">Camera</button>
-            <button class="rec__row" type="button">Microphone</button>
-            <button class="rec__row" type="button" id="rec-source">Screen capture</button>
+            <button class="rec__row" type="button" data-source="camera"><span data-icon="image"></span>Camera</button>
+            <button class="rec__row" type="button" data-source="mic"><span data-icon="mic"></span>Microphone</button>
+            <button class="rec__row" type="button" data-source="screen" id="rec-source"><span data-icon="window"></span>Screen capture</button>
+            <p class="rec__head">Mixer</p>
+            <p class="rec__meter" aria-hidden="true"><span>Mic</span><i></i></p>
+            <p class="rec__meter" aria-hidden="true"><span>Desktop</span><i></i></p>
           </div>
           <div class="rec__main">
             <p class="rec__view" id="rec-view">No source selected</p>
             <div class="rec__tools">
-              <button class="rec__tool" type="button" id="rec-properties">Properties</button>
-              <button class="rec__tool" type="button">Filters</button>
+              <button class="rec__tool" type="button" id="rec-properties"><span data-icon="settings"></span>Properties</button>
+              <button class="rec__tool" type="button"><span data-icon="tool"></span>Filters</button>
+              <span class="rec__stat" aria-hidden="true">60 fps · CPU 3%</span>
             </div>
             <dl class="rec__sheet" id="rec-sheet" data-hidden>
               <div><dt>Display</dt><dd>Built-in display</dd></div>
@@ -134,11 +142,21 @@
         <button class="replay" type="button" data-replay="explain">Play again</button>
       </div>
       <figure class="win">
-        <div class="win__bar"><i></i><i></i><i></i><span>Lease agreement.pdf</span></div>
-        <div class="win__body doc">
-          <p>7.2 The landlord shall keep the structure and exterior of the premises in good repair throughout the term.</p>
-          <p><span class="sel" id="sel">7.3 The tenant shall indemnify the landlord against all claims arising from the tenant’s use of the premises, save where such claims result from the landlord’s negligence.</span></p>
-          <p>7.4 Either party may end this agreement by giving two months’ notice in writing.</p>
+        <div class="win__bar"><i></i><i></i><i></i>
+          <span class="win__title"><b>Lease agreement.pdf</b><small>Page 4 of 12</small></span>
+          <div class="win__tools" aria-hidden="true"><span data-icon="compose"></span><span data-icon="copy"></span><span data-icon="search"></span></div>
+        </div>
+        <div class="win__body reader">
+          <div class="reader__pages" aria-hidden="true"><i></i><i></i><i></i><i class="is-on"></i><i></i></div>
+          <div class="doc">
+            <p class="doc__head">Residential lease agreement</p>
+            <h3>7. Repairs and liability</h3>
+            <p>7.1 The tenant shall keep the interior of the premises clean and in good condition, fair wear and tear excepted.</p>
+            <p>7.2 The landlord shall keep the structure and exterior of the premises in good repair throughout the term.</p>
+            <p><span class="sel" id="sel">7.3 The tenant shall indemnify the landlord against all claims arising from the tenant’s use of the premises, save where such claims result from the landlord’s negligence.</span></p>
+            <p>7.4 Either party may end this agreement by giving two months’ notice in writing.</p>
+            <p class="doc__foot" aria-hidden="true"><span>Flat 2, 14 Marlow Road</span><span>4</span></p>
+          </div>
         </div>
         <figcaption>Simulated demo</figcaption>
       </figure>
@@ -152,11 +170,23 @@
         <button class="replay" type="button" data-replay="write">Play again</button>
       </div>
       <figure class="win">
-        <div class="win__bar"><i></i><i></i><i></i><span>New message</span></div>
-        <div class="win__body mail">
-          <p class="mail__row"><span>To</span>Maya</p>
-          <p class="mail__row"><span>Subject</span>Friday</p>
-          <p class="mail__draft" id="draft">Maya, the deck is late again. I need it by Friday. Don’t miss it.</p>
+        <div class="win__bar"><i></i><i></i><i></i>
+          <span class="win__title"><b>Re: Launch deck</b></span>
+          <div class="win__tools" aria-hidden="true"><span data-icon="plus"></span><span data-icon="image"></span><span class="mailer__send"><span data-icon="send"></span>Send</span></div>
+        </div>
+        <div class="win__body mailer">
+          <div class="mailer__list" aria-hidden="true">
+            <p class="mailer__head">Inbox<small>3</small></p>
+            <p class="mailer__item is-on"><b>Maya Chen</b><time>09:12</time><span>Re: Launch deck</span><small>Still pulling the numbers together, will send what I have soon.</small></p>
+            <p class="mailer__item"><b>Jonas Weber</b><time>Yesterday</time><span>Venue for Thursday</span><small>They can hold the room until noon if we confirm today.</small></p>
+            <p class="mailer__item"><b>Priya Nair</b><time>Mon</time><span>Invoice 2041</span><small>Attached is the updated invoice with the new address.</small></p>
+          </div>
+          <div class="mail">
+            <p class="mail__row"><span>To</span><b class="mail__chip">Maya Chen</b></p>
+            <p class="mail__row"><span>Subject</span>Re: Launch deck</p>
+            <p class="mail__draft" id="draft">Maya, the deck is late again. I need it by Friday. Don’t miss it.</p>
+            <blockquote class="mail__quote" aria-hidden="true">On Tuesday, Maya Chen wrote:<br>Still pulling the numbers together, will send what I have soon.</blockquote>
+          </div>
         </div>
         <figcaption>Simulated concept · Try Refine or Undo in the notch</figcaption>
       </figure>
@@ -170,16 +200,33 @@
         <button class="replay" type="button" data-replay="do">Play again</button>
       </div>
       <figure class="win">
-        <div class="win__bar"><i></i><i></i><i></i><span>Desktop</span></div>
-        <div class="win__body files" id="files">
-          <span class="file" data-shot>Screenshot 1.png</span>
-          <span class="file">Notes.txt</span>
-          <span class="file" data-shot>Screenshot 2.png</span>
-          <span class="file" data-shot>Screenshot 3.png</span>
-          <span class="file">Budget.xlsx</span>
-          <span class="file" data-shot>Screenshot 4.png</span>
-          <span class="file file--folder" id="folder" data-hidden>Launch</span>
+        <div class="win__bar"><i></i><i></i><i></i>
+          <div class="win__nav" aria-hidden="true"><span data-icon="chevron"></span><span data-icon="chevron"></span></div>
+          <span class="win__title win__title--left"><b>Desktop</b></span>
+          <div class="win__tools" aria-hidden="true"><span data-icon="window"></span><span data-icon="search"></span></div>
         </div>
+        <div class="win__body finder">
+          <div class="finder__side" aria-hidden="true">
+            <p>Favourites</p>
+            <span><i data-icon="history"></i>Recents</span>
+            <span class="is-on"><i data-icon="window"></i>Desktop</span>
+            <span><i data-icon="file"></i>Documents</span>
+            <span><i data-icon="scrollDown"></i>Downloads</span>
+            <p>iCloud</p>
+            <span><i data-icon="folder"></i>iCloud Drive</span>
+          </div>
+          <div class="files" id="files">
+            <span class="file" data-shot="1">Screenshot 1.png</span>
+            <span class="file" data-kind="txt">Notes.txt</span>
+            <span class="file" data-shot="2">Screenshot 2.png</span>
+            <span class="file" data-shot="3">Screenshot 3.png</span>
+            <span class="file" data-kind="xlsx">Budget.xlsx</span>
+            <span class="file" data-shot="4">Screenshot 4.png</span>
+            <span class="file" data-kind="pdf">Invoice.pdf</span>
+            <span class="file file--folder" id="folder" data-hidden>Launch</span>
+          </div>
+        </div>
+        <p class="finder__path" aria-hidden="true"><span>Macintosh HD › Users › you › Desktop</span><span>212 GB available</span></p>
         <figcaption>Simulated concept · Choose whether to continue in the notch</figcaption>
       </figure>
     </section>

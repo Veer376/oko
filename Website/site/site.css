@@ -166,52 +166,6 @@ h2 { font-size: clamp(30px, 4.6vw, 58px); font-weight: 600; line-height: 1.03; l
 .reel h3 { margin: 4px 0 0; font-size: 21px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
 .reel__say { color: var(--soft); text-wrap: pretty; }
 
-/* Windows on the desktop. */
-.win { margin: 0; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 34px 70px -24px rgb(0 0 0 / 0.24); }
-.win__bar { position: relative; display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border-bottom: 1px solid rgb(0 0 0 / 0.07); font-size: 12.5px; color: var(--soft); }
-.win__bar i { width: 11px; height: 11px; border-radius: 50%; background: rgb(0 0 0 / 0.12); }
-.win__bar span { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; }
-.win__body { min-height: 268px; padding: 26px 28px 28px; font-size: 15.5px; line-height: 1.62; }
-.win figcaption { padding: 10px 14px; border-top: 1px solid rgb(0 0 0 / 0.07); background: rgb(0 0 0 / 0.02); }
-.doc { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; color: #23231f; }
-.doc p + p { margin-top: 14px; }
-.sel { border-radius: 3px; transition: background 0.35s var(--ease), box-shadow 0.35s var(--ease); }
-.sel.is-selected { background: rgb(0 0 0 / 0.13); box-shadow: 0 0 0 3px rgb(0 0 0 / 0.13); }
-.mail__row { padding: 9px 0; border-bottom: 1px solid rgb(0 0 0 / 0.07); font-size: 14px; }
-.mail__row span { display: inline-block; width: 74px; color: var(--dim); }
-.mail__draft { min-height: 6.5em; margin-top: 18px; transition: opacity 0.24s var(--ease); }
-.mail__draft[data-out] { opacity: 0; }
-.files { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); align-content: start; gap: 20px 8px; }
-.file { display: grid; justify-items: center; gap: 7px; font-size: 12px; line-height: 1.3; text-align: center; color: #2c2c28; transition: translate 0.55s var(--ease), scale 0.55s var(--ease), opacity 0.45s var(--ease); }
-.file::before { content: ""; width: 44px; height: 54px; border-radius: 7px; background: linear-gradient(#fff, #F2F1EC); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.13), 0 5px 10px -4px rgb(0 0 0 / 0.16); }
-.file[data-shot]::before { height: 40px; width: 56px; margin: 7px 0; background: linear-gradient(140deg, #E0DED6, #BCB9AE); }
-.file--folder::before { width: 60px; height: 54px; border-radius: 0; box-shadow: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 54'%3E%3Cpath fill='%230B0B0A' d='M2 12a6 6 0 0 1 6-6h13l6 6h25a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6z'/%3E%3C/svg%3E") center / contain no-repeat; }
-.file[data-hidden] { opacity: 0; scale: 0.6; }
-.file.is-moving { translate: var(--dx) var(--dy); scale: 0.3; opacity: 0; }
-.file.is-gone { display: none; }
-
-/* A drawn answer: the canvas is the whole window. */
-.win--canvas video { display: block; width: 100%; height: auto; background: #FBFAF7; }
-/* A small recording app to be guided through. */
-.rec { position: relative; display: grid; grid-template-columns: minmax(150px, 0.42fr) 1fr; gap: 0; padding: 0; font: 13.5px/1.4 "Geist", ui-sans-serif, system-ui, sans-serif; }
-.rec__side { display: grid; align-content: start; gap: 2px; padding: 16px; white-space: nowrap; border-right: 1px solid rgb(0 0 0 / 0.07); background: rgb(0 0 0 / 0.02); }
-.rec__head { padding: 0 0 8px; font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); }
-.rec__row, .rec__tool { border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background 0.18s var(--ease), color 0.18s var(--ease); }
-.rec__row { padding: 7px 8px; }
-.rec__row:hover, .rec__tool:hover { background: rgb(0 0 0 / 0.06); }
-.rec__row.is-on { background: #0B0B0A; color: var(--ink); }
-.rec__main { display: grid; grid-template-rows: 1fr auto; gap: 12px; min-width: 0; padding: 16px; }
-.rec__view { display: grid; place-items: center; min-height: 132px; border-radius: 10px; background: #1B1C20; color: rgb(255 255 255 / 0.5); font-size: 12.5px; transition: background 0.4s var(--ease), color 0.4s var(--ease); }
-.rec__view[data-on] { background: linear-gradient(135deg, #2B3A55, #6C4E7C 55%, #C9785A); color: rgb(255 255 255 / 0.9); }
-.rec__tools { display: flex; gap: 6px; }
-.rec__tool { padding: 6px 12px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14); }
-.rec__sheet { display: grid; gap: 0; margin: 0; overflow: hidden; border-radius: 10px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); transition: opacity 0.35s var(--ease), translate 0.35s var(--ease); }
-.rec__sheet[data-hidden] { display: none; }
-.rec__sheet div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; }
-.rec__sheet div + div { border-top: 1px solid rgb(0 0 0 / 0.07); }
-.rec__sheet dt { color: var(--dim); }
-.rec__sheet dd { margin: 0; }
-
 /* The pen: the loop the app draws around a control while it waits for you. --near
    runs 0 to 1 as the pointer approaches: the loop tightens and takes colour. */
 .pen { position: absolute; z-index: 2; pointer-events: none; --near: 0; --teal: #058D85; transition: opacity 0.4s var(--ease); }
@@ -268,7 +222,6 @@ html[data-phase] .plain__lines li:not([data-seen]) { opacity: 0.16; }
 @media (max-width: 820px) {
   .demo, .demo--flip { grid-template-columns: 1fr; align-content: center; gap: 30px; padding: 192px 0 64px; }
   .demo--flip .demo__text { order: 0; }
-  .win__body { min-height: 0; padding: 20px 20px 22px; font-size: 15px; }
   .need__list { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {
