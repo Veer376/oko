@@ -1,0 +1,138 @@
+{
+  "cases" : [
+    {
+      "answer" : "",
+      "blocks" : [
+        "insert_here(\"I went to the store yesterday and bought some milk\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "i has went to the store yesterday and buyed some milk",
+      "inserted" : true,
+      "milliseconds" : 2682,
+      "name" : "correct",
+      "words" : "Correct this."
+    },
+    {
+      "answer" : "[the turn failed] localRequestFailed(\"The model finished without an answer.\")",
+      "blocks" : [
+
+      ],
+      "expectsInsert" : true,
+      "field" : "Thanks for the update, see you Thursday.",
+      "inserted" : false,
+      "milliseconds" : 2616,
+      "name" : "add-word",
+      "words" : "Add the word again after thanks."
+    },
+    {
+      "answer" : "You wanted just that phrase softened. The selected text is “the data team was slow”; here’s a more polite replacement:\n\n",
+      "blocks" : [
+        "insert_here(\"the data team needed a little more time\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Hey, the report is late because the data team was slow. Sorry.",
+      "inserted" : true,
+      "milliseconds" : 4702,
+      "name" : "reword-selection",
+      "selected" : "the data team was slow",
+      "words" : "Make this part more polite."
+    },
+    {
+      "answer" : "I can draft that here.\n\n",
+      "blocks" : [
+        "insert_here(\"Hi Priya, I’ll be ten minutes late.\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "",
+      "inserted" : true,
+      "milliseconds" : 2860,
+      "name" : "write-empty",
+      "words" : "Tell Priya I'll be ten minutes late."
+    },
+    {
+      "answer" : "",
+      "blocks" : [
+        "insert_here(\"Hi team, tomorrow’s meeting has been moved to 3 p.m. due to a scheduling conflict.\",replace:\"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Hi team, I just wanted to quickly reach out and let everyone know that the meeting we had planned for tomorrow morning is going to be moved to the afternoon at three because of a scheduling conflict.",
+      "inserted" : true,
+      "milliseconds" : 2809,
+      "name" : "shorten",
+      "words" : "Make it shorter."
+    },
+    {
+      "answer" : "",
+      "blocks" : [
+        "insert_here(\"छह बजे स्टेशन पर मिलते हैं।\",replace:\"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "See you at the station at six.",
+      "inserted" : true,
+      "milliseconds" : 5133,
+      "name" : "translate",
+      "words" : "Translate this to Hindi."
+    },
+    {
+      "answer" : "oko{\"text\":\"Thank you so much for the birthday gift, Priya! That was so thoughtful of you, and I really appreciate it. You made my birthday extra special.\"}",
+      "blocks" : [
+
+      ],
+      "expectsInsert" : true,
+      "field" : "Thank you so much for the birthday gift, ",
+      "inserted" : false,
+      "milliseconds" : 5210,
+      "name" : "continue",
+      "words" : "Finish this for me."
+    },
+    {
+      "answer" : "Please send me the file when you can.",
+      "blocks" : [
+
+      ],
+      "expectsInsert" : true,
+      "field" : "Send me the file now.",
+      "inserted" : false,
+      "milliseconds" : 6964,
+      "name" : "tone",
+      "words" : "Make this sound friendlier."
+    },
+    {
+      "answer" : "Yes—“Send me the file now” can sound abrupt or demanding. A softer version: “Could you send me the file when you get a chance?”",
+      "blocks" : [
+
+      ],
+      "expectsInsert" : false,
+      "field" : "Send me the file now.",
+      "inserted" : false,
+      "milliseconds" : 2883,
+      "name" : "judge-text",
+      "words" : "Does this sound rude?"
+    },
+    {
+      "answer" : "A leap year has 366 days.",
+      "blocks" : [
+
+      ],
+      "expectsInsert" : false,
+      "field" : "Thanks for the update, see you Thursday.",
+      "inserted" : false,
+      "milliseconds" : 5330,
+      "name" : "unrelated-fact",
+      "words" : "How many days are in a leap year?"
+    },
+    {
+      "answer" : "[the turn failed] localRequestFailed(\"The model finished without an answer.\")",
+      "blocks" : [
+
+      ],
+      "expectsInsert" : false,
+      "field" : "",
+      "inserted" : false,
+      "milliseconds" : 2682,
+      "name" : "unrelated-empty",
+      "words" : "What's the capital of Australia?"
+    }
+  ],
+  "status" : "recorded"
+}

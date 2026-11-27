@@ -162,7 +162,14 @@ struct ResourcePermissionRequest: Sendable {
     let resources: [ResourcePermissionResource]
     let reason: String?
     let command: String?
+    /// Set for a one-time yes or no about one command: it names no resource and nothing is saved.
+    let question: String?
     let targetIsCurrent: @MainActor @Sendable () -> Bool
+
+    init(confirming question: String, command: String, context: ResourcePermissionContext) {
+        id = UUID(); resources = []; self.context = context; lease = .init(); targetIsCurrent = { true }
+        reason = nil; self.command = String(command.prefix(8192)); self.question = String(question.prefix(200))
+    }
 
     init(resources: [ResourcePermissionResource], reason: String? = nil, command: String? = nil,
          context: ResourcePermissionContext, lease: ResourcePermissionLease = .init(),
@@ -175,6 +182,7 @@ struct ResourcePermissionRequest: Sendable {
         self.id = UUID(); self.resources = unique; self.context = context; self.lease = lease
         self.targetIsCurrent = targetIsCurrent
         self.reason = reason.map { String($0.prefix(1000)) }; self.command = command.map { String($0.prefix(8192)) }
+        question = nil
     }
 }
 
@@ -186,6 +194,8 @@ struct PendingResourcePermission: Identifiable, Equatable, Sendable {
     let resourcesSummary: String
     let reason: String?
     let command: String?
+    /// The question of a one-time confirmation; nil for an access request.
+    var question: String? = nil
 }
 
 enum ResourcePermissionError: Error, LocalizedError, Equatable {
@@ -231,9 +241,32 @@ final class ResourcePermissionStore: ObservableObject {
     static var defaultStorageURL: URL {
         AppDirectories.root.appendingPathComponent("permissions/grants.json")
     }
+    /// Oko's own stores and logins, current and legacy. No grant may name them, even under a broad parent folder.
+    static func protectedFolders(agentHome: URL, userHome: URL) -> [URL] {
+        let support = agentHome.deletingLastPathComponent()
+        // The old stores are not loaded or migrated, but must remain private under a broad parent grant.
+        let previousOkoSupport = userHome.appendingPathComponent("Library/Application Support/Oko")
+        let previousSupport = userHome.appendingPathComponent("Library/Application Support/MacVoiceCompanion")
+        let codexLegacy = support.appendingPathComponent("Codex")
+        let primary = agentHome.standardizedFileURL == codexLegacy.standardizedFileURL ? [agentHome] : [agentHome, codexLegacy]
+        return primary + [
+                support.appendingPathComponent("permissions"),
+                support.appendingPathComponent("harness"),
+                support.appendingPathComponent("voice-models"),
+                support.appendingPathComponent("Permissions"),
+                support.appendingPathComponent("Harness"),
+                support.appendingPathComponent("APIConnections"),
+                support.appendingPathComponent("CLIProxyAPI"),
+                userHome.appendingPathComponent(".codex"),
+                userHome.appendingPathComponent("Library/Application Support/CompanionComputerUse"),
+            ] +
+            ["Codex", "Permissions", "Harness", "APIConnections", "CLIProxyAPI"].map { previousOkoSupport.appendingPathComponent($0) } +
+            ["Codex", "Permissions", "Harness", "APIConnections", "CLIProxyAPI"].map { previousSupport.appendingPathComponent($0) }
+    }
+
     static var defaultProtectedPaths: [URL] {
         let settings = AgentRuntimeSettings.standard, home = FileManager.default.homeDirectoryForCurrentUser
-        return CommandSandboxPolicy.protectedFolders(agentHome: settings.home, userHome: home) +
+        return protectedFolders(agentHome: settings.home, userHome: home) +
             [home.appendingPathComponent("Library/Preferences/dev.macvoicecompanion.prototype.plist")]
     }
 
@@ -269,7 +302,7 @@ final class ResourcePermissionStore: ObservableObject {
         guard request.targetIsCurrent() else { return .denied(.invalidRequest) }
         guard request.resources.allSatisfy(isPermittedTarget) else { return .denied(targetDenial(request)) }
         let missing = request.resources.filter { !covers($0, conversationID: request.context.conversationID) }
-        if missing.isEmpty { return granted(request) }
+        if missing.isEmpty && request.question == nil { return granted(request) }
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 guard !Task.isCancelled, request.lease.isValid else { continuation.resume(returning: .denied(.cancelled)); return }
@@ -280,11 +313,16 @@ final class ResourcePermissionStore: ObservableObject {
                 }
                 waiters[request.id] = .init(request: request, displayed: missing, continuation: continuation, timeout: timer)
                 let summary = missing.map(\.detail).joined(separator: "\n")
+                if let question = request.question {
+                    pending.append(.init(id: request.id, context: request.context, title: question, detail: "",
+                        resourcesSummary: "", reason: nil, command: request.command, question: question))
+                } else {
                 pending.append(.init(id: request.id, context: request.context,
                     title: missing.count == 1 ? missing[0].title : "Resource access",
                     detail: missing.count == 1 ? missing[0].detail : "Access to \(missing.count) resources" +
                         (missing.contains(.network) ? " · Internet and local network" : ""),
                     resourcesSummary: summary, reason: request.reason, command: request.command))
+                }
                 onChange?()
             }
         } onCancel: {
@@ -298,7 +336,10 @@ final class ResourcePermissionStore: ObservableObject {
         guard waiter.request.lease.isValid else { finish(id, response: .denied(.cancelled)); return }
         guard current(waiter.request.context) else { finish(id, response: .denied(.staleRequest)); return }
         guard waiter.request.targetIsCurrent() else { finish(id, response: .denied(.invalidRequest)); return }
-        guard decision != .notNow else { finish(id, response: .denied(.userDeclined), receipt: "Access declined"); return }
+        guard decision != .notNow else {
+            finish(id, response: .denied(.userDeclined), receipt: waiter.request.question == nil ? "Access declined" : "Not done"); return
+        }
+        if waiter.request.question != nil { finish(id, response: .granted([]), receipt: "Allowed"); return }
         do {
             let committed = try waiter.request.lease.whileValid {
                 guard waiter.request.resources.allSatisfy(isPermittedTarget) else { throw ResourcePermissionError.invalidRequest }
@@ -426,7 +467,7 @@ final class ResourcePermissionStore: ObservableObject {
 
     private func resolveCoveredWaiters() {
         for id in pending.map(\.id) {
-            guard let waiter = waiters[id] else { continue }
+            guard let waiter = waiters[id], waiter.request.question == nil else { continue } // A grant never answers a question.
             guard waiter.request.lease.isValid else { finish(id, response: .denied(.cancelled)); continue }
             guard current(waiter.request.context) else { finish(id, response: .denied(.staleRequest)); continue }
             guard waiter.request.targetIsCurrent() else { finish(id, response: .denied(.invalidRequest)); continue }

@@ -24,7 +24,6 @@ struct SidePanelActions {
     var onRefreshModels: () -> Void = {}
     var onPermissionDecision: (UUID, ResourcePermissionDecision) -> Void = { _, _ in }
     var onRevokePermission: (UUID) -> Void = { _ in }
-    var onAddPermission: () -> Void = {}
     var onManagePermissions: () -> Void = {}
     var onClose: () -> Void = {}
     var onOpenPanel: () -> Void = {}

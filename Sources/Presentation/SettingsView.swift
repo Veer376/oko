@@ -262,21 +262,6 @@ struct SettingsView: View {
                 permissionRow("Accessibility", status: permissions.accessibility, action: coordinator.showComputerUsePermissions)
             }
             computerUseSettings
-            settingsGroup("Execution access", symbol: "folder.badge.gearshape") {
-                note("Commands use granted file and network access. Scratch is shared between chats. Computer-use access is managed separately.")
-                actionRow("Add file or folder", symbol: "plus", action: coordinator.addPermission)
-                if let error = coordinator.permissionStore.error { note(error, error: true) }
-            }
-            settingsGroup("This chat · until \(AppBrand.displayName) quits") {
-                let grants = coordinator.currentPermissionGrants.filter { $0.resource.kind != .application && $0.scope != .always }
-                if grants.isEmpty { note("No additional access") }
-                ForEach(grants) { permissionGrantRow($0) }
-            }
-            settingsGroup("Always · all chats") {
-                let grants = coordinator.currentPermissionGrants.filter { $0.resource.kind != .application && $0.scope == .always }
-                if grants.isEmpty { note("No saved access") }
-                ForEach(grants) { permissionGrantRow($0) }
-            }
         }
     }
     private var computerUseSettings: some View {

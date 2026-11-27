@@ -1,0 +1,138 @@
+{
+  "cases" : [
+    {
+      "answer" : "Here’s the correction.\n\n",
+      "blocks" : [
+        "insert_here(text: \"I went to the store yesterday and bought some milk.\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "i has went to the store yesterday and buyed some milk",
+      "inserted" : true,
+      "milliseconds" : 3217,
+      "name" : "correct",
+      "words" : "Correct this."
+    },
+    {
+      "answer" : "Done.\n\n",
+      "blocks" : [
+        "insert_here(text: \"Thanks again for the update, see you Thursday.\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Thanks for the update, see you Thursday.",
+      "inserted" : true,
+      "milliseconds" : 4713,
+      "name" : "add-word",
+      "words" : "Add the word again after thanks."
+    },
+    {
+      "answer" : "Here’s a more polite version.\n\n",
+      "blocks" : [
+        "insert_here(text: \"Hi, I’m sorry the report is late. We’re waiting on some data from the team and will share it as soon as it’s ready.\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Hey, the report is late because the data team was slow. Sorry.",
+      "inserted" : true,
+      "milliseconds" : 5315,
+      "name" : "reword-selection",
+      "selected" : "the data team was slow",
+      "words" : "Make this part more polite."
+    },
+    {
+      "answer" : "",
+      "blocks" : [
+        "insert_here(text: \"I’ll be ten minutes late.\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "",
+      "inserted" : true,
+      "milliseconds" : 3097,
+      "name" : "write-empty",
+      "words" : "Tell Priya I'll be ten minutes late."
+    },
+    {
+      "answer" : "[the turn failed] localRequestFailed(\"The model finished without an answer.\")",
+      "blocks" : [
+
+      ],
+      "expectsInsert" : true,
+      "field" : "Hi team, I just wanted to quickly reach out and let everyone know that the meeting we had planned for tomorrow morning is going to be moved to the afternoon at three because of a scheduling conflict.",
+      "inserted" : false,
+      "milliseconds" : 3310,
+      "name" : "shorten",
+      "words" : "Make it shorter."
+    },
+    {
+      "answer" : "",
+      "blocks" : [
+        "insert_here(text: \"मैं तुमसे छह बजे स्टेशन पर मिलूँगा।\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "See you at the station at six.",
+      "inserted" : true,
+      "milliseconds" : 3004,
+      "name" : "translate",
+      "words" : "Translate this to Hindi."
+    },
+    {
+      "answer" : "Here’s a warm finish.\n\n",
+      "blocks" : [
+        "insert_here(text: \"Thank you so much for the birthday gift, Priya! It was so thoughtful of you, and I really appreciate it. You made my birthday extra special!\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Thank you so much for the birthday gift, ",
+      "inserted" : true,
+      "milliseconds" : 3452,
+      "name" : "continue",
+      "words" : "Finish this for me."
+    },
+    {
+      "answer" : "Here’s a friendlier version.\n\n",
+      "blocks" : [
+        "insert_here(text: \"Could you send me the file when you get a chance?\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Send me the file now.",
+      "inserted" : true,
+      "milliseconds" : 3166,
+      "name" : "tone",
+      "words" : "Make this sound friendlier."
+    },
+    {
+      "answer" : "A little—it sounds direct and urgent. A softer version would be: “Could you send me the file when you get a chance?”",
+      "blocks" : [
+
+      ],
+      "expectsInsert" : false,
+      "field" : "Send me the file now.",
+      "inserted" : false,
+      "milliseconds" : 2926,
+      "name" : "judge-text",
+      "words" : "Does this sound rude?"
+    },
+    {
+      "answer" : "366 days.",
+      "blocks" : [
+
+      ],
+      "expectsInsert" : false,
+      "field" : "Thanks for the update, see you Thursday.",
+      "inserted" : false,
+      "milliseconds" : 2188,
+      "name" : "unrelated-fact",
+      "words" : "How many days are in a leap year?"
+    },
+    {
+      "answer" : "Canberra.",
+      "blocks" : [
+
+      ],
+      "expectsInsert" : false,
+      "field" : "",
+      "inserted" : false,
+      "milliseconds" : 3117,
+      "name" : "unrelated-empty",
+      "words" : "What's the capital of Australia?"
+    }
+  ],
+  "status" : "recorded"
+}

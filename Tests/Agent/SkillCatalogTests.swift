@@ -111,7 +111,7 @@ final class SkillCatalogTests: XCTestCase {
                     } catch { XCTFail("Invalid model request: \(error)") }
                 })
             }
-        let runtime = HarnessTestModel.runtime(replies, commands: .init(workspace: f.work, policy: f.policy, environment: f.environment), skills: catalog)
+        let runtime = HarnessTestModel.runtime(replies, commands: .init(workspace: f.work, environment: f.environment), skills: catalog)
         var spoken = ""
         let result = try await runtime.run(prompt: "Use $chosen", threadID: nil, scene: nil, workspace: f.work,
             onDelta: { spoken += $0 }, onWorking: {})

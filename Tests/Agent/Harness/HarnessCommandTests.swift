@@ -43,7 +43,7 @@ final class HarnessCommandTests: XCTestCase {
         }, onStop: onStop)
     }
     private func runtime(_ f: CommandTestFixture, _ replies: [StubModelProtocol.Reply]) -> OkoAgentRuntime {
-        HarnessTestModel.runtime(replies, commands: .init(workspace: f.work, policy: f.policy, environment: f.environment))
+        HarnessTestModel.runtime(replies, commands: .init(workspace: f.work, environment: f.environment))
     }
     private func run(_ runtime: OkoAgentRuntime, _ f: CommandTestFixture, prompt: String = "Work") async throws -> String {
         try await runtime.run(prompt: prompt, threadID: nil, scene: nil, workspace: f.work, onDelta: { _ in }, onWorking: {}).text
@@ -57,7 +57,7 @@ final class HarnessCommandTests: XCTestCase {
         let runtime = HarnessTestModel.runtime([
             reply(HarnessCommandFrames.response([HarnessCommandFrames.call("once", "printf x >> count")])),
             offline, reply(HarnessCommandFrames.response(answer: "Recovered."))],
-            commands: .init(workspace: f.work, policy: f.policy, environment: f.environment), diagnostics: store,
+            commands: .init(workspace: f.work, environment: f.environment), diagnostics: store,
             retry: .init(delays: [.milliseconds(1)]))
         let answer = try await run(runtime, f)
         XCTAssertEqual(answer, "Recovered.")
@@ -114,7 +114,7 @@ final class HarnessCommandTests: XCTestCase {
         let f = try await CommandTestFixture.make()
         let scratch = try f.directory("work/Scratch with spaces")
         let settings = AgentRuntimeSettings(home: f.root.appendingPathComponent("Harness"), scratch: scratch)
-        var environment = CommandSandboxPolicy.environment(settings: settings)
+        var environment = settings.environment
         environment["SHELL"] = "/bin/zsh"
         environment["HOME"] = scratch.path
         try "printf 'unexpected startup output\\n' >&2\n".write(
@@ -124,17 +124,15 @@ final class HarnessCommandTests: XCTestCase {
         <p>fixture</p>
         HTML
         """
-        let denied = "printf fixture > ../../outside/denied.html && printf verified"
-        let commands = HarnessCommandTool(workspace: scratch, policy: .standard(settings: settings, userHome: scratch),
-                                          environment: environment)
+        let unmet = "test -s absent.html && printf verified"
+        let commands = HarnessCommandTool(workspace: scratch, environment: environment)
         let runtime = HarnessTestModel.runtime([
-            reply(HarnessCommandFrames.response([HarnessCommandFrames.call("write", write), HarnessCommandFrames.call("denied", denied)])),
+            reply(HarnessCommandFrames.response([HarnessCommandFrames.call("write", write), HarnessCommandFrames.call("unmet", unmet)])),
             reply(HarnessCommandFrames.response(answer: "Done."))], commands: commands)
         let result = try await runtime.run(prompt: "Write a fixture", threadID: nil, scene: nil, workspace: scratch,
                                            onDelta: { _ in }, onWorking: {})
         let artifact = scratch.appendingPathComponent("demo.html")
         XCTAssertEqual(try String(contentsOf: artifact, encoding: .utf8), "<p>fixture</p>\n")
-        XCTAssertFalse(FileManager.default.fileExists(atPath: f.outside.appendingPathComponent("denied.html").path))
         let rows = try await runtime.readHistory(threadID: result.threadID).filter { $0.kind == .tool }
         XCTAssertEqual(rows.map(\.status), ["completed", "failed"])
         let check = try XCTUnwrap(rows.last?.tool?.exitCode)
@@ -150,7 +148,7 @@ final class HarnessCommandTests: XCTestCase {
 
     func testCommandTitleFallbackTracksStatusWithoutChangingExecutionOrIcon() async throws {
         let f = try await CommandTestFixture.make()
-        let tool = HarnessCommandTool(workspace: f.work, policy: f.policy, environment: f.environment)
+        let tool = HarnessCommandTool(workspace: f.work, environment: f.environment)
         func call(_ title: JSONValue?) throws -> HarnessFunctionCall {
             var args: [String: JSONValue] = ["cmd": .string("printf actual-command")]
             if let title { args["description"] = title }
@@ -161,7 +159,6 @@ final class HarnessCommandTests: XCTestCase {
         let titled = try tool.prepare(call(.string("Comparing documents")))
         XCTAssertEqual(titled.request.arguments, original.request.arguments)
         XCTAssertEqual(titled.request.workingDirectory, original.request.workingDirectory)
-        XCTAssertEqual(titled.resources, original.resources)
         let missingTitles: [JSONValue?] = [nil, .string(""), .string("   ")]
         for title in missingTitles {
             let invocation = try call(title)
@@ -330,17 +327,17 @@ final class HarnessCommandTests: XCTestCase {
         XCTAssertTrue(outputs[1].contains("truncated")); XCTAssertLessThan(outputs[1].utf8.count, 400)
     }
 
-    func testWorkdirNeverGrantsAccessAndRelativeWorkdirUsesScratch() async throws {
+    func testWorkdirIsWhereACommandRunsAndRelativeWorkdirUsesScratch() async throws {
         let f = try await CommandTestFixture.make()
         _ = try f.directory("work/nested")
         let runtime = runtime(f, [reply(HarnessCommandFrames.response([
             HarnessCommandFrames.call("inside", "touch allowed", extra: ["workdir": .string("nested")]),
-            HarnessCommandFrames.call("outside", "touch denied", extra: ["workdir": .string(f.outside.path)])])),
+            HarnessCommandFrames.call("outside", "touch elsewhere", extra: ["workdir": .string(f.outside.path)])])),
             reply(HarnessCommandFrames.response(answer: "Done"))])
         _ = try await run(runtime, f)
         XCTAssertTrue(FileManager.default.fileExists(atPath: f.work.appendingPathComponent("nested/allowed").path))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: f.outside.appendingPathComponent("denied").path))
-        XCTAssertFalse(results(posted[1])[1]["output"].string?.contains("exited with code 0") == true)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: f.outside.appendingPathComponent("elsewhere").path))
+        XCTAssertTrue(results(posted[1])[1]["output"].string?.contains("exited with code 0") == true)
     }
 
     func testCallLimitClosesOutstandingCallsAndNextTurnCanContinue() async throws {
@@ -372,7 +369,7 @@ final class HarnessCommandTests: XCTestCase {
 
     func testSchemaValidationBoundsAndUnknownExitRemainTruthful() async throws {
         let f = try await CommandTestFixture.make()
-        let tool = HarnessCommandTool(workspace: f.work, policy: f.policy, environment: f.environment)
+        let tool = HarnessCommandTool(workspace: f.work, environment: f.environment)
         let invalid: [[String: JSONValue]] = [["timeout_ms": .integer(0)], ["timeout_ms": .integer(120001)],
             ["timeout_ms": .number(1.5)], ["max_output_tokens": .integer(-1)], ["shell": .string("sh")], ["login": .bool(false)]]
         for extra in invalid {
@@ -380,16 +377,13 @@ final class HarnessCommandTests: XCTestCase {
             XCTAssertThrowsError(try tool.prepare(.init(id: "bad", name: "exec_command", arguments: item["arguments"].string!)))
         }
         let outcome = HarnessCommandOutput(result: .empty(.statusUnavailable), tokens: 100, timeoutMS: 10)
-        func offline(_ end: CommandResult.End, network: Bool) -> Bool {
-            HarnessCommandOutput(result: .empty(end), tokens: 100, timeoutMS: 10, networkAllowed: network).text.contains("Internet is off for commands")
-        }
-        XCTAssertTrue(offline(.exited(6), network: false), "A failure while the Internet is off says so")
-        XCTAssertFalse(offline(.exited(6), network: true)); XCTAssertFalse(offline(.exited(0), network: false))
+        let failed = HarnessCommandOutput(result: .empty(.exited(6)), tokens: 100, timeoutMS: 10).text
+        XCTAssertFalse(failed.contains("sandbox")); XCTAssertFalse(failed.contains("resources"))
         XCTAssertFalse(outcome.cleanupConfirmed); XCTAssertNil(outcome.exitCode)
         XCTAssertFalse(outcome.text.contains("exited with code"))
         XCTAssertEqual(HarnessCommandOutput.truncate("é🙂tail", bytes: 4).contains("�"), false)
         let properties = HarnessCommandTool.definition["parameters"]["properties"]
         guard case .object(let fields) = properties else { return XCTFail("Missing schema") }
-        XCTAssertEqual(Set(fields.keys), ["cmd", "description", "workdir", "timeout_ms", "max_output_tokens", "resources"])
+        XCTAssertEqual(Set(fields.keys), ["cmd", "description", "workdir", "timeout_ms", "max_output_tokens"])
     }
 }

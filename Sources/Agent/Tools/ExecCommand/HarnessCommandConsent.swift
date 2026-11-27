@@ -1,20 +1,27 @@
 import Foundation
 
-/// Only this call is held for consent. The runner receives a fresh snapshot, never a model-selected policy.
+/// The gate every command passes just before it runs.
+///
+///     reviewer says run ─────────────────────────► the command runs
+///     reviewer says ask ──► card ──► Allow ──────► the command runs
+///                                └─► Not now ────► Failure(.declined): the model is told and replans
+///     reviewer says refuse ──────────────────────► Failure(.refused): the model is told not to work around it
+///
+/// With no reviewer the command runs; with a reviewer and no store to show a card, an "ask" does not run.
 @MainActor
 struct HarnessCommandConsent {
     let store: ResourcePermissionStore?
     let context: ResourcePermissionContext
     let authority: ResourcePermissionLease?
+    var reviewer: (any CommandReviewing)? = nil
+    /// The user's words for this turn: what the reviewer measures a command against.
+    var words = ""
+    var workspace = ""
 
     struct Failure: Error {
-        let cause: ResourcePermissionDenial
-        let resources: [ResourcePermissionResource]
-        var message: String {
-            guard cause == .userDeclined else { return cause.message }
-            let names = resources.map { $0.kind == .network ? "Internet and local network" : "\($0.access.title.lowercased()) access to \($0.path)" }
-            return "The user declined \(names.joined(separator: "; ")). Respect that decision and continue with available resources if possible."
-        }
+        enum Cause { case declined, refused, unavailable }
+        let cause: Cause
+        let message: String
     }
 
     private func checkOwner() throws {
@@ -22,48 +29,55 @@ struct HarnessCommandConsent {
         guard authority?.isValid != false, store?.current(context) != false else { throw CancellationError() }
     }
 
-    func admit(_ command: HarnessCommandTool.Prepared, trace: HarnessCommandTrace, onWait: () -> Void) async throws -> CommandRequest {
-        var request = command.request
-        func policy() -> CommandSandboxPolicy {
-            store.map { command.request.policy.applying($0.snapshot(conversationID: context.conversationID)) } ?? command.request.policy
-        }
-        func missing(_ policy: CommandSandboxPolicy) throws -> [ResourcePermissionResource] {
-            do { return try policy.missing(command.resources) }
-            catch { throw Failure(cause: (error as? ResourcePermissionError) == .protectedResource ? .restrictedResource : .invalidRequest,
-                                  resources: command.resources) }
-        }
+    func admit(_ command: HarnessCommandTool.Prepared, model: String, trace: HarnessCommandTrace, onWait: () -> Void) async throws -> CommandRequest {
         try checkOwner()
-        request.policy = policy()
-        let needed = try missing(request.policy)
-        if !needed.isEmpty {
-            guard let store else { throw Failure(cause: .invalidRequest, resources: needed) }
-            let card = try ResourcePermissionRequest(resources: needed, reason: command.description, command: command.command, context: context)
-            onWait()
-            trace.emit("harnessConsentRequested", .init(outcome: .started, pendingCount: needed.count))
-            let decision = await store.request(card)
-            let cause = decision.denial
-            let outcome: DiagnosticOutcome = switch cause {
-            case nil: .completed
-            case .userDeclined, .restrictedResource: .rejected
-            case .timedOut: .timedOut
-            case .cancelled, .staleRequest, .revoked: .cancelled
-            case .storageFailure, .invalidRequest: .failed
-            }
-            trace.emit("harnessConsentResolved", .init(outcome: outcome, permissionDenial: cause))
+        if let reviewer {
+            let started = ContinuousClock.now
+            let verdict = await reviewer.review(words: words, command: command.command,
+                workdir: command.request.workingDirectory.path, workspace: workspace, model: model)
+            let parts = started.duration(to: .now).components
+            let reviewMS = Int(parts.seconds) * 1_000 + Int(parts.attoseconds / 1_000_000_000_000_000)
             try checkOwner()
-            if let cause {
-                if cause == .cancelled || cause == .staleRequest { throw CancellationError() }
-                throw Failure(cause: cause, resources: needed)
+            switch verdict {
+            case .run:
+                trace.emit("harnessCommandReviewed", .init(outcome: .completed, durationMS: reviewMS))
+            case .refuse(let reason):
+                trace.emit("harnessCommandReviewed", .init(outcome: .rejected, durationMS: reviewMS))
+                throw Failure(cause: .refused, message: "\(AppBrand.displayName) refused to run this: \(reason) Do not work around it; tell the user what you could not do.")
+            case .ask(let question):
+                trace.emit("harnessCommandReviewed", .init(outcome: .started, durationMS: reviewMS))
+                guard let store else {
+                    throw Failure(cause: .unavailable, message: "This needs the user's approval, which is unavailable here. It was not run.")
+                }
+                onWait()
+                trace.emit("harnessConsentRequested", .init(outcome: .started, pendingCount: 1))
+                let denial = await store.request(.init(confirming: question, command: command.command, context: context)).denial
+                let outcome: DiagnosticOutcome = switch denial {
+                case nil: .completed
+                case .userDeclined, .restrictedResource: .rejected
+                case .timedOut: .timedOut
+                case .cancelled, .staleRequest, .revoked: .cancelled
+                case .storageFailure, .invalidRequest: .failed
+                }
+                trace.emit("harnessConsentResolved", .init(outcome: outcome, permissionDenial: denial))
+                try checkOwner()
+                switch denial {
+                case nil: break
+                case .cancelled, .staleRequest: throw CancellationError()
+                case .userDeclined:
+                    throw Failure(cause: .declined, message: "The user was asked \"\(question)\" and said no. Respect that; do not try another way to do the same thing.")
+                case .some(let other):
+                    throw Failure(cause: .unavailable, message: "The user was asked \"\(question)\" and gave no answer. It was not run. " + other.message)
+                }
             }
-            request.policy = policy()
-            guard try missing(request.policy).isEmpty else { throw Failure(cause: .invalidRequest, resources: needed) }
         }
+        var request = command.request
         request.authority = authority
         return request
     }
 }
 
-/// Emit local call IDs, outcomes and PID only; model arguments and resource paths never enter these records.
+/// Emit local call IDs, outcomes and PID only; model arguments never enter these records.
 struct HarnessCommandTrace: Sendable {
     let diagnostics: DiagnosticStore?
     let context: DiagnosticContext?

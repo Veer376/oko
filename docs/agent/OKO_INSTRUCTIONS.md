@@ -26,6 +26,8 @@ Each fact has one owner. Tool mechanics stay in the tool's own description, the 
 
 Both runtimes receive the same main and skills text. Native Codex receives it through `developerInstructions` on thread creation/resumption. The direct Responses harness sends it through `instructions`, followed by the skill catalog. Workspace and host-action differences are data; they do not select another behavioral prompt. Tool descriptions and argument schemas remain owned by their tools.
 
+**The field the user is typing in** (28 November 2026, Aryaveer). When the user calls Oko with the cursor in a text field, a request about that text is nearly always answered best in the field itself: "correct this" should correct it there, not read a correction aloud. So the rule for `insert_here` is not part of the shared text. It lives in `Sources/Agent/prompts.insert_here.md` and is placed at the top of the per-turn `instructions` only in a turn that has an unprotected focused field, the same turns whose `host_actions` list `insert_here`. In every other turn the model is told nothing about writing into a field. Not yet checked against the real model.
+
 Both runtimes list `insert_here` and `open` through `AgentPrompts.hostActions`, which comes from `HostActionKind`. The harness's declared tools are `exec_command` and `web_search`; insertion and opening travel through host-action block events ([host actions](../host-actions/README.md)). Permissions and actual dispatch remain enforced by Swift.
 
 ## Input and history

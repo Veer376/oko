@@ -4,12 +4,11 @@ import Synchronization
 struct CommandRequest: Sendable {
     let arguments: [String]
     let workingDirectory: URL
-    /// Supply CommandSandboxPolicy.environment(settings:). The runner filters again at the boundary.
+    /// Supply AgentRuntimeSettings.environment. The runner filters again at the boundary.
     let environment: [String: String]
     let timeout: Duration
     /// Per stdout, stderr and combined capture. Tool-schema defaults belong to step 4.
     let outputByteLimit: Int
-    var policy: CommandSandboxPolicy
     var authority: ResourcePermissionLease?
 }
 
@@ -19,7 +18,7 @@ struct CommandResult: Sendable {
         case statusUnavailable // A failed wait must not invent an exit code or signal.
     }
     enum StartFailure: Sendable, Equatable {
-        case busy, shutDown, invalidRequest, invalidPolicy, sandboxUnavailable, programUnavailable, system(Int32)
+        case busy, shutDown, invalidRequest, programUnavailable, system(Int32)
     }
     enum Issue: Sendable, Equatable {
         case outputRead(Int32), outputDrainExpired, signal(Int32), wait(Int32)

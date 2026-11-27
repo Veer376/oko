@@ -16,6 +16,7 @@ final class OkoAgentRuntime: AgentRunning {
     private let commands: HarnessCommandTool
     private let skills: SkillCatalog
     private let permissionStore: ResourcePermissionStore?
+    private let reviewer: (any CommandReviewing)?
     private let diagnostics: DiagnosticStore?
     private var diagnosticContext: DiagnosticContext?
     private var callIDs: Set<String> = []
@@ -37,12 +38,13 @@ final class OkoAgentRuntime: AgentRunning {
 
     init(client: ModelClient, model: String, effort: String, commands: HarnessCommandTool,
          skills: SkillCatalog = .empty, permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil,
+         reviewer: (any CommandReviewing)? = nil,
          configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
          modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil,
          openCanvases: (@MainActor () -> [OpenCanvasSummary])? = nil) {
         self.client = client; self.model = model; self.effort = effort
         self.commands = commands; self.skills = skills
-        self.permissionStore = permissionStore; self.diagnostics = diagnostics
+        self.permissionStore = permissionStore; self.diagnostics = diagnostics; self.reviewer = reviewer
         self.configuration = configuration; self.modelCatalog = modelCatalog
         self.openCanvases = openCanvases
     }
@@ -53,7 +55,9 @@ final class OkoAgentRuntime: AgentRunning {
                             configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
                             modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil,
                             openCanvases: (@MainActor () -> [OpenCanvasSummary])? = nil) -> OkoAgentRuntime {
-        .init(client: ModelClient(authorizer: authorizer ?? UnconfiguredModelAuthorization(),
+        let authorizer = authorizer ?? UnconfiguredModelAuthorization()
+        // The review is a request of its own over plain HTTP, so it never shares the conversation's socket.
+        return .init(client: ModelClient(authorizer: authorizer,
                                   socket: ModelSocket(connector: URLSessionModelSocket.connector())),
               model: settings.openAIModel, effort: settings.effort.rawValue,
               commands: .init(settings: settings), skills: .standard, permissionStore: permissionStore,
@@ -153,7 +157,8 @@ final class OkoAgentRuntime: AgentRunning {
         let bridge = computerUse, policy = controlPolicy
         let hostRun = bridge.map { _ in ComputerUseRun(id: owner.runID) }
         computerUseRun = hostRun
-        let consent = HarnessCommandConsent(store: permissionStore, context: owner, authority: permissionStore?.executionLease)
+        let consent = HarnessCommandConsent(store: permissionStore, context: owner, authority: permissionStore?.executionLease,
+                                            reviewer: reviewer, words: prompt, workspace: commands.workspace.path)
         let traceConnection: @Sendable (ModelConnection) -> Void = { [diagnostics, diagnosticContext] connection in
             diagnostics?.observe("harnessModelConnection", subsystem: .agent, context: diagnosticContext,
                               details: .init(modelConnection: connection))
@@ -181,15 +186,12 @@ final class OkoAgentRuntime: AgentRunning {
                 meter.evidence.lastStage = .workspace
                 try await commands.prepareWorkspace()
                 try Task.checkCancellation()
-                // What every command can use without a card. A grant made mid-turn appears next turn, keeping one turn's instructions stable.
-                let effective = permissionStore.map { commands.policy.applying($0.snapshot(conversationID: owner.conversationID)) } ?? commands.policy
                 let hostActions = AgentPrompts.hostActions.filter { $0 != "insert_here" || input.hasFocusedField }
                 // One turn -> one instruction snapshot, reused through its tool loop:
                 //   developer = shared behavior + skill catalog
-                //   instructions = workspace + available host actions + granted resources
+                //   instructions = workspace + available host actions
                 // Selected skill bodies belong to input.user, not the reusable developer prefix.
                 let instructionText = try AgentPrompts.runtimeContext(workspace: commands.workspace, hostActions: hostActions,
-                    granted: effective.grants + (effective.networkAllowed ? [.network] : []),
                     openCanvases: openCanvases?() ?? [])
                 let developer = JSONValue.object(["type": .string("message"), "role": .string("developer"),
                     "content": .array([.object(["type": .string("input_text"),
@@ -306,7 +308,7 @@ final class OkoAgentRuntime: AgentRunning {
                             if consent.authority?.isValid == false { active?.cancel(); refusal = "Access changed" }
                             else if Task.isCancelled { refusal = "Interrupted by user" }
                             else if cleanupFailure != nil { refusal = "Previous cleanup could not be confirmed" }
-                            else if replan { refusal = "Skipped after the access decision" }
+                            else if replan { refusal = "Skipped after the user said no" }
                             else if count >= HarnessCommandTool.maximumCalls { limitReached = true; refusal = "Turn tool limit reached" }
                             else { count += 1; refusal = nil }
                             let result = await HarnessComputerUse.execute(call, bridge: bridge, context: owner,
@@ -334,7 +336,7 @@ final class OkoAgentRuntime: AgentRunning {
                         } else if cleanupFailure != nil {
                             outcome = .notExecuted("previous command cleanup could not be confirmed")
                         } else if replan {
-                            outcome = .notExecuted("skipped so you can replan after the access decision")
+                            outcome = .notExecuted("skipped so you can replan after the user said no")
                         } else if count >= HarnessCommandTool.maximumCalls {
                             limitReached = true
                             outcome = .notExecuted("the 32-call limit for this turn was reached")
@@ -346,20 +348,19 @@ final class OkoAgentRuntime: AgentRunning {
                                 if let traceContext = trace.context {
                                     Self.captureToolCall(command, diagnostics: diagnostics, context: traceContext)
                                 }
-                                let request = try await consent.admit(command, trace: trace) { state = .waitingOnUser }
+                                let request = try await consent.admit(command, model: model, trace: trace) { state = .waitingOnUser }
                                 try Task.checkCancellation()
                                 state = .runningTool
                                 content?(.item(turnID: turn, value: commands.item(call: call, prepared: command, outcome: nil), completed: false))
                                 content?(.activity("commandExecution")); activity?("Running a command")
                                 // The runner observes cancellation again before spawning.
                                 let result = await runner.run(request, onSpawn: trace.spawned)
-                                outcome = .init(result: result, tokens: command.outputTokens,
-                                    timeoutMS: command.timeoutMS, networkAllowed: request.policy.networkAllowed)
+                                outcome = .init(result: result, tokens: command.outputTokens, timeoutMS: command.timeoutMS)
                                 if result.processID != nil {
                                     trace.ended(result, durationMS: outcome.durationMS, outputBytes: outcome.text.utf8.count, truncated: outcome.truncated)
                                 }
                             } catch let error as HarnessCommandConsent.Failure {
-                                replan = error.cause == .userDeclined
+                                replan = error.cause == .declined
                                 outcome = .notExecuted(error.message)
                             } catch is CancellationError {
                                 if consent.authority?.isValid == false { pendingCancelReason = .accessRevoked }

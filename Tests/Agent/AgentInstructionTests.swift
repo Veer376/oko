@@ -21,7 +21,9 @@ final class AgentInstructionTests: XCTestCase {
         let boundary = "\n\nRuntime context (data): facts about this turn.\n"
         func facts(_ instructions: String) throws -> (meanings: [String], context: JSONValue) {
             let end = try XCTUnwrap(instructions.range(of: boundary, options: .backwards))
-            XCTAssertEqual(String(instructions[..<end.lowerBound]), try AgentPrompts.shared)
+            // The field guidance sits between the shared rules and the facts, only when the turn can write there.
+            let rules = instructions.contains("\"insert_here\"") ? try AgentPrompts.shared + "\n\n" + AgentPrompts.focusedField : try AgentPrompts.shared
+            XCTAssertEqual(String(instructions[..<end.lowerBound]), rules)
             let lines = instructions[end.upperBound...].split(separator: "\n").map(String.init)
             return (Array(lines.dropLast()), try JSONDecoder().decode(JSONValue.self, from: Data(try XCTUnwrap(lines.last).utf8)))
         }
@@ -31,27 +33,22 @@ final class AgentInstructionTests: XCTestCase {
                            "Only the keys this turn sends are explained")
             XCTAssertEqual(context["workspace"].string, workspace.path)
             XCTAssertEqual(context["host_actions"].array.compactMap(\.string), actions)
-            XCTAssertEqual(context["granted_resources"], .null, "Codex mode passes no grants, so none are claimed")
+            XCTAssertEqual(context["granted_resources"], .null, "Commands run as the user; no access list is sent")
         }
-        let projects = try ResourcePermissionResource.file(FileManager.default.temporaryDirectory, access: .write)
-        let granted = try AgentPrompts.instructions(workspace: workspace, hostActions: [], granted: [projects, .network])
-        let grantedFacts = try facts(granted)
-        XCTAssertTrue(grantedFacts.meanings.contains { $0.hasPrefix("- `granted_resources`: ") })
-        let grants = grantedFacts.context["granted_resources"]
-        XCTAssertEqual(grants["write"].array.compactMap(\.string), [projects.path])
-        XCTAssertEqual(grants["read"].array, [])
-        XCTAssertEqual(grants["network"], .bool(true))
-        XCTAssertTrue(listed.contains("request the smallest scope when blocked"))
+        XCTAssertFalse(listed.contains("granted_resources")); XCTAssertFalse(listed.lowercased().contains("sandbox"))
         XCTAssertTrue(listed.contains("First line (1–5 words alone):"))
         XCTAssertTrue(listed.contains("`open(path,with?)`"), "Every advertised action has its contract in the prompt")
         XCTAssertTrue(listed.contains("`insert_here(text,replace?:\"all\")`"))
+        XCTAssertTrue(listed.contains("the field is where your answer goes"))
+        XCTAssertFalse(none.contains("insert_here"), "Without a field to write in, the turn says nothing about writing in one")
+        XCTAssertFalse(try AgentPrompts.shared.contains("insert_here"), "The shared text is the same with or without a field")
+        XCTAssertFalse(try AgentPrompts.shared.contains("focusedField"))
         XCTAssertTrue(listed.contains("`copy_to_clipboard(text)`"))
         XCTAssertTrue(listed.contains("`copy_to_clipboard(files:[...])`"), "File copies use the files array parameter")
         XCTAssertTrue(listed.contains("`point_on_screen(x,y,label?,id?)`"))
         XCTAssertTrue(listed.contains("`click(x,y,button?:\"left\"|\"right\"|\"double\",label?)`"))
         XCTAssertTrue(listed.contains("`type_text(text,x?,y?,submit?,label?)`"))
         XCTAssertTrue(listed.contains("`press_key(keys,label?)`"))
-        XCTAssertTrue(listed.contains("use `insert_here` for `focusedField`"))
         XCTAssertTrue(listed.contains("`http(s)://`"), "The open contract names http links, so the agent does not refuse them")
         XCTAssertTrue(listed.contains("`open(path,with?)` (max 3/reply"))
         XCTAssertTrue(listed.contains("With `open`, refuse programs, installers, profiles, or opening files in Terminal/launchers—explain, omit block"))

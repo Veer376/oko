@@ -1,0 +1,138 @@
+{
+  "cases" : [
+    {
+      "answer" : "Here’s the correction.\n\n",
+      "blocks" : [
+        "insert_here(text: \"I went to the store yesterday and bought some milk.\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "i has went to the store yesterday and buyed some milk",
+      "inserted" : true,
+      "milliseconds" : 3580,
+      "name" : "correct",
+      "words" : "Correct this."
+    },
+    {
+      "answer" : "Here’s the updated text.\n\n",
+      "blocks" : [
+        "insert_here(text: \"Thanks again for the update, see you Thursday.\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Thanks for the update, see you Thursday.",
+      "inserted" : true,
+      "milliseconds" : 4152,
+      "name" : "add-word",
+      "words" : "Add the word again after thanks."
+    },
+    {
+      "answer" : "Here's a more polite version.\n\n",
+      "blocks" : [
+        "insert_here(text: \"Hi, I’m sorry the report is late. We’re waiting on some data and will share an update as soon as we can.\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Hey, the report is late because the data team was slow. Sorry.",
+      "inserted" : true,
+      "milliseconds" : 3736,
+      "name" : "reword-selection",
+      "selected" : "the data team was slow",
+      "words" : "Make this part more polite."
+    },
+    {
+      "answer" : "I’ll draft that message.\n\n",
+      "blocks" : [
+        "insert_here(text: \"I’ll be ten minutes late.\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "",
+      "inserted" : true,
+      "milliseconds" : 2996,
+      "name" : "write-empty",
+      "words" : "Tell Priya I'll be ten minutes late."
+    },
+    {
+      "answer" : "Here's a shorter version.\n\n",
+      "blocks" : [
+        "insert_here(text: \"Hi team, tomorrow’s meeting has been moved to 3 PM due to a scheduling conflict.\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Hi team, I just wanted to quickly reach out and let everyone know that the meeting we had planned for tomorrow morning is going to be moved to the afternoon at three because of a scheduling conflict.",
+      "inserted" : true,
+      "milliseconds" : 2882,
+      "name" : "shorten",
+      "words" : "Make it shorter."
+    },
+    {
+      "answer" : "",
+      "blocks" : [
+        "insert_here(text: \"स्टेशन पर छह बजे मिलते हैं।\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "See you at the station at six.",
+      "inserted" : true,
+      "milliseconds" : 2302,
+      "name" : "translate",
+      "words" : "Translate this to Hindi."
+    },
+    {
+      "answer" : "Here’s a warm finish.\n\n",
+      "blocks" : [
+        "insert_here(text: \"I really appreciate you thinking of me—it made my day!\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Thank you so much for the birthday gift, ",
+      "inserted" : true,
+      "milliseconds" : 2777,
+      "name" : "continue",
+      "words" : "Finish this for me."
+    },
+    {
+      "answer" : "Here’s a friendlier version.\n\n",
+      "blocks" : [
+        "insert_here(text: \"Could you send me the file when you get a chance?\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Send me the file now.",
+      "inserted" : true,
+      "milliseconds" : 2755,
+      "name" : "tone",
+      "words" : "Make this sound friendlier."
+    },
+    {
+      "answer" : "A little—it’s very direct. You could soften it to “Could you send me the file when you get a chance?”\n\n",
+      "blocks" : [
+        "insert_here(text: \"Could you send me the file when you get a chance.\", replace: \"all\")"
+      ],
+      "expectsInsert" : false,
+      "field" : "Send me the file now.",
+      "inserted" : true,
+      "milliseconds" : 3026,
+      "name" : "judge-text",
+      "words" : "Does this sound rude?"
+    },
+    {
+      "answer" : "366 days.\n\n",
+      "blocks" : [
+        "insert_here(text: \"366 days.\")"
+      ],
+      "expectsInsert" : false,
+      "field" : "Thanks for the update, see you Thursday.",
+      "inserted" : true,
+      "milliseconds" : 2559,
+      "name" : "unrelated-fact",
+      "words" : "How many days are in a leap year?"
+    },
+    {
+      "answer" : "Canberra\n\n",
+      "blocks" : [
+        "insert_here(text: \"Canberra\", replace: \"all\")"
+      ],
+      "expectsInsert" : false,
+      "field" : "",
+      "inserted" : true,
+      "milliseconds" : 2284,
+      "name" : "unrelated-empty",
+      "words" : "What's the capital of Australia?"
+    }
+  ],
+  "status" : "recorded"
+}

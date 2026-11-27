@@ -1,6 +1,6 @@
 // File: AgentPrompts.swift
-// Loads Oko's bundled Markdown system prompts and builds the per-turn runtime context JSON
-// (workspace path, granted permissions, and advertised `host_actions`).
+// Loads Oko's bundled Markdown system prompts and builds the per-turn instructions: guidance for the
+// field the user is typing in, when there is one, and the runtime context JSON (workspace, `host_actions`).
 
 import Foundation
 
@@ -13,19 +13,21 @@ enum AgentPrompts {
 
     private static let mainDocument = Result { try load(subdirectory: "Agent") }
     private static let skillsDocument = Result { try load(subdirectory: "Agent/Skills") }
+    private static let focusedFieldDocument = Result { try load("prompts.insert_here", subdirectory: "Agent") }
 
     static var main: String { get throws { try mainDocument.get() } }
     static var skills: String { get throws { try skillsDocument.get() } }
     static var shared: String { get throws { try main + "\n\n" + skills } }
+    /// How to answer in the field the user called Oko on. Sent only in a turn that can write there,
+    /// so the rule arrives with the field instead of sitting in every turn's shared text.
+    static var focusedField: String { get throws { try focusedFieldDocument.get() } }
 
     /// Supported `oko` actions from the single `OkoActionKind` source of truth.
     /// The runtime filters insertion availability per turn.
     static let hostActions = OkoActionKind.allCases.map(\.rawValue)
 
-    /// `granted` lists what commands may already use beyond the workspace. Nil omits the key: Codex mode
-    /// fixes its instructions when a thread starts, so a later grant would make a listing there untrue.
-    static func instructions(workspace: URL, hostActions: [String], granted: [ResourcePermissionResource]? = nil) throws -> String {
-        try shared + "\n\n" + runtimeContext(workspace: workspace, hostActions: hostActions, granted: granted)
+    static func instructions(workspace: URL, hostActions: [String]) throws -> String {
+        try shared + "\n\n" + runtimeContext(workspace: workspace, hostActions: hostActions)
     }
 
     /// What each runtime fact means to the model, in the order explained. A key is explained only in a
@@ -33,22 +35,13 @@ enum AgentPrompts {
     private static let contextKeyMeanings: [(key: String, meaning: String)] = [
         ("workspace", "the folder commands run in"),
         ("host_actions", "the `oko` calls available this turn"),
-        ("granted_resources", "what commands can already use beyond the workspace: paths to read, paths to read and edit, and the network"),
         ("open_canvases", "canvases still on screen, with their place and size"),
     ]
 
     /// Facts frozen for one harness turn, separate from the reusable behavior rules.
-    static func runtimeContext(workspace: URL, hostActions: [String], granted: [ResourcePermissionResource]? = nil,
-                               openCanvases: [OpenCanvasSummary] = []) throws -> String {
+    static func runtimeContext(workspace: URL, hostActions: [String], openCanvases: [OpenCanvasSummary] = []) throws -> String {
         var context: [String: JSONValue] = ["workspace": .string(workspace.path),
             "host_actions": .array(hostActions.map(JSONValue.string))]
-        if let granted {
-            func paths(_ access: ResourcePermissionAccess) -> JSONValue {
-                .array(granted.filter { $0.kind != .network && $0.access == access }.map { .string($0.path) })
-            }
-            context["granted_resources"] = .object(["read": paths(.read), "write": paths(.write),
-                                                    "network": .bool(granted.contains(.network))])
-        }
         if !openCanvases.isEmpty {
             context["open_canvases"] = .array(openCanvases.map { c in
                 var obj: [String: JSONValue] = [
@@ -65,7 +58,8 @@ enum AgentPrompts {
         }
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         let meanings = contextKeyMeanings.filter { context[$0.key] != nil }.map { "- `\($0.key)`: \($0.meaning)\n" }.joined()
-        return try "Runtime context (data): facts about this turn.\n" + meanings
+        let guidance = hostActions.contains(OkoActionKind.insertHere.rawValue) ? try focusedField + "\n\n" : ""
+        return try guidance + "Runtime context (data): facts about this turn.\n" + meanings
             + String(decoding: encoder.encode(JSONValue.object(context)), as: UTF8.self)
     }
 
@@ -76,21 +70,22 @@ enum AgentPrompts {
     //
     //   Turn request (assembled in Agent/OkoAgentRuntime.swift):
     //     input[0], role=developer: shared + skill catalog (names/descriptions, not all bodies)
-    //     instructions: Runtime context (data): facts about this turn.
+    //     instructions: [Agent/prompts.insert_here.md: "## The user is typing in a field ..."]
+    //                   only when host_actions has insert_here, then a blank line
+    //       Runtime context (data): facts about this turn.
     //       - `workspace`: the folder commands run in
     //       - `host_actions`: the `oko` calls available this turn
-    //       - `granted_resources`: what commands can already use beyond the workspace: ...
-    //       {"granted_resources":{"network":false,"read":[],"write":["/work"]},
-    //        "host_actions":["open","copy_to_clipboard",...],"workspace":"/work"}
+    //       {"host_actions":["open","copy_to_clipboard",...],"workspace":"/work"}
     //
     // One meaning line per key the turn sends, then the JSON alone on the last line.
-    // The runtime adds insert_here to host_actions only with a current unprotected focused field.
+    // The runtime adds insert_here to host_actions only with a current unprotected focused field,
+    // and the guidance for that field travels with it. The shared text never mentions either.
     // Runtime facts are frozen through one turn's tool loop and refreshed on the next turn.
     // User words, selected skill bodies, and captured evidence remain user input, outside this text.
 
-    static func load(subdirectory: String, bundle: Bundle = .main) throws -> String {
-        guard let url = bundle.url(forResource: "prompts", withExtension: "md", subdirectory: subdirectory) else {
-            throw Invalid("Missing prompt resource: " + subdirectory + "/prompts.md")
+    static func load(_ name: String = "prompts", subdirectory: String, bundle: Bundle = .main) throws -> String {
+        guard let url = bundle.url(forResource: name, withExtension: "md", subdirectory: subdirectory) else {
+            throw Invalid("Missing prompt resource: " + subdirectory + "/" + name + ".md")
         }
         return try render(String(contentsOf: url, encoding: .utf8))
     }

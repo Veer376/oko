@@ -1,6 +1,6 @@
 import Foundation
 
-/// Model-facing adapter only; CommandRunner remains the sole process/sandbox owner.
+/// Model-facing adapter only; CommandRunner remains the sole process owner.
 struct HarnessCommandTool: Sendable {
     static let defaultTimeoutMS = 10_000 // Pinned Codex one-shot default.
     static let maximumTimeoutMS = 120_000 // Foreground commands must remain bounded even with model-supplied arguments.
@@ -9,16 +9,14 @@ struct HarnessCommandTool: Sendable {
     static let maximumCalls = 32 // Bounds repeated tool errors and model loops within a single user turn.
 
     let workspace: URL
-    let policy: CommandSandboxPolicy
     let environment: [String: String]
 
     init(settings: AgentRuntimeSettings) {
-        self.init(workspace: settings.scratch, policy: .standard(settings: settings),
-                  environment: CommandSandboxPolicy.environment(settings: settings))
+        self.init(workspace: settings.scratch, environment: settings.environment)
     }
 
-    init(workspace: URL, policy: CommandSandboxPolicy, environment: [String: String]) {
-        self.workspace = workspace; self.policy = policy; self.environment = environment
+    init(workspace: URL, environment: [String: String]) {
+        self.workspace = workspace; self.environment = environment
     }
 
     @concurrent func prepareWorkspace() async throws {
@@ -27,39 +25,27 @@ struct HarnessCommandTool: Sendable {
         if !manager.fileExists(atPath: workspace.path) {
             try manager.createDirectory(at: workspace, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         }
-        _ = try SeatbeltProfile.directory(workspace, writable: true)
         let temporary = workspace.appendingPathComponent("Temporary", isDirectory: true)
         if !manager.fileExists(atPath: temporary.path) {
             try manager.createDirectory(at: temporary, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
         }
-        _ = try SeatbeltProfile.directory(temporary, writable: true)
     }
 
     // openai/codex rust-v0.157.0: shell_spec.rs + one_shot_exec_command_spec.
-    // Apache-2.0, see HarnessSandboxLicenses. Login/environment selection are disabled;
-    // Oko adds resource consent and one description shown on the row and the access card; the runner is always sandboxed.
+    // Apache-2.0. Login/environment selection are disabled; Oko adds one description shown on the command's row.
     static let name = "exec_command"
     static let definition: JSONValue = {
         func field(_ type: String, _ description: String) -> JSONValue {
             .object(["type": .string(type), "description": .string(description)])
         }
-        func paths(_ description: String) -> JSONValue {
-            .object(["type": .string("array"), "description": .string(description), "maxItems": .integer(32),
-                     "items": .object(["type": .string("string")])])
-        }
         return .object(["type": .string("function"), "name": .string(Self.name), "strict": .bool(false),
-            "description": .string("Runs a shell command and returns its output. Sandboxed to the workspace and granted_resources; request anything else in resources."),
+            "description": .string("Runs a shell command and returns its output."),
             "parameters": .object(["type": .string("object"), "required": .array([.string("cmd")]),
                 "additionalProperties": .bool(false), "properties": .object([
                     "cmd": field("string", "Shell command. For generated files, chain the write and checks for the expected artifact with &&."),
                     "description": .object(["type": .string("string"), "maxLength": .integer(180),
                         "description": .string("What this does, in a few plain words. Shown to the user")]),
-                    "workdir": field("string", "Working directory. Defaults to the workspace; grants no access."),
-                    "resources": .object(["type": .string("object"), "additionalProperties": .bool(false),
-                        "description": .string("Extra access; Oko asks the user."),
-                        "properties": .object(["read": paths("Absolute paths to read."),
-                            "write": paths("Absolute paths to read and edit."),
-                            "network": field("boolean", "Internet or local network access.")])]),
+                    "workdir": field("string", "Working directory. Defaults to the workspace."),
                     "timeout_ms": field("integer", "Default 10000, max 120000."),
                     "max_output_tokens": field("integer", "Default 10000.")])])])
     }()
@@ -70,7 +56,6 @@ struct HarnessCommandTool: Sendable {
         let request: CommandRequest
         let outputTokens: Int
         let timeoutMS: Int
-        let resources: [ResourcePermissionResource]
     }
     struct Invalid: Error { let message: String }
 
@@ -80,7 +65,7 @@ struct HarnessCommandTool: Sendable {
               let value = try? JSONDecoder().decode(JSONValue.self, from: data), case .object(let fields) = value else {
             throw Invalid(message: "exec_command arguments must be a JSON object.")
         }
-        let allowed: Set<String> = ["cmd", "description", "workdir", "timeout_ms", "max_output_tokens", "resources"]
+        let allowed: Set<String> = ["cmd", "description", "workdir", "timeout_ms", "max_output_tokens"]
         guard Set(fields.keys).isSubset(of: allowed) else { throw Invalid(message: "Unsupported exec_command argument.") }
         func string(_ key: String, fallback: String? = nil) throws -> String {
             guard let value = fields[key] else {
@@ -118,36 +103,9 @@ struct HarnessCommandTool: Sendable {
         let timeout = try number("timeout_ms", fallback: Self.defaultTimeoutMS)
         guard (1...Self.maximumTimeoutMS).contains(timeout) else { throw Invalid(message: "timeout_ms must be between 1 and 120000.") }
         let tokens = min(try number("max_output_tokens", fallback: Self.defaultOutputTokens), Self.captureBytes / 4)
-        let resources = try Self.resources(fields["resources"])
         return .init(command: command, description: description, request: .init(arguments: [shell] + shellFlags + [command], workingDirectory: cwd,
-            environment: environment, timeout: .milliseconds(timeout), outputByteLimit: Self.captureBytes, policy: policy),
-            outputTokens: tokens, timeoutMS: timeout, resources: resources)
-    }
-
-    private static func resources(_ value: JSONValue?) throws -> [ResourcePermissionResource] {
-        guard let value else { return [] }
-        guard case .object(let fields) = value, Set(fields.keys).isSubset(of: ["read", "write", "network"]) else {
-            throw Invalid(message: "resources accepts read, write and network only.")
-        }
-        var result: [ResourcePermissionResource] = []
-        for access in [ResourcePermissionAccess.write, .read] {
-            guard let field = fields[access.rawValue] else { continue }
-            guard case .array(let paths) = field, paths.count + result.count <= 32 else { throw Invalid(message: "Expected at most 32 resource paths.") }
-            for path in paths {
-                guard let path = path.string, path.hasPrefix("/"), !path.split(separator: "/").contains(".."),
-                      !path.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains),
-                      let resource = try? ResourcePermissionResource.file(URL(fileURLWithPath: path), access: access) else {
-                    throw Invalid(message: "Resource paths must name a file, an existing folder, or one new file under an existing folder, using an absolute path.")
-                }
-                if !result.contains(where: { $0.path == resource.path }) { result.append(resource) }
-            }
-        }
-        if let network = fields["network"] {
-            guard case .bool(let enabled) = network else { throw Invalid(message: "resources.network must be a boolean.") }
-            if enabled { result.append(.network) }
-        }
-        guard result.count <= 32 else { throw Invalid(message: "Request at most 32 resources.") }
-        return result
+            environment: environment, timeout: .milliseconds(timeout), outputByteLimit: Self.captureBytes),
+            outputTokens: tokens, timeoutMS: timeout)
     }
 
     func item(call: HarnessFunctionCall, prepared: Prepared?, outcome: HarnessCommandOutput?) -> JSONValue {

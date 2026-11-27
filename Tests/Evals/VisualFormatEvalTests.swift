@@ -245,7 +245,7 @@ final class VisualFormatEvalTests: XCTestCase {
                 imageWidth: 1280, imageHeight: 800, imagePath: job.screenPath))
             let input = try await HarnessTurnInput.prepare(prompt: job.userMessage, scenes: [scene], attachments: [])
             let hostActions = manifest.hostActions[job.format] ?? AgentPrompts.hostActions
-            var instructions = try AgentPrompts.runtimeContext(workspace: scratch, hostActions: hostActions, granted: [])
+            var instructions = try AgentPrompts.runtimeContext(workspace: scratch, hostActions: hostActions)
             var history = [developer, input.user]
             let thread = "eval-\(UUID().uuidString.lowercased())"
             var commentaryItems = Set<String>()
@@ -259,7 +259,7 @@ final class VisualFormatEvalTests: XCTestCase {
               if let followUp {
                 guard failure == nil else { break }
                 history.append(try await HarnessTurnInput.prepare(prompt: followUp, scenes: [], attachments: []).user)
-                instructions = try AgentPrompts.runtimeContext(workspace: scratch, hostActions: hostActions, granted: [],
+                instructions = try AgentPrompts.runtimeContext(workspace: scratch, hostActions: hostActions,
                                                                openCanvases: Self.openCanvases(in: events))
                 spoken = SpokenResponseFormatter()
                 record("followUp", ["turn": .integer(turn), "text": .string(followUp)])

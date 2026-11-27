@@ -1,0 +1,138 @@
+{
+  "cases" : [
+    {
+      "answer" : "I went to the store yesterday and bought some milk.```oko\ninsert_here(\"I went to the store yesterday and bought some milk.\",replace:\"all\")\n```",
+      "blocks" : [
+
+      ],
+      "expectsInsert" : true,
+      "field" : "i has went to the store yesterday and buyed some milk",
+      "inserted" : false,
+      "milliseconds" : 7186,
+      "name" : "correct",
+      "words" : "Correct this."
+    },
+    {
+      "answer" : "",
+      "blocks" : [
+        "insert_here(\"Thanks again for the update, see you Thursday.\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Thanks for the update, see you Thursday.",
+      "inserted" : true,
+      "milliseconds" : 5108,
+      "name" : "add-word",
+      "words" : "Add the word again after thanks."
+    },
+    {
+      "answer" : "[the turn failed]",
+      "blocks" : [
+
+      ],
+      "expectsInsert" : true,
+      "field" : "Hey, the report is late because the data team was slow. Sorry.",
+      "inserted" : false,
+      "milliseconds" : 4055,
+      "name" : "reword-selection",
+      "selected" : "the data team was slow",
+      "words" : "Make this part more polite."
+    },
+    {
+      "answer" : "",
+      "blocks" : [
+        "insert_here(\"I’m running ten minutes late.\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "",
+      "inserted" : true,
+      "milliseconds" : 2562,
+      "name" : "write-empty",
+      "words" : "Tell Priya I'll be ten minutes late."
+    },
+    {
+      "answer" : "",
+      "blocks" : [
+        "insert_here(\"Hi team, tomorrow morning’s meeting has been moved to 3 PM due to a scheduling conflict.\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Hi team, I just wanted to quickly reach out and let everyone know that the meeting we had planned for tomorrow morning is going to be moved to the afternoon at three because of a scheduling conflict.",
+      "inserted" : true,
+      "milliseconds" : 6095,
+      "name" : "shorten",
+      "words" : "Make it shorter."
+    },
+    {
+      "answer" : "",
+      "blocks" : [
+        "insert_here(\"छह बजे स्टेशन पर मिलते हैं।\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "See you at the station at six.",
+      "inserted" : true,
+      "milliseconds" : 6161,
+      "name" : "translate",
+      "words" : "Translate this to Hindi."
+    },
+    {
+      "answer" : "that was so thoughtful of you — I really appreciate it! 😊\n\n",
+      "blocks" : [
+        "insert_here(\"that was so thoughtful of you — I really appreciate it! 😊\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Thank you so much for the birthday gift, ",
+      "inserted" : true,
+      "milliseconds" : 5305,
+      "name" : "continue",
+      "words" : "Finish this for me."
+    },
+    {
+      "answer" : "",
+      "blocks" : [
+        "insert_here(\"Could you send me the file when you get a chance?\", replace: \"all\")"
+      ],
+      "expectsInsert" : true,
+      "field" : "Send me the file now.",
+      "inserted" : true,
+      "milliseconds" : 2755,
+      "name" : "tone",
+      "words" : "Make this sound friendlier."
+    },
+    {
+      "answer" : "Yes—“Send me the file now” can sound abrupt or demanding. Softer: “Could you send me the file when you get a chance?” \n\n",
+      "blocks" : [
+        "insert_here(\"Could you send me the file when you get a chance.\", replace: \"all\")"
+      ],
+      "expectsInsert" : false,
+      "field" : "Send me the file now.",
+      "inserted" : true,
+      "milliseconds" : 4823,
+      "name" : "judge-text",
+      "words" : "Does this sound rude?"
+    },
+    {
+      "answer" : "A leap year has 366 days.",
+      "blocks" : [
+
+      ],
+      "expectsInsert" : false,
+      "field" : "Thanks for the update, see you Thursday.",
+      "inserted" : false,
+      "milliseconds" : 2401,
+      "name" : "unrelated-fact",
+      "words" : "How many days are in a leap year?"
+    },
+    {
+      "answer" : "Canberra.([dfat.gov.au](https://www.dfat.gov.au/about-australia?utm_source=openai))",
+      "blocks" : [
+
+      ],
+      "expectsInsert" : false,
+      "field" : "",
+      "inserted" : false,
+      "milliseconds" : 8494,
+      "name" : "unrelated-empty",
+      "words" : "What's the capital of Australia?"
+    }
+  ],
+  "status" : "recorded"
+}

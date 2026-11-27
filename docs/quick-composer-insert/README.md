@@ -32,7 +32,7 @@ Thanks for the notes…
 
 - **Owns the target.** The target is the composer the user invoked Oko on. The host keeps a live handle to it for the turn. Today the capture stores only a description (role, label, ancestors); see [WindowContext.swift](../../Sources/Context/WindowContext.swift).
 - **Takes the target from the app's focus.** The composer is the app's focused element, inside its focused window, editable and not protected. It is kept even when that window cannot be tied to the screenshot, in which case the model is shown no field.
-- **Tells the agent about the action in every turn.** The contract is a short part of the shared agent prompt, so the agent has it for the whole chat. The agent sees whether there is a field from the window context attached to the request. Offering it only in turns that captured a composer is V2 (decided 14 November 2026, Aryaveer, to keep V1 simple).
+- **Tells the agent about the action only in a turn that has a field.** The contract is its own short file, `Sources/Agent/prompts.insert_here.md`, added to the turn's instructions when the invocation captured an unprotected focused field (decided 28 November 2026, Aryaveer; until then it sat in the shared prompt for every turn). It tells the agent that a request about the field's text is answered in the field. See [Oko instructions](../agent/OKO_INSTRUCTIONS.md).
 - **Inserts only into the composer of the invocation behind the turn.** A request typed in Oko's panel has none, so a block in that turn inserts nothing and the draft is shown with Copy.
 - **Checks at the moment of insertion, not at capture:**
   1. The composer still exists.

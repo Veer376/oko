@@ -170,7 +170,6 @@ final class ComputerUseAppPermissionTests: XCTestCase {
         let snapshot = restored.snapshot(conversationID: UUID())
         XCTAssertTrue(snapshot.resources.isEmpty)
         XCTAssertFalse(snapshot.networkAllowed)
-        XCTAssertThrowsError(try SeatbeltProfile.grantPath(resource))
         XCTAssertThrowsError(try ResourcePermissionRequest(resources: [resource, .network], context: f.context))
         for invalid in ["", "com.bad/../path", ".com.bad", "com..bad", "com.bad\n", String(repeating: "a", count: 256)] {
             XCTAssertThrowsError(try ResourcePermissionResource.application(bundleID: invalid))

@@ -17,12 +17,11 @@ final class ResourcePermissionTests: XCTestCase {
         XCTAssertEqual(DiagnosticStore.defaultDirectory, root.appendingPathComponent("diagnostics", isDirectory: true))
         XCTAssertEqual(InteractionTraceStore().directory, DiagnosticStore.defaultDirectory)
 
-        let policy = CommandSandboxPolicy.standard(settings: settings)
-        XCTAssertEqual(policy.writableFolders, [settings.scratch])
+        let protected = ResourcePermissionStore.defaultProtectedPaths
         for name in ["harness", "permissions", "voice-models", "Codex", "Harness", "Permissions"] {
-            XCTAssertTrue(policy.deniedFolders.contains(root.appendingPathComponent(name)))
+            XCTAssertTrue(protected.contains(root.appendingPathComponent(name)))
         }
-        XCTAssertFalse(policy.deniedFolders.contains(root.appendingPathComponent("skills")))
+        XCTAssertFalse(protected.contains(root.appendingPathComponent("skills")))
     }
 
     func testHarnessCredentialsStayDeniedInDefaultAndLaunchProfiles() throws {

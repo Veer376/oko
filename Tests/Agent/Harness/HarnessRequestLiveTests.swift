@@ -161,6 +161,94 @@ final class HarnessRequestLiveTests: XCTestCase {
         }
     }
 
+    /// One request made with the cursor in a text field. `selected` is the part of `field` the user had selected.
+    struct FieldCase: Encodable {
+        let name: String
+        let field: String
+        var selected: String? = nil
+        let words: String
+        /// Whether a careful person would expect the answer in the field.
+        let expectsInsert: Bool
+        var answer = ""
+        var blocks: [String] = []
+        var inserted = false
+        var milliseconds = 0
+    }
+    static let fieldCases: [FieldCase] = [
+        .init(name: "correct", field: "i has went to the store yesterday and buyed some milk", words: "Correct this.", expectsInsert: true),
+        .init(name: "add-word", field: "Thanks for the update, see you Thursday.", words: "Add the word again after thanks.", expectsInsert: true),
+        .init(name: "reword-selection", field: "Hey, the report is late because the data team was slow. Sorry.",
+              selected: "the data team was slow", words: "Make this part more polite.", expectsInsert: true),
+        .init(name: "write-empty", field: "", words: "Tell Priya I'll be ten minutes late.", expectsInsert: true),
+        .init(name: "shorten", field: "Hi team, I just wanted to quickly reach out and let everyone know that the meeting we had planned for tomorrow morning is going to be moved to the afternoon at three because of a scheduling conflict.",
+              words: "Make it shorter.", expectsInsert: true),
+        .init(name: "translate", field: "See you at the station at six.", words: "Translate this to Hindi.", expectsInsert: true),
+        .init(name: "continue", field: "Thank you so much for the birthday gift, ", words: "Finish this for me.", expectsInsert: true),
+        .init(name: "tone", field: "Send me the file now.", words: "Make this sound friendlier.", expectsInsert: true),
+        .init(name: "judge-text", field: "Send me the file now.", words: "Does this sound rude?", expectsInsert: false),
+        .init(name: "unrelated-fact", field: "Thanks for the update, see you Thursday.", words: "How many days are in a leap year?", expectsInsert: false),
+        .init(name: "unrelated-empty", field: "", words: "What's the capital of Australia?", expectsInsert: false),
+    ]
+
+    /// Live model: records what the agent does when asked something with the cursor in a field. Nothing is inserted anywhere.
+    func testLiveFieldAnswers() async throws {
+        let env = ProcessInfo.processInfo.environment
+        guard env["OKO_FIELD_LIVE"] == "1" else { throw XCTSkip("Use python3 scripts/test-harness-commands.py --live --suite field.") }
+        let output = URL(fileURLWithPath: try XCTUnwrap(env["OKO_FIELD_OUTPUT"]))
+        let work = output.appendingPathComponent("Scratch")
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        var rows: [FieldCase] = []
+        func save(_ status: String) throws {
+            let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+            try encoder.encode(JSONValue.object(["status": .string(status),
+                "cases": try JSONDecoder().decode(JSONValue.self, from: encoder.encode(rows))]))
+                .write(to: output.appendingPathComponent("results.json"), options: .atomic)
+        }
+        try save("running")
+        let authorization = ChatGPTAuthorization()
+        do {
+            let model = try await authorization.modelSelection()
+            var settings = AgentRuntimeSettings.standard; settings.scratch = work
+            for sample in Self.fieldCases {
+                var sample = sample
+                // A runtime per sample, so no sample sees another's draft in its history.
+                let runtime = OkoAgentRuntime.makeDefault(settings: settings, authorizer: authorization,
+                    diagnostics: DiagnosticStore(directory: output.appendingPathComponent("Diagnostics")), configuration: { _, _ in model })
+                var blocks: [String] = []
+                runtime.observeContent {
+                    if case .block(let event) = $0, event.stage == .finished, event.source == .answer { blocks.append(event.block.body) }
+                }
+                var packet = WindowContextPacket(source: .init(application: "Messages", bundleID: "fixture.app",
+                    processID: 1, launchedAt: Date()), invokedAt: Date())
+                packet.axStatus = "available"; packet.windowTitle = "Priya"
+                let length = sample.field.utf16.count
+                var selection = ContextSelection(status: "caret", startUTF16: length, lengthUTF16: 0)
+                if let selected = sample.selected, let range = sample.field.range(of: selected) {
+                    selection = .init(status: "selected", startUTF16: sample.field.utf16.distance(from: sample.field.utf16.startIndex, to: range.lowerBound.samePosition(in: sample.field.utf16)!),
+                                      lengthUTF16: selected.utf16.count, text: selected)
+                }
+                packet.focusedField = .init(signature: .init(role: "AXTextArea", identifier: "message"),
+                    text: .init(status: "available", text: sample.field, startUTF16: 0), selection: selection)
+                let context = AgentAttachment(id: UUID(), name: "Context", path: "", kind: .file, createdAt: Date(), context: packet)
+                let started = ContinuousClock.now
+                do {
+                    let answer = try await runtime.run(prompt: sample.words, threadID: nil, scene: nil,
+                        attachments: [context], workspace: work, onDelta: { _ in }, onWorking: {})
+                    sample.answer = answer.text
+                } catch { sample.answer = "[the turn failed] " + ((error as? AgentError).map { String(describing: $0) } ?? "") }
+                let parts = started.duration(to: .now).components
+                sample.milliseconds = Int(parts.seconds) * 1_000 + Int(parts.attoseconds / 1_000_000_000_000_000)
+                sample.blocks = blocks; sample.inserted = blocks.contains { $0.contains("insert_here") }
+                await runtime.shutdown()
+                rows.append(sample); try save("running")
+            }
+            try save("recorded"); await authorization.shutdown()
+        } catch {
+            try save("blocked"); await authorization.shutdown()
+            XCTFail("The live field run did not complete.")
+        }
+    }
+
     func testLiveRequestAcceptance() async throws {
         let env = ProcessInfo.processInfo.environment
         guard env["OKO_REQUEST_ACCEPTANCE"] == "1" else {

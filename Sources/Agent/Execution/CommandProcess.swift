@@ -2,7 +2,10 @@ import Darwin
 import Foundation
 
 /// Sole owner of the PID and descriptors, confined to CommandRunner's GCD lane.
+/// A command runs as the user, with the user's own access: there is no sandbox around it.
 enum CommandProcess {
+    /// The only variables a command inherits; provider keys and unrelated tool roots never reach it.
+    static let environmentNames = ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "TMPPREFIX", "LANG", "LC_ALL"]
     static let terminationGrace: Duration = .milliseconds(250) // Let TERM handlers flush, but bound Stop latency.
     static let outputDrain: Duration = .milliseconds(250) // Descendants may keep the leader's pipes open forever.
     static let pollMilliseconds: Int32 = 10 // Bounds cancellation latency without a thread or timer per pipe.
@@ -17,16 +20,12 @@ enum CommandProcess {
               request.environment.allSatisfy({ !$0.key.contains("\0") && !$0.value.contains("\0") && !$0.key.contains("=") }) else {
             return .empty(.couldNotStart(.invalidRequest))
         }
-        let environment = request.environment.filter { CommandSandboxPolicy.environmentNames.contains($0.key) }
-        let profile: SeatbeltProfile, cwd: String
-        do {
-            profile = try SeatbeltProfile(policy: request.policy)
-            cwd = try SeatbeltProfile.directory(request.workingDirectory)
-        } catch { return .empty(.couldNotStart(.invalidPolicy)) }
-        guard access(SeatbeltProfile.executable, X_OK) == 0 else { return .empty(.couldNotStart(.sandboxUnavailable)) }
+        let environment = request.environment.filter { environmentNames.contains($0.key) }
+        guard let cwd = directory(request.workingDirectory) else { return .empty(.couldNotStart(.invalidRequest)) }
         guard let executable = executable(request.arguments[0], cwd: cwd, environment: environment) else {
             return .empty(.couldNotStart(.programUnavailable))
         }
+        let launchArguments = [executable] + request.arguments.dropFirst()
         if cancellation.isCancelled { return .empty(.stopped) }
         let started = ContinuousClock.now
         var owned: [Int32] = []
@@ -39,8 +38,7 @@ enum CommandProcess {
             owned += err
             stdout = out[0]; stderr = err[0]
             let launch = {
-                try spawn(profile.arguments(command: [executable] + request.arguments.dropFirst()),
-                          cwd: cwd, environment: environment, stdout: out[1], stderr: err[1])
+                try spawn(launchArguments, cwd: cwd, environment: environment, stdout: out[1], stderr: err[1])
             }
             let startedPID: pid_t? = try cancellation.whileActive {
                 if let authority = request.authority { return try authority.whileValid(launch) }
@@ -167,18 +165,27 @@ enum CommandProcess {
         try check(posix_spawnattr_setsigmask(&attributes, &empty))
         try check(posix_spawnattr_setsigdefault(&attributes, &defaults))
         try check(posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_CLOEXEC_DEFAULT | POSIX_SPAWN_SETPGROUP | POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF)))
-        let argv = ([SeatbeltProfile.executable] + arguments).map { strdup($0) } + [nil]
+        let argv = arguments.map { strdup($0) } + [nil]
         let envp = environment.sorted(by: { $0.key < $1.key }).map { strdup($0.key + "=" + $0.value) } + [nil]
         defer { argv.forEach { free($0) }; envp.forEach { free($0) } }
         guard argv.dropLast().allSatisfy({ $0 != nil }), envp.dropLast().allSatisfy({ $0 != nil }) else { throw POSIXFailure(code: ENOMEM) }
         var child: pid_t = 0
         try argv.withUnsafeBufferPointer { args in
             try envp.withUnsafeBufferPointer { env in
-                try check(posix_spawn(&child, SeatbeltProfile.executable, &actions, &attributes,
+                try check(posix_spawn(&child, arguments[0], &actions, &attributes,
                                       UnsafeMutablePointer(mutating: args.baseAddress!), UnsafeMutablePointer(mutating: env.baseAddress!)))
             }
         }
         return child
+    }
+
+    /// The physical path of an existing folder, or nil.
+    private static func directory(_ url: URL) -> String? {
+        guard url.isFileURL, url.path.hasPrefix("/"), !url.path.contains("\0"), let pointer = realpath(url.path, nil) else { return nil }
+        defer { free(pointer) }
+        var info = stat()
+        guard stat(pointer, &info) == 0, info.st_mode & S_IFMT == S_IFDIR else { return nil }
+        return String(cString: pointer)
     }
 
     private static func executable(_ name: String, cwd: String, environment: [String: String]) -> String? {

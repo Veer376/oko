@@ -472,7 +472,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         )
         let consentCallSSE = sse(
             #"{"type":"response.created","response":{"id":"resp_consent1"}}"#,
-            #"{"type":"response.output_item.done","item":{"id":"fc2","type":"function_call","call_id":"call_consent_1","name":"exec_command","arguments":"{\"cmd\":\"ls /etc\",\"description\":\"List etc\",\"resources\":{\"read\":[\"/etc\"]}}","status":"completed"}}"#,
+            #"{"type":"response.output_item.done","item":{"id":"fc2","type":"function_call","call_id":"call_consent_1","name":"exec_command","arguments":"{\"cmd\":\"ls /etc\",\"description\":\"List etc\"}","status":"completed"}}"#,
             #"{"type":"response.completed","response":{"id":"resp_consent1","usage":{"input_tokens":400,"input_tokens_details":{"cached_tokens":0},"output_tokens":20,"output_tokens_details":{"reasoning_tokens":0}}}}"#
         )
         let webSearchSSE = sse(
@@ -523,20 +523,11 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let t2 = try await runtime.run(prompt: "Run cmd", threadID: t1.threadID, scene: nil, workspace: cmdWorkspace, onDelta: { _ in }, onWorking: {})
         XCTAssertEqual(t2.text, "Hello world.")
 
-        // Turn 3: Consent refused
+        // Turn 3: a command outside the workspace runs without a card
         let idConsent = UUID()
         runtime.setDiagnosticContext(store.context(interaction: idConsent))
-        let declineTask = Task { @MainActor in
-            for _ in 0..<200 {
-                if let pending = permissionStore.pending.first {
-                    permissionStore.resolve(pending.id, decision: .notNow)
-                    return
-                }
-                try? await Task.sleep(for: .milliseconds(10))
-            }
-        }
         let t3 = try await runtime.run(prompt: "Read /etc", threadID: t2.threadID, scene: nil, workspace: cmdWorkspace, onDelta: { _ in }, onWorking: {})
-        await declineTask.value
+        XCTAssertTrue(permissionStore.pending.isEmpty)
         XCTAssertEqual(t3.text, "Hello world.")
 
         // Turn 4: Web search
@@ -631,11 +622,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let cmdCall2 = try XCTUnwrap(records.filter { $0.event == "harnessModelCall" && $0.context.interactionID == idCmd }.last?.details.modelCall)
         XCTAssertGreaterThan(cmdCall2.composition?.commandOutputBytes ?? 0, 0)
 
-        let consentReq = try XCTUnwrap(records.first { $0.event == "harnessConsentRequested" && $0.context.interactionID == idConsent })
-        let consentRes = try XCTUnwrap(records.first { $0.event == "harnessConsentResolved" && $0.context.interactionID == idConsent })
-        XCTAssertEqual(consentReq.details.modelCallIndex, 1)
-        XCTAssertEqual(consentRes.details.modelCallIndex, 1)
-        XCTAssertEqual(consentRes.details.permissionDenial, .userDeclined)
+        XCTAssertFalse(records.contains { $0.event.hasPrefix("harnessConsent") }, "Commands no longer ask")
 
         let wsCall = try XCTUnwrap(records.first { $0.event == "harnessModelCall" && $0.context.interactionID == idSearch }?.details.modelCall)
         XCTAssertEqual(wsCall.webSearches, 1)

@@ -24,7 +24,7 @@ def require_oko_stopped():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", required=True)
-    parser.add_argument("--suite", choices=("commands", "web-search", "access"), default="commands")
+    parser.add_argument("--suite", choices=("commands", "web-search", "review", "field"), default="commands")
     parser.add_argument("--derived-data", type=Path)
     parser.add_argument("--output", type=Path, required=True, help="New directory for results and logs; an existing run is never overwritten.")
     args = parser.parse_args()
@@ -46,9 +46,12 @@ def main():
         if args.suite == "web-search":
             flags = {"OKO_HARNESS_WEB_SEARCH_LIVE": "1", "OKO_HARNESS_WEB_SEARCH_OUTPUT": str(output)}
             selector = "HarnessWebSearchTests/testLiveHostedSearchAndCitations"
-        elif args.suite == "access":
-            flags = {"OKO_HARNESS_ACCESS_LIVE": "1", "OKO_HARNESS_ACCESS_OUTPUT": str(output)}
-            selector = "HarnessCommandLiveTests/testLiveAccessWorkflows"
+        elif args.suite == "review":
+            flags = {"OKO_COMMAND_REVIEW_LIVE": "1", "OKO_COMMAND_REVIEW_OUTPUT": str(output)}
+            selector = "HarnessCommandLiveTests/testLiveCommandReview"
+        elif args.suite == "field":
+            flags = {"OKO_FIELD_LIVE": "1", "OKO_FIELD_OUTPUT": str(output)}
+            selector = "HarnessRequestLiveTests/testLiveFieldAnswers"
         else:
             flags = {"OKO_HARNESS_STEP4_LIVE": "1", "OKO_HARNESS_STEP4_OUTPUT": str(output)}
             selector = "HarnessCommandLiveTests/testLiveShellWorkflows"
@@ -73,7 +76,7 @@ def main():
         if evidence.get("status") == "running":
             evidence.update(status="failed", message=f"Live test did not finish (xcodebuild exit {run.returncode}); see test.log.")
             results.write_text(json.dumps(evidence, indent=2) + "\n")
-        return 0 if run.returncode == 0 and evidence.get("status") == "passed" else 1
+        return 0 if run.returncode == 0 and evidence.get("status") in ("passed", "recorded") else 1
     except (RuntimeError, subprocess.CalledProcessError) as error:
         if not results.exists():
             results.write_text(json.dumps({"mode": "live-openai-responses", "suite": args.suite, "status": "blocked", "samples": [],
