@@ -509,6 +509,115 @@ final class MicrophoneCaptureTests: XCTestCase {
         XCTAssertFalse(engine.hasTap)
     }
 
+    func testInputDeviceSelectorPrefersBuiltInOverBluetoothAndFallsBackInClamshell() {
+        let sonyBT = AudioInputDeviceDescriptor(id: 10, transport: .bluetooth, isAlive: true, hasInputChannels: true)
+        let builtIn = AudioInputDeviceDescriptor(id: 20, transport: .builtIn, isAlive: true, hasInputChannels: true)
+        let usbMic = AudioInputDeviceDescriptor(id: 30, transport: .usb, isAlive: true, hasInputChannels: true)
+
+        // Wearing Sony Bluetooth headphones with MacBook lid open -> pick built-in mic to stay in A2DP.
+        XCTAssertEqual(
+            AudioInputDeviceSelector.selectInputDevice(
+                policy: .preferNonBluetooth,
+                defaultInput: sonyBT,
+                available: [sonyBT, builtIn]
+            ),
+            builtIn.id
+        )
+        // Explicit USB mic already set as system default -> preserve it.
+        XCTAssertEqual(
+            AudioInputDeviceSelector.selectInputDevice(
+                policy: .preferNonBluetooth,
+                defaultInput: usbMic,
+                available: [sonyBT, builtIn, usbMic]
+            ),
+            usbMic.id
+        )
+        // Clamshell mode with lid closed: Apple Silicon / T2 keeps built-in mic `isAlive == true`
+        // while hardware-muting it, so the selector must exclude `.builtIn` and fall back to
+        // Bluetooth (or USB if connected).
+        XCTAssertEqual(
+            AudioInputDeviceSelector.selectInputDevice(
+                policy: .preferNonBluetooth,
+                defaultInput: sonyBT,
+                available: [sonyBT, builtIn],
+                isClamshellClosed: true
+            ),
+            sonyBT.id
+        )
+        XCTAssertEqual(
+            AudioInputDeviceSelector.selectInputDevice(
+                policy: .preferNonBluetooth,
+                defaultInput: sonyBT,
+                available: [sonyBT, builtIn, usbMic],
+                isClamshellClosed: true
+            ),
+            usbMic.id
+        )
+        XCTAssertEqual(
+            AudioInputDeviceSelector.selectInputDevice(
+                policy: .preferNonBluetooth,
+                defaultInput: builtIn,
+                available: [builtIn, sonyBT],
+                isClamshellClosed: true
+            ),
+            sonyBT.id
+        )
+        // Future live/walk-away policy -> follow Bluetooth default directly.
+        XCTAssertEqual(
+            AudioInputDeviceSelector.selectInputDevice(
+                policy: .systemDefault,
+                defaultInput: sonyBT,
+                available: [sonyBT, builtIn]
+            ),
+            sonyBT.id
+        )
+    }
+
+    func testBluetoothOutputWithBuiltInInputSkipsBluetoothSettleDelay() async throws {
+        let engine = CaptureTestEngine()
+        engine.defaultInput = AudioDeviceDiagnostic(id: 20, transport: .builtIn, sampleRate: 48_000, alive: true)
+        engine.defaultOutput = AudioDeviceDiagnostic(id: 10, transport: .bluetooth, sampleRate: 48_000, alive: true)
+        let capture = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let sessionID = UUID()
+        let clock = ContinuousClock()
+        let start = clock.now
+        try await capture.start(sessionID: sessionID) { _ in }
+        let elapsed = start.duration(to: clock.now)
+        capture.abort(sessionID: sessionID)
+        XCTAssertLessThan(elapsed, .milliseconds(150),
+                          "Built-in input with Bluetooth A2DP output must not wait for the 250 ms Bluetooth HFP settle window")
+    }
+
+    func testSoftGainNormalizerLiftsQuietBluetoothSpeechWithoutBoostingSilence() {
+        var normalizer = AudioInputGainNormalizer()
+        // 1. Quiet room noise below -52 dBFS stays untouched.
+        var silence = [Float](repeating: 0.0005, count: 1_600)
+        let silenceRMS = silence.withUnsafeMutableBufferPointer { buf in
+            normalizer.process(buf, rawRMS: 0.0005)
+        }
+        XCTAssertEqual(silenceRMS, 0.0005, accuracy: 0.0001)
+        XCTAssertEqual(normalizer.currentGain, 1.0, accuracy: 0.001)
+
+        // 2. Quiet Sony HFP speech (~ -32 dBFS, rms ~ 0.025) is lifted toward healthy STT level.
+        var postRMS: Float = 0
+        for _ in 0..<12 {
+            var quietSpeech = (0..<1_600).map { i in Float(sin(Double(i) * 0.1)) * 0.035 }
+            let rawRMS = Float(sqrt(quietSpeech.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(quietSpeech.count)))
+            postRMS = quietSpeech.withUnsafeMutableBufferPointer { buf in
+                normalizer.process(buf, rawRMS: rawRMS)
+            }
+        }
+        XCTAssertGreaterThan(postRMS, 0.08, "Quiet HFP speech should be lifted into healthy STT range")
+        XCTAssertLessThanOrEqual(normalizer.currentGain, AudioInputGainNormalizer.maxGain)
+
+        // 3. Sudden loud transient is soft-limited and never hard-clips beyond +-1.0.
+        var loud = [Float](repeating: 0.7, count: 1_600)
+        _ = loud.withUnsafeMutableBufferPointer { buf in
+            normalizer.process(buf, rawRMS: 0.7)
+        }
+        XCTAssertTrue(loud.allSatisfy { abs($0) <= 1.0 })
+    }
+
     private func wait(_ condition: @escaping @MainActor () -> Bool,
                       file: StaticString = #filePath, line: UInt = #line) async {
         for _ in 0..<150 {
@@ -539,6 +648,7 @@ private final class CaptureTestEngine: MicrophoneAudioEngine {
     var tapFailure: MicrophoneError?
     var startFailure: MicrophoneError?
     var defaultInput: AudioDeviceDiagnostic?
+    var defaultOutput: AudioDeviceDiagnostic?
 
     func open() { XCTAssertFalse(isOpen); isOpen = true; opens += 1 }
     func dispose() { XCTAssertFalse(hasTap); isOpen = false; disposals += 1 }
@@ -564,7 +674,7 @@ private final class CaptureTestEngine: MicrophoneAudioEngine {
         AudioEngineDiagnostic(running: isRunning,
                               inputHardware: isOpen ? inputFormat.map(AudioFormatDiagnostic.init) : nil,
                               inputTap: isOpen ? clientFormat.map(AudioFormatDiagnostic.init) : nil,
-                              defaultInput: defaultInput, defaultOutput: nil)
+                              defaultInput: defaultInput, defaultOutput: defaultOutput)
     }
     func feed(frames: Int, worker: AudioSampleWorker? = nil, amplitude: Float = 0.3) {
         let inputFormat = inputFormat!

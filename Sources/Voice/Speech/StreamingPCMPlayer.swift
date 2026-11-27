@@ -4,7 +4,228 @@
 
 import AVFoundation
 import AudioToolbox
+import CoreAudio
 import Foundation
+
+/// Coarse classification of macOS default audio output routes for privacy-aware
+/// disconnect handling (e.g., pausing speech when Bluetooth earbuds power off
+/// instead of unexpectedly speaking through built-in MacBook speakers).
+enum AudioOutputRouteKind: Equatable, Sendable {
+    case privateAudio
+    case builtInSpeaker
+    case externalOther
+}
+
+@MainActor
+protocol AudioOutputRouteMonitoring: AnyObject {
+    var currentRoute: AudioOutputRouteKind? { get }
+    func start(onChange: @escaping @MainActor (AudioOutputRouteKind?) -> Void)
+    func stop()
+}
+
+@MainActor
+final class CoreAudioOutputRouteMonitor: AudioOutputRouteMonitoring {
+    private static let builtInHeadphonesSource: UInt32 = 0x6864706E // 'hdpn'
+    private static let builtInSpeakersSource: UInt32 = 0x6973706B // 'ispk'
+
+    /// Thread-safe bridge for CoreAudio's `@convention(c)` listener callback. Passing a
+    /// fixed C function pointer plus this object's exact pointer to both
+    /// `AudioObjectAddPropertyListener` and `AudioObjectRemovePropertyListener` avoids
+    /// Swift's closure-to-block re-boxing pitfall where removal silently fails.
+    private final class ListenerContext: @unchecked Sendable {
+        private let lock = NSLock()
+        private var onNotify: (@MainActor () -> Void)?
+
+        init(onNotify: @escaping @MainActor () -> Void) {
+            self.onNotify = onNotify
+        }
+
+        func invalidate() {
+            lock.withLock { onNotify = nil }
+        }
+
+        func notify() {
+            let handler = lock.withLock { onNotify }
+            guard let handler else { return }
+            Task { @MainActor in handler() }
+        }
+    }
+
+    private nonisolated static let propertyListenerProc: AudioObjectPropertyListenerProc = { _, _, _, clientData in
+        guard let clientData else { return noErr }
+        let context = Unmanaged<ListenerContext>.fromOpaque(clientData).takeUnretainedValue()
+        context.notify()
+        return noErr
+    }
+
+    private var onChange: (@MainActor (AudioOutputRouteKind?) -> Void)?
+    // Written on MainActor, torn down in stop() / nonisolated deinit after listeners are removed.
+    nonisolated(unsafe) private var listenerContext: ListenerContext?
+    nonisolated(unsafe) private var listenerClientData: UnsafeMutableRawPointer?
+    nonisolated(unsafe) private var observedBuiltInDeviceID: AudioDeviceID?
+
+    var currentRoute: AudioOutputRouteKind? {
+        Self.resolveCurrentOutputRoute()
+    }
+
+    static func shouldPauseForPrivacy(
+        from previous: AudioOutputRouteKind?,
+        to current: AudioOutputRouteKind?
+    ) -> Bool {
+        previous == .privateAudio && current == .builtInSpeaker
+    }
+
+    static func resolveCurrentOutputRoute() -> AudioOutputRouteKind? {
+        guard let device = AudioDeviceDiagnostic.defaultDevice(input: false) else { return nil }
+        switch device.transport {
+        case .bluetooth:
+            return .privateAudio
+        case .builtIn:
+            if isBuiltInHeadphoneJack(deviceID: device.id) {
+                return .privateAudio
+            }
+            return .builtInSpeaker
+        default:
+            return .externalOther
+        }
+    }
+
+    private static func isBuiltInHeadphoneJack(deviceID: AudioDeviceID) -> Bool {
+        var dataSourceAddress = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyDataSource,
+            mScope: kAudioDevicePropertyScopeOutput,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var source: UInt32 = 0
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        if AudioObjectGetPropertyData(deviceID, &dataSourceAddress, 0, nil, &size, &source) == noErr {
+            if source == builtInHeadphonesSource { return true }
+            if source == builtInSpeakersSource { return false }
+        }
+        // On Apple Silicon Macs, wired External Headphones can appear as a dedicated
+        // `.builtIn` CoreAudio device that omits `kAudioDevicePropertyDataSource` and
+        // exposes `kAudioDevicePropertyJackIsConnected` instead.
+        var jackAddress = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyJackIsConnected,
+            mScope: kAudioDevicePropertyScopeOutput,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var connected: UInt32 = 0
+        var jackSize = UInt32(MemoryLayout<UInt32>.size)
+        if AudioObjectGetPropertyData(deviceID, &jackAddress, 0, nil, &jackSize, &connected) == noErr {
+            return connected != 0
+        }
+        return false
+    }
+
+    func start(onChange: @escaping @MainActor (AudioOutputRouteKind?) -> Void) {
+        stop()
+        self.onChange = onChange
+        let context = ListenerContext { [weak self] in
+            self?.handleCoreAudioChange()
+        }
+        let clientData = Unmanaged.passUnretained(context).toOpaque()
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        let status = AudioObjectAddPropertyListener(
+            AudioObjectID(kAudioObjectSystemObject),
+            &address,
+            Self.propertyListenerProc,
+            clientData
+        )
+        if status == noErr {
+            listenerContext = context
+            listenerClientData = clientData
+            syncBuiltInDataSourceListener()
+        } else {
+            context.invalidate()
+            self.onChange = nil
+        }
+    }
+
+    func stop() {
+        onChange = nil
+        removeListeners()
+    }
+
+    private func handleCoreAudioChange() {
+        guard let onChange else { return }
+        syncBuiltInDataSourceListener()
+        onChange(Self.resolveCurrentOutputRoute())
+    }
+
+    /// Watches `kAudioDevicePropertyDataSource` on the active `.builtIn` default output
+    /// device so unplugging wired 3.5 mm headphones (which switches `'hdpn'` -> `'ispk'`
+    /// without changing `kAudioHardwarePropertyDefaultOutputDevice`) triggers privacy pause.
+    private func syncBuiltInDataSourceListener() {
+        guard let clientData = listenerClientData else { return }
+        let activeBuiltInID: AudioDeviceID? = {
+            guard let device = AudioDeviceDiagnostic.defaultDevice(input: false),
+                  device.transport == .builtIn else { return nil }
+            return device.id
+        }()
+        if observedBuiltInDeviceID == activeBuiltInID { return }
+        if let previousID = observedBuiltInDeviceID {
+            var dataSourceAddress = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyDataSource,
+                mScope: kAudioDevicePropertyScopeOutput,
+                mElement: kAudioObjectPropertyElementMain
+            )
+            _ = AudioObjectRemovePropertyListener(
+                previousID, &dataSourceAddress, Self.propertyListenerProc, clientData
+            )
+            observedBuiltInDeviceID = nil
+        }
+        if let nextID = activeBuiltInID {
+            var dataSourceAddress = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyDataSource,
+                mScope: kAudioDevicePropertyScopeOutput,
+                mElement: kAudioObjectPropertyElementMain
+            )
+            if AudioObjectAddPropertyListener(
+                nextID, &dataSourceAddress, Self.propertyListenerProc, clientData
+            ) == noErr {
+                observedBuiltInDeviceID = nextID
+            }
+        }
+    }
+
+    nonisolated private func removeListeners() {
+        guard let clientData = listenerClientData else { return }
+        listenerContext?.invalidate()
+        if let builtInID = observedBuiltInDeviceID {
+            var dataSourceAddress = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyDataSource,
+                mScope: kAudioDevicePropertyScopeOutput,
+                mElement: kAudioObjectPropertyElementMain
+            )
+            _ = AudioObjectRemovePropertyListener(
+                builtInID, &dataSourceAddress, Self.propertyListenerProc, clientData
+            )
+            observedBuiltInDeviceID = nil
+        }
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        _ = AudioObjectRemovePropertyListener(
+            AudioObjectID(kAudioObjectSystemObject),
+            &address,
+            Self.propertyListenerProc,
+            clientData
+        )
+        listenerClientData = nil
+        listenerContext = nil
+    }
+
+    deinit {
+        removeListeners()
+    }
+}
 
 enum PCM16LittleEndian {
     static func writeFloats(_ data: Data, into floats: UnsafeMutablePointer<Float>) throws {

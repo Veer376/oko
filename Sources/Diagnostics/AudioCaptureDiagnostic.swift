@@ -26,6 +26,11 @@ struct AudioDeviceDiagnostic: Codable, Equatable, Sendable {
             selector: input ? kAudioHardwarePropertyDefaultInputDevice : kAudioHardwarePropertyDefaultOutputDevice,
             initial: 0
         ), id != kAudioObjectUnknown else { return nil }
+        return device(id: id)
+    }
+
+    static func device(id: AudioDeviceID) -> Self? {
+        guard id != kAudioObjectUnknown else { return nil }
         let kind: UInt32? = property(object: id, selector: kAudioDevicePropertyTransportType, initial: 0)
         let transport: Transport? = kind.map {
             switch $0 {

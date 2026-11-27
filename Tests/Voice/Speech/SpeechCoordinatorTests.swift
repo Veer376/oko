@@ -919,6 +919,77 @@ final class SpeechCoordinatorTests: XCTestCase {
         app.testVoiceTranscript(text, recordingID: recordingID)
     }
 
+    func testBluetoothDisconnectBeforeFirstAudioPausesWithoutSpeakingOutLoud() async throws {
+        let provider = FakeSpeechProvider()
+        let routeMonitor = FakeAudioOutputRouteMonitor(route: .privateAudio)
+        var players = [FakeSpeechPlayer]()
+        var warnings = [String?]()
+        var beatFallbacks = 0
+        let speech = SpeechCoordinator(
+            makeProvider: { provider },
+            makePlayer: { _, onPlaying, onFailure in
+                let player = FakeSpeechPlayer(onPlaying: onPlaying, onFailure: onFailure)
+                players.append(player)
+                return player
+            },
+            outputRouteMonitor: routeMonitor,
+            onPlaying: { _ in },
+            onWarning: { warnings.append($0) }
+        )
+        speech.onBeatFallback = { beatFallbacks += 1 }
+        speech.begin()
+        speech.receive(delta: "Hello from Oko.")
+        await wait { !provider.sessions.isEmpty }
+        let session = try XCTUnwrap(provider.sessions.first)
+
+        // Earbuds power off while Oko is still thinking, before first PCM arrives.
+        routeMonitor.transition(to: .builtInSpeaker)
+        await session.emitAudio()
+
+        XCTAssertTrue(players.isEmpty, "Must never open speaker playback after headphones disconnect")
+        XCTAssertNil(speech.failure, "Headphone disconnect is a privacy pause, not a playback error")
+        XCTAssertEqual(beatFallbacks, 1)
+        XCTAssertEqual(warnings.last ?? nil, "Audio paused — headphones disconnected.")
+    }
+
+    func testBluetoothDisconnectMidPlaybackPausesCleanlyEvenWhenEngineConfigChangesFirst() async throws {
+        let provider = FakeSpeechProvider()
+        let routeMonitor = FakeAudioOutputRouteMonitor(route: .privateAudio)
+        var players = [FakeSpeechPlayer]()
+        var warnings = [String?]()
+        var beatFallbacks = 0
+        let speech = SpeechCoordinator(
+            makeProvider: { provider },
+            makePlayer: { _, onPlaying, onFailure in
+                let player = FakeSpeechPlayer(onPlaying: onPlaying, onFailure: onFailure)
+                players.append(player)
+                return player
+            },
+            outputRouteMonitor: routeMonitor,
+            onPlaying: { _ in },
+            onWarning: { warnings.append($0) }
+        )
+        speech.onBeatFallback = { beatFallbacks += 1 }
+        speech.begin()
+        speech.receive(delta: "Speaking into your earbuds.")
+        await wait { !provider.sessions.isEmpty }
+        let session = try XCTUnwrap(provider.sessions.first)
+        await session.emitAudio()
+        let player = try XCTUnwrap(players.first)
+        XCTAssertTrue(speech.isPlaying)
+
+        // Simulate macOS switching default output to built-in speakers and firing
+        // AVAudioEngineConfigurationChange (.playback) before the CoreAudio listener fires.
+        routeMonitor.currentRoute = .builtInSpeaker
+        player.onFailure(.playback)
+
+        XCTAssertFalse(speech.isPlaying)
+        XCTAssertEqual(player.stopCount, 1)
+        XCTAssertNil(speech.failure, "Privacy disconnect must not surface a playback error")
+        XCTAssertEqual(beatFallbacks, 1)
+        XCTAssertEqual(warnings.last ?? nil, "Audio paused — headphones disconnected.")
+    }
+
     private func wait(_ condition: @escaping @MainActor () -> Bool,
                       file: StaticString = #filePath, line: UInt = #line) async {
         for _ in 0..<100 {
@@ -926,6 +997,19 @@ final class SpeechCoordinatorTests: XCTestCase {
             try? await Task.sleep(for: .milliseconds(15))
         }
         XCTFail("Condition never became true", file: file, line: line)
+    }
+}
+
+@MainActor
+private final class FakeAudioOutputRouteMonitor: AudioOutputRouteMonitoring {
+    var currentRoute: AudioOutputRouteKind?
+    private var onChange: (@MainActor (AudioOutputRouteKind?) -> Void)?
+    init(route: AudioOutputRouteKind?) { self.currentRoute = route }
+    func start(onChange: @escaping @MainActor (AudioOutputRouteKind?) -> Void) { self.onChange = onChange }
+    func stop() { onChange = nil }
+    func transition(to next: AudioOutputRouteKind?) {
+        currentRoute = next
+        onChange?(next)
     }
 }
 
