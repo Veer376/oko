@@ -27,6 +27,8 @@ final class SpeechCoordinator {
     private let onWarning: @MainActor (String?) -> Void
     private let onFinished: @MainActor () -> Void
     private let firstAudioWait: @MainActor (Double) async throws -> Void
+    private let outputRouteMonitor: any AudioOutputRouteMonitoring
+    private var initialOutputRoute: AudioOutputRouteKind?
 
     private(set) var automaticSubmissionID: UUID?
     private(set) var failure: SpeechFailure?
@@ -73,6 +75,7 @@ final class SpeechCoordinator {
         ) -> any SpeechAudioPlaying = { gain, onPlaying, onFailure in
             StreamingPCMPlayer(gain: gain, onPlaying: onPlaying, onFailure: onFailure)
         },
+        outputRouteMonitor: any AudioOutputRouteMonitoring = CoreAudioOutputRouteMonitor(),
         onPlaying: @escaping @MainActor (Bool) -> Void,
         onWarning: @escaping @MainActor (String?) -> Void,
         onFinished: @escaping @MainActor () -> Void = {},
@@ -82,6 +85,7 @@ final class SpeechCoordinator {
         self.diagnostics = diagnostics
         self.makeProvider = makeProvider
         self.makePlayer = makePlayer
+        self.outputRouteMonitor = outputRouteMonitor
         self.onPlaying = onPlaying
         self.onWarning = onWarning
         self.onFinished = onFinished
@@ -96,6 +100,10 @@ final class SpeechCoordinator {
         turnID = id
         diagnosticContext = context; diagnosticContext?.playbackID = id
         diagnostic("synthesisStarted", outcome: .started)
+        initialOutputRoute = outputRouteMonitor.currentRoute
+        outputRouteMonitor.start { [weak self] nextRoute in
+            self?.handleOutputRouteChange(to: nextRoute, id: id)
+        }
         if let diagnosticContext { diagnostics.span("SpeechFirstAudio", context: diagnosticContext, begin: true) }
         let provider = makeProvider()
         playbackGain = provider.playbackGain
@@ -295,6 +303,13 @@ final class SpeechCoordinator {
 
     private func acceptAudio(_ pcm: Data, id: UUID) async {
         guard turnID == id else { return }
+        if CoreAudioOutputRouteMonitor.shouldPauseForPrivacy(
+            from: initialOutputRoute,
+            to: outputRouteMonitor.currentRoute
+        ) {
+            handleOutputRouteChange(to: outputRouteMonitor.currentRoute, id: id)
+            return
+        }
         if !receivedAudio {
             diagnostic("speechFirstAudio", bytes: pcm.count)
             if let diagnosticContext { diagnostics.span("SpeechFirstAudio", context: diagnosticContext, begin: false) }
@@ -369,6 +384,14 @@ final class SpeechCoordinator {
 
     private func fail(_ failure: SpeechFailure, id: UUID) {
         guard turnID == id else { return }
+        if failure == .playback,
+           CoreAudioOutputRouteMonitor.shouldPauseForPrivacy(
+               from: initialOutputRoute,
+               to: outputRouteMonitor.currentRoute
+           ) {
+            handleOutputRouteChange(to: outputRouteMonitor.currentRoute, id: id)
+            return
+        }
         diagnostic("speechFailed", outcome: .failed)
         let code: Int
         switch failure {
@@ -397,6 +420,8 @@ final class SpeechCoordinator {
         let wasBusy = turnID != nil
         if let diagnosticContext { diagnostics.span("SpeechFirstAudio", context: diagnosticContext, begin: false) }
         turnID = nil
+        outputRouteMonitor.stop()
+        initialOutputRoute = nil
         input?.finish()
         input = nil
         wordTimer?.cancel()
@@ -425,6 +450,18 @@ final class SpeechCoordinator {
                                 outcome: completed ? .completed : .cancelled) }
         diagnosticContext = nil
         if wasBusy { onFinished() }
+    }
+
+    private func handleOutputRouteChange(to nextRoute: AudioOutputRouteKind?, id: UUID) {
+        guard turnID == id else { return }
+        if CoreAudioOutputRouteMonitor.shouldPauseForPrivacy(from: initialOutputRoute, to: nextRoute) {
+            diagnostic("speechPausedForOutputDisconnect")
+            cancel()
+            onBeatFallback?()
+            onWarning("Audio paused — headphones disconnected.")
+            return
+        }
+        initialOutputRoute = nextRoute
     }
     private func diagnostic(_ name: String, outcome: DiagnosticOutcome? = nil, bytes: Int? = nil) {
         guard let context = diagnosticContext else { return }

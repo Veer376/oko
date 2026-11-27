@@ -41,6 +41,52 @@ enum AudioTapBridge {
     }
 }
 
+/// Bounded, noise-floor-gated soft automatic gain normalizer for 16 kHz mono speech.
+/// Lifts quiet Bluetooth HFP or distant microphone capture into an optimal STT range
+/// without amplifying room silence or hard-clipping sudden loud syllables.
+struct AudioInputGainNormalizer: Sendable {
+    static let noiseFloorRMS: Float = 0.0025 // ~ -52 dBFS; silence stays untouched
+    static let targetRMS: Float = 0.12       // ~ -18.4 dBFS; healthy STT speech level
+    static let maxGain: Float = 8.0          // +18 dB ceiling
+    private static let attackAlpha: Float = 0.35
+    private static let releaseAlpha: Float = 0.12
+    private static let idleReleaseAlpha: Float = 0.08
+    private static let knee: Float = 0.85
+
+    private(set) var currentGain: Float = 1.0
+
+    /// Normalizes `samples` in place and returns the post-normalization RMS.
+    /// `rawRMS` must be computed before normalization so digital silence never triggers boost.
+    mutating func process(_ samples: UnsafeMutableBufferPointer<Float>, rawRMS: Float) -> Float {
+        guard !samples.isEmpty else { return 0 }
+        if rawRMS < Self.noiseFloorRMS {
+            // Relax gain gently back toward unity during silence so background hiss is not amplified.
+            currentGain += (1.0 - currentGain) * Self.idleReleaseAlpha
+        } else {
+            let desired = min(Self.maxGain, max(1.0, Self.targetRMS / rawRMS))
+            let alpha = desired < currentGain ? Self.attackAlpha : Self.releaseAlpha
+            currentGain += (desired - currentGain) * alpha
+        }
+        guard currentGain > 1.001 else { return rawRMS }
+        var sumSquares = 0.0
+        for i in 0..<samples.count {
+            let boosted = samples[i] * currentGain
+            let limited = Self.softLimit(boosted)
+            samples[i] = limited
+            sumSquares += Double(limited) * Double(limited)
+        }
+        return Float(sqrt(sumSquares / Double(samples.count)))
+    }
+
+    private static func softLimit(_ sample: Float) -> Float {
+        let magnitude = abs(sample)
+        guard magnitude > knee else { return sample }
+        let excess = magnitude - knee
+        let compressed = knee + (1.0 - knee) * tanh(excess / (1.0 - knee))
+        return sample >= 0 ? compressed : -compressed
+    }
+}
+
 /// All mutable DSP/audio sample state is confined to one serial queue.
 /// The hardware audio callback performs only a small buffer copy and enqueue.
 final class AudioSampleWorker: @unchecked Sendable {
@@ -48,6 +94,7 @@ final class AudioSampleWorker: @unchecked Sendable {
     private let pendingLock = NSLock()
     private var pending = 0
     private var samples = [Float]()
+    private var normalizer = AudioInputGainNormalizer()
     private var converter: AVAudioConverter
     private let outputFormat: AVAudioFormat
     private let onEvent: @MainActor @Sendable (MicrophoneEvent, Int) -> Void
@@ -90,6 +137,7 @@ final class AudioSampleWorker: @unchecked Sendable {
                 if !self.failed { self.drainConverterTail() }
                 self.generation += 1
                 self.converter = replacement
+                self.normalizer = AudioInputGainNormalizer()
                 self.failed = false
                 continuation.resume(returning: self.generation)
             }
@@ -207,12 +255,13 @@ final class AudioSampleWorker: @unchecked Sendable {
         }
         let count = Int(converted.frameLength)
         guard count > 0 else { return }
-        let chunk = UnsafeBufferPointer(start: channel, count: count)
-        let squared = chunk.reduce(0.0) { $0 + Double($1) * Double($1) }
-        let rms = Float(sqrt(squared / Double(count)))
-        if rms > 0.00002 { lastSignal = true }
+        let mutableChunk = UnsafeMutableBufferPointer(start: channel, count: count)
+        let rawSquared = mutableChunk.reduce(0.0) { $0 + Double($1) * Double($1) }
+        let rawRMS = Float(sqrt(rawSquared / Double(count)))
+        if rawRMS > 0.00002 { lastSignal = true }
+        let rms = normalizer.process(mutableChunk, rawRMS: rawRMS)
         let offset = samples.count
-        samples.append(contentsOf: chunk)
+        samples.append(contentsOf: mutableChunk)
         captureDiagnosticAudio(samples[offset...], offset: offset)
         if offset == 0 {
             let epoch = generation
@@ -371,13 +420,14 @@ final class MicrophoneCapture: VoiceCapturing {
                 previous = snapshot
                 stableSince = now
             }
-            let bluetooth = snapshot.defaultInput?.transport == .bluetooth
-                || snapshot.defaultOutput?.transport == .bluetooth
+            // Only wait for Bluetooth HFP/SCO negotiation when the active capture input
+            // itself is Bluetooth; Bluetooth A2DP output with a built-in/USB mic needs no delay.
+            let bluetoothInput = snapshot.defaultInput?.transport == .bluetooth
             if let format = engine.inputFormat, format.sampleRate.isFinite,
                format.sampleRate > 0, format.channelCount > 0,
                snapshot.inputHardware == AudioFormatDiagnostic(format),
                snapshot.defaultInput?.alive != false,
-               !bluetooth || stableSince.duration(to: now) >= .milliseconds(250) {
+               !bluetoothInput || stableSince.duration(to: now) >= .milliseconds(250) {
                 return format
             }
             guard now < deadline else { throw MicrophoneError.unavailable }
