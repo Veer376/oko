@@ -1,0 +1,154 @@
+{
+  "answerText" : "Swap out-of-order neighbors\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2274,
+      "text" : "Swap",
+      "type" : "text"
+    },
+    {
+      "ms" : 2356,
+      "text" : " out",
+      "type" : "text"
+    },
+    {
+      "ms" : 2356,
+      "text" : "Swap",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2357,
+      "text" : "-of",
+      "type" : "text"
+    },
+    {
+      "ms" : 2357,
+      "text" : "-order",
+      "type" : "text"
+    },
+    {
+      "ms" : 2357,
+      "text" : " neighbors",
+      "type" : "text"
+    },
+    {
+      "ms" : 2358,
+      "text" : " out-of-order",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2489,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2490,
+      "text" : " neighbors\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2927,
+      "raw" : "say(\"Bubble sort walks left to right, comparing two neighbors at a time. If the left number is bigger, swap them.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3332,
+      "raw" : "canvas(id: \"bubble\", title: \"Bubble sort\", x: 590, y: 120, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4168,
+      "raw" : "card(on: \"bubble\", id: \"rule\", text: \"**Compare neighbors → swap if the left is bigger**\\n\\nStart: `4  2  3  1`\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4574,
+      "raw" : "say(\"Watch four move one spot to the right at every comparison, until it reaches the end.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6399,
+      "raw" : "card(on: \"bubble\", id: \"first\", text: \"**Pass 1 · Four reaches its final spot**\\n\\nSwap 4 and 2 → `2  4  3  1`\\n\\nSwap 4 and 3 → `2  3  4  1`\\n\\nSwap 4 and 1 → `2  3  1` **`4`**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7094,
+      "raw" : "say(\"Start again on the left, but skip the numbers already in their final spots. Each pass puts the largest remaining number where it belongs.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8446,
+      "raw" : "card(on: \"bubble\", id: \"rest\", text: \"**Finish the list**\\n\\nPass 2 → `2  1` **`3  4`**\\n\\nPass 3 → **`1  2  3  4`**\\n\\nA full pass with no swaps? Stop early.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 8882,
+      "raw" : "say(\"Try it yourself: what does the list look like after one pass from three, one, two?\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9657,
+      "raw" : "card(on: \"bubble\", id: \"practice\", text: \"**Your turn**\\n\\n`3  1  2` → What’s the list after one pass?\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10033,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2927,
+  "firstTextMS" : 2274,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 8832,
+      "inputTokens" : 10654,
+      "outputTokens" : 381,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-27-reel-sol",
+  "task" : "r2",
+  "totalMS" : 10086,
+  "usage" : {
+    "cachedInputTokens" : 8832,
+    "inputTokens" : 10654,
+    "outputTokens" : 381,
+    "reasoningTokens" : 0
+  }
+}

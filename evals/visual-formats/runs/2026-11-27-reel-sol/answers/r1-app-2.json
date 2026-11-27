@@ -1,0 +1,173 @@
+{
+  "answerText" : "Up, then sideways.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2162,
+      "text" : "Up",
+      "type" : "text"
+    },
+    {
+      "ms" : 2163,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2163,
+      "text" : " then",
+      "type" : "text"
+    },
+    {
+      "ms" : 2164,
+      "text" : "Up,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2164,
+      "text" : " sideways",
+      "type" : "text"
+    },
+    {
+      "ms" : 2164,
+      "text" : " then",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2203,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2203,
+      "text" : " sideways.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2875,
+      "raw" : "say(\"A rocket climbs to get above most of the atmosphere.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3016,
+      "raw" : "canvas(id: \"orbit\", title: \"How a rocket reaches orbit\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3192,
+      "raw" : "diagram(on: \"orbit\", id: \"flight\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3318,
+      "raw" : "diagram(on: \"orbit\", id: \"flight\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3714,
+      "raw" : "diagram(on: \"orbit\", id: \"flight\", text: \"\"\"\nflowchart LR\n  A[Climb above thick air]:::blue --> B[Tilt and build sideways speed]:::teal",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3761,
+      "raw" : "diagram(on: \"orbit\", id: \"flight\", text: \"\"\"\nflowchart LR\n  A[Climb above thick air]:::blue --> B[Tilt and build sideways speed]:::teal\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4232,
+      "raw" : "say(\"It starts tilting during the climb, building up the sideways speed it needs to stay in orbit.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4385,
+      "raw" : "add(to: \"orbit.flight\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4839,
+      "raw" : "add(to: \"orbit.flight\", text: \"\"\"\n  B --> C[Cut engines and coast around Earth]:::violet",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4839,
+      "raw" : "add(to: \"orbit.flight\", text: \"\"\"\n  B --> C[Cut engines and coast around Earth]:::violet\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5269,
+      "raw" : "say(\"Once the engines cut off, gravity keeps pulling it down, but Earth curves away beneath it as fast as it falls.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5795,
+      "raw" : "card(on: \"orbit\", id: \"idea\", text: \"**Orbit is falling around Earth, not escaping gravity.**\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5921,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2875,
+  "firstTextMS" : 2162,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 8832,
+      "inputTokens" : 10654,
+      "outputTokens" : 191,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-27-reel-sol",
+  "task" : "r1",
+  "totalMS" : 5995,
+  "usage" : {
+    "cachedInputTokens" : 8832,
+    "inputTokens" : 10654,
+    "outputTokens" : 191,
+    "reasoningTokens" : 0
+  }
+}

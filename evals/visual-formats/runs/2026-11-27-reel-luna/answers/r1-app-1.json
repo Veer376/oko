@@ -1,0 +1,260 @@
+{
+  "answerText" : "A rocket builds sideways speed.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3029,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 3030,
+      "text" : " rocket",
+      "type" : "text"
+    },
+    {
+      "ms" : 3033,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3034,
+      "text" : " builds",
+      "type" : "text"
+    },
+    {
+      "ms" : 3034,
+      "text" : " rocket",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3034,
+      "text" : " sideways",
+      "type" : "text"
+    },
+    {
+      "ms" : 3034,
+      "text" : " builds",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3034,
+      "text" : " speed",
+      "type" : "text"
+    },
+    {
+      "ms" : 3034,
+      "text" : " sideways",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3035,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3035,
+      "text" : " speed.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3430,
+      "raw" : "say(\"A rocket reaches orbit by building sideways speed, not by climbing to a certain height.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3786,
+      "raw" : "canvas(id: \"orbit\", title: \"How a rocket reaches orbit\", accent: \"blue\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4040,
+      "raw" : "diagram(on: \"orbit\", id: \"path\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4100,
+      "raw" : "diagram(on: \"orbit\", id: \"path\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4864,
+      "raw" : "diagram(on: \"orbit\", id: \"path\", text: \"\"\"\nflowchart LR\n  F[\"1 · Thrust<br>Engines push up; the rocket gains speed\"]:::blue --> T[\"2 · Turn<br>It tilts gradually to build sideways speed\"]:::teal",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5242,
+      "raw" : "diagram(on: \"orbit\", id: \"path\", text: \"\"\"\nflowchart LR\n  F[\"1 · Thrust<br>Engines push up; the rocket gains speed\"]:::blue --> T[\"2 · Turn<br>It tilts gradually to build sideways speed\"]:::teal\n  T --> O[\"3 · Orbit<br>Gravity bends its path around Earth\"]:::green",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5460,
+      "raw" : "diagram(on: \"orbit\", id: \"path\", text: \"\"\"\nflowchart LR\n  F[\"1 · Thrust<br>Engines push up; the rocket gains speed\"]:::blue --> T[\"2 · Turn<br>It tilts gradually to build sideways speed\"]:::teal\n  T --> O[\"3 · Orbit<br>Gravity bends its path around Earth\"]:::green\n  O -->|too slow| D[\"Falls back\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5777,
+      "raw" : "diagram(on: \"orbit\", id: \"path\", text: \"\"\"\nflowchart LR\n  F[\"1 · Thrust<br>Engines push up; the rocket gains speed\"]:::blue --> T[\"2 · Turn<br>It tilts gradually to build sideways speed\"]:::teal\n  T --> O[\"3 · Orbit<br>Gravity bends its path around Earth\"]:::green\n  O -->|too slow| D[\"Falls back\"]\n  O -->|fast enough| S[\"Keeps missing Earth\"]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5778,
+      "raw" : "diagram(on: \"orbit\", id: \"path\", text: \"\"\"\nflowchart LR\n  F[\"1 · Thrust<br>Engines push up; the rocket gains speed\"]:::blue --> T[\"2 · Turn<br>It tilts gradually to build sideways speed\"]:::teal\n  T --> O[\"3 · Orbit<br>Gravity bends its path around Earth\"]:::green\n  O -->|too slow| D[\"Falls back\"]\n  O -->|fast enough| S[\"Keeps missing Earth\"]\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6036,
+      "raw" : "say(\"After rising through the atmosphere, it tilts over and accelerates sideways.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6209,
+      "raw" : "add(to: \"orbit.path\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6351,
+      "raw" : "add(to: \"orbit.path\", text: \"\"\"\n  class T focus",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6369,
+      "raw" : "add(to: \"orbit.path\", text: \"\"\"\n  class T focus\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6827,
+      "raw" : "say(\"At orbital speed, gravity keeps curving its path around Earth; it’s continually falling, but keeps missing the ground.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6976,
+      "raw" : "add(to: \"orbit.path\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7086,
+      "raw" : "add(to: \"orbit.path\", text: \"\"\"\n  class O focus",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7120,
+      "raw" : "add(to: \"orbit.path\", text: \"\"\"\n  class O focus\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7435,
+      "raw" : "say(\"It needs enough sideways speed to stay in orbit; height alone isn’t enough.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7674,
+      "raw" : "add(to: \"orbit.path\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7707,
+      "raw" : "add(to: \"orbit.path\", text: \"\"\"\n  class S focus",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7746,
+      "raw" : "add(to: \"orbit.path\", text: \"\"\"\n  class S focus\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7881,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3430,
+  "firstTextMS" : 3029,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4096,
+      "inputTokens" : 10654,
+      "outputTokens" : 273,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-27-reel-luna",
+  "task" : "r1",
+  "totalMS" : 7985,
+  "usage" : {
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 10654,
+    "outputTokens" : 273,
+    "reasoningTokens" : 0
+  }
+}

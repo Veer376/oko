@@ -1,0 +1,516 @@
+{
+  "answerText" : "Swap out-of-order neighbors.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat /Users/aryaveer/Projects/mac-voice-companion/Resources/Skills/canvas/SKILL.md\",\"description\":\"Read visual layout guidance\",\"max_output_tokens\":2400}",
+      "ms" : 3422,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 23404,
+      "ms" : 3422,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 3422,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 5553,
+      "text" : "Swap",
+      "type" : "text"
+    },
+    {
+      "ms" : 5610,
+      "text" : " out",
+      "type" : "text"
+    },
+    {
+      "ms" : 5611,
+      "text" : "Swap",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5614,
+      "text" : "-of",
+      "type" : "text"
+    },
+    {
+      "ms" : 5617,
+      "text" : "-order",
+      "type" : "text"
+    },
+    {
+      "ms" : 5632,
+      "text" : " neighbors",
+      "type" : "text"
+    },
+    {
+      "ms" : 5632,
+      "text" : " out-of-order",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5660,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5661,
+      "text" : " neighbors.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6040,
+      "raw" : "say(\"Bubble sort scans left to right, comparing two neighbors at a time.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6634,
+      "raw" : "canvas(id: \"bubble\", title: \"Bubble sort, one swap at a time\", accent: \"violet\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7346,
+      "raw" : "card(on: \"bubble\", id: \"rule\", text: \"**If the left number is bigger, swap the pair.** Otherwise, leave them alone and move one spot right.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7595,
+      "raw" : "html(on: \"bubble\", id: \"tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8848,
+      "raw" : "html(on: \"bubble\", id: \"tiles\", text: \"\"\"\n<style>#track{position:relative;height:76px}#track .box{position:absolute;top:0}#b4{left:0}#b1{left:80px}#b3{left:160px}#b2{left:240px}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10234,
+      "raw" : "html(on: \"bubble\", id: \"tiles\", text: \"\"\"\n<style>#track{position:relative;height:76px}#track .box{position:absolute;top:0}#b4{left:0}#b1{left:80px}#b3{left:160px}#b2{left:240px}</style>\n<div id=\"track\"><div id=\"b4\" class=\"box big\">4</div><div id=\"b1\" class=\"box big\">1</div><div id=\"b3\" class=\"box big\">3</div><div id=\"b2\" class=\"box big\">2</div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10695,
+      "raw" : "html(on: \"bubble\", id: \"tiles\", text: \"\"\"\n<style>#track{position:relative;height:76px}#track .box{position:absolute;top:0}#b4{left:0}#b1{left:80px}#b3{left:160px}#b2{left:240px}</style>\n<div id=\"track\"><div id=\"b4\" class=\"box big\">4</div><div id=\"b1\" class=\"box big\">1</div><div id=\"b3\" class=\"box big\">3</div><div id=\"b2\" class=\"box big\">2</div></div>\n<p id=\"cap\" class=\"small muted\">Start: 4, 1, 3, 2</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10715,
+      "raw" : "html(on: \"bubble\", id: \"tiles\", text: \"\"\"\n<style>#track{position:relative;height:76px}#track .box{position:absolute;top:0}#b4{left:0}#b1{left:80px}#b3{left:160px}#b2{left:240px}</style>\n<div id=\"track\"><div id=\"b4\" class=\"box big\">4</div><div id=\"b1\" class=\"box big\">1</div><div id=\"b3\" class=\"box big\">3</div><div id=\"b2\" class=\"box big\">2</div></div>\n<p id=\"cap\" class=\"small muted\">Start: 4, 1, 3, 2</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10976,
+      "raw" : "say(\"Start with the first pair: four and one.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 11508,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 11652,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b4,#b1{border-color:var(--focus);box-shadow:var(--lit)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 12678,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b4,#b1{border-color:var(--focus);box-shadow:var(--lit)}</style>\n<p id=\"cap\" class=\"small muted\">Pass 1 · Compare 4 and 1</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 12679,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b4,#b1{border-color:var(--focus);box-shadow:var(--lit)}</style>\n<p id=\"cap\" class=\"small muted\">Pass 1 · Compare 4 and 1</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 12716,
+      "raw" : "say(\"Four is bigger, so it trades places with one.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 12722,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 13003,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b4{left:80px}#b1{left:0}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 13415,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b4{left:80px}#b1{left:0}</style>\n<p id=\"cap\" class=\"small muted\">4 > 1 · Swap</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 13435,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b4{left:80px}#b1{left:0}</style>\n<p id=\"cap\" class=\"small muted\">4 > 1 · Swap</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 13735,
+      "raw" : "say(\"Slide one spot right, and now four is next to three.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 13940,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 14645,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b1{border-color:var(--edge);box-shadow:none}#b3{border-color:var(--focus);box-shadow:var(--lit)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 15112,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b1{border-color:var(--edge);box-shadow:none}#b3{border-color:var(--focus);box-shadow:var(--lit)}</style>\n<p id=\"cap\" class=\"small muted\">Pass 1 · Compare 4 and 3</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 15151,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b1{border-color:var(--edge);box-shadow:none}#b3{border-color:var(--focus);box-shadow:var(--lit)}</style>\n<p id=\"cap\" class=\"small muted\">Pass 1 · Compare 4 and 3</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 15475,
+      "raw" : "say(\"Four is bigger again, so it moves right another spot.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 15625,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 16080,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b4{left:160px}#b3{left:80px}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 16524,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b4{left:160px}#b3{left:80px}</style>\n<p id=\"cap\" class=\"small muted\">4 > 3 · Swap</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 16526,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b4{left:160px}#b3{left:80px}</style>\n<p id=\"cap\" class=\"small muted\">4 > 3 · Swap</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 16918,
+      "raw" : "say(\"Four swaps with two as well, so the biggest number has bubbled all the way to the end.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 17115,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 18105,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b4{left:240px;border-color:var(--success);box-shadow:none}#b2{left:160px}#b3{border-color:var(--edge);box-shadow:none}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 18620,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b4{left:240px;border-color:var(--success);box-shadow:none}#b2{left:160px}#b3{border-color:var(--edge);box-shadow:none}</style>\n<p id=\"cap\" class=\"small muted\">4 > 2 · Swap · 4 is in place</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 18621,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b4{left:240px;border-color:var(--success);box-shadow:none}#b2{left:160px}#b3{border-color:var(--edge);box-shadow:none}</style>\n<p id=\"cap\" class=\"small muted\">4 > 2 · Swap · 4 is in place</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 19510,
+      "raw" : "card(on: \"bubble\", id: \"recap\", text: \"**Pass 1:** 4 swaps with 1, then 3, then 2. → `1 3 2 4`\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 19877,
+      "raw" : "say(\"Start again on the left: one and three are already in order, so neither moves.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 20645,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 20925,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b1,#b3{border-color:var(--focus);box-shadow:var(--lit)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 21341,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b1,#b3{border-color:var(--focus);box-shadow:var(--lit)}</style>\n<p id=\"cap\" class=\"small muted\">Pass 2 · 1 < 3 · No swap</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 21341,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b1,#b3{border-color:var(--focus);box-shadow:var(--lit)}</style>\n<p id=\"cap\" class=\"small muted\">Pass 2 · 1 < 3 · No swap</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 17,
+      "ms" : 22249,
+      "raw" : "say(\"Three and two do swap, and we can skip four because it’s already in place.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 18,
+      "ms" : 22251,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 18,
+      "ms" : 22632,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b1{border-color:var(--edge);box-shadow:none}#b3{left:160px;border-color:var(--success);box-shadow:none}#b2{left:80px}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 18,
+      "ms" : 23135,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b1{border-color:var(--edge);box-shadow:none}#b3{left:160px;border-color:var(--success);box-shadow:none}#b2{left:80px}</style>\n<p id=\"cap\" class=\"small muted\">3 > 2 · Swap · 3 is in place</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 18,
+      "ms" : 23170,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#b1{border-color:var(--edge);box-shadow:none}#b3{left:160px;border-color:var(--success);box-shadow:none}#b2{left:80px}</style>\n<p id=\"cap\" class=\"small muted\">3 > 2 · Swap · 3 is in place</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 19,
+      "ms" : 24025,
+      "raw" : "add(to: \"bubble.recap\", text: \"\\n\\n**Pass 2:** Keep 1 and 3; swap 3 and 2. → `1 2 3 4`\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 20,
+      "ms" : 24467,
+      "raw" : "say(\"The last pass makes no swaps, so we’re done: one, two, three, four.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 21,
+      "ms" : 24669,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 21,
+      "ms" : 25051,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#track .box{border-color:var(--success);box-shadow:none}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 21,
+      "ms" : 25563,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#track .box{border-color:var(--success);box-shadow:none}</style>\n<p id=\"cap\" class=\"small muted\">Sorted · 1, 2, 3, 4</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 21,
+      "ms" : 25610,
+      "raw" : "add(to: \"bubble.tiles\", text: \"\"\"\n<style>#track .box{border-color:var(--success);box-shadow:none}</style>\n<p id=\"cap\" class=\"small muted\">Sorted · 1, 2, 3, 4</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 22,
+      "ms" : 26193,
+      "raw" : "add(to: \"bubble.recap\", text: \"\\n\\n**Pass 3:** Keep 1 and 2. No swaps → stop.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 26760,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6040,
+  "firstTextMS" : 5553,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 8832,
+      "inputTokens" : 10655,
+      "outputTokens" : 55,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 8832,
+      "inputTokens" : 18357,
+      "outputTokens" : 1039,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-27-reel-wording",
+  "task" : "w4",
+  "totalMS" : 26831,
+  "usage" : {
+    "cachedInputTokens" : 17664,
+    "inputTokens" : 29012,
+    "outputTokens" : 1094,
+    "reasoningTokens" : 0
+  }
+}

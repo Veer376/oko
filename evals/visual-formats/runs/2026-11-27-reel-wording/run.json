@@ -1,0 +1,414 @@
+{
+  "runName": "2026-11-27-reel-wording",
+  "date": "2026-11-27",
+  "model": "gpt-6.2-sol",
+  "effort": "low",
+  "formats": [
+    "app"
+  ],
+  "skillMode": "with",
+  "repeats": 2,
+  "tasks": [
+    "w1",
+    "w2",
+    "w3",
+    "w4"
+  ],
+  "taskMeta": {
+    "w1": {
+      "id": "w1",
+      "title": "Rocket: show me",
+      "say": "Show me how a rocket reaches orbit.",
+      "followUps": [],
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "picture"
+      ],
+      "panels": 1,
+      "links": [],
+      "good_answer": "",
+      "point_at": [],
+      "used_in": [
+        "reel"
+      ],
+      "how_often": null
+    },
+    "w2": {
+      "id": "w2",
+      "title": "Rocket: animate",
+      "say": "Animate how a rocket reaches orbit.",
+      "followUps": [],
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "picture"
+      ],
+      "panels": 1,
+      "links": [],
+      "good_answer": "",
+      "point_at": [],
+      "used_in": [
+        "reel"
+      ],
+      "how_often": null
+    },
+    "w3": {
+      "id": "w3",
+      "title": "Rocket: draw",
+      "say": "Draw me how a rocket gets to orbit.",
+      "followUps": [],
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "picture"
+      ],
+      "panels": 1,
+      "links": [],
+      "good_answer": "",
+      "point_at": [],
+      "used_in": [
+        "reel"
+      ],
+      "how_often": null
+    },
+    "w4": {
+      "id": "w4",
+      "title": "Bubble sort: show me",
+      "say": "Show me how bubble sort works.",
+      "followUps": [],
+      "screen": "desktop",
+      "given": [],
+      "needs": [
+        "picture"
+      ],
+      "panels": 1,
+      "links": [],
+      "good_answer": "",
+      "point_at": [],
+      "used_in": [
+        "reel"
+      ],
+      "how_often": null
+    }
+  },
+  "screens": {
+    "desktop": {
+      "app": "Notes",
+      "window": {
+        "x": 90,
+        "y": 95,
+        "w": 640,
+        "h": 520,
+        "title": "Notes"
+      },
+      "sidebar": [
+        {
+          "title": "Shopping List",
+          "sub": "10:15 AM  Milk, eggs...",
+          "active": true
+        },
+        {
+          "title": "Weekend Errands",
+          "sub": "Yesterday  Pick up...",
+          "active": false
+        }
+      ],
+      "heading": "Shopping List",
+      "subheading": "Updated Today at 10:15 AM",
+      "lines": [
+        "•  Whole milk (1 L)",
+        "•  Free-range eggs (12)",
+        "•  Sourdough bread",
+        "•  Whole-bean coffee",
+        "•  Cherry tomatoes & basil"
+      ]
+    },
+    "error-dialog": {
+      "app": "Finder",
+      "window": {
+        "x": 110,
+        "y": 110,
+        "w": 720,
+        "h": 480,
+        "title": "Downloads"
+      },
+      "lines": [
+        "Report.pdf",
+        "PDF Document — 2.4 MB"
+      ],
+      "dialog": {
+        "title": "Report.pdf could not be opened.",
+        "body": [
+          "This file is locked by folder sharing settings.",
+          "Open File > Get Info in Finder to update",
+          "Sharing & Permissions for this item."
+        ],
+        "button": "OK"
+      }
+    },
+    "video-frame": {
+      "app": "Safari",
+      "window": {
+        "x": 40,
+        "y": 56,
+        "w": 820,
+        "h": 660,
+        "title": "Safari",
+        "url": "lectures.example.org/llm-basics"
+      },
+      "video": {
+        "title": "How large language models work",
+        "meta": "Visual CS Lectures  •  1.4M views  •  Paused at 04:12 / 18:40",
+        "boardTitle": "Next-Token Prediction",
+        "steps": [
+          "Tokens",
+          "Attention",
+          "Next Word"
+        ],
+        "formula": "P(w_n | w_1, w_2, ..., w_n-1)"
+      }
+    },
+    "arch-diagram": {
+      "app": "Preview",
+      "window": {
+        "x": 90,
+        "y": 76,
+        "w": 1100,
+        "h": 640,
+        "title": "backend-architecture.png"
+      },
+      "heading": "Order Processing Architecture",
+      "subheading": "Production request flow across services",
+      "nodes": [
+        {
+          "x": 144,
+          "y": 366,
+          "w": 175,
+          "h": 92,
+          "title": "Web / Mobile",
+          "sub": "HTTPS + JWT",
+          "fill": "#eff5ff",
+          "stroke": "#528ff5"
+        },
+        {
+          "x": 390,
+          "y": 366,
+          "w": 190,
+          "h": 92,
+          "title": "API Gateway",
+          "sub": "Rate limit & routing",
+          "fill": "#ebf7f0",
+          "stroke": "#33ad6b"
+        },
+        {
+          "x": 665,
+          "y": 261,
+          "w": 195,
+          "h": 90,
+          "title": "Auth Service",
+          "sub": "Token verify & RBAC",
+          "fill": "#fdf2e6",
+          "stroke": "#e58f2e"
+        },
+        {
+          "x": 665,
+          "y": 451,
+          "w": 195,
+          "h": 90,
+          "title": "Worker Pool",
+          "sub": "Async jobs & retries",
+          "fill": "#f5f0ff",
+          "stroke": "#8c66eb"
+        },
+        {
+          "x": 945,
+          "y": 366,
+          "w": 185,
+          "h": 92,
+          "title": "PostgreSQL",
+          "sub": "Primary + replica",
+          "fill": "#f5f5f7",
+          "stroke": "#737378"
+        }
+      ],
+      "edges": [
+        [
+          325,
+          412,
+          384,
+          412
+        ],
+        [
+          586,
+          390,
+          659,
+          306
+        ],
+        [
+          586,
+          434,
+          659,
+          496
+        ],
+        [
+          866,
+          306,
+          939,
+          390
+        ],
+        [
+          866,
+          496,
+          939,
+          434
+        ]
+      ]
+    },
+    "reading-page": {
+      "app": "Safari",
+      "window": {
+        "x": 60,
+        "y": 58,
+        "w": 760,
+        "h": 680,
+        "title": "Safari",
+        "url": "notes.example.org/reliable-apis"
+      },
+      "kicker": "ENGINEERING NOTES  •  6 MIN READ",
+      "heading": "Designing Reliable APIs",
+      "intro": [
+        "Networks drop packets and clients retry timed-out requests. A reliable",
+        "service assumes any write request can arrive more than once."
+      ],
+      "callout": [
+        "Core rule: Every write endpoint should be idempotent, meaning clients",
+        "send a request key so repeating the same call produces the same result."
+      ],
+      "listTitle": "Four practices to ship before launch",
+      "lines": [
+        "1. Store request keys with the response payload for at least 24 hours.",
+        "2. Use exponential backoff with jitter on 5xx and timeout retries.",
+        "3. Record state changes in a single atomic database transaction.",
+        "4. Verify event signatures and handle out-of-order deliveries safely."
+      ]
+    }
+  },
+  "bundledSkillsRoot": "/Users/aryaveer/Projects/mac-voice-companion/Resources/Skills",
+  "hostActions": {},
+  "jobs": [
+    {
+      "taskId": "w1",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/prompts/app.md",
+      "userMessage": "Show me how a rocket reaches orbit.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/answers/w1-app-1.json"
+    },
+    {
+      "taskId": "w1",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/prompts/app.md",
+      "userMessage": "Show me how a rocket reaches orbit.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/answers/w1-app-2.json"
+    },
+    {
+      "taskId": "w2",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/prompts/app.md",
+      "userMessage": "Animate how a rocket reaches orbit.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/answers/w2-app-1.json"
+    },
+    {
+      "taskId": "w2",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/prompts/app.md",
+      "userMessage": "Animate how a rocket reaches orbit.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/answers/w2-app-2.json"
+    },
+    {
+      "taskId": "w3",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/prompts/app.md",
+      "userMessage": "Draw me how a rocket gets to orbit.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/answers/w3-app-1.json"
+    },
+    {
+      "taskId": "w3",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/prompts/app.md",
+      "userMessage": "Draw me how a rocket gets to orbit.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/answers/w3-app-2.json"
+    },
+    {
+      "taskId": "w4",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/prompts/app.md",
+      "userMessage": "Show me how bubble sort works.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/answers/w4-app-1.json"
+    },
+    {
+      "taskId": "w4",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/prompts/app.md",
+      "userMessage": "Show me how bubble sort works.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-11-27-reel-wording/answers/w4-app-2.json"
+    }
+  ],
+  "about": "Recorded for the canvas reel. The prompt is the app's own: prompts.md, the skills prompt and the bundled skill catalog."
+}

@@ -8,6 +8,9 @@ import XCTest
 ///   developer = the run's assembled prompt   instructions = runtime context with the format's host actions
 ///   user      = the task's words + the made-up screenshot as a captured scene
 ///   tools     = Oko's own; a tool call is answered "not available" and the model continues (≤ 2 times)
+///   followUps = more user turns in the same conversation, each sent once the turn before it ends:
+///               history = developer, user, answer, follow-up, answer, …
+///               instructions gain `open_canvases`: the canvases the earlier turns opened
 ///
 ///   model events ──AgentTurnOutput──► text (answer prose) ──SpokenResponseFormatter──► spoken
 ///                                    ► block calls (answer or commentary) ► statement / blockEnd
@@ -24,6 +27,7 @@ final class VisualFormatEvalTests: XCTestCase {
             let `repeat`: Int
             let promptPath: String
             let userMessage: String
+            let followUps: [String]?
             let screenPath: String
             let screenApp: String
             let screenTitle: String
@@ -91,6 +95,27 @@ final class VisualFormatEvalTests: XCTestCase {
             return SkillReadOutcome(allowed: false, reply: refusedToolReply, recordedPath: relative, bytes: 0)
         }
         return SkillReadOutcome(allowed: true, reply: text, recordedPath: relative, bytes: fileData.count)
+    }
+
+    /// The canvases earlier turns opened, as the app lists them for the next turn. Place and height are
+    /// stand-ins: the eval has no screen, and a follow-up only needs each canvas's `id` and title.
+    static func openCanvases(in events: [JSONValue]) -> [OpenCanvasSummary] {
+        func argument(_ pattern: String, in text: String) -> String? {
+            guard let regex = try? NSRegularExpression(pattern: pattern),
+                  let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+                  let range = Range(match.range(at: 1), in: text) else { return nil }
+            return String(text[range])
+        }
+        var open: [OpenCanvasSummary] = []
+        for event in events where event["type"].string == "statement" {
+            guard let raw = event["raw"].string?.trimmingCharacters(in: .whitespacesAndNewlines), raw.hasPrefix("canvas("),
+                  let id = argument(#"\bid:\s*"([^"]+)""#, in: raw) else { continue }
+            open.removeAll { $0.id == id }
+            open.append(OpenCanvasSummary(id: id, title: argument(#"\btitle:\s*"([^"]*)""#, in: raw) ?? "",
+                                          x: 640, y: 90, w: argument(#"\bw:\s*(\d+)"#, in: raw).flatMap(Int.init) ?? 420,
+                                          h: 420, collapsed: false))
+        }
+        return open
     }
 
     /// Extracts a single file path from simple read-only shell commands (`cat`, `head`, `sed -n`).
@@ -219,8 +244,8 @@ final class VisualFormatEvalTests: XCTestCase {
                               bounds: CGRect(x: 0, y: 0, width: 1280, height: 800)),
                 imageWidth: 1280, imageHeight: 800, imagePath: job.screenPath))
             let input = try await HarnessTurnInput.prepare(prompt: job.userMessage, scenes: [scene], attachments: [])
-            let instructions = try AgentPrompts.runtimeContext(workspace: scratch,
-                hostActions: manifest.hostActions[job.format] ?? AgentPrompts.hostActions, granted: [])
+            let hostActions = manifest.hostActions[job.format] ?? AgentPrompts.hostActions
+            var instructions = try AgentPrompts.runtimeContext(workspace: scratch, hostActions: hostActions, granted: [])
             var history = [developer, input.user]
             let thread = "eval-\(UUID().uuidString.lowercased())"
             var commentaryItems = Set<String>()
@@ -230,7 +255,16 @@ final class VisualFormatEvalTests: XCTestCase {
                 : (manifest.bundledSkillsRoot.map { URL(fileURLWithPath: $0, isDirectory: true) }
                     ?? SkillCatalog.bundledDirectory())
 
-            for round in 1...Self.maximumRounds {
+            for (turn, followUp) in ([nil] + (job.followUps ?? []).map(Optional.some)).enumerated() {
+              if let followUp {
+                guard failure == nil else { break }
+                history.append(try await HarnessTurnInput.prepare(prompt: followUp, scenes: [], attachments: []).user)
+                instructions = try AgentPrompts.runtimeContext(workspace: scratch, hostActions: hostActions, granted: [],
+                                                               openCanvases: Self.openCanvases(in: events))
+                spoken = SpokenResponseFormatter()
+                record("followUp", ["turn": .integer(turn), "text": .string(followUp)])
+              }
+              for round in 1...Self.maximumRounds {
                 if round > 1 { record("request", ["round": .integer(round)]) }
                 let body = try await HarnessTurnInput.body(history: history, instructions: instructions, thread: thread,
                                                            model: manifest.model, effort: manifest.effort, computerUse: false)
@@ -279,7 +313,7 @@ final class VisualFormatEvalTests: XCTestCase {
                     }
                 }
                 guard finished else { throw ModelError.streamEndedEarly }
-                if output.calls.isEmpty { break }
+                if output.calls.isEmpty { history += output.raw; break }
                 var replies: [JSONValue] = []
                 for call in output.calls {
                     let outcome = Self.serveBundledSkillRead(call: call, skillsRoot: skillsRoot)
@@ -299,9 +333,10 @@ final class VisualFormatEvalTests: XCTestCase {
                 }
                 if round == Self.maximumRounds { failure = "Still calling tools after \(round) requests."; break }
                 history += output.raw + replies
+              }
+              let said = spoken.complete()
+              if !said.isEmpty { record("spoken", ["text": .string(said)]) }
             }
-            let said = spoken.complete()
-            if !said.isEmpty { record("spoken", ["text": .string(said)]) }
         } catch {
             failure = String(describing: error)
         }

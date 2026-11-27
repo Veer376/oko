@@ -1,0 +1,330 @@
+{
+  "answerText" : "Bubble sort, simply\n\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3232,
+      "text" : "Bubble",
+      "type" : "text"
+    },
+    {
+      "ms" : 3232,
+      "text" : " sort",
+      "type" : "text"
+    },
+    {
+      "ms" : 3232,
+      "text" : "Bubble",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3233,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 3241,
+      "text" : " simply",
+      "type" : "text"
+    },
+    {
+      "ms" : 3242,
+      "text" : " sort,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3266,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3267,
+      "text" : " simply\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3634,
+      "raw" : "say(\"Bubble sort repeatedly compares neighbors and swaps them when they’re out of order.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3941,
+      "raw" : "canvas(id: \"bubble\", title: \"Bubble sort\", accent: \"teal\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4292,
+      "raw" : "card(on: \"bubble\", id: \"idea\", class: \"focus\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4409,
+      "raw" : "card(on: \"bubble\", id: \"idea\", class: \"focus\", text: \"\"\"\n**The idea**",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4506,
+      "raw" : "card(on: \"bubble\", id: \"idea\", class: \"focus\", text: \"\"\"\n**The idea**\nCompare adjacent pairs, left to right.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4677,
+      "raw" : "card(on: \"bubble\", id: \"idea\", class: \"focus\", text: \"\"\"\n**The idea**\nCompare adjacent pairs, left to right.\nSwap if the left value is bigger.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4795,
+      "raw" : "card(on: \"bubble\", id: \"idea\", class: \"focus\", text: \"\"\"\n**The idea**\nCompare adjacent pairs, left to right.\nSwap if the left value is bigger.\nRepeat passes until nothing needs swapping.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4843,
+      "raw" : "card(on: \"bubble\", id: \"idea\", class: \"focus\", text: \"\"\"\n**The idea**\nCompare adjacent pairs, left to right.\nSwap if the left value is bigger.\nRepeat passes until nothing needs swapping.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5046,
+      "raw" : "say(\"For example, here’s one pass through four numbers.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5291,
+      "raw" : "card(on: \"bubble\", id: \"pass\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5566,
+      "raw" : "card(on: \"bubble\", id: \"pass\", text: \"\"\"\n**Start:** `5  2  4  1`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5566,
+      "raw" : "card(on: \"bubble\", id: \"pass\", text: \"\"\"\n**Start:** `5  2  4  1`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6003,
+      "raw" : "card(on: \"bubble\", id: \"pass\", text: \"\"\"\n**Start:** `5  2  4  1`\n\nCompare `5` and `2` → swap: `2  5  4  1`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6422,
+      "raw" : "card(on: \"bubble\", id: \"pass\", text: \"\"\"\n**Start:** `5  2  4  1`\n\nCompare `5` and `2` → swap: `2  5  4  1`  \nCompare `5` and `4` → swap: `2  4  5  1`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6859,
+      "raw" : "card(on: \"bubble\", id: \"pass\", text: \"\"\"\n**Start:** `5  2  4  1`\n\nCompare `5` and `2` → swap: `2  5  4  1`  \nCompare `5` and `4` → swap: `2  4  5  1`  \nCompare `5` and `1` → swap: `2  4  1  5`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6859,
+      "raw" : "card(on: \"bubble\", id: \"pass\", text: \"\"\"\n**Start:** `5  2  4  1`\n\nCompare `5` and `2` → swap: `2  5  4  1`  \nCompare `5` and `4` → swap: `2  4  5  1`  \nCompare `5` and `1` → swap: `2  4  1  5`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8860,
+      "raw" : "card(on: \"bubble\", id: \"pass\", text: \"\"\"\n**Start:** `5  2  4  1`\n\nCompare `5` and `2` → swap: `2  5  4  1`  \nCompare `5` and `4` → swap: `2  4  5  1`  \nCompare `5` and `1` → swap: `2  4  1  5`\n\nThe largest value has bubbled to the end.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8861,
+      "raw" : "card(on: \"bubble\", id: \"pass\", text: \"\"\"\n**Start:** `5  2  4  1`\n\nCompare `5` and `2` → swap: `2  5  4  1`  \nCompare `5` and `4` → swap: `2  4  5  1`  \nCompare `5` and `1` → swap: `2  4  1  5`\n\nThe largest value has bubbled to the end.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 8868,
+      "raw" : "say(\"Further passes sort the rest: two, one, four, five.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8870,
+      "raw" : "card(on: \"bubble\", id: \"result\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8873,
+      "raw" : "card(on: \"bubble\", id: \"result\", text: \"\"\"\n**Sorted:** `1  2  4  5`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8873,
+      "raw" : "card(on: \"bubble\", id: \"result\", text: \"\"\"\n**Sorted:** `1  2  4  5`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8876,
+      "raw" : "card(on: \"bubble\", id: \"result\", text: \"\"\"\n**Sorted:** `1  2  4  5`\n\nEach pass places the largest remaining value at the end.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8878,
+      "raw" : "card(on: \"bubble\", id: \"result\", text: \"\"\"\n**Sorted:** `1  2  4  5`\n\nEach pass places the largest remaining value at the end.\nStop early if a whole pass makes no swaps.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8878,
+      "raw" : "card(on: \"bubble\", id: \"result\", text: \"\"\"\n**Sorted:** `1  2  4  5`\n\nEach pass places the largest remaining value at the end.\nStop early if a whole pass makes no swaps.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 8880,
+      "raw" : "say(\"It’s easy to understand, but slow on large lists.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9370,
+      "raw" : "card(on: \"bubble\", id: \"cost\", class: \"outline\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9371,
+      "raw" : "card(on: \"bubble\", id: \"cost\", class: \"outline\", text: \"\"\"\n**Cost**",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9374,
+      "raw" : "card(on: \"bubble\", id: \"cost\", class: \"outline\", text: \"\"\"\n**Cost**\nWorst-case time: `O(n²)`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9376,
+      "raw" : "card(on: \"bubble\", id: \"cost\", class: \"outline\", text: \"\"\"\n**Cost**\nWorst-case time: `O(n²)`  \nExtra space: `O(1)`",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9377,
+      "raw" : "card(on: \"bubble\", id: \"cost\", class: \"outline\", text: \"\"\"\n**Cost**\nWorst-case time: `O(n²)`  \nExtra space: `O(1)`\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9377,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9378,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3634,
+  "firstTextMS" : 3232,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9216,
+      "inputTokens" : 10653,
+      "outputTokens" : 346,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-27-reel-luna",
+  "task" : "r2",
+  "totalMS" : 9610,
+  "usage" : {
+    "cachedInputTokens" : 9216,
+    "inputTokens" : 10653,
+    "outputTokens" : 346,
+    "reasoningTokens" : 0
+  }
+}

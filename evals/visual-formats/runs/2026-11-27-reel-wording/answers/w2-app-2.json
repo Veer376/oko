@@ -1,0 +1,303 @@
+{
+  "answerText" : "Up, then sideways.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat /Users/aryaveer/Projects/mac-voice-companion/Resources/Skills/canvas/SKILL.md\",\"description\":\"Read visual design guidance\"}",
+      "ms" : 4185,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 23404,
+      "ms" : 4185,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 4185,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 6628,
+      "text" : "Up",
+      "type" : "text"
+    },
+    {
+      "ms" : 6629,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 6629,
+      "text" : " then",
+      "type" : "text"
+    },
+    {
+      "ms" : 6629,
+      "text" : "Up,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6629,
+      "text" : " sideways",
+      "type" : "text"
+    },
+    {
+      "ms" : 6629,
+      "text" : " then",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6637,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6637,
+      "text" : " sideways.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 7203,
+      "raw" : "say(\"The rocket lifts off vertically to climb through the thickest part of the atmosphere.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7949,
+      "raw" : "canvas(id: \"orbit\", title: \"How a rocket reaches orbit\", w: 520, accent: \"violet\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7987,
+      "raw" : "html(on: \"orbit\", id: \"flight\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8178,
+      "raw" : "html(on: \"orbit\", id: \"flight\", text: \"\"\"\n<svg id=\"sky\" viewBox=\"0 0 488 328\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8636,
+      "raw" : "html(on: \"orbit\", id: \"flight\", text: \"\"\"\n<svg id=\"sky\" viewBox=\"0 0 488 328\">\n<circle cx=\"244\" cy=\"172\" r=\"100\" fill=\"var(--blue-1)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9093,
+      "raw" : "html(on: \"orbit\", id: \"flight\", text: \"\"\"\n<svg id=\"sky\" viewBox=\"0 0 488 328\">\n<circle cx=\"244\" cy=\"172\" r=\"100\" fill=\"var(--blue-1)\"/>\n<circle cx=\"244\" cy=\"172\" r=\"90\" fill=\"var(--blue-2)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9501,
+      "raw" : "html(on: \"orbit\", id: \"flight\", text: \"\"\"\n<svg id=\"sky\" viewBox=\"0 0 488 328\">\n<circle cx=\"244\" cy=\"172\" r=\"100\" fill=\"var(--blue-1)\"/>\n<circle cx=\"244\" cy=\"172\" r=\"90\" fill=\"var(--blue-2)\"/>\n<text x=\"244\" y=\"177\" text-anchor=\"middle\">Earth</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9971,
+      "raw" : "html(on: \"orbit\", id: \"flight\", text: \"\"\"\n<svg id=\"sky\" viewBox=\"0 0 488 328\">\n<circle cx=\"244\" cy=\"172\" r=\"100\" fill=\"var(--blue-1)\"/>\n<circle cx=\"244\" cy=\"172\" r=\"90\" fill=\"var(--blue-2)\"/>\n<text x=\"244\" y=\"177\" text-anchor=\"middle\">Earth</text>\n<g id=\"trail\"></g><g id=\"ship\" style=\"transform:translate(244px,64px)\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11087,
+      "raw" : "html(on: \"orbit\", id: \"flight\", text: \"\"\"\n<svg id=\"sky\" viewBox=\"0 0 488 328\">\n<circle cx=\"244\" cy=\"172\" r=\"100\" fill=\"var(--blue-1)\"/>\n<circle cx=\"244\" cy=\"172\" r=\"90\" fill=\"var(--blue-2)\"/>\n<text x=\"244\" y=\"177\" text-anchor=\"middle\">Earth</text>\n<g id=\"trail\"></g><g id=\"ship\" style=\"transform:translate(244px,64px)\">\n<path d=\"M0-15Q7-8 6 4H-6Q-7-8 0-15Z\" fill=\"var(--focus)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11540,
+      "raw" : "html(on: \"orbit\", id: \"flight\", text: \"\"\"\n<svg id=\"sky\" viewBox=\"0 0 488 328\">\n<circle cx=\"244\" cy=\"172\" r=\"100\" fill=\"var(--blue-1)\"/>\n<circle cx=\"244\" cy=\"172\" r=\"90\" fill=\"var(--blue-2)\"/>\n<text x=\"244\" y=\"177\" text-anchor=\"middle\">Earth</text>\n<g id=\"trail\"></g><g id=\"ship\" style=\"transform:translate(244px,64px)\">\n<path d=\"M0-15Q7-8 6 4H-6Q-7-8 0-15Z\" fill=\"var(--focus)\"/>\n<g id=\"booster\"><path d=\"M-6 4H6V15H-6Z\" fill=\"var(--text)\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11548,
+      "raw" : "html(on: \"orbit\", id: \"flight\", text: \"\"\"\n<svg id=\"sky\" viewBox=\"0 0 488 328\">\n<circle cx=\"244\" cy=\"172\" r=\"100\" fill=\"var(--blue-1)\"/>\n<circle cx=\"244\" cy=\"172\" r=\"90\" fill=\"var(--blue-2)\"/>\n<text x=\"244\" y=\"177\" text-anchor=\"middle\">Earth</text>\n<g id=\"trail\"></g><g id=\"ship\" style=\"transform:translate(244px,64px)\">\n<path d=\"M0-15Q7-8 6 4H-6Q-7-8 0-15Z\" fill=\"var(--focus)\"/>\n<g id=\"booster\"><path d=\"M-6 4H6V15H-6Z\" fill=\"var(--text)\"/></g>\n</g></svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12060,
+      "raw" : "html(on: \"orbit\", id: \"flight\", text: \"\"\"\n<svg id=\"sky\" viewBox=\"0 0 488 328\">\n<circle cx=\"244\" cy=\"172\" r=\"100\" fill=\"var(--blue-1)\"/>\n<circle cx=\"244\" cy=\"172\" r=\"90\" fill=\"var(--blue-2)\"/>\n<text x=\"244\" y=\"177\" text-anchor=\"middle\">Earth</text>\n<g id=\"trail\"></g><g id=\"ship\" style=\"transform:translate(244px,64px)\">\n<path d=\"M0-15Q7-8 6 4H-6Q-7-8 0-15Z\" fill=\"var(--focus)\"/>\n<g id=\"booster\"><path d=\"M-6 4H6V15H-6Z\" fill=\"var(--text)\"/></g>\n</g></svg>\n<p id=\"cap\" class=\"small muted\">01 · Liftoff · Not to scale</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12063,
+      "raw" : "html(on: \"orbit\", id: \"flight\", text: \"\"\"\n<svg id=\"sky\" viewBox=\"0 0 488 328\">\n<circle cx=\"244\" cy=\"172\" r=\"100\" fill=\"var(--blue-1)\"/>\n<circle cx=\"244\" cy=\"172\" r=\"90\" fill=\"var(--blue-2)\"/>\n<text x=\"244\" y=\"177\" text-anchor=\"middle\">Earth</text>\n<g id=\"trail\"></g><g id=\"ship\" style=\"transform:translate(244px,64px)\">\n<path d=\"M0-15Q7-8 6 4H-6Q-7-8 0-15Z\" fill=\"var(--focus)\"/>\n<g id=\"booster\"><path d=\"M-6 4H6V15H-6Z\" fill=\"var(--text)\"/></g>\n</g></svg>\n<p id=\"cap\" class=\"small muted\">01 · Liftoff · Not to scale</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 12966,
+      "raw" : "add(to: \"orbit.flight:#booster\", text: \"<path class=\\\"anim-pulse\\\" d=\\\"M-4 15H4L0 24Z\\\" fill=\\\"var(--orange-3)\\\"/>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13221,
+      "raw" : "say(\"As it climbs, it gradually tilts so the engines build sideways speed.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 14173,
+      "raw" : "add(to: \"orbit.flight:#trail\", text: \"<path d=\\\"M244 82V64Q244 46 270 38\\\" fill=\\\"none\\\" stroke=\\\"var(--focus)\\\" stroke-width=\\\"2\\\"/>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 15218,
+      "raw" : "add(to: \"orbit.flight\", text: \"<style>#ship{transform:translate(270px,38px) rotate(73deg)}</style><p id=\\\"cap\\\" class=\\\"small muted\\\">02 · Pitch over and accelerate sideways</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 15486,
+      "raw" : "say(\"The spent first stage separates, and the upper stage keeps accelerating.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 16403,
+      "raw" : "add(to: \"orbit.flight:#trail\", text: \"<path d=\\\"M270 38Q309 26 344 71\\\" fill=\\\"none\\\" stroke=\\\"var(--focus)\\\" stroke-width=\\\"2\\\"/>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 17428,
+      "raw" : "add(to: \"orbit.flight:#ship\", text: \"<path id=\\\"upperFlame\\\" class=\\\"anim-pulse\\\" d=\\\"M-3 4H3L0 15Z\\\" fill=\\\"var(--orange-3)\\\"/>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 18974,
+      "raw" : "add(to: \"orbit.flight\", text: \"<style>#ship{transform:translate(344px,71px) rotate(139deg)}#booster{transform:translate(0,65px) rotate(25deg);opacity:.35}</style><p id=\\\"cap\\\" class=\\\"small muted\\\">03 · Drop the first stage; keep gaining speed</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 19519,
+      "raw" : "say(\"Once it’s moving sideways fast enough, the engine shuts off: gravity keeps pulling it down, but Earth curves away beneath it.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 19691,
+      "raw" : "clear(at: \"orbit.flight:#ship\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 22447,
+      "raw" : "add(to: \"orbit.flight:#sky\", text: \"<circle cx=\\\"244\\\" cy=\\\"172\\\" r=\\\"142\\\" fill=\\\"none\\\" stroke=\\\"var(--focus)\\\" stroke-dasharray=\\\"4 5\\\"/><g id=\\\"coast\\\" class=\\\"anim-spin\\\" style=\\\"transform-origin:244px 172px\\\"><g transform=\\\"translate(344 71) rotate(135)\\\"><path d=\\\"M0-15Q7-8 6 4H-6Q-7-8 0-15Z\\\" fill=\\\"var(--focus)\\\"/></g></g>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 23065,
+      "raw" : "add(to: \"orbit.flight\", text: \"<style>#trail{opacity:.25}</style><p id=\\\"cap\\\" class=\\\"small muted\\\">04 · In orbit: falling around Earth, not into it</p>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 24266,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 7202,
+  "firstTextMS" : 6628,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 8832,
+      "inputTokens" : 10659,
+      "outputTokens" : 48,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 8832,
+      "inputTokens" : 18354,
+      "outputTokens" : 836,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-27-reel-wording",
+  "task" : "w2",
+  "totalMS" : 24294,
+  "usage" : {
+    "cachedInputTokens" : 17664,
+    "inputTokens" : 29013,
+    "outputTokens" : 884,
+    "reasoningTokens" : 0
+  }
+}

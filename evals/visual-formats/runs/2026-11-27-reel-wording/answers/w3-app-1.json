@@ -1,0 +1,479 @@
+{
+  "answerText" : "Up, then sideways.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat /Users/aryaveer/Projects/mac-voice-companion/Resources/Skills/canvas/SKILL.md\",\"description\":\"Read drawing guidance\"}",
+      "ms" : 2510,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 23404,
+      "ms" : 2510,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 2510,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 4466,
+      "text" : "Up",
+      "type" : "text"
+    },
+    {
+      "ms" : 4467,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 4467,
+      "text" : " then",
+      "type" : "text"
+    },
+    {
+      "ms" : 4468,
+      "text" : "Up,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4560,
+      "text" : " sideways",
+      "type" : "text"
+    },
+    {
+      "ms" : 4561,
+      "text" : " then",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4561,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4562,
+      "text" : " sideways.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5030,
+      "raw" : "say(\"A rocket lifts off upright, pushing exhaust down to climb.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 5405,
+      "raw" : "canvas(id: \"orbit\", title: \"How a rocket gets to orbit\", w: 640, accent: \"violet\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5651,
+      "raw" : "html(on: \"orbit\", id: \"pic\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6033,
+      "raw" : "html(on: \"orbit\", id: \"pic\", text: \"\"\"\n<svg id=\"scene\" viewBox=\"0 0 608 330\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6707,
+      "raw" : "html(on: \"orbit\", id: \"pic\", text: \"\"\"\n<svg id=\"scene\" viewBox=\"0 0 608 330\">\n<circle cx=\"415\" cy=\"169\" r=\"100\" fill=\"var(--blue-2)\" stroke=\"var(--blue-4)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7142,
+      "raw" : "html(on: \"orbit\", id: \"pic\", text: \"\"\"\n<svg id=\"scene\" viewBox=\"0 0 608 330\">\n<circle cx=\"415\" cy=\"169\" r=\"100\" fill=\"var(--blue-2)\" stroke=\"var(--blue-4)\"/>\n<text x=\"415\" y=\"174\" text-anchor=\"middle\" fill=\"var(--text)\">Earth</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7518,
+      "raw" : "html(on: \"orbit\", id: \"pic\", text: \"\"\"\n<svg id=\"scene\" viewBox=\"0 0 608 330\">\n<circle cx=\"415\" cy=\"169\" r=\"100\" fill=\"var(--blue-2)\" stroke=\"var(--blue-4)\"/>\n<text x=\"415\" y=\"174\" text-anchor=\"middle\" fill=\"var(--text)\">Earth</text>\n<g id=\"track\"></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9666,
+      "raw" : "html(on: \"orbit\", id: \"pic\", text: \"\"\"\n<svg id=\"scene\" viewBox=\"0 0 608 330\">\n<circle cx=\"415\" cy=\"169\" r=\"100\" fill=\"var(--blue-2)\" stroke=\"var(--blue-4)\"/>\n<text x=\"415\" y=\"174\" text-anchor=\"middle\" fill=\"var(--text)\">Earth</text>\n<g id=\"track\"></g>\n<g id=\"ship\" style=\"transform:translate(315px,169px) rotate(-90deg) scale(.55)\"><path d=\"M0-20Q9-11 8 0V20H-8V0Q-9-11 0-20Z\" fill=\"var(--fill-2)\" stroke=\"var(--text)\"/><path d=\"M-5 20L0 39L5 20Z\" fill=\"var(--orange-4)\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9869,
+      "raw" : "html(on: \"orbit\", id: \"pic\", text: \"\"\"\n<svg id=\"scene\" viewBox=\"0 0 608 330\">\n<circle cx=\"415\" cy=\"169\" r=\"100\" fill=\"var(--blue-2)\" stroke=\"var(--blue-4)\"/>\n<text x=\"415\" y=\"174\" text-anchor=\"middle\" fill=\"var(--text)\">Earth</text>\n<g id=\"track\"></g>\n<g id=\"ship\" style=\"transform:translate(315px,169px) rotate(-90deg) scale(.55)\"><path d=\"M0-20Q9-11 8 0V20H-8V0Q-9-11 0-20Z\" fill=\"var(--fill-2)\" stroke=\"var(--text)\"/><path d=\"M-5 20L0 39L5 20Z\" fill=\"var(--orange-4)\"/></g>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9950,
+      "raw" : "html(on: \"orbit\", id: \"pic\", text: \"\"\"\n<svg id=\"scene\" viewBox=\"0 0 608 330\">\n<circle cx=\"415\" cy=\"169\" r=\"100\" fill=\"var(--blue-2)\" stroke=\"var(--blue-4)\"/>\n<text x=\"415\" y=\"174\" text-anchor=\"middle\" fill=\"var(--text)\">Earth</text>\n<g id=\"track\"></g>\n<g id=\"ship\" style=\"transform:translate(315px,169px) rotate(-90deg) scale(.55)\"><path d=\"M0-20Q9-11 8 0V20H-8V0Q-9-11 0-20Z\" fill=\"var(--fill-2)\" stroke=\"var(--text)\"/><path d=\"M-5 20L0 39L5 20Z\" fill=\"var(--orange-4)\"/></g>\n</svg>\n<p id=\"cap\" class=\"small muted\">1 · Liftoff — not to scale</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9950,
+      "raw" : "html(on: \"orbit\", id: \"pic\", text: \"\"\"\n<svg id=\"scene\" viewBox=\"0 0 608 330\">\n<circle cx=\"415\" cy=\"169\" r=\"100\" fill=\"var(--blue-2)\" stroke=\"var(--blue-4)\"/>\n<text x=\"415\" y=\"174\" text-anchor=\"middle\" fill=\"var(--text)\">Earth</text>\n<g id=\"track\"></g>\n<g id=\"ship\" style=\"transform:translate(315px,169px) rotate(-90deg) scale(.55)\"><path d=\"M0-20Q9-11 8 0V20H-8V0Q-9-11 0-20Z\" fill=\"var(--fill-2)\" stroke=\"var(--text)\"/><path d=\"M-5 20L0 39L5 20Z\" fill=\"var(--orange-4)\"/></g>\n</svg>\n<p id=\"cap\" class=\"small muted\">1 · Liftoff — not to scale</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10384,
+      "raw" : "add(to: \"orbit.pic:#scene\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 12045,
+      "raw" : "add(to: \"orbit.pic:#scene\", text: \"\"\"\n<g id=\"close\" stroke=\"var(--text)\"><path d=\"M90 53Q105 68 105 88V134H75V88Q75 68 90 53Z\" fill=\"var(--fill-2)\"/><path d=\"M82 130H98L101 145H79Z\" fill=\"var(--fill-3)\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 12045,
+      "raw" : "add(to: \"orbit.pic:#scene\", text: \"\"\"\n<g id=\"close\" stroke=\"var(--text)\"><path d=\"M90 53Q105 68 105 88V134H75V88Q75 68 90 53Z\" fill=\"var(--fill-2)\"/><path d=\"M82 130H98L101 145H79Z\" fill=\"var(--fill-3)\"/></g>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12119,
+      "raw" : "add(to: \"orbit.pic:#close\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 14070,
+      "raw" : "add(to: \"orbit.pic:#close\", text: \"\"\"\n<g id=\"booster\"><path d=\"M74 133H106V211H74Z\" fill=\"var(--fill-2)\"/><path d=\"M81 211H99L105 225H75Z\" fill=\"var(--fill-3)\"/><path d=\"M80 225L90 252L100 225Z\" fill=\"var(--orange-4)\" stroke=\"none\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 14078,
+      "raw" : "add(to: \"orbit.pic:#close\", text: \"\"\"\n<g id=\"booster\"><path d=\"M74 133H106V211H74Z\" fill=\"var(--fill-2)\"/><path d=\"M81 211H99L105 225H75Z\" fill=\"var(--fill-3)\"/><path d=\"M80 225L90 252L100 225Z\" fill=\"var(--orange-4)\" stroke=\"none\"/></g>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 14466,
+      "raw" : "say(\"As it climbs, it gradually tips over so more of its thrust builds sideways speed.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 14597,
+      "raw" : "add(to: \"orbit.pic:#track\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 15495,
+      "raw" : "add(to: \"orbit.pic:#track\", text: \"\"\"\n<path d=\"M315 169C273 169 270 118 300 82S371 25 415 25\" stroke=\"var(--orange-4)\" stroke-width=\"3\" fill=\"none\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 16320,
+      "raw" : "add(to: \"orbit.pic:#track\", text: \"\"\"\n<path d=\"M315 169C273 169 270 118 300 82S371 25 415 25\" stroke=\"var(--orange-4)\" stroke-width=\"3\" fill=\"none\"/>\n<text x=\"257\" y=\"196\" fill=\"var(--text)\">Liftoff</text><text x=\"225\" y=\"93\" fill=\"var(--text)\">Pitch over</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 16358,
+      "raw" : "add(to: \"orbit.pic:#track\", text: \"\"\"\n<path d=\"M315 169C273 169 270 118 300 82S371 25 415 25\" stroke=\"var(--orange-4)\" stroke-width=\"3\" fill=\"none\"/>\n<text x=\"257\" y=\"196\" fill=\"var(--text)\">Liftoff</text><text x=\"225\" y=\"93\" fill=\"var(--text)\">Pitch over</text>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 16560,
+      "raw" : "add(to: \"orbit.pic\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 17501,
+      "raw" : "add(to: \"orbit.pic\", text: \"\"\"\n<style>#ship{transform:translate(300px,82px) rotate(37deg) scale(.55)}#close{transform-origin:90px 140px;transform:rotate(24deg)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 17912,
+      "raw" : "add(to: \"orbit.pic\", text: \"\"\"\n<style>#ship{transform:translate(300px,82px) rotate(37deg) scale(.55)}#close{transform-origin:90px 140px;transform:rotate(24deg)}</style>\n<p id=\"cap\" class=\"small muted\">2 · Pitch over while climbing — not to scale</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 18166,
+      "raw" : "add(to: \"orbit.pic\", text: \"\"\"\n<style>#ship{transform:translate(300px,82px) rotate(37deg) scale(.55)}#close{transform-origin:90px 140px;transform:rotate(24deg)}</style>\n<p id=\"cap\" class=\"small muted\">2 · Pitch over while climbing — not to scale</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 18510,
+      "raw" : "say(\"On a typical two-stage rocket, the spent booster separates and the upper stage keeps accelerating.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 18807,
+      "raw" : "add(to: \"orbit.pic\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 19382,
+      "raw" : "add(to: \"orbit.pic\", text: \"\"\"\n<style>#booster{transform:translateY(38px);opacity:.45}#ship{transform:translate(391px,27px) rotate(80deg) scale(.55)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 19837,
+      "raw" : "add(to: \"orbit.pic\", text: \"\"\"\n<style>#booster{transform:translateY(38px);opacity:.45}#ship{transform:translate(391px,27px) rotate(80deg) scale(.55)}</style>\n<p id=\"cap\" class=\"small muted\">3 · Booster separates; upper stage accelerates</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 19851,
+      "raw" : "add(to: \"orbit.pic\", text: \"\"\"\n<style>#booster{transform:translateY(38px);opacity:.45}#ship{transform:translate(391px,27px) rotate(80deg) scale(.55)}</style>\n<p id=\"cap\" class=\"small muted\">3 · Booster separates; upper stage accelerates</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 20236,
+      "raw" : "add(to: \"orbit.pic:#close\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 20907,
+      "raw" : "add(to: \"orbit.pic:#close\", text: \"\"\"\n<path id=\"upperflame\" d=\"M83 145L90 168L97 145Z\" fill=\"var(--orange-4)\" stroke=\"none\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 20910,
+      "raw" : "add(to: \"orbit.pic:#close\", text: \"\"\"\n<path id=\"upperflame\" d=\"M83 145L90 168L97 145Z\" fill=\"var(--orange-4)\" stroke=\"none\"/>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 21531,
+      "raw" : "say(\"Once it’s moving sideways fast enough, the engine can shut off: gravity keeps pulling it down, but Earth curves away beneath it.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 21672,
+      "raw" : "add(to: \"orbit.pic:#track\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 22497,
+      "raw" : "add(to: \"orbit.pic:#track\", text: \"\"\"\n<circle cx=\"415\" cy=\"169\" r=\"144\" fill=\"none\" stroke=\"var(--violet-4)\" stroke-width=\"2\" stroke-dasharray=\"5 5\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 23466,
+      "raw" : "add(to: \"orbit.pic:#track\", text: \"\"\"\n<circle cx=\"415\" cy=\"169\" r=\"144\" fill=\"none\" stroke=\"var(--violet-4)\" stroke-width=\"2\" stroke-dasharray=\"5 5\"/>\n<path d=\"M488 42L505 54L486 53Z\" fill=\"var(--violet-4)\"/><text x=\"463\" y=\"307\" fill=\"var(--text)\">Orbit</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 23498,
+      "raw" : "add(to: \"orbit.pic:#track\", text: \"\"\"\n<circle cx=\"415\" cy=\"169\" r=\"144\" fill=\"none\" stroke=\"var(--violet-4)\" stroke-width=\"2\" stroke-dasharray=\"5 5\"/>\n<path d=\"M488 42L505 54L486 53Z\" fill=\"var(--violet-4)\"/><text x=\"463\" y=\"307\" fill=\"var(--text)\">Orbit</text>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 24309,
+      "raw" : "clear(at: \"orbit.pic:#upperflame\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 24310,
+      "raw" : "clear(at: \"orbit.pic:#ship\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 24325,
+      "raw" : "add(to: \"orbit.pic:#scene\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 25805,
+      "raw" : "add(to: \"orbit.pic:#scene\", text: \"\"\"\n<g transform=\"translate(415 25)\"><rect x=\"-6\" y=\"-5\" width=\"12\" height=\"10\" fill=\"var(--text)\"/><path d=\"M-18 0H-7M7 0H18\" stroke=\"var(--violet-4)\" stroke-width=\"5\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 25810,
+      "raw" : "add(to: \"orbit.pic:#scene\", text: \"\"\"\n<g transform=\"translate(415 25)\"><rect x=\"-6\" y=\"-5\" width=\"12\" height=\"10\" fill=\"var(--text)\"/><path d=\"M-18 0H-7M7 0H18\" stroke=\"var(--violet-4)\" stroke-width=\"5\"/></g>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 25838,
+      "raw" : "add(to: \"orbit.pic\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 26369,
+      "raw" : "add(to: \"orbit.pic\", text: \"\"\"\n<p id=\"cap\" class=\"small muted\">4 · In orbit: falling around Earth, not back to the ground</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 26370,
+      "raw" : "add(to: \"orbit.pic\", text: \"\"\"\n<p id=\"cap\" class=\"small muted\">4 · In orbit: falling around Earth, not back to the ground</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 26622,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5030,
+  "firstTextMS" : 4466,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 8832,
+      "inputTokens" : 10657,
+      "outputTokens" : 47,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 8832,
+      "inputTokens" : 18351,
+      "outputTokens" : 1107,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-11-27-reel-wording",
+  "task" : "w3",
+  "totalMS" : 26717,
+  "usage" : {
+    "cachedInputTokens" : 17664,
+    "inputTokens" : 29008,
+    "outputTokens" : 1154,
+    "reasoningTokens" : 0
+  }
+}
