@@ -94,14 +94,18 @@ final class NativeDuckingSession {
                 throw AudioDuckingFailure("Unexpected aggregate input topology; refusing to enable input")
             }
             // Aggregate streams are ordered sub-device first, tap last. Require that layout,
-            // then disable every physical input stream before starting any IO.
+            // then disable every physical input stream before starting any IO. The tap stream
+            // itself may still report its underlying system mix rate (e.g. 48 kHz) while the
+            // aggregate's drift compensator resamples it into the main output rate (e.g. 44.1 kHz
+            // Bluetooth A2DP); `DuckDSPProcess` enforces exact `in_frames == out_frames` per callback.
             for (index, stream) in aggregateInputs.enumerated() {
                 let format: AudioStreamBasicDescription = try property(stream, kAudioStreamPropertyVirtualFormat)
                 if index == aggregateInputs.count - 1 {
                     try validate(format)
-                    guard format.mSampleRate == rate else { throw AudioDuckingFailure("Aggregate tap/output rates differ") }
                 }
             }
+            let aggregateRate: Double = try property(aggregate, kAudioDevicePropertyNominalSampleRate)
+            guard aggregateRate == rate else { throw AudioDuckingFailure("Aggregate/output rates differ") }
             let aggregateOutputs = try streams(aggregate, scope: kAudioDevicePropertyScopeOutput)
             guard aggregateOutputs.count == 1 else { throw AudioDuckingFailure("Unexpected aggregate output topology") }
             let aggregateFormat: AudioStreamBasicDescription = try property(aggregateOutputs[0], kAudioStreamPropertyVirtualFormat)
