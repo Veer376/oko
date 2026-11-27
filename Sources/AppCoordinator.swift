@@ -494,7 +494,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         onRefreshModels: { [weak self] in self?.refreshModels() },
         onPermissionDecision: { [weak self] in self?.permissionStore.resolve($0, decision: $1) },
         onRevokePermission: { [weak self] in self?.revokePermission($0) },
-        onAddPermission: { [weak self] in self?.addPermission() },
         onManagePermissions: { [weak self] in self?.showPermissionSettings() },
         onClose: { [weak self] in self?.hideConversation() },
         onOpenPanel: { [weak self] in self?.expandConversation() },
@@ -519,10 +518,14 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var shortcutStatus: ModifierHotkeyStatus = .unavailable
     @Published private(set) var responseShortcutRegistered = false
     @Published private(set) var shortcutDiagnostics = ModifierHotkeyDiagnostics()
-    private enum RecordingGesture { case hold, manual, composer }
+    private enum RecordingGesture { case hold, manual, composer, handoff }
     @Published private var recordingGesture: RecordingGesture?
     /// Active capture, including latched/manual recording; not physical key state.
     var isRecordingHeld: Bool { recordingGesture != nil }
+    private lazy var iphoneHandoff = IPhoneHandoffServer { [weak self] imageData in
+        guard let self else { return .unavailable }
+        return await self.receiveIPhoneScreenshot(imageData)
+    }
     private lazy var responseHotkey = ResponseHotkeyMonitor { [weak self] in
         self?.onResponseShortcut()
     }
@@ -530,14 +533,20 @@ final class AppCoordinator: NSObject, ObservableObject {
         onReset: { [weak self] in self?.reset() },
         onWake: { [weak self] in self?.shortcut.start() }
     )
-    private var manualRecording: Bool { recordingGesture == .manual || recordingGesture == .composer }
+    private var manualRecording: Bool { recordingGesture == .manual || recordingGesture == .composer || recordingGesture == .handoff }
     private lazy var shortcutSounds = ShortcutSoundPlayer(
         okoSoundsEnabled: { [weak self] in self?.soundsEnabled ?? true },
         isMicrophoneOpen: { [weak self] in self?.microphoneBlocksSpeech ?? false }
     )
     private lazy var shortcut: ModifierHotkeyMonitor = ModifierHotkeyMonitor(
         onDown: { [weak self] in
-            guard let self, !self.isQuitting, !self.manualRecording else { return }
+            guard let self, !self.isQuitting else { return }
+            if self.recordingGesture == .handoff {
+                self.shortcutSounds.play(.release)
+                self.keyUp()
+                return
+            }
+            guard !self.manualRecording else { return }
             guard self.onboarding.shown && self.onboarding.step == .keys || self.permitRegularInteraction() else { return }
             self.stopSpeech()
             self.narrationPolicy.silence()
@@ -892,6 +901,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         agent.observeExecution { [weak self] event in self?.routeExecution(event) }
         agent.observeTimeline { [weak self] snapshot in self?.showTimeline(snapshot) }
         shortcut.start()
+        iphoneHandoff.start()
         _ = responseHotkey
         responseShortcutRegistered = responseHotkey.isRegistered
         refreshOverlay()
@@ -956,11 +966,53 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     func keyDown() { beginRecording(.hold) }
 
-    private func beginRecording(_ gesture: RecordingGesture) {
-        guard !isQuitting, recordingGesture == nil else { return }
+    private func receiveIPhoneScreenshot(_ imageData: Data) async -> IPhoneHandoffOutcome {
+        guard !isQuitting, permitRegularInteraction() else { return .unavailable }
+        let staged: AgentAttachment
+        do {
+            staged = try await panelComposer.contextStore.stageImage(imageData, name: "iPhone screenshot.png", createdAt: Date())
+        } catch {
+            return .invalidImage
+        }
+        guard !isQuitting else {
+            await panelComposer.contextStore.discard(staged.id)
+            return .unavailable
+        }
+        let lease = AttachmentLease(attachment: staged, store: panelComposer.contextStore)
+        if recordingGesture == .handoff {
+            if recordingContext.replaceExtraAttachments([lease]) {
+                panelPresentation.updateVoiceContext(staged)
+                sceneContextMessage = "iPhone screenshot attached"
+                shortcutSounds.play(.press)
+                refreshOverlay()
+                return .updatedExisting
+            }
+            lease.discard()
+            return .busy
+        }
+        guard recordingGesture == nil,
+              voiceDisplay.phase != .finalizing,
+              voiceSubmissionTask == nil else {
+            lease.discard()
+            return .busy
+        }
+        shortcut.resetHeldState()
+        shortcutSounds.play(.press)
+        beginRecording(.handoff, handoffAttachment: lease)
+        return recordingGesture == .handoff ? .accepted : .unavailable
+    }
+
+    private func beginRecording(_ gesture: RecordingGesture, handoffAttachment: AttachmentLease? = nil) {
+        guard !isQuitting, recordingGesture == nil else {
+            handoffAttachment?.discard()
+            return
+        }
         onboarding.refreshPrerequisites()
         let setupShortcut = onboarding.shown && onboarding.step == .keys && gesture == .hold
-        guard setupShortcut || permitRegularInteraction() else { return }
+        guard setupShortcut || permitRegularInteraction() else {
+            handoffAttachment?.discard()
+            return
+        }
         recordingGesture = gesture
         // Stop local audio at the very start of the shortcut callback: overlay
         // layout and other work must never delay audible interruption.
@@ -984,11 +1036,17 @@ final class AppCoordinator: NSObject, ObservableObject {
             onboarding.proof = nil; onboarding.note = "Listening… Release both keys to ask."
         }
         let destination: RecordingContextBinding.Destination = gesture == .composer ? .composerDraft(panelComposer.draftID) : .submit
-        let source = attachWindowContext ? sceneTracker.contextSource() : nil
-        sceneContextMessage = attachWindowContext ? "Capturing invocation context…" : "Voice context is off"
+        let shouldCaptureWindowContext = attachWindowContext && handoffAttachment == nil
+        let source = shouldCaptureWindowContext ? sceneTracker.contextSource() : nil
+        if handoffAttachment != nil {
+            sceneContextMessage = "iPhone screenshot attached"
+        } else {
+            sceneContextMessage = shouldCaptureWindowContext ? "Capturing invocation context…" : "Voice context is off"
+        }
         agent.dismiss()
         narrationPolicy.voiceInvoked(invocationID)
-        panelPresentation.setFocus(.voice(invocationID)); panelPresentation.updateVoiceScene(nil); panelPresentation.updateVoiceContext(nil)
+        panelPresentation.setFocus(.voice(invocationID)); panelPresentation.updateVoiceScene(nil)
+        panelPresentation.updateVoiceContext(handoffAttachment?.attachment)
         islandInteractionID = invocationID.uuidString
         if gesture == .composer || (island.state.presentation == .details && !settingsWindow.isVisible) { _ = panelComposer.beginVoiceAppend(invocationID) }
         // One trace spans the shortcut, microphone, transcription and agent.
@@ -1003,7 +1061,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         voice.setTrace(trace)
         voice.press()
         agent.prepare()
-        let context = attachWindowContext ? InvocationContextLease(
+        let context = shouldCaptureWindowContext ? InvocationContextLease(
             source: source,
             store: panelComposer.contextStore,
             capturer: NativeWindowContext(displayCapture: NativeDisplayCapture())
@@ -1020,9 +1078,15 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID else { return }
             displaySnapshots.replace(snapshot, invocation: invocationID)
         } : nil
+        let extraAttachments = [handoffAttachment].compactMap { $0 }
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
-            recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace, destination: destination)
-        } else { context?.discard() }
+            recordingContext.bind(id, invocationID: invocationID, context: context,
+                                  extraAttachments: extraAttachments, trace: trace, destination: destination)
+        } else {
+            context?.discard()
+            extraAttachments.forEach { $0.discard() }
+            recordingGesture = nil
+        }
     }
 
     func keyUp() {
@@ -1185,12 +1249,13 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private func acceptVoiceTranscript(_ text: String, request: RecordingContextBinding.Request) {
+        let extraAttachments = request.extraAttachments
         onboarding.refreshPrerequisites()
         guard onboarding.isReady || (onboarding.shown && onboarding.step == .keys && onboarding.questionID == request.invocationID) else {
-            request.context?.discard(); panelComposer.cancelVoiceAppend(request.invocationID); return
+            request.context?.discard(); extraAttachments.forEach { $0.discard() }; panelComposer.cancelVoiceAppend(request.invocationID); return
         }
         voiceSubmissionTask = Task { [weak self] in
-            guard let self else { request.context?.discard(); return }
+            guard let self else { request.context?.discard(); extraAttachments.forEach { $0.discard() }; return }
             let attachment = await request.context?.take()
             let id = request.invocationID
             defer {
@@ -1201,14 +1266,17 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard !Task.isCancelled, !isQuitting, narrationPolicy.latestVoice == id,
                   (onboarding.isReady || (onboarding.shown && onboarding.step == .keys && onboarding.questionID == id)),
                   !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                attachment?.discard(); panelComposer.cancelVoiceAppend(id)
+                attachment?.discard(); extraAttachments.forEach { $0.discard() }; panelComposer.cancelVoiceAppend(id)
                 return
             }
             var transferred = false
             defer {
-                if !transferred, let attachment {
-                    if Task.isCancelled || narrationPolicy.latestVoice != id ||
-                       !panelComposer.recoverVoiceContext(attachment, invocationID: id) { attachment.discard() }
+                if !transferred {
+                    extraAttachments.forEach { $0.discard() }
+                    if let attachment {
+                        if Task.isCancelled || narrationPolicy.latestVoice != id ||
+                           !panelComposer.recoverVoiceContext(attachment, invocationID: id) { attachment.discard() }
+                    }
                 }
             }
             if case .composerDraft(let draftID) = request.destination {
@@ -1220,6 +1288,7 @@ final class AppCoordinator: NSObject, ObservableObject {
                 }
                 return
             }
+            let combinedAttachments = extraAttachments + [attachment].compactMap { $0 }
             if panelComposer.voiceAppend?.invocationID == id {
                 let draftPreview = panelComposer.context, additional = panelComposer.additionalContext
                 _ = await panelComposer.finishVoiceAppend(id, text: text) { submission in
@@ -1229,13 +1298,13 @@ final class AppCoordinator: NSObject, ObservableObject {
                     }
                     self.stage.allowCanvasRemoteMediaURLs(from: submission.text)
                     if let submitted = self.agent.submit(submission.text, trace: request.trace, scene: submission.scene,
-                        attachments: submission.attachments + [attachment].compactMap { $0 }, preview: draftPreview, skills: submission.skills,
+                        attachments: submission.attachments + combinedAttachments, preview: draftPreview, skills: submission.skills,
                         additionalScenes: submission.additionalScenes, additionalPreviews: additional, origin: .voice(id), controlPolicy: self.nextControlPolicy) {
                         transferred = true; self.panelPresentation.setFocus(.submission(submitted))
                     }
                 }
             } else if let submitted = agent.submit(text, trace: request.trace,
-                attachments: [attachment].compactMap { $0 }, origin: .voice(id), controlPolicy: nextControlPolicy) {
+                attachments: combinedAttachments, origin: .voice(id), controlPolicy: nextControlPolicy) {
                 transferred = true; panelPresentation.setFocus(.submission(submitted))
             }
         }
@@ -1333,6 +1402,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     func quit() {
         diagnosticHeartbeat?.cancel()
         isQuitting = true
+        iphoneHandoff.stop()
         modelCatalogTask?.cancel(); voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
         cancelSetupStep(); onboarding.hide(); account.shutdown()
         setupObservers.forEach { NotificationCenter.default.removeObserver($0) }; setupObservers.removeAll()
@@ -1409,36 +1479,6 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     func revokePermission(_ id: UUID) { permissionStore.revoke(grantID: id) }
-
-    func addPermission() {
-        let conversation = agent.conversationID
-        let chooser = NSOpenPanel()
-        chooser.title = "Grant command access"
-        chooser.prompt = "Grant access"
-        chooser.canChooseFiles = true; chooser.canChooseDirectories = true
-        chooser.allowsMultipleSelection = false
-        let access = NSPopUpButton(frame: .init(x: 0, y: 0, width: 160, height: 26))
-        access.addItems(withTitles: ["Read", "Read and edit"])
-        let scope = NSPopUpButton(frame: .init(x: 172, y: 0, width: 150, height: 26))
-        scope.addItems(withTitles: ["This chat", "Always"])
-        let controls = NSView(frame: .init(x: 0, y: 0, width: 322, height: 32))
-        controls.addSubview(access); controls.addSubview(scope); chooser.accessoryView = controls
-        chooser.begin { [weak self] result in
-            guard result == .OK, let url = chooser.url else { return }
-            MainActor.assumeIsolated {
-                guard let self, !self.isQuitting else { return }
-                do {
-                    try self.permissionStore.addFile(url, access: access.indexOfSelectedItem == 0 ? .read : .write,
-                        conversationID: conversation, decision: scope.indexOfSelectedItem == 0 ? .thisChat : .always)
-                } catch {
-                    let alert = NSAlert()
-                    alert.messageText = "Access could not be granted"
-                    alert.informativeText = error.localizedDescription
-                    alert.runModal()
-                }
-            }
-        }
-    }
 
     private func makePanelScene(target: Result<SceneTarget, SceneCaptureFailure>? = nil,
                                 explicit: Bool = false) -> SceneCaptureLease {

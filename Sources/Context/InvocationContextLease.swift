@@ -108,17 +108,33 @@ final class RecordingContextBinding {
         let recordingID: UUID
         let invocationID: UUID
         let context: InvocationContextLease?
+        var extraAttachments: [AttachmentLease]
         let trace: InteractionTraceSession?
         let destination: Destination
     }
     private var request: Request?
-    func bind(_ recordingID: UUID, invocationID: UUID, context: InvocationContextLease?, trace: InteractionTraceSession?, destination: Destination = .submit) {
-        cancel(); request = .init(recordingID: recordingID, invocationID: invocationID, context: context, trace: trace, destination: destination)
+    func bind(_ recordingID: UUID, invocationID: UUID, context: InvocationContextLease?,
+              extraAttachments: [AttachmentLease] = [], trace: InteractionTraceSession?,
+              destination: Destination = .submit) {
+        cancel()
+        request = .init(recordingID: recordingID, invocationID: invocationID, context: context,
+                        extraAttachments: extraAttachments, trace: trace, destination: destination)
+    }
+    func replaceExtraAttachments(_ attachments: [AttachmentLease]) -> Bool {
+        guard var current = request else { return false }
+        current.extraAttachments.forEach { $0.discard() }
+        current.extraAttachments = attachments
+        request = current
+        return true
     }
     func take(_ recordingID: UUID) -> Request? {
         guard request?.recordingID == recordingID else { return nil }
         defer { request = nil }
         return request
     }
-    func cancel() { request?.context?.discard(); request = nil }
+    func cancel() {
+        request?.context?.discard()
+        request?.extraAttachments.forEach { $0.discard() }
+        request = nil
+    }
 }

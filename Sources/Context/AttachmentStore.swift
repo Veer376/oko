@@ -18,12 +18,16 @@ enum AttachmentFailure: Error, LocalizedError, Sendable, Equatable {
 protocol AttachmentStoring: Sendable {
     func stageFile(_ source: URL, createdAt: Date) async throws -> AgentAttachment
     func stageImage(_ data: Data, createdAt: Date) async throws -> AgentAttachment
+    func stageImage(_ data: Data, name: String, createdAt: Date) async throws -> AgentAttachment
     func stageContext(_ source: WindowContextSource?, invokedAt: Date, capturer: any WindowContextCapturing) async throws -> AgentAttachment
     func discard(_ id: UUID) async
     func release(_ id: UUID) async
 }
 
 extension AttachmentStoring {
+    func stageImage(_ data: Data, name: String, createdAt: Date) async throws -> AgentAttachment {
+        try await stageImage(data, createdAt: createdAt)
+    }
     func stageContext(_ source: WindowContextSource?, invokedAt: Date, capturer: any WindowContextCapturing) async throws -> AgentAttachment {
         throw AttachmentFailure.unavailable
     }
@@ -63,10 +67,14 @@ actor AttachmentStore: AttachmentStoring {
     }
 
     func stageImage(_ data: Data, createdAt: Date = Date()) throws -> AgentAttachment {
+        try stageImage(data, name: "Pasted image.png", createdAt: createdAt)
+    }
+
+    func stageImage(_ data: Data, name: String, createdAt: Date = Date()) throws -> AgentAttachment {
         try Task.checkCancellation()
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = orientedImage(source) else { throw AttachmentFailure.invalidImage }
-        return try saveImage(image, name: "Pasted image.png", createdAt: createdAt)
+        return try saveImage(image, name: name, createdAt: createdAt)
     }
 
     func stageContext(_ source: WindowContextSource?, invokedAt: Date, capturer: any WindowContextCapturing) async throws -> AgentAttachment {

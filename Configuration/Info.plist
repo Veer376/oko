@@ -8,5 +8,11 @@
     <string>$(APP_DISPLAY_NAME) uses the microphone when you start dictation or test your voice during setup.</string>
     <key>NSAudioCaptureUsageDescription</key>
     <string>$(APP_DISPLAY_NAME) temporarily lowers other apps' audio while you record or hear a response. Audio is processed in memory only and is never saved or uploaded.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>$(APP_DISPLAY_NAME) listens on your local Wi-Fi network so your iPhone Shortcut can send a screenshot directly to $(APP_DISPLAY_NAME) and start listening.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_oko-handoff._tcp</string>
+    </array>
 </dict>
 </plist>
