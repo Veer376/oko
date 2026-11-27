@@ -72,7 +72,10 @@ final class NativeDuckingSession {
             try check(AudioHardwareCreateProcessTap(desc, &tap), "Create process tap (system-audio permission required)")
             let tapFormat: AudioStreamBasicDescription = try property(tap, kAudioTapPropertyFormat)
             try validate(tapFormat)
-            guard tapFormat.mSampleRate == rate else { throw AudioDuckingFailure("Tap/output rates differ; no implicit clock conversion") }
+            // Do not reject a pre-aggregate tap/output rate difference (e.g., 48 kHz system
+            // tap vs 44.1 kHz Bluetooth A2DP output): the private aggregate below sets the
+            // output device as main clock and enables `kAudioSubTapDriftCompensationKey`,
+            // and the post-creation checks verify both aggregate streams match `rate`.
             let tapUID = try stringProperty(tap, kAudioTapPropertyUID)
             let config: [String: Any] = [
                 kAudioAggregateDeviceNameKey: "Other-audio output",
