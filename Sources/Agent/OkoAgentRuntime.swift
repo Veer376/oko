@@ -318,7 +318,7 @@ final class OkoAgentRuntime: AgentRunning {
                                     content?(.activity("cua_repl_js"))
                                     activity?(ComputerUseTools.title(item["arguments"], reset: call.name.hasSuffix("reset")))
                                 }
-                            pending.append(result.response)
+                            pending.append(computerUse: result.response, hasImages: result.hasImages)
                             if let row = AgentTimelineProjection.item(result.item, turnID: turn) { timeline.append(row) }
                             content?(.item(turnID: turn, value: result.item, completed: true))
                             if !result.cleanupConfirmed { cleanupFailure = "Computer-use cleanup could not be confirmed. Restart Oko before running another request." }

@@ -146,7 +146,7 @@ final class ComputerUseOperations {
                          selector: ComputerUseSelector? = nil, admission: NativeDriverAdmission) async throws -> ComputerUseObservation {
         binding.observation = nil
         var args: [String: NativeDriverValue] = ["pid": .integer(Int(binding.target.processID)), "window_id": .integer(Int(binding.target.windowID)),
-            "include_screenshot": .bool(screenshot), "tree_format": .string("both"), "max_dimension": .integer(1600), "max_elements": .integer(1000)]
+            "include_screenshot": .bool(screenshot), "tree_format": .string("both"), "max_dimension": .integer(1280), "max_elements": .integer(1000)]
         if let name = selector?.name { args["query"] = .string(name) }
         let result = try await driver.call("get_window_state", arguments: args, session: session, admission: admission)
         try Task.checkCancellation()

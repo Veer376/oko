@@ -4,6 +4,7 @@ struct HarnessComputerUseOutput {
     let response: JSONValue
     let item: JSONValue
     let cleanupConfirmed: Bool
+    let hasImages: Bool
 }
 
 /// Responses function output supports text and image blocks. Keep the actual
@@ -25,10 +26,12 @@ enum HarnessComputerUse {
         } else {
             result = .init(failure: .init(.unavailable, message: "Computer use or its arguments are unavailable. Nothing was dispatched."))
         }
+        let hasImages = result.outputs.contains { if case .image = $0 { return true }; return false }
         let blocks = (try? ComputerUseTools.content(result, responses: true)) ?? .array([])
         return .init(response: .object(["type": .string("function_call_output"), "call_id": .string(call.id), "output": blocks]),
                      item: item(call, arguments: arguments ?? .null, result: result),
-                     cleanupConfirmed: result.failure?.reason != .cleanupUnconfirmed)
+                     cleanupConfirmed: result.failure?.reason != .cleanupUnconfirmed,
+                     hasImages: hasImages)
     }
 
     private static func item(_ call: HarnessFunctionCall, arguments: JSONValue, result: ScriptCellResult?) -> JSONValue {

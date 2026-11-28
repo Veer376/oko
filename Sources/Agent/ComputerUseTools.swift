@@ -58,13 +58,22 @@ enum ComputerUseTools {
             switch $0 {
             case .text(let value): return text(value)
             case .image(let image):
+                let encoded = responses ? modelImage(image) : image
                 return .object(["type": .string(responses ? "input_image" : "inputImage"),
-                    responses ? "image_url" : "imageUrl": .string("data:\(image.mimeType);base64,\(image.data)")])
+                    responses ? "image_url" : "imageUrl": .string("data:\(encoded.mimeType);base64,\(encoded.data)")])
             }
         }
         var summary = result; summary.outputs = []
         items.append(text(String(decoding: try JSONEncoder().encode(summary), as: UTF8.self)))
         return .array(items)
+    }
+    /// Compress driver PNGs to JPEG at the exact pixel dimensions the driver bound to `capture_id`.
+    private static func modelImage(_ image: ScriptImage) -> ScriptImage {
+        guard image.mimeType == "image/png",
+              let raw = Data(base64Encoded: image.data),
+              let jpeg = try? HarnessScreenshot.encode(raw, maxPixelSize: nil),
+              jpeg.width == image.width, jpeg.height == image.height else { return image }
+        return .init(data: jpeg.bytes.base64EncodedString(), width: jpeg.width, height: jpeg.height, mimeType: "image/jpeg")
     }
     static func title(_ arguments: JSONValue, reset: Bool) -> String {
         let title = arguments["title"].string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

@@ -91,13 +91,13 @@ final class ComputerUseModelTests: XCTestCase {
         XCTAssertEqual(done.text, "Done"); XCTAssertEqual(f.sessions.count, 1)
         XCTAssertNil(f.sessions[0].session.helperProcessIdentifier)
         let tools = posted[0]["tools"].array
-        XCTAssertEqual(tools.compactMap { $0["name"].string }, ["exec_command", "cua_repl_js", "cua_repl_js_reset"])
+        XCTAssertEqual(tools.compactMap { $0["name"].string }, ["exec_command", "view_image", "cua_repl_js", "cua_repl_js_reset"])
         XCTAssertTrue(tools.first { $0["name"].string == "cua_repl_js" }?["description"].string?.contains("## Targets and actions") == true)
         XCTAssertFalse(posted[0]["instructions"].string?.contains("computer-use tools are unavailable") == true)
         let outputs = posted.last!["input"].array.filter { $0["type"].string == "function_call_output" }
         XCTAssertEqual(outputs.map { $0["call_id"].string }, ["look", "read", "reset", "fresh"])
         XCTAssertEqual(outputs[0]["output"].array.first?["type"].string, "input_image")
-        XCTAssertTrue(outputs[0]["output"].array.first?["image_url"].string?.hasPrefix("data:image/png;base64,") == true)
+        XCTAssertTrue(outputs[0]["output"].array.first?["image_url"].string?.hasPrefix("data:image/jpeg;base64,") == true)
         XCTAssertEqual(try summary(outputs[1]).value, .number(5))
         XCTAssertEqual(try summary(outputs[3]).value, .bool(true))
         let rows = try await runtime.readHistory(threadID: done.threadID)
@@ -259,8 +259,35 @@ final class ComputerUseModelTests: XCTestCase {
         let outputs = posted.last!["input"].array.filter { $0["type"].string == "function_call_output" }
         XCTAssertEqual(outputs.count, 1)
         XCTAssertEqual(try summary(outputs[0]).actions.last?.effect, .partial)
-        XCTAssertEqual(outputs[0]["output"].array.first?["type"], .string("input_image"))
+        XCTAssertEqual(outputs[0]["output"].array.first?["type"], .string("input_text"))
+        XCTAssertTrue(outputs[0]["output"].array.first?["text"].string?.contains("omitted") == true)
         XCTAssertEqual(f.sessions.flatMap(\.calls).filter { $0 == "click" }.count, 1)
+        await runtime.shutdown()
+    }
+
+    func testComputerUseScreenshotsPruneWithinTurnAndAcrossTurnsWhileKeepingReceipts() async throws {
+        let f = try ComputerUseModelFixture(self)
+        let runtime = harness(f, [
+            HarnessCommandFrames.response([cell("look1", "show(await cua.screenshot()); return 'first';")]),
+            HarnessCommandFrames.response([cell("look2", "show(await cua.screenshot()); return 'second';")]),
+            HarnessCommandFrames.response(answer: "Done turn 1"),
+            HarnessCommandFrames.response(answer: "Done turn 2")
+        ])
+        _ = try await run(runtime, "Turn 1")
+        let turn1FinalOutputs = posted[2]["input"].array.filter { $0["type"].string == "function_call_output" }
+        XCTAssertEqual(turn1FinalOutputs.count, 2)
+        XCTAssertEqual(turn1FinalOutputs[0]["output"].array.first?["type"], .string("input_text"))
+        XCTAssertEqual(try summary(turn1FinalOutputs[0]).value, .string("first"))
+        XCTAssertEqual(turn1FinalOutputs[1]["output"].array.first?["type"], .string("input_image"))
+        XCTAssertTrue(turn1FinalOutputs[1]["output"].array.first?["image_url"].string?.hasPrefix("data:image/jpeg;base64,") == true)
+        XCTAssertEqual(try summary(turn1FinalOutputs[1]).value, .string("second"))
+
+        _ = try await run(runtime, "Turn 2")
+        let turn2Outputs = posted[3]["input"].array.filter { $0["type"].string == "function_call_output" }
+        XCTAssertEqual(turn2Outputs.count, 2)
+        XCTAssertTrue(turn2Outputs.allSatisfy { $0["output"].array.first?["type"] == .string("input_text") })
+        XCTAssertEqual(try summary(turn2Outputs[0]).value, .string("first"))
+        XCTAssertEqual(try summary(turn2Outputs[1]).value, .string("second"))
         await runtime.shutdown()
     }
 

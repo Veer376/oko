@@ -15,6 +15,7 @@ struct HarnessHistory {
     private(set) var stored: [JSONValue] = []
     private var capturedParts: [Int: [Int: String]] = [:]
     private var viewedImages: [Int: String] = [:]
+    private var computerUseImages: Set<Int> = []
     private var reasoningProviders: [Int: String] = [:]
     private var latestUser: Int?
 
@@ -39,6 +40,13 @@ struct HarnessHistory {
         stored.append(output)
     }
 
+    /// A computer-use tool output. Only the latest screenshot output in the active turn carries pixels;
+    /// superseded screenshots within the turn and all screenshots from earlier turns become compact notes.
+    mutating func append(computerUse output: JSONValue, hasImages: Bool) {
+        if hasImages { computerUseImages.insert(stored.count) }
+        stored.append(output)
+    }
+
     mutating func append(contentsOf items: [JSONValue], provider: String? = nil) {
         for item in items { append(item, provider: provider) }
     }
@@ -46,6 +54,9 @@ struct HarnessHistory {
     var requestItems: [JSONValue] { requestItems(forProvider: nil) }
 
     func requestItems(forProvider targetProvider: String? = nil) -> [JSONValue] {
+        let latestCurrentTurnComputerUseImage = computerUseImages
+            .filter { index in latestUser.map { index > $0 } ?? true }
+            .max()
         var result: [JSONValue] = []
         result.reserveCapacity(stored.count)
         for (index, item) in stored.enumerated() {
@@ -62,6 +73,17 @@ struct HarnessHistory {
                 result.append(.object(message))
             } else if earlierTurn, let path = viewedImages[index], case .object(var output) = item {
                 output["output"] = .string(HarnessImageTool.note("Image", path: path))
+                result.append(.object(output))
+            } else if computerUseImages.contains(index),
+                      earlierTurn || index != latestCurrentTurnComputerUseImage,
+                      case .object(var output) = item {
+                let note = earlierTurn
+                    ? "[Earlier computer-use screenshot omitted. Take a fresh look if you need to see the screen again.]"
+                    : "[Superseded computer-use screenshot omitted. Take a fresh look if needed.]"
+                output["output"] = .array(item["output"].array.map { part in
+                    guard part["type"].string == "input_image" else { return part }
+                    return .object(["type": .string("input_text"), "text": .string(note)])
+                })
                 result.append(.object(output))
             } else {
                 result.append(item)

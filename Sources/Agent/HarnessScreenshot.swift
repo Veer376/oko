@@ -12,18 +12,19 @@ enum HarnessScreenshot {
     /// What the app sends. Measured 28 Nov 2026: 0.6 is about a quarter smaller (docs/oko-harness/REQUEST_PLAN.md).
     static let quality = 0.8
 
-    static func encode(_ png: Data, quality: Double = quality) throws -> Encoded {
+    static func encode(_ png: Data, maxPixelSize: Int? = 1280, quality: Double = quality) throws -> Encoded {
         try Task.checkCancellation()
         guard let source = CGImageSourceCreateWithData(png as CFData, nil),
               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let width = properties[kCGImagePropertyPixelWidth] as? Int,
-              let height = properties[kCGImagePropertyPixelHeight] as? Int, width > 0, height > 0,
-              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-                kCGImageSourceCreateThumbnailFromImageAlways: true,
-                kCGImageSourceCreateThumbnailWithTransform: true,
-                kCGImageSourceThumbnailMaxPixelSize: min(1280, max(width, height)),
-                kCGImageSourceShouldCacheImmediately: true
-              ] as CFDictionary) else { throw unreadable }
+              let height = properties[kCGImagePropertyPixelHeight] as? Int, width > 0, height > 0 else { throw unreadable }
+        let targetMax = maxPixelSize.map { min($0, max(width, height)) } ?? max(width, height)
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: targetMax,
+            kCGImageSourceShouldCacheImmediately: true
+        ] as CFDictionary) else { throw unreadable }
         try Task.checkCancellation()
         let output = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(output, "public.jpeg" as CFString, 1, nil) else { throw unreadable }
