@@ -54,6 +54,23 @@ struct IPhoneHandoffConfig: Codable, Sendable, Equatable {
         return trimmed + ".local"
     }
 
+    static func regenerate(
+        url: URL = defaultURL,
+        port: UInt16 = defaultPort,
+        hostName: String = ProcessInfo.processInfo.hostName
+    ) -> IPhoneHandoffConfig {
+        let normalizedHost = normalizeBonjourHost(hostName)
+        let config = IPhoneHandoffConfig(
+            port: port,
+            bonjourHost: normalizedHost,
+            endpoint: "http://\(normalizedHost):\(port)/handoff/screenshot",
+            healthEndpoint: "http://\(normalizedHost):\(port)/handoff/health",
+            token: generateToken()
+        )
+        persist(config, to: url)
+        return config
+    }
+
     static func generateToken(byteCount: Int = 32) -> String {
         var bytes = [UInt8](repeating: 0, count: byteCount)
         let status = SecRandomCopyBytes(kSecRandomDefault, byteCount, &bytes)
@@ -92,6 +109,16 @@ enum IPhoneHandoffHTTP {
                 return String(withoutQuery.dropLast())
             }
             return withoutQuery
+        }
+
+        var queryItems: [String: String] {
+            guard let components = URLComponents(string: "http://localhost" + path),
+                  let items = components.queryItems else { return [:] }
+            var result: [String: String] = [:]
+            for item in items {
+                result[item.name] = item.value ?? ""
+            }
+            return result
         }
 
         var contentLength: Int? {
@@ -365,13 +392,20 @@ enum IPhoneHandoffOutcome: Sendable, Equatable {
     case unavailable
 }
 
-/// Local LAN HTTP listener that receives iPhone screenshots and triggers Oko voice listening.
+/// Local LAN HTTP listener that receives iPhone screenshots and serves signed shortcut downloads.
 final class IPhoneHandoffServer: @unchecked Sendable {
     typealias ScreenshotHandler = @Sendable (Data) async -> IPhoneHandoffOutcome
+    typealias ShortcutDownloadHandler = @Sendable (String, String) async throws -> Data
+    typealias ListeningStateHandler = @Sendable (Bool) -> Void
 
-    let config: IPhoneHandoffConfig
+    private let configLock = NSLock()
+    private var _config: IPhoneHandoffConfig
+    var config: IPhoneHandoffConfig { configLock.withLock { _config } }
+
     private let queue = DispatchQueue(label: "dev.macvoicecompanion.iphone-handoff", qos: .userInitiated)
     private let onScreenshot: ScreenshotHandler
+    private let onShortcutDownload: ShortcutDownloadHandler?
+    private let onListeningStateChanged: ListeningStateHandler?
     private var listener: NWListener?
     private var activeSessions: [ObjectIdentifier: ConnectionSession] = [:]
     private var isStopped = true
@@ -379,10 +413,18 @@ final class IPhoneHandoffServer: @unchecked Sendable {
 
     init(
         config: IPhoneHandoffConfig = .loadOrCreate(),
+        onListeningStateChanged: ListeningStateHandler? = nil,
+        onShortcutDownload: ShortcutDownloadHandler? = nil,
         onScreenshot: @escaping ScreenshotHandler
     ) {
-        self.config = config
+        self._config = config
+        self.onListeningStateChanged = onListeningStateChanged
+        self.onShortcutDownload = onShortcutDownload
         self.onScreenshot = onScreenshot
+    }
+
+    func updateConfig(_ next: IPhoneHandoffConfig) {
+        configLock.withLock { _config = next }
     }
 
     func start() {
@@ -406,6 +448,7 @@ final class IPhoneHandoffServer: @unchecked Sendable {
             let sessions = Array(self.activeSessions.values)
             self.activeSessions.removeAll()
             sessions.forEach { $0.forceClose() }
+            self.onListeningStateChanged?(false)
         }
     }
 
@@ -430,18 +473,22 @@ final class IPhoneHandoffServer: @unchecked Sendable {
                 guard let self else { return }
                 switch state {
                 case .ready:
+                    self.onListeningStateChanged?(true)
                     DiagnosticStore.shared.emit(
                         "iphoneHandoffListening",
                         subsystem: .app,
                         details: .init(outcome: .started, code: Int(self.config.port))
                     )
                 case .failed:
+                    self.onListeningStateChanged?(false)
                     DiagnosticStore.shared.emit(
                         "iphoneHandoffListenerFailed",
                         subsystem: .app,
                         details: .init(outcome: .failed, code: Int(self.config.port))
                     )
                     self.scheduleRestartLocked()
+                case .cancelled:
+                    self.onListeningStateChanged?(false)
                 default:
                     break
                 }
@@ -451,11 +498,14 @@ final class IPhoneHandoffServer: @unchecked Sendable {
                     connection.cancel()
                     return
                 }
+                let activeConfig = self.config
                 let session = ConnectionSession(
                     connection: connection,
                     queue: self.queue,
-                    expectedToken: self.config.token,
-                    port: self.config.port,
+                    expectedToken: activeConfig.token,
+                    defaultEndpoint: activeConfig.endpoint,
+                    port: activeConfig.port,
+                    onShortcutDownload: self.onShortcutDownload,
                     onScreenshot: self.onScreenshot
                 )
                 let id = ObjectIdentifier(session)
@@ -492,7 +542,9 @@ private final class ConnectionSession: @unchecked Sendable {
     private let connection: NWConnection
     private let queue: DispatchQueue
     private let expectedToken: String
+    private let defaultEndpoint: String
     private let port: UInt16
+    private let onShortcutDownload: IPhoneHandoffServer.ShortcutDownloadHandler?
     private let onScreenshot: IPhoneHandoffServer.ScreenshotHandler
 
     private var buffer = Data()
@@ -506,13 +558,17 @@ private final class ConnectionSession: @unchecked Sendable {
         connection: NWConnection,
         queue: DispatchQueue,
         expectedToken: String,
+        defaultEndpoint: String,
         port: UInt16,
+        onShortcutDownload: IPhoneHandoffServer.ShortcutDownloadHandler?,
         onScreenshot: @escaping IPhoneHandoffServer.ScreenshotHandler
     ) {
         self.connection = connection
         self.queue = queue
         self.expectedToken = expectedToken
+        self.defaultEndpoint = defaultEndpoint
         self.port = port
+        self.onShortcutDownload = onShortcutDownload
         self.onScreenshot = onScreenshot
     }
 
@@ -590,6 +646,11 @@ private final class ConnectionSession: @unchecked Sendable {
             return
         }
 
+        if head.normalizedPath == "/handoff/shortcut" {
+            handleShortcutDownload(head: head)
+            return
+        }
+
         let bodySlice = buffer.subdata(in: head.bodyStartOffset..<buffer.count)
 
         if head.isChunked {
@@ -649,6 +710,24 @@ private final class ConnectionSession: @unchecked Sendable {
             return false
         }
 
+        if path == "/handoff/shortcut" {
+            guard head.method == "GET" else {
+                sendAndClose(
+                    status: 405,
+                    reason: "Method Not Allowed",
+                    body: ["ok": false, "error": "method_not_allowed"],
+                    extraHeaders: ["Allow": "GET"]
+                )
+                return false
+            }
+            let provided = head.authToken ?? head.queryItems["token"]
+            guard let provided, IPhoneHandoffHTTP.constantTimeEquals(provided, expectedToken) else {
+                sendAndClose(status: 401, reason: "Unauthorized", body: ["ok": false, "error": "unauthorized"])
+                return false
+            }
+            return true
+        }
+
         guard path == "/handoff/screenshot" else {
             sendAndClose(status: 404, reason: "Not Found", body: ["ok": false, "error": "not_found"])
             return false
@@ -687,6 +766,54 @@ private final class ConnectionSession: @unchecked Sendable {
         }
 
         return true
+    }
+
+    private func handleShortcutDownload(head: IPhoneHandoffHTTP.RequestHead) {
+        guard let downloader = onShortcutDownload else {
+            sendAndClose(status: 503, reason: "Service Unavailable", body: ["ok": false, "error": "shortcut_export_unavailable"])
+            return
+        }
+        finished = true
+        timeoutWork?.cancel()
+        timeoutWork = nil
+
+        let requestedEndpoint = head.queryItems["endpoint"]?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let targetEndpoint: String
+        if let requestedEndpoint, requestedEndpoint.hasPrefix("http://") || requestedEndpoint.hasPrefix("https://") {
+            targetEndpoint = requestedEndpoint
+        } else if let hostHeader = head.headers["host"]?.trimmingCharacters(in: .whitespacesAndNewlines), !hostHeader.isEmpty {
+            targetEndpoint = "http://\(hostHeader)/handoff/screenshot"
+        } else {
+            targetEndpoint = defaultEndpoint
+        }
+        let token = expectedToken
+
+        Task { [weak self] in
+            do {
+                let shortcutData = try await downloader(targetEndpoint, token)
+                guard let self else { return }
+                self.queue.async {
+                    let headers = [
+                        "HTTP/1.1 200 OK",
+                        "Content-Type: application/octet-stream",
+                        "Content-Disposition: attachment; filename=\"Ask Oko.shortcut\"",
+                        "Content-Length: \(shortcutData.count)",
+                        "Cache-Control: no-store",
+                        "Connection: close"
+                    ].joined(separator: "\r\n") + "\r\n\r\n"
+                    var packet = Data(headers.utf8)
+                    packet.append(shortcutData)
+                    self.connection.send(content: packet, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { [weak self] _ in
+                        self?.cleanup()
+                    })
+                }
+            } catch {
+                guard let self else { return }
+                self.queue.async {
+                    self.sendResponseAndClose(status: 500, reason: "Internal Server Error", body: ["ok": false, "error": "shortcut_signing_failed"])
+                }
+            }
+        }
     }
 
     private func handleCompletedBody(_ rawBody: Data, head: IPhoneHandoffHTTP.RequestHead) {

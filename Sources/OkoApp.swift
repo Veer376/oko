@@ -8,6 +8,7 @@ struct OkoApp: App {
         MenuBarExtra(AppBrand.displayName, image: "MenuBarEyes") {
             if coordinator.setupReady {
                 Button("Open conversation", systemImage: "text.bubble") { coordinator.showConversation() }
+                Button("iPhone Shortcut…", systemImage: "iphone.and.arrow.forward") { coordinator.showIPhoneHandoff() }
                 Button("Settings…", systemImage: "gearshape") { coordinator.showSettings() }.keyboardShortcut(",")
                 Divider()
                 Button(coordinator.isRecordingHeld ? "Finish recording" : "Start recording", systemImage: coordinator.isRecordingHeld ? "stop.circle" : "mic") { coordinator.toggleManualRecording() }

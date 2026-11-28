@@ -226,6 +226,7 @@
 		B225BA65FF8AF9C95F122D71 /* ModelStreamParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE0F197BCE4E2B117B5E1E4 /* ModelStreamParserTests.swift */; };
 		B2DFF65FF6E2967AD26681DA /* OpenTargetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 667F6EFF08B7AD319E3ECB66 /* OpenTargetTests.swift */; };
 		B3079ABFED549E01AE87F546 /* OkoScriptHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20ED802D65890BB894C76208 /* OkoScriptHost.swift */; };
+		B44421DD66EF0A4A78AD4407 /* IPhoneHandoffWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94B99F8360BFA6A1F513C320 /* IPhoneHandoffWindowController.swift */; };
 		B4735F4C9ED7C87C5187A8E2 /* VoiceCaptureLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C874C8B424635BCAC608926F /* VoiceCaptureLifecycle.swift */; };
 		B5BB08A5502A8F213428C0E7 /* IconButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02DA843FF739B0836D4FF7A8 /* IconButtonStyle.swift */; };
 		B6CF3186335EB1A4F3F9CFB0 /* HarnessTurnEvidence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 481CE033BC65B2E976883500 /* HarnessTurnEvidence.swift */; };
@@ -276,6 +277,7 @@
 		DF283B85D9CF0FEA1D5053B4 /* InvocationContextLease.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81DEAB5C0F5B1E59B481D2DF /* InvocationContextLease.swift */; };
 		E0294061A89EF979F7E1B1D1 /* Opener.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF454F706F696F4043F08F1 /* Opener.swift */; };
 		E038959FFC56BB73AE0DDB6B /* model-recorded-text.sse in Resources */ = {isa = PBXBuildFile; fileRef = 41B6AA6BBCF63191E2F1ABAC /* model-recorded-text.sse */; };
+		E180D32BD0358438E049B01B /* IPhoneShortcutExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06717966D4F6D973E0A7D142 /* IPhoneShortcutExporter.swift */; };
 		E207D0F2851A0CFE90BAD389 /* ClipboardContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5F23A1C62F04669D643860 /* ClipboardContent.swift */; };
 		E3E00BDC771A82AB37149CF8 /* InteractionRequestCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06F2F22AE1FBBB8B2D73EAB3 /* InteractionRequestCard.swift */; };
 		E5E3C944578562A60693AFA7 /* CanvasProofSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6F00D9231250052173447C8 /* CanvasProofSupport.swift */; };
@@ -295,6 +297,7 @@
 		F08F5DC2FACCC605541E6E72 /* OkoActionPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E69176A56E38E870C1082D5 /* OkoActionPresentation.swift */; };
 		F08F75FC96BB6829DFD2582E /* KeyComboParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C4E50E02CED6A490F0B4576 /* KeyComboParser.swift */; };
 		F1F11EB6974440798E28B256 /* IPhoneHandoffServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0063FD2BDDB2F369F29BC10 /* IPhoneHandoffServer.swift */; };
+		F28EE518670F07A8A0CD3E15 /* IPhoneHandoffSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35EFC904E23663FF601E417C /* IPhoneHandoffSetupView.swift */; };
 		F39E9CAFDE5CC3AFB5056034 /* CanvasAppFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85B54FC977FF48F9AD4471FD /* CanvasAppFiles.swift */; };
 		F4A7EC3C01B988D8754F6948 /* AgentCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73281DAA516FFD18F69A9D12 /* AgentCoordinator.swift */; };
 		F5FDC2EE0ED841D16F4E4815 /* model-recorded-function.sse in Resources */ = {isa = PBXBuildFile; fileRef = 288C2F097635A91E2B695E09 /* model-recorded-function.sse */; };
@@ -378,6 +381,7 @@
 		047A079F5C4828980FBEE293 /* WorkWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkWindow.swift; sourceTree = "<group>"; };
 		0554FC00F05A0B63BDDD537E /* ModifierShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierShortcut.swift; sourceTree = "<group>"; };
 		062A05DD6393CC78E606F0D6 /* ComposerTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerTarget.swift; sourceTree = "<group>"; };
+		06717966D4F6D973E0A7D142 /* IPhoneShortcutExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPhoneShortcutExporter.swift; sourceTree = "<group>"; };
 		06F2F22AE1FBBB8B2D73EAB3 /* InteractionRequestCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionRequestCard.swift; sourceTree = "<group>"; };
 		0850A58A115609DC5CF54D4F /* ScriptBootstrap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptBootstrap.swift; sourceTree = "<group>"; };
 		092D72E04D9018B89DC65CC8 /* ChatGPTAuthorization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTAuthorization.swift; sourceTree = "<group>"; };
@@ -443,6 +447,7 @@
 		34CD9A4FF64A2012F7A96D7F /* ComputerUseAPITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseAPITests.swift; sourceTree = "<group>"; };
 		355E91A7421527A873428AFE /* AccountStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountStoreTests.swift; sourceTree = "<group>"; };
 		35B5D102DD4B989FED05E214 /* ComputerUseAppPermissionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseAppPermissionTests.swift; sourceTree = "<group>"; };
+		35EFC904E23663FF601E417C /* IPhoneHandoffSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPhoneHandoffSetupView.swift; sourceTree = "<group>"; };
 		36F4B9C3CD92B5F415CBB457 /* CanvasScreenMarks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasScreenMarks.swift; sourceTree = "<group>"; };
 		374E5EFEE575250F067AF300 /* ResponseCitations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResponseCitations.swift; sourceTree = "<group>"; };
 		376FE6877E6B627BA0306269 /* HarnessTestModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessTestModel.swift; sourceTree = "<group>"; };
@@ -556,6 +561,7 @@
 		91DA827D4AE927EE6293687E /* ComputerUseObservation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseObservation.swift; sourceTree = "<group>"; };
 		91FCD02DC70D2E280465BD76 /* MicrophoneAudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneAudioEngine.swift; sourceTree = "<group>"; };
 		935A783978B9F8BE04E86CA8 /* HarnessSandboxLicenses */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HarnessSandboxLicenses; path = Resources/HarnessSandboxLicenses; sourceTree = SOURCE_ROOT; };
+		94B99F8360BFA6A1F513C320 /* IPhoneHandoffWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPhoneHandoffWindowController.swift; sourceTree = "<group>"; };
 		94BE83DB927C7D00A4BE4906 /* SidePanelSubmissionIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidePanelSubmissionIntegrationTests.swift; sourceTree = "<group>"; };
 		94E900E3905FFC1D118D8086 /* native_driver_server.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = native_driver_server.py; sourceTree = "<group>"; };
 		956C4C53578AFDA98A6B3A81 /* AgentTurnDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentTurnDiagnostics.swift; sourceTree = "<group>"; };
@@ -869,6 +875,8 @@
 				02DA843FF739B0836D4FF7A8 /* IconButtonStyle.swift */,
 				06F2F22AE1FBBB8B2D73EAB3 /* InteractionRequestCard.swift */,
 				008E642A9CBBCE6E30B57063 /* InteractionRequestStore.swift */,
+				35EFC904E23663FF601E417C /* IPhoneHandoffSetupView.swift */,
+				94B99F8360BFA6A1F513C320 /* IPhoneHandoffWindowController.swift */,
 				53540084E0670AD014E2EB08 /* IslandActivitySource.swift */,
 				24A06879CB697DBE0B6AA42B /* IslandComposer.swift */,
 				03DABEA5C4400A9D3383C87C /* IslandConversationProjection.swift */,
@@ -1504,6 +1512,7 @@
 				2635990EDE2F4403F67DC41A /* AttachmentStore.swift */,
 				81DEAB5C0F5B1E59B481D2DF /* InvocationContextLease.swift */,
 				D0063FD2BDDB2F369F29BC10 /* IPhoneHandoffServer.swift */,
+				06717966D4F6D973E0A7D142 /* IPhoneShortcutExporter.swift */,
 				447D752E1C9600CF306D4D23 /* NativeDisplayCapture.swift */,
 				09C37BA20F293D6B56BD4CE5 /* NativeProcessIdentity.swift */,
 				26FC167B87A11BCEF5DD9B1F /* NativeWindowCapture.swift */,
@@ -1970,6 +1979,9 @@
 				17157FED1B2B501E41FE6A99 /* HostActionOutcome.swift in Sources */,
 				EAC1171C040809B6FE69322A /* HostEventEnvelope.swift in Sources */,
 				F1F11EB6974440798E28B256 /* IPhoneHandoffServer.swift in Sources */,
+				F28EE518670F07A8A0CD3E15 /* IPhoneHandoffSetupView.swift in Sources */,
+				B44421DD66EF0A4A78AD4407 /* IPhoneHandoffWindowController.swift in Sources */,
+				E180D32BD0358438E049B01B /* IPhoneShortcutExporter.swift in Sources */,
 				B5BB08A5502A8F213428C0E7 /* IconButtonStyle.swift in Sources */,
 				4AF194B94BFED9BF80320ACE /* InsertHereHandler.swift in Sources */,
 				E3E00BDC771A82AB37149CF8 /* InteractionRequestCard.swift in Sources */,

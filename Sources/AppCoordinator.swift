@@ -420,7 +420,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         return name.isEmpty ? "Hi 👋, how can I help you?" : "Hi 👋 \(String(name.prefix(40))), how can I help you?"
     }
     @Published var appearanceChoice = AppAppearance(rawValue: AppCoordinator.preferences.string(forKey: "Companion.appearance") ?? "") ?? .system {
-        didSet { AppCoordinator.preferences.set(appearanceChoice.rawValue, forKey: "Companion.appearance"); settingsWindow.setAppearance(appearanceChoice.native) }
+        didSet {
+            AppCoordinator.preferences.set(appearanceChoice.rawValue, forKey: "Companion.appearance")
+            settingsWindow.setAppearance(appearanceChoice.native)
+            iphoneHandoffWindow.setAppearance(appearanceChoice.native)
+        }
     }
     @Published var canvasStyle = CanvasStyle(rawValue: AppCoordinator.preferences.string(forKey: "Companion.canvasStyle") ?? "") ?? .glass {
         didSet {
@@ -505,6 +509,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     )
     private lazy var settingsWindow = SettingsWindowController(
         content: { [unowned self] in AnyView(SettingsView(coordinator: self, initialSection: preferredSettingsSection)) })
+    private lazy var iphoneHandoffWindow = IPhoneHandoffWindowController(
+        content: { [unowned self] in AnyView(IPhoneHandoffSetupView(coordinator: self)) })
     private var conversationTraceID = UUID()
     private var activeTrace: InteractionTraceSession?
     private var shortcutMonitorTrace: InteractionTraceSession?
@@ -522,10 +528,23 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private var recordingGesture: RecordingGesture?
     /// Active capture, including latched/manual recording; not physical key state.
     var isRecordingHeld: Bool { recordingGesture != nil }
-    private lazy var iphoneHandoff = IPhoneHandoffServer { [weak self] imageData in
-        guard let self else { return .unavailable }
-        return await self.receiveIPhoneScreenshot(imageData)
-    }
+    @Published private(set) var iphoneHandoffConfig: IPhoneHandoffConfig = IPhoneHandoffConfig.loadOrCreate()
+    @Published private(set) var iphoneHandoffListening = false
+    private lazy var iphoneHandoff = IPhoneHandoffServer(
+        config: iphoneHandoffConfig,
+        onListeningStateChanged: { [weak self] listening in
+            Task { @MainActor [weak self] in
+                self?.iphoneHandoffListening = listening
+            }
+        },
+        onShortcutDownload: { endpointURL, token in
+            try await IPhoneShortcutExporter.buildSignedShortcutData(endpointURL: endpointURL, token: token)
+        },
+        onScreenshot: { [weak self] imageData in
+            guard let self else { return .unavailable }
+            return await self.receiveIPhoneScreenshot(imageData)
+        }
+    )
     private lazy var responseHotkey = ResponseHotkeyMonitor { [weak self] in
         self?.onResponseShortcut()
     }
@@ -760,6 +779,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
               NSClassFromString("XCTestCase") == nil, NSClassFromString("XCTest.XCTestCase") == nil else { return }
         settingsWindow.setAppearance(appearanceChoice.native)
+        iphoneHandoffWindow.setAppearance(appearanceChoice.native)
         applyAudioBarAppearance()
         stage.setCanvasStyle(canvasStyle)
         account.onIdentityChange = { [weak self] in self?.accountIdentityChanged() }
@@ -1408,7 +1428,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         setupObservers.forEach { NotificationCenter.default.removeObserver($0) }; setupObservers.removeAll()
         if let observer = composerInsertDebugObserver { DistributedNotificationCenter.default().removeObserver(observer) }
         composerInsertDebugObserver = nil
-        hideConversation(); settingsWindow.hide(); island.stop()
+        hideConversation(); settingsWindow.hide(); iphoneHandoffWindow.hide(); island.stop()
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()
         Task {
@@ -1445,6 +1465,21 @@ final class AppCoordinator: NSObject, ObservableObject {
         preferredSettingsSection = .general
         settingsWindow.show()
         refreshModels()
+    }
+
+    func showIPhoneHandoff() {
+        guard permitRegularInteraction() else { return }
+        iphoneHandoffWindow.show()
+    }
+
+    func regenerateIPhoneHandoffToken() {
+        let next = IPhoneHandoffConfig.regenerate(port: iphoneHandoffConfig.port)
+        iphoneHandoffConfig = next
+        iphoneHandoff.updateConfig(next)
+    }
+
+    func exportSignedIPhoneShortcut(endpointURL: String) async throws -> Data {
+        try await IPhoneShortcutExporter.buildSignedShortcutData(endpointURL: endpointURL, token: iphoneHandoffConfig.token)
     }
 
     private func configurePermissions() {
