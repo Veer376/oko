@@ -1,0 +1,23 @@
+{
+  "answerText" : "Yes, it’s phishing.\n\nThat link isn’t on the official USPS site, and the 24-hour deadline is there to rush you. Don’t click or reply. If you’re expecting a package, check its tracking number on the USPS site directly. ([uspis.gov](https://www.uspis.gov/news/scam-article/smishing-package-tracking-text-scams?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h12",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 10589,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 17665,
+    "outputTokens" : 105,
+    "reasoningTokens" : 35
+  }
+}

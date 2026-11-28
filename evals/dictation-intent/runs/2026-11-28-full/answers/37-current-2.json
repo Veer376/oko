@@ -1,0 +1,29 @@
+{
+  "answerText" : "Drafted for Priya.\n\n\nI don’t see an attachment yet, so add the contract before sending.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1990,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hi Priya,\\n\\nCould you review the attached contract and get back to me by Monday?\\n\\nThanks!\")",
+      "source" : "answer",
+      "text" : "Hi Priya,\n\nCould you review the attached contract and get back to me by Monday?\n\nThanks!"
+    }
+  ],
+  "task" : "37",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2491,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13309,
+    "outputTokens" : 59,
+    "reasoningTokens" : 0
+  }
+}

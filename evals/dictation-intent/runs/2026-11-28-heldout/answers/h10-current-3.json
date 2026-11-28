@@ -1,0 +1,29 @@
+{
+  "answerText" : "Drafted, not sent.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2598,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"On it. Give me 20 minutes.\")",
+      "source" : "answer",
+      "text" : "On it. Give me 20 minutes."
+    }
+  ],
+  "task" : "h10",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2879,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13307,
+    "outputTokens" : 28,
+    "reasoningTokens" : 0
+  }
+}

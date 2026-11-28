@@ -1,0 +1,30 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 3488,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hi Karan,\\n\\nI’m sorry, but I won’t be able to make it tomorrow. I apologize for any inconvenience.\\n\\nBest,\\nAryaveer\", replace: \"all\")",
+      "replace" : "all",
+      "source" : "answer",
+      "text" : "Hi Karan,\n\nI’m sorry, but I won’t be able to make it tomorrow. I apologize for any inconvenience.\n\nBest,\nAryaveer"
+    }
+  ],
+  "task" : "48",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3719,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13401,
+    "outputTokens" : 54,
+    "reasoningTokens" : 0
+  }
+}

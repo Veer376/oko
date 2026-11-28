@@ -1,0 +1,29 @@
+{
+  "answerText" : "Drafted for Megan.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2505,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"It’s 418 Alder Street, Apt. 3B, Portland, OR 97205.\")",
+      "source" : "answer",
+      "text" : "It’s 418 Alder Street, Apt. 3B, Portland, OR 97205."
+    }
+  ],
+  "task" : "h07",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2747,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13317,
+    "outputTokens" : 38,
+    "reasoningTokens" : 0
+  }
+}

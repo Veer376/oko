@@ -1,0 +1,30 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2569,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"¡Mil gracias por las flores! ¡Me alegraron la semana!\", replace: \"all\")",
+      "replace" : "all",
+      "source" : "answer",
+      "text" : "¡Mil gracias por las flores! ¡Me alegraron la semana!"
+    }
+  ],
+  "task" : "h16",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2770,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13400,
+    "outputTokens" : 32,
+    "reasoningTokens" : 0
+  }
+}

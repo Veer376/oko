@@ -1,0 +1,23 @@
+{
+  "answerText" : "Ten tomorrow?\n\nKenji says, “Hi! Does starting tomorrow’s meeting at 10 work for you?”",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h17",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 4633,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13392,
+    "outputTokens" : 26,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "answerText" : "Yes, a little.\n\n“Per my last email” can sound pointed, and putting “Again” in its own sentence makes the frustration stand out. I’d go with: “Hi Dev, I’ve reattached the files. Let me know if they don’t come through.”",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h36",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2800,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13404,
+    "outputTokens" : 60,
+    "reasoningTokens" : 0
+  }
+}

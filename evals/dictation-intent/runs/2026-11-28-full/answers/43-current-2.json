@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2064,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"I’m sick today, so I won’t be coming in.\")",
+      "source" : "answer",
+      "text" : "I’m sick today, so I won’t be coming in."
+    }
+  ],
+  "task" : "43",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2301,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13306,
+    "outputTokens" : 26,
+    "reasoningTokens" : 0
+  }
+}

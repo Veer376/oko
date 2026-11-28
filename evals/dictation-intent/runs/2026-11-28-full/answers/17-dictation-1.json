@@ -1,0 +1,23 @@
+{
+  "answerText" : "366 days.\n\nThe extra day is February 29.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-full",
+  "statements" : [
+
+  ],
+  "task" : "17",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 1941,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13403,
+    "outputTokens" : 15,
+    "reasoningTokens" : 0
+  }
+}

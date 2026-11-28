@@ -1,0 +1,40 @@
+{
+  "answerText" : "Click Attach up top.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2616,
+      "name" : "say",
+      "raw" : "say(\"Click Attach, just to the right of Send.\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 3043,
+      "name" : "ring",
+      "raw" : "ring(x: 94, y: 76, w: 47, h: 32)",
+      "source" : "answer"
+    },
+    {
+      "ms" : 3446,
+      "name" : "wait_for",
+      "raw" : "wait_for(event: \"click\", region: [71, 60, 47, 32])",
+      "source" : "answer"
+    }
+  ],
+  "task" : "50",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3682,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13307,
+    "outputTokens" : 67,
+    "reasoningTokens" : 0
+  }
+}

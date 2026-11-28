@@ -1,0 +1,29 @@
+{
+  "answerText" : "Drafted, not sent.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1818,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Yes, I'll be there by eight.\")",
+      "source" : "answer",
+      "text" : "Yes, I'll be there by eight."
+    }
+  ],
+  "task" : "01",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2054,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13309,
+    "outputTokens" : 27,
+    "reasoningTokens" : 0
+  }
+}

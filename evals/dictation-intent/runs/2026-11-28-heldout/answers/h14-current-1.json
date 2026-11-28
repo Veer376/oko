@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2174,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hi Daniel, I’m not looking for a new role right now, but thanks for thinking of me!\")",
+      "source" : "answer",
+      "text" : "Hi Daniel, I’m not looking for a new role right now, but thanks for thinking of me!"
+    }
+  ],
+  "task" : "h14",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2857,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13314,
+    "outputTokens" : 34,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "answerText" : "366 days.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+
+  ],
+  "task" : "17",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 1624,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13403,
+    "outputTokens" : 7,
+    "reasoningTokens" : 0
+  }
+}

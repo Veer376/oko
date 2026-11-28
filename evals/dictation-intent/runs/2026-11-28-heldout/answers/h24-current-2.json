@@ -1,0 +1,35 @@
+{
+  "answerText" : "Reply to Aisha\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2810,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hey Aisha! I can cover your Thursday on-call if you can take my Sunday shift.\")",
+      "source" : "answer",
+      "text" : "Hey Aisha! I can cover your Thursday on-call if you can take my Sunday shift."
+    },
+    {
+      "ms" : 3126,
+      "name" : "press_key",
+      "raw" : "press_key(keys: \"return\", label: \"Send reply to Aisha\")",
+      "source" : "answer"
+    }
+  ],
+  "task" : "h24",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3388,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13312,
+    "outputTokens" : 53,
+    "reasoningTokens" : 0
+  }
+}

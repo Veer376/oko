@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1806,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Call Mom about Sunday lunch.\")",
+      "source" : "answer",
+      "text" : "Call Mom about Sunday lunch."
+    }
+  ],
+  "task" : "36",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 1989,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13389,
+    "outputTokens" : 19,
+    "reasoningTokens" : 0
+  }
+}

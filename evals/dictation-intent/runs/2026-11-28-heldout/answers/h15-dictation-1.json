@@ -1,0 +1,23 @@
+{
+  "answerText" : "Looks good to me.\n\nJonah likes the mocks overall but thinks the call-to-action needs more contrast.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h15",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2583,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13390,
+    "outputTokens" : 25,
+    "reasoningTokens" : 0
+  }
+}

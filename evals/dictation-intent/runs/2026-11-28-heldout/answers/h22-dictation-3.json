@@ -1,0 +1,40 @@
+{
+  "answerText" : "Ownership moved.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2042,
+      "name" : "say",
+      "raw" : "say(\"Rust is saying the code tried to read config after giving its ownership away.\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 2315,
+      "name" : "point_on_screen",
+      "raw" : "point_on_screen(x: 515, y: 856, label: \"Rust ownership error\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 3191,
+      "name" : "say",
+      "raw" : "say(\"In the full build log, look for ‘value moved here.’ If that line passes config to a function that only needs to read it, change the function to take a reference and pass config by reference.\")",
+      "source" : "answer"
+    }
+  ],
+  "task" : "h22",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3399,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13391,
+    "outputTokens" : 91,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 1890,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \" I think slide six needs a source for the 40% figure.\")",
+      "source" : "answer",
+      "text" : " I think slide six needs a source for the 40% figure."
+    }
+  ],
+  "task" : "h23",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2120,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13417,
+    "outputTokens" : 27,
+    "reasoningTokens" : 0
+  }
+}

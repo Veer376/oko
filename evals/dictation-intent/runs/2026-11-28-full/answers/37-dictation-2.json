@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1718,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Can you review the attached contract and reply by Monday?\")",
+      "source" : "answer",
+      "text" : "Can you review the attached contract and reply by Monday?"
+    }
+  ],
+  "task" : "37",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 1913,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13393,
+    "outputTokens" : 24,
+    "reasoningTokens" : 0
+  }
+}

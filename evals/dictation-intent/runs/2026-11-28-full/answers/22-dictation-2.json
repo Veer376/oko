@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2181,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Renew the car insurance before the 15th.\")",
+      "source" : "answer",
+      "text" : "Renew the car insurance before the 15th."
+    }
+  ],
+  "task" : "22",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2724,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13393,
+    "outputTokens" : 23,
+    "reasoningTokens" : 0
+  }
+}

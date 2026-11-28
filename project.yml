@@ -32,6 +32,7 @@ targets:
           - Agent/README.md
           - Agent/prompts.md
           - Agent/prompts.insert_here.md
+          - Agent/prompts.dictation.md
           - Agent/Skills/prompts.md
       - path: Sources/Agent/prompts.md
         buildPhase:
@@ -39,6 +40,11 @@ targets:
             destination: resources
             subpath: Agent
       - path: Sources/Agent/prompts.insert_here.md
+        buildPhase:
+          copyFiles:
+            destination: resources
+            subpath: Agent
+      - path: Sources/Agent/prompts.dictation.md
         buildPhase:
           copyFiles:
             destination: resources

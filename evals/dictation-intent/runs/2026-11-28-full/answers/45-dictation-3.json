@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2072,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hey, are you free on Saturday?\")",
+      "source" : "answer",
+      "text" : "Hey, are you free on Saturday?"
+    }
+  ],
+  "task" : "45",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2599,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13392,
+    "outputTokens" : 21,
+    "reasoningTokens" : 0
+  }
+}

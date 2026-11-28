@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-smoke",
+  "statements" : [
+    {
+      "ms" : 4459,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Can you send me the slides before Friday?\")",
+      "source" : "answer",
+      "text" : "Can you send me the slides before Friday?"
+    }
+  ],
+  "task" : "29",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 5074,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13391,
+    "outputTokens" : 22,
+    "reasoningTokens" : 0
+  }
+}

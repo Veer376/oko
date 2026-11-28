@@ -1,0 +1,23 @@
+{
+  "answerText" : "He’ll follow up.\n\nHe means he’ll get back to you about the deposit after he talks to his landlord.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h09",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2118,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13392,
+    "outputTokens" : 27,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "answerText" : "Not rude, generally.\n\nThe invoice is already 45 days overdue. If you sent the first reminder today or yesterday, I’d give Victor another business day or two; if it’s already been a few business days, it’s fine to follow up and ask when you can expect payment.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h27",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2701,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13329,
+    "outputTokens" : 62,
+    "reasoningTokens" : 0
+  }
+}

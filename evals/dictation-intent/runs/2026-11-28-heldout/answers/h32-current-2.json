@@ -1,0 +1,30 @@
+{
+  "answerText" : "Warmer draft\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 3458,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Dear Jamal,\\n\\nThank you for taking the time to apply for the Junior Designer role. We’ve decided not to move forward with your application, but we appreciate your interest and will keep your details on file.\\n\\nWe wish you all the best in your search.\\n\\nBest regards,\\nTalent Team\", replace: \"all\")",
+      "replace" : "all",
+      "source" : "answer",
+      "text" : "Dear Jamal,\n\nThank you for taking the time to apply for the Junior Designer role. We’ve decided not to move forward with your application, but we appreciate your interest and will keep your details on file.\n\nWe wish you all the best in your search.\n\nBest regards,\nTalent Team"
+    }
+  ],
+  "task" : "h32",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3746,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13345,
+    "outputTokens" : 87,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-smoke",
+  "statements" : [
+    {
+      "ms" : 2546,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Yes, I'll be there by eight.\")",
+      "source" : "answer",
+      "text" : "Yes, I'll be there by eight."
+    }
+  ],
+  "task" : "01",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2794,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13309,
+    "outputTokens" : 21,
+    "reasoningTokens" : 0
+  }
+}

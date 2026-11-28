@@ -1,0 +1,30 @@
+{
+  "answerText" : "Bulleted list\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2060,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"• milk\\n• eggs\\n• bread\\n• coffee\", replace: \"all\")",
+      "replace" : "all",
+      "source" : "answer",
+      "text" : "• milk\n• eggs\n• bread\n• coffee"
+    }
+  ],
+  "task" : "18",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2288,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13312,
+    "outputTokens" : 34,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1873,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"I’m sick today.\")",
+      "source" : "answer",
+      "text" : "I’m sick today."
+    }
+  ],
+  "task" : "43",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2097,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13306,
+    "outputTokens" : 18,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "answerText" : "No. Grapes are toxic.\n\nGrapes and raisins can cause kidney failure in dogs. If your dog ate even one, call your vet or ASPCA Poison Control at 888-426-4435 now. Don’t wait for symptoms or try to make your dog vomit unless a veterinary professional tells you to. ([vet.cornell.edu](https://www.vet.cornell.edu/departments-centers-and-institutes/riney-canine-health-center/canine-health-information/grape-and-raisin-toxicity?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h26",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 8445,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 17547,
+    "outputTokens" : 143,
+    "reasoningTokens" : 35
+  }
+}

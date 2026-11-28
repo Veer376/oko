@@ -1,0 +1,29 @@
+{
+  "answerText" : "Drafted, not sent.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2275,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hi Karan,\\n\\nCould I take this Friday off? I’ll make sure anything time-sensitive is covered before then.\\n\\nThanks,\\nAryaveer\")",
+      "source" : "answer",
+      "text" : "Hi Karan,\n\nCould I take this Friday off? I’ll make sure anything time-sensitive is covered before then.\n\nThanks,\nAryaveer"
+    }
+  ],
+  "task" : "13",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2501,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13307,
+    "outputTokens" : 53,
+    "reasoningTokens" : 0
+  }
+}

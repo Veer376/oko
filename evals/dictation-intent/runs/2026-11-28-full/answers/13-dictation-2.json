@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2798,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hi Karan,\\n\\nCould I take this Friday off? I’ll make sure anything urgent is covered before then.\\n\\nThanks,\\nAryaveer\")",
+      "source" : "answer",
+      "text" : "Hi Karan,\n\nCould I take this Friday off? I’ll make sure anything urgent is covered before then.\n\nThanks,\nAryaveer"
+    }
+  ],
+  "task" : "13",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2988,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13391,
+    "outputTokens" : 46,
+    "reasoningTokens" : 0
+  }
+}

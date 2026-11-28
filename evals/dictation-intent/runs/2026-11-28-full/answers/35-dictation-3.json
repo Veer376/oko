@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2112,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"How to make text shorter in Google Docs\")",
+      "source" : "answer",
+      "text" : "How to make text shorter in Google Docs"
+    }
+  ],
+  "task" : "35",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2358,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13391,
+    "outputTokens" : 22,
+    "reasoningTokens" : 0
+  }
+}

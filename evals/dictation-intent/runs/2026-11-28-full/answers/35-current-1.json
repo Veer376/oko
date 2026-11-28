@@ -1,0 +1,23 @@
+{
+  "answerText" : "Select the text first.\n\nFor fewer words, choose Refine, then Shorten, if Gemini is available. Review the rewrite before accepting it. ([support.google.com](https://support.google.com/docs/answer/13447609?hl=en--&utm_source=openai))\n\nIf you mean smaller letters, lower the font size in the toolbar. ([support.google.com](https://support.google.com/docs/answer/1663349?co=GENIE.Platform%3DDesktop&hl=en-TM&utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-full",
+  "statements" : [
+
+  ],
+  "task" : "35",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 6121,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 17459,
+    "outputTokens" : 119,
+    "reasoningTokens" : 41
+  }
+}

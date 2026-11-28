@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2229,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"What time works for you tomorrow?\")",
+      "source" : "answer",
+      "text" : "What time works for you tomorrow?"
+    }
+  ],
+  "task" : "30",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3166,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13306,
+    "outputTokens" : 20,
+    "reasoningTokens" : 0
+  }
+}

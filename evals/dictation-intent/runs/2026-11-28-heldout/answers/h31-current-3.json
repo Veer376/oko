@@ -1,0 +1,29 @@
+{
+  "answerText" : "Drafted, not sent.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 1855,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Does anyone know if the Thai place on Fifth does catering?\")",
+      "source" : "answer",
+      "text" : "Does anyone know if the Thai place on Fifth does catering?"
+    }
+  ],
+  "task" : "h31",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2218,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13311,
+    "outputTokens" : 31,
+    "reasoningTokens" : 0
+  }
+}

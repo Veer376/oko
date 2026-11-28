@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1878,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Thursday works for me!\")",
+      "source" : "answer",
+      "text" : "Thursday works for me!"
+    }
+  ],
+  "task" : "14",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2102,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13388,
+    "outputTokens" : 18,
+    "reasoningTokens" : 0
+  }
+}

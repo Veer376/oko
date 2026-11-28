@@ -1,0 +1,23 @@
+{
+  "answerText" : "No, it’s Saturday.\n\nIf you mean December 12, 2026, that’s a Saturday. The Friday is December 11.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h35",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2139,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13410,
+    "outputTokens" : 33,
+    "reasoningTokens" : 0
+  }
+}

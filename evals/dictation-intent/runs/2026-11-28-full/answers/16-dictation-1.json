@@ -1,0 +1,23 @@
+{
+  "answerText" : "Canberra.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-full",
+  "statements" : [
+
+  ],
+  "task" : "16",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 1617,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13389,
+    "outputTokens" : 7,
+    "reasoningTokens" : 0
+  }
+}

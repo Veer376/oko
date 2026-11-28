@@ -1,0 +1,23 @@
+{
+  "answerText" : "Friday, December 4.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h02",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2157,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13308,
+    "outputTokens" : 10,
+    "reasoningTokens" : 0
+  }
+}

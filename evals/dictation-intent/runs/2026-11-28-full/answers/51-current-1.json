@@ -1,0 +1,29 @@
+{
+  "answerText" : "Reply drafted\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1710,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Does Thursday afternoon work for you?\")",
+      "source" : "answer",
+      "text" : "Does Thursday afternoon work for you?"
+    }
+  ],
+  "task" : "51",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 1945,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13305,
+    "outputTokens" : 23,
+    "reasoningTokens" : 0
+  }
+}

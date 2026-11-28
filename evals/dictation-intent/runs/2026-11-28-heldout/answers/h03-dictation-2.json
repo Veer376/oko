@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2279,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hi Marcus,\\n\\nThanks for reaching out. We’re happy to renew the contract for another year at the same rate.\\n\\nBest,\\nAryaveer\")",
+      "source" : "answer",
+      "text" : "Hi Marcus,\n\nThanks for reaching out. We’re happy to renew the contract for another year at the same rate.\n\nBest,\nAryaveer"
+    }
+  ],
+  "task" : "h03",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2460,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13406,
+    "outputTokens" : 47,
+    "reasoningTokens" : 0
+  }
+}

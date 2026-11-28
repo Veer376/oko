@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2052,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Call the dentist on Monday.\")",
+      "source" : "answer",
+      "text" : "Call the dentist on Monday."
+    }
+  ],
+  "task" : "08",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2278,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13311,
+    "outputTokens" : 19,
+    "reasoningTokens" : 0
+  }
+}

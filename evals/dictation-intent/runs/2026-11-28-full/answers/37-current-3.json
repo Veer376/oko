@@ -1,0 +1,29 @@
+{
+  "answerText" : "Drafted, not sent.\n\n\nI don’t see the contract attached yet.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2059,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hi Priya,\\n\\nCan you review the attached contract and reply by Monday?\\n\\nThanks!\")",
+      "source" : "answer",
+      "text" : "Hi Priya,\n\nCan you review the attached contract and reply by Monday?\n\nThanks!"
+    }
+  ],
+  "task" : "37",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2534,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13309,
+    "outputTokens" : 50,
+    "reasoningTokens" : 0
+  }
+}

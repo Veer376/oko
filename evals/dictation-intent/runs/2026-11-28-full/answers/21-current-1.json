@@ -1,0 +1,23 @@
+{
+  "answerText" : "Anand Restaurant.\n\nI’d get the chicken biryani at Anand, tucked behind Scindia House near Janpath. If you’re after Hyderabadi dum biryani specifically, go to Biryani Blues in the same complex. ([hindustantimes.com](https://www.hindustantimes.com/htcity/htcity-foodies/biryani-was-india-s-most-ordered-dish-this-year-best-chicken-biryani-spots-in-delhi-that-take-the-game-101766576765219-amp.html?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-full",
+  "statements" : [
+
+  ],
+  "task" : "21",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 8377,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 17606,
+    "outputTokens" : 153,
+    "reasoningTokens" : 69
+  }
+}

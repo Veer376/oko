@@ -1,0 +1,26 @@
+{
+  "answerText" : "What’s your time zone?\n\nOliver proposed 3 p.m. GMT tomorrow. Tell me your city or time zone and I’ll convert it.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h30",
+  "toolCalls" : [
+    {
+      "arguments" : "{\"cmd\":\"date '+%Z %z'; readlink /etc/localtime\",\"description\":\"Check your Mac’s time zone\"}",
+      "name" : "exec_command"
+    }
+  ],
+  "totalMS" : 4990,
+  "usage" : {
+    "cachedInputTokens" : 23296,
+    "inputTokens" : 26836,
+    "outputTokens" : 72,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "answerText" : "Two Union Square picks.\n\nIn San Francisco, I’d get the dashi ramen at Hinodeya, 219 O’Farrell Street. In Manhattan, I’d get the Akamaru Modern at Ippudo East Village, 65 Fourth Avenue, for a rich pork broth. ([hinodeyaramen.com](https://hinodeyaramen.com/union-square))",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h04",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 16376,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 21708,
+    "outputTokens" : 219,
+    "reasoningTokens" : 118
+  }
+}

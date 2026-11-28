@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1655,
+      "name" : "insert_here",
+      "raw" : "insert_here(\"Thanks for coming, see you next week.\")",
+      "source" : "answer",
+      "text" : "Thanks for coming, see you next week."
+    }
+  ],
+  "task" : "42",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 1837,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13393,
+    "outputTokens" : 20,
+    "reasoningTokens" : 0
+  }
+}

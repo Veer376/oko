@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1796,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Just checking in about the invoice.\")",
+      "source" : "answer",
+      "text" : "Just checking in about the invoice."
+    }
+  ],
+  "task" : "24",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 1996,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13393,
+    "outputTokens" : 20,
+    "reasoningTokens" : 0
+  }
+}

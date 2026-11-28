@@ -1,0 +1,23 @@
+{
+  "answerText" : "Looks good to me.\n\nJonah likes the onboarding mockups overall, but thinks the main button could use more contrast.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h15",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2101,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13306,
+    "outputTokens" : 28,
+    "reasoningTokens" : 0
+  }
+}

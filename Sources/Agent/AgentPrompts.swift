@@ -13,7 +13,8 @@ enum AgentPrompts {
 
     private static let mainDocument = Result { try load(subdirectory: "Agent") }
     private static let skillsDocument = Result { try load(subdirectory: "Agent/Skills") }
-    private static let focusedFieldDocument = Result { try load("prompts.insert_here", subdirectory: "Agent") }
+    // prompts.insert_here.md is the earlier text, kept for comparison: it does not cover dictation.
+    private static let focusedFieldDocument = Result { try load("prompts.dictation", subdirectory: "Agent") }
 
     static var main: String { get throws { try mainDocument.get() } }
     static var skills: String { get throws { try skillsDocument.get() } }
@@ -70,7 +71,7 @@ enum AgentPrompts {
     //
     //   Turn request (assembled in Agent/OkoAgentRuntime.swift):
     //     input[0], role=developer: shared + skill catalog (names/descriptions, not all bodies)
-    //     instructions: [Agent/prompts.insert_here.md: "## The user is typing in a field ..."]
+    //     instructions: [Agent/prompts.dictation.md: "## The user is typing in a field ..."]
     //                   only when host_actions has insert_here, then a blank line
     //       Runtime context (data): facts about this turn.
     //       - `workspace`: the folder commands run in

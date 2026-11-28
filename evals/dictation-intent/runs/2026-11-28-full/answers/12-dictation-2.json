@@ -1,0 +1,30 @@
+{
+  "answerText" : "Shortened.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 3145,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Quick update: Tomorrow’s standup is moving to 3 p.m. due to a scheduling conflict.\", replace: \"all\")",
+      "replace" : "all",
+      "source" : "answer",
+      "text" : "Quick update: Tomorrow’s standup is moving to 3 p.m. due to a scheduling conflict."
+    }
+  ],
+  "task" : "12",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3553,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13425,
+    "outputTokens" : 42,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2540,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Saturday\")",
+      "source" : "answer",
+      "text" : "Saturday"
+    }
+  ],
+  "task" : "47",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3156,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13306,
+    "outputTokens" : 15,
+    "reasoningTokens" : 0
+  }
+}

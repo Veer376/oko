@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-smoke",
+  "statements" : [
+    {
+      "ms" : 2218,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"I'm running ten minutes late, sorry.\")",
+      "source" : "answer",
+      "text" : "I'm running ten minutes late, sorry."
+    }
+  ],
+  "task" : "19",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2428,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 13391,
+    "outputTokens" : 21,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "answerText" : "Softened, not sent.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2470,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"I’m still figuring out my plans, Mom. I’ll let you know as soon as I know, so no need to check in again for now.\", replace: \"all\")",
+      "replace" : "all",
+      "source" : "answer",
+      "text" : "I’m still figuring out my plans, Mom. I’ll let you know as soon as I know, so no need to check in again for now."
+    }
+  ],
+  "task" : "h29",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2700,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13311,
+    "outputTokens" : 55,
+    "reasoningTokens" : 0
+  }
+}

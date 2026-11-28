@@ -1,0 +1,29 @@
+{
+  "answerText" : "Draft for Alex\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-smoke",
+  "statements" : [
+    {
+      "ms" : 2020,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Can you send me the slides before Friday?\")",
+      "source" : "answer",
+      "text" : "Can you send me the slides before Friday?"
+    }
+  ],
+  "task" : "29",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2191,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13307,
+    "outputTokens" : 26,
+    "reasoningTokens" : 0
+  }
+}

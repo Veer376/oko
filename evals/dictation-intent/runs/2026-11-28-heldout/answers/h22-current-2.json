@@ -1,0 +1,40 @@
+{
+  "answerText" : "Ownership already moved.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2275,
+      "name" : "say",
+      "raw" : "say(\"Rust is saying your code handed off ownership of config, then tried to borrow it using the old variable.\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 2742,
+      "name" : "ring",
+      "raw" : "ring(x: 397, y: 843, w: 220, h: 28, label: \"Rust ownership error\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 3182,
+      "name" : "say",
+      "raw" : "say(\"If the earlier function only needs to read config, have it take a reference instead of taking ownership.\")",
+      "source" : "answer"
+    }
+  ],
+  "task" : "h22",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3397,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13307,
+    "outputTokens" : 85,
+    "reasoningTokens" : 0
+  }
+}

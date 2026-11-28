@@ -1,0 +1,30 @@
+{
+  "answerText" : "A gentler reply\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2483,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"I’m not sure yet, Mom. I know you’re trying to plan, but could you give me a little more time? I’ll let you know as soon as I know.\", replace: \"all\")",
+      "replace" : "all",
+      "source" : "answer",
+      "text" : "I’m not sure yet, Mom. I know you’re trying to plan, but could you give me a little more time? I’ll let you know as soon as I know."
+    }
+  ],
+  "task" : "h29",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2999,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13311,
+    "outputTokens" : 60,
+    "reasoningTokens" : 0
+  }
+}

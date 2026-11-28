@@ -1,0 +1,29 @@
+{
+  "answerText" : "Reply drafted.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2376,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hi Riya, thanks for reaching out! I’d love to hear more about the role. Could you share the job description and a bit about what the mobile team is working on?\")",
+      "source" : "answer",
+      "text" : "Hi Riya, thanks for reaching out! I’d love to hear more about the role. Could you share the job description and a bit about what the mobile team is working on?"
+    }
+  ],
+  "task" : "33",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2823,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13310,
+    "outputTokens" : 53,
+    "reasoningTokens" : 0
+  }
+}

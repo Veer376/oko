@@ -1,0 +1,34 @@
+{
+  "answerText" : "$122.50.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2182,
+      "name" : "say",
+      "raw" : "say(\"That’s five percent of the monthly rent, and the note says it applies after the fifth.\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 2584,
+      "name" : "point_on_screen",
+      "raw" : "point_on_screen(x: 312, y: 198, label: \"Late fee rule\")",
+      "source" : "answer"
+    }
+  ],
+  "task" : "h25",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3148,
+  "usage" : {
+    "cachedInputTokens" : 13312,
+    "inputTokens" : 13429,
+    "outputTokens" : 54,
+    "reasoningTokens" : 0
+  }
+}

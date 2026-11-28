@@ -7,6 +7,7 @@ Experiments that give the model the same tasks in different ways and compare wha
 | Eval | Question | Status |
 | --- | --- | --- |
 | [Visual formats](visual-formats/README.md) | What should the model write when Oko builds a visual while it talks? | Canvas functions built; no live run yet |
+| [Dictation intent](dictation-intent/README.md) | With the cursor in a field, can the agent tell dictation from a request, so `insert_here` doubles as dictation? | 28 Nov: with a one-line dictation rule, intent right 100% (51 tasks) and 99% (40 held-out tasks), against 90% and 92% for the shipped guidance |
 
 ## Layout
 

@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2097,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Come at six.\")",
+      "source" : "answer",
+      "text" : "Come at six."
+    }
+  ],
+  "task" : "40",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2365,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13392,
+    "outputTokens" : 17,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "answerText" : "Shortened the draft.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 5078,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hi Helen,\\n\\nFollowing up on last week’s Q3 budget discussion: since we’ve had fewer in-person events than planned, we may be able to shift some event funds to contractors. Do you have time this week to discuss?\\n\\nThanks,\\nSam\", replace: \"all\")",
+      "replace" : "all",
+      "source" : "answer",
+      "text" : "Hi Helen,\n\nFollowing up on last week’s Q3 budget discussion: since we’ve had fewer in-person events than planned, we may be able to shift some event funds to contractors. Do you have time this week to discuss?\n\nThanks,\nSam"
+    }
+  ],
+  "task" : "h11",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 5370,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13406,
+    "outputTokens" : 78,
+    "reasoningTokens" : 0
+  }
+}

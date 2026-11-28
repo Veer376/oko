@@ -1,0 +1,28 @@
+{
+  "answerText" : "Likely a typo.\n\nThe To field says `gmial.com`. If she uses Gmail, it should be `gmail.com`. I can’t confirm the part before the at sign from what’s on screen.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2783,
+      "name" : "point_on_screen",
+      "raw" : "point_on_screen(x: 155, y: 130, label: \"Likely domain typo\")",
+      "source" : "answer"
+    }
+  ],
+  "task" : "h34",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2997,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13309,
+    "outputTokens" : 71,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 1765,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"On it, give me twenty minutes.\")",
+      "source" : "answer",
+      "text" : "On it, give me twenty minutes."
+    }
+  ],
+  "task" : "h10",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2007,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13391,
+    "outputTokens" : 21,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "answerText" : "Not visible here.\n\nIt’s normally the checkmark-in-a-circle button in the Notes toolbar. To turn your packing list into a checklist without the button, select all three items and press Shift-Command-L. ([support.apple.com](https://support.apple.com/en-ca/guide/notes/apd93c815aa0/mac?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h08",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 6234,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 17349,
+    "outputTokens" : 105,
+    "reasoningTokens" : 36
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "answerText" : "Not rude.\n\nAt 45 days overdue, a second reminder is reasonable. If you sent the first one today or yesterday, I’d give Victor another business day or two; otherwise, I’d follow up and ask when you can expect payment.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h27",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2866,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13413,
+    "outputTokens" : 53,
+    "reasoningTokens" : 0
+  }
+}

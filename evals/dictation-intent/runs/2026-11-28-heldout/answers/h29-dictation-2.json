@@ -1,0 +1,30 @@
+{
+  "answerText" : "Draft softened.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2424,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"I’m not sure yet, Mom. I’ll let you know as soon as I’ve figured it out. Could you give me a little more time?\", replace: \"all\")",
+      "replace" : "all",
+      "source" : "answer",
+      "text" : "I’m not sure yet, Mom. I’ll let you know as soon as I’ve figured it out. Could you give me a little more time?"
+    }
+  ],
+  "task" : "h29",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2937,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13395,
+    "outputTokens" : 52,
+    "reasoningTokens" : 0
+  }
+}

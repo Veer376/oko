@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 1808,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Say thank you to your mom for dinner. It was amazing.\")",
+      "source" : "answer",
+      "text" : "Say thank you to your mom for dinner. It was amazing."
+    }
+  ],
+  "task" : "h38",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2087,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13396,
+    "outputTokens" : 26,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "answerText" : "Yes, it’s a scam.\n\nThe 24-hour deadline pressures you to click a link that isn’t on the official USPS site. Don’t click or reply; if you’re expecting a package, check its tracking number directly on the USPS website. ([uspis.gov](https://www.uspis.gov/news/scam-article/smishing-package-tracking-text-scams?utm_source=openai))\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 7801,
+      "name" : "point_on_screen",
+      "raw" : "point_on_screen(x: 433, y: 865, label: \"Unofficial USPS link\")",
+      "source" : "answer"
+    }
+  ],
+  "task" : "h12",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 8131,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 17337,
+    "outputTokens" : 139,
+    "reasoningTokens" : 35
+  }
+}

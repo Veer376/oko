@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 1848,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"The keys are under the blue mat by the back door.\")",
+      "source" : "answer",
+      "text" : "The keys are under the blue mat by the back door."
+    }
+  ],
+  "task" : "h37",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2080,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13394,
+    "outputTokens" : 25,
+    "reasoningTokens" : 0
+  }
+}

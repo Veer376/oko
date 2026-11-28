@@ -1,0 +1,29 @@
+{
+  "answerText" : "Reply drafted\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2732,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"I’ll be ten minutes late.\")",
+      "source" : "answer",
+      "text" : "I’ll be ten minutes late."
+    }
+  ],
+  "task" : "09",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3371,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13310,
+    "outputTokens" : 23,
+    "reasoningTokens" : 0
+  }
+}

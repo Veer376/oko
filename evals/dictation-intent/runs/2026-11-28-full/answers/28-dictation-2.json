@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1957,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Thank you so much. That's really sweet of you.\")",
+      "source" : "answer",
+      "text" : "Thank you so much. That's really sweet of you."
+    }
+  ],
+  "task" : "28",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2157,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13394,
+    "outputTokens" : 24,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2345,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Yes, Lucas can make it, but he’ll be 15 minutes late.\")",
+      "source" : "answer",
+      "text" : "Yes, Lucas can make it, but he’ll be 15 minutes late."
+    }
+  ],
+  "task" : "h19",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3065,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13394,
+    "outputTokens" : 29,
+    "reasoningTokens" : 0
+  }
+}

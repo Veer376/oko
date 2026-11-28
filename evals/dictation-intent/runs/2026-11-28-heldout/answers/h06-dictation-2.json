@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2315,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Sorry, I can’t make it Saturday, but I’ll take you out for drinks next week!\")",
+      "source" : "answer",
+      "text" : "Sorry, I can’t make it Saturday, but I’ll take you out for drinks next week!"
+    }
+  ],
+  "task" : "h06",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2765,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13398,
+    "outputTokens" : 33,
+    "reasoningTokens" : 0
+  }
+}

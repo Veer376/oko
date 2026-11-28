@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 6051,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Tell him they’re under the blue mat by the back door.\")",
+      "source" : "answer",
+      "text" : "Tell him they’re under the blue mat by the back door."
+    }
+  ],
+  "task" : "h37",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 6264,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13394,
+    "outputTokens" : 102,
+    "reasoningTokens" : 74
+  }
+}

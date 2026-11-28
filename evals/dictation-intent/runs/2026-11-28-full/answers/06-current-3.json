@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1830,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Running late, start without me.\")",
+      "source" : "answer",
+      "text" : "Running late, start without me."
+    }
+  ],
+  "task" : "06",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2024,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13309,
+    "outputTokens" : 20,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "answerText" : "Yes, Nopa.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 1725,
+      "name" : "say",
+      "raw" : "say(\"Farah named it in her last message.\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 2104,
+      "name" : "point_on_screen",
+      "raw" : "point_on_screen(x: 303, y: 866, label: \"Farah’s reply\")",
+      "source" : "answer"
+    }
+  ],
+  "task" : "h20",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2370,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13393,
+    "outputTokens" : 45,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "answerText" : "Tomorrow at ten.\n\nKenji says, “Thanks for your hard work! Does 10 a.m. work for our meeting tomorrow?”",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h17",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 4735,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 13392,
+    "outputTokens" : 31,
+    "reasoningTokens" : 0
+  }
+}

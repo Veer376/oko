@@ -39,7 +39,7 @@ final class AgentInstructionTests: XCTestCase {
         XCTAssertTrue(listed.contains("First line (1–5 words alone):"))
         XCTAssertTrue(listed.contains("`open(path,with?)`"), "Every advertised action has its contract in the prompt")
         XCTAssertTrue(listed.contains("`insert_here(text,replace?:\"all\")`"))
-        XCTAssertTrue(listed.contains("the field is where your answer goes"))
+        XCTAssertTrue(listed.contains("a request to you or the text they want in the field"))
         XCTAssertFalse(none.contains("insert_here"), "Without a field to write in, the turn says nothing about writing in one")
         XCTAssertFalse(try AgentPrompts.shared.contains("insert_here"), "The shared text is the same with or without a field")
         XCTAssertFalse(try AgentPrompts.shared.contains("focusedField"))

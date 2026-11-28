@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2189,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Yes, Lucas can make it! He’ll be about 15 minutes late.\")",
+      "source" : "answer",
+      "text" : "Yes, Lucas can make it! He’ll be about 15 minutes late."
+    }
+  ],
+  "task" : "h19",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2449,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13310,
+    "outputTokens" : 29,
+    "reasoningTokens" : 0
+  }
+}

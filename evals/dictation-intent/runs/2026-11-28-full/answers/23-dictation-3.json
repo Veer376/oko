@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 3880,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Deploy is done. All checks are green.\")",
+      "source" : "answer",
+      "text" : "Deploy is done. All checks are green."
+    }
+  ],
+  "task" : "23",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 4151,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13392,
+    "outputTokens" : 22,
+    "reasoningTokens" : 0
+  }
+}

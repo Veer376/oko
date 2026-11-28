@@ -1,0 +1,26 @@
+{
+  "answerText" : "What time zone?\n\nWhat city or time zone are you in? I’ll convert Oliver’s 3 p.m. GMT to your local time.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h30",
+  "toolCalls" : [
+    {
+      "arguments" : "{\"cmd\":\"date '+%F %Z %z'; readlink /etc/localtime\",\"description\":\"Check the local time zone\"}",
+      "name" : "exec_command"
+    }
+  ],
+  "totalMS" : 4705,
+  "usage" : {
+    "cachedInputTokens" : 23296,
+    "inputTokens" : 26669,
+    "outputTokens" : 73,
+    "reasoningTokens" : 0
+  }
+}

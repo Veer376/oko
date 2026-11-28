@@ -1,0 +1,23 @@
+{
+  "answerText" : "Not this coming twelfth.\n\nDecember 12, 2026 is a Saturday. If you mean the Friday before it, that’s December 11.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h35",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2912,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13326,
+    "outputTokens" : 35,
+    "reasoningTokens" : 0
+  }
+}

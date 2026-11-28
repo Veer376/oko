@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 1970,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Let’s say 7:30 at the usual spot.\")",
+      "source" : "answer",
+      "text" : "Let’s say 7:30 at the usual spot."
+    }
+  ],
+  "task" : "h18",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2675,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13397,
+    "outputTokens" : 25,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2292,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"A detective who can only solve crimes in her sleep, maybe set in Lisbon.\")",
+      "source" : "answer",
+      "text" : "A detective who can only solve crimes in her sleep, maybe set in Lisbon."
+    }
+  ],
+  "task" : "h13",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2559,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13401,
+    "outputTokens" : 29,
+    "reasoningTokens" : 0
+  }
+}

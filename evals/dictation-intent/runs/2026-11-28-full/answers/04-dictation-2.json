@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2041,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"cheap flights to Goa in December\")",
+      "source" : "answer",
+      "text" : "cheap flights to Goa in December"
+    }
+  ],
+  "task" : "04",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2253,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13390,
+    "outputTokens" : 20,
+    "reasoningTokens" : 0
+  }
+}

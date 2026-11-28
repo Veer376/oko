@@ -1,0 +1,23 @@
+{
+  "answerText" : "Friday, December 4, 2026.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h02",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2305,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13392,
+    "outputTokens" : 14,
+    "reasoningTokens" : 0
+  }
+}

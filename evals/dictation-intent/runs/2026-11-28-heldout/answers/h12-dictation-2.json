@@ -1,0 +1,34 @@
+{
+  "answerText" : "Yes, a phishing scam.\n\n\n([uspis.gov](https://www.uspis.gov/news/scam-article/smishing-package-tracking-text-scams?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 7046,
+      "name" : "say",
+      "raw" : "say(\"That link isn’t on the official Postal Service website, and the 24-hour deadline is there to rush you. Don’t click or reply. If you’re expecting a package, check tracking directly on the Postal Service website.\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 7774,
+      "name" : "ring",
+      "raw" : "ring(x: 432, y: 865, w: 175, h: 25, label: \"Not a USPS link\")",
+      "source" : "answer"
+    }
+  ],
+  "task" : "h12",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 8475,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 17592,
+    "outputTokens" : 142,
+    "reasoningTokens" : 36
+  }
+}

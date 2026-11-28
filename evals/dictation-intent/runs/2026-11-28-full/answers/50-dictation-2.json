@@ -1,0 +1,40 @@
+{
+  "answerText" : "Start with Attach\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 4688,
+      "name" : "say",
+      "raw" : "say(\"Click Attach at the top left, right next to Send.\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 5206,
+      "name" : "ring",
+      "raw" : "ring(x: 94, y: 76, w: 45, h: 36, label: \"Attach\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 5645,
+      "name" : "wait_for",
+      "raw" : "wait_for(event: \"click\", region: [70, 56, 49, 40])",
+      "source" : "answer"
+    }
+  ],
+  "task" : "50",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 6162,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13391,
+    "outputTokens" : 73,
+    "reasoningTokens" : 0
+  }
+}

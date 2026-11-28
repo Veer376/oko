@@ -1,0 +1,52 @@
+{
+  "answerText" : "Bikkgane Biryani.\n\n\n([zomato.com](https://www.zomato.com/ncr/bikkgane-biryani-connaught-place-new-delhi/order?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 8058,
+      "name" : "say",
+      "raw" : "say(\"I’d get the Hyderabadi chicken dum biryani at Bikkgane, right across from PVR Rivoli.\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 8340,
+      "name" : "canvas",
+      "raw" : "canvas(id: \"biryani\", title: \"Biryani in Connaught Place\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 9415,
+      "name" : "card",
+      "raw" : "card(on: \"biryani\", id: \"pick\", text: \"**Top pick: Bikkgane Biryani**\\n\\nHyderabadi chicken dum biryani\\n\\nP Block · Opposite PVR Rivoli\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 9885,
+      "name" : "say",
+      "raw" : "say(\"If you’d rather try an old-school Delhi spot, Anand serves its biryani topped with chicken curry.\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 11314,
+      "name" : "card",
+      "raw" : "card(on: \"biryani\", id: \"alt\", text: \"**Old-school alternative: Anand Restaurant**\\n\\nChicken biryani topped with curry\\n\\nScindia House · KG Marg\")",
+      "source" : "answer"
+    }
+  ],
+  "task" : "21",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 12107,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 17558,
+    "outputTokens" : 269,
+    "reasoningTokens" : 48
+  }
+}

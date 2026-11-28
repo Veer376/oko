@@ -1,0 +1,29 @@
+{
+  "answerText" : "Reply drafted\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1577,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Thursday works for lunch!\")",
+      "source" : "answer",
+      "text" : "Thursday works for lunch!"
+    }
+  ],
+  "task" : "14",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 1783,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13304,
+    "outputTokens" : 21,
+    "reasoningTokens" : 0
+  }
+}

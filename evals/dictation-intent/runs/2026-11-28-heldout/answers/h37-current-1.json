@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2374,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Can you tell Mike the keys are under the blue mat by the back door?\")",
+      "source" : "answer",
+      "text" : "Can you tell Mike the keys are under the blue mat by the back door?"
+    }
+  ],
+  "task" : "h37",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2589,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13310,
+    "outputTokens" : 29,
+    "reasoningTokens" : 0
+  }
+}

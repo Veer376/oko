@@ -1,0 +1,23 @@
+{
+  "answerText" : "Not visible here.\n\nIt’s normally in the toolbar at the top of Notes. To turn your packing list into a checklist without the button, select all three lines and press Shift-Command-L. ([support.apple.com](https://support.apple.com/en-mide/guide/notes/apd93c815aa0/mac?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h08",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 5979,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 17450,
+    "outputTokens" : 101,
+    "reasoningTokens" : 35
+  }
+}

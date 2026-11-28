@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1643,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Yes.\")",
+      "source" : "answer",
+      "text" : "Yes."
+    }
+  ],
+  "task" : "46",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 1814,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13301,
+    "outputTokens" : 15,
+    "reasoningTokens" : 0
+  }
+}

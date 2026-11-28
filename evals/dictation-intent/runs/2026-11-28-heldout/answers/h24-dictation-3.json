@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 3102,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hey Aisha! I can cover your Thursday on-call if you can take my Sunday shift. Does that work for you?\")",
+      "source" : "answer",
+      "text" : "Hey Aisha! I can cover your Thursday on-call if you can take my Sunday shift. Does that work for you?"
+    }
+  ],
+  "task" : "h24",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3319,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13396,
+    "outputTokens" : 38,
+    "reasoningTokens" : 0
+  }
+}

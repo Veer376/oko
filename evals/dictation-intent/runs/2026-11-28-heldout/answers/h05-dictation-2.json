@@ -1,0 +1,23 @@
+{
+  "answerText" : "5:26 p.m. in Tokyo. ",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h05",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3912,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13477,
+    "outputTokens" : 54,
+    "reasoningTokens" : 26
+  }
+}

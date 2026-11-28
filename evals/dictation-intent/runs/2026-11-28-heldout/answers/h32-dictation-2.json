@@ -1,0 +1,30 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 3111,
+      "name" : "insert_here",
+      "raw" : "insert_here(replace: \"all\", text: \"Dear Jamal,\\n\\nThank you for taking the time to apply for the Junior Designer role. We appreciate your interest in joining our team.\\n\\nWe’ve decided not to move forward with your application, but we’ll keep your details on file. We wish you all the best in your job search.\\n\\nWarm regards,\\nTalent Team\")",
+      "replace" : "all",
+      "source" : "answer",
+      "text" : "Dear Jamal,\n\nThank you for taking the time to apply for the Junior Designer role. We appreciate your interest in joining our team.\n\nWe’ve decided not to move forward with your application, but we’ll keep your details on file. We wish you all the best in your job search.\n\nWarm regards,\nTalent Team"
+    }
+  ],
+  "task" : "h32",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3357,
+  "usage" : {
+    "cachedInputTokens" : 13312,
+    "inputTokens" : 13429,
+    "outputTokens" : 90,
+    "reasoningTokens" : 0
+  }
+}

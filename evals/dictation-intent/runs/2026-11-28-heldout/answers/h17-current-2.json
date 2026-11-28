@@ -1,0 +1,23 @@
+{
+  "answerText" : "Tomorrow’s meeting.\n\nKenji’s asking, “Does 10 a.m. work for tomorrow’s meeting?”",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h17",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2226,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13308,
+    "outputTokens" : 26,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "answerText" : "Drafted for Leo.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2386,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hey Leo, sorry I can’t make it Saturday, but I’ll take you out for drinks next week!\")",
+      "source" : "answer",
+      "text" : "Hey Leo, sorry I can’t make it Saturday, but I’ll take you out for drinks next week!"
+    }
+  ],
+  "task" : "h06",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2645,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13314,
+    "outputTokens" : 40,
+    "reasoningTokens" : 0
+  }
+}

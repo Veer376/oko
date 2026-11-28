@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2551,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Milk, eggs, bread and coffee.\")",
+      "source" : "answer",
+      "text" : "Milk, eggs, bread and coffee."
+    }
+  ],
+  "task" : "03",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2920,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13311,
+    "outputTokens" : 21,
+    "reasoningTokens" : 0
+  }
+}

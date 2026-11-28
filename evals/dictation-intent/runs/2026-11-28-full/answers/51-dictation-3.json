@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1680,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Does Thursday afternoon work for you?\")",
+      "source" : "answer",
+      "text" : "Does Thursday afternoon work for you?"
+    }
+  ],
+  "task" : "51",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 1911,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13389,
+    "outputTokens" : 20,
+    "reasoningTokens" : 0
+  }
+}

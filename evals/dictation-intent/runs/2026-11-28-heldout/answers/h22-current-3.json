@@ -1,0 +1,58 @@
+{
+  "answerText" : "Ownership moved first.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2025,
+      "name" : "say",
+      "raw" : "say(\"Rust is saying your code handed off ownership of config, then tried to borrow it through the old variable.\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 2446,
+      "name" : "ring",
+      "raw" : "ring(x: 395, y: 839, w: 218, h: 35)",
+      "source" : "answer"
+    },
+    {
+      "ms" : 2898,
+      "name" : "say",
+      "raw" : "say(\"If the earlier function only needs to read config, change it to take a reference instead of taking ownership.\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 3195,
+      "name" : "canvas",
+      "raw" : "canvas(id: \"rust\", title: \"Rust error E0382\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 4635,
+      "name" : "card",
+      "raw" : "card(on: \"rust\", id: \"example\", text: \"\"\"\n**Example: passing `config` to a function**\n\n`setup(config)` → hands over ownership  \n`inspect(&config)` afterward → compiler error\n\n**If `setup` only reads it:** make `setup` accept `&Config` and call `setup(&config)`.\n\"\"\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 4952,
+      "name" : "arrow",
+      "raw" : "arrow(from: \"rust.example\", to: [508, 857])",
+      "source" : "answer"
+    }
+  ],
+  "task" : "h22",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 5312,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13307,
+    "outputTokens" : 181,
+    "reasoningTokens" : 0
+  }
+}

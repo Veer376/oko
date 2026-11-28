@@ -46,7 +46,7 @@ final class OkoActionPresentationTests: XCTestCase {
 
         let ring = OkoActionPresentation.forStageMark(.ring(x: 500, y: 500, w: 100, h: 40, label: "Save"))
         let highlight = OkoActionPresentation.forStageMark(.highlight(x: 400, y: 300, w: 120, h: 30, label: "Export"))
-        let wait = OkoActionPresentation.forWaitSpec(StageWaitSpec(event: .click, id: "w1", region: CGRect(x: 500, y: 500, width: 80, height: 32), label: "Click Save"))
+        let wait = OkoActionPresentation.forWaitSpec(StageWaitSpec(event: .click, id: "w1", region: CGRect(x: 500, y: 500, width: 80, height: 32), timeout: 30, label: "Click Save"))
 
         ledger.recordStep(turnKey: "turn-2", id: "s1", presentation: ring)
         ledger.recordStep(turnKey: "turn-2", id: "s2", presentation: highlight)
@@ -88,10 +88,10 @@ final class OkoActionPresentationTests: XCTestCase {
         """
 
         let items: [AgentTimelineItem] = [
-            AgentTimelineItem(id: "u1", turnID: "t1", kind: .user, text: "Walk me through Q4", status: "completed"),
-            AgentTimelineItem(id: "tool1", turnID: "t1", kind: .tool, text: "Reading Q4-metrics.csv", status: "completed"),
-            AgentTimelineItem(id: "a1", turnID: "t1", kind: .assistant, text: "Here is the Q4 breakdown.", status: "completed"),
-            AgentTimelineItem(id: "u2", turnID: "t2", kind: .user, text: hostRaw, status: "completed", origin: .hostEvent(eventOrigin))
+            AgentTimelineItem(id: "u1", turnID: "t1", itemID: "u1", kind: .user, text: "Walk me through Q4", status: "completed"),
+            AgentTimelineItem(id: "tool1", turnID: "t1", itemID: "tool1", kind: .tool, text: "Reading Q4-metrics.csv", status: "completed"),
+            AgentTimelineItem(id: "a1", turnID: "t1", itemID: "a1", kind: .assistant, text: "Here is the Q4 breakdown.", status: "completed"),
+            AgentTimelineItem(id: "u2", turnID: "t2", itemID: "u2", kind: .user, text: hostRaw, status: "completed", origin: .hostEvent(eventOrigin))
         ]
         let turns = [
             AgentTurnInfo(id: "t1", status: "completed"),

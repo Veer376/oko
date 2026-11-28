@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 3232,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Yes, book it for eight people.\")",
+      "source" : "answer",
+      "text" : "Yes, book it for eight people."
+    }
+  ],
+  "task" : "38",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3449,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13391,
+    "outputTokens" : 21,
+    "reasoningTokens" : 0
+  }
+}

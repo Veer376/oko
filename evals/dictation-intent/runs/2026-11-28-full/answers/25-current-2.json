@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2660,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Count me in for the offsite. I'll book my own train.\")",
+      "source" : "answer",
+      "text" : "Count me in for the offsite. I'll book my own train."
+    }
+  ],
+  "task" : "25",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3277,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13315,
+    "outputTokens" : 27,
+    "reasoningTokens" : 0
+  }
+}

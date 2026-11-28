@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2067,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"I think we should push the launch to Monday.\")",
+      "source" : "answer",
+      "text" : "I think we should push the launch to Monday."
+    }
+  ],
+  "task" : "41",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2274,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13398,
+    "outputTokens" : 23,
+    "reasoningTokens" : 0
+  }
+}

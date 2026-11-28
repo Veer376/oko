@@ -1,0 +1,23 @@
+{
+  "answerText" : "$122.50\n\nThat’s 5% of the $2,450 monthly rent. The note says the fee applies after the 5th.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h25",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2142,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13345,
+    "outputTokens" : 35,
+    "reasoningTokens" : 0
+  }
+}

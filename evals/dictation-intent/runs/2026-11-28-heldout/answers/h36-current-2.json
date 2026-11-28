@@ -1,0 +1,23 @@
+{
+  "answerText" : "Yes, a little.\n\n“Per my last email” can sound like a correction, and “Again.” makes the frustration unmistakable. A neutral version would be: “Hi Dev, I’ve reattached the files here. Let me know if they don’t come through.”",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h36",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2798,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13320,
+    "outputTokens" : 59,
+    "reasoningTokens" : 0
+  }
+}

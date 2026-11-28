@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1743,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hi Sam, the invoice is attached.\")",
+      "source" : "answer",
+      "text" : "Hi Sam, the invoice is attached."
+    }
+  ],
+  "task" : "02",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2068,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13394,
+    "outputTokens" : 21,
+    "reasoningTokens" : 0
+  }
+}

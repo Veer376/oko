@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2051,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"It went really well! They want a second round next week.\")",
+      "source" : "answer",
+      "text" : "It went really well! They want a second round next week."
+    }
+  ],
+  "task" : "26",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2509,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13311,
+    "outputTokens" : 26,
+    "reasoningTokens" : 0
+  }
+}

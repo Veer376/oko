@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 1967,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Hi Sam,\\n\\nThanks for sending the invoice. I'll pay it by Friday.\")",
+      "source" : "answer",
+      "text" : "Hi Sam,\n\nThanks for sending the invoice. I'll pay it by Friday."
+    }
+  ],
+  "task" : "20",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2510,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13316,
+    "outputTokens" : 30,
+    "reasoningTokens" : 0
+  }
+}

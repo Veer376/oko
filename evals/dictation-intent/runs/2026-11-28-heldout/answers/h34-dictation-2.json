@@ -1,0 +1,34 @@
+{
+  "answerText" : "Likely a typo.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2458,
+      "name" : "say",
+      "raw" : "say(\"The To field says G M I A L dot com. If she uses Gmail, swap the I and A. I can’t verify the part before the at sign from this draft.\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 2857,
+      "name" : "point_on_screen",
+      "raw" : "point_on_screen(x: 154, y: 131, label: \"Likely Gmail typo\")",
+      "source" : "answer"
+    }
+  ],
+  "task" : "h34",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3083,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13393,
+    "outputTokens" : 73,
+    "reasoningTokens" : 0
+  }
+}

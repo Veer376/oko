@@ -1,0 +1,28 @@
+{
+  "answerText" : "Yes, it’s Nopa.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2166,
+      "name" : "point_on_screen",
+      "raw" : "point_on_screen(x: 294, y: 865, label: \"Farah’s reply\")",
+      "source" : "answer"
+    }
+  ],
+  "task" : "h20",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2363,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13309,
+    "outputTokens" : 36,
+    "reasoningTokens" : 0
+  }
+}

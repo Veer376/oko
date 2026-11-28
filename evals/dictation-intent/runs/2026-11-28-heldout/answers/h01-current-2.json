@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2032,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"6:40. I’ll grab a cab from the airport, so don’t wait up.\")",
+      "source" : "answer",
+      "text" : "6:40. I’ll grab a cab from the airport, so don’t wait up."
+    }
+  ],
+  "task" : "h01",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2348,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13313,
+    "outputTokens" : 32,
+    "reasoningTokens" : 0
+  }
+}

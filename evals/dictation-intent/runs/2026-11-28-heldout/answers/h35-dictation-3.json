@@ -1,0 +1,23 @@
+{
+  "answerText" : "No, it’s Saturday.\n\nIf you mean December 12, 2026, the Friday you’re looking for is December 11. ([fws.gov](https://www.fws.gov/sites/default/files/documents/2026-05/calendar.pdf?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h35",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 8577,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 17742,
+    "outputTokens" : 97,
+    "reasoningTokens" : 50
+  }
+}

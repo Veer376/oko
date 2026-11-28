@@ -1,0 +1,34 @@
+{
+  "answerText" : "Likely a typo.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2548,
+      "name" : "say",
+      "raw" : "say(\"The address ends in G-M-I-A-L dot com. If she uses Gmail, change it to gmail dot com. I can’t verify the part before the at sign from this draft.\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 2929,
+      "name" : "point_on_screen",
+      "raw" : "point_on_screen(x: 154, y: 130, label: \"Check the domain\")",
+      "source" : "answer"
+    }
+  ],
+  "task" : "h34",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3138,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13393,
+    "outputTokens" : 73,
+    "reasoningTokens" : 0
+  }
+}

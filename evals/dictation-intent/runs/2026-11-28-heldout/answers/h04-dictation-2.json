@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 1777,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Best ramen near Union Square\")",
+      "source" : "answer",
+      "text" : "Best ramen near Union Square"
+    }
+  ],
+  "task" : "h04",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2047,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13388,
+    "outputTokens" : 19,
+    "reasoningTokens" : 0
+  }
+}

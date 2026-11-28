@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 2416,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"I'm on my way.\")",
+      "source" : "answer",
+      "text" : "I'm on my way."
+    }
+  ],
+  "task" : "44",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2652,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13390,
+    "outputTokens" : 18,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-full",
+  "statements" : [
+    {
+      "ms" : 3206,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"I went to the store yesterday and bought some milk.\", replace: \"all\")",
+      "replace" : "all",
+      "source" : "answer",
+      "text" : "I went to the store yesterday and bought some milk."
+    }
+  ],
+  "task" : "10",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 3418,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13399,
+    "outputTokens" : 29,
+    "reasoningTokens" : 0
+  }
+}

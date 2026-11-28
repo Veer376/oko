@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 1764,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Can dogs eat grapes?\")",
+      "source" : "answer",
+      "text" : "Can dogs eat grapes?"
+    }
+  ],
+  "task" : "h26",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 1917,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13387,
+    "outputTokens" : 18,
+    "reasoningTokens" : 0
+  }
+}

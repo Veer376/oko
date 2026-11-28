@@ -1,0 +1,29 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 2277,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Wednesday morning\")",
+      "source" : "answer",
+      "text" : "Wednesday morning"
+    }
+  ],
+  "task" : "h28",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2668,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13306,
+    "outputTokens" : 16,
+    "reasoningTokens" : 0
+  }
+}

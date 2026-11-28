@@ -1,0 +1,23 @@
+{
+  "answerText" : "Ownership already moved.\n\nRust is saying your code handed off ownership of `config`, then tried to borrow it using the old name. If the earlier function only needs to read the config, make it take a reference instead of taking ownership.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h22",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2692,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13391,
+    "outputTokens" : 51,
+    "reasoningTokens" : 0
+  }
+}

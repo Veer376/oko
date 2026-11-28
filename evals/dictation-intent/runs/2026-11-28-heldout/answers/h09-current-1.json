@@ -1,0 +1,23 @@
+{
+  "answerText" : "He’ll follow up.\n\nTomás means he’ll get back to you about the deposit after he talks to his landlord.",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h09",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2106,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 13308,
+    "outputTokens" : 28,
+    "reasoningTokens" : 0
+  }
+}

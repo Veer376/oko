@@ -1,0 +1,23 @@
+{
+  "answerText" : "Which Union Square?\n\nSan Francisco or New York City?",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+
+  ],
+  "task" : "h04",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2036,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13304,
+    "outputTokens" : 15,
+    "reasoningTokens" : 0
+  }
+}

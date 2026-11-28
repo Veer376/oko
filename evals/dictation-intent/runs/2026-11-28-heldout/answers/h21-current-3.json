@@ -1,0 +1,29 @@
+{
+  "answerText" : "Reply drafted.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "format" : "current",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 1891,
+      "name" : "insert_here",
+      "raw" : "insert_here(text: \"Can you add a test for the timeout path? Otherwise, looks good.\")",
+      "source" : "answer",
+      "text" : "Can you add a test for the timeout path? Otherwise, looks good."
+    }
+  ],
+  "task" : "h21",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 2112,
+  "usage" : {
+    "cachedInputTokens" : 11648,
+    "inputTokens" : 13313,
+    "outputTokens" : 31,
+    "reasoningTokens" : 0
+  }
+}

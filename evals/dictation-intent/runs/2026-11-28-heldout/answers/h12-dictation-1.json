@@ -1,0 +1,34 @@
+{
+  "answerText" : "Yes, almost certainly.\n\n\nDon’t tap the link or reply. If you’re expecting a package, go directly to the official USPS site and enter your tracking number there. ([uspis.gov](https://www.uspis.gov/news/scam-article/smishing-package-tracking-text-scams?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "format" : "dictation",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "run" : "2026-11-28-heldout",
+  "statements" : [
+    {
+      "ms" : 6043,
+      "name" : "say",
+      "raw" : "say(\"That link isn’t on the official Postal Service website, and the 24-hour deadline is meant to rush you.\")",
+      "source" : "answer"
+    },
+    {
+      "ms" : 6478,
+      "name" : "point_on_screen",
+      "raw" : "point_on_screen(x: 432, y: 865, label: \"Unofficial website address\")",
+      "source" : "answer"
+    }
+  ],
+  "task" : "h12",
+  "toolCalls" : [
+
+  ],
+  "totalMS" : 7877,
+  "usage" : {
+    "cachedInputTokens" : 13056,
+    "inputTokens" : 17361,
+    "outputTokens" : 141,
+    "reasoningTokens" : 36
+  }
+}
