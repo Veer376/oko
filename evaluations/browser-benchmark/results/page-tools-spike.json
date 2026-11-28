@@ -1,0 +1,54 @@
+{
+  "axTrusted" : true,
+  "chromeDirError" : "NSCocoaErrorDomain code=257: The file “Chrome” couldn’t be opened because you don’t have permission to view it.",
+  "chromeDirReadable" : false,
+  "chromePID" : 755,
+  "chromeRunning" : true,
+  "chromeWindowCount" : 4,
+  "chromeWindowID" : 866,
+  "devToolsActivePortError" : "NSCocoaErrorDomain code=257: The file “DevToolsActivePort” couldn’t be opened because you don’t have permission to view it.",
+  "devToolsActivePortReadable" : false,
+  "initialBindData" : {
+    "hint" : "Attach to this browser window first: make the browser_prepare call in next_call. It attaches, or refuses with nothing changed and says why. Do not switch to desktop pointer tools; they move the user's pointer.",
+    "next_call" : {
+      "arguments" : {
+        "pid" : 755,
+        "session" : "mcp-f1fd96c7-51e4-4dc2-9e2c-54d644f071eb",
+        "strategy" : {
+          "kind" : "existing_profile"
+        },
+        "window_id" : 866
+      },
+      "tool" : "browser_prepare"
+    },
+    "refusal" : {
+      "code" : "browser_consent_required",
+      "detail" : {
+        "next_action" : "browser_prepare",
+        "next_call" : {
+          "arguments" : {
+            "pid" : 755,
+            "session" : "mcp-f1fd96c7-51e4-4dc2-9e2c-54d644f071eb",
+            "strategy" : {
+              "kind" : "existing_profile"
+            },
+            "window_id" : 866
+          },
+          "tool" : "browser_prepare"
+        },
+        "reason" : "consumer_profile_endpoint_requires_grant",
+        "supported_strategies" : [
+          "existing_profile"
+        ]
+      },
+      "message" : "Cua is not attached to this browser window yet. Call browser_prepare with this pid and window_id and strategy {\"kind\":\"existing_profile\"} (detail.next_call has the exact arguments). It attaches the browser tools, or refuses with nothing changed and says why; any approval the host requires is handled there. Do not switch to desktop pointer tools for this page: they move the user's pointer."
+    },
+    "status" : "refused"
+  },
+  "initialBindError" : null,
+  "initialBindIsError" : false,
+  "initialBindMS" : 41,
+  "listWindowsError" : null,
+  "listWindowsMS" : 39,
+  "screenCapture" : true
+}

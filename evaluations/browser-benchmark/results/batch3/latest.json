@@ -1,0 +1,66 @@
+[
+  {
+    "answerExcerpt" : "Retry succeeded.\n\nThe injected timeout aborted the read-only GET; retrying it succeeded. Result: “HTTP request lifecycle — Client → Edge → Origin → Response.”",
+    "cuaCalls" : 14,
+    "maxImagesPerRequest" : 1,
+    "maxRequestBytes" : 160584,
+    "missingTokens" : [
+
+    ],
+    "modelCalls" : 12,
+    "screenshots" : 1,
+    "status" : "pass",
+    "taskID" : "TASK-021",
+    "title" : "Recover a browsing workflow after navigation timeout",
+    "typeTextCalls" : 0,
+    "wallMS" : 40908
+  },
+  {
+    "answerExcerpt" : "The button is clipped by a narrow container; its visible label reads “Save prefere…”—the rest of “Save preferences” is cut off.",
+    "cuaCalls" : 4,
+    "maxImagesPerRequest" : 1,
+    "maxRequestBytes" : 172304,
+    "missingTokens" : [
+
+    ],
+    "modelCalls" : 4,
+    "screenshots" : 1,
+    "status" : "pass",
+    "taskID" : "TASK-022",
+    "title" : "Capture an annotated website screenshot",
+    "typeTextCalls" : 0,
+    "wallMS" : 16230
+  },
+  {
+    "answerExcerpt" : "“The violet lantern protocol requires confirming the recovery code before restoring access.”",
+    "cuaCalls" : 11,
+    "maxImagesPerRequest" : 1,
+    "maxRequestBytes" : 166475,
+    "missingTokens" : [
+
+    ],
+    "modelCalls" : 7,
+    "screenshots" : 1,
+    "status" : "pass",
+    "taskID" : "TASK-024",
+    "title" : "Use browser find on an accordion FAQ",
+    "typeTextCalls" : 0,
+    "wallMS" : 28993
+  },
+  {
+    "answerExcerpt" : "Documentation tab active\n\nThe heading is “TASK-025 documentation.” The text below it reads: “Disposable benchmark tab; target is documentation.”",
+    "cuaCalls" : 7,
+    "maxImagesPerRequest" : 1,
+    "maxRequestBytes" : 155075,
+    "missingTokens" : [
+
+    ],
+    "modelCalls" : 7,
+    "screenshots" : 1,
+    "status" : "pass",
+    "taskID" : "TASK-025",
+    "title" : "Recover after browser tab reorder",
+    "typeTextCalls" : 0,
+    "wallMS" : 25724
+  }
+]

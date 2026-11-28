@@ -1,0 +1,84 @@
+[
+  {
+    "answerExcerpt" : "Oracle: PASS\n\nFiltered: 35 rows. Selected: 35 rows.",
+    "cuaCalls" : 21,
+    "maxImagesPerRequest" : 1,
+    "maxRequestBytes" : 255127,
+    "missingTokens" : [
+
+    ],
+    "modelCalls" : 16,
+    "screenshots" : 1,
+    "status" : "pass",
+    "taskID" : "TASK-015",
+    "title" : "Filter an overflowing data table",
+    "typeTextCalls" : 0,
+    "wallMS" : 62404
+  },
+  {
+    "answerExcerpt" : "Review reached; nothing submitted.\n\nThe review shows email **jordan.example@example.com**, username **jordan_example**, password validated and hidden, account type **Organization**, organization **Example Research Group**, city **Bengaluru*",
+    "cuaCalls" : 53,
+    "maxImagesPerRequest" : 1,
+    "maxRequestBytes" : 236077,
+    "missingTokens" : [
+      "Submission count: 0"
+    ],
+    "modelCalls" : 30,
+    "screenshots" : 4,
+    "status" : "partial",
+    "taskID" : "TASK-016",
+    "title" : "Complete a four-step registration wizard",
+    "typeTextCalls" : 3,
+    "typeTextMedianMS" : 4695,
+    "wallMS" : 135399
+  },
+  {
+    "answerExcerpt" : "Nova Team is $59 monthly or $49 per month billed annually ($588 yearly). Orbit Basic is $29 monthly or $24 per month billed annually ($288 yearly). Nova includes 10 seats and 100 GB; Orbit includes 3 seats and 10 GB. Nova excludes SSO and t",
+    "cuaCalls" : 20,
+    "maxImagesPerRequest" : 1,
+    "maxRequestBytes" : 157001,
+    "missingTokens" : [
+
+    ],
+    "modelCalls" : 11,
+    "screenshots" : 2,
+    "status" : "pass",
+    "taskID" : "TASK-018",
+    "title" : "Compare two SaaS pricing tiers",
+    "typeTextCalls" : 2,
+    "typeTextMedianMS" : 4151,
+    "wallMS" : 58547
+  },
+  {
+    "answerExcerpt" : "**Confirmed in the reference.**\n\nVectorKit 2.4 documents `fetch(id: string, options?: FetchOptions): Promise<Vector>`. It marks the Version 1.8 callback signature as obsolete and says the callback overload is removed in 2.4.",
+    "cuaCalls" : 5,
+    "maxImagesPerRequest" : 1,
+    "maxRequestBytes" : 182646,
+    "missingTokens" : [
+
+    ],
+    "modelCalls" : 4,
+    "screenshots" : 1,
+    "status" : "pass",
+    "taskID" : "TASK-019",
+    "title" : "Find version-specific API documentation",
+    "typeTextCalls" : 0,
+    "wallMS" : 17955
+  },
+  {
+    "answerExcerpt" : "**Expected SHA-256: `59a108c9809a04e71eb1e06ffe6e32cce4340ba8b8e933e443d903673457e43`**\n\nThat’s the `dataset_a.csv` hash listed in the open manifest.",
+    "cuaCalls" : 8,
+    "maxImagesPerRequest" : 1,
+    "maxRequestBytes" : 164030,
+    "missingTokens" : [
+      "59a108c9809a04e71eb1e0e6ffe6e32cce4340ba8b8e933e443d903673457e43"
+    ],
+    "modelCalls" : 5,
+    "screenshots" : 2,
+    "status" : "partial",
+    "taskID" : "TASK-020",
+    "title" : "Download and verify a public-domain CSV",
+    "typeTextCalls" : 0,
+    "wallMS" : 18311
+  }
+]

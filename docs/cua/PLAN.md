@@ -140,7 +140,7 @@ The full permission-backed design remains parked in [PERMISSIONS.md](PERMISSIONS
 
 ### 9. Browser
 
-The driver's browser tools behind the same `cua` contract first. A Chrome extension only if Chrome's Allow prompt turns out too frequent.
+The driver's browser tools behind the same `cua` contract first. A Chrome extension only if Chrome's Allow prompt turns out too frequent. What exists, what was tried before and what stands in the way are collected in [BROWSER.md](BROWSER.md).
 
 ## Rules while building
 

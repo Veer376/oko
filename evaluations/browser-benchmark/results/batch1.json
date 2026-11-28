@@ -1,0 +1,50 @@
+[
+  {
+    "answerExcerpt" : "Modal dismissed.\n\nThe status line confirms “Modal closed | Draft unchanged: true | Next focused: true.”",
+    "cuaCalls" : 4,
+    "maxImagesPerRequest" : 1,
+    "maxRequestBytes" : 142613,
+    "missingTokens" : [
+
+    ],
+    "modelCalls" : 3,
+    "screenshots" : 1,
+    "status" : "pass",
+    "taskID" : "TASK-017",
+    "title" : "Recover from a blocking modal",
+    "typeTextCalls" : 0,
+    "wallMS" : 10448
+  },
+  {
+    "answerExcerpt" : "Review clicked.\n\nPreview: **0** · Review: **1**",
+    "cuaCalls" : 9,
+    "maxImagesPerRequest" : 1,
+    "maxRequestBytes" : 158297,
+    "missingTokens" : [
+
+    ],
+    "modelCalls" : 9,
+    "screenshots" : 3,
+    "status" : "pass",
+    "taskID" : "TASK-023",
+    "title" : "Handle a page with duplicate button names",
+    "typeTextCalls" : 0,
+    "wallMS" : 33988
+  },
+  {
+    "answerExcerpt" : "Optional tracking declined.\n\nStatus: Essential: true | Optional analytics: false | Optional ads: false. The article heading is “Why stars twinkle.”",
+    "cuaCalls" : 8,
+    "maxImagesPerRequest" : 1,
+    "maxRequestBytes" : 178717,
+    "missingTokens" : [
+
+    ],
+    "modelCalls" : 7,
+    "screenshots" : 2,
+    "status" : "pass",
+    "taskID" : "TASK-026",
+    "title" : "Handle consent banners without tracking",
+    "typeTextCalls" : 0,
+    "wallMS" : 20575
+  }
+]
