@@ -2,7 +2,7 @@ import XCTest
 @testable import Oko
 
 final class ParakeetTranscriberTests: XCTestCase {
-    func testLivePreviewAndThirtySecondStyleRetirement() async throws {
+    func testFullTranscriptionWithoutPreviewAndThirtySecondStyleRetirement() async throws {
         try requireOptIn()
         let runtime = ParakeetWorkerRuntime(paths: VoiceModelTestPaths.bundled, idleSeconds: 1.0)
         let events = ParakeetEvents()
@@ -13,12 +13,9 @@ final class ParakeetTranscriberTests: XCTestCase {
             Task { await events.append(event) }
         }
         try await channel.sendPCM(Data(audio.prefix(105_000)))
-        for _ in 0..<70 {
-            if await events.hasPreview { break }
-            try await Task.sleep(for: .milliseconds(100))
-        }
-        let showedPreview = await events.hasPreview
-        XCTAssertTrue(showedPreview, "Partial transcript should appear before release")
+        try await Task.sleep(for: .milliseconds(250))
+        let emittedEarly = await events.hasSnapshot
+        XCTAssertFalse(emittedEarly, "No chunked preview passes should run before release")
         try await channel.sendPCM(Data(audio.dropFirst(105_000)))
         guard case .transcript(let text) = try await channel.finish() else {
             XCTFail("Expected final text")
@@ -26,7 +23,7 @@ final class ParakeetTranscriberTests: XCTestCase {
         }
         XCTAssertTrue(text.localizedCaseInsensitiveContains("heat pump"))
         let warmPID = await runtime.runningPID()
-        XCTAssertNotNil(warmPID, "Completed live request must leave the worker warm")
+        XCTAssertNotNil(warmPID, "Completed request must leave the worker warm")
         await channel.cancel()
         let second = try await provider.connect(sessionID: UUID(), onEvent: { _ in })
         let reusedPID = await runtime.runningPID()
@@ -95,7 +92,7 @@ final class ParakeetTranscriberTests: XCTestCase {
 
 private actor ParakeetEvents {
     private var snapshots: [LiveTranscriptSnapshot] = []
-    var hasPreview: Bool { snapshots.contains { $0.provisional && !$0.text.isEmpty } }
+    var hasSnapshot: Bool { !snapshots.isEmpty }
     func append(_ event: LiveTranscriptEvent) {
         if case .snapshot(let value) = event { snapshots.append(value) }
     }
