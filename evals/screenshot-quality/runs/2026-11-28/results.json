@@ -1,0 +1,2006 @@
+{
+  "effort" : "low",
+  "imageBytes" : {
+    "q60" : [
+      76116,
+      75811,
+      59795,
+      59820,
+      37051,
+      36927,
+      36465,
+      36495
+    ],
+    "q80" : [
+      101686,
+      101310,
+      77010,
+      77032,
+      46807,
+      46693,
+      44920,
+      45075
+    ]
+  },
+  "mode" : "live-openai-responses",
+  "model" : "gpt-6.2-sol",
+  "samples" : [
+    {
+      "answer" : "3,630.20\n\n",
+      "ask" : "What is the amount on invoice INV-6644?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "3,630.20",
+      "firstWordMS" : 4578,
+      "pointed" : [
+        670,
+        234
+      ],
+      "quality" : 80,
+      "question" : "read-amount",
+      "round" : 1,
+      "screen" : "ledger-11",
+      "statements" : [
+        "say(\"Invoice sixty-six forty-four is marked paid.\")",
+        "point_cursor(x: 670, y: 234, label: \"INV-6644 amount\")"
+      ],
+      "totalMS" : 5600
+    },
+    {
+      "answer" : "3,630.20\n\n",
+      "ask" : "What is the amount on invoice INV-6644?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "3,630.20",
+      "firstWordMS" : 2171,
+      "pointed" : [
+        670,
+        234
+      ],
+      "quality" : 60,
+      "question" : "read-amount",
+      "round" : 1,
+      "screen" : "ledger-11",
+      "statements" : [
+        "say(\"It’s marked paid.\")",
+        "point_cursor(x: 670, y: 234, label: \"INV-6644 amount\")"
+      ],
+      "totalMS" : 2899
+    },
+    {
+      "answer" : "INV-7342.\n\n",
+      "ask" : "Which invoice is overdue?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "INV-7342",
+      "firstWordMS" : 1964,
+      "pointed" : [
+        500,
+        281.5
+      ],
+      "quality" : 80,
+      "question" : "read-overdue",
+      "round" : 1,
+      "screen" : "ledger-11",
+      "statements" : [
+        "say(\"The sheet marks this Mistral Studio invoice overdue, but its listed due date is December 7, 2026, which is still ahead.\")",
+        "highlight(x: 31, y: 259, w: 938, h: 45)"
+      ],
+      "totalMS" : 3396
+    },
+    {
+      "answer" : "INV-7342\n\n",
+      "ask" : "Which invoice is overdue?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "INV-7342",
+      "firstWordMS" : 1676,
+      "pointed" : [
+        500,
+        281
+      ],
+      "quality" : 60,
+      "question" : "read-overdue",
+      "round" : 1,
+      "screen" : "ledger-11",
+      "statements" : [
+        "say(\"The sheet marks this Mistral Studio invoice overdue, even though its listed due date is December seventh, twenty twenty-six.\")",
+        "highlight(x: 31, y: 258, w: 938, h: 46)"
+      ],
+      "totalMS" : 3355
+    },
+    {
+      "answer" : "1,908.41\n\n",
+      "ask" : "Point at the amount for INV-3862.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 639–700, y 399–433",
+      "firstWordMS" : 1905,
+      "pointed" : [
+        670,
+        416
+      ],
+      "quality" : 80,
+      "question" : "point-amount",
+      "round" : 1,
+      "screen" : "ledger-11",
+      "statements" : [
+        "say(\"Right here, in the Amount column.\")",
+        "point_cursor(x: 670, y: 416, label: \"INV-3862 amount\")"
+      ],
+      "totalMS" : 2956
+    },
+    {
+      "answer" : "1,908.41\n\n",
+      "ask" : "Point at the amount for INV-3862.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 639–700, y 399–433",
+      "firstWordMS" : 2406,
+      "pointed" : [
+        670,
+        417
+      ],
+      "quality" : 60,
+      "question" : "point-amount",
+      "round" : 1,
+      "screen" : "ledger-11",
+      "statements" : [
+        "say(\"Here’s the amount for invoice 3862.\")",
+        "point_cursor(x: 670, y: 417, label: \"1,908.41 invoice amount\")"
+      ],
+      "totalMS" : 3446
+    },
+    {
+      "answer" : "8,983.17\n\n",
+      "ask" : "What is the amount on invoice INV-1557?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "8,983.17",
+      "firstWordMS" : 1856,
+      "pointed" : [
+        670,
+        781
+      ],
+      "quality" : 80,
+      "question" : "read-amount",
+      "round" : 1,
+      "screen" : "ledger-12",
+      "statements" : [
+        "point_cursor(x: 670, y: 781, label: \"INV-1557 amount\")"
+      ],
+      "totalMS" : 2693
+    },
+    {
+      "answer" : "8,983.17\n\n",
+      "ask" : "What is the amount on invoice INV-1557?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "8,983.17",
+      "firstWordMS" : 2339,
+      "pointed" : [
+        669.5,
+        781.5
+      ],
+      "quality" : 60,
+      "question" : "read-amount",
+      "round" : 1,
+      "screen" : "ledger-12",
+      "statements" : [
+        "say(\"Invoice INV-1557 shows eight thousand nine hundred eighty-three point one seven.\")",
+        "ring(x: 641, y: 767, w: 57, h: 29, label: \"Invoice amount\")"
+      ],
+      "totalMS" : 3543
+    },
+    {
+      "answer" : "INV-3186\n\n",
+      "ask" : "Which invoice is overdue?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "INV-3186",
+      "firstWordMS" : 2179,
+      "pointed" : [
+        821,
+        280
+      ],
+      "quality" : 80,
+      "question" : "read-overdue",
+      "round" : 1,
+      "screen" : "ledger-12",
+      "statements" : [
+        "say(\"Mistral Studio’s invoice is marked overdue, but its listed due date is December 15, 2026, which hasn’t passed yet.\")",
+        "point_cursor(x: 821, y: 280, label: \"Marked overdue\")"
+      ],
+      "totalMS" : 3314
+    },
+    {
+      "answer" : "INV-3186\n\n",
+      "ask" : "Which invoice is overdue?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "INV-3186",
+      "firstWordMS" : 1879,
+      "pointed" : [
+        825,
+        280
+      ],
+      "quality" : 60,
+      "question" : "read-overdue",
+      "round" : 1,
+      "screen" : "ledger-12",
+      "statements" : [
+        "say(\"Mistral Studio’s invoice is the only one marked overdue, but its listed due date is December 15, 2026, which hasn’t passed as of November 28, 2026.\")",
+        "ring(x: 799, y: 260, w: 52, h: 40, label: \"Marked overdue\")"
+      ],
+      "totalMS" : 3659
+    },
+    {
+      "answer" : "3,100.23\n\n",
+      "ask" : "Point at the amount for INV-7136.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 639–700, y 170–205",
+      "firstWordMS" : 2473,
+      "pointed" : [
+        670,
+        188
+      ],
+      "quality" : 80,
+      "question" : "point-amount",
+      "round" : 1,
+      "screen" : "ledger-12",
+      "statements" : [
+        "say(\"It’s in the second row.\")",
+        "point_cursor(x: 670, y: 188, label: \"INV-7136 amount\")"
+      ],
+      "totalMS" : 3410
+    },
+    {
+      "answer" : "3,100.23\n\n",
+      "ask" : "Point at the amount for INV-7136.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 639–700, y 170–205",
+      "firstWordMS" : 1873,
+      "pointed" : [
+        670,
+        189
+      ],
+      "quality" : 60,
+      "question" : "point-amount",
+      "round" : 1,
+      "screen" : "ledger-12",
+      "statements" : [
+        "point_cursor(x: 670, y: 189, label: \"INV-7136 amount\")"
+      ],
+      "totalMS" : 2672
+    },
+    {
+      "answer" : "5,353 milliseconds.\n\n",
+      "ask" : "What is timeoutMs set to?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "5353",
+      "firstWordMS" : 1784,
+      "pointed" : [
+        194,
+        212
+      ],
+      "quality" : 80,
+      "question" : "read-timeout",
+      "round" : 1,
+      "screen" : "editor-21",
+      "statements" : [
+        "say(\"It’s set on line five.\")",
+        "point_cursor(x: 194, y: 212, label: \"Timeout value\")"
+      ],
+      "totalMS" : 2839
+    },
+    {
+      "answer" : "5,353 milliseconds.\n\n",
+      "ask" : "What is timeoutMs set to?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "5353",
+      "firstWordMS" : 1808,
+      "pointed" : [
+        194,
+        211
+      ],
+      "quality" : 60,
+      "question" : "read-timeout",
+      "round" : 1,
+      "screen" : "editor-21",
+      "statements" : [
+        "say(\"It’s set on line five.\")",
+        "point_cursor(x: 194, y: 211, label: \"Timeout value\")"
+      ],
+      "totalMS" : 2703
+    },
+    {
+      "answer" : "II81-II6Z",
+      "ask" : "What is the build tag? Write it exactly as shown.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "II81-II6Z",
+      "firstWordMS" : 2446,
+      "pointed" : null,
+      "quality" : 80,
+      "question" : "read-tag",
+      "round" : 1,
+      "screen" : "editor-21",
+      "statements" : [
+
+      ],
+      "totalMS" : 2987
+    },
+    {
+      "answer" : "II81-II6Z",
+      "ask" : "What is the build tag? Write it exactly as shown.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "II81-II6Z",
+      "firstWordMS" : 1668,
+      "pointed" : null,
+      "quality" : 60,
+      "question" : "read-tag",
+      "round" : 1,
+      "screen" : "editor-21",
+      "statements" : [
+
+      ],
+      "totalMS" : 1975
+    },
+    {
+      "answer" : "Line six.\n\n",
+      "ask" : "Point at the line that sets retryLimit.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–230, y 229–256",
+      "firstWordMS" : 1837,
+      "pointed" : [
+        145,
+        243
+      ],
+      "quality" : 80,
+      "question" : "point-retry",
+      "round" : 1,
+      "screen" : "editor-21",
+      "statements" : [
+        "say(\"It sets the retry limit to fifty-eight.\")",
+        "point_cursor(x: 145, y: 243, label: \"Sets retry limit\")"
+      ],
+      "totalMS" : 3025
+    },
+    {
+      "answer" : "Line six.\n\n",
+      "ask" : "Point at the line that sets retryLimit.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–230, y 229–256",
+      "firstWordMS" : 1741,
+      "pointed" : [
+        143,
+        243
+      ],
+      "quality" : 60,
+      "question" : "point-retry",
+      "round" : 1,
+      "screen" : "editor-21",
+      "statements" : [
+        "say(\"It sets the retry limit to fifty-eight.\")",
+        "point_cursor(x: 143, y: 243, label: \"Retry limit setting\")"
+      ],
+      "totalMS" : 2651
+    },
+    {
+      "answer" : "9,520 milliseconds.\n\n",
+      "ask" : "What is timeoutMs set to?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "9520",
+      "firstWordMS" : 1718,
+      "pointed" : [
+        194,
+        212
+      ],
+      "quality" : 80,
+      "question" : "read-timeout",
+      "round" : 1,
+      "screen" : "editor-22",
+      "statements" : [
+        "say(\"That’s 9.52 seconds, on line five.\")",
+        "point_cursor(x: 194, y: 212, label: \"Timeout on line five\")"
+      ],
+      "totalMS" : 3227
+    },
+    {
+      "answer" : "9,520 milliseconds.\n\n",
+      "ask" : "What is timeoutMs set to?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "9520",
+      "firstWordMS" : 1833,
+      "pointed" : [
+        194,
+        211
+      ],
+      "quality" : 60,
+      "question" : "read-timeout",
+      "round" : 1,
+      "screen" : "editor-22",
+      "statements" : [
+        "say(\"That's 9.52 seconds, on line five.\")",
+        "point_cursor(x: 194, y: 211, label: \"Timeout on line five\")"
+      ],
+      "totalMS" : 2744
+    },
+    {
+      "answer" : "II5I-IB1S",
+      "ask" : "What is the build tag? Write it exactly as shown.",
+      "correct" : false,
+      "error" : null,
+      "expected" : "II5I-IBlS",
+      "firstWordMS" : 5062,
+      "pointed" : null,
+      "quality" : 80,
+      "question" : "read-tag",
+      "round" : 1,
+      "screen" : "editor-22",
+      "statements" : [
+
+      ],
+      "totalMS" : 5184
+    },
+    {
+      "answer" : "II5I-IBlS",
+      "ask" : "What is the build tag? Write it exactly as shown.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "II5I-IBlS",
+      "firstWordMS" : 6185,
+      "pointed" : null,
+      "quality" : 60,
+      "question" : "read-tag",
+      "round" : 1,
+      "screen" : "editor-22",
+      "statements" : [
+
+      ],
+      "totalMS" : 6364
+    },
+    {
+      "answer" : "Line six.\n\n",
+      "ask" : "Point at the line that sets retryLimit.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–230, y 229–256",
+      "firstWordMS" : 2226,
+      "pointed" : [
+        147,
+        243
+      ],
+      "quality" : 80,
+      "question" : "point-retry",
+      "round" : 1,
+      "screen" : "editor-22",
+      "statements" : [
+        "say(\"It sets the retry limit to 69.\")",
+        "point_cursor(x: 147, y: 243, label: \"Retry limit setting\")"
+      ],
+      "totalMS" : 3128
+    },
+    {
+      "answer" : "Line six.\n\n",
+      "ask" : "Point at the line that sets retryLimit.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–230, y 229–256",
+      "firstWordMS" : 1903,
+      "pointed" : [
+        145,
+        243
+      ],
+      "quality" : 60,
+      "question" : "point-retry",
+      "round" : 1,
+      "screen" : "editor-22",
+      "statements" : [
+        "say(\"It’s set to sixty-nine.\")",
+        "point_cursor(x: 145, y: 243, label: \"retryLimit = 69\")"
+      ],
+      "totalMS" : 2598
+    },
+    {
+      "answer" : "Version 7.30.5\n\n",
+      "ask" : "Which version is shown?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "7.30.5",
+      "firstWordMS" : 1954,
+      "pointed" : [
+        301,
+        193
+      ],
+      "quality" : 80,
+      "question" : "read-version",
+      "round" : 1,
+      "screen" : "settings-31",
+      "statements" : [
+        "say(\"The build number is 10985.\")",
+        "point_cursor(x: 301, y: 193, label: \"Version and build\")"
+      ],
+      "totalMS" : 2950
+    },
+    {
+      "answer" : "Version 7.30.5, build 10985.\n\n",
+      "ask" : "Which version is shown?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "7.30.5",
+      "firstWordMS" : 1875,
+      "pointed" : [
+        301,
+        193
+      ],
+      "quality" : 60,
+      "question" : "read-version",
+      "round" : 1,
+      "screen" : "settings-31",
+      "statements" : [
+        "point_cursor(x: 301, y: 193, label: \"Software version\")"
+      ],
+      "totalMS" : 2801
+    },
+    {
+      "answer" : "Today at 1:57 p.m.\n\n",
+      "ask" : "When was it last synced?",
+      "correct" : false,
+      "error" : null,
+      "expected" : "13:57",
+      "firstWordMS" : 3371,
+      "pointed" : [
+        308,
+        268.5
+      ],
+      "quality" : 80,
+      "question" : "read-synced",
+      "round" : 1,
+      "screen" : "settings-31",
+      "statements" : [
+        "say(\"The Last synced row also shows three devices.\")",
+        "highlight(x: 263, y: 247, w: 90, h: 43)"
+      ],
+      "totalMS" : 4231
+    },
+    {
+      "answer" : "Today at 1:57 p.m.\n\n",
+      "ask" : "When was it last synced?",
+      "correct" : false,
+      "error" : null,
+      "expected" : "13:57",
+      "firstWordMS" : 2817,
+      "pointed" : [
+        351,
+        283
+      ],
+      "quality" : 60,
+      "question" : "read-synced",
+      "round" : 1,
+      "screen" : "settings-31",
+      "statements" : [
+        "say(\"The sync status shows three devices.\")",
+        "ring(x: 306, y: 271, w: 90, h: 24, label: \"Last synced\")"
+      ],
+      "totalMS" : 3557
+    },
+    {
+      "answer" : "Right here.\n\n",
+      "ask" : "Point at General in the sidebar.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–203, y 479–515",
+      "firstWordMS" : 1746,
+      "pointed" : [
+        46,
+        497
+      ],
+      "quality" : 80,
+      "question" : "point-sidebar",
+      "round" : 1,
+      "screen" : "settings-31",
+      "statements" : [
+        "say(\"General is just below Notifications.\")",
+        "point_cursor(x: 46, y: 497, label: \"General in sidebar\")"
+      ],
+      "totalMS" : 2575
+    },
+    {
+      "answer" : "Right below Notifications.\n\n",
+      "ask" : "Point at General in the sidebar.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–203, y 479–515",
+      "firstWordMS" : 2153,
+      "pointed" : [
+        46,
+        497
+      ],
+      "quality" : 60,
+      "question" : "point-sidebar",
+      "round" : 1,
+      "screen" : "settings-31",
+      "statements" : [
+        "say(\"It’s the last item in the sidebar.\")",
+        "point_cursor(x: 46, y: 497, label: \"General settings\")"
+      ],
+      "totalMS" : 3049
+    },
+    {
+      "answer" : "Version 9.35.1\n\n",
+      "ask" : "Which version is shown?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "9.35.1",
+      "firstWordMS" : 1921,
+      "pointed" : [
+        301,
+        193
+      ],
+      "quality" : 80,
+      "question" : "read-version",
+      "round" : 1,
+      "screen" : "settings-32",
+      "statements" : [
+        "say(\"The build number is 11657.\")",
+        "point_cursor(x: 301, y: 193, label: \"Software version\")"
+      ],
+      "totalMS" : 2707
+    },
+    {
+      "answer" : "Version 9.35.1, build 11657.\n\n",
+      "ask" : "Which version is shown?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "9.35.1",
+      "firstWordMS" : 2300,
+      "pointed" : [
+        300,
+        193
+      ],
+      "quality" : 60,
+      "question" : "read-version",
+      "round" : 1,
+      "screen" : "settings-32",
+      "statements" : [
+        "point_cursor(x: 300, y: 193, label: \"Software version\")"
+      ],
+      "totalMS" : 3208
+    },
+    {
+      "answer" : "Today at 10:06.\n\n",
+      "ask" : "When was it last synced?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "10:06",
+      "firstWordMS" : 1831,
+      "pointed" : [
+        307,
+        281
+      ],
+      "quality" : 80,
+      "question" : "read-synced",
+      "round" : 1,
+      "screen" : "settings-32",
+      "statements" : [
+        "say(\"The sync status shows three devices.\")",
+        "point_cursor(x: 307, y: 281, label: \"Last sync time\")"
+      ],
+      "totalMS" : 2812
+    },
+    {
+      "answer" : "Today at 10:06.\n\n",
+      "ask" : "When was it last synced?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "10:06",
+      "firstWordMS" : 1783,
+      "pointed" : [
+        313,
+        281
+      ],
+      "quality" : 60,
+      "question" : "read-synced",
+      "round" : 1,
+      "screen" : "settings-32",
+      "statements" : [
+        "say(\"The Privacy panel shows three devices.\")",
+        "point_cursor(x: 313, y: 281, label: \"Last synced\")"
+      ],
+      "totalMS" : 3308
+    },
+    {
+      "answer" : "Right below Advanced\n\n",
+      "ask" : "Point at Accounts in the sidebar.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–203, y 479–515",
+      "firstWordMS" : 2766,
+      "pointed" : [
+        49,
+        497
+      ],
+      "quality" : 80,
+      "question" : "point-sidebar",
+      "round" : 1,
+      "screen" : "settings-32",
+      "statements" : [
+        "say(\"It’s the last item in the left sidebar.\")",
+        "point_cursor(x: 49, y: 497, label: \"Accounts in sidebar\")"
+      ],
+      "totalMS" : 3199
+    },
+    {
+      "answer" : "Right below Advanced.\n\n",
+      "ask" : "Point at Accounts in the sidebar.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–203, y 479–515",
+      "firstWordMS" : 3083,
+      "pointed" : [
+        49,
+        497
+      ],
+      "quality" : 60,
+      "question" : "point-sidebar",
+      "round" : 1,
+      "screen" : "settings-32",
+      "statements" : [
+        "point_cursor(x: 49, y: 497, label: \"Accounts in sidebar\")"
+      ],
+      "totalMS" : 3797
+    },
+    {
+      "answer" : "47 minutes ago.\n\n",
+      "ask" : "How many minutes ago was the Blocked card updated?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "47 min",
+      "firstWordMS" : 1899,
+      "pointed" : [
+        399,
+        584
+      ],
+      "quality" : 80,
+      "question" : "read-updated",
+      "round" : 1,
+      "screen" : "toolbar-41",
+      "statements" : [
+        "say(\"It's at the bottom of the Blocked card.\")",
+        "point_cursor(x: 399, y: 584, label: \"Blocked update time\")"
+      ],
+      "totalMS" : 3137
+    },
+    {
+      "answer" : "47 minutes ago.\n\n",
+      "ask" : "How many minutes ago was the Blocked card updated?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "47 min",
+      "firstWordMS" : 1877,
+      "pointed" : [
+        399,
+        584
+      ],
+      "quality" : 60,
+      "question" : "read-updated",
+      "round" : 1,
+      "screen" : "toolbar-41",
+      "statements" : [
+        "say(\"The timestamp is at the bottom of the Blocked card.\")",
+        "point_cursor(x: 399, y: 584, label: \"Blocked card timestamp\")"
+      ],
+      "totalMS" : 2518
+    },
+    {
+      "answer" : "Export.\n\n",
+      "ask" : "What is the third toolbar button from the left called?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "Export",
+      "firstWordMS" : 2070,
+      "pointed" : [
+        198,
+        74
+      ],
+      "quality" : 80,
+      "question" : "read-third",
+      "round" : 1,
+      "screen" : "toolbar-41",
+      "statements" : [
+        "point_cursor(x: 198, y: 74, label: \"Export button\")"
+      ],
+      "totalMS" : 2475
+    },
+    {
+      "answer" : "Export\n\n",
+      "ask" : "What is the third toolbar button from the left called?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "Export",
+      "firstWordMS" : 1642,
+      "pointed" : [
+        199,
+        74
+      ],
+      "quality" : 60,
+      "question" : "read-third",
+      "round" : 1,
+      "screen" : "toolbar-41",
+      "statements" : [
+        "say(\"It's between Archive and Print.\")",
+        "point_cursor(x: 199, y: 74, label: \"Third toolbar button\")"
+      ],
+      "totalMS" : 2440
+    },
+    {
+      "answer" : "Archive is here.\n\n",
+      "ask" : "Point at the Archive button.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 100–159, y 55–91",
+      "firstWordMS" : 2056,
+      "pointed" : [
+        130,
+        74
+      ],
+      "quality" : 80,
+      "question" : "point-button",
+      "round" : 1,
+      "screen" : "toolbar-41",
+      "statements" : [
+        "say(\"Second from the left.\")",
+        "point_cursor(x: 130, y: 74, label: \"Archive button\")"
+      ],
+      "totalMS" : 2445
+    },
+    {
+      "answer" : "Archive is here.\n\n",
+      "ask" : "Point at the Archive button.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 100–159, y 55–91",
+      "firstWordMS" : 2014,
+      "pointed" : [
+        130,
+        74
+      ],
+      "quality" : 60,
+      "question" : "point-button",
+      "round" : 1,
+      "screen" : "toolbar-41",
+      "statements" : [
+        "say(\"It’s the second button from the left.\")",
+        "point_cursor(x: 130, y: 74, label: \"Archive button\")"
+      ],
+      "totalMS" : 3025
+    },
+    {
+      "answer" : "57 minutes ago.\n\n",
+      "ask" : "How many minutes ago was the Open issues card updated?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "57 min",
+      "firstWordMS" : 2100,
+      "pointed" : [
+        81,
+        331
+      ],
+      "quality" : 80,
+      "question" : "read-updated",
+      "round" : 1,
+      "screen" : "toolbar-42",
+      "statements" : [
+        "point_cursor(x: 81, y: 331, label: \"Open issues timestamp\")"
+      ],
+      "totalMS" : 2560
+    },
+    {
+      "answer" : "57 minutes ago.",
+      "ask" : "How many minutes ago was the Open issues card updated?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "57 min",
+      "firstWordMS" : 1991,
+      "pointed" : null,
+      "quality" : 60,
+      "question" : "read-updated",
+      "round" : 1,
+      "screen" : "toolbar-42",
+      "statements" : [
+
+      ],
+      "totalMS" : 2005
+    },
+    {
+      "answer" : "Archive.\n\n",
+      "ask" : "What is the third toolbar button from the left called?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "Archive",
+      "firstWordMS" : 3054,
+      "pointed" : [
+        198,
+        74
+      ],
+      "quality" : 80,
+      "question" : "read-third",
+      "round" : 1,
+      "screen" : "toolbar-42",
+      "statements" : [
+        "say(\"It’s between Snooze and Pin.\")",
+        "point_cursor(x: 198, y: 74, label: \"Third toolbar button\")"
+      ],
+      "totalMS" : 3462
+    },
+    {
+      "answer" : "Archive\n\n",
+      "ask" : "What is the third toolbar button from the left called?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "Archive",
+      "firstWordMS" : 2041,
+      "pointed" : [
+        198,
+        74
+      ],
+      "quality" : 60,
+      "question" : "read-third",
+      "round" : 1,
+      "screen" : "toolbar-42",
+      "statements" : [
+        "say(\"It’s between Snooze and Pin.\")",
+        "point_cursor(x: 198, y: 74, label: \"Third toolbar button\")"
+      ],
+      "totalMS" : 2861
+    },
+    {
+      "answer" : "Right here.\n\n",
+      "ask" : "Point at the Label button.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 306–365, y 55–91",
+      "firstWordMS" : 1908,
+      "pointed" : [
+        336,
+        74
+      ],
+      "quality" : 80,
+      "question" : "point-button",
+      "round" : 1,
+      "screen" : "toolbar-42",
+      "statements" : [
+        "say(\"It’s between Pin and Print.\")",
+        "point_cursor(x: 336, y: 74, label: \"Label button\")"
+      ],
+      "totalMS" : 2612
+    },
+    {
+      "answer" : "Right here.\n\n",
+      "ask" : "Point at the Label button.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 306–365, y 55–91",
+      "firstWordMS" : 2085,
+      "pointed" : [
+        336,
+        74
+      ],
+      "quality" : 60,
+      "question" : "point-button",
+      "round" : 1,
+      "screen" : "toolbar-42",
+      "statements" : [
+        "say(\"It’s between Pin and Print.\")",
+        "point_cursor(x: 336, y: 74, label: \"Label button\")"
+      ],
+      "totalMS" : 3235
+    },
+    {
+      "answer" : "3,630.20\n\n",
+      "ask" : "What is the amount on invoice INV-6644?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "3,630.20",
+      "firstWordMS" : 2223,
+      "pointed" : [
+        670,
+        234
+      ],
+      "quality" : 80,
+      "question" : "read-amount",
+      "round" : 2,
+      "screen" : "ledger-11",
+      "statements" : [
+        "say(\"That’s the amount on invoice INV-6644.\")",
+        "point_cursor(x: 670, y: 234, label: \"INV-6644 amount\")"
+      ],
+      "totalMS" : 2993
+    },
+    {
+      "answer" : "3,630.20\n\n",
+      "ask" : "What is the amount on invoice INV-6644?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "3,630.20",
+      "firstWordMS" : 1830,
+      "pointed" : [
+        670,
+        234
+      ],
+      "quality" : 60,
+      "question" : "read-amount",
+      "round" : 2,
+      "screen" : "ledger-11",
+      "statements" : [
+        "point_cursor(x: 670, y: 234, label: \"INV-6644 amount\")"
+      ],
+      "totalMS" : 2530
+    },
+    {
+      "answer" : "INV-7342\n\n",
+      "ask" : "Which invoice is overdue?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "INV-7342",
+      "firstWordMS" : 2212,
+      "pointed" : [
+        500,
+        281
+      ],
+      "quality" : 80,
+      "question" : "read-overdue",
+      "round" : 2,
+      "screen" : "ledger-11",
+      "statements" : [
+        "say(\"The sheet marks this Mistral Studio invoice overdue, though its listed due date is December seventh, twenty twenty-six.\")",
+        "highlight(x: 31, y: 258, w: 938, h: 46)"
+      ],
+      "totalMS" : 3350
+    },
+    {
+      "answer" : "INV-7342\n\n",
+      "ask" : "Which invoice is overdue?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "INV-7342",
+      "firstWordMS" : 1816,
+      "pointed" : [
+        500,
+        281
+      ],
+      "quality" : 60,
+      "question" : "read-overdue",
+      "round" : 2,
+      "screen" : "ledger-11",
+      "statements" : [
+        "say(\"Mistral Studio’s invoice is marked overdue, though its listed due date is December seventh, twenty twenty-six.\")",
+        "highlight(x: 32, y: 259, w: 936, h: 44)"
+      ],
+      "totalMS" : 3055
+    },
+    {
+      "answer" : "1,908.41\n\n",
+      "ask" : "Point at the amount for INV-3862.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 639–700, y 399–433",
+      "firstWordMS" : 1944,
+      "pointed" : [
+        670,
+        417
+      ],
+      "quality" : 80,
+      "question" : "point-amount",
+      "round" : 2,
+      "screen" : "ledger-11",
+      "statements" : [
+        "say(\"Here’s the amount for invoice 3862.\")",
+        "point_cursor(x: 670, y: 417, label: \"INV-3862 amount\")"
+      ],
+      "totalMS" : 2907
+    },
+    {
+      "answer" : "1,908.41\n\n",
+      "ask" : "Point at the amount for INV-3862.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 639–700, y 399–433",
+      "firstWordMS" : 2169,
+      "pointed" : [
+        670,
+        417
+      ],
+      "quality" : 60,
+      "question" : "point-amount",
+      "round" : 2,
+      "screen" : "ledger-11",
+      "statements" : [
+        "point_cursor(x: 670, y: 417, label: \"INV-3862 amount\")"
+      ],
+      "totalMS" : 3030
+    },
+    {
+      "answer" : "8,983.17\n\n",
+      "ask" : "What is the amount on invoice INV-1557?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "8,983.17",
+      "firstWordMS" : 1819,
+      "pointed" : [
+        670,
+        781
+      ],
+      "quality" : 80,
+      "question" : "read-amount",
+      "round" : 2,
+      "screen" : "ledger-12",
+      "statements" : [
+        "say(\"It’s in the Halden and Reyes row.\")",
+        "point_cursor(x: 670, y: 781, label: \"INV-1557 amount\")"
+      ],
+      "totalMS" : 2749
+    },
+    {
+      "answer" : "8,983.17\n\n",
+      "ask" : "What is the amount on invoice INV-1557?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "8,983.17",
+      "firstWordMS" : 2140,
+      "pointed" : [
+        670,
+        781
+      ],
+      "quality" : 60,
+      "question" : "read-amount",
+      "round" : 2,
+      "screen" : "ledger-12",
+      "statements" : [
+        "say(\"The amount is eight thousand nine hundred eighty-three point one seven.\")",
+        "point_cursor(x: 670, y: 781, label: \"Invoice amount\")"
+      ],
+      "totalMS" : 2919
+    },
+    {
+      "answer" : "INV-3186\n\n",
+      "ask" : "Which invoice is overdue?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "INV-3186",
+      "firstWordMS" : 1677,
+      "pointed" : [
+        821,
+        280
+      ],
+      "quality" : 80,
+      "question" : "read-overdue",
+      "round" : 2,
+      "screen" : "ledger-12",
+      "statements" : [
+        "say(\"Mistral Studio’s invoice is the only one marked overdue, but its listed due date is December 15, 2026, which is still ahead of November 28, 2026.\")",
+        "point_cursor(x: 821, y: 280, label: \"Marked overdue\")"
+      ],
+      "totalMS" : 3230
+    },
+    {
+      "answer" : "INV-3186\n\n",
+      "ask" : "Which invoice is overdue?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "INV-3186",
+      "firstWordMS" : 1699,
+      "pointed" : [
+        820,
+        280
+      ],
+      "quality" : 60,
+      "question" : "read-overdue",
+      "round" : 2,
+      "screen" : "ledger-12",
+      "statements" : [
+        "say(\"Mistral Studio’s invoice is the only one marked overdue, but its listed due date is December 15, 2026, which hasn’t passed yet.\")",
+        "point_cursor(x: 820, y: 280, label: \"Marked overdue\")"
+      ],
+      "totalMS" : 3101
+    },
+    {
+      "answer" : "3,100.23\n\n",
+      "ask" : "Point at the amount for INV-7136.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 639–700, y 170–205",
+      "firstWordMS" : 2614,
+      "pointed" : [
+        670,
+        188
+      ],
+      "quality" : 80,
+      "question" : "point-amount",
+      "round" : 2,
+      "screen" : "ledger-12",
+      "statements" : [
+        "say(\"Here it is, in the second row.\")",
+        "point_cursor(x: 670, y: 188, label: \"INV-7136 amount\")"
+      ],
+      "totalMS" : 3622
+    },
+    {
+      "answer" : "3,100.23\n\n",
+      "ask" : "Point at the amount for INV-7136.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 639–700, y 170–205",
+      "firstWordMS" : 1809,
+      "pointed" : [
+        670,
+        189
+      ],
+      "quality" : 60,
+      "question" : "point-amount",
+      "round" : 2,
+      "screen" : "ledger-12",
+      "statements" : [
+        "say(\"It's on the second row.\")",
+        "point_cursor(x: 670, y: 189, label: \"INV-7136 amount\")"
+      ],
+      "totalMS" : 3073
+    },
+    {
+      "answer" : "5,353 milliseconds.\n\n",
+      "ask" : "What is timeoutMs set to?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "5353",
+      "firstWordMS" : 1717,
+      "pointed" : [
+        194,
+        211
+      ],
+      "quality" : 80,
+      "question" : "read-timeout",
+      "round" : 2,
+      "screen" : "editor-21",
+      "statements" : [
+        "say(\"It’s set on line five.\")",
+        "point_cursor(x: 194, y: 211, label: \"Timeout on line five\")"
+      ],
+      "totalMS" : 2645
+    },
+    {
+      "answer" : "5,353 milliseconds.\n\n",
+      "ask" : "What is timeoutMs set to?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "5353",
+      "firstWordMS" : 2431,
+      "pointed" : [
+        194,
+        212
+      ],
+      "quality" : 60,
+      "question" : "read-timeout",
+      "round" : 2,
+      "screen" : "editor-21",
+      "statements" : [
+        "say(\"It’s set on line five.\")",
+        "point_cursor(x: 194, y: 212, label: \"Timeout value\")"
+      ],
+      "totalMS" : 3323
+    },
+    {
+      "answer" : "II81-II6Z",
+      "ask" : "What is the build tag? Write it exactly as shown.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "II81-II6Z",
+      "firstWordMS" : 1833,
+      "pointed" : null,
+      "quality" : 80,
+      "question" : "read-tag",
+      "round" : 2,
+      "screen" : "editor-21",
+      "statements" : [
+
+      ],
+      "totalMS" : 2044
+    },
+    {
+      "answer" : "II81-II6Z",
+      "ask" : "What is the build tag? Write it exactly as shown.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "II81-II6Z",
+      "firstWordMS" : 1691,
+      "pointed" : null,
+      "quality" : 60,
+      "question" : "read-tag",
+      "round" : 2,
+      "screen" : "editor-21",
+      "statements" : [
+
+      ],
+      "totalMS" : 1917
+    },
+    {
+      "answer" : "Line six.\n\n",
+      "ask" : "Point at the line that sets retryLimit.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–230, y 229–256",
+      "firstWordMS" : 1594,
+      "pointed" : [
+        145,
+        243
+      ],
+      "quality" : 80,
+      "question" : "point-retry",
+      "round" : 2,
+      "screen" : "editor-21",
+      "statements" : [
+        "say(\"It sets the retry limit to fifty-eight.\")",
+        "point_cursor(x: 145, y: 243, label: \"Retry limit assignment\")"
+      ],
+      "totalMS" : 2557
+    },
+    {
+      "answer" : "Line six.\n\n",
+      "ask" : "Point at the line that sets retryLimit.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–230, y 229–256",
+      "firstWordMS" : 1891,
+      "pointed" : [
+        148,
+        243
+      ],
+      "quality" : 60,
+      "question" : "point-retry",
+      "round" : 2,
+      "screen" : "editor-21",
+      "statements" : [
+        "say(\"It’s set to fifty-eight.\")",
+        "point_cursor(x: 148, y: 243, label: \"Retry limit setting\")"
+      ],
+      "totalMS" : 2677
+    },
+    {
+      "answer" : "9,520 milliseconds.\n\n",
+      "ask" : "What is timeoutMs set to?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "9520",
+      "firstWordMS" : 1760,
+      "pointed" : [
+        194,
+        212
+      ],
+      "quality" : 80,
+      "question" : "read-timeout",
+      "round" : 2,
+      "screen" : "editor-22",
+      "statements" : [
+        "say(\"That's 9.52 seconds.\")",
+        "point_cursor(x: 194, y: 212, label: \"Timeout on line 5\")"
+      ],
+      "totalMS" : 2727
+    },
+    {
+      "answer" : "9,520 milliseconds.\n\n",
+      "ask" : "What is timeoutMs set to?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "9520",
+      "firstWordMS" : 1814,
+      "pointed" : [
+        194,
+        211
+      ],
+      "quality" : 60,
+      "question" : "read-timeout",
+      "round" : 2,
+      "screen" : "editor-22",
+      "statements" : [
+        "say(\"That's 9.52 seconds, on line five.\")",
+        "point_cursor(x: 194, y: 211, label: \"Timeout on line five\")"
+      ],
+      "totalMS" : 2765
+    },
+    {
+      "answer" : "II5I-IB1S",
+      "ask" : "What is the build tag? Write it exactly as shown.",
+      "correct" : false,
+      "error" : null,
+      "expected" : "II5I-IBlS",
+      "firstWordMS" : 2114,
+      "pointed" : null,
+      "quality" : 80,
+      "question" : "read-tag",
+      "round" : 2,
+      "screen" : "editor-22",
+      "statements" : [
+
+      ],
+      "totalMS" : 2368
+    },
+    {
+      "answer" : "II5I-IBlS",
+      "ask" : "What is the build tag? Write it exactly as shown.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "II5I-IBlS",
+      "firstWordMS" : 2067,
+      "pointed" : null,
+      "quality" : 60,
+      "question" : "read-tag",
+      "round" : 2,
+      "screen" : "editor-22",
+      "statements" : [
+
+      ],
+      "totalMS" : 2078
+    },
+    {
+      "answer" : "Line six.\n\n",
+      "ask" : "Point at the line that sets retryLimit.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–230, y 229–256",
+      "firstWordMS" : 1745,
+      "pointed" : [
+        145,
+        243
+      ],
+      "quality" : 80,
+      "question" : "point-retry",
+      "round" : 2,
+      "screen" : "editor-22",
+      "statements" : [
+        "say(\"It’s set to sixty-nine.\")",
+        "point_cursor(x: 145, y: 243, label: \"Retry limit setting\")"
+      ],
+      "totalMS" : 2474
+    },
+    {
+      "answer" : "Line six.\n\n",
+      "ask" : "Point at the line that sets retryLimit.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–230, y 229–256",
+      "firstWordMS" : 1892,
+      "pointed" : [
+        145,
+        243
+      ],
+      "quality" : 60,
+      "question" : "point-retry",
+      "round" : 2,
+      "screen" : "editor-22",
+      "statements" : [
+        "say(\"It sets the retry limit to sixty-nine.\")",
+        "point_cursor(x: 145, y: 243, label: \"retryLimit set here\")"
+      ],
+      "totalMS" : 2821
+    },
+    {
+      "answer" : "Version 7.30.5\n\n",
+      "ask" : "Which version is shown?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "7.30.5",
+      "firstWordMS" : 1805,
+      "pointed" : [
+        301,
+        193
+      ],
+      "quality" : 80,
+      "question" : "read-version",
+      "round" : 2,
+      "screen" : "settings-31",
+      "statements" : [
+        "say(\"The build number is 10985.\")",
+        "point_cursor(x: 301, y: 193, label: \"Software version\")"
+      ],
+      "totalMS" : 2785
+    },
+    {
+      "answer" : "Version 7.30.5, build 10985\n\n",
+      "ask" : "Which version is shown?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "7.30.5",
+      "firstWordMS" : 1880,
+      "pointed" : [
+        301,
+        193
+      ],
+      "quality" : 60,
+      "question" : "read-version",
+      "round" : 2,
+      "screen" : "settings-31",
+      "statements" : [
+        "say(\"It’s listed under Software.\")",
+        "point_cursor(x: 301, y: 193, label: \"Software version\")"
+      ],
+      "totalMS" : 3247
+    },
+    {
+      "answer" : "Today at 1:57 p.m.\n\n",
+      "ask" : "When was it last synced?",
+      "correct" : false,
+      "error" : null,
+      "expected" : "13:57",
+      "firstWordMS" : 1806,
+      "pointed" : [
+        307,
+        281
+      ],
+      "quality" : 80,
+      "question" : "read-synced",
+      "round" : 2,
+      "screen" : "settings-31",
+      "statements" : [
+        "say(\"The sync covered three devices.\")",
+        "point_cursor(x: 307, y: 281, label: \"Last synced\")"
+      ],
+      "totalMS" : 2605
+    },
+    {
+      "answer" : "Today at 1:57 p.m.\n\n",
+      "ask" : "When was it last synced?",
+      "correct" : false,
+      "error" : null,
+      "expected" : "13:57",
+      "firstWordMS" : 1940,
+      "pointed" : [
+        308,
+        268.5
+      ],
+      "quality" : 60,
+      "question" : "read-synced",
+      "round" : 2,
+      "screen" : "settings-31",
+      "statements" : [
+        "say(\"The sync status lists three devices.\")",
+        "ring(x: 261, y: 244, w: 94, h: 49)"
+      ],
+      "totalMS" : 2980
+    },
+    {
+      "answer" : "Right here.\n\n",
+      "ask" : "Point at General in the sidebar.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–203, y 479–515",
+      "firstWordMS" : 2078,
+      "pointed" : [
+        46,
+        497
+      ],
+      "quality" : 80,
+      "question" : "point-sidebar",
+      "round" : 2,
+      "screen" : "settings-31",
+      "statements" : [
+        "say(\"It’s just below Notifications.\")",
+        "point_cursor(x: 46, y: 497, label: \"General in sidebar\")"
+      ],
+      "totalMS" : 2994
+    },
+    {
+      "answer" : "General is here.\n\n",
+      "ask" : "Point at General in the sidebar.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–203, y 479–515",
+      "firstWordMS" : 1969,
+      "pointed" : [
+        46,
+        497
+      ],
+      "quality" : 60,
+      "question" : "point-sidebar",
+      "round" : 2,
+      "screen" : "settings-31",
+      "statements" : [
+        "say(\"It’s just below Notifications.\")",
+        "point_cursor(x: 46, y: 497, label: \"General in sidebar\")"
+      ],
+      "totalMS" : 2820
+    },
+    {
+      "answer" : "Version 9.35.1\n\n",
+      "ask" : "Which version is shown?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "9.35.1",
+      "firstWordMS" : 1732,
+      "pointed" : [
+        300,
+        193
+      ],
+      "quality" : 80,
+      "question" : "read-version",
+      "round" : 2,
+      "screen" : "settings-32",
+      "statements" : [
+        "say(\"The build number is 11657.\")",
+        "point_cursor(x: 300, y: 193, label: \"Version and build\")"
+      ],
+      "totalMS" : 2700
+    },
+    {
+      "answer" : "Version 9.35.1\n\n",
+      "ask" : "Which version is shown?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "9.35.1",
+      "firstWordMS" : 2254,
+      "pointed" : [
+        301,
+        193
+      ],
+      "quality" : 60,
+      "question" : "read-version",
+      "round" : 2,
+      "screen" : "settings-32",
+      "statements" : [
+        "say(\"The build number is eleven six fifty-seven.\")",
+        "point_cursor(x: 301, y: 193, label: \"Software version\")"
+      ],
+      "totalMS" : 3348
+    },
+    {
+      "answer" : "Today at 10:06.\n\n",
+      "ask" : "When was it last synced?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "10:06",
+      "firstWordMS" : 2445,
+      "pointed" : [
+        303,
+        281
+      ],
+      "quality" : 80,
+      "question" : "read-synced",
+      "round" : 2,
+      "screen" : "settings-32",
+      "statements" : [
+        "say(\"The sync covered three devices.\")",
+        "point_cursor(x: 303, y: 281, label: \"Last synced\")"
+      ],
+      "totalMS" : 3163
+    },
+    {
+      "answer" : "Today at 10:06.\n\n",
+      "ask" : "When was it last synced?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "10:06",
+      "firstWordMS" : 1594,
+      "pointed" : [
+        305,
+        282
+      ],
+      "quality" : 60,
+      "question" : "read-synced",
+      "round" : 2,
+      "screen" : "settings-32",
+      "statements" : [
+        "say(\"The sync status shows three devices.\")",
+        "point_cursor(x: 305, y: 282, label: \"Last synced\")"
+      ],
+      "totalMS" : 2537
+    },
+    {
+      "answer" : "Right below Advanced.\n\n",
+      "ask" : "Point at Accounts in the sidebar.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–203, y 479–515",
+      "firstWordMS" : 1732,
+      "pointed" : [
+        49,
+        497
+      ],
+      "quality" : 80,
+      "question" : "point-sidebar",
+      "round" : 2,
+      "screen" : "settings-32",
+      "statements" : [
+        "say(\"It’s the last item in the left sidebar.\")",
+        "point_cursor(x: 49, y: 497, label: \"Accounts in sidebar\")"
+      ],
+      "totalMS" : 2634
+    },
+    {
+      "answer" : "Right below Advanced.\n\n",
+      "ask" : "Point at Accounts in the sidebar.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 15–203, y 479–515",
+      "firstWordMS" : 1624,
+      "pointed" : [
+        49,
+        497
+      ],
+      "quality" : 60,
+      "question" : "point-sidebar",
+      "round" : 2,
+      "screen" : "settings-32",
+      "statements" : [
+        "say(\"It's the last item in the sidebar.\")",
+        "point_cursor(x: 49, y: 497, label: \"Accounts in sidebar\")"
+      ],
+      "totalMS" : 2545
+    },
+    {
+      "answer" : "47 minutes ago.\n\n",
+      "ask" : "How many minutes ago was the Blocked card updated?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "47 min",
+      "firstWordMS" : 1662,
+      "pointed" : [
+        399,
+        584
+      ],
+      "quality" : 80,
+      "question" : "read-updated",
+      "round" : 2,
+      "screen" : "toolbar-41",
+      "statements" : [
+        "point_cursor(x: 399, y: 584, label: \"Blocked update time\")"
+      ],
+      "totalMS" : 2341
+    },
+    {
+      "answer" : "47 minutes ago.",
+      "ask" : "How many minutes ago was the Blocked card updated?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "47 min",
+      "firstWordMS" : 1682,
+      "pointed" : null,
+      "quality" : 60,
+      "question" : "read-updated",
+      "round" : 2,
+      "screen" : "toolbar-41",
+      "statements" : [
+
+      ],
+      "totalMS" : 1936
+    },
+    {
+      "answer" : "Export.\n\n",
+      "ask" : "What is the third toolbar button from the left called?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "Export",
+      "firstWordMS" : 1664,
+      "pointed" : [
+        198,
+        74
+      ],
+      "quality" : 80,
+      "question" : "read-third",
+      "round" : 2,
+      "screen" : "toolbar-41",
+      "statements" : [
+        "say(\"It’s between Archive and Print.\")",
+        "point_cursor(x: 198, y: 74, label: \"Third toolbar button\")"
+      ],
+      "totalMS" : 2589
+    },
+    {
+      "answer" : "Export\n\n",
+      "ask" : "What is the third toolbar button from the left called?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "Export",
+      "firstWordMS" : 2139,
+      "pointed" : [
+        198,
+        74
+      ],
+      "quality" : 60,
+      "question" : "read-third",
+      "round" : 2,
+      "screen" : "toolbar-41",
+      "statements" : [
+        "say(\"It’s between Archive and Print.\")",
+        "point_cursor(x: 198, y: 74, label: \"Third toolbar button\")"
+      ],
+      "totalMS" : 2445
+    },
+    {
+      "answer" : "Archive is here.\n\n",
+      "ask" : "Point at the Archive button.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 100–159, y 55–91",
+      "firstWordMS" : 1832,
+      "pointed" : [
+        130,
+        74
+      ],
+      "quality" : 80,
+      "question" : "point-button",
+      "round" : 2,
+      "screen" : "toolbar-41",
+      "statements" : [
+        "say(\"Second button from the left.\")",
+        "point_cursor(x: 130, y: 74, label: \"Archive button\")"
+      ],
+      "totalMS" : 2575
+    },
+    {
+      "answer" : "Here’s Archive.\n\n",
+      "ask" : "Point at the Archive button.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 100–159, y 55–91",
+      "firstWordMS" : 1935,
+      "pointed" : [
+        130,
+        74
+      ],
+      "quality" : 60,
+      "question" : "point-button",
+      "round" : 2,
+      "screen" : "toolbar-41",
+      "statements" : [
+        "say(\"It’s the second button from the left.\")",
+        "point_cursor(x: 130, y: 74, label: \"Archive button\")"
+      ],
+      "totalMS" : 2878
+    },
+    {
+      "answer" : "57 minutes ago.",
+      "ask" : "How many minutes ago was the Open issues card updated?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "57 min",
+      "firstWordMS" : 1896,
+      "pointed" : null,
+      "quality" : 80,
+      "question" : "read-updated",
+      "round" : 2,
+      "screen" : "toolbar-42",
+      "statements" : [
+
+      ],
+      "totalMS" : 2200
+    },
+    {
+      "answer" : "57 minutes ago.",
+      "ask" : "How many minutes ago was the Open issues card updated?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "57 min",
+      "firstWordMS" : 1827,
+      "pointed" : null,
+      "quality" : 60,
+      "question" : "read-updated",
+      "round" : 2,
+      "screen" : "toolbar-42",
+      "statements" : [
+
+      ],
+      "totalMS" : 2061
+    },
+    {
+      "answer" : "Archive\n\n",
+      "ask" : "What is the third toolbar button from the left called?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "Archive",
+      "firstWordMS" : 1902,
+      "pointed" : [
+        198,
+        74
+      ],
+      "quality" : 80,
+      "question" : "read-third",
+      "round" : 2,
+      "screen" : "toolbar-42",
+      "statements" : [
+        "point_cursor(x: 198, y: 74, label: \"Third toolbar button\")"
+      ],
+      "totalMS" : 2484
+    },
+    {
+      "answer" : "Archive.\n\n",
+      "ask" : "What is the third toolbar button from the left called?",
+      "correct" : true,
+      "error" : null,
+      "expected" : "Archive",
+      "firstWordMS" : 1866,
+      "pointed" : [
+        199,
+        74
+      ],
+      "quality" : 60,
+      "question" : "read-third",
+      "round" : 2,
+      "screen" : "toolbar-42",
+      "statements" : [
+        "say(\"It's between Snooze and Pin.\")",
+        "point_cursor(x: 199, y: 74, label: \"Archive button\")"
+      ],
+      "totalMS" : 2607
+    },
+    {
+      "answer" : "Right here.\n\n",
+      "ask" : "Point at the Label button.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 306–365, y 55–91",
+      "firstWordMS" : 1866,
+      "pointed" : [
+        336,
+        74
+      ],
+      "quality" : 80,
+      "question" : "point-button",
+      "round" : 2,
+      "screen" : "toolbar-42",
+      "statements" : [
+        "say(\"It’s between Pin and Print.\")",
+        "point_cursor(x: 336, y: 74, label: \"Label button\")"
+      ],
+      "totalMS" : 2702
+    },
+    {
+      "answer" : "Right here.\n\n",
+      "ask" : "Point at the Label button.",
+      "correct" : true,
+      "error" : null,
+      "expected" : "point inside x 306–365, y 55–91",
+      "firstWordMS" : 2013,
+      "pointed" : [
+        336,
+        74
+      ],
+      "quality" : 60,
+      "question" : "point-button",
+      "round" : 2,
+      "screen" : "toolbar-42",
+      "statements" : [
+        "say(\"It’s between Pin and Print.\")",
+        "point_cursor(x: 336, y: 74, label: \"Label button\")"
+      ],
+      "totalMS" : 2870
+    }
+  ],
+  "status" : "recorded",
+  "suite" : "screenshot-quality",
+  "summary" : {
+    "q60" : {
+      "errors" : 0,
+      "firstWordMedianMS" : 1892,
+      "pointingAsked" : 16,
+      "pointingRight" : 16,
+      "readingAsked" : 32,
+      "readingRight" : 30
+    },
+    "q80" : {
+      "errors" : 0,
+      "firstWordMedianMS" : 1905,
+      "pointingAsked" : 16,
+      "pointingRight" : 16,
+      "readingAsked" : 32,
+      "readingRight" : 28
+    }
+  }
+}

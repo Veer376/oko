@@ -17,7 +17,7 @@ struct DisplaySignature: Codable, Equatable, Sendable {
     let frontmostWindowBounds: CGRect?
 }
 
-/// A captured full-display frame bound to an invocation/turn for `point_on_screen`.
+/// A captured full-display frame bound to an invocation/turn, for placing screen marks and quick actions.
 struct DisplaySnapshot: Codable, Equatable, Sendable {
     let id: UUID
     let shortID: String

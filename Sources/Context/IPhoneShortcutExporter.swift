@@ -120,6 +120,13 @@ enum IPhoneShortcutExporter {
         return parts[0] == 100 && parts[1] >= 64 && parts[1] <= 127
     }
 
+    /// Where a shortcut file is written for AirDrop. The file holds the token, so it is removed when Oko starts and quits.
+    static let sharedCopiesDirectory = FileManager.default.temporaryDirectory.appendingPathComponent("oko-airdrop", isDirectory: true)
+
+    static func removeSharedCopies() {
+        try? FileManager.default.removeItem(at: sharedCopiesDirectory)
+    }
+
     /// Builds a direct Safari download URL that serves the signed `Ask Oko.shortcut` over the local handoff server.
     static func installDownloadURL(for option: IPhoneHandoffEndpointOption, port: UInt16, token: String) -> String {
         var components = URLComponents()

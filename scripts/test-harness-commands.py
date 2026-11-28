@@ -24,7 +24,7 @@ def require_oko_stopped():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", required=True)
-    parser.add_argument("--suite", choices=("commands", "web-search", "review", "field"), default="commands")
+    parser.add_argument("--suite", choices=("commands", "web-search", "review", "field", "screenshot-quality"), default="commands")
     parser.add_argument("--derived-data", type=Path)
     parser.add_argument("--output", type=Path, required=True, help="New directory for results and logs; an existing run is never overwritten.")
     args = parser.parse_args()
@@ -49,6 +49,9 @@ def main():
         elif args.suite == "review":
             flags = {"OKO_COMMAND_REVIEW_LIVE": "1", "OKO_COMMAND_REVIEW_OUTPUT": str(output)}
             selector = "HarnessCommandLiveTests/testLiveCommandReview"
+        elif args.suite == "screenshot-quality":
+            flags = {"OKO_SCREENSHOT_QUALITY_LIVE": "1", "OKO_SCREENSHOT_QUALITY_OUTPUT": str(output)}
+            selector = "ScreenshotQualityEvalTests/testLiveScreenshotQuality"
         elif args.suite == "field":
             flags = {"OKO_FIELD_LIVE": "1", "OKO_FIELD_OUTPUT": str(output)}
             selector = "HarnessRequestLiveTests/testLiveFieldAnswers"
@@ -76,7 +79,7 @@ def main():
         if evidence.get("status") == "running":
             evidence.update(status="failed", message=f"Live test did not finish (xcodebuild exit {run.returncode}); see test.log.")
             results.write_text(json.dumps(evidence, indent=2) + "\n")
-        return 0 if run.returncode == 0 and evidence.get("status") in ("passed", "recorded") else 1
+        return 0 if run.returncode == 0 and evidence.get("status") in ("passed", "recorded", "recorded-partly") else 1
     except (RuntimeError, subprocess.CalledProcessError) as error:
         if not results.exists():
             results.write_text(json.dumps({"mode": "live-openai-responses", "suite": args.suite, "status": "blocked", "samples": [],

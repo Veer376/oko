@@ -200,7 +200,7 @@ private extension OkoActionKind {
         case .insertHere: ("Inserted", "Check insertion", "Couldn’t insert", false, "arrow.down.to.line")
         case .open: ("Opened", "Check what opened", "Couldn’t open", true, "arrow.down.to.line")
         case .copyToClipboard: ("Copied", "Check the clipboard", "Couldn’t copy", true, "doc.on.clipboard")
-        case .pointOnScreen, .point, .pointCursor: ("Pointed", "Check pointer", "Couldn’t point", true, "cursorarrow")
+        case .pointCursor: ("Pointed", "Check pointer", "Couldn’t point", true, "cursorarrow")
         case .quickClick: ("Clicked", "Check click", "Couldn’t click", true, "cursorarrow.click")
         case .quickTypeText: ("Typed", "Check text", "Couldn’t type", true, "keyboard")
         case .quickPressKey: ("Pressed key", "Check shortcut", "Couldn’t press key", true, "command")

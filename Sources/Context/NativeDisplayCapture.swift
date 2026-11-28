@@ -172,8 +172,8 @@ private final class DisplayImageRequest: @unchecked Sendable {
 
 private struct DisplayPixels: @unchecked Sendable { let image: CGImage }
 
-/// Holds the active invocation's captured `DisplaySnapshot` so `PointOnScreenHandler`
-/// can verify the live display & scene signature when the model emits `point_on_screen(...)`.
+/// Holds the active invocation's captured `DisplaySnapshot`, the frame that screen marks and
+/// quick actions (`point_cursor`, `ring`, `click`, ...) are placed on and checked against.
 @MainActor
 final class DisplaySnapshotStore {
     private(set) var current: DisplaySnapshot?

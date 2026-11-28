@@ -28,7 +28,7 @@ final class ShortcutSoundPlayer {
         case canvasOpen
         /// The user closes a canvas, or Oko dismisses it.
         case canvasClose
-        /// A screen mark (`ring`, `arrow`, `point_on_screen`) lands on the screen.
+        /// A screen mark (`ring`, `arrow`, `point_cursor`) lands on the screen.
         case markLand
         /// Audition-only replacements for shortcut cues (not wired to the shortcut).
         case listenStart

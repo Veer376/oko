@@ -1,5 +1,7 @@
 # Oko Present — Point on Screen (`point_on_screen`) Implementation Plan
 
+> **28 Nov 2026: `point_cursor` is the one way to point.** `point_on_screen` and `point` were removed from the prompt, the action list and the code (`PointOnScreenHandler` is gone). `point_cursor(x?,y?,at?,label?)` covers a single target as well as a step in a guide; it is a stage mark, drawn by `StageCoordinator` on the turn's display capture and cleared by the stale watch. What went with the old call: its refusal messages ("The screen changed before pointing") and its one-per-reply limit. The pointer look, the display capture and the checks that `click` and `type_text` use are unchanged. The plan below is kept as the record of how pointing was first built.
+
 The native implementation supersedes the original orb and motion proposal below. Settings → General → Pointing cursor exposes Finish (Plain, Sweep, Full color), Gradient (Daybreak, Glacier, Citrus Tide, Orchid), and Gesture (Double nudge, Glide in, Planted tip). Defaults are Full color, Glacier and Glide in. Every finish shares the 22 pt flat arrow, 3.5 pt corner radius, white hairline and optional smoked text label.
 
 ## 1. Objective & Architectural Boundary

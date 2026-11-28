@@ -1,5 +1,6 @@
 // File: IPhoneHandoffServer.swift
 // Local LAN HTTP/1.1 receiver for iPhone Back Tap screenshot handoff over Bonjour.
+// It runs only while the user has it switched on, and answers only callers on a local network.
 
 import Foundation
 import Network
@@ -12,6 +13,8 @@ struct IPhoneHandoffConfig: Codable, Sendable, Equatable {
     let endpoint: String
     let healthEndpoint: String
     let token: String
+    /// Whether Oko listens at all. A new installation starts off; the setup window turns it on.
+    var enabled = true
 
     static let defaultPort: UInt16 = 48721
     static let defaultDirectory = FileManager.default.homeDirectoryForCurrentUser
@@ -27,11 +30,16 @@ struct IPhoneHandoffConfig: Codable, Sendable, Equatable {
         let endpoint = "http://\(normalizedHost):\(port)/handoff/screenshot"
         let healthEndpoint = "http://\(normalizedHost):\(port)/handoff/health"
 
+        //   no file yet ─────────────────────► new token, off
+        //   file from before the switch existed ─► same token, on   (that Mac already has a phone set up)
+        //   file with "enabled" ───────────────► same token, as saved
         var existingToken: String?
+        var enabled = false
         if let data = try? Data(contentsOf: url),
            let decoded = try? JSONDecoder().decode(IPhoneHandoffConfig.self, from: data),
            decoded.token.count >= 16 {
             existingToken = decoded.token
+            enabled = decoded.enabled
         }
 
         let token = existingToken ?? generateToken()
@@ -40,7 +48,8 @@ struct IPhoneHandoffConfig: Codable, Sendable, Equatable {
             bonjourHost: normalizedHost,
             endpoint: endpoint,
             healthEndpoint: healthEndpoint,
-            token: token
+            token: token,
+            enabled: enabled
         )
         persist(config, to: url)
         return config
@@ -54,10 +63,19 @@ struct IPhoneHandoffConfig: Codable, Sendable, Equatable {
         return trimmed + ".local"
     }
 
+    /// Saves the switch and returns the settings with it applied.
+    static func setEnabled(_ enabled: Bool, in config: IPhoneHandoffConfig, url: URL = defaultURL) -> IPhoneHandoffConfig {
+        var next = config
+        next.enabled = enabled
+        persist(next, to: url)
+        return next
+    }
+
     static func regenerate(
         url: URL = defaultURL,
         port: UInt16 = defaultPort,
-        hostName: String = ProcessInfo.processInfo.hostName
+        hostName: String = ProcessInfo.processInfo.hostName,
+        enabled: Bool = true
     ) -> IPhoneHandoffConfig {
         let normalizedHost = normalizeBonjourHost(hostName)
         let config = IPhoneHandoffConfig(
@@ -65,7 +83,8 @@ struct IPhoneHandoffConfig: Codable, Sendable, Equatable {
             bonjourHost: normalizedHost,
             endpoint: "http://\(normalizedHost):\(port)/handoff/screenshot",
             healthEndpoint: "http://\(normalizedHost):\(port)/handoff/health",
-            token: generateToken()
+            token: generateToken(),
+            enabled: enabled
         )
         persist(config, to: url)
         return config
@@ -92,8 +111,54 @@ struct IPhoneHandoffConfig: Codable, Sendable, Equatable {
     }
 }
 
+extension IPhoneHandoffConfig {
+    private enum CodingKeys: String, CodingKey { case port, bonjourHost, endpoint, healthEndpoint, token, enabled }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(port: try values.decode(UInt16.self, forKey: .port),
+                  bonjourHost: try values.decode(String.self, forKey: .bonjourHost),
+                  endpoint: try values.decode(String.self, forKey: .endpoint),
+                  healthEndpoint: try values.decode(String.self, forKey: .healthEndpoint),
+                  token: try values.decode(String.self, forKey: .token),
+                  enabled: try values.decodeIfPresent(Bool.self, forKey: .enabled) ?? true)
+    }
+}
+
 /// Pure HTTP/1.1 framing, auth, chunked decoding, and multipart extraction utilities.
 enum IPhoneHandoffHTTP {
+    /// Whether a caller's address is on a network next to this Mac, not out on the Internet.
+    ///
+    ///     192.168.1.20, 10.0.0.5, 172.20.10.2 (iPhone hotspot), 169.254.x.x ──► true    private IPv4
+    ///     100.64.0.0 to 100.127.255.255 ───────────────────────────────────────► true    Tailscale
+    ///     ::1, fe80::…, fd00::… ───────────────────────────────────────────────► true    this Mac, link-local, private IPv6
+    ///     8.8.8.8, 2001:db8::1, a host name ───────────────────────────────────► false
+    ///
+    /// A Mac on IPv6 usually has an address the whole Internet can reach, so the listener checks every caller.
+    static func isLocalPeer(_ endpoint: NWEndpoint) -> Bool {
+        guard case .hostPort(let host, _) = endpoint else { return false }
+        switch host {
+        case .ipv4(let address): return isLocalIPv4(Array(address.rawValue))
+        case .ipv6(let address):
+            if let mapped = address.asIPv4 { return isLocalIPv4(Array(mapped.rawValue)) }
+            let bytes = Array(address.rawValue)
+            guard bytes.count == 16 else { return false }
+            if bytes.dropLast().allSatisfy({ $0 == 0 }) && bytes[15] == 1 { return true } // ::1
+            if bytes[0] == 0xfe && bytes[1] & 0xc0 == 0x80 { return true }                 // fe80::/10
+            return bytes[0] & 0xfe == 0xfc                                                 // fc00::/7
+        default: return false
+        }
+    }
+
+    private static func isLocalIPv4(_ bytes: [UInt8]) -> Bool {
+        guard bytes.count == 4 else { return false }
+        switch (bytes[0], bytes[1]) {
+        case (10, _), (127, _), (192, 168), (169, 254): return true
+        case (172, 16...31), (100, 64...127): return true
+        default: return false
+        }
+    }
+
     static let maxHeaderBytes = 16 * 1024
     static let maxBodyBytes = 15 * 1024 * 1024
 
@@ -496,6 +561,12 @@ final class IPhoneHandoffServer: @unchecked Sendable {
             newListener.newConnectionHandler = { [weak self] connection in
                 guard let self, !self.isStopped else {
                     connection.cancel()
+                    return
+                }
+                guard IPhoneHandoffHTTP.isLocalPeer(connection.endpoint) else {
+                    connection.cancel()
+                    DiagnosticStore.shared.emit("iphoneHandoffRejected", subsystem: .app,
+                                                details: .init(outcome: .rejected, code: 403))
                     return
                 }
                 let activeConfig = self.config

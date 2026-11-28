@@ -2,13 +2,13 @@ import XCTest
 @testable import Oko
 
 final class OkoActionParserTests: XCTestCase {
-    func testParsesNamedPointOnScreenAction() throws {
+    func testParsesNamedPointCursorAction() throws {
         let actions = try OkoActionParser.parse("""
-            point_on_screen(x: 420, y: 310, label: "Enable Screen Access")
+            point_cursor(x: 420, y: 310, label: "Enable Screen Access")
             """).get()
         XCTAssertEqual(actions.count, 1)
-        XCTAssertEqual(actions[0].name, "point_on_screen")
-        XCTAssertEqual(actions[0].kind, .pointOnScreen)
+        XCTAssertEqual(actions[0].name, "point_cursor")
+        XCTAssertEqual(actions[0].kind, .pointCursor)
         XCTAssertEqual(actions[0].argument(named: "x", positionalIndex: 0)?.intValue, 420)
         XCTAssertEqual(actions[0].argument(named: "y", positionalIndex: 1)?.intValue, 310)
         XCTAssertEqual(actions[0].argument(named: "label", positionalIndex: 2)?.stringValue, "Enable Screen Access")
@@ -47,7 +47,7 @@ final class OkoActionParserTests: XCTestCase {
     func testParsesPositionalAndEscapedQuotesAndComments() throws {
         let actions = try OkoActionParser.parse("""
             // point to the button
-            point_on_screen(880, 120, "Click \\"Save\\"")
+            point_cursor(880, 120, "Click \\"Save\\"")
             """).get()
         XCTAssertEqual(actions.count, 1)
         XCTAssertEqual(actions[0].argument(named: "x", positionalIndex: 0)?.intValue, 880)
@@ -57,8 +57,8 @@ final class OkoActionParserTests: XCTestCase {
 
     func testParsesOptionalSnapshotIDAndMultipleActions() throws {
         let actions = try OkoActionParser.parse("""
-            point_on_screen(x: 10, y: 20, id: "a1b2c3d4")
-            point_on_screen(x: 500, y: 500, label: "Center")
+            point_cursor(x: 10, y: 20, id: "a1b2c3d4")
+            point_cursor(x: 500, y: 500, label: "Center")
             """).get()
         XCTAssertEqual(actions.count, 2)
         XCTAssertEqual(actions[0].argument(named: "id")?.stringValue, "a1b2c3d4")
@@ -68,10 +68,10 @@ final class OkoActionParserTests: XCTestCase {
 
     func testRejectsEmptyOrMalformedActions() {
         XCTAssertEqual(OkoActionParser.parse("   \n// only comment\n"), .failure(.emptyBlock))
-        if case .success = OkoActionParser.parse("point_on_screen(x: 420, y: )") {
+        if case .success = OkoActionParser.parse("point_cursor(x: 420, y: )") {
             XCTFail("Expected syntax error")
         }
-        if case .success = OkoActionParser.parse("point_on_screen(x: 420, y: 310") {
+        if case .success = OkoActionParser.parse("point_cursor(x: 420, y: 310") {
             XCTFail("Expected missing closing paren error")
         }
         if case .success = OkoActionParser.parse("not a call") {
@@ -107,13 +107,14 @@ final class OkoActionParserTests: XCTestCase {
         XCTAssertTrue(Set(OkoActionKind.stageCases).isDisjoint(with: Set(OkoActionKind.desktopCases)))
 
         // Guard against prompt drift: every action in OkoActionKind is documented as a call in
-        // Sources/Agent/prompts.md, except the old names the parser still accepts (frame is now ring,
-        // point is now dot; spec.json "renamed").
-        let renamed: Set<OkoActionKind> = [.frame, .point]
-        let mainPrompt = try AgentPrompts.main
+        // Sources/Agent/prompts.md, except the old name the parser still accepts (frame is now ring;
+        // spec.json "renamed").
+        let renamed: Set<OkoActionKind> = [.frame]
+        // insert_here is documented in the text sent only when the user is typing in a field.
+        let documented = try AgentPrompts.main + AgentPrompts.focusedField
         for kind in OkoActionKind.allCases where !renamed.contains(kind) {
-            XCTAssertTrue(mainPrompt.contains(kind.rawValue + "("),
-                          "Action '\(kind.rawValue)' is in OkoActionKind but missing from Sources/Agent/prompts.md")
+            XCTAssertTrue(documented.contains(kind.rawValue + "("),
+                          "Action '\(kind.rawValue)' is in OkoActionKind but missing from the prompt files in Sources/Agent")
         }
     }
 

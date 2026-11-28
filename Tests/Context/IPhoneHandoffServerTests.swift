@@ -75,4 +75,37 @@ final class IPhoneHandoffServerTests: XCTestCase {
         let perms = (try? FileManager.default.attributesOfItem(atPath: cfgURL.path)[.posixPermissions] as? NSNumber)?.intValue
         XCTAssertEqual(perms, 0o600)
     }
+
+    func testStartsOffOnANewMacAndStaysOnWhereAPhoneWasAlreadySetUp() throws {
+        let tmpDir = FileManager.default.temporaryDirectory.appendingPathComponent("oko-handoff-test-\(UUID().uuidString)")
+        let cfgURL = tmpDir.appendingPathComponent("handoff.json")
+        defer { try? FileManager.default.removeItem(at: tmpDir) }
+
+        let fresh = IPhoneHandoffConfig.loadOrCreate(url: cfgURL, port: 48721, hostName: "TestMac")
+        XCTAssertFalse(fresh.enabled, "Nothing listens until the user turns it on")
+        let on = IPhoneHandoffConfig.setEnabled(true, in: fresh, url: cfgURL)
+        XCTAssertTrue(IPhoneHandoffConfig.loadOrCreate(url: cfgURL, port: 48721, hostName: "TestMac").enabled, "The switch is saved")
+        XCTAssertEqual(on.token, fresh.token)
+        XCTAssertFalse(IPhoneHandoffConfig.regenerate(url: cfgURL, port: 48721, hostName: "TestMac", enabled: false).enabled,
+                       "A new token does not turn it on")
+
+        // A settings file written before the switch existed: that Mac already has a phone set up.
+        let earlier = #"{"bonjourHost":"TestMac.local","endpoint":"http://TestMac.local:48721/handoff/screenshot","healthEndpoint":"http://TestMac.local:48721/handoff/health","port":48721,"token":"0123456789abcdef0123456789abcdef"}"#
+        try Data(earlier.utf8).write(to: cfgURL)
+        let kept = IPhoneHandoffConfig.loadOrCreate(url: cfgURL, port: 48721, hostName: "TestMac")
+        XCTAssertTrue(kept.enabled)
+        XCTAssertEqual(kept.token, "0123456789abcdef0123456789abcdef")
+    }
+
+    func testOnlyCallersOnALocalNetworkAreAnswered() {
+        func peer(_ address: String) -> NWEndpoint { .hostPort(host: NWEndpoint.Host(address), port: 50000) }
+        for local in ["192.168.1.20", "10.0.0.5", "172.20.10.2", "172.31.255.1", "169.254.10.1", "127.0.0.1",
+                      "100.64.0.1", "100.101.102.103", "::1", "fe80::1c2d:3e4f:5a6b:7c8d", "fd7a:115c:a1e0::1", "::ffff:192.168.1.20"] {
+            XCTAssertTrue(IPhoneHandoffHTTP.isLocalPeer(peer(local)), local)
+        }
+        for outside in ["8.8.8.8", "172.32.0.1", "100.128.0.1", "192.169.1.1", "2001:db8::1", "2a00:1450:4001::200e",
+                        "::ffff:8.8.8.8", "example.com"] {
+            XCTAssertFalse(IPhoneHandoffHTTP.isLocalPeer(peer(outside)), outside)
+        }
+    }
 }

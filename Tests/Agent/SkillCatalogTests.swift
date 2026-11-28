@@ -128,7 +128,7 @@ final class SkillCatalogTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: selectedPath, encoding: .utf8), "changed")
         let history = try await runtime.readHistory(threadID: result.threadID)
         XCTAssertEqual(history.first?.skills.map(\.name), ["chosen"])
-        XCTAssertEqual(HarnessTools.definitions.compactMap { $0["name"].string }, ["exec_command"])
+        XCTAssertEqual(HarnessTools.definitions.compactMap { $0["name"].string }, ["exec_command", "view_image"])
     }
 
     func testBundledCanvasSkillIsPresentInAppBundleAndListedBySkillCatalog() async throws {

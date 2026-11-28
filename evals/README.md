@@ -8,6 +8,7 @@ Experiments that give the model the same tasks in different ways and compare wha
 | --- | --- | --- |
 | [Visual formats](visual-formats/README.md) | What should the model write when Oko builds a visual while it talks? | Canvas functions built; no live run yet |
 | [Dictation intent](dictation-intent/README.md) | With the cursor in a field, can the agent tell dictation from a request, so `insert_here` doubles as dictation? | 28 Nov: with a one-line dictation rule, intent right 100% (51 tasks) and 99% (40 held-out tasks), against 90% and 92% for the shipped guidance |
+| [Screenshot quality](screenshot-quality/README.md) | Does the model read and point as well when the window screenshot is sent at JPEG quality 60 in place of 80? | 28 Nov: no loss at 60 on made-up screens (reading 32 of 32 against 30 of 32, pointing 16 of 16 both); picture 23% smaller; not yet checked on real screens |
 
 ## Layout
 

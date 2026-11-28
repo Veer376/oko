@@ -241,18 +241,6 @@ struct OkoActionPresentation: Equatable, Sendable {
                 category: .desktop,
                 silent: false
             )
-        case .pointOnScreen:
-            let label = action?.argument(named: "label", positionalIndex: 2)?.stringValue
-            let clean = label.flatMap { $0.isEmpty ? nil : clip($0, limit: 32) }
-            return .init(
-                symbol: "cursorarrow",
-                liveTitle: clean.map { "Pointing to \($0)" } ?? "Pointing on screen",
-                settledTitle: clean.map { "Pointed to \($0)" } ?? "Pointed on screen",
-                compactWingTitle: "Pointing",
-                coalesceKey: nil,
-                category: .guidance,
-                silent: false
-            )
         case .insertHere, .say, .clear:
             // `insert_here` renders as `IslandDraftCard`; `say` stays prose; `clear` stays silent.
             return .init(

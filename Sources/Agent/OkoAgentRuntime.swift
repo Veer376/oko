@@ -324,6 +324,22 @@ final class OkoAgentRuntime: AgentRunning {
                             if !result.cleanupConfirmed { cleanupFailure = "Computer-use cleanup could not be confirmed. Restart Oko before running another request." }
                             continue
                         }
+                        if call.name == HarnessImageTool.name {
+                            let refusal: String?
+                            if Task.isCancelled { refusal = "interrupted by user" }
+                            else if cleanupFailure != nil { refusal = "previous cleanup could not be confirmed" }
+                            else if replan { refusal = "skipped after the user said no" }
+                            else if count >= HarnessCommandTool.maximumCalls { limitReached = true; refusal = "turn tool limit reached" }
+                            else { count += 1; refusal = nil }
+                            if refusal == nil { state = .runningTool; content?(.activity("imageView")); activity?("Looking at an image") }
+                            let shown = await HarnessImageTool.run(call, workspace: commands.workspace, refusal: refusal)
+                            pending.append(viewedImage: shown.response, path: shown.path)
+                            if let item = shown.item {
+                                if let row = AgentTimelineProjection.item(item, turnID: turn) { timeline.append(row) }
+                                content?(.item(turnID: turn, value: item, completed: true))
+                            }
+                            continue
+                        }
                         var prepared = try? commands.prepare(call)
                         let trace = HarnessCommandTrace(diagnostics, diagnosticContext, modelCallIndex: meter.currentCallIndex)
                         let outcome: HarnessCommandOutput

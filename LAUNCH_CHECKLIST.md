@@ -67,7 +67,7 @@ Done when: a fresh user sees no setting that names a provider, a model or a key.
 
 - [ ] Hands-on pass on the signed app: hover, selection and copy, capture and send, interruption, second display, Light and Dark.
 - [ ] Stop always works, and the app stays usable after any failure.
-- [ ] **Send the window screenshot with every request** (Aryaveer's direction, 11 Nov). Today the model gets a file path to the screenshot, not the image; only `/screenshot` sends the image. Change the default so the image is sent each time, with the focused field and any selected text from Accessibility alongside when they are available. The request never waits on, or fails because of, Accessibility. Show a small chip for what was attached. No clipboard tricks, browser extension or Services.
+- [x] **Send the window screenshot with every request** (Aryaveer's direction, 11 Nov). Done: a voice request sends the window's picture itself (a JPEG, at most 1280 pixels on its long side), with the focused field and any selected text from Accessibility alongside when they are available. Ticked 28 Nov 2026 from the code (`HarnessTurnInput`); the sub-points below were not re-checked.
   - Screen Recording becomes a required permission, so it moves into onboarding.
   - Every request now sends a picture of the window to OpenAI. The privacy page says so. There is no switch to turn it off (Aryaveer's direction, 14 Nov).
   - Keep the Accessibility text: a long selection that runs off the visible window is not in the picture.
@@ -96,7 +96,7 @@ Today the app only runs on a developer Mac. It expects:
 - [ ] Ship Codex at a pinned version. Confirm a ChatGPT account signs in and completes a task through our path, on each plan we name.
 - [ ] Ship the computer-use service without system Python or Node. On a clean Mac `/usr/bin/python3` only offers to install developer tools.
 - [ ] Ship the driver from the pinned `Veer376/cua` fork, signed by us. Work out exactly which app name asks for Accessibility and Screen Recording.
-- [ ] Verify the two bundled speech workers and pinned model files in a clean signed installation. See [local voice packaging](docs/voice/LOCAL_VOICE_PACKAGING.md).
+- [x] Verify the two bundled speech workers and pinned model files in a clean signed installation. See [local voice packaging](docs/voice/LOCAL_VOICE_PACKAGING.md). Working, per Aryaveer, 28 Nov 2026.
 - [ ] Accept model setup in the signed build: size, disk check, progress, cancel, retry, integrity check and offline speech.
 - [ ] One release script: build, sign every executable, notarize, staple, make the disk image.
 - [ ] Updates with Sparkle: signed feed, "Check for Updates", and a tested update from build 1 to build 2 that keeps permissions and history.

@@ -391,7 +391,7 @@ enum ScreenPointerActionMode: Equatable, Sendable {
     case clickTap
 }
 
-/// Presenting protocol so `PointOnScreenHandler` and quick-action handlers
+/// Presenting protocol so quick-action handlers
 /// share `StageOverlayController` while remaining unit-testable without AppKit windows.
 @MainActor
 protocol ScreenPointerPresenting: AnyObject {

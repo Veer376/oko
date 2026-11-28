@@ -41,7 +41,7 @@ enum StageMark: Equatable, Sendable {
                   let y = action.argument(named: "y", positionalIndex: 1)?.doubleValue else { return nil }
             let label = Self.cleanLabel(action.argument(named: "label", positionalIndex: 2)?.stringValue)
             self = .cursor(x: Self.clampCoord(x), y: Self.clampCoord(y), label: label)
-        case "point", "point_on_screen":
+        case "dot":
             guard let x = action.argument(named: "x", positionalIndex: 0)?.doubleValue,
                   let y = action.argument(named: "y", positionalIndex: 1)?.doubleValue else { return nil }
             let label = Self.cleanLabel(action.argument(named: "label", positionalIndex: 2)?.stringValue)
@@ -281,7 +281,7 @@ final class StagePacer {
     }
 
     /// Calls that draw a mark. One that reaches the pen without usable coordinates is reported, not dropped unseen.
-    static let markNames: Set<String> = ["ring", "frame", "highlight", "dot", "point", "line", "arrow", "text", "point_cursor", "point_on_screen"]
+    static let markNames: Set<String> = ["ring", "frame", "highlight", "dot", "line", "arrow", "text", "point_cursor"]
 
     static func isCanvasAction(_ action: OkoAction) -> Bool {
         switch action.name {

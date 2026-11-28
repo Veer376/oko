@@ -61,7 +61,7 @@ final class HarnessWebSearchTests: XCTestCase {
         XCTAssertEqual(Array(posted[1]["input"].array.dropFirst(2).dropLast()), [search(), answer])
         XCTAssertFalse(posted[1]["input"].array.contains { $0["type"].string == "function_call_output" })
         XCTAssertEqual(posted[0]["tools"], .array(HarnessTools.definitions))
-        XCTAssertEqual(HarnessTools.definitions.compactMap { $0["name"].string }, ["exec_command"])
+        XCTAssertEqual(HarnessTools.definitions.compactMap { $0["name"].string }, ["exec_command", "view_image"])
         let history = try await runtime.readHistory(threadID: first.threadID)
         XCTAssertEqual(history.first { $0.kind == .assistant }?.displayText, "A source. [1](<https://example.com/page>)")
     }

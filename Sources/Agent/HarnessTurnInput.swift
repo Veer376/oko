@@ -9,19 +9,20 @@ struct HarnessTurnInput {
     //   image attachment:   [original PNG]
     //   captured scene:     [scene metadata text, captured screenshot]
     // Captured screenshots become <=1280px JPEGs once here; attachments keep their bytes.
-    // capturedImageParts remembers which content offsets are captures, for HarnessHistory.
+    // capturedImages remembers which content offsets are captures and the file each came from, for HarnessHistory.
     let user: JSONValue
     let images: [HarnessImageDiagnostic]
     let unavailableScenes: Int
     var hasFocusedField = false
-    /// Content offsets of captured screens, distinct from ordinary image attachments.
-    var capturedImageParts: Set<Int> = []
+    /// Content offsets of captured screens and the file each was read from, distinct from ordinary image attachments.
+    var capturedImages: [Int: String] = [:]
     /// Milliseconds spent JPEG-encoding captured screenshots, and their encoded byte count.
     var imageEncodeMS: Int? = nil
     var encodedImageBytes: Int? = nil
 
     @concurrent static func prepare(prompt: String, scenes: [SceneEvidence], attachments: [AgentAttachment],
-                                    skillInstructions: [String] = []) async throws -> Self {
+                                    skillInstructions: [String] = [],
+                                    screenshotQuality: Double = HarnessScreenshot.quality) async throws -> Self {
         try Task.checkCancellation()
         func text(_ value: String) -> JSONValue { .object(["type": .string("input_text"), "text": .string(value)]) }
         var images: [HarnessImageDiagnostic] = []
@@ -39,7 +40,7 @@ struct HarnessTurnInput {
             var mime = "image/png"
             if source != .attachment {
                 let started = ContinuousClock.now
-                let encoded = try HarnessScreenshot.encode(bytes)
+                let encoded = try HarnessScreenshot.encode(bytes, quality: screenshotQuality)
                 let parts = started.duration(to: .now).components
                 encodeMS += max(0, Int(parts.seconds) * 1_000 + Int(parts.attoseconds / 1_000_000_000_000_000))
                 encodedBytes += encoded.bytes.count
@@ -55,7 +56,7 @@ struct HarnessTurnInput {
                             "image_url": .string("data:" + mime + ";base64," + bytes.base64EncodedString())])
         }
         var parts: [JSONValue] = []
-        var capturedParts: Set<Int> = []
+        var captured: [Int: String] = [:]
         if !prompt.isEmpty { parts.append(text(prompt)) }
         parts += skillInstructions.map(text)
         for attachment in attachments {
@@ -65,7 +66,7 @@ struct HarnessTurnInput {
                 context.screenshotPath = nil
                 parts.append(text("Captured window context:\n" + context.prettyJSON))
                 if let screenshot {
-                    capturedParts.insert(parts.count)
+                    captured[parts.count] = screenshot.path
                     parts.append(try image(screenshot.path, source: .window))
                 }
             } else if attachment.kind == .image {
@@ -81,7 +82,7 @@ struct HarnessTurnInput {
             }
             switch scene {
             case .captured(let snapshot):
-                capturedParts.insert(parts.count)
+                captured[parts.count] = snapshot.imagePath
                 parts.append(try image(snapshot.imagePath, source: .scene))
             case .unavailable: unavailableScenes += 1
             }
@@ -90,7 +91,7 @@ struct HarnessTurnInput {
         try Task.checkCancellation()
         return .init(user: user, images: images, unavailableScenes: unavailableScenes,
                      hasFocusedField: attachments.contains { $0.context?.focusedField.map { !$0.protectedContent } == true },
-                     capturedImageParts: capturedParts,
+                     capturedImages: captured,
                      imageEncodeMS: encodedCount > 0 ? encodeMS : nil,
                      encodedImageBytes: encodedCount > 0 ? encodedBytes : nil)
     }

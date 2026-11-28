@@ -190,7 +190,6 @@ final class AppCoordinator: NSObject, ObservableObject {
     private let composerTargets = ComposerTargetStore()
     private let displaySnapshots = DisplaySnapshotStore()
     private let stageOverlay = StageOverlayController()
-    private lazy var pointOnScreenHandler = PointOnScreenHandler(snapshots: displaySnapshots, presenter: stageOverlay, ledger: hostActions)
     private lazy var quickActions = QuickActionCoordinator(snapshots: displaySnapshots, presenter: stageOverlay, ledger: hostActions)
     private lazy var stage = StageCoordinator(snapshots: displaySnapshots, presenter: stageOverlay)
     private let okoTimeline = OkoTimelineLedger()
@@ -815,7 +814,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         okoActions.register(InsertHereHandler(targets: composerTargets, ledger: hostActions))
         okoActions.register(OpenHandler(ledger: hostActions))
         okoActions.register(CopyToClipboardHandler(ledger: hostActions))
-        okoActions.register(pointOnScreenHandler)
         okoActions.register(ClickActionHandler(coordinator: quickActions))
         okoActions.register(TypeTextActionHandler(coordinator: quickActions))
         okoActions.register(PressKeyActionHandler(coordinator: quickActions))
@@ -884,9 +882,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         stage.onSoundCue = { [weak self] cue in
             _ = self?.shortcutSounds.play(cue)
         }
-        pointOnScreenHandler.onSoundCue = { [weak self] cue in
-            _ = self?.shortcutSounds.play(cue)
-        }
         okoActions.onActionDispatched = { [weak self] kind, context in
             self?.pulseDesktopLiveActivity(for: kind, context: context)
         }
@@ -921,7 +916,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         agent.observeExecution { [weak self] event in self?.routeExecution(event) }
         agent.observeTimeline { [weak self] snapshot in self?.showTimeline(snapshot) }
         shortcut.start()
-        iphoneHandoff.start()
+        IPhoneShortcutExporter.removeSharedCopies()
+        if iphoneHandoffConfig.enabled { iphoneHandoff.start() }
         _ = responseHotkey
         responseShortcutRegistered = responseHotkey.isRegistered
         refreshOverlay()
@@ -1049,7 +1045,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         displaySnapshots.replace(nil, invocation: invocationID)
         cancelPendingHostEvent()
         quickActions.cancel()
-        pointOnScreenHandler.dismiss()
+        stageOverlay.dismiss(reason: .superseded)
         stage.stop()
         if onboarding.shown && onboarding.step == .keys && gesture == .hold {
             onboarding.questionID = invocationID
@@ -1130,7 +1126,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         stopSpeech()
         cancelPendingHostEvent()
         quickActions.cancel()
-        pointOnScreenHandler.dismiss()
+        stageOverlay.dismiss(reason: .superseded)
         stage.stop()
         audioDucking.reset()
         agent.resetRuntime()
@@ -1408,7 +1404,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         stopSpeech()
         cancelPendingHostEvent()
         quickActions.cancel()
-        pointOnScreenHandler.dismiss()
+        stageOverlay.dismiss(reason: .superseded)
         stage.stop()
         okoTimeline.settleActiveTurn(status: .interrupted)
         rebuildNotchMessages()
@@ -1423,6 +1419,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         diagnosticHeartbeat?.cancel()
         isQuitting = true
         iphoneHandoff.stop()
+        IPhoneShortcutExporter.removeSharedCopies()
         modelCatalogTask?.cancel(); voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
         cancelSetupStep(); onboarding.hide(); account.shutdown()
         setupObservers.forEach { NotificationCenter.default.removeObserver($0) }; setupObservers.removeAll()
@@ -1472,8 +1469,17 @@ final class AppCoordinator: NSObject, ObservableObject {
         iphoneHandoffWindow.show()
     }
 
+    /// The setup window's switch. Off stops the listener and its Bonjour announcement at once.
+    func setIPhoneHandoffEnabled(_ enabled: Bool) {
+        guard enabled != iphoneHandoffConfig.enabled else { return }
+        let next = IPhoneHandoffConfig.setEnabled(enabled, in: iphoneHandoffConfig)
+        iphoneHandoffConfig = next
+        iphoneHandoff.updateConfig(next)
+        if enabled { iphoneHandoff.start() } else { iphoneHandoff.stop() }
+    }
+
     func regenerateIPhoneHandoffToken() {
-        let next = IPhoneHandoffConfig.regenerate(port: iphoneHandoffConfig.port)
+        let next = IPhoneHandoffConfig.regenerate(port: iphoneHandoffConfig.port, enabled: iphoneHandoffConfig.enabled)
         iphoneHandoffConfig = next
         iphoneHandoff.updateConfig(next)
     }
@@ -1687,7 +1693,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .quickClick: ("Clicking", "cursorarrow.click")
         case .quickTypeText: ("Typing", "keyboard")
         case .quickPressKey: ("Pressing key", "command")
-        case .pointOnScreen: ("Pointing", "cursorarrow")
         default: nil
         }
         guard let spec else { return }

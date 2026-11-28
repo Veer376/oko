@@ -20,7 +20,7 @@ extension OkoAgentRuntimeTests {
             let attached = AgentAttachment(id: UUID(), name: "Image", path: file.path, kind: .image, createdAt: Date())
             let input = try await HarnessTurnInput.prepare(prompt: "Look", scenes: [], attachments: [captured, attached])
             let content = input.user["content"].array
-            XCTAssertEqual(input.capturedImageParts, [2])
+            XCTAssertEqual(input.capturedImages, [2: file.path])
             XCTAssertEqual(content[0]["text"].string, "Look", "Newest-message ordering is unchanged")
             XCTAssertFalse(content[1]["text"].string?.contains(file.path) == true)
             let uri = try XCTUnwrap(content[2]["image_url"].string)
@@ -60,8 +60,10 @@ extension OkoAgentRuntimeTests {
         let firstParts = first.user["content"].array
         let oldParts = projected[0]["content"].array
         for index in firstParts.indices {
-            if first.capturedImageParts.contains(index) {
-                XCTAssertEqual(oldParts[index]["text"].string, "[Earlier screenshot removed]")
+            if first.capturedImages[index] != nil {
+                XCTAssertEqual(oldParts[index]["text"].string,
+                               "[Earlier screenshot removed. To see it again: view_image \(file.path)]",
+                               "The note names the file so the model can ask for it back")
             } else { XCTAssertEqual(oldParts[index], firstParts[index]) }
         }
         XCTAssertEqual(oldParts.filter { $0["type"].string == "input_image" }.count, 1, "The ordinary attachment is retained")
@@ -72,6 +74,45 @@ extension OkoAgentRuntimeTests {
         history.append(try await HarnessTurnInput.prepare(prompt: "Text only", scenes: [], attachments: []))
         XCTAssertEqual(history.requestItems.flatMap { $0["content"].array }.filter { $0["type"].string == "input_image" }.count, 1)
         XCTAssertEqual(history.stored[2], next.user, "Projection did not destroy the stored captures")
+    }
+
+    func testViewImageShowsAFileThisTurnAndLeavesANoteOnLaterTurns() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("earlier.png")
+        try HarnessDenseScreens.png(width: 2560, height: 1664, lines: ["INV-1042"]).write(to: file)
+        func call(_ arguments: String) -> HarnessFunctionCall { .init(id: "v1", name: HarnessImageTool.name, arguments: arguments) }
+
+        let shown = await HarnessImageTool.run(call(#"{"path":"\#(file.path)"}"#), workspace: root)
+        XCTAssertEqual(shown.path, file.standardizedFileURL.path)
+        XCTAssertEqual(shown.item?["type"].string, "imageView")
+        let blocks = shown.response["output"].array
+        XCTAssertTrue(blocks[0]["image_url"].string?.hasPrefix("data:image/jpeg;base64,") == true)
+        XCTAssertEqual(blocks[1]["text"].string, "Image: 1280 × 832", "A viewed image is sized like a screenshot")
+
+        let relative = await HarnessImageTool.run(call(#"{"path":"earlier.png"}"#), workspace: root)
+        XCTAssertNotNil(relative.path, "A bare name is a file in the workspace")
+        for bad in [#"{"path":"\#(root.path)/missing.png"}"#, #"{"path":"\#(root.path)"}"#, "{}", "not json"] {
+            let refused = await HarnessImageTool.run(call(bad), workspace: root)
+            XCTAssertNil(refused.path); XCTAssertNil(refused.item)
+            XCTAssertNotNil(refused.response["output"].string, "A failure is one plain sentence, never an image")
+        }
+        let text = root.appendingPathComponent("notes.png"); try Data("not an image".utf8).write(to: text)
+        let unreadable = await HarnessImageTool.run(call(#"{"path":"\#(text.path)"}"#), workspace: root)
+        XCTAssertEqual(unreadable.response["output"].string, "That file could not be read as an image.")
+        let stopped = await HarnessImageTool.run(call(#"{"path":"\#(file.path)"}"#), workspace: root, refusal: "interrupted by user")
+        XCTAssertNil(stopped.path)
+
+        var history = HarnessHistory()
+        history.append(try await HarnessTurnInput.prepare(prompt: "What was the invoice?", scenes: [], attachments: []))
+        history.append(viewedImage: shown.response, path: shown.path)
+        XCTAssertEqual(history.requestItems[1], shown.response, "The image stays through its own turn")
+        history.append(try await HarnessTurnInput.prepare(prompt: "Thanks", scenes: [], attachments: []))
+        XCTAssertEqual(history.requestItems[1]["output"].string,
+                       "[Image removed. To see it again: view_image \(file.standardizedFileURL.path)]")
+        XCTAssertEqual(history.requestItems[1]["call_id"].string, "v1", "The call keeps its answer")
+        XCTAssertEqual(history.stored[1], shown.response, "Projection did not change what is stored")
     }
 
     func testCapturePreparationRejectsCorruptImagesAndCancellation() async throws {

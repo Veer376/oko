@@ -96,6 +96,48 @@ Retain the existing key-down path: `AppCoordinator` → agent preparation → `O
 - Small live correctness/route checks are acceptance checks, not baseline-versus-changed benchmarks. They use synthetic inputs, Oko's authorization owner and isolated temporary workspaces.
 - Follow-up benchmark: run only `harness-socket`, with the November 19 model, tasks, hold and repeat counts. Keep the saved Codex/HTTP/socket baseline unchanged and add the new harness as a separate, dated comparison column. The cross-day comparison cannot isolate the cause of a difference.
 
+## Keeping an earlier screenshot, and a smaller one (28 November 2026)
+
+Two questions from Aryaveer, answered from Oko's own records.
+
+**Should an earlier screenshot stay when the turn after it was long?** Replacing it changes the request at that point, so everything after it in the previous turn is read fresh once. Keeping it avoids that, but its bytes ride on every later request of the chat.
+
+`scripts/replay-screenshot-retention.py` replays the recorded requests under "keep the screenshot when its turn added more than N tokens after it". Two periods, read separately:
+
+| Records | Rule | Screenshots kept | Fresh tokens avoided | Each later request | Saved, once per kept |
+|---|---|---|---|---|---|
+| 23 to 26 Nov, 257 turns | more than 1,300 | 29 | 107k (4% of fresh) | 284 ms slower | 90 ms |
+| 23 to 26 Nov | more than 5,000 | 5 | 29k (1%) | 162 ms slower | 143 ms |
+| 26 to 28 Nov, 236 turns | more than 1,300 | 41 | 354k (5%) | 583 ms slower | 96 ms |
+| 26 to 28 Nov | more than 10,000 | 10 | 219k (3%) | 311 ms slower | 244 ms |
+
+- A turn with no tool call adds 136 to 269 tokens after its screenshot (about 78% of turns). A turn with tool calls adds 2,200 to 5,000.
+- The wait before the model starts grew by 374 to 559 ms per megabyte sent, and by 3 to 10 ms per 1,000 fresh tokens. A screenshot is 260 to 315 KB as sent.
+- So keeping is slower in every row, and saves 1 to 5% of fresh tokens. **Decided 28 Nov 2026 (Aryaveer): the rule stays. An earlier screenshot is always replaced.** These are fits over ordinary use on one Mac and one network, not a controlled test.
+- Added the same day so nothing is lost by replacing: the note that takes the screenshot's place names its file, and the agent has a `view_image` tool to open it again when a later question needs it.
+
+```
+turn 1   [words, window context, screenshot A]                         A sent as pixels
+turn 2   [words, context, "[Earlier screenshot removed. To see it again: view_image /…/A.png]"]
+         [words, context, screenshot B]                                B sent as pixels
+           └─ model calls view_image(/…/A.png) ─► A sent as pixels for this turn only
+turn 3   A and B are notes again; screenshot C is sent
+```
+- What would change the answer: a way to stop resending the chat at all (continuation with `previous_response_id`, out of scope above).
+
+**Can the screenshot be smaller?** Measured on 24 real captures (2560 × 1664) with `sips`:
+
+| Long side, quality | Sent | Against today |
+|---|---|---|
+| 1280, 80 (today) | 315 KB | 100% |
+| 1280, 60 | 232 KB | 74% |
+| 1024, 80 | 211 KB | 67% |
+| 1024, 60 | 151 KB | 48% |
+
+- At the rates above, the smallest of these saves about 60 to 90 ms of upload per request, plus about 470 tokens at 1024.
+- 1280 is exactly half the capture, so each pixel sent is one point on the Mac's screen and text keeps its shape. 1024 is an uneven 2.5 times reduction, which blurs small text.
+- Not measured on real screens: whether the model still reads small text and places marks correctly at a smaller setting. [evals/screenshot-quality](../../evals/screenshot-quality/README.md) asks that for quality 60 at 1280 on made-up screens, with reading and pointing. Run of 28 Nov: no loss at 60 (reading 32 of 32 against 30 of 32 at 80, pointing 16 of 16 at both), no speed difference that stands out. The app still sends 80.
+
 ## Out of scope
 
 - **Screenshot/prompt-cache prewarming**, including `prompt_cache_options.prewarm` and `generate: false`.

@@ -99,7 +99,7 @@ final class StagePacerTests: XCTestCase {
             say("Beat one.")
             frame(x: 300, y: 300, w: 250, h: 120, label: "B")
             say("Beat two.")
-            point(x: 800, y: 100, label: "C")
+            dot(x: 800, y: 100, label: "C")
             say("Beat three.")
             clear()
             ring(x: 400, y: 400, w: 100, h: 60)
@@ -144,7 +144,7 @@ final class StagePacerTests: XCTestCase {
             say("First beat in silent composer mode.")
             ring(x: 100, y: 100, w: 180, h: 80)
             say("Second beat follows automatically.")
-            point(x: 600, y: 200, label: "Next")
+            dot(x: 600, y: 200, label: "Next")
             """) {
             pacer.receive(action)
         }
@@ -236,10 +236,21 @@ final class StagePacerTests: XCTestCase {
         player.stop()
     }
 
+    func testPointCursorIsTheOnlyPointingCall() throws {
+        let retired = try parseActions("""
+            point(x: 640, y: 180, label: "Old")
+            point_on_screen(x: 640, y: 180, label: "Old")
+            """)
+        XCTAssertTrue(retired.compactMap(StageMark.init(action:)).isEmpty, "The two earlier names draw nothing")
+        XCTAssertNil(OkoActionKind(rawValue: "point"))
+        XCTAssertNil(OkoActionKind(rawValue: "point_on_screen"))
+        XCTAssertEqual(OkoActionKind.pointCursor.rawValue, "point_cursor")
+    }
+
     func testParsesCursorPointHighlightAndLineActions() throws {
         let actions = try parseActions("""
             point_cursor(x: 240, y: 310, label: "Run")
-            point(x: 640, y: 180, label: "Pin A")
+            dot(x: 640, y: 180, label: "Pin A")
             highlight(x: 120, y: 220, w: 300, h: 48, label: "Active Row")
             line(from: [100, 428], to: [360, 428], style: "solid", label: "Key Value")
             line(from: [100, 460], to: [320, 460], style: "dotted", label: "Guide")

@@ -41,10 +41,15 @@ struct IPhoneHandoffSetupView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 headerSection
-                endpointSection
-                installSection
-                tokenSection
-                backTapGuide
+                switchSection
+                Group {
+                    endpointSection
+                    installSection
+                    tokenSection
+                    backTapGuide
+                }
+                .disabled(!currentConfig.enabled)
+                .opacity(currentConfig.enabled ? 1 : 0.45)
             }
             .padding(20)
         }
@@ -72,9 +77,9 @@ struct IPhoneHandoffSetupView: View {
             Spacer()
             HStack(spacing: 5) {
                 Circle()
-                    .fill(coordinator.iphoneHandoffListening ? Color.green : Color.orange)
+                    .fill(!currentConfig.enabled ? Color.secondary : coordinator.iphoneHandoffListening ? Color.green : Color.orange)
                     .frame(width: 7, height: 7)
-                Text(coordinator.iphoneHandoffListening ? "Port \(String(currentConfig.port))" : "Starting…")
+                Text(!currentConfig.enabled ? "Off" : coordinator.iphoneHandoffListening ? "Port \(String(currentConfig.port))" : "Starting…")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
             }
@@ -82,6 +87,20 @@ struct IPhoneHandoffSetupView: View {
             .padding(.vertical, 4)
             .background(Color.primary.opacity(0.06), in: Capsule())
         }
+    }
+
+    private var switchSection: some View {
+        Toggle(isOn: Binding(get: { currentConfig.enabled }, set: { coordinator.setIPhoneHandoffEnabled($0) })) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Receive screenshots from my iPhone")
+                    .font(.system(size: 13, weight: .medium))
+                Text("While this is on, \(AppBrand.displayName) listens on your local network for the shortcut. Off, nothing is listening.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .toggleStyle(.switch)
     }
 
     private var endpointSection: some View {
@@ -332,7 +351,7 @@ struct IPhoneHandoffSetupView: View {
         Task {
             do {
                 let data = try await coordinator.exportSignedIPhoneShortcut(endpointURL: option.endpointURL)
-                let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("oko-airdrop", isDirectory: true)
+                let tempDir = IPhoneShortcutExporter.sharedCopiesDirectory
                 try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
                 let fileURL = tempDir.appendingPathComponent("Ask Oko.shortcut")
                 try data.write(to: fileURL, options: .atomic)

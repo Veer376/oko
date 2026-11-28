@@ -15,7 +15,6 @@ enum OkoActionKind: String, CaseIterable, Sendable {
     case insertHere = "insert_here"
     case open
     case copyToClipboard = "copy_to_clipboard"
-    case pointOnScreen = "point_on_screen"
     case quickClick = "click"
     case quickTypeText = "type_text"
     case quickPressKey = "press_key"
@@ -26,7 +25,6 @@ enum OkoActionKind: String, CaseIterable, Sendable {
     case frame
     case arrow
     case pointCursor = "point_cursor"
-    case point
     case dot
     case highlight
     case line
@@ -43,10 +41,10 @@ enum OkoActionKind: String, CaseIterable, Sendable {
 
     var category: Category {
         switch self {
-        case .say, .ring, .frame, .arrow, .pointCursor, .point, .dot, .highlight, .line, .text, .waitFor, .clear,
+        case .say, .ring, .frame, .arrow, .pointCursor, .dot, .highlight, .line, .text, .waitFor, .clear,
              .canvas, .card, .chart, .diagram, .html, .image, .add:
             return .stage
-        case .insertHere, .open, .copyToClipboard, .pointOnScreen, .quickClick, .quickTypeText, .quickPressKey:
+        case .insertHere, .open, .copyToClipboard, .quickClick, .quickTypeText, .quickPressKey:
             return .desktop
         }
     }

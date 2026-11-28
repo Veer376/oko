@@ -57,7 +57,8 @@ final class OkoAgentRuntimeTests: XCTestCase {
         guard case .object(var oldUser) = user else { return XCTFail("Missing user message") }
         oldUser["content"] = .array(user["content"].array.map { part in
             part["type"].string == "input_image"
-                ? .object(["type": .string("input_text"), "text": .string("[Earlier screenshot removed]")]) : part
+                ? .object(["type": .string("input_text"),
+                           "text": .string("[Earlier screenshot removed. To see it again: view_image \(path.path)]")]) : part
         })
         XCTAssertEqual(Array(posted[1]["input"].array.dropLast()), [developer, .object(oldUser)] + raw)
         XCTAssertEqual(raw.first?["encrypted_content"].string, "fixture-opaque")
@@ -65,7 +66,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertTrue(developer["content"].array.first?["text"].string?.hasPrefix(try AgentPrompts.shared) == true)
         XCTAssertFalse(posted[0]["instructions"].string?.contains(try AgentPrompts.shared) == true)
         XCTAssertTrue(posted.allSatisfy { $0["input"].array.filter { $0["role"].string == "developer" }.count == 1 })
-        let actions = "\"host_actions\":[\"open\",\"copy_to_clipboard\",\"point_on_screen\",\"click\",\"type_text\",\"press_key\",\"say\",\"ring\",\"frame\",\"arrow\",\"point\",\"clear\"]"
+        let actions = "\"host_actions\":[\"open\",\"copy_to_clipboard\",\"click\",\"type_text\",\"press_key\",\"say\",\"ring\",\"frame\",\"arrow\",\"point_cursor\","
         XCTAssertTrue(posted[0]["instructions"].string?.contains(actions) == true,
                       "Insertion is unavailable without a captured field")
         let rows = try await runtime.readHistory(threadID: first.threadID)
