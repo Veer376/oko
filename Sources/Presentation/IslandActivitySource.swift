@@ -203,7 +203,7 @@ final class IslandActivitySource: IslandAgentEventSource {
         let notification = IslandNotification(
             id: "\(last.id):launch-greeting",
             interactionID: last.id,
-            title: "Hi",
+            title: "Hi! 👋",
             detail: "",
             severity: .progress,
             indicator: .wake,

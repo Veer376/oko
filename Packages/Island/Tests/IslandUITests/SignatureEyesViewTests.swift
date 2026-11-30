@@ -127,7 +127,7 @@ final class SignatureEyesViewTests: XCTestCase {
         XCTAssertEqual(stopped.outcome?.act, .interrupted)
         XCTAssertEqual(stopped.outcome?.id, IslandBrandMark(snapshot(.interrupted)).outcome?.id, "the cue and the phase name one event")
 
-        let wake = IslandBrandMark(snapshot(.idle), cue: .init(id: "launch:launch-greeting", title: "Hi", indicator: .wake))
+        let wake = IslandBrandMark(snapshot(.idle), cue: .init(id: "launch:launch-greeting", title: "Hi! 👋", indicator: .wake))
         XCTAssertEqual(wake.state, .idle)
         XCTAssertNil(wake.signal)
         XCTAssertEqual(wake.outcome, .init(.wake, id: "launch:launch-greeting"))

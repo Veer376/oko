@@ -69,7 +69,7 @@ final class IslandSetupTests: XCTestCase {
         let greeting = IslandNotification(
             id: "launch:launch-greeting",
             interactionID: "launch",
-            title: "Hi",
+            title: "Hi! 👋",
             detail: "",
             severity: .progress,
             indicator: .wake,
@@ -77,7 +77,7 @@ final class IslandSetupTests: XCTestCase {
         )
         let greeted = reduce(state: state, input: .agent(.notificationReceived(greeting)))
         XCTAssertEqual(greeted.state.presentation, .attention)
-        XCTAssertEqual(greeted.state.headerCue?.title, "Hi")
+        XCTAssertEqual(greeted.state.headerCue?.title, "Hi! 👋")
         XCTAssertEqual(greeted.state.headerCue?.indicator, .wake)
         let token = try XCTUnwrap(greeted.state.attentionToken)
         XCTAssertTrue(greeted.effects.contains(.attentionExpiry(token: token, after: .milliseconds(2800))))
