@@ -23,12 +23,21 @@ Oko treats Chrome like any other app. The model looks at the front window (a scr
 
 - **In use:** 6 turns touched Chrome between 23 and 27 Nov, 38 calls, none refused (diagnostics, `computerUseCall`). The diagnostics do not record whether the task itself succeeded.
 - **It takes over the screen.** Clicks, typing, keys and scrolling are delivered in the foreground (`ComputerUseInput.deliveryMode`): Chrome comes to the front and the pointer moves. It cannot touch a tab that is not showing.
-- **Each look makes later steps slower.** A look is a PNG up to 1600 pixels, 0.25 to 1 MB as sent. It is sent again with every later request, and on later turns too: `HarnessHistory` replaces earlier window screenshots and `view_image` results, not computer-use ones. Measured wait before the model starts: about 0.9 s with 0.26 MB, 2.2 s with 2.4 MB, 5 to 10 s with 5.3 MB (turns of 23 and 25 Nov). This is the open issue in [OPEN_ISSUES.md](OPEN_ISSUES.md).
-- **Typing is slow.** `typeText` took 4.1 s at the median in Chrome (3 calls) and 19 to 24 s in two other Chromium-based apps.
+- **Looks no longer pile up.** Until 28 Nov a look was a PNG up to 1600 pixels that was sent again with every later request; the wait before the model started grew from about 0.9 s at 0.26 MB to 5 to 10 s at 5.3 MB (turns of 23 and 25 Nov). Since commit `9c0a0e4a` a look is a JPEG up to 1280 pixels and `HarnessHistory` replaces a look once a newer one exists. Requests stayed between 139 and 249 KB across the twelve tasks below.
+- **Typing is slow.** `typeText` took 4.1 to 4.7 s at the median in Chrome and 19 to 24 s in two other Chromium-based apps.
+- **Exact text read from a picture can slip.** One of the twelve tasks lost a character of a 64-character hash read from a screenshot.
 - **Effects are not confirmed.** Chrome clicks and keys come back `unverifiable`; the model must look again.
 - **Big pages are cut.** An AX read walks at most 1,000 nodes ([API.md](API.md)).
 - **Open:** a pixel click under Stage Manager refuses with `capture_frame_mismatch` ([PLAN.md](PLAN.md)).
 - **Around it:** the `open` action opens a link in the default browser, and hosted web search answers lookups without a browser.
+
+### Twelve tasks on this route (28 Nov)
+
+Results: [all-12-tasks.md](../../evaluations/browser-benchmark/results/all-12-tasks.md). Chrome 158, macOS 27.0.1, tasks TASK-015 to 026.
+
+- **11 of 12 solved** (10 by exact match). The miss is the hash above; one answer was right but worded differently from the expected label.
+- **The pages are local test pages**, served by `evaluations/browser-benchmark/serve_fixtures.py`. No real website was involved.
+- **Time goes to model requests, not to input.** 469 s in all, 115 model requests, about 4.1 s per request. Five typing calls account for about 22 s (5%). The slowest task, a four-step form, took 135 s over 30 requests. A route gets faster mainly by needing fewer requests per task.
 
 ## 2. What was tried before (26 Oct to 8 Nov, archived)
 
@@ -62,7 +71,7 @@ To reach the user's own signed-in Chrome, the driver uses Chrome's "auto-connect
 
 What stands in the way, in order:
 
-- **macOS protects Chrome's folder.** On this Mac (macOS 27.0.1), a process outside Chrome gets "Operation not permitted" opening `DevToolsActivePort` (checked 28 Nov from a shell). This is the refusal that ended approach C. The driver now runs as Oko's own child, so macOS may let Oko ask for the access; that has not been tried. Without it this route needs Full Disk Access.
+- **macOS protects Chrome's folder.** On this Mac (macOS 27.0.1), a process outside Chrome gets "Operation not permitted" opening `DevToolsActivePort` (checked 28 Nov from a shell). This is the refusal that ended approach C. The same holds inside the signed Oko.app: reading the folder or the file fails at once (`NSCocoaErrorDomain` 257) and macOS shows no prompt; `browser_prepare` with the existing profile ran into its 35 s timeout ([page-tools-spike.json](../../evaluations/browser-benchmark/results/page-tools-spike.json), 28 Nov). This route needs Full Disk Access, which Oko cannot ask for in a prompt.
 - **Oko starts a new driver every turn** (`ComputerUseBridge`). The driver keeps one approved Chrome connection for up to 8 hours, or 30 minutes without use, but only while it stays running. As Oko is built today, Chrome would ask on every turn.
 - **Oko must start the driver with `--grant existing-profile`.** Today it starts `mcp --direct`.
 - **The `cua` script API has no page functions**, and the model's reference says so.
@@ -85,18 +94,20 @@ Chrome 158 on this Mac still answers the AppleScript command `execute javascript
 - **Reusing Microsoft's store extension** (approach F) avoids a store review but needs Node inside Oko again.
 - **An extension of Oko's own** (approach D) has the best record here. It would be written again for the Swift runtime, and reaches non-technical users only through the Chrome Web Store. Google says dangerous permissions take longer to review and publishes no time; developers reported three weeks and more in April 2026. Developers can load it by hand.
 - Either way it covers Chrome-family browsers only; Safari needs a separate extension.
+- **Chrome's native-messaging folder is not behind the same protection.** `~/Library/Application Support/Google/Chrome/NativeMessagingHosts` reports readable and writable from a shell while its parent folder does not (access check only, 28 Nov; nothing was written, and not checked from Oko.app).
 - The launch checklist lists "browser-extension automation" under "Not in this launch".
 
 ## 6. Not known
 
-- Whether macOS lets Oko ask to read Chrome's folder.
-- How often Chrome asks, and whether a non-technical user will accept the banner.
-- How well any route does on real sites. Twelve browser tasks exist in `evaluations/agent-lab/task-bank` (TASK-015 to 026); the last runs, on 7 and 8 Nov with the old runtime, ended "partial" or "inconclusive".
+- How well any route does on real sites. Every measurement so far is on local test pages.
 - Why typing is slow in Chromium-based windows.
+- Whether Chrome's "Allow JavaScript from Apple Events" switch and the macOS Automation prompt work as described for Oko.
+
+Answered 28 Nov: macOS does not let Oko ask to read Chrome's folder (section 3), so how often Chrome would ask on that route no longer matters.
 
 ## 7. Suggested order (not decided)
 
-1. Make today's route fast and measure it: drop and shrink computer-use screenshots, then run the twelve browser tasks.
-2. Half a day in the signed app on the driver's page tools, to answer the first two unknowns.
-3. If that fails, a day on Apple Events.
+1. Done 28 Nov. Make today's route fast and measure it: drop and shrink computer-use screenshots, then run the twelve browser tasks.
+2. Done 28 Nov, route closed. Half a day in the signed app on the driver's page tools.
+3. A day on Apple Events.
 4. An extension only if all three fall short.
