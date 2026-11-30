@@ -4,12 +4,12 @@ import XCTest
 @testable import Oko
 
 extension OkoAgentRuntimeTests {
-    func testCapturedScreensResizeWithoutEnlargingAndAttachmentsKeepTheirBytes() async throws {
+    func testCapturedScreensAndImageAttachmentsResizeWithoutEnlargingAndLeaveFilesUntouched() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
-        for (width, height, expectedWidth, expectedHeight) in [(2560,1600,1280,800), (800,2000,512,1280),
-            (640,480,640,480), (1280,800,1280,800), (1,1,1,1)] {
+        for (width, height, expectedWidth, expectedHeight) in [(2560,1600,1280,800), (1125,2436,591,1280),
+            (800,2000,512,1280), (640,480,640,480), (1280,800,1280,800), (1,1,1,1)] {
             let file = root.appendingPathComponent("\(width)-\(height).png")
             try HarnessDenseScreens.png(width: width, height: height, lines: []).write(to: file)
             let png = try Data(contentsOf: file)
@@ -21,23 +21,27 @@ extension OkoAgentRuntimeTests {
             let input = try await HarnessTurnInput.prepare(prompt: "Look", scenes: [], attachments: [captured, attached])
             let content = input.user["content"].array
             XCTAssertEqual(input.capturedImages, [2: file.path])
+            XCTAssertEqual(input.attachedImages, [3: file.path])
             XCTAssertEqual(content[0]["text"].string, "Look", "Newest-message ordering is unchanged")
             XCTAssertFalse(content[1]["text"].string?.contains(file.path) == true)
-            let uri = try XCTUnwrap(content[2]["image_url"].string)
-            XCTAssertTrue(uri.hasPrefix("data:image/jpeg;base64,"))
-            let jpeg = try XCTUnwrap(Data(base64Encoded: String(uri.split(separator: ",", maxSplits: 1)[1])))
-            let source = try XCTUnwrap(CGImageSourceCreateWithData(jpeg as CFData, nil))
-            let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
-            XCTAssertEqual(image.width, expectedWidth); XCTAssertEqual(image.height, expectedHeight)
-            XCTAssertEqual(input.images.first?.width, UInt32(expectedWidth)); XCTAssertEqual(input.images.first?.height, UInt32(expectedHeight))
-            XCTAssertEqual(content[3]["image_url"].string, "data:image/png;base64," + png.base64EncodedString())
+            for partIndex in [2, 3] {
+                let uri = try XCTUnwrap(content[partIndex]["image_url"].string)
+                XCTAssertTrue(uri.hasPrefix("data:image/jpeg;base64,"))
+                let jpeg = try XCTUnwrap(Data(base64Encoded: String(uri.split(separator: ",", maxSplits: 1)[1])))
+                let source = try XCTUnwrap(CGImageSourceCreateWithData(jpeg as CFData, nil))
+                let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
+                XCTAssertEqual(image.width, expectedWidth); XCTAssertEqual(image.height, expectedHeight)
+            }
             XCTAssertEqual(input.images.map(\.source), [.window, .attachment])
-            XCTAssertEqual(input.images.last?.width, UInt32(width))
-            XCTAssertEqual(try Data(contentsOf: file), png, "Preparation never edits the staged capture")
+            XCTAssertEqual(input.images.map(\.width), [UInt32(expectedWidth), UInt32(expectedWidth)])
+            XCTAssertEqual(input.images.map(\.height), [UInt32(expectedHeight), UInt32(expectedHeight)])
+            XCTAssertNotNil(input.imageEncodeMS)
+            XCTAssertGreaterThan(input.encodedImageBytes ?? 0, 0)
+            XCTAssertEqual(try Data(contentsOf: file), png, "Preparation never edits the staged PNG on disk")
         }
     }
 
-    func testHistoryRemovesOnlyEarlierCapturedPartsAndKeepsCurrentScreensAcrossToolLoops() async throws {
+    func testHistoryRemovesEarlierCapturesAndAttachmentsWhileKeepingCurrentTurnImagesAcrossToolLoops() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -45,13 +49,15 @@ extension OkoAgentRuntimeTests {
         try HarnessDenseScreens.png(width: 40, height: 20, lines: []).write(to: file)
         let scene = HarnessDenseScreens.scene(file, width: 40, height: 20)
         let unavailable = SceneEvidence.unavailable(id: UUID(), invokedAt: Date(), target: nil, reason: .noWindow)
-        let attached = AgentAttachment(id: UUID(), name: "Image", path: file.path, kind: .image, createdAt: Date())
+        let attached = AgentAttachment(id: UUID(), name: "iPhone screenshot.png", path: file.path, kind: .image, createdAt: Date())
         let first = try await HarnessTurnInput.prepare(prompt: "First", scenes: [scene], attachments: [attached])
-        let next = try await HarnessTurnInput.prepare(prompt: "Next", scenes: [scene, scene, unavailable], attachments: [])
+        let next = try await HarnessTurnInput.prepare(prompt: "Next", scenes: [scene, scene, unavailable], attachments: [attached])
         var history = HarnessHistory(); history.append(first)
         let raw: JSONValue = .object(["type": .string("reasoning"), "encrypted_content": .string("opaque")])
         history.append(raw)
         let original = history.stored
+        // Within turn 1 (including tool loops), the attachment stays as pixels.
+        XCTAssertEqual(history.requestItems[0]["content"].array.filter { $0["type"].string == "input_image" }.count, 2)
         history.append(next)
         try FileManager.default.removeItem(at: file)
         let projected = history.requestItems
@@ -64,16 +70,21 @@ extension OkoAgentRuntimeTests {
                 XCTAssertEqual(oldParts[index]["text"].string,
                                "[Earlier screenshot removed. To see it again: view_image \(file.path)]",
                                "The note names the file so the model can ask for it back")
+            } else if first.attachedImages[index] != nil {
+                XCTAssertEqual(oldParts[index]["text"].string,
+                               "[Earlier attached image removed. To see it again: view_image \(file.path)]",
+                               "Earlier attached images become view_image notes so they are not re-uploaded")
             } else { XCTAssertEqual(oldParts[index], firstParts[index]) }
         }
-        XCTAssertEqual(oldParts.filter { $0["type"].string == "input_image" }.count, 1, "The ordinary attachment is retained")
-        XCTAssertEqual(projected[2]["content"].array.filter { $0["type"].string == "input_image" }.count, 2)
+        XCTAssertEqual(oldParts.filter { $0["type"].string == "input_image" }.count, 0, "No earlier images remain in turn 1")
+        XCTAssertEqual(projected[2]["content"].array.filter { $0["type"].string == "input_image" }.count, 3)
         let tool: JSONValue = .object(["type": .string("function_call_output"), "call_id": .string("c"), "output": .string("done")])
         history.append(contentsOf: [raw, tool])
         XCTAssertEqual(history.requestItems, projected + [raw, tool], "A tool-loop step keeps this turn's frozen images")
-        history.append(try await HarnessTurnInput.prepare(prompt: "Text only", scenes: [], attachments: []))
-        XCTAssertEqual(history.requestItems.flatMap { $0["content"].array }.filter { $0["type"].string == "input_image" }.count, 1)
-        XCTAssertEqual(history.stored[2], next.user, "Projection did not destroy the stored captures")
+        history.append(try await HarnessTurnInput.prepare(prompt: "hi", scenes: [], attachments: []))
+        XCTAssertEqual(history.requestItems.flatMap { $0["content"].array }.filter { $0["type"].string == "input_image" }.count, 0,
+                       "A text-only follow-up sends zero prior screenshots or attachments")
+        XCTAssertEqual(history.stored[2], next.user, "Projection did not destroy the stored images")
     }
 
     func testViewImageShowsAFileThisTurnAndLeavesANoteOnLaterTurns() async throws {

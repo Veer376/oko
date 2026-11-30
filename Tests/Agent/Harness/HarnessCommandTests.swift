@@ -259,7 +259,7 @@ final class HarnessCommandTests: XCTestCase {
             attachments: [attachment], workspace: f.work, onDelta: { _ in }, onWorking: {})
         XCTAssertFalse(FileManager.default.fileExists(atPath: path.path))
         XCTAssertEqual(posted[0]["input"].array.dropFirst().first, posted[1]["input"].array.dropFirst().first)
-        XCTAssertTrue(posted[1]["input"].array.dropFirst().first?["content"].array.contains { $0["image_url"].string == "data:image/png;base64," + png.base64EncodedString() } == true)
+        XCTAssertTrue(posted[1]["input"].array.dropFirst().first?["content"].array.contains { $0["image_url"].string?.hasPrefix("data:image/jpeg;base64,") == true } == true)
     }
 
     func testStopDuringCommandClosesBatchAndNextTurnRemembersPartialOutput() async throws {

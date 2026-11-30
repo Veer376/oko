@@ -1,7 +1,8 @@
 import Foundation
 import ImageIO
 
-/// Captured context only. User-attached images retain their original encoding.
+/// Encodes outgoing PNG images (captured screens and image attachments) to bounded JPEGs;
+/// staged files on disk remain unchanged.
 enum HarnessScreenshot {
     struct Encoded {
         let bytes: Data

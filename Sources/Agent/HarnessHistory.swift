@@ -1,19 +1,21 @@
 import Foundation
 
-/// Owns captured-image and provider-reasoning provenance alongside the full transcript.
+/// Owns image and provider-reasoning provenance alongside the full transcript.
 /// Request projection never mutates saved content, guesses from data URLs, or reopens files.
 struct HarnessHistory {
-    // Stored:    [user A + capture, view_image call, its image, answer A, user B + capture, reasoning_O, answer B]
+    // Stored:    [user A + capture/attachment, view_image call, its image, answer A, user B + capture, reasoning_O, answer B]
     // Outgoing:  [user A(note), view_image call, (note), answer A, user B + capture, reasoning_O, answer B]
-    //   note = "[Earlier screenshot removed. To see it again: view_image <path>]"
-    // Only the newest turn carries pixels. An earlier screenshot or viewed image becomes a note that
-    // names its file, so the model can ask for it back with `view_image` when a question needs it.
+    //   screenshot note = "[Earlier screenshot removed. To see it again: view_image <path>]"
+    //   attachment note = "[Earlier attached image removed. To see it again: view_image <path>]"
+    // Only the newest turn carries pixels. Earlier screenshots, attached images, and viewed images become
+    // notes naming their files, so the model can ask for them back with `view_image` when a question needs them.
     //
     // Outgoing to "chatgpt":  [..., reasoning_O, answer B]   Outgoing to "cliproxy": [..., reasoning_G, answer A, ...]
     // Switching models mid-chat preserves each provider's own encrypted reasoning without
     // sending foreign encrypted_content blobs (which fail verification across providers).
     private(set) var stored: [JSONValue] = []
     private var capturedParts: [Int: [Int: String]] = [:]
+    private var attachedParts: [Int: [Int: String]] = [:]
     private var viewedImages: [Int: String] = [:]
     private var computerUseImages: Set<Int> = []
     private var reasoningProviders: [Int: String] = [:]
@@ -23,6 +25,7 @@ struct HarnessHistory {
         let index = stored.count
         latestUser = index
         if !input.capturedImages.isEmpty { capturedParts[index] = input.capturedImages }
+        if !input.attachedImages.isEmpty { attachedParts[index] = input.attachedImages }
         stored.append(input.user)
     }
 
@@ -64,11 +67,20 @@ struct HarnessHistory {
                 continue
             }
             let earlierTurn = latestUser.map { index < $0 } ?? false
-            if index != latestUser, let parts = capturedParts[index], case .object(var message) = item {
+            if index != latestUser, (capturedParts[index] != nil || attachedParts[index] != nil), case .object(var message) = item {
+                let captures = capturedParts[index] ?? [:]
+                let attachments = attachedParts[index] ?? [:]
                 message["content"] = .array(item["content"].array.enumerated().map { offset, part in
-                    guard let path = parts[offset], part["type"].string == "input_image" else { return part }
-                    return .object(["type": .string("input_text"),
-                                    "text": .string(HarnessImageTool.note("Earlier screenshot", path: path))])
+                    guard part["type"].string == "input_image" else { return part }
+                    if let path = captures[offset] {
+                        return .object(["type": .string("input_text"),
+                                        "text": .string(HarnessImageTool.note("Earlier screenshot", path: path))])
+                    }
+                    if let path = attachments[offset] {
+                        return .object(["type": .string("input_text"),
+                                        "text": .string(HarnessImageTool.note("Earlier attached image", path: path))])
+                    }
+                    return part
                 })
                 result.append(.object(message))
             } else if earlierTurn, let path = viewedImages[index], case .object(var output) = item {

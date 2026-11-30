@@ -6,17 +6,19 @@ struct HarnessTurnInput {
     // One new role=user message, content in this order (absent parts are omitted):
     //   words -> selected skill bodies -> attachments in their supplied order -> captured scenes
     //   context attachment: [window context text, captured screenshot if available]
-    //   image attachment:   [original PNG]
+    //   image attachment:   [encoded JPEG; original PNG stays on disk for view_image]
     //   captured scene:     [scene metadata text, captured screenshot]
-    // Captured screenshots become <=1280px JPEGs once here; attachments keep their bytes.
-    // capturedImages remembers which content offsets are captures and the file each came from, for HarnessHistory.
+    // Outgoing screenshots and image attachments become <=1280px JPEGs once here; staged files are untouched.
+    // capturedImages and attachedImages remember content offsets and source file paths for HarnessHistory.
     let user: JSONValue
     let images: [HarnessImageDiagnostic]
     let unavailableScenes: Int
     var hasFocusedField = false
-    /// Content offsets of captured screens and the file each was read from, distinct from ordinary image attachments.
+    /// Content offsets of captured screens and the file each was read from, for HarnessHistory.
     var capturedImages: [Int: String] = [:]
-    /// Milliseconds spent JPEG-encoding captured screenshots, and their encoded byte count.
+    /// Content offsets of user/handoff image attachments and the file each was read from, for HarnessHistory.
+    var attachedImages: [Int: String] = [:]
+    /// Milliseconds spent JPEG-encoding outgoing images, and their encoded byte count.
     var imageEncodeMS: Int? = nil
     var encodedImageBytes: Int? = nil
 
@@ -32,31 +34,26 @@ struct HarnessTurnInput {
         func image(_ path: String, source: HarnessImageDiagnostic.Source) throws -> JSONValue {
             try Task.checkCancellation()
             // AttachmentStore and SceneArtifactStore both stage PNGs.
-            guard var bytes = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe),
-                  bytes.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]) else {
+            guard let rawBytes = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe),
+                  rawBytes.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]) else {
                 throw AgentError.localRequestFailed("The attached image could not be read. Capture or attach it again.")
             }
             let detail = HarnessImageDiagnostic.Detail.auto
-            var mime = "image/png"
-            if source != .attachment {
-                let started = ContinuousClock.now
-                let encoded = try HarnessScreenshot.encode(bytes, quality: screenshotQuality)
-                let parts = started.duration(to: .now).components
-                encodeMS += max(0, Int(parts.seconds) * 1_000 + Int(parts.attoseconds / 1_000_000_000_000_000))
-                encodedBytes += encoded.bytes.count
-                encodedCount += 1
-                bytes = encoded.bytes; mime = "image/jpeg"
-                if images.count < HarnessImageDiagnostic.sampleLimit {
-                    images.append(.init(width: encoded.width, height: encoded.height, source: source, detail: detail))
-                }
-            } else if images.count < HarnessImageDiagnostic.sampleLimit {
-                images.append(.init(png: bytes, source: source, detail: detail))
+            let started = ContinuousClock.now
+            let encoded = try HarnessScreenshot.encode(rawBytes, quality: screenshotQuality)
+            let parts = started.duration(to: .now).components
+            encodeMS += max(0, Int(parts.seconds) * 1_000 + Int(parts.attoseconds / 1_000_000_000_000_000))
+            encodedBytes += encoded.bytes.count
+            encodedCount += 1
+            if images.count < HarnessImageDiagnostic.sampleLimit {
+                images.append(.init(width: encoded.width, height: encoded.height, source: source, detail: detail))
             }
             return .object(["type": .string("input_image"), "detail": .string(detail.rawValue),
-                            "image_url": .string("data:" + mime + ";base64," + bytes.base64EncodedString())])
+                            "image_url": .string("data:image/jpeg;base64," + encoded.bytes.base64EncodedString())])
         }
         var parts: [JSONValue] = []
         var captured: [Int: String] = [:]
+        var attached: [Int: String] = [:]
         if !prompt.isEmpty { parts.append(text(prompt)) }
         parts += skillInstructions.map(text)
         for attachment in attachments {
@@ -70,6 +67,7 @@ struct HarnessTurnInput {
                     parts.append(try image(screenshot.path, source: .window))
                 }
             } else if attachment.kind == .image {
+                attached[parts.count] = attachment.path
                 parts.append(try image(attachment.path, source: .attachment))
             } else {
                 throw AgentError.localRequestFailed("This runtime accepts images and window context. Remove the file to send this turn.")
@@ -92,6 +90,7 @@ struct HarnessTurnInput {
         return .init(user: user, images: images, unavailableScenes: unavailableScenes,
                      hasFocusedField: attachments.contains { $0.context?.focusedField.map { !$0.protectedContent } == true },
                      capturedImages: captured,
+                     attachedImages: attached,
                      imageEncodeMS: encodedCount > 0 ? encodeMS : nil,
                      encodedImageBytes: encodedCount > 0 ? encodedBytes : nil)
     }

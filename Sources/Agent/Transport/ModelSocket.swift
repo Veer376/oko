@@ -188,7 +188,11 @@ actor ModelSocket {
             guard let incoming = await iterator.next() else { return try failed(CancellationError(), started: started, reused: reused) }
             let data: Data, receivedAt: ContinuousClock.Instant
             switch incoming {
-            case .failed(let error): return try failed(error, started: started, reused: reused)
+            case .failed(let error):
+                // A watchdog timeout after sending already spent the full messageTimeout; fail directly
+                // instead of falling back to HTTP for a second full timeout window.
+                let allowFallback = Self.code(of: error) != URLError.timedOut.rawValue
+                return try failed(error, started: started, reused: reused, allowFallback: allowFallback)
             case .message(let value, let at): (data, receivedAt) = (value, at)
             }
             guard let frame = try? JSONDecoder().decode(JSONValue.self, from: data) else {
@@ -254,10 +258,10 @@ actor ModelSocket {
     /// on a fresh socket, or refusals, rest the socket path. After the response starts,
     /// a broken connection means the stream ended early.
     private func failed(_ error: Error, started: Bool, reused: Bool,
-                        reason: ModelConnection.Fallback = .dropped) throws -> Outcome {
+                        reason: ModelConnection.Fallback = .dropped, allowFallback: Bool = true) throws -> Outcome {
         drop()
         if Task.isCancelled || error is CancellationError { throw CancellationError() }
-        guard started else {
+        guard started || !allowFallback else {
             if !reused || reason == .rejected { holdOff() }
             return .unavailable(reason, code: reason == .rejected ? nil : Self.code(of: error))
         }

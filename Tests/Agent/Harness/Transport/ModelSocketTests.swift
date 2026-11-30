@@ -329,6 +329,21 @@ final class ModelSocketTests: XCTestCase {
         catch { XCTAssertEqual(error as? ModelError, .transport(code: URLError.timedOut.rawValue)) }
     }
 
+    func testSilentSocketBeforeResponseCreatedTimesOutWithoutHTTPFallback() async {
+        let httpHit = Mutex(false)
+        let httpReply = StubModelProtocol.Reply(body: ModelStreamParserTests.sse(Self.delta, ModelStreamParserTests.completed),
+                                                inspect: { _ in httpHit.withLock { $0 = true } })
+        let sockets = FakeSockets([[[]]]) // Accepts send, never emits response.created.
+        let client = Self.client(sockets, http: [httpReply], policy: .init(messageTimeout: 0.2), retry: .disabled)
+        do {
+            _ = try await Self.collect(client)
+            XCTFail("Expected a watchdog timeout without HTTP fallback")
+        } catch {
+            XCTAssertEqual(error as? ModelError, .transport(code: URLError.timedOut.rawValue))
+        }
+        XCTAssertFalse(httpHit.withLock { $0 }, "A socket watchdog timeout must not trigger a second HTTP timeout")
+    }
+
     func testHeaderObserversUseHTTP() async throws {
         let sockets = FakeSockets([])
         let connections = Recorded<ModelConnection>()
