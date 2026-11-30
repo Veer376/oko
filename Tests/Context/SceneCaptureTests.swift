@@ -186,4 +186,40 @@ final class SceneCaptureTests: XCTestCase {
             XCTAssertFalse(NativeWindowCapture.matches(target, row: changed), key)
         }
     }
+
+    func testDisplayCaptureExcludesOwnChromeButKeepsVisibleCanvasWindows() {
+        let selfPID: pid_t = 100
+        let otherPID: pid_t = 200
+        let canvasID: CGWindowID = 777
+        let notchID: CGWindowID = 888
+        let externalID: CGWindowID = 999
+
+        XCTAssertFalse(
+            NativeDisplayCapture.shouldExcludeWindow(
+                ownerPID: selfPID,
+                windowID: canvasID,
+                selfPID: selfPID,
+                includedOwnWindowIDs: [canvasID]
+            ),
+            "Visible CanvasPanel windows must stay in the display capture so the agent sees open canvases"
+        )
+        XCTAssertTrue(
+            NativeDisplayCapture.shouldExcludeWindow(
+                ownerPID: selfPID,
+                windowID: notchID,
+                selfPID: selfPID,
+                includedOwnWindowIDs: [canvasID]
+            ),
+            "Non-canvas Oko chrome windows (notch, settings, marks) remain excluded"
+        )
+        XCTAssertFalse(
+            NativeDisplayCapture.shouldExcludeWindow(
+                ownerPID: otherPID,
+                windowID: externalID,
+                selfPID: selfPID,
+                includedOwnWindowIDs: [canvasID]
+            ),
+            "External app windows are never excluded"
+        )
+    }
 }

@@ -15,7 +15,13 @@ protocol DisplayCapturing: Sendable {
     func captureDisplay(for source: WindowContextSource?, invokedAt: Date) async throws -> CapturedDisplay
 }
 
-/// Captures the active macOS display (excluding Oko's own windows) via ScreenCaptureKit.
+/// Captures the active macOS display via ScreenCaptureKit.
+///
+/// Excludes Oko's own chrome windows (notch, settings, handoff, ephemeral stage marks), but
+/// intentionally keeps visible `CanvasPanel` windows in the screenshot. When the user is looking
+/// at an open canvas, hiding it makes the agent assume the user dismissed the canvas and shift
+/// prematurely back to the background window context.
+///
 /// Downstream `HarnessTurnInput` compresses the staged PNG through `HarnessScreenshot.encode`
 /// (<=1280px long side, JPEG quality 0.8) so token cost stays identical to the validated budget.
 struct NativeDisplayCapture: DisplayCapturing {
@@ -24,6 +30,26 @@ struct NativeDisplayCapture: DisplayCapturing {
         let boundsCG: CGRect
         let frameAppKit: CGRect
         let backingScaleFactor: CGFloat
+    }
+
+    @MainActor
+    static func visibleCanvasWindowIDs(in windows: [NSWindow] = NSApp.windows) -> Set<CGWindowID> {
+        Set(windows.compactMap { window -> CGWindowID? in
+            guard window is CanvasPanel, window.isVisible, window.windowNumber > 0 else { return nil }
+            return CGWindowID(window.windowNumber)
+        })
+    }
+
+    /// Returns whether a ScreenCaptureKit window should be excluded from the display capture.
+    /// Own-process chrome is excluded, while visible `CanvasPanel` windows (listed in
+    /// `includedOwnWindowIDs`) remain visible so the agent sees open canvases the user is viewing.
+    static func shouldExcludeWindow(
+        ownerPID: pid_t?,
+        windowID: CGWindowID,
+        selfPID: pid_t,
+        includedOwnWindowIDs: Set<CGWindowID>
+    ) -> Bool {
+        ownerPID == selfPID && !includedOwnWindowIDs.contains(windowID)
     }
 
     @MainActor
@@ -63,8 +89,11 @@ struct NativeDisplayCapture: DisplayCapturing {
 
     func captureDisplay(for source: WindowContextSource?, invokedAt: Date) async throws -> CapturedDisplay {
         guard CGPreflightScreenCaptureAccess() else { throw SceneCaptureFailure.permissionDenied }
-        let targetDisplay = await MainActor.run {
-            Self.resolveActiveDisplay(windowBoundsCG: source?.screenshotTarget?.bounds)
+        let (targetDisplay, includedCanvasWindowIDs) = await MainActor.run {
+            (
+                Self.resolveActiveDisplay(windowBoundsCG: source?.screenshotTarget?.bounds),
+                Self.visibleCanvasWindowIDs()
+            )
         }
         guard let targetDisplay else { throw SceneCaptureFailure.noWindow }
 
@@ -82,7 +111,11 @@ struct NativeDisplayCapture: DisplayCapturing {
         let request = DisplayImageRequest()
         let image = try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
-                request.start(display: targetDisplay, continuation: continuation)
+                request.start(
+                    display: targetDisplay,
+                    includedOwnWindowIDs: includedCanvasWindowIDs,
+                    continuation: continuation
+                )
             }
         } onCancel: {
             request.finish(.failure(SceneCaptureFailure.cancelled))
@@ -98,7 +131,11 @@ private final class DisplayImageRequest: @unchecked Sendable {
     private var terminal: Result<SceneImage, Error>?
     private var timer: DispatchWorkItem?
 
-    func start(display: NativeDisplayCapture.TargetDisplay, continuation: CheckedContinuation<SceneImage, Error>) {
+    func start(
+        display: NativeDisplayCapture.TargetDisplay,
+        includedOwnWindowIDs: Set<CGWindowID>,
+        continuation: CheckedContinuation<SceneImage, Error>
+    ) {
         lock.lock()
         if let terminal { lock.unlock(); continuation.resume(with: terminal); return }
         waiter = continuation
@@ -115,7 +152,16 @@ private final class DisplayImageRequest: @unchecked Sendable {
                 return
             }
             let selfPID = ProcessInfo.processInfo.processIdentifier
-            let excluded = content.windows.filter { $0.owningApplication?.processID == selfPID }
+            // Keep visible CanvasPanel windows out of `excluded` so the model sees open canvases
+            // instead of assuming the user dismissed them and shifting to the background window.
+            let excluded = content.windows.filter {
+                NativeDisplayCapture.shouldExcludeWindow(
+                    ownerPID: $0.owningApplication?.processID,
+                    windowID: $0.windowID,
+                    selfPID: selfPID,
+                    includedOwnWindowIDs: includedOwnWindowIDs
+                )
+            }
             let filter = SCContentFilter(display: scDisplay, excludingWindows: excluded)
             let config = SCStreamConfiguration()
             let size = NativeWindowCapture.imageSize(rect: display.boundsCG, pixelsPerPoint: display.backingScaleFactor)
