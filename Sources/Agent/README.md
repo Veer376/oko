@@ -20,4 +20,6 @@ In the harness, `HarnessTurnInput` freezes outgoing screenshots and image attach
 
 At shortcut press, `OkoAgentRuntime.prepare` asks `ModelClient` to prepare the connection. `ModelSocket` owns authorization, opening, and health checks; close cancels/fences pending preparation. The real turn retains HTTP fallback and bounded retry before first response event (`ModelRetryPolicy`).
 
+`OkoAgentRuntime.steer(...)` accepts mid-turn messages into a turn-scoped inbox. Steers arriving while a model request is streaming cancel that request (recording the call as `.discarded`, marking any partial timeline items `"interrupted"`, and dropping partial output from history) and restart the loop with the queued messages appended in arrival order. Local tools finish before the inbox is drained, and a turn never ends while a message remains in the inbox. On Stop, sign-out, or error, undelivered `steer` calls throw so `AgentCoordinator` preserves them as unsent input.
+
 Fixture coverage lives in [OkoAgentRuntimeTests](../../Tests/Agent/Harness/OkoAgentRuntimeTests.swift), [HarnessBlockTests](../../Tests/Agent/Harness/HarnessBlockTests.swift), and [AgentCoordinatorTests](../../Tests/Agent/AgentCoordinatorTests.swift).

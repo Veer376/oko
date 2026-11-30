@@ -171,9 +171,33 @@ struct AgentTurnOutput {
         }
     }
 
-    private func messageItem(_ id: String, phase: ModelMessagePhase, text: String, display: String? = nil) -> JSONValue {
+    /// Emits interrupted terminal items for any still-open messages or web searches when a
+    /// streaming request is cancelled by a steer, so partial output never looks finished.
+    func abandonEvents() -> [AgentClientEvent] {
+        var events: [AgentClientEvent] = []
+        for id in order {
+            guard let msg = open[id] else { continue }
+            events.append(.item(
+                turnID: turnID,
+                value: messageItem(id, phase: msg.phase, text: msg.delivered, status: "interrupted"),
+                completed: true
+            ))
+        }
+        for (id, search) in searches where !completedSearches.contains(id) {
+            var item = search.timelineItem
+            if case .object(var fields) = item {
+                fields["status"] = .string("interrupted")
+                item = .object(fields)
+            }
+            events.append(.item(turnID: turnID, value: item, completed: true))
+        }
+        return events
+    }
+
+    private func messageItem(_ id: String, phase: ModelMessagePhase, text: String, display: String? = nil, status: String? = nil) -> JSONValue {
         var item: [String: JSONValue] = ["id": .string(id), "type": .string("agentMessage"), "text": .string(text)]
         if let display { item["displayText"] = .string(display) }
+        if let status { item["status"] = .string(status) }
         if phase == .commentary { item["phase"] = .string("commentary") }
         if phase == .finalAnswer { item["phase"] = .string("final_answer") }
         return .object(item)

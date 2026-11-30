@@ -31,6 +31,7 @@ final class OkoAgentRuntime: AgentRunning {
     private var transcript = HarnessHistory()
     private var timeline: [AgentTimelineItem] = []
     private var active: Task<String, Error>?
+    private var activeTurn: ActiveTurn?
     private var pendingCancelReason: AgentTurnDiagnostic.CancelReason?
     private var content: (@MainActor (AgentClientEvent) -> Void)?
     private var observedThread: (@MainActor (String) -> Void)?
@@ -163,9 +164,15 @@ final class OkoAgentRuntime: AgentRunning {
             diagnostics?.observe("harnessModelConnection", subsystem: .agent, context: diagnosticContext,
                               details: .init(modelConnection: connection))
         }
+        let currentTurn = ActiveTurn(id: turn, threadID: selected)
+        activeTurn = currentTurn
         let work = Task { [content, observedThread, activity, diagnostics, diagnosticContext] in
             let runner = CommandRunner()
-            defer { hostRun?.revoke(); computerUseRun = nil; active = nil; state = .finished }
+            defer {
+                currentTurn.failUndelivered(AgentError.interrupted)
+                if activeTurn === currentTurn { activeTurn = nil }
+                hostRun?.revoke(); computerUseRun = nil; active = nil; state = .finished
+            }
             var started = false
             var meter = HarnessTurnDiagnostics(diagnostics: diagnostics, context: diagnosticContext)
             do {
@@ -213,13 +220,21 @@ final class OkoAgentRuntime: AgentRunning {
                 while true {
                     try Task.checkCancellation()
                     guard thread == selected else { throw AgentError.interrupted }
+                    // Drain any steered messages into turn history in arrival order before building the request.
+                    let drained = currentTurn.drainInbox()
+                    if !drained.isEmpty { saveUser() }
+                    for entry in drained {
+                        pending.append(entry.input)
+                        meter.prepared(entry.input, skills: entry.skills.count)
+                        entry.markDispatched()
+                    }
                     state = .streaming
                     meter.evidence.lastStage = .request
                     // Request input, in order:
                     //   [developer] + [earlier user/model/tool items] + [this turn's user message]
                     // Tool follow-up: append raw model items (including function_call), execute
-                    // accepted calls, then append function_call_output before the next request:
-                    //   [..., user, function_call, function_call_output] -> model -> answer or more calls
+                    // accepted calls, then append function_call_output (and any steered messages) before the next request:
+                    //   [..., user, function_call, function_call_output, steer...] -> model -> answer or more calls
                     // Only pending is saved. The developer message is prepended anew, never accumulated.
                     let history = [developer] + pending.requestItems(forProvider: providerID)
                     let buildStart = ContinuousClock.now
@@ -228,15 +243,27 @@ final class OkoAgentRuntime: AgentRunning {
                     let buildParts = buildStart.duration(to: .now).components
                     meter.requestBuilt(durationMS: max(0, Int(buildParts.seconds) * 1_000 + Int(buildParts.attoseconds / 1_000_000_000_000_000)))
                     try Task.checkCancellation()
+                    // If a steer arrived while encoding the request body, fold it in before sending.
+                    if !currentTurn.inbox.isEmpty { continue }
                     let stamp = meter.begin(history: history, instructions: instructionText, body: body)
                     meter.evidence.lastStage = .model
                     let stream = client.stream(body: body,
                                                onConnection: { stamp.record($0); traceConnection($0) },
-                                               onSent: { stamp.recordSent() },
+                                               onSent: {
+                                                   stamp.recordSent()
+                                                   Task { @MainActor [weak self] in
+                                                       self?.confirmInFlightSteers(in: currentTurn, turnID: turn)
+                                                   }
+                                               },
                                                onSocketTiming: { stamp.recordSocketTiming($0) },
                                                onPlanUsage: { stamp.recordPlanUsage($0) })
                     var complete = false
-                    defer { if !complete { stream.cancel() } }
+                    currentTurn.steeredCancel = false
+                    currentTurn.streamCancel = { stream.cancel() }
+                    defer {
+                        currentTurn.streamCancel = nil
+                        if !complete { stream.cancel() }
+                    }
                     if !started {
                         content?(.inputSent)
                         try Task.checkCancellation()
@@ -247,26 +274,57 @@ final class OkoAgentRuntime: AgentRunning {
                         content?(.item(turnID: turn, value: user, completed: true))
                     }
                     var output = AgentTurnOutput(turnID: turn)
-                    for try await event in stream {
-                        try Task.checkCancellation()
-                        guard thread == selected else { throw AgentError.interrupted }
-                        meter.observe(event)
-                        if let diagnosticContext, case .item(.webSearch(let search, _)) = event {
-                            Self.captureWebSearch(search, diagnostics: diagnostics, context: diagnosticContext)
-                        }
-                        if case .finished = event {
-                            try output.validateCompletion(previousCalls: callIDs)
-                            complete = true
-                            break
-                        }
-                        for update in try output.receive(event) {
+                    var steeredStream = false
+                    do {
+                        for try await event in stream {
                             try Task.checkCancellation()
-                            content?(update)
-                            if case .activity(let name) = update { activity?(name == "webSearch" ? "Searching the web" : name) }
-                            if case .text(let delta) = update { try Task.checkCancellation(); meter.answered(); onDelta(delta) }
+                            guard thread == selected else { throw AgentError.interrupted }
+                            if currentTurn.steeredCancel {
+                                steeredStream = true
+                                break
+                            }
+                            confirmInFlightSteers(in: currentTurn, turnID: turn)
+                            meter.observe(event)
+                            if let diagnosticContext, case .item(.webSearch(let search, _)) = event {
+                                Self.captureWebSearch(search, diagnostics: diagnostics, context: diagnosticContext)
+                            }
+                            if case .finished = event {
+                                try output.validateCompletion(previousCalls: callIDs)
+                                complete = true
+                                break
+                            }
+                            for update in try output.receive(event) {
+                                try Task.checkCancellation()
+                                if currentTurn.steeredCancel {
+                                    steeredStream = true
+                                    break
+                                }
+                                content?(update)
+                                if case .activity(let name) = update { activity?(name == "webSearch" ? "Searching the web" : name) }
+                                if case .text(let delta) = update { try Task.checkCancellation(); meter.answered(); onDelta(delta) }
+                            }
+                            if steeredStream { break }
+                        }
+                    } catch {
+                        if currentTurn.steeredCancel && !Task.isCancelled {
+                            steeredStream = true
+                        } else {
+                            throw error
                         }
                     }
+                    if !complete && currentTurn.steeredCancel && !Task.isCancelled {
+                        steeredStream = true
+                    }
+                    if steeredStream {
+                        currentTurn.streamCancel = nil
+                        currentTurn.steeredCancel = false
+                        stream.cancel()
+                        meter.endCall(.discarded)
+                        for abandoned in output.abandonEvents() { content?(abandoned) }
+                        continue
+                    }
                     guard complete else { throw ModelError.streamEndedEarly }
+                    confirmInFlightSteers(in: currentTurn, turnID: turn)
                     meter.endCall(.completed)
                     if let diagnosticContext {
                         for row in output.rows where row.kind == .commentary || (row.kind == .assistant && !output.calls.isEmpty) {
@@ -279,11 +337,16 @@ final class OkoAgentRuntime: AgentRunning {
                     if output.calls.isEmpty {
                         meter.evidence.lastStage = .answer
                         let answer = try output.finalAnswer()
-                        await runner.shutdown()
-                        if let bridge, let hostRun { try await bridge.end(hostRun) }
-                        try Task.checkCancellation()
                         pending.append(contentsOf: output.raw, provider: providerID)
                         transcript = pending; saveUser(); timeline.append(contentsOf: output.rows)
+                        // Never end a turn with a steered message waiting in the inbox.
+                        if !currentTurn.inbox.isEmpty { continue }
+                        await runner.shutdown()
+                        try Task.checkCancellation()
+                        if !currentTurn.inbox.isEmpty { continue }
+                        currentTurn.acceptingSteers = false
+                        if let bridge, let hostRun { try await bridge.end(hostRun) }
+                        try Task.checkCancellation()
                         meter.evidence.answer = .text
                         if output.hasAnswerBlock {
                             meter.evidence.answer = answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .blocks : .textAndBlocks
@@ -426,9 +489,74 @@ final class OkoAgentRuntime: AgentRunning {
         return (answer, selected)
     }
 
+    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?,
+               additionalScenes: [SceneEvidence], attachments: [AgentAttachment], skills: [AgentSkill],
+               workspace: URL, onDispatched: @escaping @MainActor () -> Void) async throws {
+        try Task.checkCancellation()
+        guard let current = activeTurn, current.acceptingSteers, current.id == expectedTurnID else {
+            throw AgentError.localRequestFailed("No matching active turn to steer.")
+        }
+        let scenes = [scene].compactMap { $0 } + additionalScenes
+        guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !scenes.isEmpty || !attachments.isEmpty else {
+            throw AgentError.localRequestFailed("Enter a question or attach an image.")
+        }
+        let catalog = try await self.skills.snapshot(workspace: workspace)
+        let selectedSkills = try catalog.selected(in: prompt, attached: skills)
+        let input = try await HarnessTurnInput.prepare(prompt: prompt, scenes: scenes, attachments: attachments,
+            skillInstructions: catalog.instructions(for: selectedSkills))
+        try Task.checkCancellation()
+        guard activeTurn === current, current.acceptingSteers, current.id == expectedTurnID else {
+            throw AgentError.interrupted
+        }
+        let entry = ActiveTurn.QueuedSteer(
+            inputID: inputID,
+            prompt: prompt,
+            scene: scene,
+            additionalScenes: additionalScenes,
+            attachments: attachments,
+            skills: selectedSkills,
+            input: input,
+            onDispatched: onDispatched
+        )
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                entry.attach(continuation)
+                current.enqueue(entry)
+            }
+        } onCancel: {
+            Task { @MainActor in
+                current.cancelQueued(entry)
+            }
+        }
+    }
+
     func stop() { stop(reason: .userStop) }
+
+    private func confirmInFlightSteers(in currentTurn: ActiveTurn, turnID: String) {
+        let delivered = currentTurn.takeInFlight()
+        guard !delivered.isEmpty else { return }
+        for entry in delivered {
+            let steeredUser = JSONValue.object([
+                "type": .string("userMessage"),
+                "id": .string("steer-" + entry.inputID.uuidString),
+                "clientId": .string(entry.inputID.uuidString),
+                "content": .array([.object(["type": .string("text"), "text": .string(entry.prompt)])])
+            ])
+            if var row = AgentTimelineProjection.item(steeredUser, turnID: turnID) {
+                row.scene = entry.scene
+                row.additionalScenes = entry.additionalScenes
+                row.attachments = entry.attachments
+                row.skills = entry.skills
+                timeline.append(row)
+            }
+            content?(.item(turnID: turnID, value: steeredUser, completed: true))
+            entry.resolve(.success(()))
+        }
+    }
+
     func stop(reason: AgentTurnDiagnostic.CancelReason) {
         pendingCancelReason = reason
+        activeTurn?.acceptingSteers = false
         revokeComputerControl()
         active?.cancel()
     }
@@ -494,6 +622,117 @@ final class OkoAgentRuntime: AgentRunning {
         case nil: message = "The harness could not prepare the request."
         }
         return .localRequestFailed(message)
+    }
+}
+
+/// Owns the per-turn steering inbox and active stream cancellation hook on the main actor.
+/// Steered messages sit in `inbox` until the loop drains them into `inFlight` before building
+/// the next request, and resolve once that request is sent (or fail on Stop/error).
+@MainActor
+private final class ActiveTurn {
+    @MainActor
+    final class QueuedSteer {
+        let inputID: UUID
+        let prompt: String
+        let scene: SceneEvidence?
+        let additionalScenes: [SceneEvidence]
+        let attachments: [AgentAttachment]
+        let skills: [AgentSkill]
+        let input: HarnessTurnInput
+        private let onDispatched: @MainActor () -> Void
+        private var continuation: CheckedContinuation<Void, Error>?
+        private var dispatched = false
+
+        init(inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
+             attachments: [AgentAttachment], skills: [AgentSkill], input: HarnessTurnInput,
+             onDispatched: @escaping @MainActor () -> Void) {
+            self.inputID = inputID
+            self.prompt = prompt
+            self.scene = scene
+            self.additionalScenes = additionalScenes
+            self.attachments = attachments
+            self.skills = skills
+            self.input = input
+            self.onDispatched = onDispatched
+        }
+
+        func attach(_ continuation: CheckedContinuation<Void, Error>) {
+            self.continuation = continuation
+        }
+
+        func markDispatched() {
+            guard !dispatched else { return }
+            dispatched = true
+            onDispatched()
+        }
+
+        func resolve(_ result: Result<Void, Error>) {
+            guard let continuation else { return }
+            self.continuation = nil
+            continuation.resume(with: result)
+        }
+    }
+
+    let id: String
+    let threadID: String
+    private(set) var inbox: [QueuedSteer] = []
+    private var inFlight: [QueuedSteer] = []
+    var streamCancel: (() -> Void)?
+    var steeredCancel = false
+    var acceptingSteers = true
+
+    init(id: String, threadID: String) {
+        self.id = id
+        self.threadID = threadID
+    }
+
+    func enqueue(_ entry: QueuedSteer) {
+        guard acceptingSteers else {
+            entry.resolve(.failure(AgentError.interrupted))
+            return
+        }
+        inbox.append(entry)
+        if let cancel = streamCancel {
+            steeredCancel = true
+            cancel()
+        }
+    }
+
+    func drainInbox() -> [QueuedSteer] {
+        guard !inbox.isEmpty else { return [] }
+        let drained = inbox
+        inbox.removeAll()
+        inFlight.append(contentsOf: drained)
+        return drained
+    }
+
+    func takeInFlight() -> [QueuedSteer] {
+        guard !inFlight.isEmpty else { return [] }
+        let delivered = inFlight
+        inFlight.removeAll()
+        return delivered
+    }
+
+    func cancelQueued(_ entry: QueuedSteer) {
+        if let index = inbox.firstIndex(where: { $0 === entry }) {
+            inbox.remove(at: index)
+            entry.resolve(.failure(CancellationError()))
+        } else if let index = inFlight.firstIndex(where: { $0 === entry }) {
+            // Leave already-appended history intact, but fail the caller's await on cancellation.
+            inFlight.remove(at: index)
+            entry.resolve(.failure(CancellationError()))
+        }
+    }
+
+    func failUndelivered(_ error: Error) {
+        acceptingSteers = false
+        streamCancel = nil
+        let remaining = inbox + inFlight
+        inbox.removeAll()
+        inFlight.removeAll()
+        for entry in remaining {
+            entry.resolve(.failure(error))
+        }
     }
 }
 

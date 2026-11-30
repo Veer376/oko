@@ -48,7 +48,7 @@ The catalog handles scalar frontmatter and block descriptions plus `policy.allow
 
 `exec_command` accepts an optional display-only `title`. The panel and notch show that title alone, falling back to the resolved working-folder name and actual status (for example, `Reports · Running`). The existing tool icon and expanded command/output details remain. Titles never affect execution or permissions; `reason` remains the resource-consent explanation.
 
-**Steering limitation:** The harness does not accept mid-turn steering or queue new directions yet. Stop cancels the active request/command; send a follow-up after it stops. [Step 9](#9-steering-a-running-turn) plans steering at model-call boundaries, where a steer never changes which commands run.
+**Steering:** `OkoAgentRuntime` accepts mid-turn steering at model-call boundaries ([Step 9](#9-steering-a-running-turn)). A steer cancels an in-flight model stream (dropping its partial output) and rides into the next request; local Mac tools finish before the inbox is drained. Stop cancels the active request/command and preserves undelivered steers as unsent input.
 
 Verification and live eligibility: [hosted tools and skills report](../evaluations/harness-tools-2026-11-17/REPORT.md). Oko must release its credential lock before the separate live runner can test the selected account; fixtures do not establish service eligibility.
 
@@ -187,21 +187,25 @@ Built and tested alone, so the model never gets an unsandboxed shell.
 
 ### 9. Steering a running turn
 
-**Today.** A message sent while a harness turn is running never reaches OpenAI. The harness has no `steer`, so the app keeps the input and shows "Direction not confirmed. Your input is preserved and was not retried." Codex mode accepts the same message as a steer.
+**Status (2026-11-30).** Piece 2 is implemented in `OkoAgentRuntime` and verified offline in `OkoAgentRuntimeTests` (signed-app acceptance pending). Piece 1 (`ModelSocket` request queueing) remains open; after a steered stream cancel, the immediate follow-up request may fall back to HTTP if `ModelSocket` is still unwinding `busy`, or open a fresh socket after `drop()`.
 
 Two pieces, in this order:
 
 1. **The socket queues a second request instead of refusing it.** Today `ModelSocket` sends a request that arrives while another is in flight over HTTP (`busy`). Instead, it holds the second request and sends it on the same socket when the first finishes. Order is kept, and each answer goes back to the request that asked for it. The warm-up in [SPEED.md](oko-harness/SPEED.md) needs this too, so whichever is built first adds it.
 2. **The turn takes new messages at its next model call.** `OkoAgentRuntime` implements `steer` by adding the message, with its screenshot, to a queue owned by the running turn.
    - Before each model call, the turn moves queued messages into its history, after any tool results. The model sees them before it chooses its next step.
-   - If the model is already writing its final answer, the answer finishes and the queued messages start the next turn straight away.
-   - A steer never cancels a command. A command that has started finishes, and one the model has already asked for still runs. Only Stop cancels. This settles which pending commands run.
+   - Work on the model's side is cancelled at once (decided 30 Nov). If a request is still streaming, whether the model is thinking, searching the web or writing its answer, the turn cancels that request, drops its partial output and asks again with the queued messages added. Nothing has run on the Mac for that request, because tools run only after a request completes. Without this, Oko would finish and speak an answer to the wrong question.
+   - Work on the Mac finishes. A steer never cancels a command or a computer-use step. One that has started finishes, and one the model has already asked for still runs. Only Stop cancels. This settles which pending commands run.
+   - A turn does not end with a queued message. A message that arrives after the last request completed makes the turn ask the model once more.
+   - Steering uses only "send a request" and "cancel a request", so it works with any provider. OpenAI's own `response.steer` is not used (decided 30 Nov): it exists only on its WebSocket, only for some models, and does nothing extra for tools that run on the Mac.
    - The app shows the message as delivered once the request that carries it is sent. That replaces today's "Direction not confirmed" notice.
    - Stop, sign-out and errors keep queued messages as preserved, unsent input, as the app already does for Codex.
 
 Steering does not depend on the socket. A queued message rides in the next request, over whichever connection that request uses.
 
-**Done when** a message sent during a command and one sent during an answer each reach the model once and in order in the signed app, Stop with a queued message leaves it preserved and unsent, and tests cover all three.
+Piece 2 can be built before piece 1: a steered turn sends its requests one after another, never two at once.
+
+**Done when** a message sent during a command reaches the model after that command's result, a message sent during an answer or a web search cancels that request and reaches the model in the next one, each exactly once and in order in the signed app, Stop with a queued message leaves it preserved and unsent, and tests cover all of these.
 
 ## Rules while building
 
