@@ -563,45 +563,67 @@ final class AppCoordinator: NSObject, ObservableObject {
         onWake: { [weak self] in self?.shortcut.start() }
     )
     private var manualRecording: Bool { recordingGesture == .manual || recordingGesture == .composer || recordingGesture == .handoff }
+    private var wasWorkingAtShortcutDown = false
+    #if DEBUG
+    private(set) var testShortcutCues: [ShortcutSoundPlayer.Cue] = []
+    private(set) var testStopAnswerCount = 0
+    #endif
     private lazy var shortcutSounds = ShortcutSoundPlayer(
         okoSoundsEnabled: { [weak self] in self?.soundsEnabled ?? true },
-        isMicrophoneOpen: { [weak self] in self?.microphoneBlocksSpeech ?? false }
+        isMicrophoneOpen: { [weak self] in self?.microphoneBlocksSpeech ?? false },
+        onEvent: { [weak self] cue, _, _, _, _ in
+            #if DEBUG
+            self?.testShortcutCues.append(cue)
+            #endif
+        }
     )
     private lazy var shortcut: ModifierHotkeyMonitor = ModifierHotkeyMonitor(
         onDown: { [weak self] in
             guard let self, !self.isQuitting else { return }
             if self.recordingGesture == .handoff {
+                self.shortcut.resetHeldState()
                 self.shortcutSounds.play(.release)
                 self.keyUp()
                 return
             }
             guard !self.manualRecording else { return }
             guard self.onboarding.shown && self.onboarding.step == .keys || self.permitRegularInteraction() else { return }
+            let workingAtDown = self.isWorking
             self.stopSpeech()
             self.narrationPolicy.silence()
             if self.recordingGesture == nil,
                self.voiceDisplay.phase != .finalizing, self.voiceSubmissionTask == nil {
+                self.wasWorkingAtShortcutDown = workingAtDown
                 self.shortcutSounds.play(.press)
                 self.beginRecording(.hold)
+            } else if workingAtDown {
+                self.wasWorkingAtShortcutDown = true
             }
         },
-        onUp: { [weak self] in
-            guard let self, self.recordingGesture == .hold else { return }
+        onUp: { [weak self] release in
+            guard let self, !self.manualRecording else { return }
+            let shouldStop = release == .tap && (self.wasWorkingAtShortcutDown || self.agent.display.phase.isRunning || self.agentDisplay.phase.isRunning)
+            self.wasWorkingAtShortcutDown = false
+            if shouldStop {
+                guard !self.isQuitting else { return }
+                self.shortcutSounds.play(.cancel)
+                self.stopAnswer()
+                return
+            }
+            guard self.recordingGesture == .hold else { return }
             self.shortcutSounds.play(.release)
             self.keyUp()
         },
         onInvalidated: { [weak self] in
-            guard let self, self.recordingGesture == .hold else { return }
+            guard let self else { return }
+            self.wasWorkingAtShortcutDown = false
+            guard self.recordingGesture == .hold else { return }
             self.shortcutSounds.play(.cancel)
             self.cancelVoiceInput()
         },
-        onStop: { [weak self] in
-            guard let self, !self.isQuitting else { return }
-            self.shortcutSounds.play(.cancel)
-            self.stopAnswer()
-        },
         onCancelled: { [weak self] in
             guard let self else { return }
+            self.wasWorkingAtShortcutDown = false
             if self.recordingGesture == .hold {
                 self.shortcutSounds.play(.cancel)
             }
@@ -766,7 +788,9 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     #if DEBUG
     /// Exercise the production shortcut callbacks without registering global keys.
-    func testShortcutSample(flags: UInt64, at time: TimeInterval) { shortcut.testSample(flags: flags, at: time) }
+    func testShortcutSample(flags: UInt64, at time: TimeInterval, keyDownCount: UInt32 = 0) {
+        shortcut.testSample(flags: flags, at: time, keyDownCount: keyDownCount)
+    }
     func testVoiceTranscript(_ text: String, recordingID: UUID) { receiveVoiceTranscript(text, recordingID: recordingID) }
     func testVoiceDisplay(_ display: VoiceDisplay) { publishConversationVoice(display) }
     func testModelCatalog(_ models: [AgentModel]) { openAIModels = models.filter { !$0.hidden } }
@@ -1133,6 +1157,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             activeTrace?.event(.interactionCancelled, failure: .shortcutReset)
         }
         recordingGesture = nil
+        wasWorkingAtShortcutDown = false
         shortcut.resetHeldState()
         voice.cancel()
         stopSpeech()
@@ -1395,6 +1420,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         conversationTraceID = UUID(); changePanelDraft(from: old)
     }
     private func cancelVoiceInput() {
+        wasWorkingAtShortcutDown = false
         // Stop includes capture/finalization, without resetting the runtime or
         // taking the base draft. Late provider callbacks remain generation fenced.
         if isRecordingHeld || voiceDisplay.microphoneActive || [.preparing, .listening, .finalizing].contains(voiceDisplay.phase) {
@@ -1410,6 +1436,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     func stopAnswer() {
+        #if DEBUG
+        testStopAnswerCount += 1
+        #endif
+        wasWorkingAtShortcutDown = false
         let voiceToCancel = (isRecordingHeld || voiceSubmissionTask != nil || [.preparing, .listening, .finalizing].contains(voiceDisplay.phase)) ? islandInteractionID : nil
         let agentWasActive = agentDisplay.phase.isRunning || agentDisplay.phase == .stopping
         cancelVoiceInput()
@@ -1585,6 +1615,19 @@ final class AppCoordinator: NSObject, ObservableObject {
         changePanelDraft(from: old)
     }
 
+    /// True when Oko has active work that `stopAnswer()` can stop.
+    var isWorking: Bool {
+        agent.display.phase.isRunning
+            || agent.display.phase == .stopping
+            || agentDisplay.phase.isRunning
+            || agentDisplay.phase == .stopping
+            || speech.isPlaying
+            || stage.isActive
+            || stageOverlay.isActive
+            || quickActions.isRunning
+            || hostEventTask != nil
+    }
+
     private var isInteractionActive: Bool {
         if isRecordingHeld || speech.isBusy || voiceSubmissionTask != nil { return true }
         switch voiceDisplay.phase {
@@ -1736,6 +1779,7 @@ final class AppCoordinator: NSObject, ObservableObject {
 
         hostEventTask = Task { @MainActor [weak self] in
             guard let self else { return }
+            defer { if self.hostEventGeneration == generation { self.hostEventTask = nil } }
             // Allow the target app's UI (menus, dialogs, navigation) to settle before re-capturing.
             try? await Task.sleep(for: .milliseconds(280))
             guard !Task.isCancelled, !self.isQuitting,

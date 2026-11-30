@@ -81,6 +81,9 @@ final class QuickActionCoordinator {
     private var activeSubmission: AgentSubmissionIdentity?
     private var actionsThisTurn = 0
     private var pendingTasks: [Task<Void, Never>] = []
+    private var runningTaskIDs: Set<UUID> = []
+
+    var isRunning: Bool { !runningTaskIDs.isEmpty }
 
     init(snapshots: DisplaySnapshotStore,
          presenter: any ScreenPointerPresenting,
@@ -115,6 +118,7 @@ final class QuickActionCoordinator {
     func cancel() {
         for task in pendingTasks { task.cancel() }
         pendingTasks.removeAll()
+        runningTaskIDs.removeAll()
     }
 
     /// Executes `click(x:, y:, button:, label:, id:)`.
@@ -399,7 +403,10 @@ final class QuickActionCoordinator {
     private func enqueue(for submission: AgentSubmissionIdentity,
                          _ work: @escaping @MainActor () async -> Void) {
         let previous = pendingTasks.last
+        let taskID = UUID()
+        runningTaskIDs.insert(taskID)
         let task = Task { @MainActor [weak self] in
+            defer { self?.runningTaskIDs.remove(taskID) }
             if let previous {
                 await previous.value
             }

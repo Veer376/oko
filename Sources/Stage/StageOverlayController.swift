@@ -155,6 +155,8 @@ final class StageOverlayController: StageMarksPresenting {
     private var pointerDismissTask: Task<Void, Never>?
     private var lastPenPosition: CGPoint?
 
+    var isActive: Bool { !viewModel.isIdle }
+
     func showMark(_ mark: ReleasedStageMark, displaySignature: DisplaySignature) {
         showMark(mark, displaySignature: displaySignature, inkTone: .onDark)
     }

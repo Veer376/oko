@@ -239,6 +239,10 @@ final class StagePacer {
     private var activeTimers: [any StageTimerToken] = []
     private var readingClockEndTime: Double = 0
 
+    var isActive: Bool {
+        !pendingMarks.isEmpty || !pendingCanvasStatements.isEmpty || !activeTimers.isEmpty
+    }
+
     var onEnqueueSpeechBeat: (@MainActor (Int, String) -> Void)?
     var onEmitMark: (@MainActor (ReleasedStageMark) -> Void)?
     var onEmitCanvasStatement: (@MainActor (ReleasedCanvasStatement) -> Void)?

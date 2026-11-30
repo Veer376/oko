@@ -1,43 +1,52 @@
 # Voice shortcuts — current design
 
-| Gesture | Behavior |
-| --- | --- |
-| Tap Command + Option, release within 250 ms | Start listening immediately and keep listening after release. |
-| Press Command + Option while listening is latched | Stop recording and send immediately. Holding/releasing this press cannot start another recording. |
-| Hold Command + Option for 250 ms or more | Record while held; release either modifier to send. |
-| Press Control + Option | Cancel recording without sending, cancel pending transcript/context handoff, stop speech and interrupt agent work. |
-| Control + Space | Open/close the conversation panel; unchanged. |
+| Oko's state | Gesture | Behavior |
+| --- | --- | --- |
+| Working | Tap Command + Option (held >= 40 ms, released within 250 ms of chord start) | Discard the short recording, play the cancel sound once, and stop everything via `stopAnswer()`. Nothing is submitted. |
+| Working | Hold Command + Option (>= 250 ms) and speak | Start recording at `.down` (40 ms); releasing both keys submits the transcript to steer the active turn. |
+| Idle | Tap or hold Command + Option | Start recording at `.down` (40 ms); releasing both keys ends capture and submits if speech was recognized. |
+| Any | Control + Option | No action. This shortcut has been removed. |
+| Any | Control + Space | Open/close the conversation panel; unchanged. |
 
-Either side of the keyboard works. Starting Command–Option always silences local speech while leaving agent/tool work running. A final transcript steers the active turn or starts a new turn in the same conversation if it has ended. Stop does not undo completed actions.
+Either side of the keyboard works. Recording always starts as soon as Command + Option crosses the 40 ms confirmation threshold (`.down`), so holding to talk incurs no extra startup delay. Starting Command + Option silences local speech immediately while leaving any running agent turn active until release decides whether the gesture was a tap (Stop) or a hold (steer/submit). Stop does not undo completed actions.
 
-Ending a recording with no audio, less audio than the selected provider accepts, or no recognized speech closes the voice activity quietly without submitting to Codex. The app checks the retained clip after stopping and draining the microphone. The minimum clip length does not delay Listening. Microphone startup and transcription failures still report errors.
+Ending a recording with no audio, less audio than the selected provider accepts, or no recognized speech closes voice activity quietly without submitting to the agent. The app checks the retained clip after stopping and draining the microphone; microphone startup and transcription failures still report errors.
 
 ## Gesture recognition and ownership
 
-`ModifierHotkeyMonitor` owns one 25 ms polling task sampling `CGEventSource.flagsState(.combinedSessionState)`. It observes only aggregate modifiers: no keycodes, typed text, Accessibility/Input Monitoring prompt or event tap. This existing backend replaced event monitors that did not receive events on the development login session. Apple's [state documentation](https://developer.apple.com/documentation/coregraphics/cgeventsourcestateid) describes the API; it does not guarantee delivery in every environment.
+`ModifierHotkeyMonitor` (`Sources/ModifierShortcut.swift`) owns one 15 ms polling task sampling `CGEventSource.flagsState(.combinedSessionState)` and `CGEventSource.counterForEventType(.combinedSessionState, eventType: .keyDown)`. It observes only aggregate modifier flags and the session's monotonic key-down counter — no keycodes, typed text, event tap, or Accessibility/Input Monitoring TCC permission.
 
-`ModifierHotkeyLatch` emits an initial press, hold recognition, short release, hold release or invalidation. The initial press starts capture, so the 250 ms distinction does not delay microphone startup. This replaces the previous 120 ms capture-start gate: idle taps now intentionally record. If a busy poll sees the first release only after the threshold, it treats the gesture as a hold release rather than latching the microphone on.
+`ModifierHotkeyLatch` owns gesture timing and classification:
+- **Start confirmation (`40 ms`)**: both Command and Option must be held without Shift or Control for `0.04 s` before emitting `.down`. Shorter brushes are ignored.
+- **Tap vs. hold (`250 ms`)**: `pressedAt` records when the exact chord was first observed. Once `.down` has fired, capture stays active while either Command or Option remains held. When both keys are released, the latch emits `.up(.tap)` if `releaseTime - pressedAt < 0.25 s`, or `.up(.hold)` otherwise. If a delayed or missed poll crosses `250 ms`, the release is reported as `.up(.hold)`.
+- **Invalidation**: adding Shift or Control, or pressing any non-modifier key during the chord (detected via an increment in `CGEventSource.counterForEventType(.combinedSessionState, eventType: .keyDown)`, such as Command + Option + V in Finder or Command + Option + Arrow in a browser), invalidates the gesture. During confirmation this aborts silently; once held it emits `.invalidated`, which discards capture without submitting and never stops a running turn.
+- **Re-arming**: after an aborted candidate, invalidation, cancellation, or startup-held chord, both Command and Option must return to neutral before a new chord is accepted.
 
-`AppCoordinator.recordingGesture` is the single owner of provisional, held, latched and manual recording modes; `isRecordingHeld` is its derived UI flag. A provisional recording becomes held after the threshold or latched after a short release. A press during latched recording finishes it and resets the detector before that press can also become a hold. Finalization/context handoff blocks new shortcut/manual recording starts instead of discarding pending input. Such a press may still silence playback; it is not replayed when finalization finishes.
-
-The tap that finishes a latched recording preserves that invocation's automatic narration eligibility. It stops any current playback but does not mark its pending answer as silenced. Tap and hold therefore use the same narration path for both fresh turns and accepted steering; steering still waits for the exact input echo. Regression coverage verifies synthesis text and audio delivery, rather than only transcript submission.
-
-After a partial release, both Command and Option must be observed released before another talk press is accepted. Dropping/repressing just one modifier cannot turn a latched session off or restart a completed hold. A Shift/Control modifier invalidates a talk gesture and discards its capture rather than accidentally submitting it. Exact Control–Option is recognized by a separate one-shot press latch in the same polling owner and preempts any talk release. Both Stop modifiers must be released before it can fire again. Held-at-launch chords are ignored until neutral.
-
-Manual recording ignores Command–Option and can be finished from its existing menu/settings action. Control–Option also stops manual recording. Stop uses the existing interruption path, without shutting down/rebuilding the agent runtime. Reset/sleep/session deactivation, monitor restart, terminal voice failure/idle/ready/finalization clear the recording gesture. The recording-ID/context binding still rejects late or cancelled transcripts. Quit prevents late callbacks from reopening capture.
+`AppCoordinator` (`Sources/AppCoordinator.swift`) owns the meaning of `.down`, `.up(.tap)`, `.up(.hold)`, and `.invalidated`:
+- **"Working" (`AppCoordinator.isWorking`)**: true when any of the following is active:
+  - `agent.display.phase.isRunning || agent.display.phase == .stopping || agentDisplay.phase.isRunning || agentDisplay.phase == .stopping`
+  - `speech.isPlaying`
+  - `stage.isActive` (active `wait_for`, stale watch, stage notch activity, or `StagePacer` pending marks/canvas statements/timers)
+  - `stageOverlay.isActive` (non-idle overlay view model)
+  - `quickActions.isRunning` (enqueued quick desktop action task)
+  - `hostEventTask != nil` (pending host event wakeup)
+- **Snapshot before `.down` side effects**: because `onDown` and `beginRecording(.hold)` immediately silence speech and clear stage/overlay/quick-action/host-event state, `AppCoordinator` snapshots `isWorking` into `wasWorkingAtShortcutDown` at the start of `onDown` before clearing anything.
+- **Tap-to-stop**: on `.up(.tap)`, if `wasWorkingAtShortcutDown` is true OR the agent is running at release, `AppCoordinator` plays `.cancel` once (not `.release`) and calls `stopAnswer()` once, which discards the short recording, cancels pending voice handoff, stops speech, cancels pending host events and quick actions, dismisses the stage overlay, stops stage pacing, settles the active timeline turn as interrupted, and interrupts the agent without tearing down its runtime.
+- **Manual and handoff recording**: manual and composer recordings ignore Command + Option; an active iPhone handoff recording finishes and resets the latch at `.down` so its release cannot trigger a stop.
 
 ## Delivery boundaries and diagnostics
 
-The modifier monitor cannot reserve a modifier-only chord or detect whether a non-modifier key accompanies it. Both chords can therefore also be observed during other applications' modifier combinations, including Control–Option accessibility commands. They are not advertised as exclusive global registrations. Transitions entirely between polling samples, or while the main actor is blocked, may be missed. The settings page displays both gestures, observed modifier flags, talk/Stop counts and the last recognized transition.
+Because the monitor polls `CGEventSource` every 15 ms rather than intercepting events with an event tap, it cannot reserve Command + Option exclusively from other apps, and transitions occurring entirely between samples (or while the main actor is blocked) may be missed. A non-modifier key pressed in the exact same 15 ms window *before* Command + Option is first sampled will already be included in the baseline counter; any non-modifier key pressed after the chord is observed increments the counter and invalidates the chord.
 
-The existing `shortcutPressed` trace milestone marks capture start. `shortcutReleased` marks logical recording completion, including the second toggle press; it no longer always means a physical key release. Talk/Stop gesture classification is also visible in the shortcut diagnostics.
-
-Restart shortcut monitor cancels pending voice input, then re-arms only after neutral. Use Start recording manually to distinguish capture/transcription failures from keyboard visibility. If observed flags never change, do not repeatedly grant keyboard permissions: the polling API is not delivering usable state in that session.
+Settings → General → Shortcuts displays the active shortcuts (**Hold to talk: ⌘⌥**, **Stop while working: Tap ⌘⌥**, **Conversation: ⌃Space**), observed modifier flags, chord/poll counts, and the last recognized transition, along with manual recording and monitor restart controls.
 
 ## Verification
 
-Deterministic latch/monitor tests cover tap/hold classification, either press order, partial releases, full-neutral rearming, missed threshold samples, extra modifiers, 200 cycles, startup/reset suppression, one-shot Stop and Stop precedence over hold release. Injected coordinator fixtures cover immediate speech interruption, toggle-to-steer, no duplicate sends after the second press, finalization exclusion, manual recording, held/latched cancellation, pending handoff, late transcript/audio rejection and failure/reset recovery. Existing voice-session tests cover native-capture boundary mocks and provider lifecycles.
+Deterministic unit and coordinator tests (`ModifierShortcutTests`, `ModifierHotkeyMonitorTests`, `SpeechCoordinatorTests`) cover:
+- Latch tap/hold classification on both sides of the 250 ms limit, either key order, missed samples across the limit, extra-modifier invalidation, and non-modifier key-down counter invalidation.
+- Tap while working (agent running and speech-only pre-`.down` snapshot): `stopAnswer()` called once, short recording discarded, cancel cue played once (no release cue), nothing submitted, and non-modifier key chords do not stop the turn.
+- Hold while working: recording submitted to steer the running turn, `stopAnswer()` not called.
+- Tap while idle: unchanged release/submit path.
+- Control + Option: ignored in all states (idle, agent running, speech playing, manual recording).
 
-Automated tests do not establish physical keyboard behavior, audible interruption or Bluetooth capture acceptance. The rebuilt signed app is supplied for the user's requested acceptance test; deployment identity and results are recorded in `notes.md`.
-
-27 October 2026: all 491 Swift tests in the automated selection and 11 Python tests passed when run in three fresh-host groups (73 shortcut/coordinator, 409 service/pipeline, 9 native UI). Existing visual fixtures were restored byte-for-byte. The initial single-host run reached the dispatch thread limit with blocked AppKit animations and stalled later subprocess fixtures; that test-host issue remains open, rather than being reported as a passing monolithic run. Logs: `/tmp/companion-hybrid-{shortcuts,services,native}-tests.log`; host sample: `/tmp/companion-hybrid-test-host-sample.txt`.
+Automated tests use injected modifier/key-down samples and fixture doubles; they do not verify physical keyboard timing, audible playback, or hardware microphone capture.

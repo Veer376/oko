@@ -179,8 +179,7 @@ struct SettingsView: View {
             reasoning
             settingsGroup("Shortcuts") {
                 row("Hold to talk") { keycaps(["⌘", "⌥"]) }
-                row("Toggle listening") { Text("Tap ⌘⌥").foregroundStyle(Color(nsColor: SidePanelTokens.secondary)) }
-                row("Stop interaction") { keycaps(["⌃", "⌥"]) }
+                row("Stop while working") { Text("Tap ⌘⌥").foregroundStyle(Color(nsColor: SidePanelTokens.secondary)) }
                 row("Conversation") { keycaps(["⌃", "Space"]) }
                 note(coordinator.shortcutStatus.title)
                 if !coordinator.responseShortcutRegistered {

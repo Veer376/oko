@@ -208,6 +208,11 @@ final class StageCoordinator {
         canvasPresenter.focusCanvas(id: id)
     }
 
+    /// True while a stage wait, stale watch, notch activity, or paced beat is active.
+    var isActive: Bool {
+        armedWaitForTurn || staleWatchStarted || currentNotchActivity != nil || pacer.isActive
+    }
+
     /// Stops all pending stage beats, disarms any active `wait_for`, and freezes active marks out.
     func stop() {
         disarmWatcher()

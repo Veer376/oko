@@ -214,7 +214,7 @@ The signed app keeps Codex as its default. The Debug flag `OKO_HARNESS=1` select
 After the browser sign-in completes, confirm the selected account and model in Account settings. The physical acceptance check is:
 
 1. Hold **⌘ Option**, ask “What color is a clear daytime sky?”, and release. Listen for the answer and check it against the panel.
-2. Ask for a long list. After speech begins, press **Control Option**. Playback should stop, and late text should not restart it.
+2. Ask for a long list. After speech begins, tap **⌘ Option**. Playback should stop, and late text should not restart it.
 3. Ask another short question. It should receive a fresh spoken answer. Quit and reopen Oko normally to return to Codex and its previous chat.
 4. Persistent connection: open the turns above in the Diagnostics Viewer → Agent Observability → recorded model requests.
    - Each completed socket request shows the socket route in its `harnessModelCall` record.

@@ -22,7 +22,7 @@ final class ShortcutSoundPlayer {
         case press
         /// Both Command and Option released to submit capture.
         case release
-        /// Extra modifier invalidated capture or Control+Option stopped the interaction.
+        /// Extra modifier or key invalidated capture, or tapping Command+Option stopped the interaction.
         case cancel
         /// A new canvas appears (not on later parts or re-render).
         case canvasOpen
