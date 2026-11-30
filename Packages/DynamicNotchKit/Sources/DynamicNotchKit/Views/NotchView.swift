@@ -53,6 +53,12 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
         }
     }
 
+    /// Matches the non-notch pill's vertical drop: hidden sits tucked above the top edge
+    /// so opening slides straight down behind the physical notch with no horizontal sweep.
+    private var yOffset: CGFloat {
+        dynamicNotch.state == .hidden ? -dynamicNotch.notchSize.height : 0
+    }
+
     private var compactXOffset: CGFloat {
         (visibleTrailingWidth - visibleLeadingWidth) / 2
     }
@@ -99,7 +105,7 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
-            .offset(x: xOffset)
+            .offset(x: xOffset, y: yOffset)
     }
 
     private func notchContent() -> some View {

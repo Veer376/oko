@@ -65,3 +65,21 @@ extension NSScreen {
         }
     }
 }
+
+/// Identifies a display by physical identity and backing geometry rather than `NSScreen` object identity,
+/// which macOS replaces on every `didChangeScreenParametersNotification` even when nothing moved.
+public struct DisplayGeometry: Equatable, Sendable {
+    public let displayID: CGDirectDisplayID?
+    public let frame: CGRect
+    public let notchSize: CGSize
+    public let hasNotch: Bool
+
+    @MainActor
+    public init(screen: NSScreen) {
+        displayID = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)
+            .map { CGDirectDisplayID($0.uint32Value) }
+        frame = screen.frame
+        notchSize = screen.notchFrameWithMenubarAsBackup.size
+        hasNotch = screen.hasNotch
+    }
+}

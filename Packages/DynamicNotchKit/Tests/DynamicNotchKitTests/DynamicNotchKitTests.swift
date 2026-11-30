@@ -100,6 +100,28 @@ final class DynamicNotchKitTests: XCTestCase {
         notch.dismiss(); notch.dismiss()
         XCTAssertNil(notch.windowController); XCTAssertNil(notch.visibleFrame)
     }
+
+    func testOpeningStaysHorizontallyCenteredAndReusesWindowOnUnchangedGeometry() async throws {
+        _ = NSApplication.shared
+        guard let screen = NSScreen.screens.first else { throw XCTSkip("Native window server unavailable") }
+        let notch = DynamicNotch(style: .notch) { Text("Response") }
+            compactLeading: { Text("L").frame(width: 24, height: 18) }
+            compactTrailing: { Text("R").frame(width: 24, height: 18) }
+        defer { notch.dismiss() }
+        notch.compactContentVisible = false
+        await notch.compact(on: screen)
+        let initialWindow = try XCTUnwrap(notch.windowController?.window)
+        for _ in 0..<15 {
+            try await Task.sleep(for: .milliseconds(25))
+            if let visible = notch.visibleFrame {
+                XCTAssertEqual(visible.midX, screen.frame.midX, accuracy: 2,
+                               "Opening must drop vertically at center without sweeping in from the left")
+            }
+        }
+        await notch.compact(on: screen)
+        XCTAssertTrue(notch.windowController?.window === initialWindow,
+                      "Re-presenting on unchanged display geometry must reuse the existing window")
+    }
     func testMeasuredBoundsAndCancelledTransitionsCannotReopenDismissedSurface() async throws {
         _ = NSApplication.shared
         guard let screen = NSScreen.screens.first else { throw XCTSkip("Native window server unavailable") }

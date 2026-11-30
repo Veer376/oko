@@ -51,6 +51,7 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
     @Published private(set) var menubarHeight: CGFloat = 0
     @Published public private(set) var isHovering = false
     private var selectedScreen: NSScreen?
+    private var selectedGeometry: DisplayGeometry?
     private var generation: UInt64 = 0
     private var visibleRect: CGRect = .zero
     private var hoverRect: CGRect = .zero
@@ -138,13 +139,14 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
         generation &+= 1
         state = .hidden; isHovering = false
         windowController?.window?.contentView = nil
-        windowController?.close(); windowController = nil; selectedScreen = nil; visibleRect = .zero; hoverRect = .zero
+        windowController?.close(); windowController = nil; selectedScreen = nil; selectedGeometry = nil; visibleRect = .zero; hoverRect = .zero
     }
     private func present(_ next: DynamicNotchState, on screen: NSScreen) {
         guard !Task.isCancelled else { return }
-        if selectedScreen !== screen { dismiss() }
-        selectedScreen = screen
-        notchSize = screen.notchFrameWithMenubarAsBackup.size; menubarHeight = screen.menubarHeight
+        let geometry = DisplayGeometry(screen: screen)
+        if selectedGeometry != geometry { dismiss() }
+        selectedScreen = screen; selectedGeometry = geometry
+        notchSize = geometry.notchSize; menubarHeight = screen.menubarHeight
         generation &+= 1
         let opening = windowController == nil
         let reduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
@@ -152,7 +154,14 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
             ? (transitionConfiguration.openingAnimation ?? style.openingAnimation)
             : (transitionConfiguration.conversionAnimation ?? style.conversionAnimation))
         if opening {
-            let panel = DynamicNotchPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+            // Match the tested upstream top-centered backing window. Only
+            // display migration recreates it; hover/morph never moves its origin.
+            let size = CGSize(width: screen.frame.width / 2,
+                              height: screen.frame.height * min(0.9, max(0.5, backingHeightFraction)))
+            let frame = CGRect(x: screen.frame.midX - size.width / 2,
+                               y: screen.frame.maxY - size.height,
+                               width: size.width, height: size.height)
+            let panel = DynamicNotchPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
             let effective = style == .auto ? (screen.hasNotch ? DynamicNotchStyle.notch : .floating) : style
             let host = NSHostingView(rootView: NotchContentView(dynamicNotch: self, style: effective,
                 isCurrentSurface: { [weak self, weak panel] in
@@ -163,20 +172,17 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
             // Keep NSHostingView's changing intrinsic constraints below an
             // AppKit-owned root. Direct hosting can still rewrite NSWindow's
             // extrema on a later layout pass even with sizingOptions empty.
-            let container = NSView(frame: .zero)
+            let container = NSView(frame: CGRect(origin: .zero, size: size))
             host.frame = container.bounds
             host.autoresizingMask = [.width, .height]
             container.addSubview(host)
             panel.contentView = container
             panel.isReleasedWhenClosed = false
             windowController = NSWindowController(window: panel)
-            // Match the tested upstream top-centered backing window. Only
-            // display migration recreates it; hover/morph never moves its origin.
-            let size = CGSize(width: screen.frame.width / 2,
-                              height: screen.frame.height * min(0.9, max(0.5, backingHeightFraction)))
-            panel.setFrame(CGRect(x: screen.frame.midX - size.width / 2,
-                                  y: screen.frame.maxY - size.height,
-                                  width: size.width, height: size.height), display: false)
+            panel.setFrame(frame, display: false)
+            // Establish centered hidden layout before animating state, so SwiftUI
+            // drops straight down from the top edge instead of sweeping from x = 0.
+            container.layoutSubtreeIfNeeded()
             panel.ignoresMouseEvents = true
         }
         withAnimation(animation) { state = next }

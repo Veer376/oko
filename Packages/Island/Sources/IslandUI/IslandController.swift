@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import DynamicNotchKit
 import IslandCore
 
 /// Owns only island windows, timers and pointer observation. The host owns the
@@ -111,6 +112,7 @@ public final class IslandController: ObservableObject {
     private var running = false
     private var native = true
     private var selectedScreen: NSScreen?
+    private var selectedGeometry: DisplayGeometry?
     private var approachFrame: CGRect?
     private var notch: NotchSurface?
     private var floating: FloatingEventSurface?
@@ -147,6 +149,7 @@ public final class IslandController: ObservableObject {
         let generation = lifecycle
         if observeDesktop {
             selectedScreen = IslandDisplayClassifier.preferredScreen()
+            selectedGeometry = selectedScreen.map(DisplayGeometry.init(screen:))
             screenObserver = NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor [weak self] in
                     guard let self, self.running, self.lifecycle == generation else { return }
@@ -188,7 +191,7 @@ public final class IslandController: ObservableObject {
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }; screenObserver = nil
         if let localMonitor { NSEvent.removeMonitor(localMonitor) }; localMonitor = nil
         if let globalMonitor { NSEvent.removeMonitor(globalMonitor) }; globalMonitor = nil
-        notch?.stop(); notch = nil; floating?.dismiss(); floating = nil; selectedScreen = nil
+        notch?.stop(); notch = nil; floating?.dismiss(); floating = nil; selectedScreen = nil; selectedGeometry = nil
         state = .init(displayKind: state.displayKind)
         editorFocus = nil; commandQuery = nil; readerLayout = .init(); readerViewportHeight = IslandLayout.minimumReaderHeight
     }
@@ -268,10 +271,19 @@ public final class IslandController: ObservableObject {
         }
     }
     private func displaysChanged() {
+        let nextScreen = IslandDisplayClassifier.preferredScreen()
+        let nextGeometry = nextScreen.map(DisplayGeometry.init(screen:))
+        let nextKind = IslandDisplayClassifier.kind(on: nextScreen)
+        let surfaceReady = nextKind == .physicalNotch ? notch != nil : floating != nil
+        if nextKind == state.displayKind, nextGeometry == selectedGeometry, surfaceReady {
+            selectedScreen = nextScreen
+            return
+        }
         approachFrame = nil
         notch?.stop(); notch = nil; floating?.dismiss(); floating = nil
-        selectedScreen = IslandDisplayClassifier.preferredScreen()
-        dispatch(.interaction(.displayChanged(IslandDisplayClassifier.kind(on: selectedScreen))))
+        selectedScreen = nextScreen
+        selectedGeometry = nextGeometry
+        dispatch(.interaction(.displayChanged(nextKind)))
         requestRender()
     }
     func reconcilePointer() {
