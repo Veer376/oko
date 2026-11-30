@@ -354,22 +354,22 @@
 		E1471F439B14DDA49D084EE1 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = Agent/Skills;
-			dstSubfolderSpec = 7;
-			files = (
-				2495874908A9A899D44B34F9 /* prompts.md in CopyFiles */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		E22A490C9D2A6067FE87C149 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
 			dstPath = Agent;
 			dstSubfolderSpec = 7;
 			files = (
 				61032B19605207B160FFFB59 /* prompts.dictation.md in CopyFiles */,
 				6E6D4153DB12D57DC5D0CCC7 /* prompts.insert_here.md in CopyFiles */,
 				2175705076352AAD71B41DAA /* prompts.md in CopyFiles */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E22A490C9D2A6067FE87C149 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Agent/Skills;
+			dstSubfolderSpec = 7;
+			files = (
+				2495874908A9A899D44B34F9 /* prompts.md in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
