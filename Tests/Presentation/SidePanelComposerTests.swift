@@ -68,18 +68,32 @@ final class SidePanelComposerTests: XCTestCase {
         presentation.updateDelivery(snapshot, now: now)
         snapshot.items = [.init(id: "follow-up", itemID: "follow-up", kind: .user, text: "One more thing", delivery: .sending)]
         presentation.updateDelivery(snapshot, now: now)
-        XCTAssertNil(presentation.deliveryStatuses["follow-up"]?.expiresAt)
+        let sending = try XCTUnwrap(presentation.deliveryStatuses["follow-up"])
+        XCTAssertEqual(sending.indicator, .pending)
+        XCTAssertEqual(sending.text, "Sending")
+        XCTAssertNil(sending.expiresAt)
         snapshot.items[0].delivery = .delivered
         presentation.updateDelivery(snapshot, now: now)
-        let status = try XCTUnwrap(presentation.deliveryStatuses["follow-up"])
-        XCTAssertTrue(status.isVisible(at: now.addingTimeInterval(2)))
-        XCTAssertFalse(status.isVisible(at: now.addingTimeInterval(4)))
+        let delivered = try XCTUnwrap(presentation.deliveryStatuses["follow-up"])
+        XCTAssertEqual(delivered.indicator, .delivered)
+        XCTAssertEqual(delivered.text, "Delivered")
+        XCTAssertNil(delivered.expiresAt)
+        XCTAssertTrue(delivered.isVisible(at: now.addingTimeInterval(600)))
         presentation.updateDelivery(snapshot, now: now.addingTimeInterval(10))
-        XCTAssertEqual(presentation.deliveryStatuses["follow-up"], status)
+        XCTAssertEqual(presentation.deliveryStatuses["follow-up"], delivered)
         XCTAssertEqual(snapshot.items[0].delivery, .delivered)
         snapshot.items[0].delivery = .ingested
         presentation.updateDelivery(snapshot, now: now.addingTimeInterval(11))
-        XCTAssertEqual(presentation.deliveryStatuses["follow-up"]?.expiresAt, now.addingTimeInterval(14))
+        let ingested = try XCTUnwrap(presentation.deliveryStatuses["follow-up"])
+        XCTAssertEqual(ingested.indicator, .ingested)
+        XCTAssertEqual(ingested.text, "Ingested")
+        XCTAssertNil(ingested.expiresAt)
+        XCTAssertTrue(ingested.isVisible(at: now.addingTimeInterval(600)))
+        // Switching away and returning preserves persistent ticks without expiring them.
+        presentation.updateDelivery(AgentTimelineSnapshot(conversationID: UUID()), now: now.addingTimeInterval(20))
+        XCTAssertTrue(presentation.deliveryStatuses.isEmpty)
+        presentation.updateDelivery(snapshot, now: now.addingTimeInterval(30))
+        XCTAssertEqual(presentation.deliveryStatuses["follow-up"], ingested)
     }
 
     func testHistoryDatesUseShortRelativeTimesAndOlderDates() {

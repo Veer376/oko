@@ -130,9 +130,22 @@ public struct IslandMessage: Equatable, Sendable, Identifiable {
 
 /// A presentation deadline, independent of the canonical transport state.
 public struct IslandMessageStatus: Equatable, Sendable {
+    public enum Indicator: Equatable, Sendable {
+        /// Plain text label.
+        case text
+        /// Pending clock — queued locally, not yet sent to the model.
+        case pending
+        /// Single tick — accepted / delivered to the runtime.
+        case delivered
+        /// Double tick — recorded / ingested in the active turn.
+        case ingested
+    }
     public let text: String
+    public let indicator: Indicator
     public let expiresAt: Date?
-    public init(text: String, expiresAt: Date? = nil) { self.text = text; self.expiresAt = expiresAt }
+    public init(text: String, indicator: Indicator = .text, expiresAt: Date? = nil) {
+        self.text = text; self.indicator = indicator; self.expiresAt = expiresAt
+    }
     public func isVisible(at date: Date) -> Bool { expiresAt.map { date < $0 } ?? true }
 }
 

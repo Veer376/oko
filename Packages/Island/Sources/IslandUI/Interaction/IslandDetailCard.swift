@@ -153,6 +153,7 @@ struct IslandDetailCard: View {
                             if let status = message.status {
                                 IslandMessageStatusLabel(status: status).font(SignatureTypography.font(size: 10.5, mono: true))
                                     .foregroundStyle(IslandNotchStyle.secondary)
+                                    .padding(.trailing, 2)
                             }
                         }.frame(maxWidth: .infinity, alignment: .trailing)
                     case .assistant:
@@ -494,9 +495,30 @@ struct IslandDraftCard: View {
 public struct IslandMessageStatusLabel: View {
     public let status: IslandMessageStatus
     @State private var date = Date.now
+    @Environment(\.accessibilityReduceMotion) private var reduced
     public init(status: IslandMessageStatus) { self.status = status }
     public var body: some View {
-        Group { if status.isVisible(at: date) { Text(status.text) } }
+        Group {
+            if status.isVisible(at: date) {
+                switch status.indicator {
+                case .text:
+                    Text(status.text)
+                case .pending:
+                    IslandDeliveryPendingView()
+                        .foregroundStyle(IslandNotchStyle.secondary.opacity(0.85))
+                case .delivered:
+                    IslandDeliveryTickView(double: false)
+                        .foregroundStyle(IslandNotchStyle.secondary)
+                case .ingested:
+                    IslandDeliveryTickView(double: true)
+                        .foregroundStyle(IslandNotchStyle.text.opacity(0.78))
+                }
+            }
+        }
+            .animation(reduced ? nil : .easeOut(duration: 0.18), value: status.indicator)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(status.text)
+            .help(status.text)
             .task(id: status) {
                 date = .now
                 guard let deadline = status.expiresAt else { return }
@@ -505,6 +527,43 @@ public struct IslandMessageStatusLabel: View {
                 guard !Task.isCancelled else { return }
                 date = .now
             }
+    }
+}
+
+/// Single tick for delivered, parallel double tick for ingested.
+private struct IslandDeliveryTickView: View {
+    let double: Bool
+    private static let stroke = StrokeStyle(lineWidth: 1.35, lineCap: .round, lineJoin: .round)
+    var body: some View {
+        Path { path in
+            let firstOriginX: CGFloat = double ? 1.2 : 1.5
+            path.move(to: CGPoint(x: firstOriginX, y: 5.4))
+            path.addLine(to: CGPoint(x: firstOriginX + 3.0, y: 8.3))
+            path.addLine(to: CGPoint(x: firstOriginX + 9.0, y: 2.0))
+            if double {
+                // Second tick tucked cleanly parallel to the first rising stroke without crossing it.
+                path.move(to: CGPoint(x: 7.4, y: 7.1))
+                path.addLine(to: CGPoint(x: 8.6, y: 8.3))
+                path.addLine(to: CGPoint(x: 14.6, y: 2.0))
+            }
+        }
+        .stroke(style: Self.stroke)
+        .frame(width: double ? 16 : 12, height: 10)
+    }
+}
+
+/// Subtle clock glyph for a queued follow-up waiting to be sent.
+private struct IslandDeliveryPendingView: View {
+    private static let stroke = StrokeStyle(lineWidth: 1.25, lineCap: .round, lineJoin: .round)
+    var body: some View {
+        Path { path in
+            path.addEllipse(in: CGRect(x: 1.0, y: 1.0, width: 8.0, height: 8.0))
+            path.move(to: CGPoint(x: 5.0, y: 2.8))
+            path.addLine(to: CGPoint(x: 5.0, y: 5.0))
+            path.addLine(to: CGPoint(x: 6.7, y: 5.9))
+        }
+        .stroke(style: Self.stroke)
+        .frame(width: 10, height: 10)
     }
 }
 

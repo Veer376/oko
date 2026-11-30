@@ -71,8 +71,12 @@ final class SidePanelPresentation: ObservableObject {
         let current = Dictionary(uniqueKeysWithValues: snapshot.items.compactMap { item in item.delivery.map { (item.id, $0) } })
         deliveryStatuses = deliveryStatuses.filter { current[$0.key] != nil }
         for (id, delivery) in current where deliveries[id] != delivery {
-            let expiry: Date? = delivery == .sending ? nil : switched ? .distantPast : now.addingTimeInterval(3)
-            deliveryStatuses[id] = .init(text: delivery.rawValue, expiresAt: expiry)
+            let indicator: IslandMessageStatus.Indicator = switch delivery {
+            case .sending: .pending
+            case .delivered: .delivered
+            case .ingested: .ingested
+            }
+            deliveryStatuses[id] = .init(text: delivery.rawValue, indicator: indicator, expiresAt: nil)
         }
         deliveries = current
     }
