@@ -126,6 +126,19 @@ final class SignatureEyesViewTests: XCTestCase {
         let stopped = IslandBrandMark(snapshot(.interrupted), cue: .init(id: "t:interrupted", title: "Interrupted", indicator: .symbol("stop.fill")))
         XCTAssertEqual(stopped.outcome?.act, .interrupted)
         XCTAssertEqual(stopped.outcome?.id, IslandBrandMark(snapshot(.interrupted)).outcome?.id, "the cue and the phase name one event")
+
+        let wake = IslandBrandMark(snapshot(.idle), cue: .init(id: "launch:launch-greeting", title: "Hi", indicator: .wake))
+        XCTAssertEqual(wake.state, .idle)
+        XCTAssertNil(wake.signal)
+        XCTAssertEqual(wake.outcome, .init(.wake, id: "launch:launch-greeting"))
+        let rig = SignatureEyes.Rig()
+        let wakeFacts = SignatureEyes.Facts(state: wake.state, outcome: wake.outcome)
+        rig.sync(wakeFacts, active: true, now: 0)
+        XCTAssertEqual(rig.engine.act, .wake)
+        rig.engine.advance(2.6)
+        XCTAssertNil(rig.engine.act)
+        rig.sync(wakeFacts, active: true, now: 2.6)
+        XCTAssertNil(rig.engine.act, "launch wake act must play only once per cue id")
     }
 
     func testAnOutcomeIsActedOutOnceAndOnlyWhereItCouldBeSeen() {

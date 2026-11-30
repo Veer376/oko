@@ -9,7 +9,7 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
         state.attention = event
         let id = token(); state.attentionToken = id
         if state.setupMode == .none && state.presentation != .details { state.presentation = .attention }
-        effects.append(.attentionExpiry(token: id, after: timing.attention))
+        effects.append(.attentionExpiry(token: id, after: event.duration ?? timing.attention))
     }
     func scheduleExit() {
         let id = token(); state.exitToken = id
@@ -110,6 +110,9 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
         case .setupChanged(let mode):
             guard state.setupMode != mode else { break }
             state.setupMode = mode; state.setupToken = nil
+            if mode != .none {
+                state.attention = nil; state.attentionToken = nil; state.queuedNotifications.removeAll()
+            }
             if mode == .background {
                 state.presentation = .details
                 let id = token(); state.setupToken = id

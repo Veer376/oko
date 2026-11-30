@@ -246,6 +246,7 @@ public extension SignatureEyeOutcome {
         case .symbol("stop.fill"): self.init(.interrupted, id: cue.id)
         case .symbol("wait.matched"), .symbol("doc.on.clipboard"): self.init(.done, id: cue.id)
         case .symbol: if cue.severity == .completion { self.init(.done, id: cue.id) } else { return nil }
+        case .wake: self.init(.wake, id: cue.id)
         }
     }
 

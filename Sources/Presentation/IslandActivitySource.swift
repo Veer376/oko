@@ -87,11 +87,18 @@ final class IslandActivitySource: IslandAgentEventSource {
     private var revision: UInt64 = 0
     private var last: IslandActivitySnapshot?
     private var lastWarning: String?
+    private var pendingLaunchGreeting: IslandNotification?
     func makeEvents() -> AsyncStream<IslandAgentEvent> {
         continuation?.finish()
         let (stream, next) = AsyncStream<IslandAgentEvent>.makeStream(bufferingPolicy: .bufferingNewest(32))
         continuation = next
-        if let last { next.yield(.snapshotChanged(last)) }
+        if let last {
+            next.yield(.snapshotChanged(last))
+            if let greeting = pendingLaunchGreeting, greeting.interactionID == last.id {
+                pendingLaunchGreeting = nil
+                next.yield(.notificationReceived(greeting))
+            }
+        }
         return stream
     }
     @discardableResult
@@ -188,6 +195,25 @@ final class IslandActivitySource: IslandAgentEventSource {
         guard let last, !last.microphoneActive, !last.isVoiceDraft else { return }
         continuation?.yield(.notificationReceived(.init(id: "\(invocationID):voice-cancelled", interactionID: last.id,
             title: "Interrupted", detail: "", severity: .progress, indicator: .symbol("stop.fill"))))
+    }
+
+    /// Emits a single quiet launch greeting while the eyes run their `wake` act.
+    func announceLaunchGreeting() {
+        guard let last, last.phase == .idle, !last.microphoneActive, !last.isVoiceDraft else { return }
+        let notification = IslandNotification(
+            id: "\(last.id):launch-greeting",
+            interactionID: last.id,
+            title: "Hi",
+            detail: "",
+            severity: .progress,
+            indicator: .wake,
+            duration: .milliseconds(2800)
+        )
+        if let continuation {
+            continuation.yield(.notificationReceived(notification))
+        } else {
+            pendingLaunchGreeting = notification
+        }
     }
 }
 

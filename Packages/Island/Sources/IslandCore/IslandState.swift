@@ -228,13 +228,16 @@ public struct IslandNotification: Equatable, Identifiable, Sendable {
     public let requiresAttention: Bool
     public let warns: Bool
     public let requestID: String?
+    public let duration: Duration?
     public init(id: String, interactionID: String, title: String, detail: String, severity: IslandNotificationSeverity,
-                indicator: IslandCueIndicator? = nil, requiresAttention: Bool = false, warns: Bool = false, requestID: String? = nil) {
+                indicator: IslandCueIndicator? = nil, requiresAttention: Bool = false, warns: Bool = false,
+                requestID: String? = nil, duration: Duration? = nil) {
         self.id = id; self.interactionID = interactionID
         self.title = String(title.prefix(100)); self.detail = String(detail.prefix(160)); self.severity = severity
         self.requiresAttention = requiresAttention
         self.warns = warns
         self.requestID = requestID
+        self.duration = duration
         self.indicator = indicator ?? {
             switch severity {
             case .progress: .symbol("info.circle")
@@ -250,11 +253,13 @@ public struct IslandNotification: Equatable, Identifiable, Sendable {
 public enum IslandCueIndicator: Equatable, Sendable {
     case symbol(String)
     case application(bundleID: String, processID: Int32, launchedAt: String)
+    case wake
 
     public var fallbackSymbol: String {
         switch self {
         case .symbol(let name): name
         case .application: "arrow.down"
+        case .wake: ""
         }
     }
 }

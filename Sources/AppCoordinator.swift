@@ -317,7 +317,18 @@ final class AppCoordinator: NSObject, ObservableObject {
         return setup
     }()
     private var setupObservers: [NSObjectProtocol] = []
+    private var hasAnnouncedLaunchGreeting = false
     var setupReady: Bool { onboarding.isReady }
+    private func announceLaunchGreetingIfReady() {
+        guard !hasAnnouncedLaunchGreeting, !isQuitting,
+              !ProcessInfo.processInfo.arguments.contains("--show-conversation"),
+              onboarding.checkpoint.step == .complete, !onboarding.shown else { return }
+        onboarding.refreshPrerequisites()
+        let prereqs = onboarding.prerequisites
+        guard prereqs.voice, prereqs.microphone, prereqs.screen, prereqs.accessibility else { return }
+        hasAnnouncedLaunchGreeting = true
+        islandModel.announceLaunchGreeting()
+    }
     @discardableResult private func permitRegularInteraction() -> Bool {
         guard !isQuitting else { return false }
         onboarding.refreshPrerequisites()
@@ -921,6 +932,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         _ = responseHotkey
         responseShortcutRegistered = responseHotkey.isRegistered
         refreshOverlay()
+        announceLaunchGreetingIfReady()
         // A launch-level trace exists even when no shortcut is recognized;
         // pair it with the existing polling/chord counters in the menu.
         shortcutMonitorTrace = InteractionTraceStore.shared.begin(

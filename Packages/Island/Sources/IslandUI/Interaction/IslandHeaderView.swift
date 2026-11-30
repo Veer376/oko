@@ -41,9 +41,11 @@ struct IslandCueTrailing: View {
         HStack(spacing: Self.spacing) {
             Text(cue.title).font(SignatureTypography.font(size: 12, weight: .medium))
                 .lineLimit(1).truncationMode(.tail)
-            IslandCueIcon(indicator: cue.indicator).id(cue.id)
-                .frame(width: Self.iconWidth, height: Self.iconWidth)
-                .accessibilityHidden(true)
+            if cue.indicator != .wake {
+                IslandCueIcon(indicator: cue.indicator).id(cue.id)
+                    .frame(width: Self.iconWidth, height: Self.iconWidth)
+                    .accessibilityHidden(true)
+            }
         }
         .foregroundStyle(IslandNotchStyle.text)
         .frame(maxWidth: .infinity, alignment: .trailing)

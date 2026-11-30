@@ -62,4 +62,43 @@ final class IslandSetupTests: XCTestCase {
         state = reduce(state: state, input: .interaction(.hoverGraceDeadlineReached(token: grace))).state
         XCTAssertEqual(state.presentation, .compact)
     }
+
+    func testLaunchGreetingUsesCustomDurationAndYieldsImmediatelyToSetupAndVoice() throws {
+        var state = IslandViewState(displayKind: .physicalNotch)
+        state = reduce(state: state, input: .agent(.snapshotChanged(.init(id: "launch", revision: 1, phase: .idle)))).state
+        let greeting = IslandNotification(
+            id: "launch:launch-greeting",
+            interactionID: "launch",
+            title: "Hi",
+            detail: "",
+            severity: .progress,
+            indicator: .wake,
+            duration: .milliseconds(2800)
+        )
+        let greeted = reduce(state: state, input: .agent(.notificationReceived(greeting)))
+        XCTAssertEqual(greeted.state.presentation, .attention)
+        XCTAssertEqual(greeted.state.headerCue?.title, "Hi")
+        XCTAssertEqual(greeted.state.headerCue?.indicator, .wake)
+        let token = try XCTUnwrap(greeted.state.attentionToken)
+        XCTAssertTrue(greeted.effects.contains(.attentionExpiry(token: token, after: .milliseconds(2800))))
+
+        let requiredSetup = reduce(state: greeted.state, input: .interaction(.setupChanged(.required)))
+        XCTAssertEqual(requiredSetup.state.presentation, .details)
+        XCTAssertNil(requiredSetup.state.attention)
+        XCTAssertNil(requiredSetup.state.attentionToken)
+        XCTAssertNil(requiredSetup.state.headerCue)
+
+        let backgroundSetup = reduce(state: greeted.state, input: .interaction(.setupChanged(.background)))
+        XCTAssertEqual(backgroundSetup.state.presentation, .details)
+        XCTAssertNil(backgroundSetup.state.attention)
+        XCTAssertNil(backgroundSetup.state.attentionToken)
+
+        let voicePressed = reduce(
+            state: greeted.state,
+            input: .agent(.snapshotChanged(.init(id: "voice-1", revision: 2, phase: .preparingMicrophone)))
+        )
+        XCTAssertNil(voicePressed.state.attention)
+        XCTAssertNil(voicePressed.state.attentionToken)
+        XCTAssertEqual(voicePressed.state.presentation, .compact)
+    }
 }
