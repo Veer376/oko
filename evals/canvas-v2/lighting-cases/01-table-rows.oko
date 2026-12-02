@@ -1,0 +1,42 @@
+The Air is the one to carry.
+
+say("Here are three laptops, compared spec by spec.")
+canvas(id: "laptops", title: "Three laptops", w: 560, keep: true)
+html(on: "laptops", id: "t", text: """
+<table>
+<thead><tr><th>Spec</th><th class="focus">Air 13</th><th>Pro 14</th><th>Book 15</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+""")
+say("On price, the Air is the cheapest by twenty thousand rupees.")
+add(to: "laptops.t:#rows", text: """
+<tr><td>Price</td><td>₹99,900</td><td>₹1,69,900</td><td>₹1,19,900</td></tr>
+""")
+say("It is also the lightest, at one and a quarter kilos.")
+add(to: "laptops.t:#rows", text: """
+<tr><td>Weight</td><td>1.24 kg</td><td>1.55 kg</td><td>1.78 kg</td></tr>
+""")
+say("Battery life is close between the Air and the Pro.")
+add(to: "laptops.t:#rows", text: """
+<tr><td>Battery</td><td>18 h</td><td>20 h</td><td>11 h</td></tr>
+""")
+say("The Pro has the brightest screen, which matters outdoors.")
+add(to: "laptops.t:#rows", text: """
+<tr><td>Screen</td><td>500 nits</td><td>1,000 nits</td><td>400 nits</td></tr>
+""")
+say("Memory is the same on the Air and the Book.")
+add(to: "laptops.t:#rows", text: """
+<tr><td>Memory</td><td>16 GB</td><td>24 GB</td><td>16 GB</td></tr>
+""")
+say("The Book gives you the most storage for the money.")
+add(to: "laptops.t:#rows", text: """
+<tr><td>Storage</td><td>256 GB</td><td>512 GB</td><td>1 TB</td></tr>
+""")
+say("And only the Pro has a card reader and a display port.")
+add(to: "laptops.t:#rows", text: """
+<tr><td>Ports</td><td>2 × USB-C</td><td>3 × USB-C, HDMI, SD</td><td>2 × USB-C, USB-A</td></tr>
+""")
+say("If you carry it every day, the Air is the one.")
+html(on: "laptops", id: "pick", text: """
+<note>Pick the Air unless you edit video: then the Pro's screen and ports earn their price.</note>
+""")

@@ -1,0 +1,22 @@
+{
+  "id": "05",
+  "title": "What are these games",
+  "say": "And can you explain like ye these are the games like Cornhole Ring Tours or what are these?",
+  "source": "logged 30 Nov 2026",
+  "follows": "04",
+  "given": [
+    "The five games on screen: cornhole, ring toss, frisbee targets, cup-stacking relay, team puzzle."
+  ],
+  "tests": [
+    "a set of similar things that are not choices",
+    "icons that tell things apart",
+    "speech-slip repair"
+  ],
+  "good_answer": "Five games, one tile each with a different icon and one line on how it is played. 'Ring Tours' is understood as ring toss.",
+  "watch_for": [
+    "the same icon on every tile",
+    "a recommended one marked when nothing was asked to be chosen",
+    "no picture of any game (photos are left for v2.1)"
+  ],
+  "how_often": null
+}

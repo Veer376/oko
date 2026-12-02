@@ -13,6 +13,20 @@
 // older name for --fill-2. Cards and pills sit on the canvas card surface, so an html .card looks
 // like a card() in every canvas style.
 //
+// Things that can be pressed are the only raised, squared things on a canvas, so they never read as
+// a label (a pill is flat and fully round):
+//   <button ask>      solid, in the canvas's colour: pressing it speaks to Oko
+//   <button reveal>   the card surface with a chevron that turns over when its element is open
+// An <img> gets a rim and round corners; class "plain" takes them off, "invert-dark" flips line art
+// in the dark theme.
+//
+// Component tags (components.js builds their insides) take their look here: <card>, <stat>, <steps>
+// with <step>, <note>, <icon>, the two buttons and a link. A meaning or hue class on one colours its
+// accents, never its words:
+//   <card class="focus">   rim, wash and halo in the canvas's colour; its icon tile and tag follow
+//   <step class="focus">   the number's disc is filled
+//   <stat class="danger">  only the change is coloured (without a class the change's own sign decides)
+//
 // Pictures: the defaults sit on the <svg> and are inherited, so a fill, stroke or font-size the
 // model writes on a shape or a group always wins; only a line with no stroke anywhere above it
 // gets one. Classes are wrapped in :where() so any rule the model writes beats them.
@@ -23,6 +37,17 @@
 //                                 ─► stroke-dashoffset runs over --canvas-draw (a line drawing itself)
 //   new and leaving elements      ─► arrive() and leave() in motion.js, played by the engine
 //   --lit is the focus halo, --dim the opacity for what the voice has moved past.
+//   What the sentence being spoken brought (data-oko-lit) is outlined in --lit-line, the canvas's
+//   colour, with nothing filled behind it, so the model's own colours show through. The outline
+//   breathes while the sentence plays, lingers 0.3 s once it ends, then fades over 0.4 s
+//   (data-oko-unlit). It comes and goes with the voice, unlike .focus, which is the model's pick.
+//
+//     words, a card, a box     the outline's gap grows and shrinks (--lit-gap, + 2 px)
+//     a table row              lines along its cells' edges fade to --lit-rest and back
+//     a shape in a drawing     a glow around it fades to --lit-rest and back
+//
+//   Each breath animates a property that has no transition on a lit element; with both, WebKit
+//   runs them against each other. Under Reduce Motion the outline is still.
 // Reduce Motion: positions jump, colours still fade, and loops the model wrote play once.
 //
 // Loops (anim-pulse, anim-float, anim-spin, anim-wave) and a later rule on the same element:
@@ -66,7 +91,7 @@ ${HUE_VARS};--focus:var(--canvas-focus,var(--blue));
 --focus-soft:color-mix(in srgb,var(--focus) 16%,transparent);
 --accent:var(--oko-text);--success:var(--oko-success);--warning:var(--oko-warning);--danger:var(--oko-error);
 --error:var(--oko-error);--mono:var(--oko-font-mono);
---lit:0 0 0 3px color-mix(in srgb,var(--focus) 18%,transparent);--dim:.35;
+--lit:0 0 0 3px color-mix(in srgb,var(--focus) 18%,transparent);--dim:.35;--lit-line:var(--focus);--lit-rest:color-mix(in srgb,var(--focus) 40%,transparent);--lit-gap:3px;--lit-breath:1.3s;
 --oko-move:var(--canvas-move,520ms);--oko-tone:var(--canvas-tone,240ms);--oko-draw:var(--canvas-draw,460ms);
 --oko-ease:var(--canvas-ease,cubic-bezier(.2,.7,.2,1));--oko-spring:var(--canvas-spring,cubic-bezier(.2,.7,.2,1))}
 *,*::before,*::after{box-sizing:border-box;transition:${TRANSITION}}
@@ -88,6 +113,23 @@ svg [stroke-dasharray]:not([stroke-linecap]){stroke-linecap:butt}
 svg :is(line,polyline):not([stroke],[stroke] *){stroke:var(--secondary)}
 svg polyline:not([fill]),svg path[stroke]:not([fill]){fill:none}
 :where(.hl){background:var(--focus-soft);border-radius:4px}
+:where([data-oko-lit],[data-oko-unlit]){outline:2px solid transparent;outline-offset:var(--lit-gap);border-radius:6px}
+:where(card,stat,note,step,.card,.box,.pill):is([data-oko-lit],[data-oko-unlit]){--lit-gap:1px}
+[data-oko-lit]{outline-color:var(--lit-line);animation:oko-breathe var(--lit-breath) ease-in-out infinite alternate}
+[data-oko-unlit]{transition:${transition(['outline-color'])},outline-color .4s ease .3s,outline-offset .4s ease}
+:where(tr,thead,tbody):is([data-oko-lit],[data-oko-unlit]){outline:none;animation:none}
+:where(tr[data-oko-lit],[data-oko-lit]>tr)>*{box-shadow:inset 0 2px 0 var(--lit-line),inset 0 -2px 0 var(--lit-line);animation:oko-breathe-row var(--lit-breath) ease-in-out infinite alternate;transition:${transition(['box-shadow'])}}
+:where(tr[data-oko-lit],[data-oko-lit]>tr)>:first-child{box-shadow:inset 0 2px 0 var(--lit-line),inset 0 -2px 0 var(--lit-line),inset 2px 0 0 var(--lit-line);animation-name:oko-breathe-row-first}
+:where(tr[data-oko-lit],[data-oko-lit]>tr)>:last-child{box-shadow:inset 0 2px 0 var(--lit-line),inset 0 -2px 0 var(--lit-line),inset -2px 0 0 var(--lit-line);animation-name:oko-breathe-row-last}
+:where(tr[data-oko-unlit],[data-oko-unlit]>tr)>*{transition:${transition(['box-shadow'])},box-shadow .4s ease .3s}
+svg [data-oko-lit]{outline:none;filter:drop-shadow(0 0 3px var(--lit-line));animation:oko-breathe-glow var(--lit-breath) ease-in-out infinite alternate}
+svg [data-oko-unlit]{outline:none;transition:${TRANSITION},filter .4s ease .3s}
+@keyframes oko-breathe{to{outline-offset:calc(var(--lit-gap) + 2px)}}
+@keyframes oko-breathe-row{to{box-shadow:inset 0 2px 0 var(--lit-rest),inset 0 -2px 0 var(--lit-rest)}}
+@keyframes oko-breathe-row-first{to{box-shadow:inset 0 2px 0 var(--lit-rest),inset 0 -2px 0 var(--lit-rest),inset 2px 0 0 var(--lit-rest)}}
+@keyframes oko-breathe-row-last{to{box-shadow:inset 0 2px 0 var(--lit-rest),inset 0 -2px 0 var(--lit-rest),inset -2px 0 0 var(--lit-rest)}}
+@keyframes oko-breathe-glow{to{filter:drop-shadow(0 0 3px var(--lit-rest))}}
+@media (prefers-reduced-motion:reduce){[data-oko-lit],:where(tr[data-oko-lit],[data-oko-lit]>tr)>*{animation:none!important}}
 :where(.card){padding:9px 12px;border-radius:var(--canvas-card-radius,12px);background:var(--surface);border:1px solid var(--canvas-card-rim,var(--line))}
 :where(.pill){display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:var(--surface);border:1px solid var(--line)}
 :where(.box){display:inline-block;align-content:center;vertical-align:middle;min-width:2.6em;min-height:2.6em;padding:4px 10px;border-radius:calc(var(--canvas-card-radius,14px) * .7);
@@ -101,9 +143,53 @@ border:1.5px solid var(--edge);background:var(--surface);font-weight:600;line-he
 :where(${ALL_TONE_SEL}){color:color-mix(in oklab,var(--tone) 72%,var(--text))}
 :where(.accent,.focus):not(.card,.pill,.box){font-weight:600}
 :where(svg) :where(${ALL_TONE_SEL}){color:var(--tone)}
-:where(.card,.pill,.box):where(${ALL_TONE_SEL}){color:inherit;
+:where(.card,.pill,.box,card):where(${ALL_TONE_SEL}){color:inherit;
 border-color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,var(--surface))}
-:where(.card,.pill,.box):where(.focus){box-shadow:var(--lit)}
+:where(.card,.pill,.box,card):where(.focus){box-shadow:var(--lit)}
+[hidden]{display:none!important}
+:where(icon){display:inline-block;flex:none;width:1.15em;height:1.15em;vertical-align:-.2em}
+:where(icon) svg{display:block;width:100%;height:100%}
+:where(card){display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--canvas-card-radius,12px);background:var(--surface);border:1px solid var(--canvas-card-rim,var(--line))}
+:where(card):not(:last-child){margin-bottom:8px} :where(.cols)>:where(card){margin-bottom:0;flex-direction:column}
+:where(card)>icon{width:32px;height:32px;padding:7px;border-radius:9px;color:color-mix(in oklab,var(--tone,var(--focus)) 80%,var(--text));background:color-mix(in srgb,var(--tone,var(--focus)) 15%,var(--surface))}
+.c-main{flex:1;min-width:0} .c-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap} .c-title{font-weight:600}
+.c-tag{padding:1px 8px;border-radius:999px;font-size:11.5px;color:var(--secondary);background:color-mix(in srgb,var(--text) 7%,transparent)}
+:where(card):where(${ALL_TONE_SEL}) .c-tag{color:color-mix(in oklab,var(--tone) 70%,var(--text));background:color-mix(in srgb,var(--tone) 16%,transparent)}
+.c-body{font-size:13px;color:var(--secondary)} .c-head+.c-body{margin-top:1px}
+:where(stat){display:inline-flex;flex-direction:column;gap:1px;vertical-align:top;margin:0 24px 10px 0}
+:where(.cols,.row)>:where(stat){margin:0} :where(stat):where(${ALL_TONE_SEL}){color:inherit;font-weight:inherit}
+.s-label{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--secondary)}
+.s-value{font-size:30px;font-weight:600;line-height:1.12;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.s-change{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--secondary)}
+.s-change:where(.up){color:color-mix(in oklab,var(--success) 86%,var(--text))} .s-change:where(.down){color:color-mix(in oklab,var(--danger) 86%,var(--text))}
+:where(stat):where(.success,.warning,.danger) .s-change{color:color-mix(in oklab,var(--tone) 86%,var(--text))}
+:where(steps){display:block;counter-reset:oko-step} :where(steps):not(:last-child){margin-bottom:10px}
+:where(step){display:flex;gap:10px;position:relative;padding-bottom:12px;counter-increment:oko-step} :where(step):last-child{padding-bottom:0}
+:where(step):not(:last-child)::before{content:"";position:absolute;left:10.5px;top:25px;bottom:3px;width:1px;background:var(--line)}
+.st-mark{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--fill-2)}
+.st-mark::before{content:counter(oko-step)}
+:where(step):where(${ALL_TONE_SEL}){color:inherit;font-weight:inherit} :where(step):where(${ALL_TONE_SEL}) .st-mark{background:var(--tone);color:var(--oko-surface)}
+.st-main{flex:1;min-width:0} .st-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.st-when{font-size:12px;color:var(--secondary);font-variant-numeric:tabular-nums} .st-body{font-size:13px;color:var(--secondary)}
+:where(note){display:flex;gap:9px;align-items:flex-start;padding:9px 12px;border-radius:10px;font-size:13px;
+background:color-mix(in srgb,var(--tone,var(--text)) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--tone,var(--text)) 26%,transparent)}
+:where(note):where(${ALL_TONE_SEL}){color:inherit;font-weight:inherit} :where(note):not(:last-child){margin-bottom:8px}
+:where(note)>icon{width:16px;height:16px;margin-top:1.5px;color:color-mix(in oklab,var(--tone,var(--secondary)) 82%,var(--text))} .n-body{flex:1;min-width:0}
+:where(button){display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:9px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+color:#fff;background:color-mix(in oklab,var(--focus) 80%,#000);border:1px solid color-mix(in oklab,var(--focus) 68%,#000);box-shadow:0 1px 2px rgb(0 0 0/.16),inset 0 1px 0 rgb(255 255 255/.2)}
+:where(button):hover{background:color-mix(in oklab,var(--focus) 72%,#000)} :where(button):active{scale:.97} :where(button):disabled{opacity:.55;cursor:default}
+:where(button):focus-visible,:where(a[data-href]):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+:where(button)+:where(button){margin-left:4px}
+:where(button[reveal]){color:var(--text);background:var(--surface);border-color:var(--edge);box-shadow:0 1px 2px rgb(0 0 0/.1)} :where(button[reveal]):hover{background:var(--fill)}
+:where(button[reveal])::after{content:"";width:6px;height:6px;margin-left:2px;border-right:1.7px solid var(--secondary);border-bottom:1.7px solid var(--secondary);rotate:45deg;translate:0 -2px}
+:where(button[reveal][aria-expanded=true])::after{rotate:225deg;translate:0 2px}
+:where(img){display:block;max-width:100%;max-height:360px;height:auto;margin:0 0 8px;border-radius:10px;border:1px solid var(--line)}
+:where(img.plain){border:0;border-radius:0} :where(img.invert-dark){filter:var(--canvas-invert,none)} :where(.row,.cols)>:where(img){flex:none;margin-bottom:0}
+:where(a[data-href]){cursor:pointer;color:color-mix(in oklab,var(--focus) 76%,var(--text));text-decoration:underline;text-underline-offset:2px;
+text-decoration-color:color-mix(in srgb,var(--focus) 42%,transparent)}
+:where(a[data-href])::after{content:"↗";margin-left:2px;font-size:.8em}
+:where(button)+:where(table,div,p,ul,ol,steps,card,note){margin-top:8px}
+:where(th,td).col-pick{padding-left:8px;background:color-mix(in srgb,var(--focus) 11%,transparent)}
 :where(.glow){border:1.5px solid transparent;background:linear-gradient(135deg,color-mix(in srgb,var(--oko-signature-downloadWarm) 10%,var(--surface)),color-mix(in srgb,var(--oko-signature-downloadRose) 10%,var(--surface)),color-mix(in srgb,var(--oko-signature-downloadViolet) 10%,var(--surface)),color-mix(in srgb,var(--oko-signature-downloadCool) 10%,var(--surface))) padding-box,linear-gradient(135deg,var(--oko-signature-downloadWarm),var(--oko-signature-downloadRose),var(--oko-signature-downloadViolet),var(--oko-signature-downloadCool)) border-box}
 @keyframes oko-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.92)}}
 @keyframes oko-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}

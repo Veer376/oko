@@ -47,8 +47,12 @@ final class CanvasCoordinatorTests: XCTestCase {
         var onLayout: ((CanvasLayout) -> Void)?
         var onPolicyBlocked: ((String, String) -> Void)?
         var onWebContentTerminated: (() -> Void)?
+        var onUserRequest: ((CanvasUserRequest) -> Void)?
+        var onUserRequestRefused: ((CanvasUserRequest.Refusal) -> Void)?
 
         var appliedStatements: [(raw: String, index: Int, beat: Int)] = []
+        /// Every statement and spoken beat in the order the page received them: "apply 0", "spoken 1", "spoken nil".
+        var pageLog: [String] = []
         var appliedStyles: [CanvasStyle] = []
         var resetCount = 0
         var showCount = 0
@@ -58,6 +62,7 @@ final class CanvasCoordinatorTests: XCTestCase {
 
         func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied {
             appliedStatements.append((raw, index, beat))
+            pageLog.append("apply \(beat)")
             let layout = CanvasLayout(
                 seq: index + 1,
                 width: 420,
@@ -72,6 +77,10 @@ final class CanvasCoordinatorTests: XCTestCase {
 
         func setStyle(_ style: CanvasStyle) async throws {
             appliedStyles.append(style)
+        }
+
+        func setSpokenBeat(_ beat: Int?) async throws {
+            pageLog.append("spoken \(beat.map(String.init) ?? "nil")")
         }
 
         func reset() async throws {
@@ -197,6 +206,228 @@ final class CanvasCoordinatorTests: XCTestCase {
         XCTAssertEqual(surface.hideCount, 0, "Already-shown canvas must remain visible after interruption")
     }
 
+    func testSpokenBeatReachesThePageInOrderWithWhatItBrought() async throws {
+        let clock = ManualClock()
+        let surface = FakeSurface()
+        var surfacesMade = 0
+        let coordinator = CanvasCoordinator(
+            clock: clock,
+            diagnostics: nil,
+            fadeDelay: 8.0,
+            idleTeardownDelay: 60.0,
+            workWindowProvider: { CGRect(x: 0, y: 0, width: 800, height: 800) },
+            surfaceFactory: { surfacesMade += 1; return surface }
+        )
+        let pacer = StagePacer(clock: clock)
+        pacer.onEmitCanvasStatement = { coordinator.applyCanvasStatement($0) }
+        pacer.onInterruptCanvas = { coordinator.interrupt() }
+        pacer.onSpokenBeatChanged = { coordinator.spokenBeatChanged($0) }
+        func settle() async throws { try await Task.sleep(for: .milliseconds(40)) }
+
+        // A sentence that brings no canvas must not start a page.
+        pacer.beginTurn(speechActive: true)
+        for action in try parseActions("""
+            say("Nothing to show yet.")
+            say("Here it is.")
+            canvas(id: "c", title: "Shown")
+            card(on: "c", text: "One")
+            say("And one more.")
+            card(on: "c", text: "Two")
+            say("That is all.")
+            """) { pacer.receive(action) }
+        pacer.onBeatStarted(0, estimatedDuration: 1.0)
+        try await settle()
+        XCTAssertEqual(surfacesMade, 0, "A spoken sentence with nothing to show starts no page")
+
+        // The page learns of a sentence before it gets what the sentence brought, and of the end last.
+        pacer.onBeatStarted(1, estimatedDuration: 1.0)
+        pacer.onBeatStarted(2, estimatedDuration: 1.0)
+        pacer.onBeatStarted(3, estimatedDuration: 1.0)
+        pacer.speechEnded()
+        try await settle()
+        XCTAssertEqual(surface.pageLog, ["spoken 1", "apply 1", "apply 1", "spoken 2", "apply 2", "spoken 3", "spoken nil"])
+
+        // A sentence spoken while a canvas is already up reaches the page even when it brings nothing.
+        surface.pageLog = []
+        pacer.beginTurn(speechActive: true)
+        for action in try parseActions("""
+            say("Look at the first card.")
+            say("Now a third.")
+            card(on: "c", text: "Three")
+            card(on: "c", text: "Dropped by the stop")
+            """) { pacer.receive(action) }
+        pacer.onBeatStarted(0, estimatedDuration: 1.0)
+        try await settle()
+        XCTAssertEqual(surface.pageLog, ["spoken 0"])
+
+        // Stopping drops what has not reached the page, but the page is still told speech ended.
+        pacer.onBeatStarted(1, estimatedDuration: 1.0)
+        pacer.stop()
+        try await settle()
+        XCTAssertEqual(surface.pageLog, ["spoken 0", "spoken 1", "spoken nil"],
+                       "Statements dropped by the stop must not reach the page; the end of speech must")
+
+        // A silent answer sends no spoken beat at all.
+        surface.pageLog = []
+        pacer.beginTurn(speechActive: false)
+        for action in try parseActions("""
+            say("Typed answers are not spoken.")
+            card(on: "c", text: "Four")
+            """) { pacer.receive(action) }
+        clock.advance(by: 5)
+        try await settle()
+        XCTAssertEqual(surface.pageLog, ["apply 0"])
+
+        // After every canvas is dismissed the next page starts with nothing lit, so a sentence
+        // already being spoken is sent again with the first statement.
+        surface.pageLog = []
+        pacer.beginTurn(speechActive: true)
+        for action in try parseActions("""
+            say("A long sentence.")
+            canvas(id: "c", title: "First")
+            """) { pacer.receive(action) }
+        pacer.onBeatStarted(0, estimatedDuration: 5.0)
+        try await settle()
+        coordinator.dismissAll()
+        try await settle()
+        surface.pageLog = []
+        pacer.receive(try XCTUnwrap(parseActions(#"canvas(id: "d", title: "Second")"#).first))
+        try await settle()
+        XCTAssertEqual(surface.pageLog, ["spoken 0", "apply 0"])
+    }
+
+    func testLiveNativeCanvasLightsWhatTheSpokenSentenceBrought() async throws {
+        let repo = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let build = repo.appendingPathComponent("build/canvas-web", isDirectory: true)
+        guard FileManager.default.fileExists(atPath: build.appendingPathComponent("renderer.js").path) else {
+            throw XCTSkip("build/canvas-web/renderer.js not built")
+        }
+        let spec = try JSONSerialization.jsonObject(
+            with: Data(contentsOf: repo.appendingPathComponent("Design/present/canvas/spec.json"))
+        )
+        let web = try await CanvasWebView.make(repository: repo, build: build, lockdown: .full)
+        defer { web.close() }
+        try await web.load()
+        _ = try await web.start(
+            spec: spec,
+            format: "html",
+            theme: "light",
+            style: .glass,
+            maxHeight: 700,
+            viewportWidth: 1280,
+            viewportHeight: 800,
+            columnX: 842,
+            settle: "measure"
+        )
+
+        /// The ids of lit elements inside html parts, then "part" for each whole part that is lit.
+        func lit() async throws -> [String] {
+            let found = try await web.call("""
+                const out = [];
+                for (const host of document.querySelectorAll('.oko-canvas *')) {
+                  if (!host.shadowRoot) continue;
+                  for (const e of host.shadowRoot.querySelectorAll('[data-oko-lit]')) out.push(e.id || e.localName);
+                }
+                for (const part of document.querySelectorAll('.oko-part.oko-lit')) out.push('part');
+                return out.sort();
+                """, [:])
+            return (found as? [String]) ?? []
+        }
+        /// How an element inside an html part is painted: "clear" for a paint that cannot be seen.
+        struct Paint: Equatable {
+            var outline: String
+            var background: String
+            var breathes: Bool
+        }
+        func paint(of id: String) async throws -> Paint {
+            let value = try await web.call("""
+                for (const host of document.querySelectorAll('.oko-canvas *')) {
+                  const e = host.shadowRoot?.getElementById(id);
+                  if (!e) continue;
+                  // The web view is not on screen here, so its transitions do not run on their own:
+                  // jump each to its end and read where the element comes to rest.
+                  const running = e.getAnimations();
+                  for (const a of running) if (a instanceof CSSTransition) a.finish();
+                  // A fully transparent colour is spelled differently after a fade: rgba(…, 0), oklab(… / 0).
+                  const seen = (c) => (/(,|\\/) 0\\)$/.test(c) ? 'clear' : c);
+                  const style = getComputedStyle(e);
+                  return {
+                    outline: style.outlineStyle === 'none' ? 'clear' : seen(style.outlineColor),
+                    background: seen(style.backgroundColor),
+                    breathes: running.some((a) => a.animationName === 'oko-breathe'),
+                  };
+                }
+                return null;
+                """, ["id": id])
+            let found = try XCTUnwrap(value as? [String: Any], "No element \(id)")
+            return Paint(
+                outline: found["outline"] as? String ?? "",
+                background: found["background"] as? String ?? "",
+                breathes: found["breathes"] as? Bool ?? false
+            )
+        }
+        func pause(_ ms: Int = 250) async throws { try await Task.sleep(for: .milliseconds(ms)) }
+        let clear = "clear"
+
+        // Sentence 0 brings a line of text and a chart; sentence 1 a second line.
+        let first = [
+            #"canvas(id: "bill", title: "Electricity bill")"#,
+            "html(on: \"bill\", id: \"why\", text: \"\"\"<p id=\"a\">Summer did most of it.</p>\"\"\")",
+            "chart(on: \"bill\", id: \"trend\", kind: \"line\", rows: \"\"\"\nJan,1850\nApr,2100\nAug,2480\n\"\"\")"
+        ]
+        for (index, statement) in first.enumerated() {
+            let applied = try await web.apply(statement, index: index, beat: 0)
+            XCTAssertTrue(applied.issues.isEmpty, "\(applied.issues)")
+        }
+        try await pause()
+        let unspoken = try await lit()
+        XCTAssertEqual(unspoken, [], "Nothing is lit until a sentence is spoken")
+        let resting = try await paint(of: "a")
+        XCTAssertEqual(resting, Paint(outline: clear, background: clear, breathes: false))
+
+        try await web.setSpokenBeat(0)
+        try await pause(500)
+        let onFirst = try await lit()
+        XCTAssertEqual(onFirst, ["a", "part"], "The sentence lights its text and its whole chart")
+        let litPaint = try await paint(of: "a")
+        XCTAssertNotEqual(litPaint.outline, clear, "A lit element is outlined in the app's web view")
+        XCTAssertEqual(litPaint.background, clear, "Nothing is washed behind it")
+        XCTAssertTrue(litPaint.breathes, "The outline breathes while the sentence is spoken")
+
+        try await web.setSpokenBeat(1)
+        _ = try await web.apply("add(to: \"bill.why\", text: \"\"\"<p id=\"b\">It will ease by October.</p>\"\"\")", index: 3, beat: 1)
+        try await pause()
+        let onSecond = try await lit()
+        XCTAssertEqual(onSecond, ["b"], "The next sentence lights only what it brought")
+
+        try await web.setTheme("dark")
+        try await pause()
+        let afterRedraw = try await lit()
+        XCTAssertEqual(afterRedraw, ["b"], "A redraw keeps the light")
+        try await web.setTheme("light")
+
+        try await web.setSpokenBeat(nil)
+        try await pause(1000)
+        let afterSpeech = try await lit()
+        XCTAssertEqual(afterSpeech, [], "Nothing is lit once speech ends")
+        let faded = try await paint(of: "b")
+        XCTAssertEqual(faded, Paint(outline: clear, background: clear, breathes: false), "The light has faded out and is still")
+
+        // The next answer counts its sentences from 0 again and must not light the first answer's.
+        try await web.setSpokenBeat(0)
+        try await pause()
+        let nextAnswerStart = try await lit()
+        XCTAssertEqual(nextAnswerStart, [], "An earlier answer's sentence 0 stays at rest")
+        _ = try await web.apply("add(to: \"bill.why\", text: \"\"\"<p id=\"c\">Next month looks lower.</p>\"\"\")", index: 4, beat: 0)
+        try await pause()
+        let nextAnswer = try await lit()
+        XCTAssertEqual(nextAnswer, ["c"])
+        try await web.setSpokenBeat(nil)
+    }
+
     func testAutoFadeAndKeepTrueAndIdleTeardown() async throws {
         let clock = ManualClock()
         let surface = FakeSurface()
@@ -281,6 +512,95 @@ final class CanvasCoordinatorTests: XCTestCase {
         XCTAssertTrue(combined.contains("canvasStatementApplied"), "Expected canvasStatementApplied diagnostic record")
         XCTAssertTrue(combined.contains(#""action":"card""#), "Expected allowlisted action name")
         XCTAssertFalse(combined.contains(secret), "Diagnostic logs must never contain raw canvas statement text")
+    }
+
+    func testUserRequestReachesListenerAndRefusalIsRecordedWithoutItsContent() async throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("oko-canvas-request-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let store = DiagnosticStore(directory: dir)
+        let surface = FakeSurface()
+        let coordinator = CanvasCoordinator(
+            clock: ManualClock(),
+            diagnostics: store,
+            workWindowProvider: { nil },
+            surfaceFactory: { surface }
+        )
+        var received: [CanvasUserRequest] = []
+        coordinator.onCanvasUserRequest = { received.append($0) }
+        coordinator.applyCanvasStatement(ReleasedCanvasStatement(
+            index: 0, beat: 0, actionName: "canvas",
+            rawText: #"canvas(id: "c", title: "Steps")"#, canvasID: "c", keep: true
+        ))
+        try await Task.sleep(for: .milliseconds(40))
+
+        let ask = CanvasUserRequest.ask(canvasID: "c", text: "SECRET_QUESTION_112233")
+        let link = CanvasUserRequest.openLink(try XCTUnwrap(URL(string: "https://example.com/SECRET_PATH_445566")))
+        surface.onUserRequest?(ask)
+        surface.onUserRequest?(link)
+        XCTAssertEqual(received, [ask, link])
+
+        surface.onUserRequestRefused?(.linkScheme)
+        XCTAssertEqual(received.count, 2, "A refused request must not reach the listener")
+        await store.flush()
+
+        let enumerator = FileManager.default.enumerator(at: dir, includingPropertiesForKeys: nil)
+        var combined = ""
+        while let url = enumerator?.nextObject() as? URL {
+            if url.pathExtension == "jsonl" || url.pathExtension == "json",
+               let text = try? String(contentsOf: url, encoding: .utf8) {
+                combined += text + "\n"
+            }
+        }
+        XCTAssertTrue(combined.contains("canvasUserRequestRefused"), "Expected a record of the refusal")
+        XCTAssertFalse(combined.contains("SECRET_"), "Diagnostic logs must never contain a question or an address from a canvas")
+    }
+
+    func testLivePageRequestsAreCheckedAndLucideLoadsOnlyWhenAsked() async throws {
+        let repo = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let build = repo.appendingPathComponent("build/canvas-web", isDirectory: true)
+        guard FileManager.default.fileExists(atPath: build.appendingPathComponent("renderer.js").path),
+              FileManager.default.fileExists(atPath: build.appendingPathComponent("vendor/lucide.min.js").path) else {
+            throw XCTSkip("build/canvas-web is not built with vendor/lucide.min.js")
+        }
+        let web = try await CanvasWebView.make(repository: repo, build: build, lockdown: .full)
+        defer { web.close() }
+        var requests: [CanvasUserRequest] = []
+        var refusals: [CanvasUserRequest.Refusal] = []
+        web.onUserRequest = { requests.append($0) }
+        web.onUserRequestRefused = { refusals.append($0) }
+        try await web.load()
+
+        let before = try await web.call("return typeof globalThis.lucide", [:]) as? String
+        XCTAssertEqual(before, "undefined", "Lucide must not be injected before the page asks for it")
+
+        _ = try await web.call("""
+            const post = (message) => webkit.messageHandlers.oko.postMessage(message);
+            post({ type: 'ask', canvasId: 'c1', text: '  What comes next?  ' });
+            post({ type: 'ask', canvasId: 'c1', text: '   ' });
+            post({ type: 'openLink', url: 'https://example.com/a?b=1' });
+            post({ type: 'openLink', url: 'javascript:alert(1)' });
+            post({ type: 'openLink', url: 'file:///etc/passwd' });
+            post({ type: 'library', name: 'lucide' });
+            """, [:])
+        let deadline = Date().addingTimeInterval(5)
+        while !web.libraryInjections.contains(where: { $0.name == "lucide" }), Date() < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+
+        XCTAssertEqual(requests, [
+            .ask(canvasID: "c1", text: "What comes next?"),
+            .openLink(try XCTUnwrap(URL(string: "https://example.com/a?b=1"))),
+        ])
+        XCTAssertEqual(refusals, [.askEmpty, .linkScheme, .linkScheme])
+        XCTAssertEqual(web.refusedUserRequests, refusals)
+        XCTAssertEqual(web.libraryInjections.map(\.name), ["lucide"])
+        let after = try await web.call("return typeof globalThis.lucide", [:]) as? String
+        XCTAssertEqual(after, "object")
     }
 
     func testColumnTopLeftPlacementBesideWorkWindow() {
@@ -680,5 +1000,60 @@ final class CanvasCoordinatorTests: XCTestCase {
         if let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff), let png = rep.representation(using: .png, properties: [:]) {
             try png.write(to: outDir.appendingPathComponent("overlap-blur-and-live-resize.png"))
         }
+    }
+
+    func testTitleBarControlsHitZonesAndResizeExclusion() {
+        let rect = CGRect(x: 100, y: 80, width: 420, height: 300)
+        // Minimize button's left side (maxX - 67, previously inside the 56px drag zone) must hit .minimize, not resize.
+        XCTAssertEqual(CanvasPanel.titleBarControl(for: CGPoint(x: rect.maxX - 67, y: rect.minY + 17), in: rect), .minimize)
+        XCTAssertEqual(CanvasPanel.resizeEdges(for: CGPoint(x: rect.maxX - 67, y: rect.minY + 2), in: rect), [])
+        // Close button's top-right edge (previously trapped by the 4px resize gap) must hit .close, not resize.
+        XCTAssertEqual(CanvasPanel.titleBarControl(for: CGPoint(x: rect.maxX - 2, y: rect.minY + 1), in: rect), .close)
+        XCTAssertEqual(CanvasPanel.resizeEdges(for: CGPoint(x: rect.maxX - 2, y: rect.minY + 1), in: rect), [])
+        // Collapsed pill still exposes both minimize (expand) and close hit zones.
+        let pill = CGRect(x: 100, y: 80, width: 180, height: 36)
+        XCTAssertEqual(CanvasPanel.titleBarControl(for: CGPoint(x: pill.maxX - 55, y: pill.minY + 18), in: pill), .minimize)
+        XCTAssertEqual(CanvasPanel.titleBarControl(for: CGPoint(x: pill.maxX - 18, y: pill.minY + 18), in: pill), .close)
+        // Left of controls zone is drag area, not a control.
+        XCTAssertNil(CanvasPanel.titleBarControl(for: CGPoint(x: rect.maxX - 85, y: rect.minY + 17), in: rect))
+    }
+
+    func testLiveNativeCanvasHoverMirroringCloseBridgeAndNoTopHairline() async throws {
+        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let build = repo.appendingPathComponent("build/canvas-web", isDirectory: true)
+        guard FileManager.default.fileExists(atPath: build.appendingPathComponent("renderer.js").path) else {
+            throw XCTSkip("build/canvas-web/renderer.js not built")
+        }
+        let spec = try JSONSerialization.jsonObject(with: Data(contentsOf: repo.appendingPathComponent("Design/present/canvas/spec.json")))
+        let web = try await CanvasWebView.make(repository: repo, build: build, lockdown: .full)
+        defer { web.close() }
+        var dismissed: [String] = []
+        web.onCanvasDismissed = { dismissed.append($0) }
+        try await web.load()
+        _ = try await web.start(spec: spec, format: "html", theme: "light", style: .glass, maxHeight: 752, viewportWidth: 1280, viewportHeight: 800, columnX: 834, settle: "measure")
+        _ = try await web.apply(#"canvas(id: "c1", title: "Test", keep: true)"#, index: 0, beat: 0)
+        _ = try await web.apply(#"card(on: "c1", text: "Hello")"#, index: 1, beat: 0)
+        try await Task.sleep(for: .milliseconds(150))
+
+        // Top gradient hairline (::before) must be removed.
+        let beforeContent = try await web.call(#"return getComputedStyle(document.querySelector('section[data-id="c1"]'), '::before').content"#, [:]) as? String ?? ""
+        XCTAssertEqual(beforeContent, "none", "Top gradient hairline ::before must be removed")
+
+        // Native hover mirroring toggles .is-hovered on the canvas and targeted control button.
+        web.setHover(canvasID: "c1", control: "close")
+        try await Task.sleep(for: .milliseconds(80))
+        let closeHovered = try await web.call(#"return document.querySelector('section[data-id="c1"]').classList.contains('is-hovered') && document.querySelector('section[data-id="c1"] .oko-close').classList.contains('is-hovered')"#, [:]) as? Bool ?? false
+        XCTAssertTrue(closeHovered, "setHover must highlight both canvas and close button")
+
+        web.setHover(canvasID: nil, control: nil)
+        try await Task.sleep(for: .milliseconds(80))
+        let cleared = try await web.call(#"return !document.querySelector('section[data-id="c1"]').classList.contains('is-hovered') && !document.querySelector('section[data-id="c1"] .oko-close').classList.contains('is-hovered')"#, [:]) as? Bool ?? false
+        XCTAssertTrue(cleared, "Clearing hover must remove .is-hovered classes")
+
+        // Native close bridge dismisses the canvas cleanly.
+        web.closeCanvas(id: "c1")
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(dismissed, ["c1"])
+        XCTAssertEqual(web.latestLayout?.canvases.count, 0)
     }
 }

@@ -1,0 +1,17 @@
+{
+  "id": "02",
+  "title": "Visualize me",
+  "say": "Visualize me.",
+  "source": "logged 30 Nov 2026",
+  "follows": "01",
+  "tests": [
+    "a follow-up that changes the form",
+    "ask button"
+  ],
+  "good_answer": "The same options redrawn as a picture or layout, not as the same tiles again. The earlier canvas is reused or replaced, not stacked.",
+  "watch_for": [
+    "the same text cards again",
+    "a second canvas left beside the first"
+  ],
+  "how_often": null
+}

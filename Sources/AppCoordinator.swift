@@ -914,6 +914,9 @@ final class AppCoordinator: NSObject, ObservableObject {
             self.rebuildNotchMessages()
             self.refreshOverlay()
         }
+        stage.onCanvasUserRequest = { [weak self] request in
+            self?.handleCanvasUserRequest(request)
+        }
         stage.onSoundCue = { [weak self] cue in
             _ = self?.shortcutSounds.play(cue)
         }
@@ -1598,6 +1601,32 @@ final class AppCoordinator: NSObject, ObservableObject {
                      attachments: submission.attachments, preview: preview, skills: submission.skills,
                      additionalScenes: submission.additionalScenes, additionalPreviews: additionalPreviews, origin: .composer, controlPolicy: nextControlPolicy) {
                 panelPresentation.setFocus(.submission(id))
+        }
+    }
+
+    /// Acts on a control a person pressed on a canvas.
+    ///
+    ///   .ask       ──► agent.submit, origin .composer   starts a turn, or redirects the one running
+    ///   .openLink  ──► the default browser
+    private func handleCanvasUserRequest(_ request: CanvasUserRequest) {
+        guard permitRegularInteraction() else { return }
+        switch request {
+        case .ask(_, let text): submitCanvasAsk(text)
+        case .openLink(let url): NSWorkspace.shared.open(url)
+        }
+    }
+
+    /// Submits a question asked from a canvas as a message typed into the chat is submitted, leaving
+    /// the composer's draft alone. One thing differs: the model wrote this text into the canvas, so
+    /// it does not vouch for web addresses the way a person's own words do, and canvases gain no
+    /// remote media from it.
+    private func submitCanvasAsk(_ text: String) {
+        let trace = InteractionTraceStore.shared.begin(
+            conversationID: conversationTraceID, provider: "oko", trigger: .typedQuestion)
+        activeTrace = trace
+        refreshOverlay()
+        if let id = agent.submit(text, trace: trace, origin: .composer, controlPolicy: nextControlPolicy) {
+            panelPresentation.setFocus(.submission(id))
         }
     }
 

@@ -1,0 +1,26 @@
+{
+  "id": "21",
+  "title": "A market today",
+  "say": "Show me the chart of the Nifty.",
+  "source": "founder 1 Dec 2026",
+  "given": [
+    "Made-up data, handed over in place of a web search. Nifty 50, previous close: 24,480.",
+    "Today, every half hour from 9:15 to 15:15, then the 15:30 close: 24,455, 24,410, 24,380, 24,395, 24,340, 24,290, 24,310, 24,265, 24,230, 24,250, 24,205, 24,180, 24,195, 24,186."
+  ],
+  "tests": [
+    "a chart",
+    "one number with its change",
+    "colour and an arrow that say up or down",
+    "the answer is what the eye lands on first"
+  ],
+  "good_answer": "The eye lands on the day's change before anything else: down 1.2% (294 points), in red with a down arrow, next to the last value of 24,186. The line of the day sits under it. The first line says the market is down, and the change is lit when it is spoken.",
+  "watch_for": [
+    "a chart with no figure for today's change",
+    "the change shown in plain text, with no colour or arrow",
+    "the change only spoken, not shown",
+    "the line drawn bigger or higher than the change",
+    "a change worked out wrong, or measured from the open and not the previous close",
+    "invented values"
+  ],
+  "how_often": null
+}

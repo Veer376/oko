@@ -1,0 +1,18 @@
+{
+  "id": "22",
+  "title": "How to play a game, with every role",
+  "say": "Show me how to play badminton with every role.",
+  "source": "logged 2 Dec 2026",
+  "tests": [
+    "a drawing of the thing itself",
+    "parts labelled on the drawing",
+    "a reveal button or ask buttons"
+  ],
+  "good_answer": "One drawing of the court with the players on it, each role shown where it stands and labelled there. The sentences change the same drawing. What only some will want (scoring, a second view) is behind a button.",
+  "watch_for": [
+    "cards of rules in place of the drawing",
+    "a court with nobody on it",
+    "several searches before anything is drawn"
+  ],
+  "how_often": null
+}

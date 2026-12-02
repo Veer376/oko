@@ -1,0 +1,17 @@
+{
+  "id": "09",
+  "title": "Give them icons",
+  "say": "Give them icons as well.",
+  "source": "logged 30 Nov 2026",
+  "follows": "08",
+  "tests": [
+    "a follow-up that changes one thing",
+    "icons"
+  ],
+  "good_answer": "The same chart, with an icon beside each labelled point or group. Nothing else is redrawn.",
+  "watch_for": [
+    "the whole canvas rebuilt",
+    "icons that do not exist shown as broken images"
+  ],
+  "how_often": null
+}

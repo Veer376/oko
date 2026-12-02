@@ -1,0 +1,37 @@
+Four hops, two seconds.
+
+say("When you tap your card, the shop's terminal sends the payment to the shop's bank.")
+canvas(id: "pay", title: "A card payment", w: 520, accent: "green", keep: true)
+diagram(on: "pay", id: "flow", text: """
+flowchart LR
+  T[Terminal] -->|amount, card| A[Shop's bank]
+""")
+html(on: "pay", id: "log", text: """
+<steps id="hops"><step title="Terminal to the shop's bank" when="0.1 s">The amount and a token for your card</step></steps>
+""")
+say("That bank passes it to the card network, which finds your bank.")
+add(to: "pay.flow", text: """
+  A --> N[Card network]
+  N --> I[Your bank]
+""")
+add(to: "pay.log:#hops", text: """
+<step title="Network to your bank" when="0.6 s">Routed by the first digits of the card</step>
+""")
+say("Your bank checks the balance and its fraud rules, then says yes or no.")
+add(to: "pay.flow", text: """
+  I -.->|approved| T
+  class I focus
+""")
+add(to: "pay.log:#hops", text: """
+<step title="Your bank decides" when="1.4 s">Balance, limits and a fraud score</step>
+""")
+html(on: "pay", id: "sum", text: """
+<div class="row"><stat label="Round trip" value="2 s"></stat><stat label="Hops" value="4"></stat></div>
+""")
+say("The money itself moves a day or two later, in one batch.")
+add(to: "pay.log:#hops", text: """
+<step title="Settlement" when="1 to 2 days">The banks settle the whole day's payments together</step>
+""")
+html(on: "pay", id: "note", text: """
+<note>The approval is a promise. The transfer comes later.</note>
+""")

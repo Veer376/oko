@@ -23,10 +23,20 @@
 //   add(to: "sun.pic:#moon", text: "<circle …/><style>#earth{opacity:.4}</style>")
 //     circle ─► inside #moon      style ─► top level of the part
 //   clear(at: "sun.pic:#moon")    the circle goes; #earth stays dimmed
+//
+// Component tags (<card>, <stat>, <steps>, <note>, <icon>) are built by components.js. Two things in
+// a part can be pressed, and the part's owner hears of each through build()'s `onAction`:
+//   <button ask="Make it 5,000 a month">…</button>   ─► onAction({ kind: 'ask', text })
+//   <a href="https://…">…</a>                         ─► onAction({ kind: 'link', url })
+//   <button reveal="#maths">…</button>                ─► shows or hides #maths in the same part, then
+//                                                        onAction({ kind: 'resize' }): the part is taller
+//                                                        or shorter, so what is stacked under it must move
+// Any other button is removed, and a link that is not a plain web address becomes its text.
 
 export { HTML_PART_BASE } from './html-base.js';
 import { HTML_PART_BASE } from './html-base.js';
 import { arrive, leave, drawSvgElements, finishDrawing } from './motion.js';
+import { expandComponents, settleComponents, webAddress } from './components.js';
 
 /** SVG elements that may point at another element of the same part, by `href="#id"` only. */
 const SAME_PART_REFS = new Set(['use', 'textpath', 'lineargradient', 'radialgradient', 'pattern', 'mpath', 'feimage']);
@@ -35,16 +45,21 @@ const FRAGMENT = /^\s*#[\w:.-]+\s*$/;
 const SMIL = new Set(['animate', 'animatemotion', 'animatetransform', 'set', 'discard']);
 /** Attributes that load something or go somewhere, on any element. */
 const LOADS = new Set(['src', 'srcset', 'sizes', 'action', 'formaction', 'background', 'poster', 'data', 'ping', 'lowsrc', 'dynsrc', 'codebase', 'archive', 'usemap', 'ismap']);
-const ACTIVE = 'script, iframe, object, embed, link, meta, video, audio, form, input, button, textarea, select, base, foreignObject';
+const ACTIVE = 'script, iframe, object, embed, link, meta, video, audio, form, input, textarea, select, base, foreignObject';
+/** What can be pressed in a part. */
+const PRESSABLE = 'button[ask], button[reveal], a[data-href]';
 export const MEDIA_URL = /^oko-canvas:\/\/app\/media\/[a-f0-9]{32}$/;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /**
  * Model HTML as nodes, with anything active or external removed: scripts, embeds, forms, images,
- * links, handlers, and every reference outside the part (url(), image-set(), @import, src, href).
+ * handlers, and every reference outside the part (url(), image-set(), @import, src, href).
  * What stays inside the part is kept: `<use href="#shape">`, `fill="url(#grad)"`, `clip-path="url(#under)"`.
+ * A link keeps its address as `data-href` and loses `href`, so the web view never follows it.
  *
- *   <a href="https://x">Go</a>                              → Go
+ *   <a href="https://x">Go</a>                              → <a data-href="https://x/" role="link">Go</a>
+ *   <a href="javascript:…">Go</a>, <a href="/path">Go</a>     → Go
+ *   <button onclick="…">Go</button>                          → removed
  *   <use href="#shape"/>, <use href="https://x/a.svg#b"/>     → kept, href dropped
  *   fill="url(https://x/p.svg#g)", fill="u\72l(…)"            → attribute dropped
  *   style="background:image-set('https://x' 1x);color:red"   → style="color: red;"
@@ -73,7 +88,17 @@ export function sanitizeFragment(html, { svgContext = false } = {}) {
     root = t.content;
   }
   root.querySelectorAll(ACTIVE).forEach((n) => n.remove());
-  root.querySelectorAll('a').forEach((a) => a.replaceWith(...a.childNodes));
+  root.querySelectorAll('button').forEach((b) => {
+    if (b.hasAttribute('ask') || b.hasAttribute('reveal')) b.setAttribute('type', 'button');
+    else b.remove();
+  });
+  root.querySelectorAll('a').forEach((a) => {
+    const url = webAddress(a.getAttribute('href'));
+    if (!url) { a.replaceWith(...a.childNodes); return; }
+    a.dataset.href = url;
+    a.setAttribute('role', 'link');
+    a.setAttribute('tabindex', '0');
+  });
   root.querySelectorAll('*').forEach((n) => {
     const tag = n.localName.toLowerCase();
     const animates = (n.getAttribute('attributeName') || '').toLowerCase();
@@ -100,7 +125,9 @@ export function sanitizeFragment(html, { svgContext = false } = {}) {
     if (tag === 'img' && !n.hasAttribute('src')) { n.remove(); return; }
     if (tag === 'image' && !n.hasAttribute('href') && !n.hasAttribute('xlink:href')) { n.remove(); return; }
   });
+  root.querySelectorAll('a').forEach((a) => { if (webAddress(a.dataset.href) !== a.dataset.href) a.replaceWith(...a.childNodes); });
   root.querySelectorAll('style').forEach((st) => { st.textContent = safeSheet(st.textContent); });
+  expandComponents(root);
   return root;
 }
 
@@ -316,7 +343,8 @@ function removeElement(shadow, id, animate, onSettle) {
 /** Marks newly added elements in `seen`; draws new SVG shapes in order and plays arrive() on new HTML elements. */
 function animateNewElements(shadow, seen, animate) {
   const fresh = [...shadow.querySelectorAll('*')].filter((e) => e.tagName !== 'STYLE' && !seen.has(e));
-  const outermost = fresh.filter((e) => !e.parentElement || seen.has(e.parentElement));
+  // An icon drawn after its holder arrived (the library loads once) is not a new part of the picture.
+  const outermost = fresh.filter((e) => (!e.parentElement || seen.has(e.parentElement)) && !e.parentElement?.hasAttribute('data-icon'));
   fresh.forEach((e) => seen.add(e));
   if (!animate || !outermost.length) return;
   const htmlRoots = [];
@@ -325,7 +353,7 @@ function animateNewElements(shadow, seen, animate) {
     if (el instanceof SVGElement) svgRoots.push(el);
     else {
       htmlRoots.push(el);
-      for (const nestedSvg of el.querySelectorAll('svg')) svgRoots.push(nestedSvg);
+      for (const nestedSvg of el.querySelectorAll('svg')) if (!nestedSvg.parentElement.hasAttribute('data-icon')) svgRoots.push(nestedSvg);
     }
   }
   htmlRoots.forEach((e, i) => arrive(e, i));
@@ -341,7 +369,7 @@ function injectGlowGradients(shadow) {
     ['100%', 'var(--oko-signature-downloadCool)'],
   ];
   for (const svgEl of shadow.querySelectorAll('svg')) {
-    if (svgEl.querySelector('#glow')) continue;
+    if (svgEl.parentElement?.hasAttribute('data-icon') || svgEl.querySelector('#glow')) continue;
     let defs = svgEl.querySelector(':scope > defs');
     if (!defs) {
       defs = document.createElementNS(SVG_NS, 'defs');
@@ -363,6 +391,27 @@ function injectGlowGradients(shadow) {
   }
 }
 
+const BEAT_ATTR = 'data-oko-beat';
+
+/** Takes the sentence number off every element, so no later sentence can light it. */
+export function forgetBeats(shadow) {
+  for (const e of shadow.querySelectorAll(`[${BEAT_ATTR}]`)) e.removeAttribute(BEAT_ATTR);
+}
+
+/**
+ * Marks the elements the beat `lit` brought as lit, and no others. `lit` null lights nothing.
+ * An element that was lit keeps `data-oko-unlit`, which lets the light linger a moment and fade
+ * instead of snapping off; an element never lit carries neither, so its own motion is untouched.
+ */
+export function lightElements(shadow, lit) {
+  for (const e of shadow.querySelectorAll(`[${BEAT_ATTR}]`)) {
+    const on = lit !== null && Number(e.getAttribute(BEAT_ATTR)) === lit;
+    if (!on && e.hasAttribute('data-oko-lit')) e.setAttribute('data-oko-unlit', '');
+    if (on) e.removeAttribute('data-oko-unlit');
+    e.toggleAttribute('data-oko-lit', on);
+  }
+}
+
 export class HtmlParts {
   constructor() {
     this.cache = new Map();
@@ -373,12 +422,13 @@ export class HtmlParts {
    * without re-attaching an already-connected node (so CSS animations never restart).
    * Returns { node, missing }: missing lists chunks whose `into` or `remove` target wasn't shown.
    */
-  build(key, chunks, container, onSettle, { animate = false } = {}) {
+  build(key, chunks, container, onSettle, { animate = false, onAction } = {}) {
     const kept = this.cache.get(key);
     const extends_ = kept && kept.chunks.length <= chunks.length && kept.chunks.every((c, i) => sameChunk(c, chunks[i]));
     if (extends_) {
       if (kept.node.parentElement !== container) container.append(kept.node);
       kept.onSettle = onSettle;
+      kept.onAction = onAction;
       if (chunks.length > kept.chunks.length) {
         if (animate) finishDrawing(kept.shadow);
         void kept.node.offsetHeight; // settle the current style first, so the new rules transition from it
@@ -393,6 +443,7 @@ export class HtmlParts {
             : append(kept.shadow, chunk, kept.chunks.length + i, animate, kept.seen);
           if (!ok) kept.missing.push(chunk);
         });
+        settleComponents(kept.shadow);
         injectGlowGradients(kept.shadow);
         animateNewElements(kept.shadow, kept.seen, animate);
         kept.chunks = [...chunks];
@@ -411,26 +462,71 @@ export class HtmlParts {
     baseEl.textContent = wrapLayer('base', HTML_PART_BASE);
     shadow.append(layersEl, baseEl);
     const seen = new WeakSet();
-    const entry = { node, shadow, layersEl, maxChunkIndex, chunks: [...chunks], missing: [], onSettle, seen };
+    const entry = { node, shadow, layersEl, maxChunkIndex, chunks: [...chunks], missing: [], onSettle, onAction, seen };
     let settleRaf = 0;
     const scheduleSettle = () => {
       if (settleRaf) return;
       settleRaf = requestAnimationFrame(() => { settleRaf = 0; entry.onSettle?.(); });
     };
     shadow.addEventListener('transitionend', scheduleSettle);
-    shadow.addEventListener('load', scheduleSettle, true);
-    shadow.addEventListener('error', scheduleSettle, true);
+    // A picture that loads, or fails to, changes its part's height after the part was stacked.
+    const resized = () => { entry.onAction?.({ kind: 'resize' }); scheduleSettle(); };
+    shadow.addEventListener('load', resized, true);
+    shadow.addEventListener('error', (event) => { showAltFor(event.target); resized(); }, true);
+    shadow.addEventListener('click', (e) => press(e, entry));
+    shadow.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches?.('a[data-href]')) press(e, entry); });
     chunks.forEach((chunk, i) => {
       const ok = chunk.remove
         ? removeElement(shadow, chunk.remove, animate && i === chunks.length - 1, () => entry.onSettle?.())
         : append(shadow, chunk, i, animate && i === chunks.length - 1, seen);
       if (!ok) entry.missing.push(chunk);
     });
+    settleComponents(shadow);
     injectGlowGradients(shadow);
     animateNewElements(shadow, seen, animate);
     if ([...shadow.querySelectorAll('img')].some((img) => img.complete)) scheduleSettle();
     this.cache.set(key, entry);
     return { node, missing: entry.missing };
+  }
+}
+
+/** A picture that could not load gives way to its description, so no broken frame is left on the canvas. */
+function showAltFor(node) {
+  if (node?.localName !== 'img' || !node.isConnected) return;
+  const words = (node.getAttribute('alt') || '').trim();
+  if (!words) { node.remove(); return; }
+  const stand = document.createElement('span');
+  stand.className = 'small muted';
+  stand.textContent = words;
+  node.replaceWith(stand);
+}
+
+/**
+ * A press on a button or link of a part. Only the user's own press counts: an event made by code is ignored.
+ * An ask button rests for a moment after a press, so a double click asks once.
+ */
+function press(event, entry) {
+  if (!event.isTrusted) return;
+  const hit = event.target.closest?.(PRESSABLE);
+  if (!hit || !entry.shadow.contains(hit)) return;
+  event.preventDefault();
+  if (hit.hasAttribute('reveal')) {
+    const target = entry.shadow.getElementById(hit.getAttribute('reveal').replace(/^#/, ''));
+    if (!target) return;
+    target.hidden = !target.hidden;
+    hit.setAttribute('aria-expanded', String(!target.hidden));
+    if (!target.hidden) arrive(target, 0);
+    entry.onAction?.({ kind: 'resize' });
+    entry.onSettle?.();
+  } else if (hit.hasAttribute('ask')) {
+    const text = (hit.getAttribute('ask') || hit.textContent).trim();
+    if (!text || hit.disabled) return;
+    hit.disabled = true;
+    setTimeout(() => { hit.disabled = false; }, 3000);
+    entry.onAction?.({ kind: 'ask', text });
+  } else {
+    const url = webAddress(hit.dataset.href);
+    if (url) entry.onAction?.({ kind: 'link', url });
   }
 }
 
@@ -440,10 +536,16 @@ export class HtmlParts {
  * plain wrapper left empty; the rest goes inside `into` (an element id) or at the end of the part.
  * Its `<style>`s go to the top level of the part, whatever `into` says.
  */
-function append(shadow, { text, into }, chunkIndex, animate = false, seen = new WeakSet()) {
+function append(shadow, { text, into, beat }, chunkIndex, animate = false, seen = new WeakSet()) {
   const target = into ? shadow.getElementById(into) : null;
   const svgContext = !!target && target.namespaceURI === SVG_NS;
   const frag = sanitizeFragment(text, { svgContext });
+  // What this piece brings is what its sentence lights: its top-level elements, and any element
+  // further in that replaces one already shown. Rules alone bring nothing to light.
+  if (Number.isInteger(beat)) {
+    for (const e of frag.children) if (e.localName !== 'style') e.setAttribute(BEAT_ATTR, beat);
+    for (const e of frag.querySelectorAll('[id]')) if (shadow.getElementById(e.id)) e.setAttribute(BEAT_ATTR, beat);
+  }
   const layerName = `c${chunkIndex}`;
   // Rules are lifted out of the fragment, so clearing or replacing the element they arrived in keeps
   // them in force. They are rebuilt as HTML <style> elements: one parsed inside an <svg> is an SVG one.

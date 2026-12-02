@@ -4,7 +4,8 @@
 //   stage.reset()
 //   stage.apply(raw, { index, beat, fresh })   one statement, checked against spec.json
 //   stage.lift(markdown, { index, fresh })     a code block, table or equation from the answer's prose
-//   stage.render({ beat })                     lays out canvases and parts, then draws marks
+//   stage.render({ beat, lit })                lays out canvases and parts, draws marks, then lights
+//                                              what the sentence being spoken (`lit`) brought
 //
 //   render ──► build each canvas: parts in order; a part without x/y stacks below everything so far
 //          ──► place canvases in a column beside the focused window
@@ -16,7 +17,7 @@
 import { baseFormat, check, parseName, parsePartialStatement, parseStatement, safeStreamingHtmlPrefix, validate } from './spec.js';
 import { renderMarkdown, escapeHtml } from './markdown.js';
 import { diagramSvg } from './diagram.js';
-import { HtmlParts, MEDIA_URL, sanitizeHtml } from './html.js';
+import { HtmlParts, MEDIA_URL, sanitizeHtml, forgetBeats, lightElements } from './html.js';
 import { arrive, animateChart, animateDiagramEdges, finishDrawing } from './motion.js';
 import { handLoop, roundRect } from '../ideas/hand.js';
 import { PEN_DEFAULTS, INK } from '../ideas/pen.js';
@@ -54,8 +55,13 @@ const svg = (tag, attrs = {}, parent) => {
   return n;
 };
 const classList = (classes = []) => classes.map((c) => `is-${c}`);
+let areaCount = 0; // ids for each chart's area gradient
 const pathD = (pts, close = false) => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('') + (close ? 'Z' : '');
 const center = (r) => [r.x + r.w / 2, r.y + r.h / 2];
+/** Whether two rects come within `pad` of each other. */
+const overlaps = (a, b, pad = 0) => a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
+const VALUE_CHAR = 6.4;   // width of one character of a chart's value label (10.5 px, tabular figures)
 const fromScreen = ([x, y]) => [(x / 1000) * SCREEN.w, (y / 1000) * SCREEN.h];
 
 /** Where a line from a rect's centre towards `toward` leaves the rect, plus a gap. */
@@ -97,11 +103,47 @@ function niceTicks(min, max, count = 4) {
 }
 const fmt = (v) => (Math.abs(v) >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 1 }) : `${+v.toFixed(2)}`);
 
+/**
+ * How a chart writes a number with its unit:
+ *   unit "₹"       → ₹28,000    a currency sign goes in front
+ *   unit "%", "h"  → 14%, 9h    one or two characters follow the number
+ *   unit "points"  → 24,400     a word is written once, above the axis, not on every number
+ */
+const CURRENCY = /^[$€£¥₹₩₽₺₪₫฿]$/u;
+function unitWriter(unit) {
+  const u = String(unit ?? '').trim();
+  if (CURRENCY.test(u)) return { write: (v) => `${v < 0 ? '−' : ''}${u}${fmt(Math.abs(v))}`, caption: '' };
+  if (u.length <= 2) return { write: (v) => `${fmt(v)}${u}`, caption: '' };
+  return { write: fmt, caption: u };
+}
+
+/** A row label in at most two lines of `room` characters, broken at a space; what still won't fit ends in "…". */
+function wrapLabel(label, room) {
+  if (label.length <= room) return [label];
+  const cut = (s) => (s.length <= room ? s : `${s.slice(0, Math.max(1, room - 1))}…`);
+  const words = label.split(/\s+/);
+  let first = words.shift();
+  while (words.length && `${first} ${words[0]}`.length <= room) first += ` ${words.shift()}`;
+  const rest = words.join(' ').replace(/^[·|,–-]\s*/, '');
+  first = first.replace(/\s*[·|,–-]$/, '');
+  return rest ? [cut(first), cut(rest)] : [cut(first)];
+}
+
 const sanitize = sanitizeHtml;
 const HTML_BASE = `:host{display:block;color:var(--oko-text);font:14px/1.45 var(--oko-font);
 --text:var(--oko-text);--secondary:var(--oko-secondary);--faint:var(--oko-faint);--line:var(--oko-line);
 --tint:var(--oko-tint);--success:var(--oko-success);--error:var(--oko-error);--warning:var(--oko-warning);--accent:var(--oko-accent)}
 *{box-sizing:border-box}`;
+
+/** The hues a canvas takes when the model names none: not red (it reads as wrong), not amber (weak on light). */
+const UNCHOSEN_ACCENTS = ['blue', 'teal', 'violet', 'green', 'orange', 'pink'];
+
+/** A canvas that names no accent gets one from its id, so two canvases rarely match and one never changes. */
+function accentFor(id) {
+  let sum = 0;
+  for (const ch of String(id)) sum = (sum * 31 + ch.codePointAt(0)) >>> 0;
+  return UNCHOSEN_ACCENTS[sum % UNCHOSEN_ACCENTS.length];
+}
 
 export class Stage {
   constructor(host, { spec, format = 'canvas' } = {}) {
@@ -113,6 +155,7 @@ export class Stage {
     this.canvasLayer = el('div', 'oko-canvases', this.root);
     this.ink = svg('svg', { class: 'oko-ink', viewBox: `0 0 ${SCREEN.w} ${SCREEN.h}` }, this.root);
     this.labels = el('div', 'oko-labels', this.root);
+    this.labelBoxes = [];
     this.screen = { src: null, window: { x: 0, y: 0, w: SCREEN.w, h: SCREEN.h } };
     this.luma = null;
     this.htmlParts = new HtmlParts(); // outlives reset(), so add() can animate an HTML part in place
@@ -200,7 +243,7 @@ export class Stage {
     let c = this.canvases.get(id);
     if (!c) {
       this.issue(meta, 'adjusted', `drew on "${id}" before canvas() opened it`, raw);
-      c = { id, title: '', w: 420, keep: false, accent: 'blue', parts: [], fresh: meta.fresh, index: meta.index };
+      c = { id, title: '', w: 420, keep: false, accent: accentFor(id), parts: [], fresh: meta.fresh, index: meta.index };
       this.canvases.set(id, c);
     }
     return c;
@@ -224,7 +267,7 @@ export class Stage {
       let text = String(args.text || '');
       const fences = (text.match(/```/g) || []).length;
       if (fences % 2 === 1) text += '\n```';
-      this.addPart(c, { ...item, kind: 'card', text, chunks: [{ text, index: item.index }] });
+      this.addPart(c, { ...item, kind: 'card', text, chunks: [{ text, index: item.index, beat: item.beat }] });
       return { applied: true, kind: 'card' };
     }
     // Partial html() cuts off flex/grid/SVG containers mid-stream; wait for the complete call.
@@ -233,7 +276,7 @@ export class Stage {
       const lines = String(args.text || '').split('\n').filter((l) => l.trim());
       if (lines.length < 2) return { applied: false };
       const safe = lines.slice(0, -1).join('\n');
-      this.addPart(c, { ...item, kind: 'diagram', text: safe, chunks: [{ text: safe, index: item.index }] });
+      this.addPart(c, { ...item, kind: 'diagram', text: safe, chunks: [{ text: safe, index: item.index, beat: item.beat }] });
       return { applied: true, kind: 'diagram' };
     }
     return { applied: false };
@@ -278,8 +321,9 @@ export class Stage {
           ? { x: args.x ?? c?.modelPos?.x, y: args.y ?? c?.modelPos?.y }
           : undefined;
         const explicitW = parsed.action?.args?.some((a) => a.name === 'w') ?? false;
+        const namedAccent = parsed.action?.args?.some((a) => a.name === 'accent') ? args.accent : null;
         if (c) {
-          Object.assign(c, { title: args.title, keep: args.keep, accent: args.accent || 'blue' });
+          Object.assign(c, { title: args.title, keep: args.keep, accent: namedAccent || c.accent || accentFor(args.id) });
           if (explicitW) {
             c.w = args.w;
             c.userSize = null;
@@ -291,12 +335,12 @@ export class Stage {
             c.userPos = null;
           }
         } else {
-          this.canvases.set(args.id, { id: args.id, title: args.title, w: args.w, keep: args.keep, accent: args.accent || 'blue', modelPos, parts: [], fresh: item.fresh, index: item.index });
+          this.canvases.set(args.id, { id: args.id, title: args.title, w: args.w, keep: args.keep, accent: namedAccent || accentFor(args.id), modelPos, parts: [], fresh: item.fresh, index: item.index });
         }
         break;
       }
       case 'card': case 'chart': case 'circle': case 'diagram': case 'html': case 'image':
-        this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: name, text: args.text, chunks: [{ text: args.text, index: item.index }] });
+        this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: name, text: args.text, chunks: [{ text: args.text, index: item.index, beat: item.beat }] });
         break;
       case 'text':
         if (args.on) this.addPart(this.canvasFor(args.on, meta, raw), { ...item, kind: 'text', text: args.text });
@@ -323,7 +367,7 @@ export class Stage {
         // Inside an HTML part, "canvas.part:#id" appends inside that element.
         const into = part.kind === 'html' && n.inside?.startsWith('#') ? n.inside.slice(1) : undefined;
         if (n.inside && !into) this.issue(meta, 'adjusted', `add(): "${n.inside}" isn't an element id (#id) in an html part; added to the whole part`, raw);
-        part.chunks = [...part.chunks, { text: args.text, into, index: item.index }];
+        part.chunks = [...part.chunks, { text: args.text, into, index: item.index, beat: item.beat }];
         // A card gains a paragraph; a diagram gains Mermaid lines and is laid out again.
         part.text = part.kind === 'diagram' ? `${part.text}\n${args.text}` : `${part.text}\n\n${args.text}`;
         part.fresh = part.fresh || item.fresh;
@@ -359,6 +403,7 @@ export class Stage {
         c.parts[at] = {
           ...prev,
           ...part,
+          lightSpent: false, // redrawn by this answer, so its sentence can light it again
           args: mergedArgs,
           text: hasNewText ? part.text : prev.text,
           chunks: hasNewText ? part.chunks : prev.chunks,
@@ -431,8 +476,8 @@ export class Stage {
 
   // ── Render ────────────────────────────────────────────────────────────────
 
-  render({ beat, animate } = {}) {
-    this.lastRender = { beat, animate };
+  render({ beat, animate, lit } = {}) {
+    this.lastRender = { beat, animate, lit };
     this.layoutIssues = [];
     this.ink.replaceChildren();
     this.labels.replaceChildren();
@@ -475,6 +520,42 @@ export class Stage {
     this.leavingParts.clear();
     this.drawInk();
     this.drawActions();
+    this.light(lit);
+  }
+
+  /**
+   * Lights what the sentence being spoken brought, and returns everything else to rest. Nothing
+   * dims. `lit` is that sentence's beat, or nothing when no sentence is playing.
+   *
+   *   beat 0  say → canvas, stat      lit 0: the stat          lit 1: the two cards, not the stat
+   *   beat 1  say → card, card        lit nothing: all at rest
+   *
+   * A chart, diagram, card or image is lit as a whole by the beat that drew it. Inside an html
+   * part each element is lit by the beat that added or replaced it (html.js lightElements).
+   */
+  light(lit) {
+    const on = Number.isInteger(lit) ? lit : null;
+    for (const node of this.canvasLayer.querySelectorAll('.oko-part[data-beat]')) {
+      node.classList.toggle('oko-lit', on !== null && Number(node.dataset.beat) === on);
+    }
+    for (const entry of this.htmlParts.cache.values()) lightElements(entry.shadow, on);
+  }
+
+  /**
+   * The answer whose sentences were being lit is over. Sentence numbers start from 0 again with the
+   * next answer, so everything on screen forgets its number: a later sentence 2 lights only what
+   * that sentence brings, never what an earlier answer's sentence 2 brought.
+   */
+  endLighting() {
+    this.light(null);
+    for (const c of this.canvases.values()) {
+      for (const p of c.parts) {
+        p.lightSpent = true;
+        for (const chunk of p.chunks ?? []) delete chunk.beat;
+      }
+    }
+    for (const node of this.canvasLayer.querySelectorAll('.oko-part[data-beat]')) delete node.dataset.beat;
+    for (const entry of this.htmlParts.cache.values()) forgetBeats(entry.shadow);
   }
 
   /** Plays .oko-leave on every shown canvas, waits for the animation to finish, then clears. */
@@ -552,6 +633,8 @@ export class Stage {
         if (!cached.programmaticScroll) {
           cached.userScrolledUp = (body.scrollHeight - body.scrollTop - body.clientHeight) > 28;
         }
+        // The title bar has no ground of its own, so what scrolls up to it fades out instead of being cut.
+        body.classList.toggle('is-scrolled', body.scrollTop > 1);
         this.drawInk();
       }, { passive: true });
       this.canvasNodes.set(c.id, cached);
@@ -563,7 +646,7 @@ export class Stage {
     if (titleEl.textContent !== wantTitle) titleEl.textContent = wantTitle;
     section.classList.toggle('is-collapsed', !!c.collapsed);
     const minGlyph = c.collapsed ? '+' : '–';
-    const minTitle = c.collapsed ? 'Uncollapse' : 'Collapse';
+    const minTitle = c.collapsed ? 'Expand' : 'Collapse';
     const wantControls = `<span class="oko-minimize" title="${minTitle}" role="button">${minGlyph}</span><span class="oko-close" title="Close" role="button">×</span>`;
     if (controlsEl.innerHTML !== wantControls) {
       controlsEl.innerHTML = wantControls;
@@ -594,6 +677,7 @@ export class Stage {
       const partKey = `${p.kind}:${p.args.id ?? `#${p.index}`}`;
       seenParts.add(partKey);
       const node = this.buildPart(c, p, cached, partKey);
+      if (node && p.kind !== 'html' && !p.lightSpent) node.dataset.beat = p.beat ?? 0;
       builtParts.push({ p, partKey, node, drawing: false });
       if (!isHidden && !c.userSize && p.kind === 'diagram' && p.args.w === undefined) {
         const vb = node.querySelector('svg')?.viewBox?.baseVal;
@@ -660,6 +744,44 @@ export class Stage {
     return ys.length ? Math.max(...ys) + 6 : 0;
   }
 
+  /**
+   * A button or link pressed inside a part. Whoever shows the stage sets where they go:
+   *   onAsk(canvasId, text)    an ask button: the question goes to Oko as if the user had typed it
+   *   onOpenLink(url)          a link, only after the user has seen its whole address and agreed
+   * A reveal button changes its part's height, so the canvas is stacked again.
+   */
+  partAction(canvasId, action) {
+    if (action.kind === 'ask') this.onAsk?.(canvasId, action.text);
+    else if (action.kind === 'link') this.confirmLink(canvasId, action.url);
+    else if (action.kind === 'resize') this.restackSoon(this.canvases.get(canvasId));
+  }
+
+  /** Asks on the canvas itself before a link opens, with the address in full and its site in bold. */
+  confirmLink(canvasId, url) {
+    const section = this.canvasNodes.get(canvasId)?.section;
+    if (!section) return;
+    section.querySelector('.oko-confirm')?.remove();
+    const { protocol, host } = new URL(url);
+    const lead = `${protocol}//`;
+    const box = el('div', 'oko-confirm', section);
+    box.setAttribute('role', 'alertdialog');
+    el('div', 'oko-confirm-ask', box).textContent = 'Open this link in your browser?';
+    const address = el('div', 'oko-confirm-url', box);
+    address.append(lead);
+    el('b', '', address).textContent = host;
+    address.append(url.slice(lead.length + host.length));
+    const actions = el('div', 'oko-confirm-actions', box);
+    const cancel = el('button', 'oko-confirm-cancel', actions);
+    cancel.textContent = 'Cancel';
+    const open = el('button', 'oko-confirm-open', actions);
+    open.textContent = 'Open';
+    const close = () => box.remove();
+    cancel.onclick = (e) => { e.stopPropagation(); close(); };
+    open.onclick = (e) => { e.stopPropagation(); if (!e.isTrusted) return; close(); this.onOpenLink?.(url); };
+    box.onkeydown = (e) => { if (e.key === 'Escape') close(); };
+    cancel.focus({ preventScroll: true });
+  }
+
   buildPart(c, p, cached, partKey) {
     const a = p.args;
     const prev = cached.parts.get(partKey);
@@ -668,7 +790,7 @@ export class Stage {
       return this.renderImagePart(c, p, cached, partKey, prev, animatePart);
     }
     if (p.kind === 'html') {
-      const built = this.htmlParts.build(`${c.id}.${a.id ?? `#${p.index}`}`, p.chunks, c.content, () => this.settleSoon(), { animate: animatePart });
+      const built = this.htmlParts.build(`${c.id}.${a.id ?? `#${p.index}`}`, p.chunks, c.content, () => this.settleSoon(), { animate: animatePart, onAction: (action) => this.partAction(c.id, action) });
       const node = built.node;
       if (prev && prev.node !== node && prev.node.isConnected) prev.node.remove();
       for (const m of built.missing) {
@@ -769,10 +891,14 @@ export class Stage {
     return node;
   }
 
-  scheduleImageRemeasure(c) {
-    if (!c || this._imgRemeasureRaf) return;
-    this._imgRemeasureRaf = requestAnimationFrame(() => {
-      this._imgRemeasureRaf = 0;
+  /**
+   * Lays a canvas's parts out again on the next frame, after one changed height on its own: an image
+   * that finished loading, or an element the user opened or closed with a reveal button.
+   */
+  restackSoon(c) {
+    if (!c || this._restackRaf) return;
+    this._restackRaf = requestAnimationFrame(() => {
+      this._restackRaf = 0;
       if (!this.canvases.has(c.id)) return;
       this.buildCanvas(c);
       this.placeCanvases();
@@ -845,7 +971,7 @@ export class Stage {
       fallbackEl.textContent = altText;
       fallbackEl.hidden = false;
       this.onMediaError?.(c.id, a.id);
-      this.scheduleImageRemeasure(c);
+      this.restackSoon(c);
     };
 
     if (prev && prev.node.isConnected && prev.kind === 'image') {
@@ -864,7 +990,7 @@ export class Stage {
             fallbackEl.hidden = true;
             imgEl.src = rawSrc;
             figure.dataset.state = 'loaded';
-            this.scheduleImageRemeasure(c);
+            this.restackSoon(c);
           };
           probe.onerror = () => {
             if (prev.loadSeq !== seq || !figure.isConnected) return;
@@ -915,7 +1041,7 @@ export class Stage {
       if (entry.loadSeq !== seq || !figure.isConnected) return;
       fallbackEl.hidden = true;
       figure.dataset.state = 'loaded';
-      this.scheduleImageRemeasure(c);
+      this.restackSoon(c);
     });
     imgEl.addEventListener('error', () => {
       if (entry.loadSeq !== seq || !figure.isConnected) return;
@@ -926,7 +1052,7 @@ export class Stage {
       if (imgEl.naturalWidth > 0) {
         fallbackEl.hidden = true;
         figure.dataset.state = 'loaded';
-        this.scheduleImageRemeasure(c);
+        this.restackSoon(c);
       } else {
         setErrorState(figure, fallbackEl);
       }
@@ -1112,26 +1238,38 @@ export class Stage {
       return { label: r[0], values: series.map((_, k) => num(r[k + 1])) };
     });
     const all = rows.flatMap((r) => r.values).filter((v) => Number.isFinite(v));
-    const s = svg('svg', { width, height, class: 'oko-chart-svg' }, node);
-    p.geometry = { rows: new Map(), plot: null, y: () => 0 };
+    const s = svg('svg', { width, height, class: 'oko-chart-svg', 'data-series': series.length }, node);
+    p.geometry = { rows: new Map(), plot: null, y: () => 0, labels: [], points: [] };
+    // Every text the chart writes is noted with its box, so a mark's label can keep off it.
+    const write = (parent, attrs, text, charWidth = 6.4) => {
+      svg('text', attrs, parent).textContent = text;
+      const w = text.length * charWidth, anchor = attrs['text-anchor'];
+      p.geometry.labels.push({ x: attrs.x - (anchor === 'middle' ? w / 2 : anchor === 'end' ? w : 0), y: attrs.y - 10, w, h: 13 });
+    };
     if (!rows.length || !all.length) { svg('text', { x: 8, y: 20, class: 'oko-chart-empty' }, s).textContent = 'No data'; return; }
 
-    const unit = a.unit ? (a.unit.length <= 2 ? a.unit : ` ${a.unit}`) : '';
+    const unit = unitWriter(a.unit);
     let lo = Math.min(...all), hi = Math.max(...all);
     if (a.kind === 'bar') { lo = Math.min(0, lo); hi = Math.max(0, hi); } else { const pad = (hi - lo || Math.abs(hi) || 1) * 0.08; lo -= pad; hi += pad; }
     const ticks = niceTicks(lo, hi, 4);
     lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
-    const tickWidth = Math.max(...ticks.map((t) => `${fmt(t)}${unit}`.length)) * 6.4 + 10;
-    const top = a.title ? 28 : 12;
+    const tickWidth = Math.max(...ticks.map((t) => unit.write(t).length), unit.caption.length) * 6.4 + 10;
+    const top = (a.title ? 28 : 12) + (unit.caption ? 14 : 0);
     const legendCols = series.length > 1 ? Math.min(series.length, Math.max(1, Math.floor((width - tickWidth - 8) / 68))) : 1;
     const legendRows = series.length > 1 ? Math.ceil(series.length / legendCols) : 0;
     const legend = legendRows * 16;
-    const plot = { x: tickWidth, y: top + legend, w: width - tickWidth - 8, h: height - top - legend - 24 };
+    // Labels under the rows: bars name things, so a long name wraps to two lines; a line's labels
+    // are a scale, so every nth one is written, as many as fit.
+    const band = (width - tickWidth - 8) / rows.length;
+    const labels = rows.map((r) => (a.kind === 'bar' ? wrapLabel(r.label, Math.max(2, Math.floor((band - 4) / 6.2))) : [r.label]));
+    const every = a.kind === 'bar' ? 1 : Math.max(1, Math.ceil((Math.max(...rows.map((r) => r.label.length)) * 6.2 + 12) / band));
+    const labelLines = Math.max(...labels.map((l) => l.length));
+    const plot = { x: tickWidth, y: top + legend, w: width - tickWidth - 8, h: height - top - legend - 24 - (labelLines - 1) * 13 };
     const Y = (v) => plot.y + plot.h - ((v - lo) / (hi - lo)) * plot.h;
     p.geometry.plot = plot;
     p.geometry.y = Y;
 
-    if (a.title) svg('text', { x: 0, y: 15, class: 'oko-chart-title' }, s).textContent = a.title;
+    if (a.title) write(s, { x: 0, y: 15, class: 'oko-chart-title' }, a.title, 7.2);
     const legendStep = series.length > 1 ? Math.min(96, plot.w / legendCols) : 96;
     series.forEach((name, k) => {
       if (series.length < 2) return;
@@ -1145,11 +1283,14 @@ export class Stage {
     for (const t of ticks) {
       const y = Y(t);
       svg('line', { x1: plot.x, x2: plot.x + plot.w, y1: y, y2: y, class: t === 0 && a.kind === 'bar' ? 'oko-chart-base' : 'oko-chart-grid' }, s);
-      svg('text', { x: plot.x - 6, y: y + 4, 'text-anchor': 'end', class: 'oko-chart-tick' }, s).textContent = `${fmt(t)}${unit}`;
+      write(s, { x: plot.x - 6, y: y + 4, 'text-anchor': 'end', class: 'oko-chart-tick' }, unit.write(t));
     }
-    const band = plot.w / rows.length;
-    const every = Math.max(1, Math.ceil(36 / band));
-    const showValues = series.length === 1 && rows.length <= 12;
+    if (unit.caption) svg('text', { x: plot.x - 6, y: plot.y - 10, 'text-anchor': 'end', class: 'oko-chart-tick' }, s).textContent = unit.caption;
+    // Values are written on the marks of a single short series. Bars stand a band apart, so a
+    // value wider than the band would be printed on its neighbour's: then the axis carries the scale.
+    const widestValue = Math.max(...all.map((v) => unit.write(v).length)) * VALUE_CHAR;
+    const showValues = series.length === 1 && rows.length <= 12 && (a.kind !== 'bar' || widestValue + 2 <= band);
+    const valueLabel = (g, text, x, baseline) => write(g, { x, y: baseline, 'text-anchor': 'middle', class: 'oko-chart-value' }, text, VALUE_CHAR);
     const points = series.map(() => []);
     rows.forEach((r, i) => {
       const g = svg('g', { 'data-row': r.label }, s);
@@ -1162,29 +1303,73 @@ export class Stage {
           const y0 = Y(Math.max(0, v)), y1 = Y(Math.min(0, v));
           const x = bx + (band - inner) / 2 + k * bw;
           svg('rect', { x, y: y0, width: Math.max(1, bw - (series.length > 1 ? 2 : 0)), height: Math.max(1, y1 - y0), rx: 3, class: `oko-series-${k}` }, g);
-          if (showValues) svg('text', { x: x + bw / 2, y: y0 - 5, 'text-anchor': 'middle', class: 'oko-chart-value' }, g).textContent = `${fmt(v)}${unit}`;
+          if (showValues) valueLabel(g, unit.write(v), x + bw / 2, y0 - 5);
         });
         // The row is its bars plus their value and label, so a ring encloses all three.
         const top = Math.min(...r.values.filter(Number.isFinite).map((v) => Y(Math.max(0, v)))) - (showValues ? 15 : 2);
-        rect = { x: bx + (band - inner) / 2, y: top, w: inner, h: plot.y + plot.h + 20 - top };
+        rect = { x: bx + (band - inner) / 2, y: top, w: inner, h: plot.y + plot.h + 20 + (labels[i].length - 1) * 13 - top };
       } else {
         r.values.forEach((v, k) => { if (Number.isFinite(v)) points[k].push([bx + band / 2, Y(v), i]); });
         const ys = r.values.filter(Number.isFinite).map(Y);
         rect = { x: bx + band / 2 - 8, y: Math.min(...ys) - 8, w: 16, h: Math.max(...ys) - Math.min(...ys) + 16 };
       }
-      if (i % every === 0) svg('text', { x: bx + band / 2, y: plot.y + plot.h + 16, 'text-anchor': 'middle', class: 'oko-chart-label' }, g).textContent = r.label;
+      if (i % every === 0) {
+        const text = svg('text', { y: plot.y + plot.h + 16, 'text-anchor': 'middle', class: 'oko-chart-label' }, g);
+        labels[i].forEach((line, n) => { svg('tspan', { x: bx + band / 2, dy: n ? 13 : 0 }, text).textContent = line; });
+        const w = Math.max(...labels[i].map((line) => line.length)) * 6.2;
+        p.geometry.labels.push({ x: bx + band / 2 - w / 2, y: plot.y + plot.h + 6, w, h: labels[i].length * 13 });
+      }
       p.geometry.rows.set(r.label.toLowerCase(), { rect, band: { x: bx, y: plot.y, w: band, h: plot.h } });
     });
     if (a.kind === 'line') {
       points.forEach((pts, k) => {
+        // One line alone gets a soft area down to the baseline.
+        if (series.length === 1 && pts.length > 1) {
+          const id = `oko-area-${++areaCount}`;
+          const grad = svg('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, svg('defs', {}, s));
+          svg('stop', { offset: 0, class: 'oko-area-top' }, grad);
+          svg('stop', { offset: 1, class: 'oko-area-bottom' }, grad);
+          const base = plot.y + plot.h;
+          const outline = [...pts.map((q) => [q[0], q[1]]), [pts[pts.length - 1][0], base], [pts[0][0], base]];
+          svg('path', { d: pathD(outline, true), class: 'oko-chart-area', fill: `url(#${id})` }, s);
+        }
         svg('path', { d: pathD(pts.map((q) => [q[0], q[1]])), class: `oko-chart-line oko-stroke-${k}` }, s);
         // A line labels its ends and extremes only; a value on every point crowds the curve.
+        // Each label takes the side the curve leaves free (above a peak, below a dip), keeps
+        // inside the plot's width, and is left out when it would touch one already written.
+        // The extremes are written first, so an end beside one gives way:
+        //
+        //   Jan 1,800 · Feb 1,750 (the low) · Mar 1,900
+        //
+        //        ₹1,800
+        //          ●╲      ╱●        Feb's label goes below its dip,
+        //            ●────           clear of Jan's above
+        //          ₹1,750
         const ys = pts.map((q) => q[1]);
-        const labelled = new Set([0, pts.length - 1, ys.indexOf(Math.min(...ys)), ys.indexOf(Math.max(...ys))]);
+        const wanted = showValues ? [...new Set([ys.indexOf(Math.min(...ys)), ys.indexOf(Math.max(...ys)), pts.length - 1, 0])] : [];
+        const written = new Map();
+        const taken = [];
+        for (const j of wanted) {
+          const q = pts[j];
+          const text = unit.write(rows[q[2]].values[k]);
+          const w = text.length * VALUE_CHAR;
+          const x = clamp(q[0], plot.x + w / 2 + 2, plot.x + plot.w + 8 - w / 2);
+          const beside = [pts[j - 1], pts[j + 1]].filter(Boolean);
+          const dip = beside.length > 0 && beside.every((n) => n[1] < q[1]);
+          const above = { x: x - w / 2, y: q[1] - 18, w, h: 12, baseline: q[1] - 8 };
+          const below = { x: x - w / 2, y: q[1] + 7, w, h: 12, baseline: q[1] + 17 };
+          const free = (b) => b.y + b.h <= plot.y + plot.h && !taken.some((o) => overlaps(b, o, 3));
+          const box = (dip ? [below, above] : [above, below]).find(free);
+          if (!box) continue;
+          taken.push(box);
+          written.set(j, { text, x, baseline: box.baseline });
+        }
         pts.forEach((q, j) => {
           const g = s.querySelector(`g[data-row="${CSS.escape(rows[q[2]].label)}"]`);
           svg('circle', { cx: q[0], cy: q[1], r: 3.2, class: `oko-series-${k}` }, g);
-          if (showValues && labelled.has(j)) svg('text', { x: q[0], y: q[1] - 8, 'text-anchor': 'middle', class: 'oko-chart-value' }, g).textContent = `${fmt(rows[q[2]].values[k])}${unit}`;
+          p.geometry.points.push({ x: q[0] - 4, y: q[1] - 4, w: 8, h: 8 });
+          const label = written.get(j);
+          if (label) valueLabel(g, label.text, label.x, label.baseline);
         });
       });
     }
@@ -1512,18 +1697,64 @@ export class Stage {
     svg('path', { d, class: 'oko-pen', pathLength: length }, g);
   }
 
-  pill(text, x, y, ink, opacity, { align = 'left', plain = false, index } = {}) {
+  /**
+   * A label at (x, y): its left edge, centre or right edge there, as `align` says. `spots` are
+   * other places it may go, tried in order when the first is taken or off the stage.
+   */
+  pill(text, x, y, ink, opacity, { align = 'left', plain = false, index, spots = [], avoid = [], anchor } = {}) {
     const n = el('div', plain ? 'oko-ink-text' : 'oko-pill', this.labels);
     n.textContent = text;
-    n.style.left = `${x}px`;
-    n.style.top = `${y}px`;
     n.style.opacity = opacity;
     n.style.setProperty('--ink', ink.ink);
     n.style.setProperty('--counter', ink.counter);
     n.style.setProperty('--glass', ink.glass);
-    n.style.transform = `translate(${align === 'center' ? '-50%' : align === 'right' ? '-100%' : '0'}, -50%)`;
+    // Unmeasurable while the stage is not laid out; a label is about this size.
+    const size = { w: n.offsetWidth || text.length * 7 + 18, h: n.offsetHeight || 22 };
+    const spot = this.labelSpot(size, [{ x, y, align }, ...spots], [...avoid, ...this.labelBoxes], anchor);
+    this.labelBoxes.push(spot);
+    n.style.left = `${spot.x}px`;
+    n.style.top = `${spot.y}px`;
     if (index !== undefined) n.dataset.index = index;
     return n;
+  }
+
+  /** The size of what the stage draws on; a label is kept inside it. */
+  stageSize() {
+    return SCREEN;
+  }
+
+  /**
+   * Where a label of `size` goes. Every spot is first pulled onto the stage; the label takes the
+   * one that covers least of `avoid`, the earlier spot when two cover the same, and never one
+   * that would cover `anchor`, the thing it names.
+   *
+   *   a dot by the right edge                  a dot on a chart point that shows its value
+   *
+   *   ● [Lowest read│        [Lowest reading] ●           ₹3,600                 ₹3,600
+   *                 │   →                                 ● [Peak]   →    [Peak]  ●
+   *            stage edge
+   */
+  labelSpot(size, spots, avoid, anchor) {
+    const stage = this.stageSize(), edge = 4;
+    const boxes = spots.map((s) => ({
+      x: clamp(s.x - (s.align === 'center' ? size.w / 2 : s.align === 'right' ? size.w : 0), edge, stage.w - edge - size.w),
+      y: clamp(s.y - size.h / 2, edge, stage.h - edge - size.h),
+      w: size.w, h: size.h,
+    }));
+    const shared = (b, o) => Math.max(0, Math.min(b.x + b.w, o.x + o.w) - Math.max(b.x, o.x) + 2) * Math.max(0, Math.min(b.y + b.h, o.y + o.h) - Math.max(b.y, o.y) + 2);
+    const cost = (b) => (anchor && overlaps(b, anchor) ? Infinity : avoid.reduce((sum, o) => sum + shared(b, o), 0));
+    return boxes.reduce((best, b) => (cost(b) < cost(best) ? b : best));
+  }
+
+  /**
+   * What the label of a mark on `part` keeps off, in stage coordinates: the numbers and points
+   * the canvas's charts have drawn, and every other part of the canvas.
+   */
+  labelObstacles(c, part) {
+    const drawn = c.parts.filter((p) => p.rect && p.geometry?.labels)
+      .flatMap((p) => [...p.geometry.labels, ...p.geometry.points].map((b) => ({ ...b, x: p.rect.x + b.x, y: p.rect.y + b.y })));
+    const others = part ? c.parts.filter((p) => p.rect && !p.drawing && p !== part).map((p) => p.rect) : [];
+    return [...drawn, ...others].map((b) => this.toStage(c, b));
   }
 
   /** A mark's target area in stage coordinates. */
@@ -1558,6 +1789,7 @@ export class Stage {
   drawInk() {
     for (const n of [...this.ink.querySelectorAll('.oko-ink-item')]) n.remove();
     for (const n of [...this.labels.querySelectorAll('[data-ink]')]) n.remove();
+    this.labelBoxes = [];   // labels placed in this pass; a later one keeps off them
     const pen = PEN_DEFAULTS;
 
     for (const d of this.inkDrawings || []) {
@@ -1578,7 +1810,17 @@ export class Stage {
         const g = this.inkGroup(persistent, ink);
         svg('circle', { cx: x, cy: y, r: 6.5, class: 'oko-pen-dot-halo' }, g);
         svg('circle', { cx: x, cy: y, r: 4, class: 'oko-pen-dot' }, g);
-        if (a.label) this.pill(a.label, x + 12, y, ink, g.style.opacity, { index: d.index }).dataset.ink = '1';
+        if (a.label) {
+          // Beside the dot: nearer first, then further out, then under or over it.
+          const spots = [
+            { x: x - 12, y, align: 'right' }, { x: x + 24, y, align: 'left' }, { x: x - 24, y, align: 'right' },
+            { x, y: y + 22, align: 'center' }, { x, y: y - 22, align: 'center' },
+          ];
+          const anchor = { x: x - 5, y: y - 5, w: 10, h: 10 };
+          const part = a.at ? this.resolveInCanvas(a.at)?.part : null;
+          const avoid = end.canvas ? this.labelObstacles(end.canvas, part).filter((b) => !overlaps(b, anchor)) : [];
+          this.pill(a.label, x + 12, y, ink, g.style.opacity, { index: d.index, spots, avoid, anchor }).dataset.ink = '1';
+        }
         continue;
       }
       // line or arrow across surfaces, or between canvases

@@ -133,6 +133,66 @@ final class StagePacerTests: XCTestCase {
         XCTAssertEqual(clears.count, 1, "clear() in beat 3 should trigger onClearMarks")
     }
 
+    func testSpokenBeatFollowsTheVoiceAndEndsWithIt() throws {
+        let clock = MockClock()
+        let pacer = StagePacer(clock: clock)
+        var spoken: [Int?] = []
+        pacer.onSpokenBeatChanged = { spoken.append($0) }
+        let answer = try parseActions("""
+            canvas(id: "c", title: "Before any sentence")
+            say("First sentence.")
+            card(on: "c", text: "One")
+            say("Second sentence.")
+            card(on: "c", text: "Two")
+            """)
+
+        // Spoken: each sentence is reported as the player starts it, and nil when speech ends.
+        pacer.beginTurn(speechActive: true)
+        for action in answer { pacer.receive(action) }
+        clock.advance(by: 0.1) // the silent beat that holds the canvas written before the first say()
+        XCTAssertEqual(spoken, [], "What comes before the first sentence is not spoken")
+        pacer.onBeatStarted(1, estimatedDuration: 1.0)
+        pacer.onBeatStarted(1, estimatedDuration: 1.0)
+        XCTAssertEqual(spoken, [1], "A sentence is reported once")
+        pacer.onBeatStarted(2, estimatedDuration: 1.0)
+        pacer.speechEnded()
+        pacer.speechEnded()
+        XCTAssertEqual(spoken, [1, 2, nil])
+
+        // Stopped mid-sentence: nothing is being spoken any more.
+        spoken = []
+        pacer.beginTurn(speechActive: true)
+        for action in answer { pacer.receive(action) }
+        pacer.onBeatStarted(1, estimatedDuration: 1.0)
+        pacer.stop()
+        XCTAssertEqual(spoken, [1, nil])
+
+        // Speech fails mid-answer: the rest is paced silently and lights nothing.
+        spoken = []
+        pacer.beginTurn(speechActive: true)
+        for action in answer { pacer.receive(action) }
+        pacer.onBeatStarted(1, estimatedDuration: 1.0)
+        pacer.fallbackToReadingClock()
+        clock.advance(by: 10)
+        XCTAssertEqual(spoken, [1, nil])
+
+        // A silent answer never reports a spoken sentence.
+        spoken = []
+        pacer.beginTurn(speechActive: false)
+        for action in answer { pacer.receive(action) }
+        clock.advance(by: 10)
+        pacer.speechEnded()
+        XCTAssertEqual(spoken, [])
+
+        // A new answer starts with nothing spoken, even if the last one never ended.
+        pacer.beginTurn(speechActive: true)
+        for action in answer { pacer.receive(action) }
+        pacer.onBeatStarted(1, estimatedDuration: 1.0)
+        spoken = []
+        pacer.beginTurn(speechActive: true)
+        XCTAssertEqual(spoken, [nil])
+    }
+
     func testSilentFallbackReadingClockAndReducedMotion() throws {
         let clock = MockClock()
         let pacer = StagePacer(clock: clock)

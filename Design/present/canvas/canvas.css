@@ -2,7 +2,7 @@
    follows the app's light and dark palettes; screen marks use the pen's ink (ideas/pen.js).
 
    A canvas comes in three styles, a user setting. The host sets data-canvas-style on .oko-stage:
-     (none) or glass   light glass over the user's work, with Oko's warm-to-cool light as one hairline
+     (none) or glass   light glass over the user's work
      paper             a flat sheet: hairlines and type, no glass
      glass-paper       a glass shell and title around a paper sheet for reading
    Each follows the appearance through light-dark(). The title bar stays 34 px in every style:
@@ -38,7 +38,6 @@
   --canvas-radius: 22px;
   --canvas-blur: blur(30px) saturate(1.8);
   --canvas-shadow: inset 0 1px 0 var(--canvas-rim), 0 26px 60px -26px rgb(0 0 0 / 0.38), 0 2px 6px rgb(0 0 0 / 0.08);
-  --canvas-light: linear-gradient(90deg, transparent, #5067FF 14%, #1598FF 34%, #00D9FF 54%, #51FFDC 74%, #BCFFF5 88%, transparent);
   --canvas-title-size: 13px;
   --canvas-eyes: block;
   --canvas-card-fill: var(--oko-tint);
@@ -50,7 +49,6 @@
   --canvas-label-bg: light-dark(rgb(250 249 246 / 0.9), rgb(30 30 32 / 0.9));
   --canvas-edge: light-dark(rgb(11 11 12 / 0.45), rgb(244 243 238 / 0.5));
   --canvas-edge-width: 1.25px;
-  --canvas-bar: light-dark(rgb(11 11 12 / 0.72), rgb(244 243 238 / 0.8));
   --canvas-bar-radius: 4px;
   --oko-surface: light-dark(#F7F6F2, #1C1C1E); /* opaque stand-in: label halos and tone mixes */
   --oko-tint: light-dark(rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.07));
@@ -99,7 +97,6 @@
   --canvas-label-bg: var(--oko-surface);
   --canvas-edge: light-dark(#6E6D68, #8F8E89);
   --canvas-edge-width: 1px;
-  --canvas-bar: var(--oko-text);
   --canvas-bar-radius: 1px;
 }
 .oko-stage[data-canvas-style="paper"] .oko-canvases {
@@ -108,7 +105,6 @@
   --canvas-radius: 12px;
   --canvas-blur: none;
   --canvas-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.24), 0 1px 3px rgb(0 0 0 / 0.06);
-  --canvas-light: none;
   --canvas-title-size: 15px;
   --canvas-eyes: none;
 }
@@ -135,7 +131,10 @@
   pointer-events: auto;
   --canvas-focus: var(--oko-blue);
   color: var(--oko-text);
-  background: var(--canvas-ground);
+  /* The accent is the canvas's colour: a soft wash from the top, over the style's ground. */
+  background:
+    radial-gradient(130% 62% at 50% 0%, color-mix(in srgb, var(--canvas-focus) 15%, transparent), transparent 74%),
+    var(--canvas-ground);
   -webkit-backdrop-filter: var(--canvas-blur);
   backdrop-filter: var(--canvas-blur);
   border: 1px solid var(--canvas-rim);
@@ -153,18 +152,6 @@
 :is(.oko-canvas, .oko-ink-item)[data-accent="red"] { --canvas-focus: var(--oko-red); }
 .oko-ink-item[data-accent] .oko-pen { stroke: var(--canvas-focus); }
 .oko-stage:is([data-canvas-style="paper"], [data-canvas-style="glass-paper"]) .oko-canvas { font-size: 14.5px; line-height: 1.5; }
-/* Oko's warm-to-cool light, used once: a hairline along the top edge. */
-.oko-canvas::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 22px;
-  right: 22px;
-  height: 1.5px;
-  border-radius: 1px;
-  background: var(--canvas-light);
-  opacity: 0.75;
-}
 .oko-bar {
   box-sizing: border-box;
   height: 34px;
@@ -183,8 +170,7 @@
   width: 16px;
   height: 10px;
   margin-right: -2px;
-  color: var(--oko-text);
-  opacity: 0.88;
+  color: var(--canvas-focus);
 }
 .oko-bar-eyes svg { display: block; width: 16px; height: 10px; overflow: visible; }
 .oko-bar-eyes .oko-eye {
@@ -207,10 +193,30 @@
 .oko-canvas-controls { display: flex; gap: 11px; color: var(--oko-faint); font-weight: 500; font-size: 13px; opacity: 0; transition: opacity 160ms ease; }
 .oko-canvas:hover .oko-canvas-controls, .oko-canvas:focus-within .oko-canvas-controls { opacity: 1; }
 .oko-body { position: relative; overflow-x: hidden; overflow-y: auto; background: var(--canvas-sheet); }
+.oko-body.is-scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16px); mask-image: linear-gradient(to bottom, transparent, #000 16px); }
+/* Before a link opens: the whole address, over the foot of the canvas it was pressed on. */
+.oko-confirm {
+  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 5;
+  box-sizing: border-box; max-height: calc(100% - 16px); overflow-y: auto;
+  padding: 10px 12px; border-radius: 12px;
+  background: var(--oko-surface); border: 1px solid var(--oko-border);
+  box-shadow: 0 6px 22px rgb(0 0 0 / 0.16);
+  font-size: 13px; animation: oko-arrive var(--canvas-enter) var(--canvas-ease) backwards;
+}
+.oko-confirm-ask { font-weight: 600; }
+.oko-confirm-url { margin: 3px 0 9px; font: 12px/1.4 var(--oko-font-mono); color: var(--oko-secondary); overflow-wrap: anywhere; }
+.oko-confirm-url b { color: var(--oko-text); font-weight: 600; }
+.oko-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.oko-confirm button {
+  font: inherit; font-weight: 550; padding: 4px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--oko-border); background: transparent; color: var(--oko-text);
+}
+.oko-confirm .oko-confirm-open { border-color: transparent; background: var(--canvas-focus); color: var(--oko-surface); }
+.oko-confirm button:focus-visible { outline: 2px solid var(--canvas-focus); outline-offset: 2px; }
 .oko-stage[data-canvas-style="glass-paper"] .oko-body { box-shadow: 0 -1px 0 var(--oko-border); }
 .oko-content { position: relative; }
 .oko-draw { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.oko-part { position: absolute; box-sizing: border-box; }
+.oko-part { position: absolute; box-sizing: border-box; outline: 2px solid transparent; outline-offset: 2px; border-radius: 10px; }
 .oko-part:not(.oko-enter):not(.oko-leave) {
   transition:
     left var(--canvas-move) var(--canvas-spring),
@@ -221,7 +227,8 @@
     background-color var(--canvas-tone) var(--canvas-ease),
     border-color var(--canvas-tone) var(--canvas-ease),
     color var(--canvas-tone) var(--canvas-ease),
-    box-shadow var(--canvas-tone) var(--canvas-ease);
+    box-shadow var(--canvas-tone) var(--canvas-ease),
+    outline-color var(--lit-fade, 0.4s) ease var(--lit-linger, 0.3s);
 }
 .oko-draw .oko-path, .oko-draw .oko-head, .oko-draw .oko-dot-fill {
   transition: stroke var(--canvas-tone) var(--canvas-ease), fill var(--canvas-tone) var(--canvas-ease), opacity var(--canvas-tone) var(--canvas-ease);
@@ -305,8 +312,21 @@
 .oko-card.is-danger, .oko-circle.is-danger { border-color: color-mix(in srgb, var(--oko-error) 60%, transparent); background: color-mix(in srgb, var(--oko-error) 8%, var(--oko-surface)); }
 .oko-card.is-outline.is-success, .oko-card.is-outline.is-warning, .oko-card.is-outline.is-danger { background: transparent; }
 .oko-part.is-dim, .oko-draw .is-dim { opacity: 0.35; }
+/* What the sentence being spoken brought: outlined in the canvas's colour, nothing filled behind
+   it. The outline breathes while the sentence plays, lingers 0.3 s, then fades over 0.4 s. */
+.oko-part.oko-lit {
+  outline-color: var(--canvas-focus);
+  --lit-fade: 0.2s;
+  --lit-linger: 0s;
+  animation: oko-part-breathe 1.3s ease-in-out infinite alternate;
+}
+@keyframes oko-part-breathe { to { outline-offset: var(--lit-swell, 4px); } }
+/* Under Reduce Motion the outline is still: the breath ends where it starts. */
+@media (prefers-reduced-motion: reduce) { .oko-part { --lit-swell: 2px; } }
+.oko-stage[data-motion="reduce"] .oko-part { --lit-swell: 2px; }
 .oko-text.is-focus, .oko-circle.is-focus .oko-circle-text { color: var(--canvas-focus); font-weight: 600; }
 .oko-card.is-focus, .oko-circle.is-focus { border-color: var(--canvas-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--canvas-focus) 18%, transparent); }
+.oko-card.is-focus { background: color-mix(in srgb, var(--canvas-focus) 13%, var(--canvas-card-fill)); }
 .oko-text.is-blue, .oko-circle.is-blue .oko-circle-text { color: var(--oko-blue); }
 .oko-text.is-orange, .oko-circle.is-orange .oko-circle-text { color: var(--oko-orange); }
 .oko-text.is-violet, .oko-circle.is-violet .oko-circle-text { color: var(--oko-violet); }
@@ -335,8 +355,8 @@
 .oko-chart-grid { stroke: var(--oko-line); }
 .oko-chart-base { stroke: var(--oko-border); }
 .oko-chart-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-/* Series: ink first, then the 8 hues in the validated kinds order (9 series max, no repeating). */
-.oko-series-0 { fill: var(--oko-text); }
+/* Series: the canvas's accent first, then the 8 hues in the validated kinds order (9 series max, no repeating). */
+.oko-series-0 { fill: var(--canvas-focus); }
 .oko-series-1 { fill: var(--oko-blue); }
 .oko-series-2 { fill: var(--oko-orange); }
 .oko-series-3 { fill: var(--oko-violet); }
@@ -345,7 +365,7 @@
 .oko-series-6 { fill: var(--oko-amber); }
 .oko-series-7 { fill: var(--oko-teal); }
 .oko-series-8 { fill: var(--oko-red); }
-.oko-stroke-0 { stroke: var(--oko-text); }
+.oko-stroke-0 { stroke: var(--canvas-focus); }
 .oko-stroke-1 { stroke: var(--oko-blue); }
 .oko-stroke-2 { stroke: var(--oko-orange); }
 .oko-stroke-3 { stroke: var(--oko-violet); }
@@ -354,8 +374,20 @@
 .oko-stroke-6 { stroke: var(--oko-amber); }
 .oko-stroke-7 { stroke: var(--oko-teal); }
 .oko-stroke-8 { stroke: var(--oko-red); }
-.oko-chart rect.oko-series-0 { fill: var(--canvas-bar); }
 .oko-chart g > rect:is(.oko-series-0, .oko-series-1, .oko-series-2, .oko-series-3, .oko-series-4, .oko-series-5, .oko-series-6, .oko-series-7, .oko-series-8) { rx: var(--canvas-bar-radius); } /* bars, not legend swatches */
+/* The area under a line that stands alone, in the canvas's accent. */
+.oko-chart-area { stroke: none; }
+.oko-area-top { stop-color: var(--canvas-focus); stop-opacity: 0.24; }
+.oko-area-bottom { stop-color: var(--canvas-focus); stop-opacity: 0; }
+/* The series that would have had the accent's hue takes ink, so the first series and it never match. */
+.oko-canvas[data-accent="blue"] .oko-series-1 { fill: var(--oko-text); } .oko-canvas[data-accent="blue"] .oko-stroke-1 { stroke: var(--oko-text); }
+.oko-canvas[data-accent="orange"] .oko-series-2 { fill: var(--oko-text); } .oko-canvas[data-accent="orange"] .oko-stroke-2 { stroke: var(--oko-text); }
+.oko-canvas[data-accent="violet"] .oko-series-3 { fill: var(--oko-text); } .oko-canvas[data-accent="violet"] .oko-stroke-3 { stroke: var(--oko-text); }
+.oko-canvas[data-accent="green"] .oko-series-4 { fill: var(--oko-text); } .oko-canvas[data-accent="green"] .oko-stroke-4 { stroke: var(--oko-text); }
+.oko-canvas[data-accent="pink"] .oko-series-5 { fill: var(--oko-text); } .oko-canvas[data-accent="pink"] .oko-stroke-5 { stroke: var(--oko-text); }
+.oko-canvas[data-accent="amber"] .oko-series-6 { fill: var(--oko-text); } .oko-canvas[data-accent="amber"] .oko-stroke-6 { stroke: var(--oko-text); }
+.oko-canvas[data-accent="teal"] .oko-series-7 { fill: var(--oko-text); } .oko-canvas[data-accent="teal"] .oko-stroke-7 { stroke: var(--oko-text); }
+.oko-canvas[data-accent="red"] .oko-series-8 { fill: var(--oko-text); } .oko-canvas[data-accent="red"] .oko-stroke-8 { stroke: var(--oko-text); }
 .oko-chart.is-success .oko-series-0 { fill: var(--oko-success); } .oko-chart.is-success .oko-stroke-0 { stroke: var(--oko-success); }
 .oko-chart.is-warning .oko-series-0 { fill: var(--oko-warning); } .oko-chart.is-warning .oko-stroke-0 { stroke: var(--oko-warning); }
 .oko-chart.is-danger .oko-series-0 { fill: var(--oko-error); } .oko-chart.is-danger .oko-stroke-0 { stroke: var(--oko-error); }
@@ -441,6 +473,8 @@
 .oko-canvas { transform-origin: 50% 0; }
 .oko-canvas.oko-enter { animation: oko-arrive-canvas var(--canvas-enter) var(--canvas-ease) var(--oko-delay, 0ms) backwards; }
 .oko-part.oko-enter { animation: oko-arrive var(--canvas-enter) var(--canvas-ease) var(--oko-delay, 0ms) backwards; }
+/* A part lit by the sentence that brought it arrives and breathes; naming both keeps the arrival from replacing the breath. */
+.oko-part.oko-lit.oko-enter { animation: oko-arrive var(--canvas-enter) var(--canvas-ease) var(--oko-delay, 0ms) backwards, oko-part-breathe 1.3s ease-in-out infinite alternate; }
 .oko-draw g.oko-enter { animation: oko-fade var(--canvas-enter) var(--canvas-ease) var(--oko-delay, 0ms) backwards; }
 .oko-draw g.oko-enter:not(.is-dashed, .is-dotted) .oko-path[pathLength="1"] { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: oko-draw var(--canvas-draw) var(--canvas-ease) var(--oko-delay, 0ms) forwards; }
 .oko-draw g.oko-enter:not(.is-dashed, .is-dotted):has(.oko-path[pathLength="1"]) .oko-head { animation: oko-fade calc(var(--canvas-draw) * 0.35) ease-out calc(var(--oko-delay, 0ms) + var(--canvas-draw) * 0.7) backwards; }
@@ -562,6 +596,8 @@
     filter: invert(1) hue-rotate(180deg);
   }
 }
+/* Read by an <img class="invert-dark"> inside an html part, which the stage cannot select. */
+.oko-stage[data-theme="dark"] { --canvas-invert: invert(1) hue-rotate(180deg); }
 .oko-stage[data-theme="dark"] .oko-image.invert-dark .oko-image__img {
   filter: invert(1) hue-rotate(180deg);
 }

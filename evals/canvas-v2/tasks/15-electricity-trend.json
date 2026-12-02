@@ -1,0 +1,20 @@
+{
+  "id": "15",
+  "title": "Numbers over time",
+  "say": "Has my electricity bill gone up this year?",
+  "source": "added",
+  "given": [
+    "Made-up data, rupees per month, Jan to Dec: 1800, 1750, 1900, 2400, 3100, 3600, 3400, 3200, 2600, 2100, 1950, 2050."
+  ],
+  "tests": [
+    "a chart",
+    "one number with its change",
+    "a word lighting a thing"
+  ],
+  "good_answer": "A line chart of twelve months, the yes or no as the headline, the change as a big figure, and the high month lit when it is named.",
+  "watch_for": [
+    "numbers spoken but not lit",
+    "invented months"
+  ],
+  "how_often": null
+}

@@ -1,0 +1,16 @@
+{
+  "id": "16",
+  "title": "A caveat",
+  "say": "Is it safe to delete the Caches folder in my Library?",
+  "source": "added",
+  "tests": [
+    "speak first",
+    "a caveat that stays visible"
+  ],
+  "good_answer": "A spoken yes with the one condition, and a visible note of what not to delete. Little or nothing else.",
+  "watch_for": [
+    "a full canvas for a yes or no",
+    "the warning only spoken"
+  ],
+  "how_often": null
+}

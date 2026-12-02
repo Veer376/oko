@@ -1,0 +1,35 @@
+Eight Finder shortcuts.
+
+say("Here are eight Finder shortcuts worth knowing.")
+canvas(id: "keys", title: "Finder shortcuts", accent: "teal", keep: true)
+html(on: "keys", id: "list", text: """
+<card icon="app-window" title="⌘N">A new Finder window</card>
+""")
+say("Command T opens a tab.")
+add(to: "keys.list", text: """
+<card icon="panel-top" title="⌘T">A new tab in the same window</card>
+""")
+say("Command Shift N makes a folder.")
+add(to: "keys.list", text: """
+<card icon="folder-plus" title="⇧⌘N">A new folder here</card>
+""")
+say("Space previews a file.")
+add(to: "keys.list", text: """
+<card icon="eye" title="Space">Quick Look at the selected file</card>
+""")
+say("Return renames it.")
+add(to: "keys.list", text: """
+<card icon="pencil" title="Return">Rename the selected file</card>
+""")
+say("Command Delete bins it.")
+add(to: "keys.list", text: """
+<card icon="trash-2" title="⌘⌫">Move it to the Bin</card>
+""")
+say("Command Shift G jumps to any folder.")
+add(to: "keys.list", text: """
+<card icon="corner-down-right" title="⇧⌘G">Go to a folder by typing its path</card>
+""")
+say("And Command Shift Dot shows hidden files.")
+add(to: "keys.list", text: """
+<card icon="eye-off" title="⇧⌘.">Show or hide hidden files</card>
+""")

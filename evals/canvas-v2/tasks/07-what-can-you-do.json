@@ -1,0 +1,16 @@
+{
+  "id": "07",
+  "title": "What can you do",
+  "say": "Tell him what you can do, all the things you can do.",
+  "source": "logged 30 Nov 2026",
+  "tests": [
+    "a set of similar things",
+    "ask buttons"
+  ],
+  "good_answer": "Three or four kinds of help, one tile each with a different icon, and a button on each that tries it (asks a follow-up).",
+  "watch_for": [
+    "quoted example requests as plain text where a button would do",
+    "a long list"
+  ],
+  "how_often": null
+}

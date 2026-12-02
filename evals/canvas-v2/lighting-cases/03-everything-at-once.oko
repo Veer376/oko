@@ -1,0 +1,24 @@
+Up 38 percent since January.
+
+say("Your electricity bill has climbed from 1,850 rupees in January to 2,560 in June.")
+canvas(id: "bill", title: "Electricity bill", accent: "amber")
+html(on: "bill", id: "now", text: """
+<div class="row"><stat label="June bill" value="₹2,560" change="+38% since January" class="danger"></stat><stat label="Units used" value="412 kWh" change="+31%" class="danger"></stat></div>
+""")
+chart(on: "bill", id: "months", kind: "bar", unit: "₹", rows: """
+Jan,1850
+Feb,1790
+Mar,1920
+Apr,2240
+May,2480
+Jun,2560
+""")
+html(on: "bill", id: "why", text: """
+<note>The air conditioner has run every day since April.</note>
+""")
+say("It was flat until March.")
+highlight(from: "bill.months:Jan", to: "bill.months:Mar")
+say("The jump came in April, when the air conditioner came on.")
+dot(at: "bill.months:Apr", label: "AC on")
+say("At this rate, July will cross 2,700 rupees.")
+line(on: "bill.months", y: 2700, label: "July, at this rate", class: "dashed")

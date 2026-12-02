@@ -1,0 +1,20 @@
+{
+  "id": "13",
+  "title": "An order",
+  "say": "How do I renew my passport?",
+  "source": "added",
+  "given": [
+    "Made-up outline: fill the online form, pay the fee, book an appointment, visit with originals, wait for delivery. Carry the old passport and proof of address."
+  ],
+  "tests": [
+    "an order",
+    "a caveat that stays visible",
+    "a link"
+  ],
+  "good_answer": "Four or five numbered steps, one per sentence, the current one lit. A note that stays visible about what to carry, and a link to the official site.",
+  "watch_for": [
+    "steps as one paragraph",
+    "the caveat only spoken, so it is gone once the voice moves on"
+  ],
+  "how_often": null
+}

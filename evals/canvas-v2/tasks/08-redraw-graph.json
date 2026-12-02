@@ -1,0 +1,21 @@
+{
+  "id": "08",
+  "title": "Redraw this graph",
+  "say": "Redraw this whole graph with clean visuals.",
+  "source": "logged 30 Nov 2026",
+  "screen": "desktop",
+  "given": [
+    "On screen: a scatter plot of 29 AI products, x = monthly price in dollars (0 to 200), y = weekly active users in millions (0 to 400)."
+  ],
+  "tests": [
+    "a scatter chart",
+    "given data only"
+  ],
+  "good_answer": "The same 29 points redrawn as a clean scatter plot with labelled axes, in one turn, without writing a file through the shell.",
+  "watch_for": [
+    "a bar or line chart, because scatter is not offered",
+    "a turn longer than about 20 seconds",
+    "invented points"
+  ],
+  "how_often": null
+}

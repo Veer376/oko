@@ -23,7 +23,7 @@ await fontsReady();
 const state = {
   runs: [], name: null, run: null, files: new Set(), key: {}, review: { answers: {}, compare: {} },
   mode: null, repeat: 1, task: null, filter: 'all', t: 0, playing: false,
-  fade: true, theme: 'light', zoom: 'canvases', cache: new Map(),
+  fade: true, light: true, theme: 'light', zoom: 'canvases', cache: new Map(),
   voice: null, speak: true, speaker: 0,
 };
 const voiceEl = new Audio();
@@ -127,7 +127,10 @@ async function showTask() {
     frame.className = 'frame';
     wrap.append(label, frame);
     host.append(wrap);
-    const stage = new Stage(frame, { spec, format });
+    // A run may label an arm with its own name (`app`, `html+skill`); its jobs say which spec format it is.
+    const specFormat = state.run.jobs.find((j) => j.format === format)?.baseFormat ?? format;
+    const stage = new Stage(frame, { spec, format: specFormat });
+    stage.onOpenLink = (url) => window.open(url, '_blank', 'noopener');
     stage.setTheme(state.theme);
     // A diagram draws a moment after the stage; refresh the labels and the issue list then.
     stage.onRedraw = () => {
@@ -185,8 +188,13 @@ function layoutStages() {
   lastDrawKey = '';
 }
 
+/** The beat of the sentence being spoken at t, when lighting is on; null between sentences. */
+function litAt(v, t) {
+  return state.light ? v.tl?.captionAt(t)?.beat ?? null : null;
+}
+
 function drawAt(t, { animate = false } = {}) {
-  const key = views.map((v) => (v.tl ? `${v.tl.items.filter((i) => i.t <= t).length}:${state.fade ? v.tl.beatAt(t) : '-'}` : 'x')).join('|');
+  const key = views.map((v) => (v.tl ? `${v.tl.items.filter((i) => i.t <= t).length}:${state.fade ? v.tl.beatAt(t) : '-'}:${litAt(v, t) ?? '-'}` : 'x')).join('|');
   if (key !== lastDrawKey) {
     lastDrawKey = key;
     for (const v of views) {
@@ -216,7 +224,7 @@ function drawAt(t, { animate = false } = {}) {
           v.stage.apply(item.raw, meta);
         }
       }
-      v.stage.render({ beat: state.fade ? v.tl.beatAt(t) : undefined });
+      v.stage.render({ beat: state.fade ? v.tl.beatAt(t) : undefined, lit: litAt(v, t) });
     }
     markStatements(t);
   }
@@ -538,6 +546,7 @@ $('#toEnd').onclick = () => seek(duration);
 $('#time').oninput = (e) => seek((Number(e.target.value) / 1000) * duration);
 $('#voice').onchange = (e) => { state.speak = e.target.checked; voiceAt = null; if (state.playing) speakAt(state.t); };
 $('#fade').onchange = (e) => { state.fade = e.target.checked; lastDrawKey = ''; drawAt(state.t); };
+$('#light').onchange = (e) => { state.light = e.target.checked; lastDrawKey = ''; drawAt(state.t); };
 $('#theme').onchange = (e) => { state.theme = e.target.value; for (const v of views) v.stage.setTheme(state.theme); lastDrawKey = ''; drawAt(state.t); };
 $('#help').onclick = () => $('#keys').showModal();
 addEventListener('resize', () => { if (views.length) { layoutStages(); drawAt(state.t); } });

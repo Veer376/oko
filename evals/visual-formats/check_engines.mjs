@@ -289,6 +289,8 @@ async function main() {
       if (!args.run) throw new Error('Pass --run <run-name> with --contact-sheets');
       const runDir = path.join(__dirname, 'runs', args.run);
       const manifest = JSON.parse(fs.readFileSync(path.join(runDir, 'run.json'), 'utf8'));
+      // A run's first format is the one sheeted: `html` in the format runs, `app` where the app's own prompt was sent.
+      const format = manifest.formats[0];
       const outDir = path.join(runDir, 'contact_sheets');
       const frameDir = path.join(outDir, 'frames');
       fs.mkdirSync(frameDir, { recursive: true });
@@ -298,7 +300,7 @@ async function main() {
       const page = await context.newPage();
 
       for (const taskId of manifest.tasks) {
-        const answerPath = path.join(runDir, 'answers', `${taskId}-html-1.json`);
+        const answerPath = path.join(runDir, 'answers', `${taskId}-${format}-1.json`);
         if (!fs.existsSync(answerPath)) continue;
         const answer = JSON.parse(fs.readFileSync(answerPath, 'utf8'));
         const taskMeta = manifest.taskMeta[taskId];
@@ -308,7 +310,7 @@ async function main() {
         page.on('pageerror', onErr);
 
         await page.goto('about:blank');
-        const url = `${baseUrl}/evals/visual-formats/viewer/#run=${encodeURIComponent(args.run)}&task=${encodeURIComponent(taskId)}&mode=html&repeat=1&zoom=canvases`;
+        const url = `${baseUrl}/evals/visual-formats/viewer/#run=${encodeURIComponent(args.run)}&task=${encodeURIComponent(taskId)}&mode=${encodeURIComponent(format)}&repeat=1&zoom=canvases`;
         await page.goto(url, { waitUntil: 'networkidle' });
         await page.waitForTimeout(900);
 

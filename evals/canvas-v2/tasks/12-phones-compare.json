@@ -1,0 +1,19 @@
+{
+  "id": "12",
+  "title": "Same properties across things",
+  "say": "Compare these two phones for camera, battery and price.",
+  "source": "added",
+  "given": [
+    "Made-up data. Phone A: 50 MP camera, 4,700 mAh, 79,900 rupees. Phone B: 48 MP camera, 5,000 mAh, 69,900 rupees."
+  ],
+  "tests": [
+    "a table",
+    "a recommended one"
+  ],
+  "good_answer": "A table of two phones against three properties, rows arriving as they are spoken, with the better cell in each row lit and one overall pick.",
+  "watch_for": [
+    "two cards of prose",
+    "the whole table appearing at once"
+  ],
+  "how_often": null
+}

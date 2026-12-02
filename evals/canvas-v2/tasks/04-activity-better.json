@@ -1,0 +1,20 @@
+{
+  "id": "04",
+  "title": "Explain this activity, visualize it better",
+  "say": "Can you explain me this activity and visualize it better?",
+  "source": "logged 30 Nov 2026",
+  "screen": "reading-page",
+  "given": [
+    "On screen: a mini field day for 50 people. Five teams of ten rotate through five stations, eight minutes each."
+  ],
+  "tests": [
+    "an order",
+    "one number that matters",
+    "a diagram"
+  ],
+  "good_answer": "A diagram or steps of how the activity runs, built one sentence at a time, with the key numbers as big figures (teams, stations, minutes).",
+  "watch_for": [
+    "timings left inside a sentence instead of shown as figures"
+  ],
+  "how_often": null
+}

@@ -230,6 +230,7 @@ final class StagePacer {
     private var activeBeat: Int?
     private var nextMarkID = 1
 
+    private var spokenBeat: Int?
     private var beatTexts: [Int: String] = [:]
     private var beatDurations: [Int: Double] = [:]
     private var startedBeats: Set<Int> = []
@@ -251,6 +252,14 @@ final class StagePacer {
     var onUpdateBeatOpacity: (@MainActor (Int, Double) -> Void)?
     /// The voice (or the reading clock) reached this beat. Canvases use it to dim their own marks.
     var onBeatReached: (@MainActor (Int) -> Void)?
+    /// The sentence being spoken aloud changed: its beat, or nil once no sentence is being spoken
+    /// (the answer's speech ended, was stopped, or fell back to the silent reading clock).
+    /// Canvases light what that sentence brought. A silent answer never reports one.
+    ///
+    ///     say → beat 0 starts   0
+    ///     say → beat 1 starts   1
+    ///     speech ends           nil
+    var onSpokenBeatChanged: (@MainActor (Int?) -> Void)?
     /// A mark the model wrote that neither the pen nor a canvas can place, by action name.
     var onMarkNotDrawn: (@MainActor (String) -> Void)?
     var onClearMarks: (@MainActor (Double) -> Void)?
@@ -268,6 +277,7 @@ final class StagePacer {
     func beginTurn(speechActive: Bool, reducedMotion: Bool = false) {
         cancelTimers()
         generation += 1
+        setSpokenBeat(nil)
         self.speechActive = speechActive
         self.reducedMotion = reducedMotion
         snapshotStale = false
@@ -379,6 +389,9 @@ final class StagePacer {
         guard startedBeats.insert(beat).inserted else { return }
         activeBeat = beat
         onBeatReached?(beat)
+        // Only a sentence the voice is saying counts; the silent beat that holds what came before
+        // the first say() leaves the spoken sentence as it is.
+        if speechActive, beatTexts[beat] != nil { setSpokenBeat(beat) }
         let duration = max(0.5, estimatedDuration)
         beatDurations[beat] = duration
 
@@ -421,6 +434,7 @@ final class StagePacer {
     /// Called when TTS fails or times out mid-turn: paces remaining unstarted beats on the reading clock.
     func fallbackToReadingClock() {
         speechActive = false
+        setSpokenBeat(nil)
         readingClockEndTime = 0
         let remaining = (0..<nextBeatIndex).filter { !startedBeats.contains($0) }
         for beat in remaining {
@@ -447,6 +461,18 @@ final class StagePacer {
         pendingCanvasStatements.removeAll()
         emitClear(.freeze)
         onInterruptCanvas?()
+        setSpokenBeat(nil)
+    }
+
+    /// The answer's speech finished playing: no sentence is being spoken any more.
+    func speechEnded() {
+        setSpokenBeat(nil)
+    }
+
+    private func setSpokenBeat(_ beat: Int?) {
+        guard spokenBeat != beat else { return }
+        spokenBeat = beat
+        onSpokenBeatChanged?(beat)
     }
 
     private func emitClear(_ reason: StageClearReason) {

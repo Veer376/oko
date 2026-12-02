@@ -13,7 +13,7 @@ final class AgentInstructionTests: XCTestCase {
         XCTAssertEqual(try AgentPrompts.skills, try AgentPrompts.render(skillDocument))
         XCTAssertEqual(try AgentPrompts.shared, try AgentPrompts.main + "\n\n" + AgentPrompts.skills)
         let workspace = URL(fileURLWithPath: "/tmp/Project with spaces")
-        let expectedActions = OkoActionKind.allCases.map(\.rawValue)
+        let expectedActions = OkoActionKind.allCases.filter { !OkoActionKind.retired.contains($0) }.map(\.rawValue)
         XCTAssertEqual(AgentPrompts.hostActions, expectedActions)
         let none = try AgentPrompts.instructions(workspace: workspace, hostActions: [])
         let listed = try AgentPrompts.instructions(workspace: workspace, hostActions: AgentPrompts.hostActions)

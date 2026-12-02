@@ -74,7 +74,7 @@ struct CanvasApplied: Decodable, Sendable {
 /// WKWebView. Swift sends statements and reads back where everything landed:
 ///
 ///   apply(statement) ── callAsyncJavaScript, "oko-canvas" world ──► okoCanvas.apply
-///   page ── postMessage("oko") ──► ready · layout · painted · blocked · library
+///   page ── postMessage("oko") ──► ready · layout · painted · blocked · library · ask · openLink
 ///
 /// The lockdown follows Design/present/canvas/README.md ("In native Oko"):
 ///   - the page's own JavaScript is off; the renderer and its libraries run as user scripts in
@@ -83,7 +83,8 @@ struct CanvasApplied: Decodable, Sendable {
 ///   - the page's content security policy, sent as a header and repeated in the page, allows only those
 ///   - a non-persistent data store with a dead-port proxy blocks non-custom-scheme connections;
 ///     the page can't navigate, open windows or go full screen
-/// Mermaid (2.5 MB) is injected the first time a diagram asks for it unless `eager` names it.
+/// Mermaid (2.5 MB) and Lucide are each injected the first time the page asks for them, unless
+/// `eager` names them.
 @MainActor
 final class CanvasWebView: NSObject {
     struct Lockdown: Sendable {
@@ -123,6 +124,9 @@ final class CanvasWebView: NSObject {
     /// Navigations and window opens the page attempted; all are refused after the first load.
     private(set) var refusedNavigations: [String] = []
     private(set) var blocked: [(uri: String, directive: String)] = []
+    /// Asks and link opens the page sent that were not acted on, by reason only: the question or
+    /// address itself is not kept.
+    private(set) var refusedUserRequests: [CanvasUserRequest.Refusal] = []
     private(set) var mediaErrors: [(canvasId: String, id: String?)] = []
     private(set) var latestLayout: CanvasLayout?
     private(set) var paintedAt: [Int: CFTimeInterval] = [:]
@@ -133,6 +137,8 @@ final class CanvasWebView: NSObject {
     var onWebContentTerminated: (() -> Void)?
     var onCanvasDismissed: ((String) -> Void)?
     var onUserInteraction: ((String) -> Void)?
+    var onUserRequest: ((CanvasUserRequest) -> Void)?
+    var onUserRequestRefused: ((CanvasUserRequest.Refusal) -> Void)?
 
     private var libraries: [String: String] = [:]
     private var loaded = false
@@ -187,6 +193,7 @@ final class CanvasWebView: NSObject {
             "marked": try read("vendor/marked.umd.js"),
             "katex": try read("vendor/katex.min.js"),
             "mermaid": try read("vendor/mermaid.min.js"),
+            "lucide": try read("vendor/lucide.min.js"),
         ]
 
         let configuration = WKWebViewConfiguration()
@@ -207,7 +214,7 @@ final class CanvasWebView: NSObject {
         if lockdown.ruleList { configuration.userContentController.add(try await compiledRuleList()) }
 
         let world = WKContentWorld.world(name: "oko-canvas")
-        for name in ["marked", "katex", "mermaid"] where eager.contains(name) {
+        for name in ["marked", "katex", "mermaid", "lucide"] where eager.contains(name) {
             configuration.userContentController.addUserScript(WKUserScript(source: vendor[name]!, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: world))
         }
         configuration.userContentController.addUserScript(WKUserScript(source: renderer, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: world))
@@ -290,6 +297,10 @@ final class CanvasWebView: NSObject {
         _ = try await call("okoCanvas.setBeat(beat)", ["beat": beat])
     }
 
+    func setSpokenBeat(_ beat: Int?) async throws {
+        _ = try await call("okoCanvas.setSpokenBeat(beat)", ["beat": beat.map { $0 as Any } ?? NSNull()])
+    }
+
     func setTheme(_ theme: String) async throws {
         _ = try await call("okoCanvas.setTheme(theme)", ["theme": theme])
     }
@@ -326,6 +337,18 @@ final class CanvasWebView: NSObject {
 
     func toggleCollapse(id: String) {
         webView.callAsyncJavaScript("okoCanvas.toggleCollapse(id)", arguments: ["id": id], in: nil, in: world, completionHandler: nil)
+    }
+
+    func closeCanvas(id: String) {
+        webView.callAsyncJavaScript("okoCanvas.closeCanvas(id)", arguments: ["id": id], in: nil, in: world, completionHandler: nil)
+    }
+
+    func setHover(canvasID: String?, control: String?) {
+        let args: [String: Any] = [
+            "canvasId": canvasID as Any? ?? NSNull(),
+            "control": control as Any? ?? NSNull(),
+        ]
+        webView.callAsyncJavaScript("okoCanvas.setHover(canvasId, control)", arguments: args, in: nil, in: world, completionHandler: nil)
     }
 
     func allowRemoteMediaURLs(from text: String) {
@@ -415,6 +438,16 @@ final class CanvasWebView: NSObject {
             mediaErrors.append((canvasId: canvasId, id: id))
         case "library":
             if let name = message["name"] as? String { Task { await inject(name) } }
+        case "ask", "openLink":
+            switch CanvasUserRequest.read(message) {
+            case .success(let request):
+                onUserRequest?(request)
+            case .failure(let refusal):
+                refusedUserRequests.append(refusal)
+                onUserRequestRefused?(refusal)
+            case nil:
+                break
+            }
         default:
             break
         }

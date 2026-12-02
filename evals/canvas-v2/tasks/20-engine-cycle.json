@@ -1,0 +1,16 @@
+{
+  "id": "20",
+  "title": "How a machine works",
+  "say": "How does a four-stroke engine work?",
+  "source": "added",
+  "tests": [
+    "a picture that changes step by step",
+    "a reveal button"
+  ],
+  "good_answer": "One drawing of a cylinder that changes through intake, compression, power and exhaust, one sentence each, the active stroke lit. A button reveals the labelled parts.",
+  "watch_for": [
+    "four text cards",
+    "four separate drawings in place of one that changes"
+  ],
+  "how_often": null
+}

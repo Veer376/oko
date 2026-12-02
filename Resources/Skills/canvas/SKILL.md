@@ -13,19 +13,23 @@ Use the simplest format that shows the idea:
 
 | The user needs to see | Use |
 | --- | --- |
-| Steps, notes, a comparison in words | `card()`, grown with `add()` |
+| A short note in words | a `<note>` in `html()` |
+| A set of similar things: options, places, terms | one `<card>` in `html()` each, added one per beat |
 | Numbers from data, or computed from a formula | `chart()` |
 | Boxes and arrows that only grow: a flow, messages between parties, a tree, states | `diagram()`, a few Mermaid lines per beat with `add()` |
 | Things that move, swap, enter or leave, or change state step by step | `html()` |
 | A shape that is the point: a curve, geometry, an orbit, a mechanism, a plan | `html()` with `<svg>` |
-| A structure with something moving through it | a `card()` or `diagram()` for the structure, one small `html()` for what moves |
+| A structure with something moving through it | a `diagram()` for the structure, one small `html()` for what moves |
+| Something only some users will want: another view, the working, an answer to check | the same `html()`, written `hidden` under a `<button reveal>` (section 11) |
 
-If a card, chart or diagram shows it as well, use that: it is shorter and never makes the voice wait.
+If a ready-made tag, a chart or a diagram shows it as well, use that: it is shorter and never makes the voice wait.
 
 ## 2. Plan the beats first
 
 A beat is one spoken sentence and the one change on the canvas that shows it.
 
+- Decide the picture before the words: the one thing the user would point at while you talk. Each sentence then changes that picture, and words sit on it as labels. A card or a note holds only what cannot be drawn.
+- Every shape stands for something a sentence names. A frame with nothing in it is not a picture: draw what the sentence is about (who stands where, what moves, what connects) before you draw anything around it.
 - Before writing, decide the sentences (3 to 7; a lesson or a machine the user asked for can take about ten) and what changes in each. Cut a change that has no sentence, and a sentence that changes nothing the eye needs.
 - The first beat sets the stage. Draw only what it needs, with an `id` on everything a later beat moves, lights, replaces or points at.
 - The last beat says the result in words and shows it.
@@ -77,7 +81,7 @@ Write no colours, fonts, font sizes, shadows or corner radii of your own. Use th
 - Fills, soft to strong: `--fill`, `--fill-2`, `--fill-3`.
 - Light: `--focus`, soft highlight `--focus-soft` (or `.hl`), halo `--lit`, and `--dim` (an opacity for what is done).
 - Hues and meaning: `--blue`, `--orange`, `--violet`, `--green`, `--pink`, `--amber`, `--teal`, `--red`, each with shades `-1` to `-5`, then `--success`, `--warning`, `--danger`, and classes of the same names. On a `card`, `pill` or `box`, the class colours the border and background. On words, it colours the words. In SVG it sets `currentColor`.
-- Blocks: `card`, `pill`, `box` (a cell or tile), `big` (a large figure or letter), `row`, `col`, `cols` (equal columns), `small`, `muted`, `mono`.
+- Blocks: `pill`, `box` (a cell or tile), `big` (a large figure or letter), `row`, `col`, `cols` (equal columns), `small`, `muted`, `mono`.
 - Ambient motion (reduced-motion safe): `.anim-pulse`, `.anim-float`, `.anim-spin`, `.anim-wave`.
 - In `<svg>`, text is 12 points in Oko's font, lines are `--secondary`, `<polyline>` and stroked `<path stroke="…">` default to `fill:none`, and `[stroke-dasharray]` defaults to `stroke-linecap:butt`. A fill, stroke or font size you write on a shape wins.
 
@@ -87,7 +91,7 @@ Write no colours, fonts, font sizes, shadows or corner radii of your own. Use th
 - Know the sizes before placing things: text is 14 points, `small` 12, `big` 26. A `box` is at least 2.6 em square: 36 points, or 68 with `big`.
 - Work out coordinates; don't guess them. For a curve, compute 10 to 20 points from the formula and draw a `polyline`. Round to whole numbers.
 - Put labels beside shapes, not across lines. Leave room for what will arrive or move.
-- No images, `foreignObject`, links or outside files: Oko removes them.
+- No `foreignObject` or outside files: Oko removes them.
 
 ## 8. Point at it
 
@@ -97,13 +101,13 @@ Write no colours, fonts, font sizes, shadows or corner radii of your own. Use th
 
 When the user asks to be taught or walked through a method, don't describe it: work one small example in front of them.
 
-- Put the definition in a `card()` on top, in one or two plain sentences.
+- Put the definition in a `<note>` on top, in one or two plain sentences.
 - Draw one small example once (four or five items) and work on it in place. Never redraw it.
 - Do the first two steps slowly: one sentence to show what is being looked at, the next to show what happens to it.
 - Then say it repeats, and finish the rest in place with a sentence for each remaining step. Show a step where nothing happens too; it is part of the method.
 - Light the thing being looked at inside the `html()` rather than with `ring()`, so the light travels with it when it moves.
 - When the method is code, label positions the way the code would (`i`, `i+1`) and write the caption in those terms, so the picture and the code line up.
-- Record each step in a second `card()` as it happens. It is what the user reads afterwards.
+- Record each step in a `<steps>` list as it happens, one `<step>` per beat. It is what the user reads afterwards.
 - End on the rule in one line and offer the next thing (the code, a harder case). Use `keep: true`.
 
 ## 10. Show how a machine works
@@ -120,6 +124,23 @@ When the user asks how something works (an engine, a rocket, a heart), draw the 
 - Put figures that change (time, speed, weight) in a `cols` row of `big` numbers under the picture, and replace each by its id.
 - Real figures, rounded. If a view is not to scale, say so in the caption.
 
+## 11. Let the user press
+
+A canvas is used, not only read. Two buttons work inside `html()`, and nothing else can be pressed:
+
+- `<button reveal="#id">` shows or hides one element of the same part, at once, without calling you. Write that element with `hidden`, complete, in the same `html()` or `add()` as its button.
+- `<button ask="…">` sends you its sentence as the user's next message. You answer it as a new turn, on the same canvas.
+
+Use them where the user gains from choosing:
+
+- Show first what answers the question. What only some will want goes behind a reveal, right under the thing it belongs to: another view of the same object, the working behind a figure, a definition, the answer to a question you set.
+- When the next step is the user's choice, end with one ask button per choice: options to pick from, an answer to check, a part to go deeper on. Three at most.
+- Label a button with what pressing it shows or does, never "More" or "Click here".
+- A reveal toggles its one element and leaves the rest as it is; it cannot swap one view for another. Draw the main view open and put the other behind the button.
+- A hidden element is written in full even if it is never opened, and it counts against its beat's size like anything else. Keep it small.
+- Nothing the spoken answer depends on goes behind a button.
+- Don't draw something that looks pressable and isn't. A `pill` is a label.
+
 ## Examples
 
 **A worked lesson:**
@@ -129,7 +150,9 @@ Swap neighbours until sorted.
 ```oko
 say("Bubble sort fixes a list by swapping neighbours that are in the wrong order.")
 canvas(id: "sort", title: "Bubble sort", accent: "violet", keep: true)
-card(on: "sort", id: "def", text: "**Bubble sort:** look at two neighbours. If the left one is bigger, swap them. Repeat until a whole pass swaps nothing.")
+html(on: "sort", id: "def", text: """
+<note><b>Bubble sort:</b> look at two neighbours. If the left one is bigger, swap them. Repeat until a whole pass swaps nothing.</note>
+""")
 say("Let's take four numbers: 5, 2, 4, 1.")
 html(on: "sort", id: "row", text: """
 <style>#r{position:relative;height:98px}#r .box{position:absolute;top:0}#ij{position:absolute;top:74px;left:0;display:grid;grid-template-columns:68px 68px;gap:12px;text-align:center}</style>
@@ -147,7 +170,9 @@ add(to: "sort.row", text: """
 <style>#n5{left:80px}#n2{left:0}</style>
 <p id="cap" class="small muted mono">5 > 2: swap a[i] and a[i+1]</p>
 """)
-card(on: "sort", id: "steps", text: "1. `i = 0` · 5 > 2 · swap")
+html(on: "sort", id: "steps", text: """
+<steps id="log"><step><code>i = 0</code> · 5 > 2 · swap</step></steps>
+""")
 say("Move one place right. Now i points at 5 again, next to 4.")
 add(to: "sort.row", text: """
 <style>#ij{left:80px}#n2{border-color:var(--edge);box-shadow:none}#n4{border-color:var(--focus);box-shadow:var(--lit)}</style>
@@ -158,33 +183,35 @@ add(to: "sort.row", text: """
 <style>#n5{left:160px}#n4{left:80px}</style>
 <p id="cap" class="small muted mono">5 > 4: swap</p>
 """)
-add(to: "sort.steps", text: "2. `i = 1` · 5 > 4 · swap")
+add(to: "sort.steps:#log", text: "<step><code>i = 1</code> · 5 > 4 · swap</step>")
 say("It goes on the same way: 5 passes 1 and has bubbled to the end, where it stays.")
 add(to: "sort.row", text: """
 <style>#ij{left:160px}#n5{left:240px;border-color:var(--success);box-shadow:none}#n1{left:160px}#n4{border-color:var(--edge);box-shadow:none}</style>
 <p id="cap" class="small muted mono">Pass 1 done: 5 is in place</p>
 """)
-add(to: "sort.steps", text: "3. `i = 2` · 5 > 1 · swap. **5 is in place**")
+add(to: "sort.steps:#log", text: "<step><code>i = 2</code> · 5 > 1 · swap. <b>5 is in place</b></step>")
 say("Then we start again from the left. 2 is not bigger than 4, so nothing moves.")
 add(to: "sort.row", text: """
 <style>#ij{left:0}#n2,#n4{border-color:var(--focus);box-shadow:var(--lit)}</style>
 <p id="cap" class="small muted mono">Pass 2, i = 0: is 2 > 4? No</p>
 """)
-add(to: "sort.steps", text: "4. Pass 2 · `i = 0` · 2 < 4 · stay")
+add(to: "sort.steps:#log", text: "<step>Pass 2 · <code>i = 0</code> · 2 &lt; 4 · stay</step>")
 say("4 is bigger than 1, so they swap, and 4 is in place.")
 add(to: "sort.row", text: """
 <style>#ij{left:80px}#n2{border-color:var(--edge);box-shadow:none}#n4{left:160px;border-color:var(--success);box-shadow:none}#n1{left:80px}</style>
 <p id="cap" class="small muted mono">i = 1: 4 > 1, swap</p>
 """)
-add(to: "sort.steps", text: "5. Pass 2 · `i = 1` · 4 > 1 · swap. **4 is in place**")
+add(to: "sort.steps:#log", text: "<step>Pass 2 · <code>i = 1</code> · 4 > 1 · swap. <b>4 is in place</b></step>")
 say("Third pass: 2 and 1 swap. One more pass would swap nothing, so the list is sorted.")
 add(to: "sort.row", text: """
 <style>#ij{opacity:0}#n2{left:80px}#n1{left:0}#r .box{border-color:var(--success)}</style>
 <p id="cap" class="small muted mono">Sorted: [1, 2, 4, 5]</p>
 """)
-add(to: "sort.steps", text: "6. Pass 3 · `i = 0` · 2 > 1 · swap. **Sorted**")
+add(to: "sort.steps:#log", text: "<step>Pass 3 · <code>i = 0</code> · 2 > 1 · swap. <b>Sorted</b></step>")
 say("So the whole method is one comparison, repeated. Want to see the code?")
-card(on: "sort", id: "rule", text: "**In code:** `if a[i] > a[i+1]`, swap them. Do that for every `i`, pass after pass.")
+html(on: "sort", id: "rule", text: """
+<note><b>In code:</b> <code>if a[i] > a[i+1]</code>, swap them. Do that for every <code>i</code>, pass after pass.</note>
+""")
 ```
 ````
 
@@ -200,7 +227,9 @@ html(on: "rk", id: "pic", text: """
 <svg id="r" viewBox="0 0 608 380"><g id="gnd"></g><g id="rk"><g id="s1"><path d="M78 164H114L118 184V306H74V184ZM81 192h30v106h-30z"/><rect class="f" id="f1" x="82" y="193" width="28" height="104"/></g><g id="top"><path d="M96 20C109 42 114 66 114 90V164H78V90C78 66 83 42 96 20ZM85 98h22v58h-22z"/><rect class="f" id="f2" x="86" y="99" width="20" height="56"/></g></g></svg>
 <p id="cap" class="small muted">On the pad: nine tenths of its weight is fuel</p>
 """)
-add(to: "rk.pic:#gnd", text: "<path id=\"pad\" d=\"M26 362H176M62 322H78M114 322H130M66 322V362M126 322V362M46 362V206M46 222H74M46 262H74\" stroke=\"var(--secondary)\"/>")
+add(to: "rk.pic:#gnd", text: """
+<path id="pad" d="M26 362H176M62 322H78M114 322H130M66 322V362M126 322V362M46 362V206M46 222H74M46 262H74" stroke="var(--secondary)"/>
+""")
 say("Each tank has its own engine. A tank plus its engine is called a stage.")
 add(to: "rk.pic:#s1", text: """
 <path d="M80 306h8l3 14h-14zM92 306h8l3 14h-14zM104 306h8l3 14h-14z"/><path d="M74 280L58 318L74 308ZM118 280L134 318L118 308Z" fill="var(--fill-2)"/><path d="M75 187H117" stroke-width="5"/>
@@ -230,7 +259,9 @@ add(to: "rk.pic:#r", text: """
 <style>#hop{opacity:var(--dim)}</style>
 <p id="cap" class="small muted">Orbit: 28,000 km/h sideways (not to scale)</p>
 """)
-add(to: "rk.pic:#r", text: "<path d=\"M396 156q18-16 38-2q8 18-12 28q-22 6-26-26zM456 222q24-10 38 8q-2 24-28 20q-18-8-10-28zM470 164q12-8 20 4q-8 12-20-4z\" fill=\"var(--green-2)\"/>")
+add(to: "rk.pic:#r", text: """
+<path d="M396 156q18-16 38-2q8 18-12 28q-22 6-26-26zM456 222q24-10 38 8q-2 24-28 20q-18-8-10-28zM470 164q12-8 20 4q-8 12-20-4z" fill="var(--green-2)"/>
+""")
 say("Ignition. The first stage burns over two tonnes of fuel every second.")
 add(to: "rk.pic:#rk", text: """
 <g id="fl1" stroke="none"><path class="anim-pulse" d="M79 320c-3 18 9 30 17 42c8-12 20-24 17-42z" fill="var(--orange-2)"/><path d="M83 320c-1 14 7 24 13 34c6-10 14-20 13-34z" fill="var(--orange)"/></g>
@@ -238,7 +269,9 @@ add(to: "rk.pic:#rk", text: """
 add(to: "rk.pic:#fl1", text: """
 <path id="c1" class="anim-wave" d="M88 320c0 10 4 17 8 24c4-7 8-14 8-24z" fill="var(--amber)"/><path d="M92 320c0 5 2 8 4 12c2-4 4-7 4-12z" fill="var(--surface)"/>
 """)
-add(to: "rk.pic:#mb", text: "<path id=\"m1\" class=\"anim-pulse\" d=\"M-4.5 18L0 34L4.5 18Z\" fill=\"var(--orange)\" stroke=\"none\"/>")
+add(to: "rk.pic:#mb", text: """
+<path id="m1" class="anim-pulse" d="M-4.5 18L0 34L4.5 18Z" fill="var(--orange)" stroke="none"/>
+""")
 add(to: "rk.pic", text: """
 <style>#c1{transform-origin:top}#f1{transform-origin:0 297px;transform:scaleY(.92)}#ring{stroke:var(--secondary)}</style>
 <p id="cap" class="small muted">Ignition: over two tonnes of fuel a second</p>
@@ -277,7 +310,9 @@ say("The second engine lights, pushing a rocket a fifth of the weight it started
 add(to: "rk.pic:#top", text: """
 <g id="fl2" stroke="none"><path class="anim-pulse" d="M86 182c-2 12 5 20 10 28c5-8 12-16 10-28z" fill="var(--orange-2)"/><path d="M89 182c0 9 3 15 7 21c4-6 7-12 7-21z" fill="var(--orange)"/><path id="c2" class="anim-wave" d="M92 182c0 6 2 9 4 13c2-4 4-7 4-13z" fill="var(--amber)"/></g>
 """)
-add(to: "rk.pic:#mu", text: "<path id=\"m2\" class=\"anim-pulse\" d=\"M-4.5 0L0 15L4.5 0Z\" fill=\"var(--orange)\" stroke=\"none\"/>")
+add(to: "rk.pic:#mu", text: """
+<path id="m2" class="anim-pulse" d="M-4.5 0L0 15L4.5 0Z" fill="var(--orange)" stroke="none"/>
+""")
 add(to: "rk.pic", text: "<style>#c2{transform-origin:top}#mb{transform:translate(458px,97px) rotate(200deg)}</style>")
 add(to: "rk.pic:#r", text: """
 <path d="M447.6 68.7C456.9 61.9 473.9 61.4 492.7 66.3" stroke="var(--focus)"/>
@@ -311,6 +346,8 @@ add(to: "rk.pic", text: """
 ## Before you write
 
 - Every beat has a sentence and one visible change.
+- Every shape stands for something a sentence names.
+- What only some will want is behind a reveal, and a choice the user has next is an ask button.
 - The opening `html()` is under about 600 characters, and each `add()` under about 300.
 - Every id a later beat or mark uses is drawn by then.
 - What you place fits the part's width.

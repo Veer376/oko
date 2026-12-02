@@ -65,17 +65,22 @@ Amounts go from shade 3 to 5. Shades 1 and 2 are too close to the surface to car
 
 The order comes from a search over every order with blue first and red last. It puts the most distinct colours first, so two or three kinds are always easy to tell apart, also for colourblind readers. Red is last because it reads as "wrong".
 
-### Accent: each canvas has its own light
+### Accent: each canvas has its own colour
 
-`canvas(…, accent: "teal")` picks the hue Oko lights things with on that canvas. Default `blue`, so nothing changes unless the model chooses. The accent sets:
+`canvas(…, accent: "teal")` picks the canvas's hue. Default `blue`. The accent sets:
 - `--focus` (and the `focus` class);
 - `--lit` (the halo around the lit thing);
 - the lit node in a diagram;
-- the default colour of rings and arrows that point into that canvas.
+- the default colour of rings and arrows that point into that canvas;
+- a soft wash from the top of the canvas, and Oko's eyes in the title bar;
+- a chart's first series, with a soft area under a line that stands alone;
+- the tint of a lit card.
 
 **`--focus` is the accent's shade 3**, except amber in light mode, which uses shade 4 (`#A67107`, 4:1) so the light stays visible.
 
-The accent doesn't colour single-series charts (they stay ink), cards or text. It's the light, not a theme.
+A chart's later series take the 8 hues in order; the one that would have matched the accent takes ink. Cards at rest and text stay ink, and the meaning colours (red for down, green for good) are untouched.
+
+Until 2 December 2026 the accent was only the light: charts with one series, the eyes and the ground stayed ink. The first full run of the canvas v2 tasks showed what that cost: the model asked for a colour and nothing on the canvas had it ([canvas v2](canvas-v2.md#the-grey-look-2-dec)).
 
 ### Meaning colours don't change
 

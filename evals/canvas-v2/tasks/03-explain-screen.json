@@ -1,0 +1,17 @@
+{
+  "id": "03",
+  "title": "What is going on here",
+  "say": "Can you explain to me what's going on in here?",
+  "source": "logged 30 Nov 2026",
+  "screen": "reading-page",
+  "tests": [
+    "marks on the real screen",
+    "no canvas needed"
+  ],
+  "good_answer": "Three or four regions of the screen ringed or highlighted in turn, one sentence each. No canvas.",
+  "watch_for": [
+    "a canvas where marks were enough",
+    "marks that do not line up with what is said"
+  ],
+  "how_often": null
+}

@@ -52,6 +52,7 @@ class NativeStage extends Stage {
     super(host, options);
     this.root.classList.add('oko-native');
     this.seq = 0;
+    this.lit = null; // the sentence being spoken, or null
     this.maxHeight = Infinity;
     this.viewportWidth = 1280;
     this.viewportHeight = 800;
@@ -95,6 +96,8 @@ class NativeStage extends Stage {
     this.onMediaError = (canvasId, id) => {
       post({ type: 'mediaError', canvasId, id: id ?? null });
     };
+    this.onAsk = (canvasId, text) => post({ type: 'ask', canvasId, text });
+    this.onOpenLink = (url) => post({ type: 'openLink', url });
 
     this.onCanvasExpand = (id) => {
       this.toggleExpand(id);
@@ -172,6 +175,25 @@ class NativeStage extends Stage {
     this.drawCanvasInk({ quiet: true });
     this.report();
     post({ type: 'interact', kind: 'minimize', id });
+  }
+
+  /** Closes a single canvas natively through the same leave/dismiss path as clicking ×. */
+  closeCanvas(id) {
+    const c = this.canvases.get(id);
+    if (!c?.el) return;
+    this.onCanvasClose?.(id, c.el);
+  }
+
+  /** Mirrors native pointer hover onto the canvas and its title-bar controls (works while Oko is backgrounded). */
+  setHover(canvasId, control) {
+    for (const [id, cached] of this.canvasNodes.entries()) {
+      const isCanvas = id === canvasId;
+      cached.section?.classList.toggle('is-hovered', isCanvas);
+      const minBtn = cached.controlsEl?.querySelector('.oko-minimize');
+      const closeBtn = cached.controlsEl?.querySelector('.oko-close');
+      if (minBtn) minBtn.classList.toggle('is-hovered', isCanvas && control === 'minimize');
+      if (closeBtn) closeBtn.classList.toggle('is-hovered', isCanvas && control === 'close');
+    }
   }
 
   /** Brings one canvas to the front of the z-stack without disturbing any other canvas's position. */
@@ -293,8 +315,14 @@ class NativeStage extends Stage {
     else delete this.root.dataset.canvasStyle;
   }
 
+  /** Labels stay inside the panel Oko gave this page, which is the display's visible frame. */
+  stageSize() {
+    return { w: this.viewportWidth, h: this.viewportHeight };
+  }
+
   reset() {
     super.reset();
+    this.lit = null;
     if (this.dismissedIds) this.dismissedIds.clear();
     this.topZ = 1;
   }
@@ -317,7 +345,8 @@ class NativeStage extends Stage {
 
   render(options) {
     this.seq++;
-    super.render(options);
+    // What the spoken sentence brought stays lit through every redraw, whatever caused it.
+    super.render({ ...options, lit: this.lit });
     for (const item of [...this.marks, ...this.drawings]) item.fresh = false;
     for (const c of this.canvases.values()) {
       c.fresh = false;
@@ -689,6 +718,14 @@ globalThis.okoCanvas = {
     stage?.toggleCollapse(id);
   },
 
+  closeCanvas(id) {
+    stage?.closeCanvas(id);
+  },
+
+  setHover(canvasId, control) {
+    stage?.setHover(canvasId ?? null, control ?? null);
+  },
+
   /** One statement; returns its issues and how long it took to apply and render. */
   apply(raw, { index, beat } = {}) {
     const t0 = performance.now();
@@ -705,6 +742,18 @@ globalThis.okoCanvas = {
     if (!stage || !Number.isFinite(beat) || beat <= (stage.beat ?? -1)) return;
     stage.beat = beat;
     stage.drawCanvasInk({ quiet: true });
+  },
+
+  /**
+   * The sentence being spoken changed. What sentence `beat` brought is lit; null means no sentence
+   * is being spoken, so everything rests and this answer's parts forget their sentence numbers
+   * (the next answer counts from 0 again).
+   */
+  setSpokenBeat(beat) {
+    if (!stage) return;
+    stage.lit = Number.isInteger(beat) ? beat : null;
+    if (stage.lit === null) stage.endLighting();
+    else stage.light(stage.lit);
   },
 
   resolve: (name) => stage.resolve(name),

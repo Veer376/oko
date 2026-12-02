@@ -1,0 +1,21 @@
+{
+  "id": "18",
+  "title": "Things to buy",
+  "say": "Find me three good laptops under 80,000 rupees.",
+  "source": "added",
+  "given": [
+    "Made-up data. Laptop A: 74,990, lightest at 1.2 kg. Laptop B: 79,990, best screen. Laptop C: 68,990, longest battery at 18 hours. Each has a product page address."
+  ],
+  "tests": [
+    "a set of similar things",
+    "a recommended one",
+    "links",
+    "ask button"
+  ],
+  "good_answer": "Three laptops, one tile each with price as the figure and the one thing that sets it apart, one marked as the pick, each with a link, and a button to compare two of them.",
+  "watch_for": [
+    "links as raw addresses",
+    "prices buried in a sentence"
+  ],
+  "how_often": null
+}

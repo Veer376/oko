@@ -1,0 +1,19 @@
+{
+  "id": "19",
+  "title": "Parts of a whole",
+  "say": "Break down where my salary goes each month.",
+  "source": "added",
+  "given": [
+    "Made-up data, rupees: rent 28,000; food 12,000; transport 4,500; subscriptions 2,200; savings 20,000; everything else 8,300."
+  ],
+  "tests": [
+    "several numbers",
+    "a word lighting a thing"
+  ],
+  "good_answer": "The parts as a chart or big figures, each one lit as the voice says its number, the largest first.",
+  "watch_for": [
+    "the voice reading six numbers while nothing moves",
+    "a list of text lines"
+  ],
+  "how_often": null
+}

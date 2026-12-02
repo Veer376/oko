@@ -102,19 +102,22 @@ final class OkoActionParserTests: XCTestCase {
 
     func testOkoActionKindMatchesAdvertisedHostActionsAndPromptDocumentation() throws {
         // Single source of truth: AgentPrompts.hostActions is derived directly from OkoActionKind.
-        XCTAssertEqual(AgentPrompts.hostActions, OkoActionKind.allCases.map(\.rawValue))
+        let offered = OkoActionKind.allCases.filter { !OkoActionKind.retired.contains($0) }
+        XCTAssertEqual(AgentPrompts.hostActions, offered.map(\.rawValue))
         XCTAssertEqual(Set(OkoActionKind.stageCases).union(OkoActionKind.desktopCases), Set(OkoActionKind.allCases))
         XCTAssertTrue(Set(OkoActionKind.stageCases).isDisjoint(with: Set(OkoActionKind.desktopCases)))
 
-        // Guard against prompt drift: every action in OkoActionKind is documented as a call in
-        // Sources/Agent/prompts.md, except the old name the parser still accepts (frame is now ring;
-        // spec.json "renamed").
-        let renamed: Set<OkoActionKind> = [.frame]
+        // Guard against prompt drift: every action offered to the model is documented as a call in
+        // Sources/Agent/prompts.md, and no retired one is.
         // insert_here is documented in the text sent only when the user is typing in a field.
         let documented = try AgentPrompts.main + AgentPrompts.focusedField
-        for kind in OkoActionKind.allCases where !renamed.contains(kind) {
+        for kind in offered {
             XCTAssertTrue(documented.contains(kind.rawValue + "("),
                           "Action '\(kind.rawValue)' is in OkoActionKind but missing from the prompt files in Sources/Agent")
+        }
+        for kind in OkoActionKind.retired {
+            XCTAssertFalse(documented.contains("`" + kind.rawValue + "("),
+                           "Retired action '\(kind.rawValue)' is still documented in the prompt files in Sources/Agent")
         }
     }
 

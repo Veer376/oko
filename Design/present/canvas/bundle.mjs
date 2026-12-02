@@ -12,8 +12,8 @@
 //                      })();
 //                      import { a as b } from './x.js'   →  const { a: b } = __m['present/canvas/x.js'];
 //                      import(a pinned library's URL)    →  that library, which Oko injects into the same world
-//   out/vendor/        mermaid.min.js, marked.umd.js, katex.min.js: classic scripts that set
-//                      globalThis.mermaid, .marked and .katex; katex/katex.min.css and its fonts
+//   out/vendor/        mermaid.min.js, marked.umd.js, katex.min.js, lucide.min.js: classic scripts that set
+//                      globalThis.mermaid, .marked, .katex and .lucide; katex/katex.min.css and its fonts
 //   out/manifest.json  every file Oko injects or serves, with its size and sha256
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -54,6 +54,15 @@ const LIBRARIES = [
     sha256: 'e6bfe5deebd4c7ccd272055bab63bd3ab2c73b907b6e6a22d352740a81381fd4',
     present: 'globalThis.katex',
     module: '({ default: globalThis.katex })',
+  },
+  {
+    name: 'lucide',
+    imports: `${CDN}lucide@0.460.0/+esm`,
+    source: `${CDN}lucide@0.460.0/dist/umd/lucide.min.js`,
+    file: 'vendor/lucide.min.js',
+    sha256: '1b22c6c04a1c69b75a41c64c7ea992657e8f628dabd6324984ffc61c3761a56a',
+    present: 'globalThis.lucide',
+    module: 'globalThis.lucide',
   },
 ];
 

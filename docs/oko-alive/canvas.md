@@ -58,6 +58,8 @@ A name carries its own surface, so a statement that uses only names needs no `on
 | `clear(at?)` | No target: clears the screen marks. `"canvas"`: empties it. `"canvas.part"` or `"canvas.part:#id"`: takes that part or html element away with the leave motion, and what stood around it glides into the space | `remove(at)` was folded into it |
 | `say(text)` | A spoken sentence | |
 
+**What the app's prompt teaches is narrower than what Oko draws.** A call is something Oko does (speak, open a canvas, mark, act) or data HTML cannot hold (chart rows, Mermaid, an equation); everything the user reads on a canvas is a tag inside `html()`. So the prompt gives `card()` only for an equation or a code block, and `text()` only for words on the screen. Oko still draws the wider forms in this table when a model writes them. The reasons are in [canvas v2](canvas-v2.md#second-look-at-the-format-with-an-independent-review-2-dec).
+
 `wait_for` and the desktop actions (`open`, `copy_to_clipboard`, `point_on_screen`, `click`, `type_text`, `press_key`, `insert_here`) are unchanged. Today's `frame` is now `ring`, and `point` is now `dot`.
 
 ## Classes
@@ -100,6 +102,18 @@ A colour class on a card, pill or box colours its border and gives it a soft bac
 - **Text alignment.** A placed card holding one short paragraph is centred. Everything else is left-aligned. A line break in a card's text is kept.
 - **Overflow.** A canvas taller than the screen allows scrolls as a whole. A wide table or a long code line scrolls sideways inside its card. Oko never moves a part the model placed. A part that runs off its canvas or overlaps another is drawn as placed and reported.
 - **Order.** Later parts sit on top of earlier ones.
+- **Labels keep off each other** (3 December 2026).
+  - A line chart writes a value on its ends and extremes only. Each goes on the side the curve leaves free (above a peak, below a dip), stays inside the plot's width, and is left out when it would touch one already written; the extremes are written first.
+  - A bar chart writes its values only when the widest fits within one bar's share of the width.
+  - The label of a `dot(at:)` goes beside the dot, then further out, then under or over it: the place that covers least of the chart's own numbers and points and of the canvas's other parts, never the dot itself.
+  - Every mark's label is kept on the screen.
+- **Scrolled content fades under the title.** The title bar has no ground of its own, so what scrolls up to it fades out over 16 points.
+
+**Buttons are raised and squared; labels are flat and round (3 December 2026).** An ask button is solid in the canvas's colour. A reveal button is the card surface with a chevron. A `pill` is a label and cannot be pressed.
+
+**Pictures are `<img>` in `html()` (3 December 2026).** `image()` is still drawn for old answers but is no longer offered to the model.
+
+**A reveal makes room (3 December 2026).** When a reveal button opens or closes an element, its part changes height and the canvas stacks its parts again, so what is below moves down and comes back.
 
 ## The canvas skill
 
@@ -159,6 +173,7 @@ Decided 24 November 2026, with an independent review agreeing: native Oko draws 
 - **Why:** nothing native can lay out Mermaid or play the HTML, SVG and CSS the model writes in `html()`, so a web engine is needed anyway. In the 51-task run, 22 of the 40 answers that drew a canvas used `diagram()` or `html()`, and 9 canvases mixed one of them with cards. Splitting part types between two renderers would mean two text engines, two motion systems and names that cross between them.
 - **Swift keeps:** `CanvasCoordinator` and `CanvasPanel` (non-activating borderless panel with `.outsideCanvases` click and scroll-wheel pass-through, placed beside the frontmost work window on the side with more room), lifecycle (single warm `WKWebView` lazily created on first canvas, 8 s post-turn auto-fade unless `keep: true` or pinned, 60 s idle teardown after dismissal, interruption preserving shown canvases), `OkoActionParser` (with `rawText` and `parsePartial` streaming support), `StagePacer` (single beat clock shared by speech, canvases, and screen marks), metadata-only `CanvasDiagnostic` logging (no raw statement text), and `StagePenRenderer` screen marks.
 - **Canvas style setting:** Users choose **Canvas style: Glass / Paper / Glass + Paper** (default **Glass**) in Settings → General (`Companion.canvasStyle`). `AppCoordinator` forwards it through `StageCoordinator` and `CanvasCoordinator` to `okoCanvas.start({ style })` and live `okoCanvas.setStyle(style)`, setting `data-canvas-style="paper"` or `"glass-paper"` on `.oko-stage` (removing the attribute for `glass`) so open canvases switch immediately while keeping the 34 px title bar.
+- **Lighting:** what the sentence being spoken brought is outlined in the canvas's colour, and the outline breathes while the sentence plays ([lighting](canvas-v2.md#3-what-lights-up-while-oko-speaks)). There is one look and no setting. Only a spoken answer is lit.
 - **Bundled skills root:** `SkillCatalog.standard` includes `Bundle.main.resourceURL/Skills` (`Resources/Skills/`, `scope: "bundled"`) ahead of `~/.agents/skills`, ready to ship the canvas skill inside `Oko.app`.
 - **Marks that point into a canvas** (decided 26 November 2026): `ring(at:)`, `highlight(at:)` or `(from:, to:)`, `dot(at:)` and lines or arrows between parts are drawn by the web view, in the canvas's accent, so they move, scroll and collapse with their canvas. Swift's pen keeps every mark on the screen. `StagePacer` sends a mark to the canvas when any end is a name and tells the page each beat the voice reaches, so those marks dim on the same schedule as the pen's. The two strokes are not identical: the pen tapers and carries a lit nib, the canvas stroke is even. Not drawn yet: a line or arrow with one end on a canvas and the other on the screen; the page reports it as an issue. A mark with no usable place is recorded as `stageMarkNotDrawn`.
 - **The web view draws:** the parts inside a canvas, their layout and names, and the canvas look and motion (bundled at build time into `Oko.app/Contents/Resources/CanvasWeb/`). `html.js` uses CSS Cascade Layers (`@layer base, cN, ..., c1, c0`) so later `add()` `<style>` chunks always beat earlier specificity and inline styles while keeping transitions and `@keyframes`, and updates matching `#id` elements in place anywhere in a chunk (pruning empty wrappers). Streaming partial calls (`Stage.applyPartial`) hold back unclosed `<style>` blocks and incomplete tags via `safeStreamingHtmlPrefix`.

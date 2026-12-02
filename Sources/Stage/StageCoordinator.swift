@@ -49,6 +49,9 @@ final class StageCoordinator {
     var onCanvasDismissed: (@MainActor (String) -> Void)? {
         didSet { canvasPresenter.onCanvasDismissed = onCanvasDismissed }
     }
+    var onCanvasUserRequest: (@MainActor (CanvasUserRequest) -> Void)? {
+        didSet { canvasPresenter.onCanvasUserRequest = onCanvasUserRequest }
+    }
     var onSoundCue: (@MainActor (ShortcutSoundPlayer.Cue) -> Void)? {
         didSet { canvasPresenter.onSoundCue = onSoundCue }
     }
@@ -93,6 +96,9 @@ final class StageCoordinator {
         }
         pacer.onBeatReached = { [weak self] beat in
             self?.canvasPresenter.beatStarted(beat)
+        }
+        pacer.onSpokenBeatChanged = { [weak self] beat in
+            self?.canvasPresenter.spokenBeatChanged(beat)
         }
         pacer.onMarkNotDrawn = { [weak self] _ in
             self?.diagnostics?.emit("stageMarkNotDrawn", subsystem: .ui, details: .init(outcome: .dropped))
@@ -190,6 +196,7 @@ final class StageCoordinator {
 
     /// Called when the current turn's spoken or silent answer finishes.
     func turnCompleted() {
+        pacer.speechEnded()
         canvasPresenter.turnCompleted()
     }
 

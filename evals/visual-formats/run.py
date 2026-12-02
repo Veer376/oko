@@ -300,8 +300,9 @@ def run(args: argparse.Namespace) -> int:
     finally:
         temp_plan.unlink(missing_ok=True)
     status(argparse.Namespace(run_dir=str(run_dir)))
-    print("Speaking the answers with Oko's Phonon voice, for the viewer…")
-    subprocess.call([sys.executable, str(EVAL / "voice.py"), str(run_dir)], cwd=ROOT)
+    if not args.no_voice:
+        print("Speaking the answers with Oko's Phonon voice, for the viewer…")
+        subprocess.call([sys.executable, str(EVAL / "voice.py"), str(run_dir)], cwd=ROOT)
     return code
 
 
@@ -340,6 +341,7 @@ def main() -> int:
     r = sub.add_parser("run", help="send every job without an answer, through Oko's harness")
     r.add_argument("run_dir")
     r.add_argument("--skip-build", action="store_true", help="reuse the last test build")
+    r.add_argument("--no-voice", action="store_true", help="don't speak the answers afterwards; for runs the viewer won't play")
     r.add_argument("--endpoint", default=None,
                    help="optional custom Responses HTTP endpoint override; default: none (use manifest or Oko sign-in)")
     r.add_argument("--api-key", default=None,

@@ -12,9 +12,13 @@ import XCTest
 ///               history = developer, user, answer, follow-up, answer, …
 ///               instructions gain `open_canvases`: the canvases the earlier turns opened
 ///
-///   model events ──AgentTurnOutput──► text (answer prose) ──SpokenResponseFormatter──► spoken
+///   model events ──► raw (the answer as written, `oko` block included)
+///                ──AgentTurnOutput──► text (answer prose) ──SpokenResponseFormatter──► spoken
 ///                                    ► block calls (answer or commentary) ► statement / blockEnd
 ///                                    ► commentary text, tool calls, activity
+///
+/// A request whose reply is still arriving after `requestTimeLimit` is cut off: the answer keeps
+/// what was recorded and ends in an error, so one reply that never ends cannot hold up a run.
 ///
 /// Every event carries `ms` since the job's first request. Nothing is scored here.
 @MainActor
@@ -52,6 +56,7 @@ final class VisualFormatEvalTests: XCTestCase {
     }
 
     private static let maximumRounds = 5
+    private static let requestTimeLimit: Duration = .seconds(120)
     private static let maximumSkillReadBytes = 128_000
     private static let refusedToolReply = "Refused: only reads of bundled skill files are allowed in this eval."
 
@@ -271,11 +276,20 @@ final class VisualFormatEvalTests: XCTestCase {
                 var output = AgentTurnOutput(turnID: thread, emitPartialCalls: true)
                 let stream = client.stream(body: body)
                 var finished = false
+                let requested = ContinuousClock.now
                 for try await event in stream {
+                    guard requested.duration(to: .now) < Self.requestTimeLimit else {
+                        throw ReplyDidNotEnd(seconds: Int(Self.requestTimeLimit.components.seconds))
+                    }
                     if case .finished(let usage) = event {
                         usages.append((try? JSONValue(encoding: usage)) ?? .null)
                         finished = true
                         break
+                    }
+                    // The reply exactly as the model wrote it, `oko` block included, for scoring a format
+                    // Oko's scanner cannot read. Commentary and unknown channels are not the answer.
+                    if case .textDelta(_, let phase, let delta) = event, phase == .finalAnswer || phase == .unspecified {
+                        record("raw", ["text": .string(delta)])
                     }
                     for update in try output.receive(event) {
                         switch update {
@@ -362,6 +376,11 @@ final class VisualFormatEvalTests: XCTestCase {
             "error": failure.map(JSONValue.string) ?? .null,
         ])
     }
+}
+
+private struct ReplyDidNotEnd: Error, CustomStringConvertible {
+    let seconds: Int
+    var description: String { "The reply was still arriving after \(seconds) s and was cut off." }
 }
 
 private extension JSONValue {

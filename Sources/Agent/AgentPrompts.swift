@@ -23,9 +23,9 @@ enum AgentPrompts {
     /// so the rule arrives with the field instead of sitting in every turn's shared text.
     static var focusedField: String { get throws { try focusedFieldDocument.get() } }
 
-    /// Supported `oko` actions from the single `OkoActionKind` source of truth.
-    /// The runtime filters insertion availability per turn.
-    static let hostActions = OkoActionKind.allCases.map(\.rawValue)
+    /// The `oko` actions offered to the model, from the single `OkoActionKind` source of truth:
+    /// every kind but the retired ones. The runtime filters insertion availability per turn.
+    static let hostActions = OkoActionKind.allCases.filter { !OkoActionKind.retired.contains($0) }.map(\.rawValue)
 
     static func instructions(workspace: URL, hostActions: [String]) throws -> String {
         try shared + "\n\n" + runtimeContext(workspace: workspace, hostActions: hostActions)

@@ -49,6 +49,10 @@ enum OkoActionKind: String, CaseIterable, Sendable {
         }
     }
 
+    /// Calls the parser and the stage still accept but the prompt no longer offers, so an answer that
+    /// uses one is drawn rather than refused: `frame` is now `ring`, and a picture is an `<img>` in `html()`.
+    static let retired: Set<OkoActionKind> = [.frame, .image]
+
     static var stageCases: [OkoActionKind] {
         allCases.filter { $0.category == .stage }
     }

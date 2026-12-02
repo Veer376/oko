@@ -123,6 +123,50 @@ const SPECIMENS = [
     ],
   },
   {
+    title: 'Components (html format): a stat with its change, coloured and arrowed by its sign',
+    screen: 'desktop',
+    format: 'html',
+    statements: [
+      'canvas(id: "nifty", title: "Nifty 50 today", w: 420, accent: "red")',
+      `html(on: "nifty", id: "top", text: """
+<stat label="Nifty 50" value="24,186" change="−294 · 1.20%"></stat><stat label="Day's low" value="24,180"></stat><stat icon="zap" label="Bill, this year" value="₹28,000" change="+14%" class="danger"></stat>
+""")`,
+      'chart(on: "nifty", id: "day", kind: "line", h: 150, rows: """\n09:15,24455\n10:15,24380\n11:15,24340\n12:15,24310\n13:15,24230\n14:15,24218\n15:15,24186\n""")',
+    ],
+  },
+  {
+    title: 'Components (html format): cards with an icon, a tag and a pick; an ask button and a link that asks before it opens',
+    screen: 'desktop',
+    format: 'html',
+    statements: [
+      'canvas(id: "laptops", title: "Three laptops under ₹70,000", w: 400)',
+      `html(on: "laptops", id: "list", text: """
+<card id="c" class="focus" icon="battery-full" title="Laptop C" tag="Best battery">₹68,990 · 18 h · 1.2 kg</card>
+<card id="a" icon="monitor" title="Laptop A" tag="Best screen">₹64,500 · OLED · 9 h</card>
+<card id="b" icon="cpu" title="Laptop B" tag="Fastest">₹69,990 · 32 GB · 7 h</card>
+<card icon="not-an-icon" title="An icon name Lucide doesn't have">The tile is left out.</card>
+<div class="row"><button ask="Compare Laptop C and Laptop A in a table">Compare C and A</button><a href="https://example.com/laptops/c?ref=oko">Laptop C's page</a></div>
+""")`,
+    ],
+  },
+  {
+    title: 'Components (html format): steps, notes, a reveal button and a table with a picked column',
+    screen: 'desktop',
+    format: 'html',
+    statements: [
+      'canvas(id: "passport", title: "Renewing a passport", w: 380, accent: "teal")',
+      `html(on: "passport", id: "how", text: """
+<steps id="s"><step class="focus" title="Fill the form online" when="Day 1">Ten minutes; keep the reference number.</step>
+<step title="Book a slot">The earliest is usually a week out.</step>
+<step title="Visit with your old passport">Photo and fingerprints are taken there.</step></steps>
+<note class="warning">Your old passport is cancelled at the visit, so don't book travel before the new one arrives.</note>
+<note>Fees depend on the booklet size.</note>
+<button reveal="#fees">Show the fees</button>
+<table id="fees" hidden><tr><th></th><th>36 pages</th><th class="focus">60 pages</th></tr><tr><td>Normal</td><td>₹1,500</td><td>₹2,000</td></tr><tr><td>Urgent</td><td>₹3,500</td><td>₹4,000</td></tr></table>
+""")`,
+    ],
+  },
+  {
     title: 'Signature, colour: ink at rest, light for what the voice is on, fills for areas, kinds in order',
     screen: 'desktop',
     format: 'html',
@@ -220,6 +264,8 @@ for (const sp of SPECIMENS) {
   const frame = s.querySelector('.frame');
   const stage = new Stage(frame, { spec, format: sp.format });
   stage.onRedraw = () => showIssues(s.querySelector('.issues'), stage);
+  stage.onOpenLink = (url) => window.open(url, '_blank', 'noopener');
+  stage.onAsk = (canvasId, text) => console.log(`ask from ${canvasId}: ${text}`);
   await stage.setScreen({ src: `${SCREENS}${sp.screen}.png`, window: windowOf(sp.screen) });
   fit(stage, frame);
   const draw = () => { stage.reset(); sp.statements.forEach((raw, index) => stage.apply(raw, { index })); stage.render(); showIssues(s.querySelector('.issues'), stage); };

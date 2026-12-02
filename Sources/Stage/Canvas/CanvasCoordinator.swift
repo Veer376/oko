@@ -78,9 +78,13 @@ protocol CanvasPresenting: AnyObject {
     var onSoundCue: ((ShortcutSoundPlayer.Cue) -> Void)? { get set }
     var openCanvases: [OpenCanvasSummary] { get }
     var onCanvasDismissed: ((String) -> Void)? { get set }
+    /// A person pressed a control on a canvas that asks Oko something or opens a link.
+    var onCanvasUserRequest: ((CanvasUserRequest) -> Void)? { get set }
     func applyCanvasStatement(_ statement: ReleasedCanvasStatement)
     /// The voice reached `beat`; marks drawn on a canvas dim as it moves on.
     func beatStarted(_ beat: Int)
+    /// The sentence being spoken changed (nil: none). A canvas lights what that sentence brought.
+    func spokenBeatChanged(_ beat: Int?)
     func allowRemoteMediaURLs(from text: String)
     func setStyle(_ style: CanvasStyle)
     func focusCanvas(id: String)
@@ -91,6 +95,7 @@ protocol CanvasPresenting: AnyObject {
 
 extension CanvasPresenting {
     func beatStarted(_ beat: Int) {}
+    func spokenBeatChanged(_ beat: Int?) {}
     func allowRemoteMediaURLs(from text: String) {}
     var openCanvases: [OpenCanvasSummary] { [] }
     func focusCanvas(id: String) {}
@@ -99,6 +104,10 @@ extension CanvasPresenting {
         set {}
     }
     var onCanvasDismissed: ((String) -> Void)? {
+        get { nil }
+        set {}
+    }
+    var onCanvasUserRequest: ((CanvasUserRequest) -> Void)? {
         get { nil }
         set {}
     }
@@ -113,9 +122,13 @@ protocol CanvasWebSurface: AnyObject {
     var onWebContentTerminated: (() -> Void)? { get set }
     var onCanvasDismissed: ((String) -> Void)? { get set }
     var onUserInteraction: (() -> Void)? { get set }
+    var onUserRequest: ((CanvasUserRequest) -> Void)? { get set }
+    var onUserRequestRefused: ((CanvasUserRequest.Refusal) -> Void)? { get set }
     func allowRemoteMediaURLs(from text: String)
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied
     func setBeat(_ beat: Int) async throws
+    /// Lights what the sentence `beat` brought; nil puts everything back at rest.
+    func setSpokenBeat(_ beat: Int?) async throws
     func setStyle(_ style: CanvasStyle) async throws
     func reset() async throws
     func dismiss() async throws
@@ -128,6 +141,7 @@ protocol CanvasWebSurface: AnyObject {
 
 extension CanvasWebSurface {
     func setBeat(_ beat: Int) async throws {}
+    func setSpokenBeat(_ beat: Int?) async throws {}
     func allowRemoteMediaURLs(from text: String) {}
     func dismiss() async throws { try await reset() }
     func focusCanvas(id: String) {}
@@ -136,6 +150,14 @@ extension CanvasWebSurface {
         set {}
     }
     var onUserInteraction: (() -> Void)? {
+        get { nil }
+        set {}
+    }
+    var onUserRequest: ((CanvasUserRequest) -> Void)? {
+        get { nil }
+        set {}
+    }
+    var onUserRequestRefused: ((CanvasUserRequest.Refusal) -> Void)? {
         get { nil }
         set {}
     }
@@ -174,6 +196,14 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
             web.onUserInteraction = cb.map { fn in { _ in fn() } }
         }
     }
+    var onUserRequest: ((CanvasUserRequest) -> Void)? {
+        get { web.onUserRequest }
+        set { web.onUserRequest = newValue }
+    }
+    var onUserRequestRefused: ((CanvasUserRequest.Refusal) -> Void)? {
+        get { web.onUserRequestRefused }
+        set { web.onUserRequestRefused = newValue }
+    }
 
     init(web: CanvasWebView, panel: CanvasPanel, style: CanvasStyle = .glass) {
         self.web = web
@@ -197,6 +227,12 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         }
         panel.onCanvasToggleCollapse = { [weak web] id in
             web?.toggleCollapse(id: id)
+        }
+        panel.onCanvasClose = { [weak web] id in
+            web?.closeCanvas(id: id)
+        }
+        panel.onCanvasHoverChanged = { [weak web] id, control in
+            web?.setHover(canvasID: id, control: control?.rawValue)
         }
         screenObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
@@ -236,6 +272,10 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
 
     func setBeat(_ beat: Int) async throws {
         try await web.setBeat(beat)
+    }
+
+    func setSpokenBeat(_ beat: Int?) async throws {
+        try await web.setSpokenBeat(beat)
     }
 
     func setStyle(_ style: CanvasStyle) async throws {
@@ -288,6 +328,8 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         web.onWebContentTerminated = nil
         web.onCanvasDismissed = nil
         web.onUserInteraction = nil
+        web.onUserRequest = nil
+        web.onUserRequestRefused = nil
         panel.onUserInteraction = nil
         panel.onCanvasMoved = nil
         panel.onCanvasMoveEnded = nil
@@ -295,6 +337,8 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         panel.onCanvasResizeEnded = nil
         panel.onCanvasFocused = nil
         panel.onCanvasToggleCollapse = nil
+        panel.onCanvasClose = nil
+        panel.onCanvasHoverChanged = nil
         panel.stopFollowingPointer()
         panel.clearForHide()
         panel.orderOut(nil)
@@ -324,7 +368,26 @@ final class CanvasCoordinator: CanvasPresenting {
 
     private var surface: (any CanvasWebSurface)?
     private var startupTask: Task<Void, Never>?
-    private var pendingStatements: [ReleasedCanvasStatement] = []
+    /// What waits to reach the page, in the order it happened, so the page learns that a sentence
+    /// started, then gets what it brought, then learns of the next one:
+    ///
+    ///     spokenBeat(0)  statement  statement  spokenBeat(1)  statement  spokenBeat(nil)
+    private enum PageUpdate {
+        case statement(ReleasedCanvasStatement)
+        case spokenBeat(Int?)
+
+        var isStatement: Bool {
+            if case .statement = self { return true }
+            return false
+        }
+    }
+
+    private var pendingUpdates: [PageUpdate] = []
+    private var hasPendingStatements: Bool { pendingUpdates.contains(where: \.isStatement) }
+    /// The sentence being spoken, and the last one queued for the page. They differ while no page
+    /// exists to tell: a sentence that brings no canvas must not start one.
+    private var spokenBeat: Int?
+    private var queuedSpokenBeat: Int?
     private var pendingAllowedRemoteText: [String] = []
     private var isFlushing = false
     private var hasShownCanvas = false
@@ -334,6 +397,7 @@ final class CanvasCoordinator: CanvasPresenting {
     private(set) var style: CanvasStyle
     var onSoundCue: ((ShortcutSoundPlayer.Cue) -> Void)?
     var onCanvasDismissed: ((String) -> Void)?
+    var onCanvasUserRequest: ((CanvasUserRequest) -> Void)?
 
     var openCanvases: [OpenCanvasSummary] {
         guard hasShownCanvas, let layout = surface?.latestLayout, !layout.canvases.isEmpty else { return [] }
@@ -410,8 +474,24 @@ final class CanvasCoordinator: CanvasPresenting {
             openCanvasIDs.insert(id)
             onSoundCue?(.canvasOpen)
         }
-        pendingStatements.append(statement)
+        queueSpokenBeatIfChanged()
+        pendingUpdates.append(.statement(statement))
         ensureSurfaceAndFlush()
+    }
+
+    /// Lights what the sentence being spoken brought. With no page up the beat is only remembered;
+    /// the first statement that needs a page takes it along.
+    func spokenBeatChanged(_ beat: Int?) {
+        spokenBeat = beat
+        guard surface != nil || hasPendingStatements else { return }
+        queueSpokenBeatIfChanged()
+        flushPendingIfNeeded()
+    }
+
+    private func queueSpokenBeatIfChanged() {
+        guard queuedSpokenBeat != spokenBeat else { return }
+        queuedSpokenBeat = spokenBeat
+        pendingUpdates.append(.spokenBeat(spokenBeat))
     }
 
     /// Tells shown canvases the voice has moved on. A beat that starts before any canvas is up needs no
@@ -427,7 +507,7 @@ final class CanvasCoordinator: CanvasPresenting {
 
     /// Called when the current turn's voice/answer finishes. Fades out non-kept canvases after `fadeDelay`.
     func turnCompleted() {
-        guard hasShownCanvas || !pendingStatements.isEmpty else { return }
+        guard hasShownCanvas || hasPendingStatements else { return }
         guard keepCanvasIDs.isEmpty && !pinnedByUser else { return }
         scheduleAutoFade()
     }
@@ -435,7 +515,7 @@ final class CanvasCoordinator: CanvasPresenting {
     /// Called on PTT barge-in or Stop: drops statements not yet sent to the renderer while
     /// keeping already-shown canvases on screen until dismissed or replaced.
     func interrupt() {
-        pendingStatements.removeAll()
+        pendingUpdates.removeAll(where: \.isStatement)
     }
 
     func setPinned(_ pinned: Bool) {
@@ -451,7 +531,8 @@ final class CanvasCoordinator: CanvasPresenting {
         generation += 1
         cancelFadeTimer()
         cancelIdleTeardownTimer()
-        pendingStatements.removeAll()
+        pendingUpdates.removeAll()
+        queuedSpokenBeat = nil // a cleared page has nothing lit
         openCanvasIDs.removeAll()
         keepCanvasIDs.removeAll()
         pinnedByUser = false
@@ -507,7 +588,8 @@ final class CanvasCoordinator: CanvasPresenting {
                 )
                 self.flushPendingIfNeeded()
             } catch {
-                self.pendingStatements.removeAll()
+                self.pendingUpdates.removeAll()
+                self.queuedSpokenBeat = nil
                 self.emitDiagnostic(
                     event: "canvasWebViewReady",
                     outcome: .failed,
@@ -553,6 +635,21 @@ final class CanvasCoordinator: CanvasPresenting {
         created.onUserInteraction = { [weak self] in
             self?.setPinned(true)
         }
+        created.onUserRequest = { [weak self] request in
+            self?.onCanvasUserRequest?(request)
+        }
+        created.onUserRequestRefused = { [weak self] _ in
+            self?.emitDiagnostic(
+                event: "canvasUserRequestRefused",
+                outcome: .rejected,
+                action: nil,
+                beat: nil,
+                durationMS: nil,
+                issueCount: 1,
+                canvasCount: self?.surface?.latestLayout?.canvases.count ?? 0,
+                warm: true
+            )
+        }
         created.onPolicyBlocked = { [weak self] _, _ in
             self?.emitDiagnostic(
                 event: "canvasPolicyBlocked",
@@ -582,14 +679,21 @@ final class CanvasCoordinator: CanvasPresenting {
     }
 
     private func flushPendingIfNeeded() {
-        guard !isFlushing, let surface, !pendingStatements.isEmpty else { return }
+        guard !isFlushing, let surface, !pendingUpdates.isEmpty else { return }
         isFlushing = true
         let currentGen = generation
         Task { @MainActor [weak self] in
             guard let self else { return }
             defer { self.isFlushing = false }
-            while !self.pendingStatements.isEmpty, self.generation == currentGen, let activeSurface = self.surface {
-                let statement = self.pendingStatements.removeFirst()
+            while !self.pendingUpdates.isEmpty, self.generation == currentGen, let activeSurface = self.surface {
+                let statement: ReleasedCanvasStatement
+                switch self.pendingUpdates.removeFirst() {
+                case .statement(let next):
+                    statement = next
+                case .spokenBeat(let beat):
+                    try? await activeSurface.setSpokenBeat(beat)
+                    continue
+                }
                 do {
                     let applied = try await activeSurface.apply(statement.rawText, index: statement.index, beat: statement.beat)
                     let canvasCount = activeSurface.latestLayout?.canvases.count ?? (self.hasShownCanvas ? 1 : 0)
@@ -640,7 +744,7 @@ final class CanvasCoordinator: CanvasPresenting {
         let currentGen = generation
         idleTeardownTimer = clock.schedule(after: idleTeardownDelay) { [weak self] in
             guard let self, self.generation == currentGen else { return }
-            guard !self.hasShownCanvas, self.pendingStatements.isEmpty else { return }
+            guard !self.hasShownCanvas, self.pendingUpdates.isEmpty else { return }
             self.teardownSurface()
         }
     }
@@ -652,6 +756,7 @@ final class CanvasCoordinator: CanvasPresenting {
         startupTask = nil
         surface?.close()
         surface = nil
+        queuedSpokenBeat = nil // a new page starts with nothing lit
         hasShownCanvas = false
         keepCanvasIDs.removeAll()
     }
