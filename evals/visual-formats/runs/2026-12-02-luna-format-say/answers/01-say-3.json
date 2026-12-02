@@ -1,0 +1,146 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2884,
+      "text" : "We",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2927,
+      "text" : " can",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2927,
+      "text" : " do",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2928,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2929,
+      "text" : " mini",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2955,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2982,
+      "text" : " day",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 3000,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3303,
+      "raw" : "say(\"For fifty people, a mini field day keeps everyone involved.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3708,
+      "raw" : "canvas(id: \"outdoor-50\", title: \"Outdoor activities for 50\", accent: \"green\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4049,
+      "raw" : "html(on: \"outdoor-50\", id: \"ideas\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4728,
+      "raw" : "html(on: \"outdoor-50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best all-around\">Split into 5–8 teams; rotate through simple lawn-game stations.</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5591,
+      "raw" : "html(on: \"outdoor-50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best all-around\">Split into 5–8 teams; rotate through simple lawn-game stations.</card>\n<card say=\"For a low-prep option, try a photo scavenger hunt.\" icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Easy setup\">Small teams, a list of prompts, and a time limit.</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6525,
+      "raw" : "html(on: \"outdoor-50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best all-around\">Split into 5–8 teams; rotate through simple lawn-game stations.</card>\n<card say=\"For a low-prep option, try a photo scavenger hunt.\" icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Easy setup\">Small teams, a list of prompts, and a time limit.</card>\n<card say=\"A picnic with lawn games works well for a relaxed gathering.\" icon=\"utensils\" title=\"Picnic and lawn games\" tag=\"Relaxed\">Bring frisbees, cornhole, bubbles, or cards.</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7392,
+      "raw" : "html(on: \"outdoor-50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best all-around\">Split into 5–8 teams; rotate through simple lawn-game stations.</card>\n<card say=\"For a low-prep option, try a photo scavenger hunt.\" icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Easy setup\">Small teams, a list of prompts, and a time limit.</card>\n<card say=\"A picnic with lawn games works well for a relaxed gathering.\" icon=\"utensils\" title=\"Picnic and lawn games\" tag=\"Relaxed\">Bring frisbees, cornhole, bubbles, or cards.</card>\n<card say=\"If you have a large open space, organize a group relay.\" icon=\"zap\" title=\"Team relay\" tag=\"High energy\">Use short, inclusive rounds; offer non-running roles too.</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7392,
+      "raw" : "html(on: \"outdoor-50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best all-around\">Split into 5–8 teams; rotate through simple lawn-game stations.</card>\n<card say=\"For a low-prep option, try a photo scavenger hunt.\" icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Easy setup\">Small teams, a list of prompts, and a time limit.</card>\n<card say=\"A picnic with lawn games works well for a relaxed gathering.\" icon=\"utensils\" title=\"Picnic and lawn games\" tag=\"Relaxed\">Bring frisbees, cornhole, bubbles, or cards.</card>\n<card say=\"If you have a large open space, organize a group relay.\" icon=\"zap\" title=\"Team relay\" tag=\"High energy\">Use short, inclusive rounds; offer non-running roles too.</card>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7409,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 7473,
+      "text" : "2",
+      "type" : "commentary"
+    }
+  ],
+  "firstStatementMS" : 3303,
+  "firstTextMS" : null,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11720,
+      "outputTokens" : 265,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "01",
+  "totalMS" : 8151,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 11720,
+    "outputTokens" : 265,
+    "reasoningTokens" : 0
+  }
+}

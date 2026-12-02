@@ -1,0 +1,609 @@
+{
+  "answerText" : "Check eligibility first.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1342,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1343,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2107,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4648,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat '/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-before/skills/canvas/SKILL.md'\",\"max_output_tokens\":5000}",
+      "ms" : 5766,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 23473,
+      "ms" : 5766,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 5766,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 7835,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7835,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8482,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12035,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12036,
+      "text" : "Check eligibility first",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12036,
+      "text" : "Check eligibility first",
+      "type" : "text"
+    },
+    {
+      "ms" : 12036,
+      "text" : "Check eligibility",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12070,
+      "text" : ".\n\n```oko\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12071,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 12071,
+      "text" : " first.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12149,
+      "text" : "say(\"For",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12199,
+      "text" : " a U.S.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12268,
+      "text" : " passport, renewal usually doesn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12346,
+      "text" : "’t mean booking",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12400,
+      "text" : " an appointment. You",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12466,
+      "text" : " may be able to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12546,
+      "text" : " renew online or by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12609,
+      "text" : " mail.\")\ncanvas",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 12609,
+      "raw" : "say(\"For a U.S. passport, renewal usually doesn’t mean booking an appointment. You may be able to renew online or by mail.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 12681,
+      "text" : "(id: \"renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12768,
+      "text" : "\", title: \"Renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12872,
+      "text" : "ing a U.S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12931,
+      "text" : ". passport\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12981,
+      "text" : " accent: \"blue\", keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13048,
+      "text" : ": true)\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 13048,
+      "raw" : "canvas(id: \"renew\", title: \"Renewing a U.S. passport\", accent: \"blue\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 13121,
+      "text" : "html(on: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13213,
+      "text" : "renew\", id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13274,
+      "text" : "steps\", text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13274,
+      "raw" : "html(on: \"renew\", id: \"steps\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13393,
+      "text" : "<steps>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13393,
+      "raw" : "html(on: \"renew\", id: \"steps\", text: \"\"\"\n<steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13414,
+      "text" : "<step title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13493,
+      "text" : "Check eligibility\">Online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13581,
+      "text" : " or by-mail rules",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13846,
+      "text" : " depend on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13936,
+      "text" : " your passport and situation.</step>\n<step title=\"Apply\">Use the official State Department",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13936,
+      "raw" : "html(on: \"renew\", id: \"steps\", text: \"\"\"\n<steps>\n<step title=\"Check eligibility\">Online or by-mail rules depend on your passport and situation.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14234,
+      "text" : " renewal route; submit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14295,
+      "text" : " the required form, photo, and fee.</step>\n<step",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 14295,
+      "raw" : "html(on: \"renew\", id: \"steps\", text: \"\"\"\n<steps>\n<step title=\"Check eligibility\">Online or by-mail rules depend on your passport and situation.</step>\n<step title=\"Apply\">Use the official State Department renewal route; submit the required form, photo, and fee.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14321,
+      "text" : " title=\"Wait\">Track",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14442,
+      "text" : " your application and watch",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14521,
+      "text" : " for delivery.</step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14579,
+      "text" : ">\n</steps>\n\"\"\")\nsay",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 14579,
+      "raw" : "html(on: \"renew\", id: \"steps\", text: \"\"\"\n<steps>\n<step title=\"Check eligibility\">Online or by-mail rules depend on your passport and situation.</step>\n<step title=\"Apply\">Use the official State Department renewal route; submit the required form, photo, and fee.</step>\n<step title=\"Wait\">Track your application and watch for delivery.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 14579,
+      "raw" : "html(on: \"renew\", id: \"steps\", text: \"\"\"\n<steps>\n<step title=\"Check eligibility\">Online or by-mail rules depend on your passport and situation.</step>\n<step title=\"Apply\">Use the official State Department renewal route; submit the required form, photo, and fee.</step>\n<step title=\"Wait\">Track your application and watch for delivery.</step>\n</steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 14579,
+      "raw" : "html(on: \"renew\", id: \"steps\", text: \"\"\"\n<steps>\n<step title=\"Check eligibility\">Online or by-mail rules depend on your passport and situation.</step>\n<step title=\"Apply\">Use the official State Department renewal route; submit the required form, photo, and fee.</step>\n<step title=\"Wait\">Track your application and watch for delivery.</step>\n</steps>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 14657,
+      "text" : "(\"If renewing by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14721,
+      "text" : " mail, you generally",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14784,
+      "text" : " send your most",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14847,
+      "text" : " recent passport with the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14966,
+      "text" : " application; proof of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15000,
+      "text" : " address isn’t listed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15055,
+      "text" : " as a standard requirement",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15122,
+      "text" : ".\")\nadd(to",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 15122,
+      "raw" : "say(\"If renewing by mail, you generally send your most recent passport with the application; proof of address isn’t listed as a standard requirement.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15213,
+      "text" : ": \"renew.steps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15291,
+      "text" : "\", text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 15292,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15336,
+      "text" : "<note class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15403,
+      "text" : "warning\">Traveling",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15490,
+      "text" : " within 3 weeks",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15539,
+      "text" : "? Check urgent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15620,
+      "text" : "-service options; an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15673,
+      "text" : " appointment may be needed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15743,
+      "text" : ".</note>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 15743,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"\n<note class=\"warning\">Traveling within 3 weeks? Check urgent-service options; an appointment may be needed.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15819,
+      "text" : "\")\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 15819,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"\n<note class=\"warning\">Traveling within 3 weeks? Check urgent-service options; an appointment may be needed.</note>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15881,
+      "text" : "The exact steps depend",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16015,
+      "text" : " on your country.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16019,
+      "text" : " This is for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16086,
+      "text" : " U.S. passports",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16159,
+      "text" : "; children under",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16237,
+      "text" : " 16 can’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16288,
+      "text" : " renew.\")\nadd(to",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 16288,
+      "raw" : "say(\"The exact steps depend on your country. This is for U.S. passports; children under 16 can’t renew.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 16351,
+      "text" : ": \"renew.steps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16569,
+      "text" : "\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16569,
+      "text" : " \"\"\"\n<p class=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 16569,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 16569,
+      "text" : "small muted\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16595,
+      "text" : "Official guidance: <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16665,
+      "text" : "a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16735,
+      "text" : "https://travel.state",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16845,
+      "text" : ".gov/en/passports",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16871,
+      "text" : "/renew-replace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16984,
+      "text" : ".html\">U",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17063,
+      "text" : ".S. passport renewal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17081,
+      "text" : "</a></p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17134,
+      "text" : ">\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 17134,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"\n<p class=\"small muted\">Official guidance: <a href=\"https://travel.state.gov/en/passports/renew-replace.html\">U.S. passport renewal</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 17134,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"\n<p class=\"small muted\">Official guidance: <a href=\"https://travel.state.gov/en/passports/renew-replace.html\">U.S. passport renewal</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 17197,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 17278,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 12609,
+  "firstTextMS" : 12036,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15532,
+      "outputTokens" : 104,
+      "reasoningTokens" : 38
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 23492,
+      "outputTokens" : 333,
+      "reasoningTokens" : 39
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "13",
+  "totalMS" : 17372,
+  "usage" : {
+    "cachedInputTokens" : 20224,
+    "inputTokens" : 39024,
+    "outputTokens" : 437,
+    "reasoningTokens" : 77
+  }
+}

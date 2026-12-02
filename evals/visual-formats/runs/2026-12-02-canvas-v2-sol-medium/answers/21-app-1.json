@@ -1,0 +1,291 @@
+{
+  "answerText" : "Nifty 50 down 1.20%\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 9255,
+      "text" : "N",
+      "type" : "text"
+    },
+    {
+      "ms" : 9258,
+      "text" : "ifty",
+      "type" : "text"
+    },
+    {
+      "ms" : 9259,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 9259,
+      "text" : "Nifty",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9259,
+      "text" : "50",
+      "type" : "text"
+    },
+    {
+      "ms" : 9260,
+      "text" : " down",
+      "type" : "text"
+    },
+    {
+      "ms" : 9260,
+      "text" : " 50",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9262,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 9262,
+      "text" : " down",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9263,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 9263,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 9266,
+      "text" : "20",
+      "type" : "text"
+    },
+    {
+      "ms" : 9266,
+      "text" : "%\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 9266,
+      "text" : " 1.20%\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 9286,
+      "raw" : "say(\"Here’s the intraday chart using your sample data.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 9325,
+      "raw" : "canvas(id: \"nifty\", title: \"Nifty 50 · Intraday\", w: 600, accent: \"red\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9367,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9377,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9392,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9402,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480\n09:45,24410,24480",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9414,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480\n09:45,24410,24480\n10:15,24380,24480",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9427,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480\n09:45,24410,24480\n10:15,24380,24480\n10:45,24395,24480",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9442,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480\n09:45,24410,24480\n10:15,24380,24480\n10:45,24395,24480\n11:15,24340,24480",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9456,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480\n09:45,24410,24480\n10:15,24380,24480\n10:45,24395,24480\n11:15,24340,24480\n11:45,24290,24480",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9470,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480\n09:45,24410,24480\n10:15,24380,24480\n10:45,24395,24480\n11:15,24340,24480\n11:45,24290,24480\n12:15,24310,24480",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9485,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480\n09:45,24410,24480\n10:15,24380,24480\n10:45,24395,24480\n11:15,24340,24480\n11:45,24290,24480\n12:15,24310,24480\n12:45,24265,24480",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9510,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480\n09:45,24410,24480\n10:15,24380,24480\n10:45,24395,24480\n11:15,24340,24480\n11:45,24290,24480\n12:15,24310,24480\n12:45,24265,24480\n13:15,24230,24480",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9594,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480\n09:45,24410,24480\n10:15,24380,24480\n10:45,24395,24480\n11:15,24340,24480\n11:45,24290,24480\n12:15,24310,24480\n12:45,24265,24480\n13:15,24230,24480\n13:45,24250,24480",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9596,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480\n09:45,24410,24480\n10:15,24380,24480\n10:45,24395,24480\n11:15,24340,24480\n11:45,24290,24480\n12:15,24310,24480\n12:45,24265,24480\n13:15,24230,24480\n13:45,24250,24480\n14:15,24205,24480",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9599,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480\n09:45,24410,24480\n10:15,24380,24480\n10:45,24395,24480\n11:15,24340,24480\n11:45,24290,24480\n12:15,24310,24480\n12:45,24265,24480\n13:15,24230,24480\n13:45,24250,24480\n14:15,24205,24480\n14:45,24180,24480",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9739,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480\n09:45,24410,24480\n10:15,24380,24480\n10:45,24395,24480\n11:15,24340,24480\n11:45,24290,24480\n12:15,24310,24480\n12:45,24265,24480\n13:15,24230,24480\n13:45,24250,24480\n14:15,24205,24480\n14:45,24180,24480\n15:15,24195,24480",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9932,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480\n09:45,24410,24480\n10:15,24380,24480\n10:45,24395,24480\n11:15,24340,24480\n11:45,24290,24480\n12:15,24310,24480\n12:45,24265,24480\n13:15,24230,24480\n13:45,24250,24480\n14:15,24205,24480\n14:45,24180,24480\n15:15,24195,24480\n15:30,24186,24480",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9975,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", h: 260, unit: \"points\", rows: \"\"\"\nTime,Nifty 50,Previous close\n09:15,24455,24480\n09:45,24410,24480\n10:15,24380,24480\n10:45,24395,24480\n11:15,24340,24480\n11:45,24290,24480\n12:15,24310,24480\n12:45,24265,24480\n13:15,24230,24480\n13:45,24250,24480\n14:15,24205,24480\n14:45,24180,24480\n15:15,24195,24480\n15:30,24186,24480\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10413,
+      "raw" : "say(\"It trended lower and closed at 24,186, just six points above the session low.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10720,
+      "raw" : "html(on: \"nifty\", id: \"summary\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13046,
+      "raw" : "html(on: \"nifty\", id: \"summary\", text: \"\"\"\n<div class=\"cols\"><div class=\"col\"><b class=\"big\">24,186</b><span class=\"small muted\">15:30 close</span></div><div class=\"col\"><b class=\"big danger\">−294</b><span class=\"small muted\">Points vs. prior close</span></div><div class=\"col\"><b class=\"big\">24,180</b><span class=\"small muted\">Low in sample</span></div></div><p class=\"small muted\">Illustrative data · Not live market prices</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13100,
+      "raw" : "html(on: \"nifty\", id: \"summary\", text: \"\"\"\n<div class=\"cols\"><div class=\"col\"><b class=\"big\">24,186</b><span class=\"small muted\">15:30 close</span></div><div class=\"col\"><b class=\"big danger\">−294</b><span class=\"small muted\">Points vs. prior close</span></div><div class=\"col\"><b class=\"big\">24,180</b><span class=\"small muted\">Low in sample</span></div></div><p class=\"small muted\">Illustrative data · Not live market prices</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13266,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 9286,
+  "firstTextMS" : 9255,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9344,
+      "inputTokens" : 11355,
+      "outputTokens" : 467,
+      "reasoningTokens" : 65
+    }
+  ],
+  "run" : "2026-12-02-canvas-v2-sol-medium",
+  "task" : "21",
+  "totalMS" : 13332,
+  "usage" : {
+    "cachedInputTokens" : 9344,
+    "inputTokens" : 11355,
+    "outputTokens" : 467,
+    "reasoningTokens" : 65
+  }
+}

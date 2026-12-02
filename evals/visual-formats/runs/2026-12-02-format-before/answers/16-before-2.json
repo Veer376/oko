@@ -1,0 +1,330 @@
+{
+  "answerText" : "Keep the folder itself.\n\nIt’s generally safe to clear an app’s cache in your home Library after quitting the app. Move only that app’s cache to the Trash, then reopen it and check that it works before emptying the Trash; the app may be slower at first as it rebuilds the cache. ([developer.apple.com](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPFileSystem/Articles/LibraryDirectory.html?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1777,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1779,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2384,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5968,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5970,
+      "text" : "Keep the folder itself",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5970,
+      "text" : "Keep the folder itself",
+      "type" : "text"
+    },
+    {
+      "ms" : 5971,
+      "text" : "Keep the folder",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6035,
+      "text" : ".\n\nIt’s generally safe",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6035,
+      "text" : ".\n\nIt’s generally safe",
+      "type" : "text"
+    },
+    {
+      "ms" : 6037,
+      "text" : " itself.\nIt’s generally",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6102,
+      "text" : " to clear an app",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6102,
+      "text" : " to clear an app",
+      "type" : "text"
+    },
+    {
+      "ms" : 6103,
+      "text" : " safe to clear an",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6181,
+      "text" : "’s cache in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6181,
+      "text" : "’s cache in",
+      "type" : "text"
+    },
+    {
+      "ms" : 6181,
+      "text" : " app’s cache",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6285,
+      "text" : " your home",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6285,
+      "text" : " your home",
+      "type" : "text"
+    },
+    {
+      "ms" : 6287,
+      "text" : " in your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6316,
+      "text" : " Library after quitting",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6316,
+      "text" : " Library after quitting",
+      "type" : "text"
+    },
+    {
+      "ms" : 6317,
+      "text" : " home Library after",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6411,
+      "text" : " the app.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6411,
+      "text" : " the app.",
+      "type" : "text"
+    },
+    {
+      "ms" : 6412,
+      "text" : " quitting the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6508,
+      "text" : " Move only that app’s cache to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6509,
+      "text" : " Move only that app’s cache to",
+      "type" : "text"
+    },
+    {
+      "ms" : 6510,
+      "text" : " app. Move only that app’s cache",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6664,
+      "text" : " the Trash,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6664,
+      "text" : " the Trash,",
+      "type" : "text"
+    },
+    {
+      "ms" : 6666,
+      "text" : " to the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6810,
+      "text" : " then reopen it and check",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6810,
+      "text" : " then reopen it and check",
+      "type" : "text"
+    },
+    {
+      "ms" : 6811,
+      "text" : " Trash, then reopen it and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6892,
+      "text" : " that it works before emptying the Trash",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6892,
+      "text" : " that it works before emptying the Trash",
+      "type" : "text"
+    },
+    {
+      "ms" : 6894,
+      "text" : " check that it works before emptying the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6956,
+      "text" : "; the app may",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6956,
+      "text" : "; the app may",
+      "type" : "text"
+    },
+    {
+      "ms" : 6959,
+      "text" : " Trash; the app",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7047,
+      "text" : " be",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7047,
+      "text" : " be",
+      "type" : "text"
+    },
+    {
+      "ms" : 7049,
+      "text" : " may",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7164,
+      "text" : " slower",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7164,
+      "text" : " slower",
+      "type" : "text"
+    },
+    {
+      "ms" : 7165,
+      "text" : " be",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7248,
+      "text" : " at first",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7248,
+      "text" : " at first",
+      "type" : "text"
+    },
+    {
+      "ms" : 7250,
+      "text" : " slower at",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7345,
+      "text" : " as it rebuilds",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7345,
+      "text" : " as it rebuilds",
+      "type" : "text"
+    },
+    {
+      "ms" : 7347,
+      "text" : " first as it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7430,
+      "text" : " the cache. ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7430,
+      "text" : " the cache. ",
+      "type" : "text"
+    },
+    {
+      "ms" : 7433,
+      "text" : " rebuilds the cache.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7622,
+      "text" : "([developer.apple.com](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPFileSystem/Articles/LibraryDirectory.html?utm_source=openai)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7622,
+      "text" : "([developer.apple.com](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPFileSystem/Articles/LibraryDirectory.html?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 7649,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7649,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 8189,
+      "text" : " (developer.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 5970,
+  "format" : "before",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15717,
+      "outputTokens" : 127,
+      "reasoningTokens" : 38
+    }
+  ],
+  "run" : "2026-12-02-format-before",
+  "task" : "16",
+  "totalMS" : 8189,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15717,
+    "outputTokens" : 127,
+    "reasoningTokens" : 38
+  }
+}

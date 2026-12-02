@@ -1,0 +1,210 @@
+{
+  "answerText" : "Keep the folder itself.\n\nIt’s generally safe to clear an individual app’s cache in your personal Library: quit the app first, then move just its cache to the Trash. Apps usually rebuild caches as needed; leave the system-wide cache folders alone. ([developer.apple.com](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/MacOSXDirectories/MacOSXDirectories.html?utm_source=openai))",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2015,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2015,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3552,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6466,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6467,
+      "text" : "Keep the folder",
+      "type" : "text"
+    },
+    {
+      "ms" : 6468,
+      "text" : "Keep the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6520,
+      "text" : " itself.\n\nIt",
+      "type" : "text"
+    },
+    {
+      "ms" : 6520,
+      "text" : " folder itself.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6597,
+      "text" : "’s generally safe to clear",
+      "type" : "text"
+    },
+    {
+      "ms" : 6598,
+      "text" : "It’s generally safe to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6698,
+      "text" : " an individual app",
+      "type" : "text"
+    },
+    {
+      "ms" : 6698,
+      "text" : " clear an individual",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6715,
+      "text" : "’s cache in your",
+      "type" : "text"
+    },
+    {
+      "ms" : 6716,
+      "text" : " app’s cache in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6818,
+      "text" : " personal Library",
+      "type" : "text"
+    },
+    {
+      "ms" : 6819,
+      "text" : " your personal",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6962,
+      "text" : ": quit the app first,",
+      "type" : "text"
+    },
+    {
+      "ms" : 6964,
+      "text" : " Library: quit the app",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6977,
+      "text" : " then move just its",
+      "type" : "text"
+    },
+    {
+      "ms" : 6978,
+      "text" : " first, then move just",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7067,
+      "text" : " cache to",
+      "type" : "text"
+    },
+    {
+      "ms" : 7069,
+      "text" : " its cache",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7223,
+      "text" : " the Trash. Apps usually rebuild",
+      "type" : "text"
+    },
+    {
+      "ms" : 7225,
+      "text" : " to the Trash. Apps usually",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7263,
+      "text" : " caches as needed",
+      "type" : "text"
+    },
+    {
+      "ms" : 7265,
+      "text" : " rebuild caches as",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7364,
+      "text" : "; leave",
+      "type" : "text"
+    },
+    {
+      "ms" : 7366,
+      "text" : " needed;",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7433,
+      "text" : " the system",
+      "type" : "text"
+    },
+    {
+      "ms" : 7435,
+      "text" : " leave the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7527,
+      "text" : "-wide",
+      "type" : "text"
+    },
+    {
+      "ms" : 7618,
+      "text" : " cache folders alone. ",
+      "type" : "text"
+    },
+    {
+      "ms" : 7620,
+      "text" : " system-wide cache folders alone.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7800,
+      "text" : "([developer.apple.com](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/MacOSXDirectories/MacOSXDirectories.html?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 7916,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 8150,
+      "text" : " (developer.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 6467,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9344,
+      "inputTokens" : 15291,
+      "outputTokens" : 134,
+      "reasoningTokens" : 57
+    }
+  ],
+  "run" : "2026-12-02-canvas-v2-sol-medium",
+  "task" : "16",
+  "totalMS" : 8150,
+  "usage" : {
+    "cachedInputTokens" : 9344,
+    "inputTokens" : 15291,
+    "outputTokens" : 134,
+    "reasoningTokens" : 57
+  }
+}

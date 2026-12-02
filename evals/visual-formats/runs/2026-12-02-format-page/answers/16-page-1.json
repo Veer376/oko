@@ -1,0 +1,327 @@
+{
+  "answerText" : "Keep the folder itself.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1876,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1876,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2852,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6311,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6441,
+      "text" : "Keep the folder itself.\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6442,
+      "text" : "Keep the folder itself.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6442,
+      "text" : "Keep the folder itself.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6561,
+      "text" : "```oko\n<say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6669,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6727,
+      "text" : "It’s generally safe to clear a specific",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6804,
+      "text" : " app’s cache in your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6901,
+      "text" : " home Library, but",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7046,
+      "text" : " leave the Caches folder itself in place",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7083,
+      "text" : ".</say>\n<canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7169,
+      "text" : " id=\"caches",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7257,
+      "text" : "\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7365,
+      "text" : "Clearing Mac caches\">\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7442,
+      "text" : "card class=\"focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7571,
+      "text" : "\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7619,
+      "text" : "Your home Library",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7707,
+      "text" : "\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7828,
+      "text" : "Generally safe\"><code>~/Library/C",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7894,
+      "text" : "aches</code",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7994,
+      "text" : "><br>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8094,
+      "text" : "Clear only the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8162,
+      "text" : " cache for the app you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8259,
+      "text" : "’re targeting.</card>\n<say>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8341,
+      "text" : "Quit the app first, then",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8433,
+      "text" : " move its cache to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8516,
+      "text" : " the Trash",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8621,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8699,
+      "text" : " test",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8793,
+      "text" : " the app before emptying it.</say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8872,
+      "text" : ">\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8977,
+      "text" : "note>Apps may",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9145,
+      "text" : " be slower",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9145,
+      "text" : " at first",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9252,
+      "text" : " as they rebuild their caches.</note>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9386,
+      "text" : "<say>Leave the shared and system",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9533,
+      "text" : " cache folders alone.</say>\n<card title=\"Leave alone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9669,
+      "text" : "\"><code>/Library/Caches</code",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9716,
+      "text" : "><br><code>/System",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9766,
+      "text" : "/Library/Caches",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9842,
+      "text" : "</code></card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9913,
+      "text" : ">\n<div class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9990,
+      "text" : "small muted\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10077,
+      "text" : "a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10194,
+      "text" : "://developer.apple.com",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10230,
+      "text" : "/library/archive/documentation",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10283,
+      "text" : "/MacOS",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10359,
+      "text" : "X/Conceptual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10443,
+      "text" : "/BPFileSystem",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10506,
+      "text" : "/Articles/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10585,
+      "text" : "LibraryDirectory.html\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10720,
+      "text" : "Apple’s Library directory",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10734,
+      "text" : " guide</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10812,
+      "text" : "></div>\n</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10952,
+      "text" : "canvas>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 11118,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 6442,
+  "format" : "page",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15618,
+      "outputTokens" : 272,
+      "reasoningTokens" : 38
+    }
+  ],
+  "run" : "2026-12-02-format-page",
+  "task" : "16",
+  "totalMS" : 11286,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15618,
+    "outputTokens" : 272,
+    "reasoningTokens" : 38
+  }
+}

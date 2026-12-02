@@ -1,0 +1,544 @@
+{
+  "answerText" : "I can help write, summarize, explain, research, plan, and organize things; answer questions; work with files and data; and help you get things done on your Mac.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : false,
+      "arguments" : "{\"cmd\":\" \"}",
+      "ms" : 9255,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "ms" : 9255,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 10428,
+      "text" : "I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10428,
+      "text" : "I",
+      "type" : "text"
+    },
+    {
+      "ms" : 10449,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10449,
+      "text" : " can",
+      "type" : "text"
+    },
+    {
+      "ms" : 10449,
+      "text" : "I",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10466,
+      "text" : " help",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10466,
+      "text" : " help",
+      "type" : "text"
+    },
+    {
+      "ms" : 10467,
+      "text" : " can",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10488,
+      "text" : " write",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10488,
+      "text" : " write",
+      "type" : "text"
+    },
+    {
+      "ms" : 10489,
+      "text" : " help",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10508,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10508,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 10527,
+      "text" : " summarize",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10527,
+      "text" : " summarize",
+      "type" : "text"
+    },
+    {
+      "ms" : 10527,
+      "text" : " write,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10547,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10547,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 10580,
+      "text" : " explain",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10580,
+      "text" : " explain",
+      "type" : "text"
+    },
+    {
+      "ms" : 10581,
+      "text" : " summarize,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10590,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10590,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 10605,
+      "text" : " research",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10605,
+      "text" : " research",
+      "type" : "text"
+    },
+    {
+      "ms" : 10606,
+      "text" : " explain,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10626,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10626,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 10630,
+      "text" : " plan",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10630,
+      "text" : " plan",
+      "type" : "text"
+    },
+    {
+      "ms" : 10630,
+      "text" : " research,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10640,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10640,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 10658,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10658,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 10659,
+      "text" : " plan,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10683,
+      "text" : " organize",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10683,
+      "text" : " organize",
+      "type" : "text"
+    },
+    {
+      "ms" : 10683,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10697,
+      "text" : " things",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10697,
+      "text" : " things",
+      "type" : "text"
+    },
+    {
+      "ms" : 10699,
+      "text" : " organize",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10718,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10718,
+      "text" : ";",
+      "type" : "text"
+    },
+    {
+      "ms" : 10735,
+      "text" : " answer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10735,
+      "text" : " answer",
+      "type" : "text"
+    },
+    {
+      "ms" : 10736,
+      "text" : " things;",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10754,
+      "text" : " questions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10754,
+      "text" : " questions",
+      "type" : "text"
+    },
+    {
+      "ms" : 10755,
+      "text" : " answer",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10772,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10772,
+      "text" : ";",
+      "type" : "text"
+    },
+    {
+      "ms" : 10796,
+      "text" : " work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10796,
+      "text" : " work",
+      "type" : "text"
+    },
+    {
+      "ms" : 10797,
+      "text" : " questions;",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10819,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10819,
+      "text" : " with",
+      "type" : "text"
+    },
+    {
+      "ms" : 10821,
+      "text" : " work",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10835,
+      "text" : " files",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10835,
+      "text" : " files",
+      "type" : "text"
+    },
+    {
+      "ms" : 10836,
+      "text" : " with",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10855,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10855,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 10856,
+      "text" : " files",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10881,
+      "text" : " data",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10881,
+      "text" : " data",
+      "type" : "text"
+    },
+    {
+      "ms" : 10882,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10897,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10897,
+      "text" : ";",
+      "type" : "text"
+    },
+    {
+      "ms" : 10899,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10899,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 10900,
+      "text" : " data;",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10915,
+      "text" : " help",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10915,
+      "text" : " help",
+      "type" : "text"
+    },
+    {
+      "ms" : 10916,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10944,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10944,
+      "text" : " you",
+      "type" : "text"
+    },
+    {
+      "ms" : 10946,
+      "text" : " help",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10981,
+      "text" : " get",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10981,
+      "text" : " get",
+      "type" : "text"
+    },
+    {
+      "ms" : 10982,
+      "text" : " you",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10982,
+      "text" : " things",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10982,
+      "text" : " things",
+      "type" : "text"
+    },
+    {
+      "ms" : 10983,
+      "text" : " get",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10990,
+      "text" : " done",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10990,
+      "text" : " done",
+      "type" : "text"
+    },
+    {
+      "ms" : 10991,
+      "text" : " things",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11006,
+      "text" : " on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11006,
+      "text" : " on",
+      "type" : "text"
+    },
+    {
+      "ms" : 11007,
+      "text" : " done",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11028,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11028,
+      "text" : " your",
+      "type" : "text"
+    },
+    {
+      "ms" : 11029,
+      "text" : " on",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11048,
+      "text" : " Mac",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11048,
+      "text" : " Mac",
+      "type" : "text"
+    },
+    {
+      "ms" : 11050,
+      "text" : " your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11066,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11066,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 11246,
+      "text" : " Mac.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 10428,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11724,
+      "outputTokens" : 305,
+      "reasoningTokens" : 286
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 11392,
+      "inputTokens" : 12055,
+      "outputTokens" : 40,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "07",
+  "totalMS" : 11246,
+  "usage" : {
+    "cachedInputTokens" : 21632,
+    "inputTokens" : 23779,
+    "outputTokens" : 345,
+    "reasoningTokens" : 286
+  }
+}

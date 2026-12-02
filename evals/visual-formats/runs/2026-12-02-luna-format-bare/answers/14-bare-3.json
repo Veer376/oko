@@ -1,0 +1,140 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1184,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1203,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1206,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1233,
+      "text" : "insert",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1242,
+      "text" : "_here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1328,
+      "text" : "(text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1328,
+      "text" : ":\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1329,
+      "text" : "Give",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1396,
+      "text" : " me",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1396,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1397,
+      "text" : " quick",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1410,
+      "text" : " report",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1410,
+      "text" : " on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1449,
+      "text" : " Ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1450,
+      "text" : " Lov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1450,
+      "text" : "el",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1457,
+      "text" : "ace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1476,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1477,
+      "raw" : "insert_here(text:\"Give me a quick report on Ada Lovelace.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 1500,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 1626,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1477,
+  "firstTextMS" : null,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11573,
+      "outputTokens" : 23,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "14",
+  "totalMS" : 2013,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11573,
+    "outputTokens" : 23,
+    "reasoningTokens" : 0
+  }
+}

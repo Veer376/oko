@@ -1,0 +1,4211 @@
+{
+  "answerText" : "Inside an atom\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat /Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-format-before/skills/canvas/SKILL.md\",\"description\":\"Read guidance for drawing the atom visual\"}",
+      "ms" : 3000,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 23473,
+      "ms" : 3000,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 3000,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 4850,
+      "text" : "Inside",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4850,
+      "text" : "Inside",
+      "type" : "text"
+    },
+    {
+      "ms" : 4850,
+      "text" : " an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4850,
+      "text" : " an",
+      "type" : "text"
+    },
+    {
+      "ms" : 4851,
+      "text" : "Inside",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4938,
+      "text" : " atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4938,
+      "text" : " atom",
+      "type" : "text"
+    },
+    {
+      "ms" : 4939,
+      "text" : " an",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4939,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4939,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4939,
+      "text" : " atom\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4939,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4939,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4956,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4958,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4977,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5001,
+      "text" : "Everything",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5094,
+      "text" : " on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5095,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5095,
+      "text" : " shopping",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5103,
+      "text" : " list",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5103,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5125,
+      "text" : " made",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5191,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5198,
+      "text" : " atoms",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5274,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5315,
+      "text" : " so",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5315,
+      "text" : " let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5315,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5316,
+      "text" : " zoom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5316,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5316,
+      "text" : " on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5365,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5464,
+      "text" : " simplest",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5464,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5464,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5467,
+      "text" : " hydrogen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5468,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5468,
+      "raw" : "say(\"Everything on your shopping list is made of atoms, so let’s zoom in on the simplest one: hydrogen.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5468,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5470,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5485,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5601,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5601,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5607,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5607,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5607,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5640,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5750,
+      "text" : "From",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5750,
+      "text" : " atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5751,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5751,
+      "text" : " molecule",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5855,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5856,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5856,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5910,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5986,
+      "text" : "te",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5986,
+      "text" : "al",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5986,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5986,
+      "text" : " keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5987,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5987,
+      "text" : " true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5987,
+      "text" : ")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 5987,
+      "raw" : "canvas(id: \"atom\", title: \"From atom to molecule\", accent: \"teal\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6008,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6009,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6009,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6014,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6018,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6035,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6039,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6058,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6094,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6119,
+      "text" : "view",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6184,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6185,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6186,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6186,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6187,
+      "raw" : "html(on: \"atom\", id: \"view\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6214,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6230,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6252,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6268,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6363,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6367,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6368,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6370,
+      "text" : " view",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6370,
+      "text" : "Box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6393,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6420,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6429,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6508,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6509,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6509,
+      "text" : "388",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6547,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6552,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6552,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6552,
+      "raw" : "html(on: \"atom\", id: \"view\", text: \"\"\"\n<svg id=\"atomsvg\" viewBox=\"0 0 388 180\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6627,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6632,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6634,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6643,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6643,
+      "text" : "cloud",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6662,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6722,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6727,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6727,
+      "raw" : "html(on: \"atom\", id: \"view\", text: \"\"\"\n<svg id=\"atomsvg\" viewBox=\"0 0 388 180\">\n<g id=\"cloud\"></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6822,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6824,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6824,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6905,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6914,
+      "text" : "pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6914,
+      "text" : "ton",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6916,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6947,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7045,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7045,
+      "text" : "99",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7046,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7046,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7046,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7046,
+      "text" : "90",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7046,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7046,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7089,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7093,
+      "text" : "13",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7093,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7112,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7145,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7192,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7192,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7198,
+      "text" : "orange",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7237,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7237,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7278,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7278,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7313,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7314,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7366,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7368,
+      "text" : "focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7371,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7420,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7420,
+      "raw" : "html(on: \"atom\", id: \"view\", text: \"\"\"\n<svg id=\"atomsvg\" viewBox=\"0 0 388 180\">\n<g id=\"cloud\"></g>\n<circle id=\"proton\" cx=\"99\" cy=\"90\" r=\"13\" fill=\"var(--orange-2)\" stroke=\"var(--focus)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7465,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7465,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7465,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7465,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7557,
+      "text" : "99",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7558,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7558,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7560,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7571,
+      "text" : "94",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7607,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7621,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7632,
+      "text" : "-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7669,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7678,
+      "text" : "middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7680,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7710,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7807,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7815,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7815,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7821,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7822,
+      "text" : ")\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7830,
+      "text" : "+</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7859,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7886,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7886,
+      "raw" : "html(on: \"atom\", id: \"view\", text: \"\"\"\n<svg id=\"atomsvg\" viewBox=\"0 0 388 180\">\n<g id=\"cloud\"></g>\n<circle id=\"proton\" cx=\"99\" cy=\"90\" r=\"13\" fill=\"var(--orange-2)\" stroke=\"var(--focus)\"/>\n<text x=\"99\" y=\"94\" text-anchor=\"middle\" fill=\"var(--text)\">+</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7886,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7914,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7944,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7953,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7976,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7997,
+      "text" : "114",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8082,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8085,
+      "text" : "90",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8085,
+      "text" : "H",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8085,
+      "text" : "200",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8086,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8099,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8121,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8145,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8165,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8188,
+      "text" : "line",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8223,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8239,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8239,
+      "raw" : "html(on: \"atom\", id: \"view\", text: \"\"\"\n<svg id=\"atomsvg\" viewBox=\"0 0 388 180\">\n<g id=\"cloud\"></g>\n<circle id=\"proton\" cx=\"99\" cy=\"90\" r=\"13\" fill=\"var(--orange-2)\" stroke=\"var(--focus)\"/>\n<text x=\"99\" y=\"94\" text-anchor=\"middle\" fill=\"var(--text)\">+</text>\n<path d=\"M114 90H200\" stroke=\"var(--line)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8257,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8277,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8313,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8314,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8325,
+      "text" : "208",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8347,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8374,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8382,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8403,
+      "text" : "94",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8431,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8451,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8479,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8488,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8513,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8534,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8608,
+      "text" : ")\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8608,
+      "text" : "N",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8633,
+      "text" : "ucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8634,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8637,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8645,
+      "text" : " proton",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8667,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8688,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8709,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8709,
+      "raw" : "html(on: \"atom\", id: \"view\", text: \"\"\"\n<svg id=\"atomsvg\" viewBox=\"0 0 388 180\">\n<g id=\"cloud\"></g>\n<circle id=\"proton\" cx=\"99\" cy=\"90\" r=\"13\" fill=\"var(--orange-2)\" stroke=\"var(--focus)\"/>\n<text x=\"99\" y=\"94\" text-anchor=\"middle\" fill=\"var(--text)\">+</text>\n<path d=\"M114 90H200\" stroke=\"var(--line)\"/>\n<text x=\"208\" y=\"94\" fill=\"var(--text)\">Nucleus: one proton</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8725,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8749,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8773,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8773,
+      "raw" : "html(on: \"atom\", id: \"view\", text: \"\"\"\n<svg id=\"atomsvg\" viewBox=\"0 0 388 180\">\n<g id=\"cloud\"></g>\n<circle id=\"proton\" cx=\"99\" cy=\"90\" r=\"13\" fill=\"var(--orange-2)\" stroke=\"var(--focus)\"/>\n<text x=\"99\" y=\"94\" text-anchor=\"middle\" fill=\"var(--text)\">+</text>\n<path d=\"M114 90H200\" stroke=\"var(--line)\"/>\n<text x=\"208\" y=\"94\" fill=\"var(--text)\">Nucleus: one proton</text>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8789,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8810,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8845,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8865,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8902,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8903,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8903,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8925,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8949,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8962,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8987,
+      "text" : "Hyd",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9007,
+      "text" : "rogen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9026,
+      "text" : " atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9052,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9132,
+      "text" : " not",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9132,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9132,
+      "text" : " scale",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9145,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9153,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9180,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9180,
+      "raw" : "html(on: \"atom\", id: \"view\", text: \"\"\"\n<svg id=\"atomsvg\" viewBox=\"0 0 388 180\">\n<g id=\"cloud\"></g>\n<circle id=\"proton\" cx=\"99\" cy=\"90\" r=\"13\" fill=\"var(--orange-2)\" stroke=\"var(--focus)\"/>\n<text x=\"99\" y=\"94\" text-anchor=\"middle\" fill=\"var(--text)\">+</text>\n<path d=\"M114 90H200\" stroke=\"var(--line)\"/>\n<text x=\"208\" y=\"94\" fill=\"var(--text)\">Nucleus: one proton</text>\n</svg>\n<p id=\"cap\" class=\"small muted\">Hydrogen atom · not to scale</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9198,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9199,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9199,
+      "raw" : "html(on: \"atom\", id: \"view\", text: \"\"\"\n<svg id=\"atomsvg\" viewBox=\"0 0 388 180\">\n<g id=\"cloud\"></g>\n<circle id=\"proton\" cx=\"99\" cy=\"90\" r=\"13\" fill=\"var(--orange-2)\" stroke=\"var(--focus)\"/>\n<text x=\"99\" y=\"94\" text-anchor=\"middle\" fill=\"var(--text)\">+</text>\n<path d=\"M114 90H200\" stroke=\"var(--line)\"/>\n<text x=\"208\" y=\"94\" fill=\"var(--text)\">Nucleus: one proton</text>\n</svg>\n<p id=\"cap\" class=\"small muted\">Hydrogen atom · not to scale</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9221,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9240,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9260,
+      "text" : "The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9321,
+      "text" : " number",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9321,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9325,
+      "text" : " pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9345,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9371,
+      "text" : " tells",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9388,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9408,
+      "text" : " what",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9432,
+      "text" : " element",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9453,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9479,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9495,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9521,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9521,
+      "text" : " makes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9543,
+      "text" : " hydrogen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9581,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9584,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9663,
+      "text" : " eight",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9664,
+      "text" : " makes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9664,
+      "text" : " oxygen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9669,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 9669,
+      "raw" : "say(\"The number of protons tells you what element it is: one makes hydrogen, and eight makes oxygen.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9687,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9710,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9734,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9749,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9775,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9802,
+      "text" : ".view",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9828,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9828,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9842,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9859,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9859,
+      "raw" : "add(to: \"atom.view\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9887,
+      "text" : "<div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9920,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9935,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9954,
+      "text" : "row",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9969,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10008,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10042,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10044,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10049,
+      "text" : "pill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10072,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10097,
+      "text" : "Hyd",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10181,
+      "text" : "rogen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10183,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10183,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10184,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10184,
+      "text" : " proton",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10212,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10229,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10252,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10280,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10303,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10307,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10333,
+      "text" : "pill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10350,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10379,
+      "text" : "O",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10398,
+      "text" : "xygen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10411,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10433,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10458,
+      "text" : "8",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10477,
+      "text" : " pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10477,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10503,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10522,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10544,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10563,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10586,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10586,
+      "raw" : "add(to: \"atom.view\", text: \"\"\"\n<div class=\"row\"><span class=\"pill\">Hydrogen · 1 proton</span><span class=\"pill\">Oxygen · 8 protons</span></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10612,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10627,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10627,
+      "raw" : "add(to: \"atom.view\", text: \"\"\"\n<div class=\"row\"><span class=\"pill\">Hydrogen · 1 proton</span><span class=\"pill\">Oxygen · 8 protons</span></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 10705,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10708,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10708,
+      "text" : "The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10736,
+      "text" : " positive",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10741,
+      "text" : " proton",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10765,
+      "text" : " attracts",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10766,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10789,
+      "text" : " negative",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10807,
+      "text" : " electron",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10880,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10880,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10880,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10886,
+      "text" : " cloud",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10908,
+      "text" : " shows",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10931,
+      "text" : " where",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10951,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10972,
+      "text" : "’re",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10998,
+      "text" : " likely",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11016,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11041,
+      "text" : " find",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11041,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11069,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11095,
+      "text" : " not",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11103,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11134,
+      "text" : " path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11147,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11238,
+      "text" : " follows",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11239,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 11239,
+      "raw" : "say(\"The positive proton attracts a negative electron, and the cloud shows where you’re likely to find it, not a path it follows.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 11239,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11240,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11258,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11321,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11321,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11321,
+      "text" : ".view",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11339,
+      "text" : ":#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11349,
+      "text" : "cloud",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11390,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11401,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11432,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11432,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11432,
+      "raw" : "add(to: \"atom.view:#cloud\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11442,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11486,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11505,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11513,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11539,
+      "text" : "99",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11563,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11581,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11606,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11641,
+      "text" : "90",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11641,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11641,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11657,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11753,
+      "text" : "72",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11754,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11754,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11754,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11769,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11787,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11814,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11829,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11853,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11886,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11904,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11904,
+      "raw" : "add(to: \"atom.view:#cloud\", text: \"\"\"\n<circle cx=\"99\" cy=\"90\" r=\"72\" fill=\"var(--blue-1)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11938,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11947,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11963,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11964,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11980,
+      "text" : "99",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12002,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12028,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12049,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12070,
+      "text" : "90",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12092,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12107,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12135,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12153,
+      "text" : "53",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12172,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12198,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12200,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12280,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12280,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12281,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12282,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12310,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12344,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12365,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 12365,
+      "raw" : "add(to: \"atom.view:#cloud\", text: \"\"\"\n<circle cx=\"99\" cy=\"90\" r=\"72\" fill=\"var(--blue-1)\"/>\n<circle cx=\"99\" cy=\"90\" r=\"53\" fill=\"var(--blue-2)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12387,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12406,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12410,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12439,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12454,
+      "text" : "99",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12487,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12499,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12521,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12538,
+      "text" : "90",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12555,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12556,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12577,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12600,
+      "text" : "33",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12623,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12645,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12665,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12693,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12708,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12731,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12803,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12805,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12807,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12807,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 12807,
+      "raw" : "add(to: \"atom.view:#cloud\", text: \"\"\"\n<circle cx=\"99\" cy=\"90\" r=\"72\" fill=\"var(--blue-1)\"/>\n<circle cx=\"99\" cy=\"90\" r=\"53\" fill=\"var(--blue-2)\"/>\n<circle cx=\"99\" cy=\"90\" r=\"33\" fill=\"var(--blue-3)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12827,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12844,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 12844,
+      "raw" : "add(to: \"atom.view:#cloud\", text: \"\"\"\n<circle cx=\"99\" cy=\"90\" r=\"72\" fill=\"var(--blue-1)\"/>\n<circle cx=\"99\" cy=\"90\" r=\"53\" fill=\"var(--blue-2)\"/>\n<circle cx=\"99\" cy=\"90\" r=\"33\" fill=\"var(--blue-3)\"/>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 12868,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12885,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12909,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12929,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12949,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12970,
+      "text" : ".view",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12993,
+      "text" : ":#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13025,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13025,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13038,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13079,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13092,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13111,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 13111,
+      "raw" : "add(to: \"atom.view:#atomsvg\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13127,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13144,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13176,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13192,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13213,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13236,
+      "text" : "145",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13250,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13328,
+      "text" : "52",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13329,
+      "text" : "H",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13329,
+      "text" : "200",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13335,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13337,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13358,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13380,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13409,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13431,
+      "text" : "focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13444,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13487,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 13487,
+      "raw" : "add(to: \"atom.view:#atomsvg\", text: \"\"\"\n<path d=\"M145 52H200\" stroke=\"var(--focus)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13498,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13521,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13541,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13583,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13587,
+      "text" : "208",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13606,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13623,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13623,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13643,
+      "text" : "56",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13659,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13678,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13701,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13734,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13752,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13763,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13854,
+      "text" : ")\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13855,
+      "text" : "Electron",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13855,
+      "text" : " cloud",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13855,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13888,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13901,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 13901,
+      "raw" : "add(to: \"atom.view:#atomsvg\", text: \"\"\"\n<path d=\"M145 52H200\" stroke=\"var(--focus)\"/>\n<text x=\"208\" y=\"56\" fill=\"var(--text)\">Electron cloud</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13931,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13948,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 13948,
+      "raw" : "add(to: \"atom.view:#atomsvg\", text: \"\"\"\n<path d=\"M145 52H200\" stroke=\"var(--focus)\"/>\n<text x=\"208\" y=\"56\" fill=\"var(--text)\">Electron cloud</text>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 13958,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13958,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13991,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14035,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14035,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14047,
+      "text" : ".view",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14088,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14088,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14108,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14128,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 14128,
+      "raw" : "add(to: \"atom.view\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14153,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14171,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14190,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14213,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14233,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14256,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14258,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14277,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14299,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14376,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14376,
+      "text" : "D",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14377,
+      "text" : "arker",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14387,
+      "text" : " blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14409,
+      "text" : " =",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14429,
+      "text" : " more",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14454,
+      "text" : " likely",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14475,
+      "text" : " per",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14495,
+      "text" : " unit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14519,
+      "text" : " volume",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14519,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14537,
+      "text" : " not",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14562,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14588,
+      "text" : " scale",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14606,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14632,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14647,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 14647,
+      "raw" : "add(to: \"atom.view\", text: \"\"\"\n<p id=\"cap\" class=\"small muted\">Darker blue = more likely per unit volume · not to scale</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14677,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14687,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 14688,
+      "raw" : "add(to: \"atom.view\", text: \"\"\"\n<p id=\"cap\" class=\"small muted\">Darker blue = more likely per unit volume · not to scale</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 14723,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14731,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14762,
+      "text" : "Atoms",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14789,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14801,
+      "text" : " share",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14803,
+      "text" : " electrons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14901,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14903,
+      "text" : " bond",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14903,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14903,
+      "text" : " like",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14903,
+      "text" : " when",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14924,
+      "text" : " two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14970,
+      "text" : " hyd",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14982,
+      "text" : "rog",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14993,
+      "text" : "ens",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15022,
+      "text" : " each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15043,
+      "text" : " bond",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15043,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15086,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15086,
+      "text" : " oxygen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15103,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15127,
+      "text" : " make",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15144,
+      "text" : " water",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15202,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 15202,
+      "raw" : "say(\"Atoms can share electrons to bond, like when two hydrogens each bond to one oxygen to make water.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15208,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15212,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15220,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15240,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15314,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15314,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15314,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15330,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15425,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15427,
+      "text" : "water",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15427,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15438,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15438,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15443,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 15443,
+      "raw" : "html(on: \"atom\", id: \"water\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15466,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15554,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15554,
+      "text" : " view",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15628,
+      "text" : "Box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15628,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15628,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15628,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15629,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15639,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15656,
+      "text" : "388",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15658,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15681,
+      "text" : "106",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15700,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 15700,
+      "raw" : "html(on: \"atom\", id: \"water\", text: \"\"\"\n<svg viewBox=\"0 0 388 106\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15722,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15744,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15771,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15789,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15816,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15836,
+      "text" : "40",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15848,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15949,
+      "text" : "72",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15950,
+      "text" : "L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15950,
+      "text" : "79",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15957,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15959,
+      "text" : "40",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15980,
+      "text" : "L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15987,
+      "text" : "118",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16022,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16025,
+      "text" : "72",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16073,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16073,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16088,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16134,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16143,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16157,
+      "text" : "focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16201,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16202,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16221,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16237,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16242,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16257,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 16257,
+      "raw" : "html(on: \"atom\", id: \"water\", text: \"\"\"\n<svg viewBox=\"0 0 388 106\">\n<path d=\"M40 72L79 40L118 72\" stroke=\"var(--focus)\" stroke-width=\"5\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 16280,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16338,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16338,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16347,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16373,
+      "text" : "79",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16390,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16474,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16476,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16476,
+      "text" : "40",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16496,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16514,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16514,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16519,
+      "text" : "20",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16549,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16563,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16582,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16605,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16636,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16654,
+      "text" : "orange",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16668,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16687,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16712,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16731,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 16731,
+      "raw" : "html(on: \"atom\", id: \"water\", text: \"\"\"\n<svg viewBox=\"0 0 388 106\">\n<path d=\"M40 72L79 40L118 72\" stroke=\"var(--focus)\" stroke-width=\"5\"/>\n<circle cx=\"79\" cy=\"40\" r=\"20\" fill=\"var(--orange-2)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 16752,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16774,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16798,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16818,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16821,
+      "text" : "40",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16853,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16863,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16883,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16907,
+      "text" : "72",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16997,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16998,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16998,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16998,
+      "text" : "15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17014,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17035,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17055,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17061,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17081,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17098,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17119,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17141,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17162,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17185,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 17185,
+      "raw" : "html(on: \"atom\", id: \"water\", text: \"\"\"\n<svg viewBox=\"0 0 388 106\">\n<path d=\"M40 72L79 40L118 72\" stroke=\"var(--focus)\" stroke-width=\"5\"/>\n<circle cx=\"79\" cy=\"40\" r=\"20\" fill=\"var(--orange-2)\"/>\n<circle cx=\"40\" cy=\"72\" r=\"15\" fill=\"var(--blue-2)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17205,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17231,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17248,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17271,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17319,
+      "text" : "118",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17320,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17338,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17356,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17377,
+      "text" : "72",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17380,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17402,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17421,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17443,
+      "text" : "15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17521,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17523,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17523,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17542,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17548,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17572,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17613,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17642,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17655,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17702,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 17702,
+      "raw" : "html(on: \"atom\", id: \"water\", text: \"\"\"\n<svg viewBox=\"0 0 388 106\">\n<path d=\"M40 72L79 40L118 72\" stroke=\"var(--focus)\" stroke-width=\"5\"/>\n<circle cx=\"79\" cy=\"40\" r=\"20\" fill=\"var(--orange-2)\"/>\n<circle cx=\"40\" cy=\"72\" r=\"15\" fill=\"var(--blue-2)\"/>\n<circle cx=\"118\" cy=\"72\" r=\"15\" fill=\"var(--blue-2)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17702,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17703,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17703,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17751,
+      "text" : "-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17764,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17764,
+      "text" : "middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17781,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17801,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17826,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17843,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17892,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17961,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17964,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17967,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17967,
+      "text" : "t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18045,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18045,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18047,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18047,
+      "text" : "40",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18059,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18076,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18077,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18097,
+      "text" : "76",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18125,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18149,
+      "text" : "H",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18173,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18194,
+      "text" : "t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18216,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18253,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18253,
+      "text" : "t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18262,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18288,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18313,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18326,
+      "text" : "79",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18343,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18382,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18399,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18417,
+      "text" : "44",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18453,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18454,
+      "text" : "O",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18476,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18488,
+      "text" : "t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18569,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18570,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18570,
+      "text" : "t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18571,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18590,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18621,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18631,
+      "text" : "118",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18653,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18675,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18694,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18714,
+      "text" : "76",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18736,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18737,
+      "text" : "H",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18758,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18777,
+      "text" : "t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18798,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18843,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18844,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18879,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 18879,
+      "raw" : "html(on: \"atom\", id: \"water\", text: \"\"\"\n<svg viewBox=\"0 0 388 106\">\n<path d=\"M40 72L79 40L118 72\" stroke=\"var(--focus)\" stroke-width=\"5\"/>\n<circle cx=\"79\" cy=\"40\" r=\"20\" fill=\"var(--orange-2)\"/>\n<circle cx=\"40\" cy=\"72\" r=\"15\" fill=\"var(--blue-2)\"/>\n<circle cx=\"118\" cy=\"72\" r=\"15\" fill=\"var(--blue-2)\"/>\n<text text-anchor=\"middle\" fill=\"var(--text)\"><tspan x=\"40\" y=\"76\">H</tspan><tspan x=\"79\" y=\"44\">O</tspan><tspan x=\"118\" y=\"76\">H</tspan></text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18890,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18910,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18943,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18957,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19093,
+      "text" : "160",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19094,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19094,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19094,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19095,
+      "text" : "47",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19095,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19098,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19105,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19122,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19156,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19197,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19197,
+      "text" : ")\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19203,
+      "text" : "Water",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19231,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19245,
+      "text" : " H",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19279,
+      "text" : "₂",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19311,
+      "text" : "O",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19321,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19337,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19355,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 19355,
+      "raw" : "html(on: \"atom\", id: \"water\", text: \"\"\"\n<svg viewBox=\"0 0 388 106\">\n<path d=\"M40 72L79 40L118 72\" stroke=\"var(--focus)\" stroke-width=\"5\"/>\n<circle cx=\"79\" cy=\"40\" r=\"20\" fill=\"var(--orange-2)\"/>\n<circle cx=\"40\" cy=\"72\" r=\"15\" fill=\"var(--blue-2)\"/>\n<circle cx=\"118\" cy=\"72\" r=\"15\" fill=\"var(--blue-2)\"/>\n<text text-anchor=\"middle\" fill=\"var(--text)\"><tspan x=\"40\" y=\"76\">H</tspan><tspan x=\"79\" y=\"44\">O</tspan><tspan x=\"118\" y=\"76\">H</tspan></text>\n<text x=\"160\" y=\"47\" fill=\"var(--text)\">Water · H₂O</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19376,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19399,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19445,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19445,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19451,
+      "text" : "160",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19461,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19479,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19510,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19530,
+      "text" : "68",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19545,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19620,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19620,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19621,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19628,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19652,
+      "text" : "secondary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19671,
+      "text" : ")\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19705,
+      "text" : "Each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19721,
+      "text" : " line",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19752,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19752,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19763,
+      "text" : " bond",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19785,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19819,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19835,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 19836,
+      "raw" : "html(on: \"atom\", id: \"water\", text: \"\"\"\n<svg viewBox=\"0 0 388 106\">\n<path d=\"M40 72L79 40L118 72\" stroke=\"var(--focus)\" stroke-width=\"5\"/>\n<circle cx=\"79\" cy=\"40\" r=\"20\" fill=\"var(--orange-2)\"/>\n<circle cx=\"40\" cy=\"72\" r=\"15\" fill=\"var(--blue-2)\"/>\n<circle cx=\"118\" cy=\"72\" r=\"15\" fill=\"var(--blue-2)\"/>\n<text text-anchor=\"middle\" fill=\"var(--text)\"><tspan x=\"40\" y=\"76\">H</tspan><tspan x=\"79\" y=\"44\">O</tspan><tspan x=\"118\" y=\"76\">H</tspan></text>\n<text x=\"160\" y=\"47\" fill=\"var(--text)\">Water · H₂O</text>\n<text x=\"160\" y=\"68\" fill=\"var(--secondary)\">Each line is a bond</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19846,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19869,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19889,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 19889,
+      "raw" : "html(on: \"atom\", id: \"water\", text: \"\"\"\n<svg viewBox=\"0 0 388 106\">\n<path d=\"M40 72L79 40L118 72\" stroke=\"var(--focus)\" stroke-width=\"5\"/>\n<circle cx=\"79\" cy=\"40\" r=\"20\" fill=\"var(--orange-2)\"/>\n<circle cx=\"40\" cy=\"72\" r=\"15\" fill=\"var(--blue-2)\"/>\n<circle cx=\"118\" cy=\"72\" r=\"15\" fill=\"var(--blue-2)\"/>\n<text text-anchor=\"middle\" fill=\"var(--text)\"><tspan x=\"40\" y=\"76\">H</tspan><tspan x=\"79\" y=\"44\">O</tspan><tspan x=\"118\" y=\"76\">H</tspan></text>\n<text x=\"160\" y=\"47\" fill=\"var(--text)\">Water · H₂O</text>\n<text x=\"160\" y=\"68\" fill=\"var(--secondary)\">Each line is a bond</text>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19911,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19931,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 19931,
+      "raw" : "html(on: \"atom\", id: \"water\", text: \"\"\"\n<svg viewBox=\"0 0 388 106\">\n<path d=\"M40 72L79 40L118 72\" stroke=\"var(--focus)\" stroke-width=\"5\"/>\n<circle cx=\"79\" cy=\"40\" r=\"20\" fill=\"var(--orange-2)\"/>\n<circle cx=\"40\" cy=\"72\" r=\"15\" fill=\"var(--blue-2)\"/>\n<circle cx=\"118\" cy=\"72\" r=\"15\" fill=\"var(--blue-2)\"/>\n<text text-anchor=\"middle\" fill=\"var(--text)\"><tspan x=\"40\" y=\"76\">H</tspan><tspan x=\"79\" y=\"44\">O</tspan><tspan x=\"118\" y=\"76\">H</tspan></text>\n<text x=\"160\" y=\"47\" fill=\"var(--text)\">Water · H₂O</text>\n<text x=\"160\" y=\"68\" fill=\"var(--secondary)\">Each line is a bond</text>\n</svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 19954,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 20073,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5468,
+  "firstTextMS" : 4850,
+  "format" : "before",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11553,
+      "outputTokens" : 66,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 19287,
+      "outputTokens" : 761,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-before",
+  "task" : "06",
+  "totalMS" : 20150,
+  "usage" : {
+    "cachedInputTokens" : 19200,
+    "inputTokens" : 30840,
+    "outputTokens" : 827,
+    "reasoningTokens" : 0
+  }
+}

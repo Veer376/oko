@@ -1,0 +1,140 @@
+{
+  "task": "02",
+  "format": "app",
+  "repeat": 1,
+  "run": "2026-12-02-lighting-cases",
+  "model": "hand-written",
+  "effort": "",
+  "firstTextMS": 2200,
+  "totalMS": 10735,
+  "usage": {},
+  "requests": [],
+  "answerText": "Eight Finder shortcuts.\n\n",
+  "events": [
+    {
+      "ms": 2200,
+      "type": "text",
+      "text": "Eight Finder shortcuts.\n\n"
+    },
+    {
+      "ms": 2579,
+      "type": "statement",
+      "raw": "say(\"Here are eight Finder shortcuts worth knowing.\")",
+      "source": "answer",
+      "index": 0
+    },
+    {
+      "ms": 3100,
+      "type": "statement",
+      "raw": "canvas(id: \"keys\", title: \"Finder shortcuts\", accent: \"teal\", keep: true)",
+      "source": "answer",
+      "index": 1
+    },
+    {
+      "ms": 3850,
+      "type": "statement",
+      "raw": "html(on: \"keys\", id: \"list\", text: \"\"\"\n<card icon=\"app-window\" title=\"⌘N\">A new Finder window</card>\n\"\"\")",
+      "source": "answer",
+      "index": 2
+    },
+    {
+      "ms": 4057,
+      "type": "statement",
+      "raw": "say(\"Command T opens a tab.\")",
+      "source": "answer",
+      "index": 3
+    },
+    {
+      "ms": 4807,
+      "type": "statement",
+      "raw": "add(to: \"keys.list\", text: \"\"\"\n<card icon=\"panel-top\" title=\"⌘T\">A new tab in the same window</card>\n\"\"\")",
+      "source": "answer",
+      "index": 4
+    },
+    {
+      "ms": 5078,
+      "type": "statement",
+      "raw": "say(\"Command Shift N makes a folder.\")",
+      "source": "answer",
+      "index": 5
+    },
+    {
+      "ms": 5771,
+      "type": "statement",
+      "raw": "add(to: \"keys.list\", text: \"\"\"\n<card icon=\"folder-plus\" title=\"⇧⌘N\">A new folder here</card>\n\"\"\")",
+      "source": "answer",
+      "index": 6
+    },
+    {
+      "ms": 5978,
+      "type": "statement",
+      "raw": "say(\"Space previews a file.\")",
+      "source": "answer",
+      "index": 7
+    },
+    {
+      "ms": 6728,
+      "type": "statement",
+      "raw": "add(to: \"keys.list\", text: \"\"\"\n<card icon=\"eye\" title=\"Space\">Quick Look at the selected file</card>\n\"\"\")",
+      "source": "answer",
+      "index": 8
+    },
+    {
+      "ms": 6907,
+      "type": "statement",
+      "raw": "say(\"Return renames it.\")",
+      "source": "answer",
+      "index": 9
+    },
+    {
+      "ms": 7636,
+      "type": "statement",
+      "raw": "add(to: \"keys.list\", text: \"\"\"\n<card icon=\"pencil\" title=\"Return\">Rename the selected file</card>\n\"\"\")",
+      "source": "answer",
+      "index": 10
+    },
+    {
+      "ms": 7850,
+      "type": "statement",
+      "raw": "say(\"Command Delete bins it.\")",
+      "source": "answer",
+      "index": 11
+    },
+    {
+      "ms": 8514,
+      "type": "statement",
+      "raw": "add(to: \"keys.list\", text: \"\"\"\n<card icon=\"trash-2\" title=\"⌘⌫\">Move it to the Bin</card>\n\"\"\")",
+      "source": "answer",
+      "index": 12
+    },
+    {
+      "ms": 8821,
+      "type": "statement",
+      "raw": "say(\"Command Shift G jumps to any folder.\")",
+      "source": "answer",
+      "index": 13
+    },
+    {
+      "ms": 9671,
+      "type": "statement",
+      "raw": "add(to: \"keys.list\", text: \"\"\"\n<card icon=\"corner-down-right\" title=\"⇧⌘G\">Go to a folder by typing its path</card>\n\"\"\")",
+      "source": "answer",
+      "index": 14
+    },
+    {
+      "ms": 10014,
+      "type": "statement",
+      "raw": "say(\"And Command Shift Dot shows hidden files.\")",
+      "source": "answer",
+      "index": 15
+    },
+    {
+      "ms": 10735,
+      "type": "statement",
+      "raw": "add(to: \"keys.list\", text: \"\"\"\n<card icon=\"eye-off\" title=\"⇧⌘.\">Show or hide hidden files</card>\n\"\"\")",
+      "source": "answer",
+      "index": 16
+    }
+  ],
+  "error": null
+}

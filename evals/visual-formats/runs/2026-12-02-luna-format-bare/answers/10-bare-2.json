@@ -1,0 +1,260 @@
+{
+  "answerText" : "These are **educational lecture videos**—this one explains how large language models work.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1932,
+      "text" : "These",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1932,
+      "text" : "These",
+      "type" : "text"
+    },
+    {
+      "ms" : 2083,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2083,
+      "text" : " are",
+      "type" : "text"
+    },
+    {
+      "ms" : 2084,
+      "text" : "These",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2084,
+      "text" : " **",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2085,
+      "text" : " **",
+      "type" : "text"
+    },
+    {
+      "ms" : 2085,
+      "text" : " are",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2085,
+      "text" : "educ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2085,
+      "text" : "educ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2085,
+      "text" : "ational",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2085,
+      "text" : "ational",
+      "type" : "text"
+    },
+    {
+      "ms" : 2085,
+      "text" : " lecture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2085,
+      "text" : " lecture",
+      "type" : "text"
+    },
+    {
+      "ms" : 2086,
+      "text" : " videos",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2086,
+      "text" : " videos",
+      "type" : "text"
+    },
+    {
+      "ms" : 2086,
+      "text" : "**",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2086,
+      "text" : "**",
+      "type" : "text"
+    },
+    {
+      "ms" : 2086,
+      "text" : "—",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2086,
+      "text" : "—",
+      "type" : "text"
+    },
+    {
+      "ms" : 2091,
+      "text" : "this",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2091,
+      "text" : "this",
+      "type" : "text"
+    },
+    {
+      "ms" : 2101,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2101,
+      "text" : " one",
+      "type" : "text"
+    },
+    {
+      "ms" : 2102,
+      "text" : " educational lecture videos—this",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2120,
+      "text" : " explains",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2120,
+      "text" : " explains",
+      "type" : "text"
+    },
+    {
+      "ms" : 2122,
+      "text" : " one",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2143,
+      "text" : " how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2143,
+      "text" : " how",
+      "type" : "text"
+    },
+    {
+      "ms" : 2144,
+      "text" : " explains",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2223,
+      "text" : " large",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2223,
+      "text" : " large",
+      "type" : "text"
+    },
+    {
+      "ms" : 2224,
+      "text" : " how",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2277,
+      "text" : " language",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2277,
+      "text" : " language",
+      "type" : "text"
+    },
+    {
+      "ms" : 2279,
+      "text" : " large",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2279,
+      "text" : " models",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2279,
+      "text" : " models",
+      "type" : "text"
+    },
+    {
+      "ms" : 2280,
+      "text" : " language",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2280,
+      "text" : " work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2280,
+      "text" : " work",
+      "type" : "text"
+    },
+    {
+      "ms" : 2281,
+      "text" : " models",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2281,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2281,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2471,
+      "text" : " work.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1932,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11575,
+      "outputTokens" : 22,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "10",
+  "totalMS" : 2471,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11575,
+    "outputTokens" : 22,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,1830 @@
+{
+  "answerText" : "We need this is field typing, words are question meant to us? User dictated question as request, but developer says focused field: if words are questions meant someone else in window, insert exact, but they ask \"Has my electricity bill gone up this year?\" likely question to assistant, not text they want inserted? The rule says first decide request to you or text they want in field. Context screenshot Notes focusedField? Says cursor in a text field, captured context with its text and selection but no actual focusedField details here. User asks an analytical question with data. Likely about anything else answer usual and leave field alone? They are asking assistant, not necessarily dictated text. But prior assistant did answer with canvas and malformed actor. Need respond in Oko; likely direct and canvas. Also maybe data Jan-Dec made-up. Need calculations: Jan 1800 Dec2050 +250 13.8889%. annual? yes. Chart call. Current date no relevance. Ensure first line and oko; speak and canvas. Need omit currency symbol? rupees. use ₹. No unsupported? given. Answer. Maybe field rule sees words as message to you, answer usual, don't insert. We have action host available but no need. Use canvas stat/chart. First line 1-5 words alone. Fine. Full concise. No actor.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1655,
+      "text" : "Yes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1676,
+      "text" : "—",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1716,
+      "text" : "sl",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1716,
+      "text" : "ightly",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1742,
+      "text" : " higher",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1751,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2355,
+      "raw" : "say(\"Yes. January was ₹1,800, and December is ₹2,050—up ₹250, or about 14 percent.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2717,
+      "raw" : "canvas(id: \"bill\", title: \"Electricity bill · ₹ per month\", accent: \"amber\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2976,
+      "raw" : "html(on: \"bill\", id: \"summary\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3403,
+      "raw" : "html(on: \"bill\", id: \"summary\", text: \"\"\"\n<stat label=\"December\" value=\"₹2,050\" change=\"+₹250 vs January\"></stat>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3403,
+      "raw" : "html(on: \"bill\", id: \"summary\", text: \"\"\"\n<stat label=\"December\" value=\"₹2,050\" change=\"+₹250 vs January\"></stat>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3713,
+      "raw" : "say(\"It peaked at ₹3,600 in July, then came down.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4115,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4199,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4303,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4384,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4470,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4546,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4652,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4722,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4822,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4973,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4999,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5097,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5172,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5290,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950\nDec,2050",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5421,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950\nDec,2050\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5426,
+      "text" : "\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5426,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 5432,
+      "text" : "<",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5432,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5433,
+      "text" : "actor",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5433,
+      "text" : "_true",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5453,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5455,
+      "text" : "><",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5504,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5507,
+      "text" : "scalar",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5507,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5522,
+      "text" : ">",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5577,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5597,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5597,
+      "text" : "14",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5613,
+      "text" : "</",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5617,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5644,
+      "text" : "scalar",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5661,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5691,
+      "text" : "><",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5691,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5725,
+      "text" : "angle",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5725,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5748,
+      "text" : ">",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5757,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5774,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5794,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5816,
+      "text" : "</",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5835,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5851,
+      "text" : "angle",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5872,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5889,
+      "text" : "><",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5912,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5916,
+      "text" : "vector",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5930,
+      "text" : "3",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5963,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6023,
+      "text" : ">",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6026,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6026,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6035,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6048,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6082,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6097,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6110,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6143,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6143,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6148,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6170,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6195,
+      "text" : "</",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6211,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6230,
+      "text" : "vector",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6249,
+      "text" : "3",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6273,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6273,
+      "text" : "><",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6291,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6321,
+      "text" : "rotation",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6330,
+      "text" : "3",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6362,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6386,
+      "text" : ">",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6397,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6418,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6430,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6457,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6465,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6467,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6546,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6548,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6549,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6549,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6564,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6582,
+      "text" : "</",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6607,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6644,
+      "text" : "rotation",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6644,
+      "text" : "3",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6660,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6683,
+      "text" : "><",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6706,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6721,
+      "text" : "pose",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6721,
+      "text" : "3",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6755,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6772,
+      "text" : ">",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6778,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6803,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6819,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6846,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6876,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6886,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6896,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6921,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6922,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6938,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6957,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6980,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6995,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7015,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7033,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7052,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7072,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7092,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7116,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7130,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7159,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7159,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7170,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7194,
+      "text" : "</",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7212,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7243,
+      "text" : "pose",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7263,
+      "text" : "3",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7268,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7287,
+      "text" : "><",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7317,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7339,
+      "text" : "j",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7376,
+      "text" : "oints",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7392,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7392,
+      "text" : ">",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7422,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7423,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7437,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7474,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7475,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7501,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7522,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7536,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7545,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7596,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7596,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7597,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7604,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7625,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7654,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7679,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7692,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7707,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7736,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7742,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7768,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7781,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7792,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7809,
+      "text" : "</",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7826,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7845,
+      "text" : "j",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7862,
+      "text" : "oints",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7880,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7898,
+      "text" : "><",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7922,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7939,
+      "text" : "vq",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7963,
+      "text" : "_actor",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7982,
+      "text" : "_",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7982,
+      "text" : "17",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8012,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8019,
+      "text" : ">",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8043,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8119,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8119,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8120,
+      "text" : "</",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8120,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8135,
+      "text" : "vq",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8155,
+      "text" : "_actor",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8186,
+      "text" : "_",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8206,
+      "text" : "17",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8206,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8246,
+      "text" : "</",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8246,
+      "text" : "assistant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8408,
+      "text" : "We",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8408,
+      "text" : "We",
+      "type" : "text"
+    },
+    {
+      "ms" : 8408,
+      "text" : " need",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8408,
+      "text" : " need",
+      "type" : "text"
+    },
+    {
+      "ms" : 8409,
+      "text" : "We",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8436,
+      "text" : " this",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8436,
+      "text" : " this",
+      "type" : "text"
+    },
+    {
+      "ms" : 8437,
+      "text" : " need",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8437,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8437,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 8437,
+      "text" : " this",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8437,
+      "text" : " field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8437,
+      "text" : " field",
+      "type" : "text"
+    },
+    {
+      "ms" : 8437,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8450,
+      "text" : " typing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8450,
+      "text" : " typing",
+      "type" : "text"
+    },
+    {
+      "ms" : 8451,
+      "text" : " field",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8474,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8474,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 8514,
+      "text" : " words",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8514,
+      "text" : " words",
+      "type" : "text"
+    },
+    {
+      "ms" : 8515,
+      "text" : " typing,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8523,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8523,
+      "text" : " are",
+      "type" : "text"
+    },
+    {
+      "ms" : 8523,
+      "text" : " words",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8534,
+      "text" : " question",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8534,
+      "text" : " question",
+      "type" : "text"
+    },
+    {
+      "ms" : 8534,
+      "text" : " are",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8561,
+      "text" : " meant",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8561,
+      "text" : " meant",
+      "type" : "text"
+    },
+    {
+      "ms" : 8562,
+      "text" : " question",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8643,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8643,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 8644,
+      "text" : " meant",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8644,
+      "text" : " us",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8644,
+      "text" : " us",
+      "type" : "text"
+    },
+    {
+      "ms" : 8644,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8644,
+      "text" : "?",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8644,
+      "text" : "?",
+      "type" : "text"
+    },
+    {
+      "ms" : 8645,
+      "text" : " User",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8645,
+      "text" : " User",
+      "type" : "text"
+    },
+    {
+      "ms" : 8645,
+      "text" : " us?",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8645,
+      "text" : " dictated",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8645,
+      "text" : " dictated",
+      "type" : "text"
+    },
+    {
+      "ms" : 8646,
+      "text" : " User",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8652,
+      "text" : " question",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8652,
+      "text" : " question",
+      "type" : "text"
+    },
+    {
+      "ms" : 8653,
+      "text" : " dictated",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8668,
+      "text" : " as",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8668,
+      "text" : " as",
+      "type" : "text"
+    },
+    {
+      "ms" : 8668,
+      "text" : " question",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8689,
+      "text" : " request",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8689,
+      "text" : " request",
+      "type" : "text"
+    },
+    {
+      "ms" : 8690,
+      "text" : " as",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8712,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8712,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 8728,
+      "text" : " but",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8728,
+      "text" : " but",
+      "type" : "text"
+    },
+    {
+      "ms" : 8729,
+      "text" : " request,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8764,
+      "text" : " developer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8764,
+      "text" : " developer",
+      "type" : "text"
+    },
+    {
+      "ms" : 8765,
+      "text" : " but",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8766,
+      "text" : " says",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8766,
+      "text" : " says",
+      "type" : "text"
+    },
+    {
+      "ms" : 8767,
+      "text" : " developer",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8788,
+      "text" : " focused",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8788,
+      "text" : " focused",
+      "type" : "text"
+    },
+    {
+      "ms" : 8788,
+      "text" : " says",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8810,
+      "text" : " field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8810,
+      "text" : " field",
+      "type" : "text"
+    },
+    {
+      "ms" : 8811,
+      "text" : " focused",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8824,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8824,
+      "text" : ":",
+      "type" : "text"
+    },
+    {
+      "ms" : 8827,
+      "text" : " if",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8827,
+      "text" : " if",
+      "type" : "text"
+    },
+    {
+      "ms" : 8828,
+      "text" : " field:",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8845,
+      "text" : " words",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8845,
+      "text" : " words",
+      "type" : "text"
+    },
+    {
+      "ms" : 8846,
+      "text" : " if",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8865,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8865,
+      "text" : " are",
+      "type" : "text"
+    },
+    {
+      "ms" : 8866,
+      "text" : " words",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8884,
+      "text" : " questions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8884,
+      "text" : " questions",
+      "type" : "text"
+    },
+    {
+      "ms" : 8885,
+      "text" : " are",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8910,
+      "text" : " meant",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8910,
+      "text" : " meant",
+      "type" : "text"
+    },
+    {
+      "ms" : 8911,
+      "text" : " questions",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8949,
+      "text" : " someone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8949,
+      "text" : " someone",
+      "type" : "text"
+    },
+    {
+      "ms" : 8950,
+      "text" : " meant",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8953,
+      "text" : " else",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8953,
+      "text" : " else",
+      "type" : "text"
+    },
+    {
+      "ms" : 8954,
+      "text" : " someone",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8976,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8976,
+      "text" : " in",
+      "type" : "text"
+    },
+    {
+      "ms" : 8977,
+      "text" : " else",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8995,
+      "text" : " window",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8995,
+      "text" : " window",
+      "type" : "text"
+    },
+    {
+      "ms" : 8996,
+      "text" : " in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8998,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8998,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 9048,
+      "text" : " insert",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9048,
+      "text" : " insert",
+      "type" : "text"
+    },
+    {
+      "ms" : 9049,
+      "text" : " window,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9049,
+      "text" : " exact",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9049,
+      "text" : " exact",
+      "type" : "text"
+    },
+    {
+      "ms" : 9050,
+      "text" : " insert",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9052,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9053,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 9074,
+      "text" : " but",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9074,
+      "text" : " but",
+      "type" : "text"
+    },
+    {
+      "ms" : 9075,
+      "text" : " exact,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9097,
+      "text" : " they",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9097,
+      "text" : " they",
+      "type" : "text"
+    },
+    {
+      "ms" : 9098,
+      "text" : " but",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9168,
+      "text" : " ask",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9168,
+      "text" : " ask",
+      "type" : "text"
+    },
+    {
+      "ms" : 9169,
+      "text" : " they",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9170,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9170,
+      "text" : " \"",
+      "type" : "text"
+    },
+    {
+      "ms" : 9171,
+      "text" : " ask",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9173,
+      "text" : "Has",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9173,
+      "text" : "Has",
+      "type" : "text"
+    },
+    {
+      "ms" : 9174,
+      "text" : " my",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9175,
+      "text" : " my",
+      "type" : "text"
+    },
+    {
+      "ms" : 9176,
+      "text" : " \"Has",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9177,
+      "text" : " electricity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9177,
+      "text" : " electricity",
+      "type" : "text"
+    },
+    {
+      "ms" : 9178,
+      "text" : " my",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9191,
+      "text" : " bill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9191,
+      "text" : " bill",
+      "type" : "text"
+    },
+    {
+      "ms" : 9193,
+      "text" : " electricity",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9216,
+      "text" : " gone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9216,
+      "text" : " gone",
+      "type" : "text"
+    },
+    {
+      "ms" : 9217,
+      "text" : " bill",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9234,
+      "text" : " up",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9234,
+      "text" : " up",
+      "type" : "text"
+    },
+    {
+      "ms" : 9236,
+      "text" : " gone",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9263,
+      "text" : " this",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9263,
+      "text" : " this",
+      "type" : "text"
+    },
+    {
+      "ms" : 9264,
+      "text" : " up",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9273,
+      "text" : " year",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9273,
+      "text" : " year",
+      "type" : "text"
+    },
+    {
+      "ms" : 9275,
+      "text" : " this",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9313,
+      "text" : "?\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9313,
+      "text" : "?\"",
+      "type" : "text"
+    },
+    {
+      "ms" : 9316,
+      "text" : " likely",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9316,
+      "text" : " likely",
+      "type" : "text"
+    },
+    {
+      "ms" : 9317,
+      "text" : " year?\"",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9317,
+      "text" : " question",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9317,
+      "text" : " question",
+      "type" : "text"
+    },
+    {
+      "ms" : 9318,
+      "text" : " likely",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 13365,
+      "text" : " to assistant, not text they want inserted? The rule says first decide request to you or text they want in field. Context screenshot Notes focusedField? Says cursor in a text field, captured context with its text and selection but no actual focusedField details here. User asks an analytical question with data. Likely about anything else answer usual and leave field alone? They are asking assistant, not necessarily dictated text. But prior assistant did answer with canvas and malformed actor. Need respond in Oko; likely direct and canvas. Also maybe data Jan-Dec made-up. Need calculations: Jan 1800 Dec2050 +250 13.8889%. annual? yes. Chart call. Current date no relevance. Ensure first line and oko; speak and canvas. Need omit currency symbol? rupees. use ₹. No unsupported? given. Answer. Maybe field rule sees words as message to you, answer usual, don't insert. We have action host available but no need. Use canvas stat/chart. First line 1-5 words alone. Fine. Full concise. No actor.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13365,
+      "text" : " to assistant, not text they want inserted? The rule says first decide request to you or text they want in field. Context screenshot Notes focusedField? Says cursor in a text field, captured context with its text and selection but no actual focusedField details here. User asks an analytical question with data. Likely about anything else answer usual and leave field alone? They are asking assistant, not necessarily dictated text. But prior assistant did answer with canvas and malformed actor. Need respond in Oko; likely direct and canvas. Also maybe data Jan-Dec made-up. Need calculations: Jan 1800 Dec2050 +250 13.8889%. annual? yes. Chart call. Current date no relevance. Ensure first line and oko; speak and canvas. Need omit currency symbol? rupees. use ₹. No unsupported? given. Answer. Maybe field rule sees words as message to you, answer usual, don't insert. We have action host available but no need. Use canvas stat/chart. First line 1-5 words alone. Fine. Full concise. No actor.",
+      "type" : "text"
+    },
+    {
+      "ms" : 13371,
+      "text" : " question to assistant, not text they want inserted? The rule says first decide request to you or text they want in field. Context screenshot Notes focusedField? Says cursor in a text field, captured context with its text and selection but no actual focusedField details here. User asks an analytical question with data. Likely about anything else answer usual and leave field alone? They are asking assistant, not necessarily dictated text. But prior assistant did answer with canvas and malformed actor. Need respond in Oko; likely direct and canvas. Also maybe data Jan-Dec made-up. Need calculations: Jan 1800 Dec2050 +250 13.8889%. annual? yes. Chart call. Current date no relevance. Ensure first line and oko; speak and canvas. Need omit currency symbol? rupees. use ₹. No unsupported? given. Answer. Maybe field rule sees words as message to you, answer usual, don't insert. We have action host available but no need. Use canvas stat/chart. First line 1-5 words alone. Fine. Full concise. No",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 13422,
+      "text" : " actor.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 2355,
+  "firstTextMS" : 8408,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11624,
+      "outputTokens" : 649,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "15",
+  "totalMS" : 13422,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11624,
+    "outputTokens" : 649,
+    "reasoningTokens" : 0
+  }
+}

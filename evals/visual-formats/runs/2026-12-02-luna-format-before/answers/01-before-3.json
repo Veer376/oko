@@ -1,0 +1,354 @@
+{
+  "answerText" : "A mini field day",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1619,
+      "text" : "A",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1641,
+      "text" : " mini",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1732,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1732,
+      "text" : " day",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1733,
+      "text" : "\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2087,
+      "raw" : "say(\"For fifty people, a mini field day works well because everyone can join in.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2479,
+      "raw" : "canvas(id: \"outdoor50\", title: \"Outdoor activities for 50\", accent: \"green\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2781,
+      "raw" : "html(on: \"outdoor50\", id: \"ideas\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3713,
+      "raw" : "html(on: \"outdoor50\", id: \"ideas\", text: \"\"\"\n<card id=\"field\" class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best for mixing\">Team relays, tug-of-war, and simple lawn games</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3713,
+      "raw" : "html(on: \"outdoor50\", id: \"ideas\", text: \"\"\"\n<card id=\"field\" class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best for mixing\">Team relays, tug-of-war, and simple lawn games</card>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4137,
+      "raw" : "say(\"For a low-prep option, try a photo scavenger hunt in small teams.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4179,
+      "raw" : "add(to: \"outdoor50.ideas\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6556,
+      "raw" : "add(to: \"outdoor50.ideas\", text: \"\"\"\n<card id=\"scavenger\" icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Easy setup\">Teams search for prompts and take photos</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6622,
+      "raw" : "add(to: \"outdoor50.ideas\", text: \"\"\"\n<card id=\"scavenger\" icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Easy setup\">Teams search for prompts and take photos</card>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6627,
+      "raw" : "say(\"If you want something more relaxed, choose picnic games or a group walk.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6629,
+      "raw" : "add(to: \"outdoor50.ideas\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7401,
+      "raw" : "add(to: \"outdoor50.ideas\", text: \"\"\"\n<card id=\"picnic\" icon=\"utensils\" title=\"Picnic + lawn games\" tag=\"Relaxed\">People can chat, play, or drop in and out</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7408,
+      "raw" : "add(to: \"outdoor50.ideas\", text: \"\"\"\n<card id=\"picnic\" icon=\"utensils\" title=\"Picnic + lawn games\" tag=\"Relaxed\">People can chat, play, or drop in and out</card>\n<card id=\"walk\" icon=\"map-pin\" title=\"Group nature walk\" tag=\"Low impact\">Split into smaller pace groups</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7408,
+      "raw" : "add(to: \"outdoor50.ideas\", text: \"\"\"\n<card id=\"picnic\" icon=\"utensils\" title=\"Picnic + lawn games\" tag=\"Relaxed\">People can chat, play, or drop in and out</card>\n<card id=\"walk\" icon=\"map-pin\" title=\"Group nature walk\" tag=\"Low impact\">Split into smaller pace groups</card>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 7411,
+      "raw" : "say(\"For a memorable group challenge, consider a guided outdoor activity.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7413,
+      "raw" : "add(to: \"outdoor50.ideas\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7768,
+      "raw" : "add(to: \"outdoor50.ideas\", text: \"\"\"\n<card id=\"guided\" icon=\"compass\" title=\"Guided adventure\" tag=\"More structured\">Examples: kayaking, ropes course, or guided hike</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8157,
+      "raw" : "add(to: \"outdoor50.ideas\", text: \"\"\"\n<card id=\"guided\" icon=\"compass\" title=\"Guided adventure\" tag=\"More structured\">Examples: kayaking, ropes course, or guided hike</card>\n<note>For fifty, use teams or stations, and plan shade, water, accessibility, and a rain backup.</note>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8199,
+      "raw" : "add(to: \"outdoor50.ideas\", text: \"\"\"\n<card id=\"guided\" icon=\"compass\" title=\"Guided adventure\" tag=\"More structured\">Examples: kayaking, ropes course, or guided hike</card>\n<note>For fifty, use teams or stations, and plan shade, water, accessibility, and a rain backup.</note>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8245,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 8252,
+      "text" : "{}",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8278,
+      "text" : " in",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8278,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8315,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8332,
+      "text" : " user",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8350,
+      "text" : " words",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8362,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8373,
+      "text" : " informational",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8394,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8431,
+      "text" : " so",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8435,
+      "text" : " answer",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8460,
+      "text" : " usual",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8468,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8545,
+      "text" : " no",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8546,
+      "text" : " insert",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8546,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8635,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8635,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 8645,
+      "text" : " mini",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8645,
+      "text" : " mini",
+      "type" : "text"
+    },
+    {
+      "ms" : 8645,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8668,
+      "text" : " field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8668,
+      "text" : " field",
+      "type" : "text"
+    },
+    {
+      "ms" : 8668,
+      "text" : " mini",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8686,
+      "text" : " day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8686,
+      "text" : " day",
+      "type" : "text"
+    },
+    {
+      "ms" : 8687,
+      "text" : " field",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8882,
+      "text" : " day",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 2087,
+  "firstTextMS" : 8635,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11564,
+      "outputTokens" : 400,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "01",
+  "totalMS" : 8882,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11564,
+    "outputTokens" : 400,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,402 @@
+{
+  "answerText" : "Start with eligibility.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1997,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1998,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2752,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6190,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6223,
+      "text" : "Start with eligibility.\n\n```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6223,
+      "text" : "Start with eligibility.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6224,
+      "text" : "Start with eligibility.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6606,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6751,
+      "text" : "\nsay(\"If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6874,
+      "text" : " it’s a U.S. passport, check whether you can renew online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7046,
+      "text" : " first. If you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7067,
+      "text" : " qualify,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7240,
+      "text" : " there’s no appointment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7257,
+      "text" : ".\")\ncanvas",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 7257,
+      "raw" : "say(\"If it’s a U.S. passport, check whether you can renew online first. If you qualify, there’s no appointment.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7364,
+      "text" : "(id: \"passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7441,
+      "text" : "\", title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7568,
+      "text" : "Renew a U.S. passport\", keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7765,
+      "text" : ": true)\nhtml",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7765,
+      "raw" : "canvas(id: \"passport\", title: \"Renew a U.S. passport\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7841,
+      "text" : "(on: \"passport\", id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8000,
+      "text" : "first\", text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8000,
+      "raw" : "html(on: \"passport\", id: \"first\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8296,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8297,
+      "text" : "steps><step title=\"Check online eligibility",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8383,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8465,
+      "text" : "Start with the State Department’s checklist",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8620,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8650,
+      "text" : " Have your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8813,
+      "text" : " current passport handy.</step></steps>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8813,
+      "raw" : "html(on: \"passport\", id: \"first\", text: \"\"\"\n<steps><step title=\"Check online eligibility\">Start with the State Department’s checklist. Have your current passport handy.</step></steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8876,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8939,
+      "text" : " class=\"small muted\"><a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9014,
+      "text" : "://travel.state.gov/en/passports",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9146,
+      "text" : "/renew-replace/online.html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9206,
+      "text" : "?os=vb_\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9336,
+      "text" : "U.S.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9374,
+      "text" : " State Department · Online renewal</a></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9475,
+      "text" : "p>\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9476,
+      "raw" : "html(on: \"passport\", id: \"first\", text: \"\"\"\n<steps><step title=\"Check online eligibility\">Start with the State Department’s checklist. Have your current passport handy.</step></steps>\n<p class=\"small muted\"><a href=\"https://travel.state.gov/en/passports/renew-replace/online.html?os=vb_\">U.S. State Department · Online renewal</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9476,
+      "raw" : "html(on: \"passport\", id: \"first\", text: \"\"\"\n<steps><step title=\"Check online eligibility\">Start with the State Department’s checklist. Have your current passport handy.</step></steps>\n<p class=\"small muted\"><a href=\"https://travel.state.gov/en/passports/renew-replace/online.html?os=vb_\">U.S. State Department · Online renewal</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9579,
+      "text" : "say(\"If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9668,
+      "text" : " online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9750,
+      "text" : " renewal isn’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9864,
+      "text" : " an option, the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9946,
+      "text" : " State Department",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10038,
+      "text" : " can help you check whether you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10189,
+      "text" : " qualify by mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10220,
+      "text" : " or need to apply in person.\")\nadd",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10220,
+      "raw" : "say(\"If online renewal isn’t an option, the State Department can help you check whether you qualify by mail or need to apply in person.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 10314,
+      "text" : "(to: \"passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10399,
+      "text" : ".first\", text: \"\"\"\n<p class=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10399,
+      "raw" : "add(to: \"passport.first\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10501,
+      "text" : "small muted\"><a href=\"https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10590,
+      "text" : "travel.state.gov/content",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10715,
+      "text" : "/travel/en/passports/have-pass",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10800,
+      "text" : "port/renew.online.html\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10914,
+      "text" : "Check mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10963,
+      "text" : " eligibility",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11055,
+      "text" : "</a>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11159,
+      "text" : " · <a href=\"https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11240,
+      "text" : "travel.state.gov/en/passports/apply",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11324,
+      "text" : "/adults.html\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11435,
+      "text" : "Apply in person</a></p>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11435,
+      "raw" : "add(to: \"passport.first\", text: \"\"\"\n<p class=\"small muted\"><a href=\"https://travel.state.gov/content/travel/en/passports/have-passport/renew.online.html\">Check mail eligibility</a> · <a href=\"https://travel.state.gov/en/passports/apply/adults.html\">Apply in person</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11455,
+      "text" : "\"\"\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11455,
+      "raw" : "add(to: \"passport.first\", text: \"\"\"\n<p class=\"small muted\"><a href=\"https://travel.state.gov/content/travel/en/passports/have-passport/renew.online.html\">Check mail eligibility</a> · <a href=\"https://travel.state.gov/en/passports/apply/adults.html\">Apply in person</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 11633,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 7257,
+  "firstTextMS" : 6223,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15757,
+      "outputTokens" : 293,
+      "reasoningTokens" : 43
+    }
+  ],
+  "run" : "2026-12-02-format-app",
+  "task" : "13",
+  "totalMS" : 11768,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15757,
+    "outputTokens" : 293,
+    "reasoningTokens" : 43
+  }
+}

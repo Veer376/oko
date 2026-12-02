@@ -1,0 +1,440 @@
+{
+  "answerText" : "Usually safe—**but don’t delete the whole folder.**\n\nIf you mean `~/Library/Caches` in your home folder, its contents are generally temporary and can be recreated, though apps may run slower or rebuild data the next time they open. Quit apps first, and remove only cache contents you recognize; avoid system `/Library` folders or anything you’re unsure about. For freeing space, macOS can clear some caches on its own. ([support.apple.com](https://support.apple.com/en-ie/102624?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2299,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2299,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3146,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5119,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5197,
+      "text" : "Usually safe—",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5197,
+      "text" : "Usually safe—",
+      "type" : "text"
+    },
+    {
+      "ms" : 5197,
+      "text" : "Usually",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5247,
+      "text" : "**but don’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5247,
+      "text" : "**but don’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 5248,
+      "text" : " safe—",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5321,
+      "text" : " delete the whole folder",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5321,
+      "text" : " delete the whole folder",
+      "type" : "text"
+    },
+    {
+      "ms" : 5382,
+      "text" : ".**\n\nIf you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5383,
+      "text" : ".**\n\nIf you",
+      "type" : "text"
+    },
+    {
+      "ms" : 5384,
+      "text" : "but don’t delete the whole folder.\nIf",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5453,
+      "text" : " mean `~/Library",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5453,
+      "text" : " mean `~/Library",
+      "type" : "text"
+    },
+    {
+      "ms" : 5455,
+      "text" : " you mean",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5548,
+      "text" : "/Caches`",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5548,
+      "text" : "/Caches`",
+      "type" : "text"
+    },
+    {
+      "ms" : 5621,
+      "text" : " in your home folder,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5621,
+      "text" : " in your home folder,",
+      "type" : "text"
+    },
+    {
+      "ms" : 5623,
+      "text" : " the Caches folder. See the full path in the conversation in your home",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5674,
+      "text" : " its contents are generally",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5674,
+      "text" : " its contents are generally",
+      "type" : "text"
+    },
+    {
+      "ms" : 5677,
+      "text" : " folder, its contents are",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5778,
+      "text" : " temporary and can be",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5778,
+      "text" : " temporary and can be",
+      "type" : "text"
+    },
+    {
+      "ms" : 5780,
+      "text" : " generally temporary and can",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5824,
+      "text" : " recreated, though",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5824,
+      "text" : " recreated, though",
+      "type" : "text"
+    },
+    {
+      "ms" : 5827,
+      "text" : " be recreated,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5886,
+      "text" : " apps may run slower",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5887,
+      "text" : " apps may run slower",
+      "type" : "text"
+    },
+    {
+      "ms" : 5888,
+      "text" : " though apps may run",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5956,
+      "text" : " or rebuild data the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5956,
+      "text" : " or rebuild data the",
+      "type" : "text"
+    },
+    {
+      "ms" : 5959,
+      "text" : " slower or rebuild data",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5999,
+      "text" : " next time they",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5999,
+      "text" : " next time they",
+      "type" : "text"
+    },
+    {
+      "ms" : 6002,
+      "text" : " the next time",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6066,
+      "text" : " open. Quit apps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6066,
+      "text" : " open. Quit apps",
+      "type" : "text"
+    },
+    {
+      "ms" : 6069,
+      "text" : " they open. Quit",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6130,
+      "text" : " first, and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6130,
+      "text" : " first, and",
+      "type" : "text"
+    },
+    {
+      "ms" : 6131,
+      "text" : " apps first,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6192,
+      "text" : " remove only cache contents",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6192,
+      "text" : " remove only cache contents",
+      "type" : "text"
+    },
+    {
+      "ms" : 6193,
+      "text" : " and remove only cache",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6265,
+      "text" : " you recognize;",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6265,
+      "text" : " you recognize;",
+      "type" : "text"
+    },
+    {
+      "ms" : 6268,
+      "text" : " contents you",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6320,
+      "text" : " avoid system `/Library",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6320,
+      "text" : " avoid system `/Library",
+      "type" : "text"
+    },
+    {
+      "ms" : 6323,
+      "text" : " recognize; avoid system",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6382,
+      "text" : "` folders or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6382,
+      "text" : "` folders or",
+      "type" : "text"
+    },
+    {
+      "ms" : 6385,
+      "text" : " the Library folder folders",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6446,
+      "text" : " anything you’re unsure",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6446,
+      "text" : " anything you’re unsure",
+      "type" : "text"
+    },
+    {
+      "ms" : 6451,
+      "text" : " or anything you’re",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6530,
+      "text" : " about. For freeing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6530,
+      "text" : " about. For freeing",
+      "type" : "text"
+    },
+    {
+      "ms" : 6534,
+      "text" : " unsure about. For",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6595,
+      "text" : " space, macOS",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6595,
+      "text" : " space, macOS",
+      "type" : "text"
+    },
+    {
+      "ms" : 6600,
+      "text" : " freeing space,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6666,
+      "text" : " can clear some caches",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6667,
+      "text" : " can clear some caches",
+      "type" : "text"
+    },
+    {
+      "ms" : 6671,
+      "text" : " macOS can clear some",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6786,
+      "text" : " on its own.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6786,
+      "text" : " on its own.",
+      "type" : "text"
+    },
+    {
+      "ms" : 6789,
+      "text" : " caches on its",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6871,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6871,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 6876,
+      "text" : " own.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7058,
+      "text" : "([support.apple.com](https://support.apple.com/en-ie/102624?utm_source=openai)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7058,
+      "text" : "([support.apple.com](https://support.apple.com/en-ie/102624?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 7221,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7221,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 7351,
+      "text" : " (support.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 5197,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 15646,
+      "outputTokens" : 168,
+      "reasoningTokens" : 51
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "16",
+  "totalMS" : 7351,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 15646,
+    "outputTokens" : 168,
+    "reasoningTokens" : 51
+  }
+}

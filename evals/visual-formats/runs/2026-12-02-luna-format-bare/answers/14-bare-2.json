@@ -1,0 +1,112 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2193,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2194,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3115,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6560,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6609,
+      "text" : "A computing pioneer.\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 7148,
+      "raw" : "say(\"Ada Lovelace was a 19th-century mathematician whose ideas helped shape the history of computing.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7487,
+      "raw" : "canvas(id: \"ada\", title: \"Ada Lovelace · quick report\", accent: \"violet\", keep: true)",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8667,
+      "raw" : "<card icon=\"user-round\" title=\"Augusta Ada King, Countess of Lovelace\" tag=\"1815–1852\">English mathematician and writer; daughter of poet Lord Byron.</card>\nsay(\"In 1843, she published detailed notes on Charles Babbage’s proposed Analytical Engine.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 9536,
+      "raw" : "<card icon=\"cpu\" title=\"Her landmark work\" tag=\"1843\">Note G described a method to calculate Bernoulli numbers.</card>\nsay(\"That method is widely regarded as the first published computer program, though the Engine was never completed in her lifetime.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10358,
+      "raw" : "<card icon=\"lightbulb\" title=\"Why she matters\" tag=\"Beyond calculation\">She imagined machines could work with symbols, not just numbers.</card>\nsay(\"Her legacy is remarkable, with one important historical nuance.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12157,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 12189,
+      "text" : "</oko> \n",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12338,
+      "text" : "Buzz\n",
+      "type" : "commentary"
+    }
+  ],
+  "firstStatementMS" : 7148,
+  "firstTextMS" : null,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15846,
+      "outputTokens" : 391,
+      "reasoningTokens" : 54
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "14",
+  "totalMS" : 12795,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15846,
+    "outputTokens" : 391,
+    "reasoningTokens" : 54
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "answerText" : "You’d save 7,788 rupees in a year.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : false,
+      "arguments" : "{\"cmd\":\"true\"}",
+      "ms" : 6547,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "ms" : 6547,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 7985,
+      "text" : "You",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7985,
+      "text" : "You",
+      "type" : "text"
+    },
+    {
+      "ms" : 7985,
+      "text" : "’d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7985,
+      "text" : "’d",
+      "type" : "text"
+    },
+    {
+      "ms" : 7988,
+      "text" : " save",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7988,
+      "text" : " save",
+      "type" : "text"
+    },
+    {
+      "ms" : 7989,
+      "text" : "You’d",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8005,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8006,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 8006,
+      "text" : " save",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8031,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8031,
+      "text" : "7",
+      "type" : "text"
+    },
+    {
+      "ms" : 8044,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8044,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 8070,
+      "text" : "788",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8070,
+      "text" : "788",
+      "type" : "text"
+    },
+    {
+      "ms" : 8094,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8094,
+      "text" : " ru",
+      "type" : "text"
+    },
+    {
+      "ms" : 8094,
+      "text" : " 7,788",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8094,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8094,
+      "text" : "pees",
+      "type" : "text"
+    },
+    {
+      "ms" : 8119,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8119,
+      "text" : " in",
+      "type" : "text"
+    },
+    {
+      "ms" : 8120,
+      "text" : " rupees",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8144,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8144,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 8145,
+      "text" : " in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8218,
+      "text" : " year",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8218,
+      "text" : " year",
+      "type" : "text"
+    },
+    {
+      "ms" : 8219,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8219,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8219,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 8418,
+      "text" : " year.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 7985,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11575,
+      "outputTokens" : 138,
+      "reasoningTokens" : 118
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11739,
+      "outputTokens" : 17,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "11",
+  "totalMS" : 8418,
+  "usage" : {
+    "cachedInputTokens" : 20224,
+    "inputTokens" : 23314,
+    "outputTokens" : 155,
+    "reasoningTokens" : 118
+  }
+}

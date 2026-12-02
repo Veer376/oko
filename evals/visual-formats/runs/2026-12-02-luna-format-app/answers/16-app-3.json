@@ -1,0 +1,370 @@
+{
+  "answerText" : "Usually, but selectively.\n\nYour personal `~/Library/Caches` mostly holds temporary app data. Deleting cache contents is generally safe, but apps may rebuild them, run slower briefly, or need to download data again. Quit apps first, and don’t delete the entire `Library` folder—or folders in `/System/Library`. For storage cleanup, macOS Storage settings or the app’s own cache controls are safer. ([support.apple.com](https://support.apple.com/en-us/102624?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1805,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1805,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2699,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4979,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5139,
+      "text" : "Usually, but selectively.\n\nYour personal `~/Library",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5139,
+      "text" : "Usually, but selectively.\n\nYour personal `~/Library",
+      "type" : "text"
+    },
+    {
+      "ms" : 5140,
+      "text" : "Usually, but selectively.\nYour personal",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5225,
+      "text" : "/Caches` mostly holds temporary app data.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5225,
+      "text" : "/Caches` mostly holds temporary app data.",
+      "type" : "text"
+    },
+    {
+      "ms" : 5227,
+      "text" : " the Caches folder. See the full path in the conversation mostly holds temporary app",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5282,
+      "text" : " Deleting cache contents is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5282,
+      "text" : " Deleting cache contents is",
+      "type" : "text"
+    },
+    {
+      "ms" : 5283,
+      "text" : " data. Deleting cache contents",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5353,
+      "text" : " generally safe,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5353,
+      "text" : " generally safe,",
+      "type" : "text"
+    },
+    {
+      "ms" : 5355,
+      "text" : " is generally",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5457,
+      "text" : " but apps may rebuild",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5457,
+      "text" : " but apps may rebuild",
+      "type" : "text"
+    },
+    {
+      "ms" : 5459,
+      "text" : " safe, but apps may",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5497,
+      "text" : " them, run slower",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5497,
+      "text" : " them, run slower",
+      "type" : "text"
+    },
+    {
+      "ms" : 5498,
+      "text" : " rebuild them, run",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5584,
+      "text" : " briefly, or need",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5584,
+      "text" : " briefly, or need",
+      "type" : "text"
+    },
+    {
+      "ms" : 5585,
+      "text" : " slower briefly, or",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5637,
+      "text" : " to download data again",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5637,
+      "text" : " to download data again",
+      "type" : "text"
+    },
+    {
+      "ms" : 5639,
+      "text" : " need to download data",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5704,
+      "text" : ". Quit apps first",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5704,
+      "text" : ". Quit apps first",
+      "type" : "text"
+    },
+    {
+      "ms" : 5706,
+      "text" : " again. Quit apps",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5772,
+      "text" : ", and don’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5772,
+      "text" : ", and don’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 5774,
+      "text" : " first, and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5842,
+      "text" : " delete the entire",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5842,
+      "text" : " delete the entire",
+      "type" : "text"
+    },
+    {
+      "ms" : 5843,
+      "text" : " don’t delete the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5908,
+      "text" : " `Library` folder—or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5908,
+      "text" : " `Library` folder—or",
+      "type" : "text"
+    },
+    {
+      "ms" : 5910,
+      "text" : " entire Library",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5986,
+      "text" : " folders in `/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5986,
+      "text" : " folders in `/",
+      "type" : "text"
+    },
+    {
+      "ms" : 5988,
+      "text" : " folder—or folders in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6053,
+      "text" : "System/Library`.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6053,
+      "text" : "System/Library`.",
+      "type" : "text"
+    },
+    {
+      "ms" : 6113,
+      "text" : " For storage cleanup,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6113,
+      "text" : " For storage cleanup,",
+      "type" : "text"
+    },
+    {
+      "ms" : 6115,
+      "text" : " the Library folder. For storage",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6190,
+      "text" : " macOS Storage settings",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6190,
+      "text" : " macOS Storage settings",
+      "type" : "text"
+    },
+    {
+      "ms" : 6193,
+      "text" : " cleanup, macOS Storage",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6252,
+      "text" : " or the app",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6252,
+      "text" : " or the app",
+      "type" : "text"
+    },
+    {
+      "ms" : 6254,
+      "text" : " settings or the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6327,
+      "text" : "’s own cache controls",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6327,
+      "text" : "’s own cache controls",
+      "type" : "text"
+    },
+    {
+      "ms" : 6329,
+      "text" : " app’s own cache",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6565,
+      "text" : " are safer.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6565,
+      "text" : " are safer.",
+      "type" : "text"
+    },
+    {
+      "ms" : 6568,
+      "text" : " controls are",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6631,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6631,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 6634,
+      "text" : " safer.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6713,
+      "text" : "([support.apple.com](https://support.apple.com/en-us/102624?utm_source=openai)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6713,
+      "text" : "([support.apple.com](https://support.apple.com/en-us/102624?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 6809,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6809,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 7040,
+      "text" : " (support.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 5139,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15738,
+      "outputTokens" : 163,
+      "reasoningTokens" : 52
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "16",
+  "totalMS" : 7040,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15738,
+    "outputTokens" : 163,
+    "reasoningTokens" : 52
+  }
+}

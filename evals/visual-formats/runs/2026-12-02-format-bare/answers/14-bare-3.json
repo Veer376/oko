@@ -1,0 +1,497 @@
+{
+  "answerText" : "A computing pioneer.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3223,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3224,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4339,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6647,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6647,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6647,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7907,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13237,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13237,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13237,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13939,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 15759,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 15760,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 15760,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 16166,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 16681,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 18138,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18139,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 18174,
+      "text" : " computing pioneer.\n\n```oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18174,
+      "text" : " computing pioneer.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 18175,
+      "text" : "A computing pioneer.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 18361,
+      "text" : "\nsay(\"Ada Lovelace saw",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18449,
+      "text" : " that computers could do more than",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18538,
+      "text" : " arithmetic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18660,
+      "text" : ", long before",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18773,
+      "text" : " one was built.\")\ncanvas",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 18774,
+      "raw" : "say(\"Ada Lovelace saw that computers could do more than arithmetic, long before one was built.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 18854,
+      "text" : "(id: \"ada\", title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18903,
+      "text" : "Ada Lovelace\", keep: true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18990,
+      "text" : ", accent: \"vio",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19097,
+      "text" : "let\")\nimage(on",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 19097,
+      "raw" : "canvas(id: \"ada\", title: \"Ada Lovelace\", keep: true, accent: \"violet\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 19183,
+      "text" : ": \"ada\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19213,
+      "text" : " src: \"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19284,
+      "text" : "://thumb.wikimedia",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19358,
+      "text" : ".org/wikipedia",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19431,
+      "text" : "/commons/thumb/a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19503,
+      "text" : "/a4/A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19589,
+      "text" : "da_Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19708,
+      "text" : "_portrait.jpg/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19726,
+      "text" : "250px-Ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19809,
+      "text" : "_Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19892,
+      "text" : "_portrait.jpg\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19961,
+      "text" : " alt: \"Water",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20052,
+      "text" : "color portrait of Ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20252,
+      "text" : " Lovelace\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20312,
+      "text" : " w: 110, h: 158",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20399,
+      "text" : ", fit: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20485,
+      "text" : "contain\")\n<p",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 20485,
+      "raw" : "image(on: \"ada\", src: \"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Ada_Lovelace_portrait.jpg/250px-Ada_Lovelace_portrait.jpg\", alt: \"Watercolor portrait of Ada Lovelace\", w: 110, h: 158, fit: \"contain\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 20581,
+      "text" : ">English mathematician and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20625,
+      "text" : " early computing pioneer</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20758,
+      "text" : "p>\n<stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20769,
+      "text" : " label=\"Lifetime\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20843,
+      "text" : " value=\"181",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20912,
+      "text" : "5–1852",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20988,
+      "text" : "\"></stat>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21061,
+      "text" : "say(\"In ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21151,
+      "text" : "1843, her",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21208,
+      "text" : " notes laid out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21290,
+      "text" : " how Charles Babb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21392,
+      "text" : "age’s proposed machine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21437,
+      "text" : " could calculate Bern",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21508,
+      "text" : "oulli numbers.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 21508,
+      "raw" : "<p>English mathematician and early computing pioneer</p>\n<stat label=\"Lifetime\" value=\"1815–1852\"></stat>\nsay(\"In 1843, her notes laid out how Charles Babbage’s proposed machine could calculate Bernoulli numbers.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 21696,
+      "text" : "<card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21856,
+      "text" : " title=\"A program on paper\" tag=\"1843",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22043,
+      "text" : "\" class=\"focus\">Her notes on the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22852,
+      "text" : " Analytical Engine included a step-by-step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22864,
+      "text" : " algorithm.<br>It’s often called the first published computer program.</card>\nsay(\"The engine was never completed, but she imagined it could even compose music.\")\n<card title=\"Beyond arithmetic",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 22864,
+      "raw" : "<card title=\"A program on paper\" tag=\"1843\" class=\"focus\">Her notes on the Analytical Engine included a step-by-step algorithm.<br>It’s often called the first published computer program.</card>\nsay(\"The engine was never completed, but she imagined it could even compose music.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 22933,
+      "text" : "\">Numbers could represent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23066,
+      "text" : " musical notes, not",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23203,
+      "text" : " just quantities.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24128,
+      "text" : ">\n<p class=\"small muted\">Sources:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24128,
+      "text" : " <a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24163,
+      "text" : "://www.com",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24163,
+      "text" : "puterhistory.org/b",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24163,
+      "text" : "abbage/history",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24163,
+      "text" : "\">Computer History Museum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24163,
+      "text" : "</a> · <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24163,
+      "text" : "a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24164,
+      "text" : "://hsm",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24164,
+      "text" : ".ox.ac.uk",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24164,
+      "text" : "/node/275044",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24164,
+      "text" : "1\">Oxford’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24208,
+      "text" : " History of Science",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24284,
+      "text" : " Museum</a></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24428,
+      "text" : "p>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 24682,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 18774,
+  "firstTextMS" : 18139,
+  "format" : "bare",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 20248,
+      "outputTokens" : 501,
+      "reasoningTokens" : 179
+    }
+  ],
+  "run" : "2026-12-02-format-bare",
+  "task" : "14",
+  "totalMS" : 24804,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 20248,
+    "outputTokens" : 501,
+    "reasoningTokens" : 179
+  }
+}

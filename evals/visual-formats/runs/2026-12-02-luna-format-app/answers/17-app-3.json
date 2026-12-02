@@ -1,0 +1,1404 @@
+{
+  "answerText" : "About $2.30 million.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : false,
+      "arguments" : "{\"cmd\":\"python3 - <<'PY'\\np=10000; r=.12/12; n=120\\nfv=p*((1+r)**n-1)/r\\nprint(fv)\\nprint(fv+p*r*0 if False else fv*(1+r))\\nPY\"}",
+      "ms" : 14054,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "ms" : 14054,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 21555,
+      "text" : "About",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21555,
+      "text" : "About",
+      "type" : "text"
+    },
+    {
+      "ms" : 21562,
+      "text" : " $",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21562,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 21564,
+      "text" : "About",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 21564,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21564,
+      "text" : "2",
+      "type" : "text"
+    },
+    {
+      "ms" : 21564,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21564,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 21565,
+      "text" : "30",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21565,
+      "text" : "30",
+      "type" : "text"
+    },
+    {
+      "ms" : 21565,
+      "text" : " million",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21565,
+      "text" : " million",
+      "type" : "text"
+    },
+    {
+      "ms" : 21567,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21567,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 21567,
+      "text" : " $2.30 million.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 21568,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21568,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21579,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21579,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21584,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21585,
+      "text" : "At",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21586,
+      "text" : " ten",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21586,
+      "text" : " thousand",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21586,
+      "text" : " dollars",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21593,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21593,
+      "text" : " month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21596,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21596,
+      "text" : " twelve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21596,
+      "text" : " percent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21597,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21597,
+      "text" : " year",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21598,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21598,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21598,
+      "text" : "’d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21598,
+      "text" : " have",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21598,
+      "text" : " about",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21599,
+      "text" : " two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21599,
+      "text" : " point",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21599,
+      "text" : " three",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21599,
+      "text" : " million",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21600,
+      "text" : " after",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21600,
+      "text" : " ten",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21600,
+      "text" : " years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21600,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 21600,
+      "raw" : "say(\"At ten thousand dollars a month and twelve percent a year, you’d have about two point three million after ten years.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 21600,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21601,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21601,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21601,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21601,
+      "text" : "invest",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21601,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21601,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21650,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21650,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21650,
+      "text" : "Monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21650,
+      "text" : " investing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21651,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21651,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21651,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21651,
+      "text" : " years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21652,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21652,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21652,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21653,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21653,
+      "text" : "green",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21653,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 21653,
+      "raw" : "canvas(id: \"invest\", title: \"Monthly investing · 10 years\", accent: \"green\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 21653,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21653,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21653,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21654,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21654,
+      "text" : "invest",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21654,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21654,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21654,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21655,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21655,
+      "text" : "result",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21655,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21655,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21655,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21655,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 21655,
+      "raw" : "html(on: \"invest\", id: \"result\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 21656,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21656,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21656,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21656,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21656,
+      "text" : "Estimated",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21656,
+      "text" : " balance",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21657,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21657,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21657,
+      "text" : "=\"$",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21657,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21658,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21658,
+      "text" : "30",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21658,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21658,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21658,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21658,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 21658,
+      "raw" : "html(on: \"invest\", id: \"result\", text: \"\"\"\n<stat label=\"Estimated balance\" value=\"$2.30M\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 21659,
+      "text" : "<div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21659,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21659,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21660,
+      "text" : "row",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21660,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 21660,
+      "raw" : "html(on: \"invest\", id: \"result\", text: \"\"\"\n<stat label=\"Estimated balance\" value=\"$2.30M\"></stat>\n<div class=\"row\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 21660,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21660,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21660,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21660,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21661,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21661,
+      "text" : "box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21661,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21661,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21661,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21661,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21662,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21662,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21662,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21662,
+      "text" : "You",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21662,
+      "text" : " contribute",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21662,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21663,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21663,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21663,
+      "text" : "br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21663,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21663,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21664,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21664,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21664,
+      "text" : "big",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21664,
+      "text" : "\">$",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21664,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21664,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21665,
+      "text" : "20",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21665,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21665,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21665,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21665,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21666,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21666,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 21666,
+      "raw" : "html(on: \"invest\", id: \"result\", text: \"\"\"\n<stat label=\"Estimated balance\" value=\"$2.30M\"></stat>\n<div class=\"row\">\n  <div class=\"box\"><span class=\"small muted\">You contribute</span><br><span class=\"big\">$1.20M</span></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 21666,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21666,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21666,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21666,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21667,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21671,
+      "text" : "box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21671,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21672,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21672,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21672,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21674,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21677,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21677,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21677,
+      "text" : "Estimated",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21680,
+      "text" : " growth",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21680,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21681,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21686,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21687,
+      "text" : "br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21687,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21687,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21687,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21687,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21688,
+      "text" : "big",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21692,
+      "text" : "\">$",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21692,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21692,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21692,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21698,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21698,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21698,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21698,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21699,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21699,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 21699,
+      "raw" : "html(on: \"invest\", id: \"result\", text: \"\"\"\n<stat label=\"Estimated balance\" value=\"$2.30M\"></stat>\n<div class=\"row\">\n  <div class=\"box\"><span class=\"small muted\">You contribute</span><br><span class=\"big\">$1.20M</span></div>\n  <div class=\"box\"><span class=\"small muted\">Estimated growth</span><br><span class=\"big\">$1.10M</span></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 21699,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21699,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21699,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 21699,
+      "raw" : "html(on: \"invest\", id: \"result\", text: \"\"\"\n<stat label=\"Estimated balance\" value=\"$2.30M\"></stat>\n<div class=\"row\">\n  <div class=\"box\"><span class=\"small muted\">You contribute</span><br><span class=\"big\">$1.20M</span></div>\n  <div class=\"box\"><span class=\"small muted\">Estimated growth</span><br><span class=\"big\">$1.10M</span></div>\n</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 21699,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21701,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21701,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21701,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21701,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21703,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21711,
+      "text" : "Ass",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21712,
+      "text" : "umes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21712,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21712,
+      "text" : "12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21713,
+      "text" : "%",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21713,
+      "text" : " annual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21713,
+      "text" : " return",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21713,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21715,
+      "text" : " compounded",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21715,
+      "text" : " monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21716,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21716,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21716,
+      "text" : " deposits",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21726,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21726,
+      "text" : " each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21726,
+      "text" : " month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21728,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21729,
+      "text" : " end",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21729,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21729,
+      "text" : " Before",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21729,
+      "text" : " taxes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21733,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21733,
+      "text" : " fees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21735,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21738,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21738,
+      "text" : " inflation",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21738,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21739,
+      "text" : " returns",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21739,
+      "text" : " aren",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21740,
+      "text" : "’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21740,
+      "text" : " guaranteed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21740,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21740,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21741,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 21741,
+      "raw" : "html(on: \"invest\", id: \"result\", text: \"\"\"\n<stat label=\"Estimated balance\" value=\"$2.30M\"></stat>\n<div class=\"row\">\n  <div class=\"box\"><span class=\"small muted\">You contribute</span><br><span class=\"big\">$1.20M</span></div>\n  <div class=\"box\"><span class=\"small muted\">Estimated growth</span><br><span class=\"big\">$1.10M</span></div>\n</div>\n<note class=\"small\">Assumes 12% annual return, compounded monthly, with deposits at each month’s end. Before taxes, fees, and inflation; returns aren’t guaranteed.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 21741,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21741,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 21741,
+      "raw" : "html(on: \"invest\", id: \"result\", text: \"\"\"\n<stat label=\"Estimated balance\" value=\"$2.30M\"></stat>\n<div class=\"row\">\n  <div class=\"box\"><span class=\"small muted\">You contribute</span><br><span class=\"big\">$1.20M</span></div>\n  <div class=\"box\"><span class=\"small muted\">Estimated growth</span><br><span class=\"big\">$1.10M</span></div>\n</div>\n<note class=\"small\">Assumes 12% annual return, compounded monthly, with deposits at each month’s end. Before taxes, fees, and inflation; returns aren’t guaranteed.</note>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 21741,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21744,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21744,
+      "text" : "That",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21744,
+      "text" : " assumes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21744,
+      "text" : " monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21745,
+      "text" : " comp",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21752,
+      "text" : "ounding",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21752,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21752,
+      "text" : " deposits",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21752,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21752,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21753,
+      "text" : " end",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21753,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21753,
+      "text" : " each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21765,
+      "text" : " month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21766,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21766,
+      "text" : " Tell",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21766,
+      "text" : " me",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21766,
+      "text" : " any",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21766,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21766,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21767,
+      "text" : " three",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21767,
+      "text" : " numbers",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21767,
+      "text" : "—",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21767,
+      "text" : "monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21767,
+      "text" : " investment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21767,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21767,
+      "text" : " return",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21768,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21768,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21768,
+      "text" : " years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21768,
+      "text" : "—and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21768,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21768,
+      "text" : "’ll",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21769,
+      "text" : " rec",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21777,
+      "text" : "alculate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21778,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 21778,
+      "raw" : "say(\"That assumes monthly compounding and deposits at the end of each month. Tell me any of the three numbers—monthly investment, return, or years—and I’ll recalculate.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 21778,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 21923,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 21600,
+  "firstTextMS" : 21555,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11577,
+      "outputTokens" : 421,
+      "reasoningTokens" : 345
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 12024,
+      "outputTokens" : 318,
+      "reasoningTokens" : 69
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "17",
+  "totalMS" : 22023,
+  "usage" : {
+    "cachedInputTokens" : 20224,
+    "inputTokens" : 23601,
+    "outputTokens" : 739,
+    "reasoningTokens" : 414
+  }
+}

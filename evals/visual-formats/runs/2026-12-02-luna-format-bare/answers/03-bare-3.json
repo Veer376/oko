@@ -1,0 +1,117 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 4537,
+      "text" : "Id",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4539,
+      "text" : "empot",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4542,
+      "text" : "ency",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4579,
+      "text" : " prevents",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4579,
+      "text" : " duplicate",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4579,
+      "text" : " writes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4605,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 4900,
+      "raw" : "say(\"This page is about making APIs behave safely when networks fail.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 5388,
+      "raw" : "ring(x: 104, y: 264, w: 664, h: 81, label: \"Core rule\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5659,
+      "raw" : "canvas(id: \"api\", title: \"Reliable APIs\", accent: \"blue\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6815,
+      "raw" : "<note class=\"focus\">Assume a write request may arrive more than once. Repeating it should not repeat the effect.</note>\nsay(\"The key idea is idempotency: the client sends a unique request key, and the server returns the same outcome if that request is retried.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7701,
+      "raw" : "<card icon=\"key-round\" title=\"Idempotency key\" tag=\"Stops duplicate effects\">Save the key with the original response. Keep it for at least 24 hours.</card>\nsay(\"The other practices make retries and event handling safer.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9005,
+      "text" : "\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9005,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 4900,
+  "firstTextMS" : null,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11573,
+      "outputTokens" : 262,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "03",
+  "totalMS" : 9300,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11573,
+    "outputTokens" : 262,
+    "reasoningTokens" : 0
+  }
+}

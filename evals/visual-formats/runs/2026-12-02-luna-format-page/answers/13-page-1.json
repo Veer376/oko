@@ -1,0 +1,412 @@
+{
+  "answerText" : "Check eligibility first.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1929,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1929,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2901,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6075,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6137,
+      "text" : "Check eligibility first.\n\n```oko\n<say>For a U",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6137,
+      "text" : "Check eligibility first.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6137,
+      "text" : "Check eligibility first.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6278,
+      "text" : ".S. passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6284,
+      "text" : ", you may be",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6477,
+      "text" : " able to renew online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6478,
+      "text" : " or by mail;",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6529,
+      "text" : " most renewals don",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6545,
+      "text" : "’t require an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6703,
+      "text" : " appointment.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6808,
+      "text" : "say>\n<canvas id=\"renew\" title=\"Renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6929,
+      "text" : " a U.S. passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7010,
+      "text" : "\" accent=\"blue\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7091,
+      "text" : " keep>\n<card title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7191,
+      "text" : "Online\" tag=\"If eligible",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7492,
+      "text" : "\">Age 25",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7581,
+      "text" : "+; passport valid or expired under 5 years. Apply from a U.S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7726,
+      "text" : ". state or territory.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7853,
+      "text" : "card>\n<say>If you don’t qualify",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7978,
+      "text" : " online, check whether you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8060,
+      "text" : " can renew by mail.</say>\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8135,
+      "text" : "card title=\"By",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8205,
+      "text" : " mail\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8303,
+      "text" : "Form DS-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8378,
+      "text" : "82\">Generally: issued at ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8469,
+      "text" : "16+, within ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8529,
+      "text" : "15 years, und",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8595,
+      "text" : "amaged, and in your current",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8661,
+      "text" : " name—or you can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8735,
+      "text" : " document a name",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8801,
+      "text" : " change.</card>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8903,
+      "text" : "<say>If neither",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8940,
+      "text" : " route fits, apply",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9002,
+      "text" : " in person; check",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9070,
+      "text" : " the State Department’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9137,
+      "text" : " instructions for the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9212,
+      "text" : " right form and appointment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9284,
+      "text" : " location.</say>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9424,
+      "text" : "<steps>\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9432,
+      "text" : "step title=\"Choose",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9471,
+      "text" : " your route\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9525,
+      "text" : "Use the official State",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9581,
+      "text" : " Department renewal instructions.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9651,
+      "text" : "step>\n<step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9712,
+      "text" : " title=\"Prepare documents",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9779,
+      "text" : "\">Follow that",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9868,
+      "text" : " route’s checklist for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9951,
+      "text" : " your passport, photo",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10022,
+      "text" : ", form, and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10093,
+      "text" : " payment.</step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10166,
+      "text" : ">\n<step title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10236,
+      "text" : "=\"Submit and track",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10295,
+      "text" : "\">Mail it or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10377,
+      "text" : " submit online;",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10473,
+      "text" : " in-person applications require an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10506,
+      "text" : " appointment.</step>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10576,
+      "text" : "<step title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10694,
+      "text" : "=\"Wait for delivery",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10782,
+      "text" : "\">Check the current processing estimate before",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10851,
+      "text" : " making travel plans.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10920,
+      "text" : "step>\n</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11000,
+      "text" : "steps>\n<note class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11041,
+      "text" : "=\"warning\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11121,
+      "text" : "Don’t assume proof",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11303,
+      "text" : " of address is required;",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11622,
+      "text" : " follow the official checklist for your application.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11974,
+      "text" : "note>\n<div class=\"small muted\">Official guidance: <a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12192,
+      "text" : "://travel.state.gov/en/passports/renew-replace/online.html\">Online renewal</a> ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12572,
+      "text" : " <a href=\"https://travel.state.gov/en/pass",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12645,
+      "text" : "ports/renew-replace/mail.html\">Renew by mail</a></div>\n</canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12679,
+      "text" : ">\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12844,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 6137,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 15593,
+      "outputTokens" : 429,
+      "reasoningTokens" : 55
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "13",
+  "totalMS" : 12993,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 15593,
+    "outputTokens" : 429,
+    "reasoningTokens" : 55
+  }
+}

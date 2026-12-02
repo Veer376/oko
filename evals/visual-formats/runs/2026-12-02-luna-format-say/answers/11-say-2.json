@@ -1,0 +1,112 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1352,
+      "text" : "₹",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1353,
+      "text" : "7",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1353,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1359,
+      "text" : "788",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1381,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1398,
+      "text" : " year",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1410,
+      "text" : "\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1867,
+      "raw" : "say(\"You’d save 7,788 rupees in a year: 649 rupees times 12.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2240,
+      "raw" : "canvas(id: \"savings\", title: \"Annual subscription savings\", accent: \"green\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2512,
+      "raw" : "html(on: \"savings\", id: \"total\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2796,
+      "raw" : "html(on: \"savings\", id: \"total\", text: \"\"\"\n<stat label=\"Saved per year\" value=\"₹7,788\"></stat>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2854,
+      "raw" : "html(on: \"savings\", id: \"total\", text: \"\"\"\n<stat label=\"Saved per year\" value=\"₹7,788\"></stat>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : false,
+      "ms" : 3047,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1867,
+  "firstTextMS" : null,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11728,
+      "outputTokens" : 102,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "11",
+  "totalMS" : 3406,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 11728,
+    "outputTokens" : 102,
+    "reasoningTokens" : 0
+  }
+}

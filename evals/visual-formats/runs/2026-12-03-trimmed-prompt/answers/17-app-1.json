@@ -1,0 +1,462 @@
+{
+  "answerText" : "About $2.30 million.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 5987,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5987,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6021,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6195,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6201,
+      "text" : "About $2.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6201,
+      "text" : "About $2.",
+      "type" : "text"
+    },
+    {
+      "ms" : 6202,
+      "text" : "About",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6229,
+      "text" : "30 million.\n\n```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6229,
+      "text" : "30 million.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6232,
+      "text" : " $2.30 million.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7215,
+      "text" : "oko\nsay(\"That’s after ten",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7355,
+      "text" : " years, assuming you start from",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7515,
+      "text" : " zero and earn one percent each month.\")\ncanvas(id: \"projection\", title: \"Investment projection\", keep: true, accent: \"green\")\nhtml(on: \"projection\", id: \"result\",",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 7516,
+      "raw" : "say(\"That’s after ten years, assuming you start from zero and earn one percent each month.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7516,
+      "raw" : "canvas(id: \"projection\", title: \"Investment projection\", keep: true, accent: \"green\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7568,
+      "text" : " text: \"\"\"\n<stat label=\"Projected balance after 10 years\" value=\"$2,300,387\"></stat>\n<p class=\"small",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7568,
+      "raw" : "html(on: \"projection\", id: \"result\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7568,
+      "raw" : "html(on: \"projection\", id: \"result\", text: \"\"\"\n<stat label=\"Projected balance after 10 years\" value=\"$2,300,387\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7760,
+      "text" : " muted\">$10,000 deposited",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7848,
+      "text" : " at each month-end · 12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7989,
+      "text" : "% annual rate compounded monthly</p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8054,
+      "text" : ">\n\"\"\")\nsay(\"You’d",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8054,
+      "raw" : "html(on: \"projection\", id: \"result\", text: \"\"\"\n<stat label=\"Projected balance after 10 years\" value=\"$2,300,387\"></stat>\n<p class=\"small muted\">$10,000 deposited at each month-end · 12% annual rate compounded monthly</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8054,
+      "raw" : "html(on: \"projection\", id: \"result\", text: \"\"\"\n<stat label=\"Projected balance after 10 years\" value=\"$2,300,387\"></stat>\n<p class=\"small muted\">$10,000 deposited at each month-end · 12% annual rate compounded monthly</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8198,
+      "text" : " put in one point",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8198,
+      "text" : " two million dollars",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8268,
+      "text" : ". The rest is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8338,
+      "text" : " projected growth,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8408,
+      "text" : " before taxes and fees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8477,
+      "text" : ".\")\nadd(to",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8478,
+      "raw" : "say(\"You’d put in one point two million dollars. The rest is projected growth, before taxes and fees.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8544,
+      "text" : ": \"projection.result",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8618,
+      "text" : "\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8718,
+      "text" : " \"\"\"\n<div class=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8718,
+      "raw" : "add(to: \"projection.result\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8753,
+      "text" : "row\"><stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8823,
+      "text" : " label=\"Contributions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8889,
+      "text" : "\" value=\"$",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8962,
+      "text" : "1,200",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9052,
+      "text" : ",000\"></stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9120,
+      "text" : "><stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9242,
+      "text" : "Projected growth\" value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9265,
+      "text" : "=\"$1,100",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9342,
+      "text" : ",387\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9640,
+      "text" : "stat></div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9766,
+      "text" : ">\n\"\"\")\nsay(\"Tell me any new numbers, or use the calculator",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9766,
+      "raw" : "add(to: \"projection.result\", text: \"\"\"\n<div class=\"row\"><stat label=\"Contributions\" value=\"$1,200,000\"></stat><stat label=\"Projected growth\" value=\"$1,100,387\"></stat></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9766,
+      "raw" : "add(to: \"projection.result\", text: \"\"\"\n<div class=\"row\"><stat label=\"Contributions\" value=\"$1,200,000\"></stat><stat label=\"Projected growth\" value=\"$1,100,387\"></stat></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9854,
+      "text" : " to edit them",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9934,
+      "text" : " yourself.\")\nadd(to: \"projection.result\",",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9934,
+      "raw" : "say(\"Tell me any new numbers, or use the calculator to edit them yourself.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 10003,
+      "text" : " text: \"\"\"\n<p",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10003,
+      "raw" : "add(to: \"projection.result\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10077,
+      "text" : " class=\"small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10164,
+      "text" : "\"><a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10293,
+      "text" : "https://www",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10319,
+      "text" : ".investor.gov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10380,
+      "text" : "/financial-tools",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10441,
+      "text" : "-calculators/cal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10522,
+      "text" : "culators/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10589,
+      "text" : "compound-interest-calculator",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10650,
+      "text" : "\">Edit inputs in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10732,
+      "text" : " the Investor.gov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10816,
+      "text" : " calculator</a></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10903,
+      "text" : "p>\n<button ask",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10903,
+      "raw" : "add(to: \"projection.result\", text: \"\"\"\n<p class=\"small\"><a href=\"https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator\">Edit inputs in the Investor.gov calculator</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10989,
+      "text" : "=\"I'd like to change",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11049,
+      "text" : " the inputs for this",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11130,
+      "text" : " investment projection.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11203,
+      "text" : " Ask me for the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11263,
+      "text" : " new numbers.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11340,
+      "text" : "\">Change numbers here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11412,
+      "text" : "</button>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11413,
+      "raw" : "add(to: \"projection.result\", text: \"\"\"\n<p class=\"small\"><a href=\"https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator\">Edit inputs in the Investor.gov calculator</a></p>\n<button ask=\"I'd like to change the inputs for this investment projection. Ask me for the new numbers.\">Change numbers here</button>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11499,
+      "text" : "\"\"\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11499,
+      "raw" : "add(to: \"projection.result\", text: \"\"\"\n<p class=\"small\"><a href=\"https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator\">Edit inputs in the Investor.gov calculator</a></p>\n<button ask=\"I'd like to change the inputs for this investment projection. Ask me for the new numbers.\">Change numbers here</button>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 11626,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 7516,
+  "firstTextMS" : 6201,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15576,
+      "outputTokens" : 395,
+      "reasoningTokens" : 104
+    }
+  ],
+  "run" : "2026-12-03-trimmed-prompt",
+  "task" : "17",
+  "totalMS" : 11726,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15576,
+    "outputTokens" : 395,
+    "reasoningTokens" : 104
+  }
+}

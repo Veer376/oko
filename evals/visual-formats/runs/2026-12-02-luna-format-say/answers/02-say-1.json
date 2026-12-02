@@ -1,0 +1,4305 @@
+{
+  "answerText" : "A mini field day\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1693,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1694,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 1694,
+      "text" : " mini",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1694,
+      "text" : " mini",
+      "type" : "text"
+    },
+    {
+      "ms" : 1694,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1714,
+      "text" : " field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1714,
+      "text" : " field",
+      "type" : "text"
+    },
+    {
+      "ms" : 1715,
+      "text" : " mini",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1715,
+      "text" : " day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1715,
+      "text" : " day",
+      "type" : "text"
+    },
+    {
+      "ms" : 1715,
+      "text" : " field",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1733,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1733,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1734,
+      "text" : " day\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1752,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1772,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1787,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1808,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1831,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1844,
+      "text" : "For",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1863,
+      "text" : " fifty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1895,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1909,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1923,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1923,
+      "text" : " mini",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1942,
+      "text" : " field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1963,
+      "text" : " day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1981,
+      "text" : " works",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1999,
+      "text" : " well",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2020,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2040,
+      "text" : " split",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2054,
+      "text" : " into",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2074,
+      "text" : " teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2095,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2114,
+      "text" : " rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2133,
+      "text" : " through",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2160,
+      "text" : " activities",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2173,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2173,
+      "raw" : "say(\"For fifty people, a mini field day works well: split into teams and rotate through activities.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2173,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2200,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2218,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2240,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2253,
+      "text" : "out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2271,
+      "text" : "door",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2289,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2312,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2329,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2349,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2370,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2391,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2406,
+      "text" : "Outdoor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2431,
+      "text" : " activities",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2431,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2448,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2466,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2482,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2501,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2521,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2540,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2559,
+      "text" : "green",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2578,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2579,
+      "raw" : "canvas(id: \"outdoor-50\", title: \"Outdoor activities for 50\", accent: \"green\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2597,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2623,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2638,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2662,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2685,
+      "text" : "out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2720,
+      "text" : "door",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2735,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2742,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2742,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2759,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2776,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2788,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2818,
+      "text" : "ideas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2827,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2846,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2865,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2887,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2887,
+      "raw" : "html(on: \"outdoor-50\", id: \"ideas\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 2905,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2930,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2941,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2960,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2983,
+      "text" : "focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3002,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3003,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3022,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3039,
+      "text" : "flag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3062,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3084,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3098,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3118,
+      "text" : "Mini",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3134,
+      "text" : " field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3155,
+      "text" : " day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3173,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3191,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3211,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3231,
+      "text" : "Most",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3248,
+      "text" : " active",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3268,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3293,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3311,
+      "text" : " rel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3311,
+      "text" : "ays",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3327,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3350,
+      "text" : " tug",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3402,
+      "text" : "-of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3402,
+      "text" : "-war",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3412,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3435,
+      "text" : " sack",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3446,
+      "text" : " races",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3465,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3492,
+      "text" : " lawn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3500,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3522,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3557,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3558,
+      "raw" : "html(on: \"outdoor-50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Most active\">Team relays, tug-of-war, sack races · lawn</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3558,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3565,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3589,
+      "text" : " say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3602,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3617,
+      "text" : "For",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3640,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3654,
+      "text" : " lower",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3675,
+      "text" : "-eff",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3693,
+      "text" : "ort",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3722,
+      "text" : " option",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3736,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3754,
+      "text" : " set",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3769,
+      "text" : " up",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3788,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3812,
+      "text" : " photo",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3828,
+      "text" : " scav",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3851,
+      "text" : "enger",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3866,
+      "text" : " hunt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3883,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3905,
+      "text" : " small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3906,
+      "text" : " teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3920,
+      "text" : ".\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3938,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3955,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3981,
+      "text" : "camera",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3992,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4012,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4033,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4050,
+      "text" : "Photo",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4071,
+      "text" : " scav",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4091,
+      "text" : "enger",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4111,
+      "text" : " hunt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4129,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4152,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4169,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4186,
+      "text" : "Easy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4208,
+      "text" : " setup",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4245,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4246,
+      "text" : "Take",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4246,
+      "text" : " group",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4261,
+      "text" : " photos",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4279,
+      "text" : " completing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4310,
+      "text" : " fun",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4331,
+      "text" : " prompts",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4350,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4411,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4418,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4419,
+      "raw" : "html(on: \"outdoor-50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Most active\">Team relays, tug-of-war, sack races · lawn</card>\n<card say=\"For a lower-effort option, set up a photo scavenger hunt in small teams.\" icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Easy setup\">Take group photos completing fun prompts</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4419,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4421,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4449,
+      "text" : " say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4459,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4459,
+      "text" : "If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4490,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4503,
+      "text" : " prefer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4517,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4536,
+      "text" : " mingle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4561,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4575,
+      "text" : " combine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4593,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4625,
+      "text" : " picnic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4633,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4650,
+      "text" : " casual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4699,
+      "text" : " lawn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4704,
+      "text" : " games",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4738,
+      "text" : ".\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4738,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4744,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4752,
+      "text" : "ut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4780,
+      "text" : "ens",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4792,
+      "text" : "ils",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4837,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4838,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4868,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4868,
+      "text" : "Pic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4891,
+      "text" : "nic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4904,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4941,
+      "text" : " lawn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4961,
+      "text" : " games",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4996,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4996,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4996,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5013,
+      "text" : "Relax",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5023,
+      "text" : "ed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5055,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5065,
+      "text" : "Bring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5087,
+      "text" : " blankets",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5123,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5125,
+      "text" : " fris",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5173,
+      "text" : "be",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5174,
+      "text" : "es",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5187,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5190,
+      "text" : " cor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5209,
+      "text" : "nh",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5228,
+      "text" : "ole",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5256,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5273,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5288,
+      "text" : " boc",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5305,
+      "text" : "ce",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5306,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5324,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5347,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5347,
+      "raw" : "html(on: \"outdoor-50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Most active\">Team relays, tug-of-war, sack races · lawn</card>\n<card say=\"For a lower-effort option, set up a photo scavenger hunt in small teams.\" icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Easy setup\">Take group photos completing fun prompts</card>\n<card say=\"If people prefer to mingle, combine a picnic with casual lawn games.\" icon=\"utensils\" title=\"Picnic and lawn games\" tag=\"Relaxed\">Bring blankets, frisbees, cornhole, or bocce</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5362,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5380,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5401,
+      "text" : " say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5421,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5452,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5455,
+      "text" : " short",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5475,
+      "text" : " nature",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5494,
+      "text" : " walk",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5513,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5530,
+      "text" : " another",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5581,
+      "text" : " inclusive",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5582,
+      "text" : " choice",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5630,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5630,
+      "text" : " especially",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5633,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5646,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5685,
+      "text" : " nearby",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5690,
+      "text" : " trail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5704,
+      "text" : ".\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5704,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5727,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5747,
+      "text" : "map",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5764,
+      "text" : "-pin",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5779,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5797,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5820,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5835,
+      "text" : "Group",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5850,
+      "text" : " nature",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5871,
+      "text" : " walk",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5894,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5907,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5973,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5974,
+      "text" : "Low",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5974,
+      "text" : "-key",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5992,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6005,
+      "text" : "Choose",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6028,
+      "text" : " an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6059,
+      "text" : " easy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6076,
+      "text" : " route",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6076,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6097,
+      "text" : " room",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6099,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6122,
+      "text" : " everyone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6135,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6154,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6184,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6184,
+      "raw" : "html(on: \"outdoor-50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Most active\">Team relays, tug-of-war, sack races · lawn</card>\n<card say=\"For a lower-effort option, set up a photo scavenger hunt in small teams.\" icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Easy setup\">Take group photos completing fun prompts</card>\n<card say=\"If people prefer to mingle, combine a picnic with casual lawn games.\" icon=\"utensils\" title=\"Picnic and lawn games\" tag=\"Relaxed\">Bring blankets, frisbees, cornhole, or bocce</card>\n<card say=\"A short nature walk is another inclusive choice, especially with a nearby trail.\" icon=\"map-pin\" title=\"Group nature walk\" tag=\"Low-key\">Choose an easy route with room for everyone</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6191,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6211,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6211,
+      "raw" : "html(on: \"outdoor-50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Most active\">Team relays, tug-of-war, sack races · lawn</card>\n<card say=\"For a lower-effort option, set up a photo scavenger hunt in small teams.\" icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Easy setup\">Take group photos completing fun prompts</card>\n<card say=\"If people prefer to mingle, combine a picnic with casual lawn games.\" icon=\"utensils\" title=\"Picnic and lawn games\" tag=\"Relaxed\">Bring blankets, frisbees, cornhole, or bocce</card>\n<card say=\"A short nature walk is another inclusive choice, especially with a nearby trail.\" icon=\"map-pin\" title=\"Group nature walk\" tag=\"Low-key\">Choose an easy route with room for everyone</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6245,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6341,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 6402,
+      "text" : "Visualize me.",
+      "turn" : 1,
+      "type" : "followUp"
+    },
+    {
+      "ms" : 7713,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7751,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7751,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7751,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7758,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7779,
+      "text" : "Here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7807,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7843,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7843,
+      "text" : " quick",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7896,
+      "text" : " visual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7896,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7947,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7948,
+      "text" : " field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7957,
+      "text" : " day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7958,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7958,
+      "text" : " fifty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7971,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7971,
+      "raw" : "say(\"Here’s a quick visual of a field day for fifty.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7997,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8010,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8057,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8057,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8073,
+      "text" : "out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8099,
+      "text" : "door",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8126,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8131,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8149,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8163,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8180,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8181,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8199,
+      "text" : "visual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8219,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8248,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8256,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8276,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8276,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8302,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8314,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8334,
+      "text" : " view",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8352,
+      "text" : "Box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8380,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8394,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8408,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8473,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8473,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8482,
+      "text" : "360",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8483,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8512,
+      "text" : "220",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8512,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8535,
+      "text" : " role",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8546,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8580,
+      "text" : "img",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8599,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8604,
+      "text" : " aria",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8623,
+      "text" : "-label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8650,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8675,
+      "text" : "Five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8682,
+      "text" : " teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8703,
+      "text" : " rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8730,
+      "text" : " around",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8746,
+      "text" : " four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8760,
+      "text" : " outdoor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8768,
+      "text" : " activity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8784,
+      "text" : " stations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8799,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8800,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8818,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8856,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8866,
+      "text" : "rect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8874,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8892,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8936,
+      "text" : "12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8936,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8951,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8973,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8992,
+      "text" : "12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8994,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9013,
+      "text" : " width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9032,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9050,
+      "text" : "336",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9069,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9091,
+      "text" : " height",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9107,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9139,
+      "text" : "196",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9149,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9170,
+      "text" : " rx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9189,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9205,
+      "text" : "18",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9223,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9247,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9263,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9263,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9281,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9300,
+      "text" : "green",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9318,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9338,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9358,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9375,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9395,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9422,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9433,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9498,
+      "text" : "line",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9498,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9499,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9499,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9542,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9543,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9564,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9564,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9575,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9600,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9632,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9638,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9718,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9718,
+      "text" : "42",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9719,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9733,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9765,
+      "text" : "-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9765,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9773,
+      "text" : "middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9802,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9810,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9810,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9829,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9862,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9872,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9883,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9904,
+      "text" : " font",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9922,
+      "text" : "-size",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9944,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9980,
+      "text" : "18",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9980,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10016,
+      "text" : " font",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10017,
+      "text" : "-weight",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10040,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10040,
+      "text" : "700",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10061,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10076,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10094,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10118,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10155,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10163,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10176,
+      "text" : " teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10193,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10210,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10246,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10265,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10268,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10295,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10295,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10295,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10316,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10328,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10361,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10361,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10388,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10404,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10424,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10443,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10463,
+      "text" : "116",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10487,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10488,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10505,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10524,
+      "text" : "31",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10545,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10562,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10591,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10612,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10634,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10634,
+      "text" : "fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10658,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10674,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10693,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10714,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10735,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10764,
+      "text" : "line",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10770,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10799,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10799,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10807,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10832,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10840,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10853,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10870,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10886,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10904,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10923,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10966,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11254,
+      "text" : "112",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11255,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11256,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11256,
+      "text" : "-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11257,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11257,
+      "text" : "middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11268,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11268,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11272,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11272,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11272,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11275,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11311,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11313,
+      "text" : " font",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11315,
+      "text" : "-size",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11315,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11315,
+      "text" : "12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11318,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11342,
+      "text" : "Rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11343,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11343,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11352,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11352,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11371,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11371,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11400,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11411,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11435,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11463,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11464,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11480,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11533,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11535,
+      "text" : "129",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11535,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11550,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11569,
+      "text" : "-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11611,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11611,
+      "text" : "middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11631,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11655,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11669,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11689,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11709,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11711,
+      "text" : "secondary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11728,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11763,
+      "text" : " font",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11767,
+      "text" : "-size",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11788,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11806,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11837,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11844,
+      "text" : "stations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11871,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11900,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11903,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11904,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11940,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11964,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11964,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11965,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11991,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12016,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12064,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12064,
+      "text" : "fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12065,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12079,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12097,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12123,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12144,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12147,
+      "text" : "line",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12161,
+      "text" : ")\">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12161,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12208,
+      "text" : "   ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12208,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12218,
+      "text" : "rect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12245,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12261,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12289,
+      "text" : "28",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12302,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12323,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12323,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12341,
+      "text" : "70",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12358,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12377,
+      "text" : " width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12398,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12417,
+      "text" : "105",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12435,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12459,
+      "text" : " height",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12476,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12504,
+      "text" : "46",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12518,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12539,
+      "text" : " rx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12551,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12579,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12589,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12589,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12592,
+      "text" : "   ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12615,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12629,
+      "text" : "rect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12650,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12668,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12687,
+      "text" : "227",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12707,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12739,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12763,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12765,
+      "text" : "70",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12788,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12801,
+      "text" : " width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12822,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12840,
+      "text" : "105",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12860,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12880,
+      "text" : " height",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12917,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12921,
+      "text" : "46",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12935,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12936,
+      "text" : " rx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12954,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12973,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12992,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12992,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13010,
+      "text" : "   ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13030,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13050,
+      "text" : "rect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13068,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13091,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13112,
+      "text" : "28",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13137,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13137,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13180,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13181,
+      "text" : "143",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13199,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13224,
+      "text" : " width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13224,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13242,
+      "text" : "105",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13265,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13280,
+      "text" : " height",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13306,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13326,
+      "text" : "46",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13342,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13361,
+      "text" : " rx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13390,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13393,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13423,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13423,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13436,
+      "text" : "   ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13476,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13476,
+      "text" : "rect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13488,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13526,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13526,
+      "text" : "227",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13572,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13572,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13573,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13627,
+      "text" : "143",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13627,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13632,
+      "text" : " width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13650,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13675,
+      "text" : "105",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13703,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13719,
+      "text" : " height",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13731,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13732,
+      "text" : "46",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13799,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13799,
+      "text" : " rx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13800,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13807,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13831,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13832,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13852,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13882,
+      "text" : " </",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13883,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13897,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13897,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13914,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13939,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13958,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13975,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13993,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14026,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14026,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14033,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14067,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14075,
+      "text" : " font",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14089,
+      "text" : "-size",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14107,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14128,
+      "text" : "12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14148,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14165,
+      "text" : " font",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14182,
+      "text" : "-weight",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14207,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14224,
+      "text" : "600",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14247,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14260,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14279,
+      "text" : "-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14299,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14323,
+      "text" : "middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14325,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 14325,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>\n  <g fill=\"var(--text)\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14350,
+      "text" : "   ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14374,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14382,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14407,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14431,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14445,
+      "text" : "80",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14445,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14466,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14484,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14503,
+      "text" : "98",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14530,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14552,
+      "text" : "Relay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14565,
+      "text" : " races",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14584,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14604,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14623,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 14623,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>\n  <g fill=\"var(--text)\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">\n    <text x=\"80\" y=\"98\">Relay races</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14653,
+      "text" : "   ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14653,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14670,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14690,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14709,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14740,
+      "text" : "280",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14747,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14769,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14795,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14796,
+      "text" : "98",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14837,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14837,
+      "text" : "T",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14860,
+      "text" : "ug",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14881,
+      "text" : "-of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14899,
+      "text" : "-war",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14912,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14936,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14951,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 14951,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>\n  <g fill=\"var(--text)\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">\n    <text x=\"80\" y=\"98\">Relay races</text>\n    <text x=\"280\" y=\"98\">Tug-of-war</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14982,
+      "text" : "   ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14987,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14992,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15014,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15031,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15043,
+      "text" : "80",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15062,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15088,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15115,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15124,
+      "text" : "171",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15142,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15169,
+      "text" : "S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15197,
+      "text" : "ack",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15197,
+      "text" : " races",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15214,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15238,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15239,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 15239,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>\n  <g fill=\"var(--text)\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">\n    <text x=\"80\" y=\"98\">Relay races</text>\n    <text x=\"280\" y=\"98\">Tug-of-war</text>\n    <text x=\"80\" y=\"171\">Sack races</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15257,
+      "text" : "   ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15276,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15295,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15314,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15340,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15357,
+      "text" : "280",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15376,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15397,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15423,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15425,
+      "text" : "171",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15439,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15460,
+      "text" : "L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15482,
+      "text" : "awn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15507,
+      "text" : " games",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15517,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15538,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15562,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 15562,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>\n  <g fill=\"var(--text)\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">\n    <text x=\"80\" y=\"98\">Relay races</text>\n    <text x=\"280\" y=\"98\">Tug-of-war</text>\n    <text x=\"80\" y=\"171\">Sack races</text>\n    <text x=\"280\" y=\"171\">Lawn games</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15577,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15604,
+      "text" : " </",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15619,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15633,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 15633,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>\n  <g fill=\"var(--text)\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">\n    <text x=\"80\" y=\"98\">Relay races</text>\n    <text x=\"280\" y=\"98\">Tug-of-war</text>\n    <text x=\"80\" y=\"171\">Sack races</text>\n    <text x=\"280\" y=\"171\">Lawn games</text>\n  </g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15633,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15654,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15672,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15690,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15709,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15730,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15764,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15766,
+      "text" : "green",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15796,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15810,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15841,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15849,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15866,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15979,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15979,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15980,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15980,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15980,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16068,
+      "text" : "none",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16076,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16076,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>\n  <g fill=\"var(--text)\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">\n    <text x=\"80\" y=\"98\">Relay races</text>\n    <text x=\"280\" y=\"98\">Tug-of-war</text>\n    <text x=\"80\" y=\"171\">Sack races</text>\n    <text x=\"280\" y=\"171\">Lawn games</text>\n  </g>\n  <g stroke=\"var(--green-4)\" stroke-width=\"2\" fill=\"none\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 16076,
+      "text" : "   ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16077,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16077,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16077,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16078,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16092,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16138,
+      "text" : "133",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16143,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16143,
+      "text" : "93",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16165,
+      "text" : " L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16333,
+      "text" : "151",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16335,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16335,
+      "text" : "104",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16336,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16336,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>\n  <g fill=\"var(--text)\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">\n    <text x=\"80\" y=\"98\">Relay races</text>\n    <text x=\"280\" y=\"98\">Tug-of-war</text>\n    <text x=\"80\" y=\"171\">Sack races</text>\n    <text x=\"280\" y=\"171\">Lawn games</text>\n  </g>\n  <g stroke=\"var(--green-4)\" stroke-width=\"2\" fill=\"none\">\n    <path d=\"M133 93 L151 104\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 16336,
+      "text" : "   ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16336,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16336,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16336,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16337,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16339,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16358,
+      "text" : "227",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16381,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16402,
+      "text" : "93",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16423,
+      "text" : " L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16439,
+      "text" : "209",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16453,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16471,
+      "text" : "104",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16525,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16526,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>\n  <g fill=\"var(--text)\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">\n    <text x=\"80\" y=\"98\">Relay races</text>\n    <text x=\"280\" y=\"98\">Tug-of-war</text>\n    <text x=\"80\" y=\"171\">Sack races</text>\n    <text x=\"280\" y=\"171\">Lawn games</text>\n  </g>\n  <g stroke=\"var(--green-4)\" stroke-width=\"2\" fill=\"none\">\n    <path d=\"M133 93 L151 104\"/>\n    <path d=\"M227 93 L209 104\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 16526,
+      "text" : "   ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16526,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16549,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16685,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16685,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16685,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16685,
+      "text" : "133",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16686,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16688,
+      "text" : "165",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16688,
+      "text" : " L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16702,
+      "text" : "153",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16703,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16721,
+      "text" : "132",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16741,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16741,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>\n  <g fill=\"var(--text)\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">\n    <text x=\"80\" y=\"98\">Relay races</text>\n    <text x=\"280\" y=\"98\">Tug-of-war</text>\n    <text x=\"80\" y=\"171\">Sack races</text>\n    <text x=\"280\" y=\"171\">Lawn games</text>\n  </g>\n  <g stroke=\"var(--green-4)\" stroke-width=\"2\" fill=\"none\">\n    <path d=\"M133 93 L151 104\"/>\n    <path d=\"M227 93 L209 104\"/>\n    <path d=\"M133 165 L153 132\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 16782,
+      "text" : "   ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16782,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16802,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16819,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16842,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16843,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16858,
+      "text" : "227",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16893,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16912,
+      "text" : "165",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16926,
+      "text" : " L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16957,
+      "text" : "207",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16965,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16973,
+      "text" : "132",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16987,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16987,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>\n  <g fill=\"var(--text)\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">\n    <text x=\"80\" y=\"98\">Relay races</text>\n    <text x=\"280\" y=\"98\">Tug-of-war</text>\n    <text x=\"80\" y=\"171\">Sack races</text>\n    <text x=\"280\" y=\"171\">Lawn games</text>\n  </g>\n  <g stroke=\"var(--green-4)\" stroke-width=\"2\" fill=\"none\">\n    <path d=\"M133 93 L151 104\"/>\n    <path d=\"M227 93 L209 104\"/>\n    <path d=\"M133 165 L153 132\"/>\n    <path d=\"M227 165 L207 132\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17006,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17026,
+      "text" : " </",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17041,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17060,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 17060,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>\n  <g fill=\"var(--text)\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">\n    <text x=\"80\" y=\"98\">Relay races</text>\n    <text x=\"280\" y=\"98\">Tug-of-war</text>\n    <text x=\"80\" y=\"171\">Sack races</text>\n    <text x=\"280\" y=\"171\">Lawn games</text>\n  </g>\n  <g stroke=\"var(--green-4)\" stroke-width=\"2\" fill=\"none\">\n    <path d=\"M133 93 L151 104\"/>\n    <path d=\"M227 93 L209 104\"/>\n    <path d=\"M133 165 L153 132\"/>\n    <path d=\"M227 165 L207 132\"/>\n  </g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17079,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17113,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17117,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 17117,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>\n  <g fill=\"var(--text)\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">\n    <text x=\"80\" y=\"98\">Relay races</text>\n    <text x=\"280\" y=\"98\">Tug-of-war</text>\n    <text x=\"80\" y=\"171\">Sack races</text>\n    <text x=\"280\" y=\"171\">Lawn games</text>\n  </g>\n  <g stroke=\"var(--green-4)\" stroke-width=\"2\" fill=\"none\">\n    <path d=\"M133 93 L151 104\"/>\n    <path d=\"M227 93 L209 104\"/>\n    <path d=\"M133 165 L153 132\"/>\n    <path d=\"M227 165 L207 132\"/>\n  </g>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17136,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17161,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 17161,
+      "raw" : "html(on: \"outdoor-50\", id: \"visual\", text: \"\"\"\n<svg viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"Five teams rotate around four outdoor activity stations\">\n  <rect x=\"12\" y=\"12\" width=\"336\" height=\"196\" rx=\"18\" fill=\"var(--green-1)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"42\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"18\" font-weight=\"700\">50 people · 5 teams of 10</text>\n  <circle cx=\"180\" cy=\"116\" r=\"31\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n  <text x=\"180\" y=\"112\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"12\">Rotate</text>\n  <text x=\"180\" y=\"129\" text-anchor=\"middle\" fill=\"var(--secondary)\" font-size=\"10\">stations</text>\n  <g fill=\"var(--fill)\" stroke=\"var(--line)\">\n    <rect x=\"28\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"70\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"28\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n    <rect x=\"227\" y=\"143\" width=\"105\" height=\"46\" rx=\"10\"/>\n  </g>\n  <g fill=\"var(--text)\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">\n    <text x=\"80\" y=\"98\">Relay races</text>\n    <text x=\"280\" y=\"98\">Tug-of-war</text>\n    <text x=\"80\" y=\"171\">Sack races</text>\n    <text x=\"280\" y=\"171\">Lawn games</text>\n  </g>\n  <g stroke=\"var(--green-4)\" stroke-width=\"2\" fill=\"none\">\n    <path d=\"M133 93 L151 104\"/>\n    <path d=\"M227 93 L209 104\"/>\n    <path d=\"M133 165 L153 132\"/>\n    <path d=\"M227 165 L207 132\"/>\n  </g>\n</svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 17180,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 17330,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2173,
+  "firstTextMS" : 1694,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4096,
+      "inputTokens" : 11727,
+      "outputTokens" : 259,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4096,
+      "inputTokens" : 12053,
+      "outputTokens" : 532,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "02",
+  "totalMS" : 17409,
+  "usage" : {
+    "cachedInputTokens" : 8192,
+    "inputTokens" : 23780,
+    "outputTokens" : 791,
+    "reasoningTokens" : 0
+  }
+}

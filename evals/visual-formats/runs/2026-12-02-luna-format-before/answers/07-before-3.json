@@ -1,0 +1,174 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : false,
+      "arguments" : "{\"cmd\":\"\"}",
+      "ms" : 5930,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "ms" : 5930,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 7140,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7140,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7166,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7176,
+      "text" : "insert",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7191,
+      "text" : "_here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7238,
+      "text" : "(text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7238,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7257,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7291,
+      "text" : "Tell",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7303,
+      "text" : " him",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7330,
+      "text" : " what",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7341,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7422,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7422,
+      "text" : " do",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7424,
+      "text" : "—all",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7424,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7425,
+      "text" : " things",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7433,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7471,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7482,
+      "text" : " do",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7482,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 7482,
+      "raw" : "insert_here(text: \"Tell him what you can do—all the things you can do.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7510,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7649,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 7482,
+  "firstTextMS" : null,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11563,
+      "outputTokens" : 63,
+      "reasoningTokens" : 44
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11653,
+      "outputTokens" : 26,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "07",
+  "totalMS" : 7697,
+  "usage" : {
+    "cachedInputTokens" : 20224,
+    "inputTokens" : 23216,
+    "outputTokens" : 89,
+    "reasoningTokens" : 44
+  }
+}

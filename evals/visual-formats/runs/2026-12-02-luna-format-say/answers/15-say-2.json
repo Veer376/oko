@@ -1,0 +1,2283 @@
+{
+  "answerText" : "Yes—December’s bill was ₹250 higher than January, about 14%.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1432,
+      "text" : "Yes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1444,
+      "text" : "—",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1469,
+      "text" : "by",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1490,
+      "text" : " December",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1506,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1532,
+      "text" : " it",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1554,
+      "text" : " was",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1554,
+      "text" : " ₹",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1566,
+      "text" : "250",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1596,
+      "text" : " higher",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1611,
+      "text" : " than",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1649,
+      "text" : " January",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1672,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2021,
+      "raw" : "say(\"Yes—December was 250 rupees higher than January, about fourteen percent.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2420,
+      "raw" : "canvas(id: \"bill\", title: \"Electricity bill · ₹/month\", accent: \"amber\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2674,
+      "raw" : "html(on: \"bill\", id: \"summary\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2956,
+      "raw" : "html(on: \"bill\", id: \"summary\", text: \"\"\"\n<stat label=\"January\" value=\"₹1,800\"></stat>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3376,
+      "raw" : "html(on: \"bill\", id: \"summary\", text: \"\"\"\n<stat label=\"January\" value=\"₹1,800\"></stat>\n<stat label=\"December\" value=\"₹2,050\" change=\"+₹250 · 14%\"></stat>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3406,
+      "raw" : "html(on: \"bill\", id: \"summary\", text: \"\"\"\n<stat label=\"January\" value=\"₹1,800\"></stat>\n<stat label=\"December\" value=\"₹2,050\" change=\"+₹250 · 14%\"></stat>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3778,
+      "raw" : "say(\"The bill peaked at 3,600 rupees in July, then fell.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4189,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4241,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4342,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4431,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4517,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4595,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4687,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4766,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4873,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4955,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5037,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5130,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5227,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5307,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950\nDec,2050",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5341,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950\nDec,2050\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5715,
+      "raw" : "dot(at: \"bill.months:Jun\", label: \"Peak · ₹3,600\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5752,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 5769,
+      "text" : "</",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5789,
+      "text" : "assistant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5807,
+      "text" : ">",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5822,
+      "text" : "-vesm",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5846,
+      "text" : "|\n",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5865,
+      "text" : " аусура",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5865,
+      "text" : "\n",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5887,
+      "text" : "We",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5928,
+      "text" : " need",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5971,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5971,
+      "text" : " focused",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5973,
+      "text" : ";",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6004,
+      "text" : " dict",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6004,
+      "text" : "ation",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6036,
+      "text" : " question",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6038,
+      "text" : " about",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6055,
+      "text" : " data",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6073,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6093,
+      "text" : " must",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6114,
+      "text" : " insert",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6129,
+      "text" : " exact",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6147,
+      "text" : " words",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6168,
+      "text" : " as",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6169,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6186,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6206,
+      "text" : " not",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6225,
+      "text" : " answer",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6244,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6263,
+      "text" : " Since",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6301,
+      "text" : " says",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6302,
+      "text" : " words",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6352,
+      "text" : " themselves",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6353,
+      "text" : " question",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6359,
+      "text" : " meant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6379,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6398,
+      "text" : " assistant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6424,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6435,
+      "text" : " Developer",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6456,
+      "text" : " says",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6474,
+      "text" : " first",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6475,
+      "text" : " decide",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6503,
+      "text" : " user's",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6512,
+      "text" : " words",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6534,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6550,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6570,
+      "text" : " you",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6588,
+      "text" : " or",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6606,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6629,
+      "text" : " they",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6647,
+      "text" : " want",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6665,
+      "text" : " in",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6684,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6703,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6721,
+      "text" : " They",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6744,
+      "text" : " ask",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6763,
+      "text" : " \"",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6781,
+      "text" : "Has",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6799,
+      "text" : " my",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6802,
+      "text" : " electricity",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6817,
+      "text" : " bill",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6835,
+      "text" : " gone",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6855,
+      "text" : " up",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6878,
+      "text" : " this",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6903,
+      "text" : " year",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6926,
+      "text" : "?\"",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6944,
+      "text" : " likely",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6960,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6973,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6991,
+      "text" : " assistant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7011,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7036,
+      "text" : " despite",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7037,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7062,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7071,
+      "text" : " But",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7090,
+      "text" : " policy",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7110,
+      "text" : " says",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7127,
+      "text" : " dict",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7149,
+      "text" : "ation",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7173,
+      "text" : " includes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7199,
+      "text" : " questions",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7207,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7230,
+      "text" : " requests",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7233,
+      "text" : " meant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7280,
+      "text" : " for",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7280,
+      "text" : " someone",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7297,
+      "text" : " else",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10017,
+      "text" : " in window, not question to assistant. About anything else answer usual and leave field alone. So answer use visual format. Previous answer has inconsistency data Jun=3600, chart Jun dot okay but says July peak incorrect. Need compute increase Jan-Dec 250/1800=13.89. Trend peak June (6th entry) not July. Use chart maybe brief.",
+      "type" : "commentary"
+    },
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat /Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-say/skills/canvas/SKILL.md\",\"description\":\"Check canvas guidance\"}",
+      "ms" : 10096,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 23765,
+      "ms" : 10096,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 10096,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 11400,
+      "text" : "Yes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11400,
+      "text" : "Yes",
+      "type" : "text"
+    },
+    {
+      "ms" : 11433,
+      "text" : "—",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11433,
+      "text" : "—",
+      "type" : "text"
+    },
+    {
+      "ms" : 11475,
+      "text" : "December",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11476,
+      "text" : "December",
+      "type" : "text"
+    },
+    {
+      "ms" : 11476,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11476,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 11476,
+      "text" : " bill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11476,
+      "text" : " bill",
+      "type" : "text"
+    },
+    {
+      "ms" : 11477,
+      "text" : "Yes—December’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11525,
+      "text" : " was",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11525,
+      "text" : " was",
+      "type" : "text"
+    },
+    {
+      "ms" : 11526,
+      "text" : " bill",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11526,
+      "text" : " ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11526,
+      "text" : " ₹",
+      "type" : "text"
+    },
+    {
+      "ms" : 11526,
+      "text" : " was",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11583,
+      "text" : "250",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11583,
+      "text" : "250",
+      "type" : "text"
+    },
+    {
+      "ms" : 11608,
+      "text" : " higher",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11608,
+      "text" : " higher",
+      "type" : "text"
+    },
+    {
+      "ms" : 11609,
+      "text" : " ₹250",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11609,
+      "text" : " than",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11609,
+      "text" : " than",
+      "type" : "text"
+    },
+    {
+      "ms" : 11610,
+      "text" : " higher",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11610,
+      "text" : " January",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11610,
+      "text" : " January",
+      "type" : "text"
+    },
+    {
+      "ms" : 11611,
+      "text" : " than",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11619,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11619,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 11658,
+      "text" : " about",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11658,
+      "text" : " about",
+      "type" : "text"
+    },
+    {
+      "ms" : 11659,
+      "text" : " January,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11659,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11659,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 11660,
+      "text" : " about",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11660,
+      "text" : "14",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11660,
+      "text" : "14",
+      "type" : "text"
+    },
+    {
+      "ms" : 11681,
+      "text" : "%.\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11681,
+      "text" : "%.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 11682,
+      "text" : " 14%.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11710,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11784,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11784,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11784,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11853,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11856,
+      "text" : "Yes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11856,
+      "text" : "—",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11893,
+      "text" : "December",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11894,
+      "text" : "'s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11894,
+      "text" : " bill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11894,
+      "text" : " was",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11916,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11917,
+      "text" : "250",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11955,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11958,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11976,
+      "text" : " higher",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11976,
+      "text" : " than",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12015,
+      "text" : " January",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12028,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12060,
+      "text" : " about",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12065,
+      "text" : " fourteen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12066,
+      "text" : " percent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12108,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 12108,
+      "raw" : "say(\"Yes—December's bill was 250 rupees higher than January, about fourteen percent.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 12118,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12140,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12159,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12160,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12171,
+      "text" : "bill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12213,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12216,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12235,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12277,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12284,
+      "text" : "Electric",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12300,
+      "text" : "ity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12301,
+      "text" : " bill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12313,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12344,
+      "text" : " ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12379,
+      "text" : "/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12379,
+      "text" : "month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12399,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12410,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12441,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12460,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12472,
+      "text" : "amber",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12490,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 12490,
+      "raw" : "canvas(id: \"bill\", title: \"Electricity bill · ₹/month\", accent: \"amber\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 12504,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12541,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12544,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12571,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12582,
+      "text" : "bill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12605,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12606,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12620,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12648,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12660,
+      "text" : "summary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12684,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12692,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12715,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12738,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 12738,
+      "raw" : "html(on: \"bill\", id: \"summary\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12750,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12778,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12809,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12817,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12834,
+      "text" : "January",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12865,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12867,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12881,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12926,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12927,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12927,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12942,
+      "text" : "800",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12966,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13017,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13017,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 13017,
+      "raw" : "html(on: \"bill\", id: \"summary\", text: \"\"\"\n<stat label=\"January\" value=\"₹1,800\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13043,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13064,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13077,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13091,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13099,
+      "text" : "December",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13111,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13129,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13177,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13177,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13182,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13203,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13217,
+      "text" : "050",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13238,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13260,
+      "text" : " change",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13275,
+      "text" : "=\"+",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13292,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13313,
+      "text" : "250",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13330,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13331,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13349,
+      "text" : "14",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13369,
+      "text" : "%",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13399,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13417,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13439,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 13439,
+      "raw" : "html(on: \"bill\", id: \"summary\", text: \"\"\"\n<stat label=\"January\" value=\"₹1,800\"></stat>\n<stat label=\"December\" value=\"₹2,050\" change=\"+₹250 · 14%\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13459,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13477,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 13477,
+      "raw" : "html(on: \"bill\", id: \"summary\", text: \"\"\"\n<stat label=\"January\" value=\"₹1,800\"></stat>\n<stat label=\"December\" value=\"₹2,050\" change=\"+₹250 · 14%\"></stat>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 13477,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13493,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13513,
+      "text" : "It",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13533,
+      "text" : " peaked",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13567,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13588,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13593,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13640,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13642,
+      "text" : "600",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13658,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13671,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13686,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13706,
+      "text" : " June",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13725,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13747,
+      "text" : " then",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13748,
+      "text" : " fell",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13769,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 13769,
+      "raw" : "say(\"It peaked at 3,600 rupees in June, then fell.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 13842,
+      "text" : "chart",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13842,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13842,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13844,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13858,
+      "text" : "bill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13875,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13898,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13915,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13936,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13951,
+      "text" : "months",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13973,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13992,
+      "text" : " kind",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14010,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14029,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14050,
+      "text" : "line",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14079,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14080,
+      "text" : " unit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14103,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14136,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14143,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14167,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14168,
+      "text" : " rows",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14184,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14198,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 14198,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14216,
+      "text" : "Month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14235,
+      "text" : ",B",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14267,
+      "text" : "ill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14280,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 14280,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14300,
+      "text" : "Jan",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14313,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14331,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14350,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14368,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 14368,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14390,
+      "text" : "Feb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14411,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14430,
+      "text" : "175",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14447,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14450,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 14450,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14468,
+      "text" : "Mar",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14491,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14505,
+      "text" : "190",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14530,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14549,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 14549,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14564,
+      "text" : "Apr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14583,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14614,
+      "text" : "240",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14621,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14651,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 14651,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14661,
+      "text" : "May",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14681,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14701,
+      "text" : "310",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14737,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14738,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 14738,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14743,
+      "text" : "Jun",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14762,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14789,
+      "text" : "360",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14813,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14821,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 14822,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14838,
+      "text" : "Jul",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14854,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14876,
+      "text" : "340",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14903,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14906,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 14906,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14930,
+      "text" : "Aug",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14945,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14969,
+      "text" : "320",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14984,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15011,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 15011,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15011,
+      "text" : "Sep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15030,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15047,
+      "text" : "260",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15083,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15083,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 15083,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15099,
+      "text" : "Oct",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15118,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15139,
+      "text" : "210",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15159,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15179,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 15179,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15201,
+      "text" : "Nov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15221,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15237,
+      "text" : "195",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15257,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15294,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 15294,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15294,
+      "text" : "Dec",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15295,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15311,
+      "text" : "205",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15331,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15351,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 15351,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950\nDec,2050",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15369,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15393,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 15393,
+      "raw" : "chart(on: \"bill\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950\nDec,2050\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15408,
+      "text" : "dot",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15428,
+      "text" : "(at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15447,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15468,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15491,
+      "text" : "bill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15504,
+      "text" : ".month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15533,
+      "text" : "s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15546,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15564,
+      "text" : "Jun",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15582,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15582,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15601,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15619,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15644,
+      "text" : "Peak",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15659,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15678,
+      "text" : " ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15696,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15719,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15738,
+      "text" : "600",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15754,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 15754,
+      "raw" : "dot(at: \"bill.months:Jun\", label: \"Peak · ₹3,600\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15775,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 15886,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2021,
+  "firstTextMS" : 11400,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11781,
+      "outputTokens" : 475,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 11520,
+      "inputTokens" : 20034,
+      "outputTokens" : 248,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "15",
+  "totalMS" : 15947,
+  "usage" : {
+    "cachedInputTokens" : 21760,
+    "inputTokens" : 31815,
+    "outputTokens" : 723,
+    "reasoningTokens" : 0
+  }
+}

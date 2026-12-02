@@ -1,0 +1,1447 @@
+{
+  "answerText" : "Three under budget\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2238,
+      "text" : "Three",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2238,
+      "text" : "Three",
+      "type" : "text"
+    },
+    {
+      "ms" : 2238,
+      "text" : " under",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2238,
+      "text" : " under",
+      "type" : "text"
+    },
+    {
+      "ms" : 2238,
+      "text" : "Three",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2292,
+      "text" : " budget",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2292,
+      "text" : " budget",
+      "type" : "text"
+    },
+    {
+      "ms" : 2292,
+      "text" : " under",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2402,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2402,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2403,
+      "text" : " budget\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2403,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2404,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2405,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2411,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2412,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2476,
+      "text" : "From",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2478,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2478,
+      "text" : " sample",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2481,
+      "text" : " shortlist",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2484,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2486,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2487,
+      "text" : "’d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2613,
+      "text" : " pick",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2613,
+      "text" : " Laptop",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2614,
+      "text" : " C",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2614,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2663,
+      "text" : " It",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2672,
+      "text" : " costs",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2675,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2678,
+      "text" : " least",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2681,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2681,
+      "text" : " has",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2686,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2775,
+      "text" : " longest",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2775,
+      "text" : " listed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2775,
+      "text" : " battery",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2775,
+      "text" : " life",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2775,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2775,
+      "raw" : "say(\"From your sample shortlist, I’d pick Laptop C. It costs the least and has the longest listed battery life.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2775,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2778,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2778,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2849,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2862,
+      "text" : "l",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2869,
+      "text" : "aptops",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2869,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2870,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2871,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2957,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2967,
+      "text" : "L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2970,
+      "text" : "aptops",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2984,
+      "text" : " under",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2987,
+      "text" : " ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2987,
+      "text" : "80",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2987,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2990,
+      "text" : "000",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3044,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3136,
+      "text" : " keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3136,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3136,
+      "text" : " true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3136,
+      "text" : ")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3136,
+      "raw" : "canvas(id: \"laptops\", title: \"Laptops under ₹80,000\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 3136,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3136,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3143,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3170,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3202,
+      "text" : "l",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3203,
+      "text" : "aptops",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3239,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3257,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3263,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3286,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3328,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3353,
+      "text" : "icks",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3353,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3368,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3390,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3413,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3413,
+      "raw" : "html(on: \"laptops\", id: \"picks\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3416,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3437,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3461,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3479,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3511,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3524,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3548,
+      "text" : "Comparison",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3567,
+      "text" : " based",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3659,
+      "text" : " on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3661,
+      "text" : " sample",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3661,
+      "text" : " data",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3661,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3662,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3679,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3679,
+      "raw" : "html(on: \"laptops\", id: \"picks\", text: \"\"\"\n<p class=\"small muted\">Comparison based on sample data</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3703,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3775,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3776,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3776,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3790,
+      "text" : "focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3803,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3835,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3849,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3889,
+      "text" : "battery",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3897,
+      "text" : "-ch",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3897,
+      "text" : "arging",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3917,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3948,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3961,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3986,
+      "text" : "Laptop",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4008,
+      "text" : " C",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4033,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4054,
+      "text" : " ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4081,
+      "text" : "68",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4083,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4095,
+      "text" : "990",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4184,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4186,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4186,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4186,
+      "text" : "Top",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4208,
+      "text" : " pick",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4226,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4251,
+      "text" : "18",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4270,
+      "text" : " hours",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4295,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4298,
+      "text" : " listed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4313,
+      "text" : " battery",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4336,
+      "text" : " life",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4359,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4385,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4402,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4403,
+      "raw" : "html(on: \"laptops\", id: \"picks\", text: \"\"\"\n<p class=\"small muted\">Comparison based on sample data</p>\n<card class=\"focus\" icon=\"battery-charging\" title=\"Laptop C · ₹68,990\" tag=\"Top pick\">18 hours of listed battery life</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4424,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4446,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4446,
+      "raw" : "html(on: \"laptops\", id: \"picks\", text: \"\"\"\n<p class=\"small muted\">Comparison based on sample data</p>\n<card class=\"focus\" icon=\"battery-charging\" title=\"Laptop C · ₹68,990\" tag=\"Top pick\">18 hours of listed battery life</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4473,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4493,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4514,
+      "text" : "Pick",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4518,
+      "text" : " Laptop",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4537,
+      "text" : " A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4559,
+      "text" : " if",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4582,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4599,
+      "text" : " carry",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4625,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4708,
+      "text" : " every",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4710,
+      "text" : " day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4710,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4710,
+      "raw" : "say(\"Pick Laptop A if you carry it every day.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4713,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4716,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4739,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4774,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4779,
+      "text" : "l",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4800,
+      "text" : "aptops",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4830,
+      "text" : ".p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4851,
+      "text" : "icks",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4869,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4889,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4962,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4963,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4963,
+      "raw" : "add(to: \"laptops.picks\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4963,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4963,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5012,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5013,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5028,
+      "text" : "fe",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5060,
+      "text" : "ather",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5118,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5640,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5640,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5640,
+      "text" : "Laptop",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5640,
+      "text" : " A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5640,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5640,
+      "text" : " ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5641,
+      "text" : "74",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5641,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5641,
+      "text" : "990",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5645,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5652,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5652,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5653,
+      "text" : "Light",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5653,
+      "text" : "est",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5682,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5756,
+      "text" : "We",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5757,
+      "text" : "igh",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5758,
+      "text" : "s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5758,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5759,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5759,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5760,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5760,
+      "text" : " kg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5761,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5761,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5761,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5761,
+      "raw" : "add(to: \"laptops.picks\", text: \"\"\"\n<card icon=\"feather\" title=\"Laptop A · ₹74,990\" tag=\"Lightest\">Weighs 1.2 kg</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5763,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5763,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5763,
+      "raw" : "add(to: \"laptops.picks\", text: \"\"\"\n<card icon=\"feather\" title=\"Laptop A · ₹74,990\" tag=\"Lightest\">Weighs 1.2 kg</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5764,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5764,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5764,
+      "text" : "Pick",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5764,
+      "text" : " Laptop",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5764,
+      "text" : " B",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5765,
+      "text" : " if",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5765,
+      "text" : " screen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5848,
+      "text" : " quality",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5849,
+      "text" : " matters",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5860,
+      "text" : " most",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5860,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5860,
+      "raw" : "say(\"Pick Laptop B if screen quality matters most.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5871,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5903,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5903,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5922,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5946,
+      "text" : "l",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6010,
+      "text" : "aptops",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6018,
+      "text" : ".p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6021,
+      "text" : "icks",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6049,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6052,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6214,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6214,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6214,
+      "raw" : "add(to: \"laptops.picks\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6214,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6214,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6281,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6282,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6283,
+      "text" : "monitor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6283,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6283,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6284,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6284,
+      "text" : "Laptop",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6308,
+      "text" : " B",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6309,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6333,
+      "text" : " ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6358,
+      "text" : "79",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6440,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6443,
+      "text" : "990",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6443,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6443,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6455,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6472,
+      "text" : "Best",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6486,
+      "text" : " screen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6528,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6529,
+      "text" : "Just",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6549,
+      "text" : " ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6594,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6594,
+      "text" : " under",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6613,
+      "text" : " budget",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6633,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6660,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6660,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6660,
+      "raw" : "add(to: \"laptops.picks\", text: \"\"\"\n<card icon=\"monitor\" title=\"Laptop B · ₹79,990\" tag=\"Best screen\">Just ₹10 under budget</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6674,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6696,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6719,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6806,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6808,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6809,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6813,
+      "text" : "Product",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6833,
+      "text" : " page",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6855,
+      "text" : " addresses",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6855,
+      "text" : " weren",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6879,
+      "text" : "’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6909,
+      "text" : " included",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6959,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6959,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6991,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6991,
+      "raw" : "add(to: \"laptops.picks\", text: \"\"\"\n<card icon=\"monitor\" title=\"Laptop B · ₹79,990\" tag=\"Best screen\">Just ₹10 under budget</card>\n<p class=\"small muted\">Product page addresses weren’t included.</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7016,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7020,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7020,
+      "raw" : "add(to: \"laptops.picks\", text: \"\"\"\n<card icon=\"monitor\" title=\"Laptop B · ₹79,990\" tag=\"Best screen\">Just ₹10 under budget</card>\n<p class=\"small muted\">Product page addresses weren’t included.</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7020,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7156,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2775,
+  "firstTextMS" : 2238,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11625,
+      "outputTokens" : 255,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-app",
+  "task" : "18",
+  "totalMS" : 7241,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11625,
+    "outputTokens" : 255,
+    "reasoningTokens" : 0
+  }
+}

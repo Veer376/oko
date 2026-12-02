@@ -1,0 +1,1473 @@
+{
+  "answerText" : "Yes—December was ₹250 higher than January, about 14%.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 5574,
+      "text" : "Yes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5574,
+      "text" : "Yes",
+      "type" : "text"
+    },
+    {
+      "ms" : 5574,
+      "text" : "—",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5574,
+      "text" : "—",
+      "type" : "text"
+    },
+    {
+      "ms" : 5575,
+      "text" : "December",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5575,
+      "text" : "December",
+      "type" : "text"
+    },
+    {
+      "ms" : 5575,
+      "text" : " was",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5575,
+      "text" : " was",
+      "type" : "text"
+    },
+    {
+      "ms" : 5576,
+      "text" : "Yes—December",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5576,
+      "text" : " ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5576,
+      "text" : " ₹",
+      "type" : "text"
+    },
+    {
+      "ms" : 5577,
+      "text" : " was",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5577,
+      "text" : "250",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5577,
+      "text" : "250",
+      "type" : "text"
+    },
+    {
+      "ms" : 5577,
+      "text" : " higher",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5577,
+      "text" : " higher",
+      "type" : "text"
+    },
+    {
+      "ms" : 5578,
+      "text" : " ₹250",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5578,
+      "text" : " than",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5578,
+      "text" : " than",
+      "type" : "text"
+    },
+    {
+      "ms" : 5578,
+      "text" : " higher",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5578,
+      "text" : " January",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5578,
+      "text" : " January",
+      "type" : "text"
+    },
+    {
+      "ms" : 5578,
+      "text" : " than",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5579,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5579,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 5579,
+      "text" : " about",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5579,
+      "text" : " about",
+      "type" : "text"
+    },
+    {
+      "ms" : 5580,
+      "text" : " January,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5580,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5580,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 5580,
+      "text" : " about",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5580,
+      "text" : "14",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5580,
+      "text" : "14",
+      "type" : "text"
+    },
+    {
+      "ms" : 5581,
+      "text" : "%.\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5581,
+      "text" : "%.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5581,
+      "text" : " 14%.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5581,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5581,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5582,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5582,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5582,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5582,
+      "text" : "Yes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5582,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5582,
+      "text" : " Your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5582,
+      "text" : " December",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5584,
+      "text" : " bill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5584,
+      "text" : " was",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5584,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5585,
+      "text" : "250",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5585,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5605,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5606,
+      "text" : " higher",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5606,
+      "text" : " than",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5607,
+      "text" : " January",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5607,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5608,
+      "text" : " about",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5608,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5609,
+      "text" : "14",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5609,
+      "text" : " percent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5609,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5609,
+      "raw" : "say(\"Yes. Your December bill was 250 rupees higher than January, about 14 percent.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5610,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5610,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5610,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5610,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5610,
+      "text" : "electric",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5611,
+      "text" : "ity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5611,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5611,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5611,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5611,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5612,
+      "text" : "Monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5612,
+      "text" : " electricity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5612,
+      "text" : " bill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5612,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5612,
+      "text" : " ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5612,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5612,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5613,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5613,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5617,
+      "text" : "amber",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5617,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 5617,
+      "raw" : "canvas(id: \"electricity\", title: \"Monthly electricity bill · ₹\", accent: \"amber\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5617,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5618,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5618,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5618,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5619,
+      "text" : "electric",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5619,
+      "text" : "ity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5619,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5620,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5620,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5620,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5621,
+      "text" : "summary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5621,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5621,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5622,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5622,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5622,
+      "raw" : "html(on: \"electricity\", id: \"summary\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5622,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5623,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5623,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5623,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5624,
+      "text" : "January",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5624,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5624,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5625,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5625,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5626,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5626,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5626,
+      "text" : "800",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5629,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5638,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5638,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5638,
+      "raw" : "html(on: \"electricity\", id: \"summary\", text: \"\"\"\n<stat label=\"January\" value=\"₹1,800\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5638,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5639,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5639,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5639,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5639,
+      "text" : "December",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5657,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5657,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5657,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5657,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5658,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5658,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5659,
+      "text" : "050",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5659,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5659,
+      "text" : " change",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5660,
+      "text" : "=\"+",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5660,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5660,
+      "text" : "250",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5661,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5661,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5663,
+      "text" : "14",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5664,
+      "text" : "%",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5664,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5665,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5665,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5665,
+      "raw" : "html(on: \"electricity\", id: \"summary\", text: \"\"\"\n<stat label=\"January\" value=\"₹1,800\"></stat>\n<stat label=\"December\" value=\"₹2,050\" change=\"+₹250 · 14%\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5665,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5665,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5666,
+      "raw" : "html(on: \"electricity\", id: \"summary\", text: \"\"\"\n<stat label=\"January\" value=\"₹1,800\"></stat>\n<stat label=\"December\" value=\"₹2,050\" change=\"+₹250 · 14%\"></stat>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5666,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5677,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5677,
+      "text" : "It",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5678,
+      "text" : " peaked",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5678,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5679,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5679,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5679,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5680,
+      "text" : "600",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5680,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5680,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5680,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5681,
+      "text" : " June",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5681,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5681,
+      "text" : " then",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5681,
+      "text" : " fell",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5682,
+      "text" : " before",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5682,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5682,
+      "text" : " small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5683,
+      "text" : " rise",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5683,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5684,
+      "text" : " December",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5684,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5684,
+      "raw" : "say(\"It peaked at 3,600 rupees in June, then fell before a small rise in December.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5684,
+      "text" : "chart",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5684,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5684,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5690,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5690,
+      "text" : "electric",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5690,
+      "text" : "ity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5690,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5690,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5690,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5697,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5697,
+      "text" : "months",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5697,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5697,
+      "text" : " kind",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5698,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5699,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5699,
+      "text" : "line",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5700,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5700,
+      "text" : " unit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5701,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5708,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5731,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5747,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5770,
+      "text" : " rows",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5783,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5808,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5809,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5809,
+      "text" : "Month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5927,
+      "text" : ",B",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5927,
+      "text" : "ill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5927,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5927,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5928,
+      "text" : "Jan",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5928,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5928,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5937,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6001,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6001,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6002,
+      "text" : "Feb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6002,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6055,
+      "text" : "175",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6055,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6056,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6056,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6063,
+      "text" : "Mar",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6262,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6263,
+      "text" : "190",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6263,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6263,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6263,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6284,
+      "text" : "Apr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6285,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6285,
+      "text" : "240",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6285,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6285,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6285,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6285,
+      "text" : "May",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6286,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6286,
+      "text" : "310",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6326,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6327,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6327,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6348,
+      "text" : "Jun",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6396,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6396,
+      "text" : "360",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6396,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6412,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6412,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6433,
+      "text" : "Jul",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6446,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6479,
+      "text" : "340",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6491,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6497,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6497,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6519,
+      "text" : "Aug",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6540,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6554,
+      "text" : "320",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6572,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6592,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6593,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6610,
+      "text" : "Sep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6634,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6634,
+      "text" : "260",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6649,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6672,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6672,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6686,
+      "text" : "Oct",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6715,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6730,
+      "text" : "210",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6747,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6802,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6802,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6802,
+      "text" : "Nov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6805,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6826,
+      "text" : "195",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6839,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6882,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6882,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6890,
+      "text" : "Dec",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6904,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6918,
+      "text" : "205",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6938,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6938,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6938,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950\nDec,2050",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6965,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6982,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6983,
+      "raw" : "chart(on: \"electricity\", id: \"months\", kind: \"line\", unit: \"₹\", rows: \"\"\"\nMonth,Bill\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950\nDec,2050\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7007,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7111,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5609,
+  "firstTextMS" : 5574,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11783,
+      "outputTokens" : 310,
+      "reasoningTokens" : 74
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "15",
+  "totalMS" : 7187,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 11783,
+    "outputTokens" : 310,
+    "reasoningTokens" : 74
+  }
+}

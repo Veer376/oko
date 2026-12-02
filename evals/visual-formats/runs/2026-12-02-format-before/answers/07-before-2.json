@@ -1,0 +1,1728 @@
+{
+  "answerText" : "Meet your Mac companion.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1655,
+      "text" : "Meet",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1655,
+      "text" : "Meet",
+      "type" : "text"
+    },
+    {
+      "ms" : 1723,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1723,
+      "text" : " your",
+      "type" : "text"
+    },
+    {
+      "ms" : 1724,
+      "text" : "Meet",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1724,
+      "text" : " Mac",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1724,
+      "text" : " Mac",
+      "type" : "text"
+    },
+    {
+      "ms" : 1724,
+      "text" : " your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1724,
+      "text" : " companion",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1724,
+      "text" : " companion",
+      "type" : "text"
+    },
+    {
+      "ms" : 1725,
+      "text" : " Mac",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1725,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1725,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1725,
+      "text" : " companion.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1725,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1725,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1725,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1725,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1841,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1841,
+      "text" : "I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1841,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1842,
+      "text" : " explain",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1842,
+      "text" : " what",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1871,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1871,
+      "text" : " on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1888,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1896,
+      "text" : " screen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1913,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1990,
+      "text" : " point",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1990,
+      "text" : " out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1991,
+      "text" : " where",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1995,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2007,
+      "text" : " click",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2023,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2047,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2070,
+      "text" : " walk",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2103,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2129,
+      "text" : " through",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2161,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2161,
+      "text" : " task",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2162,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2192,
+      "text" : " step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2201,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2218,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2249,
+      "text" : " time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2276,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2276,
+      "raw" : "say(\"I can explain what’s on your screen, point out where to click, or walk you through a task one step at a time.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2283,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2365,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2365,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2365,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2367,
+      "text" : "intro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2389,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2418,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2430,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2434,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2455,
+      "text" : "What",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2475,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2495,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2515,
+      "text" : " help",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2546,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2567,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2583,
+      "text" : " keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2601,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2627,
+      "text" : " true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2644,
+      "text" : ")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2645,
+      "raw" : "canvas(id: \"intro\", title: \"What I can help with\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2664,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2686,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2713,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2729,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2753,
+      "text" : "intro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2790,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2790,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2791,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2889,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2889,
+      "text" : "abilities",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2890,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2890,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2901,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2920,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2920,
+      "raw" : "html(on: \"intro\", id: \"abilities\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 2941,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2964,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2984,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3015,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3034,
+      "text" : "mouse",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3058,
+      "text" : "-pointer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3058,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3086,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3111,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3131,
+      "text" : "Explain",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3158,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3158,
+      "text" : " guide",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3182,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3206,
+      "text" : "Make",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3267,
+      "text" : " sense",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3273,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3273,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3298,
+      "text" : " screen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3308,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3315,
+      "text" : " find",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3412,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3413,
+      "text" : " right",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3413,
+      "text" : " control",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3414,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3414,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3433,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3433,
+      "raw" : "html(on: \"intro\", id: \"abilities\", text: \"\"\"\n<card icon=\"mouse-pointer\" title=\"Explain and guide\">Make sense of a screen or find the right control.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3455,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3478,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3478,
+      "raw" : "html(on: \"intro\", id: \"abilities\", text: \"\"\"\n<card icon=\"mouse-pointer\" title=\"Explain and guide\">Make sense of a screen or find the right control.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 3497,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3528,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3581,
+      "text" : "I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3581,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3584,
+      "text" : " also",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3605,
+      "text" : " handle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3624,
+      "text" : " quick",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3645,
+      "text" : " actions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3676,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3677,
+      "text" : " like",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3746,
+      "text" : " opening",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3747,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3748,
+      "text" : " file",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3771,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3790,
+      "text" : " clicking",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3815,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3815,
+      "text" : " button",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3842,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3857,
+      "text" : " typing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3935,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3937,
+      "text" : " draft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3937,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3938,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3961,
+      "text" : " copying",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3978,
+      "text" : " something",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4003,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4029,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4073,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4073,
+      "raw" : "say(\"I can also handle quick actions, like opening a file, clicking a button, typing a draft, or copying something for you.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4073,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4073,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4100,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4117,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4164,
+      "text" : "intro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4164,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4195,
+      "text" : "abilities",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4206,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4231,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4252,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4252,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4252,
+      "raw" : "add(to: \"intro.abilities\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4273,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4300,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4318,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4362,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4368,
+      "text" : "zap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4500,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4500,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4501,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4501,
+      "text" : "Take",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4501,
+      "text" : " quick",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4501,
+      "text" : " actions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4512,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4528,
+      "text" : "Open",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4552,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4552,
+      "text" : " click",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4579,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4606,
+      "text" : " type",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4639,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4644,
+      "text" : " copy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4664,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4692,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4705,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4705,
+      "raw" : "add(to: \"intro.abilities\", text: \"\"\"\n<card icon=\"zap\" title=\"Take quick actions\">Open · click · type · copy</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4724,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4758,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4759,
+      "raw" : "add(to: \"intro.abilities\", text: \"\"\"\n<card icon=\"zap\" title=\"Take quick actions\">Open · click · type · copy</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4764,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4785,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4804,
+      "text" : "I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4825,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4852,
+      "text" : " find",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4870,
+      "text" : " files",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4890,
+      "text" : " on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4892,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4984,
+      "text" : " Mac",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4985,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4985,
+      "text" : " summarize",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4991,
+      "text" : " documents",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5006,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5030,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5054,
+      "text" : " help",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5063,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5083,
+      "text" : " write",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5110,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5135,
+      "text" : " organize",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5155,
+      "text" : " things",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5156,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5213,
+      "text" : " like",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5215,
+      "text" : " turning",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5217,
+      "text" : " this",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5244,
+      "text" : " shopping",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5261,
+      "text" : " list",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5287,
+      "text" : " into",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5323,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5329,
+      "text" : " meal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5346,
+      "text" : " plan",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5378,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5378,
+      "raw" : "say(\"I can find files on your Mac, summarize documents, and help you write or organize things, like turning this shopping list into a meal plan.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5390,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5394,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5412,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5434,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5509,
+      "text" : "intro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5510,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5510,
+      "text" : "abilities",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5523,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5540,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5572,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5592,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5592,
+      "raw" : "add(to: \"intro.abilities\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5607,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5629,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5652,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5671,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5671,
+      "text" : "file",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5697,
+      "text" : "-text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5715,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5736,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5762,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5779,
+      "text" : "Work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5798,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5821,
+      "text" : " files",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5846,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5864,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5890,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5919,
+      "text" : "Find",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5935,
+      "text" : " files",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5944,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6033,
+      "text" : " work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6033,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6033,
+      "text" : " PDFs",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6034,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6045,
+      "text" : " draft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6065,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6092,
+      "text" : " rewrite",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6111,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6130,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6131,
+      "text" : " summarize",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6159,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6184,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6194,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6194,
+      "raw" : "add(to: \"intro.abilities\", text: \"\"\"\n<card icon=\"file-text\" title=\"Work with files and text\">Find files, work with PDFs, draft, rewrite, and summarize.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6214,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6247,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6247,
+      "raw" : "add(to: \"intro.abilities\", text: \"\"\"\n<card icon=\"file-text\" title=\"Work with files and text\">Find files, work with PDFs, draft, rewrite, and summarize.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6256,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6281,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6299,
+      "text" : "And",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6320,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6340,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6364,
+      "text" : " look",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6385,
+      "text" : " things",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6413,
+      "text" : " up",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6434,
+      "text" : " online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6460,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6474,
+      "text" : " show",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6474,
+      "text" : " what",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6557,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6558,
+      "text" : " find",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6559,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6559,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6582,
+      "text" : " comparison",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6629,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6629,
+      "text" : " chart",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6664,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6669,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6690,
+      "text" : " diagram",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6706,
+      "text" : " right",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6755,
+      "text" : " beside",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6757,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6780,
+      "text" : " work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6788,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6789,
+      "raw" : "say(\"And I can look things up online and show what I find in a comparison, chart, or diagram right beside your work.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6808,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6846,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6847,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6854,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6878,
+      "text" : "intro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6910,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6927,
+      "text" : "abilities",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6950,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6960,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6986,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7081,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7081,
+      "raw" : "add(to: \"intro.abilities\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7083,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7083,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7084,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7093,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7112,
+      "text" : "search",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7114,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7153,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7157,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7180,
+      "text" : "Research",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7196,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7222,
+      "text" : " show",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7245,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7264,
+      "text" : "Look",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7301,
+      "text" : " up",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7304,
+      "text" : " answers",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7322,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7345,
+      "text" : " make",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7367,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7387,
+      "text" : " details",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7418,
+      "text" : " easy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7419,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7441,
+      "text" : " scan",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7455,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7480,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7500,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7500,
+      "raw" : "add(to: \"intro.abilities\", text: \"\"\"\n<card icon=\"search\" title=\"Research and show\">Look up answers and make the details easy to scan.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7532,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7608,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7608,
+      "raw" : "add(to: \"intro.abilities\", text: \"\"\"\n<card icon=\"search\" title=\"Research and show\">Look up answers and make the details easy to scan.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7609,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7689,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2276,
+  "firstTextMS" : 1655,
+  "format" : "before",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11555,
+      "outputTokens" : 306,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-before",
+  "task" : "07",
+  "totalMS" : 7737,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11555,
+    "outputTokens" : 306,
+    "reasoningTokens" : 0
+  }
+}

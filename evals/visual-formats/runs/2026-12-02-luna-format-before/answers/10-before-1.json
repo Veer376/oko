@@ -1,0 +1,104 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1181,
+      "text" : "It",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1195,
+      "text" : "’s",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1213,
+      "text" : " an",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1296,
+      "text" : " educational",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1297,
+      "text" : " expl",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1298,
+      "text" : "ainer",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1298,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1600,
+      "raw" : "say(\"This is an educational explainer about how large language models work.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2096,
+      "raw" : "ring(x: 352, y: 570, w: 360, h: 44, label: \"Video title\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2347,
+      "raw" : "say(\"It uses simple diagrams and a presenter to teach the concept.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 2871,
+      "raw" : "ring(x: 302, y: 162, w: 472, h: 272, label: \"Diagram and presenter\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 2885,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1600,
+  "firstTextMS" : null,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11556,
+      "outputTokens" : 107,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "10",
+  "totalMS" : 3226,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11556,
+    "outputTokens" : 107,
+    "reasoningTokens" : 0
+  }
+}

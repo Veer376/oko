@@ -1,0 +1,185 @@
+{
+  "answerText" : "These are educational explainer videos about large language models.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1276,
+      "text" : "These",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1277,
+      "text" : "These",
+      "type" : "text"
+    },
+    {
+      "ms" : 1277,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1277,
+      "text" : " are",
+      "type" : "text"
+    },
+    {
+      "ms" : 1278,
+      "text" : "These",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1317,
+      "text" : " educational",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1317,
+      "text" : " educational",
+      "type" : "text"
+    },
+    {
+      "ms" : 1317,
+      "text" : " are",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1319,
+      "text" : " expl",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1319,
+      "text" : " expl",
+      "type" : "text"
+    },
+    {
+      "ms" : 1319,
+      "text" : " educational",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1345,
+      "text" : "ainer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1345,
+      "text" : "ainer",
+      "type" : "text"
+    },
+    {
+      "ms" : 1529,
+      "text" : " videos",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1529,
+      "text" : " videos",
+      "type" : "text"
+    },
+    {
+      "ms" : 1530,
+      "text" : " explainer",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1530,
+      "text" : " about",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1530,
+      "text" : " about",
+      "type" : "text"
+    },
+    {
+      "ms" : 1530,
+      "text" : " videos",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1530,
+      "text" : " large",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1530,
+      "text" : " large",
+      "type" : "text"
+    },
+    {
+      "ms" : 1530,
+      "text" : " about",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1530,
+      "text" : " language",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1530,
+      "text" : " language",
+      "type" : "text"
+    },
+    {
+      "ms" : 1531,
+      "text" : " large",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1531,
+      "text" : " models",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1531,
+      "text" : " models",
+      "type" : "text"
+    },
+    {
+      "ms" : 1532,
+      "text" : " language",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1532,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1532,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 1899,
+      "text" : " models.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1277,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 11429,
+      "outputTokens" : 15,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "10",
+  "totalMS" : 1899,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 11429,
+    "outputTokens" : 15,
+    "reasoningTokens" : 0
+  }
+}

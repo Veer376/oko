@@ -1,0 +1,1090 @@
+{
+  "answerText" : "insert_here(\"Find me three good laptops under 80,000 rupees.\\n\\nContext data:\\n- Made-up data. Laptop A: ₹74,990, lightest at 1.2 kg.\\n- Laptop B: ₹79,990, best screen.\\n- Laptop C: ₹68,990, longest battery at 18 hours.\\n- Each has a product page address.\", replace:\"all\")",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1322,
+      "text" : "insert",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1322,
+      "text" : "insert",
+      "type" : "text"
+    },
+    {
+      "ms" : 1347,
+      "text" : "_here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1347,
+      "text" : "_here",
+      "type" : "text"
+    },
+    {
+      "ms" : 1348,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1348,
+      "text" : "(\"",
+      "type" : "text"
+    },
+    {
+      "ms" : 1362,
+      "text" : "Find",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1362,
+      "text" : "Find",
+      "type" : "text"
+    },
+    {
+      "ms" : 1383,
+      "text" : " me",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1383,
+      "text" : " me",
+      "type" : "text"
+    },
+    {
+      "ms" : 1385,
+      "text" : "insert_here(\"Find",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1405,
+      "text" : " three",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1405,
+      "text" : " three",
+      "type" : "text"
+    },
+    {
+      "ms" : 1406,
+      "text" : " me",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1417,
+      "text" : " good",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1417,
+      "text" : " good",
+      "type" : "text"
+    },
+    {
+      "ms" : 1417,
+      "text" : " three",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1437,
+      "text" : " laptops",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1437,
+      "text" : " laptops",
+      "type" : "text"
+    },
+    {
+      "ms" : 1438,
+      "text" : " good",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1458,
+      "text" : " under",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1458,
+      "text" : " under",
+      "type" : "text"
+    },
+    {
+      "ms" : 1459,
+      "text" : " laptops",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1487,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1487,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1488,
+      "text" : " under",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1514,
+      "text" : "80",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1514,
+      "text" : "80",
+      "type" : "text"
+    },
+    {
+      "ms" : 1516,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1517,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1581,
+      "text" : "000",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1581,
+      "text" : "000",
+      "type" : "text"
+    },
+    {
+      "ms" : 1613,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1613,
+      "text" : " ru",
+      "type" : "text"
+    },
+    {
+      "ms" : 1614,
+      "text" : " 80,000",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1614,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1614,
+      "text" : "pees",
+      "type" : "text"
+    },
+    {
+      "ms" : 1615,
+      "text" : ".\\",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1615,
+      "text" : ".\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 1626,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1626,
+      "text" : "n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1627,
+      "text" : "\\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1627,
+      "text" : "\\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1644,
+      "text" : "Context",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1644,
+      "text" : "Context",
+      "type" : "text"
+    },
+    {
+      "ms" : 1648,
+      "text" : " data",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1648,
+      "text" : " data",
+      "type" : "text"
+    },
+    {
+      "ms" : 1649,
+      "text" : " rupees.\\n\\nContext",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1672,
+      "text" : ":\\",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1672,
+      "text" : ":\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 1690,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1690,
+      "text" : "n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1713,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1713,
+      "text" : "-",
+      "type" : "text"
+    },
+    {
+      "ms" : 1730,
+      "text" : " Made",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1730,
+      "text" : " Made",
+      "type" : "text"
+    },
+    {
+      "ms" : 1731,
+      "text" : " data:\\n-",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1753,
+      "text" : "-up",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1753,
+      "text" : "-up",
+      "type" : "text"
+    },
+    {
+      "ms" : 1762,
+      "text" : " data",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1763,
+      "text" : " data",
+      "type" : "text"
+    },
+    {
+      "ms" : 1764,
+      "text" : " Made-up",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1786,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1786,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 1813,
+      "text" : " Laptop",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1813,
+      "text" : " Laptop",
+      "type" : "text"
+    },
+    {
+      "ms" : 1814,
+      "text" : " data.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1819,
+      "text" : " A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1819,
+      "text" : " A",
+      "type" : "text"
+    },
+    {
+      "ms" : 1820,
+      "text" : " Laptop",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1837,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1837,
+      "text" : ":",
+      "type" : "text"
+    },
+    {
+      "ms" : 1858,
+      "text" : " ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1858,
+      "text" : " ₹",
+      "type" : "text"
+    },
+    {
+      "ms" : 1859,
+      "text" : " A:",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1876,
+      "text" : "74",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1876,
+      "text" : "74",
+      "type" : "text"
+    },
+    {
+      "ms" : 1878,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1878,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1895,
+      "text" : "990",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1896,
+      "text" : "990",
+      "type" : "text"
+    },
+    {
+      "ms" : 1914,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1914,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1931,
+      "text" : " light",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1931,
+      "text" : " light",
+      "type" : "text"
+    },
+    {
+      "ms" : 1932,
+      "text" : " ₹74,990,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1955,
+      "text" : "est",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1955,
+      "text" : "est",
+      "type" : "text"
+    },
+    {
+      "ms" : 1972,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1972,
+      "text" : " at",
+      "type" : "text"
+    },
+    {
+      "ms" : 1973,
+      "text" : " lightest",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1988,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1988,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1989,
+      "text" : " at",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2015,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2015,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 2030,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2030,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2060,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2060,
+      "text" : "2",
+      "type" : "text"
+    },
+    {
+      "ms" : 2068,
+      "text" : " kg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2068,
+      "text" : " kg",
+      "type" : "text"
+    },
+    {
+      "ms" : 2069,
+      "text" : " 1.2",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2091,
+      "text" : ".\\",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2091,
+      "text" : ".\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 2106,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2106,
+      "text" : "n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2131,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2131,
+      "text" : "-",
+      "type" : "text"
+    },
+    {
+      "ms" : 2153,
+      "text" : " Laptop",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2153,
+      "text" : " Laptop",
+      "type" : "text"
+    },
+    {
+      "ms" : 2155,
+      "text" : " kg.\\n-",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2165,
+      "text" : " B",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2165,
+      "text" : " B",
+      "type" : "text"
+    },
+    {
+      "ms" : 2166,
+      "text" : " Laptop",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2187,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2187,
+      "text" : ":",
+      "type" : "text"
+    },
+    {
+      "ms" : 2221,
+      "text" : " ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2221,
+      "text" : " ₹",
+      "type" : "text"
+    },
+    {
+      "ms" : 2222,
+      "text" : " B:",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2222,
+      "text" : "79",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2222,
+      "text" : "79",
+      "type" : "text"
+    },
+    {
+      "ms" : 2241,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2241,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2243,
+      "text" : "990",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2243,
+      "text" : "990",
+      "type" : "text"
+    },
+    {
+      "ms" : 2259,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2259,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2293,
+      "text" : " best",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2293,
+      "text" : " best",
+      "type" : "text"
+    },
+    {
+      "ms" : 2295,
+      "text" : " ₹79,990,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2300,
+      "text" : " screen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2300,
+      "text" : " screen",
+      "type" : "text"
+    },
+    {
+      "ms" : 2301,
+      "text" : " best",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2331,
+      "text" : ".\\",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2331,
+      "text" : ".\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 2338,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2338,
+      "text" : "n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2393,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2393,
+      "text" : "-",
+      "type" : "text"
+    },
+    {
+      "ms" : 2395,
+      "text" : " Laptop",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2396,
+      "text" : " Laptop",
+      "type" : "text"
+    },
+    {
+      "ms" : 2397,
+      "text" : " screen.\\n-",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2413,
+      "text" : " C",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2413,
+      "text" : " C",
+      "type" : "text"
+    },
+    {
+      "ms" : 2415,
+      "text" : " Laptop",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2415,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2415,
+      "text" : ":",
+      "type" : "text"
+    },
+    {
+      "ms" : 2435,
+      "text" : " ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2435,
+      "text" : " ₹",
+      "type" : "text"
+    },
+    {
+      "ms" : 2437,
+      "text" : " C:",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2445,
+      "text" : "68",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2445,
+      "text" : "68",
+      "type" : "text"
+    },
+    {
+      "ms" : 2467,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2467,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2486,
+      "text" : "990",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2486,
+      "text" : "990",
+      "type" : "text"
+    },
+    {
+      "ms" : 2504,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2504,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2525,
+      "text" : " longest",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2525,
+      "text" : " longest",
+      "type" : "text"
+    },
+    {
+      "ms" : 2527,
+      "text" : " ₹68,990,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2540,
+      "text" : " battery",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2540,
+      "text" : " battery",
+      "type" : "text"
+    },
+    {
+      "ms" : 2542,
+      "text" : " longest",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2559,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2559,
+      "text" : " at",
+      "type" : "text"
+    },
+    {
+      "ms" : 2561,
+      "text" : " battery",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2578,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2578,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2580,
+      "text" : " at",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2604,
+      "text" : "18",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2604,
+      "text" : "18",
+      "type" : "text"
+    },
+    {
+      "ms" : 2606,
+      "text" : " hours",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2606,
+      "text" : " hours",
+      "type" : "text"
+    },
+    {
+      "ms" : 2607,
+      "text" : " 18",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2622,
+      "text" : ".\\",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2622,
+      "text" : ".\\",
+      "type" : "text"
+    },
+    {
+      "ms" : 2641,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2641,
+      "text" : "n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2656,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2656,
+      "text" : "-",
+      "type" : "text"
+    },
+    {
+      "ms" : 2688,
+      "text" : " Each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2688,
+      "text" : " Each",
+      "type" : "text"
+    },
+    {
+      "ms" : 2690,
+      "text" : " hours.\\n-",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2699,
+      "text" : " has",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2699,
+      "text" : " has",
+      "type" : "text"
+    },
+    {
+      "ms" : 2700,
+      "text" : " Each",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2731,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2731,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2733,
+      "text" : " has",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2733,
+      "text" : " product",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2733,
+      "text" : " product",
+      "type" : "text"
+    },
+    {
+      "ms" : 2734,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2757,
+      "text" : " page",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2757,
+      "text" : " page",
+      "type" : "text"
+    },
+    {
+      "ms" : 2760,
+      "text" : " product",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2774,
+      "text" : " address",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2774,
+      "text" : " address",
+      "type" : "text"
+    },
+    {
+      "ms" : 2775,
+      "text" : " page",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2794,
+      "text" : ".\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2794,
+      "text" : ".\",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2813,
+      "text" : " replace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2813,
+      "text" : " replace",
+      "type" : "text"
+    },
+    {
+      "ms" : 2816,
+      "text" : " address.\",",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2827,
+      "text" : ":\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2828,
+      "text" : ":\"",
+      "type" : "text"
+    },
+    {
+      "ms" : 2845,
+      "text" : "all",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2845,
+      "text" : "all",
+      "type" : "text"
+    },
+    {
+      "ms" : 2866,
+      "text" : "\")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2866,
+      "text" : "\")",
+      "type" : "text"
+    },
+    {
+      "ms" : 2999,
+      "text" : " replace:\"all\")",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1322,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11783,
+      "outputTokens" : 91,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "18",
+  "totalMS" : 2999,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 11783,
+    "outputTokens" : 91,
+    "reasoningTokens" : 0
+  }
+}

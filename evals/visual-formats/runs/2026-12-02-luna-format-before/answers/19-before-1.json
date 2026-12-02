@@ -1,0 +1,737 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : "failed(code: Optional(\"invalid_prompt\"), message: Optional(\"Invalid prompt: your prompt was flagged as potentially violating our usage policy. Please try again with a different prompt: https://platform.openai.com/docs/guides/reasoning#advice-on-prompting\"))",
+  "events" : [
+    {
+      "ms" : 2317,
+      "text" : "₹",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2337,
+      "text" : "75",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2355,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2374,
+      "text" : "000",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2393,
+      "text" : " total",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2413,
+      "text" : "\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2768,
+      "raw" : "say(\"Your listed monthly salary totals seventy-five thousand rupees.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3120,
+      "raw" : "canvas(id: \"salary\", title: \"Monthly salary breakdown · ₹75,000\", accent: \"teal\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4617,
+      "raw" : "html(on: \"salary\", id: \"total\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4624,
+      "raw" : "html(on: \"salary\", id: \"total\", text: \"\"\"\n<stat label=\"Salary accounted for\" value=\"₹75,000\" change=\"100% of total\"></stat>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4625,
+      "raw" : "html(on: \"salary\", id: \"total\", text: \"\"\"\n<stat label=\"Salary accounted for\" value=\"₹75,000\" change=\"100% of total\"></stat>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4628,
+      "raw" : "say(\"Rent is the biggest expense at twenty-eight thousand, about thirty-seven percent.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4864,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", title: \"Where it goes · rupees\", unit: \"₹\", rows: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5061,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", title: \"Where it goes · rupees\", unit: \"₹\", rows: \"\"\"\nCategory,Amount",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5062,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", title: \"Where it goes · rupees\", unit: \"₹\", rows: \"\"\"\nCategory,Amount\nRent,28000",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5063,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", title: \"Where it goes · rupees\", unit: \"₹\", rows: \"\"\"\nCategory,Amount\nRent,28000\nFood,12000",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5280,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", title: \"Where it goes · rupees\", unit: \"₹\", rows: \"\"\"\nCategory,Amount\nRent,28000\nFood,12000\nTransport,4500",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5282,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", title: \"Where it goes · rupees\", unit: \"₹\", rows: \"\"\"\nCategory,Amount\nRent,28000\nFood,12000\nTransport,4500\nSubscriptions,2200",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5314,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", title: \"Where it goes · rupees\", unit: \"₹\", rows: \"\"\"\nCategory,Amount\nRent,28000\nFood,12000\nTransport,4500\nSubscriptions,2200\nSavings,20000",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5420,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", title: \"Where it goes · rupees\", unit: \"₹\", rows: \"\"\"\nCategory,Amount\nRent,28000\nFood,12000\nTransport,4500\nSubscriptions,2200\nSavings,20000\nEverything else,8300",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5514,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", title: \"Where it goes · rupees\", unit: \"₹\", rows: \"\"\"\nCategory,Amount\nRent,28000\nFood,12000\nTransport,4500\nSubscriptions,2200\nSavings,20000\nEverything else,8300\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5761,
+      "raw" : "say(\"Savings are twenty thousand, about twenty-seven percent; the rest is spending.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6014,
+      "raw" : "html(on: \"salary\", id: \"details\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6047,
+      "raw" : "html(on: \"salary\", id: \"details\", text: \"\"\"\n<table>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6442,
+      "raw" : "html(on: \"salary\", id: \"details\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>Monthly</th><th>Share</th></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6960,
+      "raw" : "html(on: \"salary\", id: \"details\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>Monthly</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7426,
+      "raw" : "html(on: \"salary\", id: \"details\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>Monthly</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7889,
+      "raw" : "html(on: \"salary\", id: \"details\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>Monthly</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>\n<tr><td>Transport</td><td>₹4,500</td><td>6.0%</td></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8385,
+      "raw" : "html(on: \"salary\", id: \"details\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>Monthly</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>\n<tr><td>Transport</td><td>₹4,500</td><td>6.0%</td></tr>\n<tr><td>Subscriptions</td><td>₹2,200</td><td>2.9%</td></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8862,
+      "raw" : "html(on: \"salary\", id: \"details\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>Monthly</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>\n<tr><td>Transport</td><td>₹4,500</td><td>6.0%</td></tr>\n<tr><td>Subscriptions</td><td>₹2,200</td><td>2.9%</td></tr>\n<tr><td>Savings</td><td>₹20,000</td><td>26.7%</td></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9370,
+      "raw" : "html(on: \"salary\", id: \"details\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>Monthly</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>\n<tr><td>Transport</td><td>₹4,500</td><td>6.0%</td></tr>\n<tr><td>Subscriptions</td><td>₹2,200</td><td>2.9%</td></tr>\n<tr><td>Savings</td><td>₹20,000</td><td>26.7%</td></tr>\n<tr><td>Everything else</td><td>₹8,300</td><td>11.1%</td></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9431,
+      "raw" : "html(on: \"salary\", id: \"details\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>Monthly</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>\n<tr><td>Transport</td><td>₹4,500</td><td>6.0%</td></tr>\n<tr><td>Subscriptions</td><td>₹2,200</td><td>2.9%</td></tr>\n<tr><td>Savings</td><td>₹20,000</td><td>26.7%</td></tr>\n<tr><td>Everything else</td><td>₹8,300</td><td>11.1%</td></tr>\n</table>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9466,
+      "raw" : "html(on: \"salary\", id: \"details\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>Monthly</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>\n<tr><td>Transport</td><td>₹4,500</td><td>6.0%</td></tr>\n<tr><td>Subscriptions</td><td>₹2,200</td><td>2.9%</td></tr>\n<tr><td>Savings</td><td>₹20,000</td><td>26.7%</td></tr>\n<tr><td>Everything else</td><td>₹8,300</td><td>11.1%</td></tr>\n</table>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9494,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 9506,
+      "text" : "<",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9580,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9582,
+      "text" : "im",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9582,
+      "text" : "_end",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9593,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9600,
+      "text" : ">",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9626,
+      "text" : " *",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9640,
+      "text" : "Oops",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9659,
+      "text" : " format",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9680,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9698,
+      "text" : " Need",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9719,
+      "text" : " tool",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9738,
+      "text" : " syntax",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9756,
+      "text" : " only",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9758,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9775,
+      "text" : " Since",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9793,
+      "text" : " response",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9824,
+      "text" : " user",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9854,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9859,
+      "text" : " asking",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9870,
+      "text" : " dict",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9888,
+      "text" : "ation",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9909,
+      "text" : " or",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9927,
+      "text" : " about",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9949,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9967,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9986,
+      "text" : " \"",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10010,
+      "text" : "Break",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10027,
+      "text" : " down",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10104,
+      "text" : " where",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10106,
+      "text" : " my",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10106,
+      "text" : " salary",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10107,
+      "text" : " goes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10107,
+      "text" : " each",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10146,
+      "text" : " month",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10152,
+      "text" : ".\"",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10176,
+      "text" : " It",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10182,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10197,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10222,
+      "text" : " direct",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10238,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10256,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10273,
+      "text" : " assistant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10292,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10319,
+      "text" : " but",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10339,
+      "text" : " typing",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10360,
+      "text" : " in",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10367,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10368,
+      "text" : " policy",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10386,
+      "text" : " says",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10407,
+      "text" : " about",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10437,
+      "text" : " anything",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10447,
+      "text" : " else",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10465,
+      "text" : " answer",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10485,
+      "text" : " normally",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10504,
+      "text" : " leave",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10521,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10544,
+      "text" : " alone",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10629,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10629,
+      "text" : " Wait",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10629,
+      "text" : " first",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10629,
+      "text" : " determine",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10636,
+      "text" : " if",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10656,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10657,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10678,
+      "text" : " assistant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10698,
+      "text" : " vs",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10728,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10739,
+      "text" : " intended",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10759,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10779,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10795,
+      "text" : " Here",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10829,
+      "text" : " \"",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10840,
+      "text" : "Break",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10862,
+      "text" : " down",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10873,
+      "text" : " where",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10894,
+      "text" : " my",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10894,
+      "text" : " salary",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10914,
+      "text" : " goes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10930,
+      "text" : " each",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10949,
+      "text" : " month",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10967,
+      "text" : "\"",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10988,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11011,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11031,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11046,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11081,
+      "text" : " assistant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11081,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11153,
+      "text" : " not",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11154,
+      "text" : " dict",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11154,
+      "text" : "ation",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11154,
+      "text" : " for",
+      "type" : "commentary"
+    }
+  ],
+  "firstStatementMS" : 2768,
+  "firstTextMS" : null,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "19",
+  "totalMS" : 11174,
+  "usage" : {
+    "cachedInputTokens" : 0,
+    "inputTokens" : 0,
+    "outputTokens" : 0,
+    "reasoningTokens" : 0
+  }
+}

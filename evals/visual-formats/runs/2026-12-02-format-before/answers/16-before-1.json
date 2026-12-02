@@ -1,0 +1,825 @@
+{
+  "answerText" : "Keep the folder itself.\n\nIf you mean the Caches folder in your home Library, it’s generally safe to quit an app and remove just that app’s cache. The app may be slower the next time it opens while it rebuilds the cache; leave the system Library alone.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1873,
+      "text" : "Keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1873,
+      "text" : "Keep",
+      "type" : "text"
+    },
+    {
+      "ms" : 1880,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1880,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 1881,
+      "text" : "Keep",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1902,
+      "text" : " folder",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1902,
+      "text" : " folder",
+      "type" : "text"
+    },
+    {
+      "ms" : 1903,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1928,
+      "text" : " itself",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1928,
+      "text" : " itself",
+      "type" : "text"
+    },
+    {
+      "ms" : 1928,
+      "text" : " folder",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1945,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1946,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1946,
+      "text" : " itself.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1956,
+      "text" : "If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1956,
+      "text" : "If",
+      "type" : "text"
+    },
+    {
+      "ms" : 1987,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1987,
+      "text" : " you",
+      "type" : "text"
+    },
+    {
+      "ms" : 1988,
+      "text" : "If",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1998,
+      "text" : " mean",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1998,
+      "text" : " mean",
+      "type" : "text"
+    },
+    {
+      "ms" : 1999,
+      "text" : " you",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2053,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2053,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2053,
+      "text" : " mean",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2054,
+      "text" : " C",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2054,
+      "text" : " C",
+      "type" : "text"
+    },
+    {
+      "ms" : 2054,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2065,
+      "text" : "aches",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2065,
+      "text" : "aches",
+      "type" : "text"
+    },
+    {
+      "ms" : 2087,
+      "text" : " folder",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2087,
+      "text" : " folder",
+      "type" : "text"
+    },
+    {
+      "ms" : 2088,
+      "text" : " Caches",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2107,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2107,
+      "text" : " in",
+      "type" : "text"
+    },
+    {
+      "ms" : 2108,
+      "text" : " folder",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2128,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2128,
+      "text" : " your",
+      "type" : "text"
+    },
+    {
+      "ms" : 2129,
+      "text" : " in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2140,
+      "text" : " home",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2140,
+      "text" : " home",
+      "type" : "text"
+    },
+    {
+      "ms" : 2141,
+      "text" : " your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2159,
+      "text" : " Library",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2159,
+      "text" : " Library",
+      "type" : "text"
+    },
+    {
+      "ms" : 2161,
+      "text" : " home",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2181,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2181,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2201,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2201,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 2202,
+      "text" : " Library,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2218,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2218,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 2249,
+      "text" : " generally",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2249,
+      "text" : " generally",
+      "type" : "text"
+    },
+    {
+      "ms" : 2250,
+      "text" : " it’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2270,
+      "text" : " safe",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2270,
+      "text" : " safe",
+      "type" : "text"
+    },
+    {
+      "ms" : 2271,
+      "text" : " generally",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2274,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2274,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 2275,
+      "text" : " safe",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2381,
+      "text" : " quit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2381,
+      "text" : " quit",
+      "type" : "text"
+    },
+    {
+      "ms" : 2382,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2382,
+      "text" : " an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2382,
+      "text" : " an",
+      "type" : "text"
+    },
+    {
+      "ms" : 2384,
+      "text" : " quit",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2384,
+      "text" : " app",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2384,
+      "text" : " app",
+      "type" : "text"
+    },
+    {
+      "ms" : 2385,
+      "text" : " an",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2414,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2414,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 2415,
+      "text" : " app",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2499,
+      "text" : " remove",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2499,
+      "text" : " remove",
+      "type" : "text"
+    },
+    {
+      "ms" : 2500,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2515,
+      "text" : " just",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2515,
+      "text" : " just",
+      "type" : "text"
+    },
+    {
+      "ms" : 2517,
+      "text" : " remove",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2518,
+      "text" : " that",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2518,
+      "text" : " that",
+      "type" : "text"
+    },
+    {
+      "ms" : 2519,
+      "text" : " just",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2520,
+      "text" : " app",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2520,
+      "text" : " app",
+      "type" : "text"
+    },
+    {
+      "ms" : 2521,
+      "text" : " that",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2522,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2522,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 2523,
+      "text" : " cache",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2523,
+      "text" : " cache",
+      "type" : "text"
+    },
+    {
+      "ms" : 2524,
+      "text" : " app’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2600,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2601,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2603,
+      "text" : " The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2603,
+      "text" : " The",
+      "type" : "text"
+    },
+    {
+      "ms" : 2604,
+      "text" : " cache.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2604,
+      "text" : " app",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2604,
+      "text" : " app",
+      "type" : "text"
+    },
+    {
+      "ms" : 2606,
+      "text" : " The",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2680,
+      "text" : " may",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2680,
+      "text" : " may",
+      "type" : "text"
+    },
+    {
+      "ms" : 2682,
+      "text" : " app",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2694,
+      "text" : " be",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2694,
+      "text" : " be",
+      "type" : "text"
+    },
+    {
+      "ms" : 2696,
+      "text" : " may",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2768,
+      "text" : " slower",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2768,
+      "text" : " slower",
+      "type" : "text"
+    },
+    {
+      "ms" : 2769,
+      "text" : " be",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2779,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2779,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2781,
+      "text" : " slower",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2781,
+      "text" : " next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2781,
+      "text" : " next",
+      "type" : "text"
+    },
+    {
+      "ms" : 2782,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2783,
+      "text" : " time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2784,
+      "text" : " time",
+      "type" : "text"
+    },
+    {
+      "ms" : 2785,
+      "text" : " next",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2785,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2785,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 2786,
+      "text" : " time",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2905,
+      "text" : " opens",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2905,
+      "text" : " opens",
+      "type" : "text"
+    },
+    {
+      "ms" : 2908,
+      "text" : " it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2908,
+      "text" : " while",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2908,
+      "text" : " while",
+      "type" : "text"
+    },
+    {
+      "ms" : 2910,
+      "text" : " opens",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2910,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2910,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 2912,
+      "text" : " while",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2912,
+      "text" : " rebuild",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2912,
+      "text" : " rebuild",
+      "type" : "text"
+    },
+    {
+      "ms" : 2913,
+      "text" : " it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2917,
+      "text" : "s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2917,
+      "text" : "s",
+      "type" : "text"
+    },
+    {
+      "ms" : 2918,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2918,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2920,
+      "text" : " rebuilds",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2965,
+      "text" : " cache",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2966,
+      "text" : " cache",
+      "type" : "text"
+    },
+    {
+      "ms" : 2968,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2973,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2973,
+      "text" : ";",
+      "type" : "text"
+    },
+    {
+      "ms" : 3045,
+      "text" : " leave",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3045,
+      "text" : " leave",
+      "type" : "text"
+    },
+    {
+      "ms" : 3047,
+      "text" : " cache;",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3070,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3070,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 3071,
+      "text" : " leave",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3071,
+      "text" : " system",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3071,
+      "text" : " system",
+      "type" : "text"
+    },
+    {
+      "ms" : 3073,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3141,
+      "text" : " Library",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3141,
+      "text" : " Library",
+      "type" : "text"
+    },
+    {
+      "ms" : 3144,
+      "text" : " system",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3153,
+      "text" : " alone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3153,
+      "text" : " alone",
+      "type" : "text"
+    },
+    {
+      "ms" : 3154,
+      "text" : " Library",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3155,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3155,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 3435,
+      "text" : " alone.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1873,
+  "format" : "before",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11555,
+      "outputTokens" : 60,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-before",
+  "task" : "16",
+  "totalMS" : 3435,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11555,
+    "outputTokens" : 60,
+    "reasoningTokens" : 0
+  }
+}

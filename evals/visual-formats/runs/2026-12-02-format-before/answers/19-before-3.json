@@ -1,0 +1,1317 @@
+{
+  "answerText" : "₹75,000 a month\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1498,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1498,
+      "text" : "₹",
+      "type" : "text"
+    },
+    {
+      "ms" : 1498,
+      "text" : "75",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1498,
+      "text" : "75",
+      "type" : "text"
+    },
+    {
+      "ms" : 1514,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1514,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1531,
+      "text" : "000",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1532,
+      "text" : "000",
+      "type" : "text"
+    },
+    {
+      "ms" : 1551,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1552,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 1552,
+      "text" : "₹75,000",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1576,
+      "text" : " month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1576,
+      "text" : " month",
+      "type" : "text"
+    },
+    {
+      "ms" : 1577,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1649,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1649,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1650,
+      "text" : " month\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1650,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1651,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1672,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1672,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1690,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1744,
+      "text" : "Of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1836,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1846,
+      "text" : " seventy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1846,
+      "text" : "-five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1950,
+      "text" : " thousand",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1950,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1950,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1951,
+      "text" : " accounted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1951,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1951,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1952,
+      "text" : " fifty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1953,
+      "text" : "-five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2024,
+      "text" : " thousand",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2038,
+      "text" : " goes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2040,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2042,
+      "text" : " expenses",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2044,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2055,
+      "text" : " twenty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2088,
+      "text" : " thousand",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2105,
+      "text" : " goes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2117,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2144,
+      "text" : " savings",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2184,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2184,
+      "raw" : "say(\"Of the seventy-five thousand rupees accounted for, fifty-five thousand goes to expenses and twenty thousand goes to savings.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2189,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2216,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2216,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2234,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2252,
+      "text" : "budget",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2275,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2297,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2316,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2340,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2359,
+      "text" : "Monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2380,
+      "text" : " salary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2473,
+      "text" : " breakdown",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2474,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2475,
+      "text" : " keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2475,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2475,
+      "text" : " true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2491,
+      "text" : ")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2492,
+      "raw" : "canvas(id: \"budget\", title: \"Monthly salary breakdown\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2515,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2621,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2622,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2622,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2622,
+      "text" : "budget",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2640,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2659,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2668,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2688,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2714,
+      "text" : "tot",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2714,
+      "text" : "als",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2736,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2756,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2849,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2850,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2850,
+      "raw" : "html(on: \"budget\", id: \"totals\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 2850,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2850,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2874,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2895,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2912,
+      "text" : "Monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2924,
+      "text" : " total",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2999,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3000,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3000,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3000,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3012,
+      "text" : "75",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3032,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3054,
+      "text" : "000",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3077,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3108,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3139,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3139,
+      "raw" : "html(on: \"budget\", id: \"totals\", text: \"\"\"\n<stat label=\"Monthly total\" value=\"₹75,000\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3150,
+      "text" : "<div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3163,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3187,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3206,
+      "text" : "row",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3229,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3249,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3279,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3279,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3305,
+      "text" : "Sp",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3315,
+      "text" : "ending",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3340,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3354,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3379,
+      "text" : "73",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3417,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3420,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3443,
+      "text" : "%\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3523,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3526,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3526,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3527,
+      "text" : "55",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3545,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3580,
+      "text" : "000",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3595,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3595,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3626,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3635,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3654,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3687,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3700,
+      "text" : "Savings",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3724,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3753,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3766,
+      "text" : "26",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3795,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3796,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3892,
+      "text" : "%\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3892,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3892,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3896,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3897,
+      "text" : "20",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3912,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3935,
+      "text" : "000",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3973,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3973,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4048,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4048,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4049,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4049,
+      "raw" : "html(on: \"budget\", id: \"totals\", text: \"\"\"\n<stat label=\"Monthly total\" value=\"₹75,000\"></stat>\n<div class=\"row\"><stat label=\"Spending · 73.3%\" value=\"₹55,000\"></stat><stat label=\"Savings · 26.7%\" value=\"₹20,000\"></stat></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4060,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4113,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4113,
+      "raw" : "html(on: \"budget\", id: \"totals\", text: \"\"\"\n<stat label=\"Monthly total\" value=\"₹75,000\"></stat>\n<div class=\"row\"><stat label=\"Spending · 73.3%\" value=\"₹55,000\"></stat><stat label=\"Savings · 26.7%\" value=\"₹20,000\"></stat></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4113,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4114,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4131,
+      "text" : "Rent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4151,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4175,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4199,
+      "text" : " biggest",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4222,
+      "text" : " category",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4243,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4267,
+      "text" : " just",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4278,
+      "text" : " over",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4300,
+      "text" : " thirty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4322,
+      "text" : "-seven",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4342,
+      "text" : " percent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4364,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4389,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4404,
+      "text" : " food",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4427,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4447,
+      "text" : " next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4454,
+      "text" : " among",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4470,
+      "text" : " expenses",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4490,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4570,
+      "text" : " sixteen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4571,
+      "text" : " percent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4571,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4571,
+      "raw" : "say(\"Rent is the biggest category at just over thirty-seven percent, and food is next among expenses at sixteen percent.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4577,
+      "text" : "chart",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4598,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4619,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4643,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4661,
+      "text" : "budget",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4684,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4705,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4727,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4756,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4778,
+      "text" : "categories",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4778,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4797,
+      "text" : " kind",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4813,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4836,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4858,
+      "text" : "bar",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4877,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4899,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4920,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4953,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4968,
+      "text" : "Where",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4983,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5005,
+      "text" : " goes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5096,
+      "text" : " each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5096,
+      "text" : " month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5097,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5097,
+      "text" : " unit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5097,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5111,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5140,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5157,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5179,
+      "text" : " rows",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5198,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5219,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5219,
+      "raw" : "chart(on: \"budget\", id: \"categories\", kind: \"bar\", title: \"Where it goes each month\", unit: \"₹\", rows: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5245,
+      "text" : "Rent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5287,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5290,
+      "text" : "280",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5309,
+      "text" : "00",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5327,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5327,
+      "raw" : "chart(on: \"budget\", id: \"categories\", kind: \"bar\", title: \"Where it goes each month\", unit: \"₹\", rows: \"\"\"\nRent,28000",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5357,
+      "text" : "Savings",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5357,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5372,
+      "text" : "200",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5392,
+      "text" : "00",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5424,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5424,
+      "raw" : "chart(on: \"budget\", id: \"categories\", kind: \"bar\", title: \"Where it goes each month\", unit: \"₹\", rows: \"\"\"\nRent,28000\nSavings,20000",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5433,
+      "text" : "Food",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5455,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5476,
+      "text" : "120",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5500,
+      "text" : "00",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5525,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5525,
+      "raw" : "chart(on: \"budget\", id: \"categories\", kind: \"bar\", title: \"Where it goes each month\", unit: \"₹\", rows: \"\"\"\nRent,28000\nSavings,20000\nFood,12000",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5620,
+      "text" : "Everything",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5620,
+      "text" : " else",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5621,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5621,
+      "text" : "830",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5630,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5632,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5633,
+      "raw" : "chart(on: \"budget\", id: \"categories\", kind: \"bar\", title: \"Where it goes each month\", unit: \"₹\", rows: \"\"\"\nRent,28000\nSavings,20000\nFood,12000\nEverything else,8300",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5653,
+      "text" : "Transport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5672,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5693,
+      "text" : "450",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5722,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5737,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5737,
+      "raw" : "chart(on: \"budget\", id: \"categories\", kind: \"bar\", title: \"Where it goes each month\", unit: \"₹\", rows: \"\"\"\nRent,28000\nSavings,20000\nFood,12000\nEverything else,8300\nTransport,4500",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5759,
+      "text" : "Subscriptions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5780,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5802,
+      "text" : "220",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5824,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5848,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5848,
+      "raw" : "chart(on: \"budget\", id: \"categories\", kind: \"bar\", title: \"Where it goes each month\", unit: \"₹\", rows: \"\"\"\nRent,28000\nSavings,20000\nFood,12000\nEverything else,8300\nTransport,4500\nSubscriptions,2200",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5865,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5888,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5888,
+      "raw" : "chart(on: \"budget\", id: \"categories\", kind: \"bar\", title: \"Where it goes each month\", unit: \"₹\", rows: \"\"\"\nRent,28000\nSavings,20000\nFood,12000\nEverything else,8300\nTransport,4500\nSubscriptions,2200\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5907,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6023,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2184,
+  "firstTextMS" : 1498,
+  "format" : "before",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11599,
+      "outputTokens" : 226,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-before",
+  "task" : "19",
+  "totalMS" : 6243,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11599,
+    "outputTokens" : 226,
+    "reasoningTokens" : 0
+  }
+}

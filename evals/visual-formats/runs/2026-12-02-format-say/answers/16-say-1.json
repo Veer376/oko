@@ -1,0 +1,210 @@
+{
+  "answerText" : "Keep the folder.\n\nIt’s generally safe to clear a specific app’s cache in your personal Library. Quit the app first, move only its cache to the Trash, and leave system caches alone. The app may be slower the next time it opens as it rebuilds the cache. ([developer.apple.com](https://developer.apple.com/documentation/foundation/url/cachesdirectory?changes=_2&utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2886,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2886,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3589,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8246,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8314,
+      "text" : "Keep the folder.\n\nIt’s generally",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8314,
+      "text" : "Keep the folder.\n\nIt’s generally",
+      "type" : "text"
+    },
+    {
+      "ms" : 8315,
+      "text" : "Keep the folder.\nIt’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8437,
+      "text" : " safe to clear a specific app’s cache",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8438,
+      "text" : " safe to clear a specific app’s cache",
+      "type" : "text"
+    },
+    {
+      "ms" : 8439,
+      "text" : " generally safe to clear a specific app’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8547,
+      "text" : " in your personal Library. Quit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8547,
+      "text" : " in your personal Library. Quit",
+      "type" : "text"
+    },
+    {
+      "ms" : 8549,
+      "text" : " cache in your personal Library.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8843,
+      "text" : " the app first, move only its",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8843,
+      "text" : " the app first, move only its",
+      "type" : "text"
+    },
+    {
+      "ms" : 8845,
+      "text" : " Quit the app first, move only",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8897,
+      "text" : " cache to the Trash, and leave system caches alone. The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8897,
+      "text" : " cache to the Trash, and leave system caches alone. The",
+      "type" : "text"
+    },
+    {
+      "ms" : 8899,
+      "text" : " its cache to the Trash, and leave system caches alone.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9014,
+      "text" : " app may be slower the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9014,
+      "text" : " app may be slower the",
+      "type" : "text"
+    },
+    {
+      "ms" : 9017,
+      "text" : " The app may be slower",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9105,
+      "text" : " next time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9105,
+      "text" : " next time",
+      "type" : "text"
+    },
+    {
+      "ms" : 9106,
+      "text" : " the next",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9191,
+      "text" : " it opens as it rebuilds the cache",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9191,
+      "text" : " it opens as it rebuilds the cache",
+      "type" : "text"
+    },
+    {
+      "ms" : 9194,
+      "text" : " time it opens as it rebuilds the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9300,
+      "text" : ". ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9300,
+      "text" : ". ",
+      "type" : "text"
+    },
+    {
+      "ms" : 9303,
+      "text" : " cache.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9545,
+      "text" : "([developer.apple.com](https://developer.apple.com/documentation/foundation/url/cachesdirectory?changes=_2&utm_source=openai)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9545,
+      "text" : "([developer.apple.com](https://developer.apple.com/documentation/foundation/url/cachesdirectory?changes=_2&utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 9967,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9968,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 10147,
+      "text" : " (developer.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 8314,
+  "format" : "say",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9856,
+      "inputTokens" : 15929,
+      "outputTokens" : 130,
+      "reasoningTokens" : 39
+    }
+  ],
+  "run" : "2026-12-02-format-say",
+  "task" : "16",
+  "totalMS" : 10147,
+  "usage" : {
+    "cachedInputTokens" : 9856,
+    "inputTokens" : 15929,
+    "outputTokens" : 130,
+    "reasoningTokens" : 39
+  }
+}

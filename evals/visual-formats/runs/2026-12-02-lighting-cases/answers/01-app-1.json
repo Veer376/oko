@@ -1,0 +1,154 @@
+{
+  "task": "01",
+  "format": "app",
+  "repeat": 1,
+  "run": "2026-12-02-lighting-cases",
+  "model": "hand-written",
+  "effort": "",
+  "firstTextMS": 2200,
+  "totalMS": 14521,
+  "usage": {},
+  "requests": [],
+  "answerText": "The Air is the one to carry.\n\n",
+  "events": [
+    {
+      "ms": 2200,
+      "type": "text",
+      "text": "The Air is the one to carry.\n\n"
+    },
+    {
+      "ms": 2579,
+      "type": "statement",
+      "raw": "say(\"Here are three laptops, compared spec by spec.\")",
+      "source": "answer",
+      "index": 0
+    },
+    {
+      "ms": 3043,
+      "type": "statement",
+      "raw": "canvas(id: \"laptops\", title: \"Three laptops\", w: 560, keep: true)",
+      "source": "answer",
+      "index": 1
+    },
+    {
+      "ms": 4357,
+      "type": "statement",
+      "raw": "html(on: \"laptops\", id: \"t\", text: \"\"\"\n<table>\n<thead><tr><th>Spec</th><th class=\"focus\">Air 13</th><th>Pro 14</th><th>Book 15</th></tr></thead>\n<tbody id=\"rows\"></tbody>\n</table>\n\"\"\")",
+      "source": "answer",
+      "index": 2
+    },
+    {
+      "ms": 4836,
+      "type": "statement",
+      "raw": "say(\"On price, the Air is the cheapest by twenty thousand rupees.\")",
+      "source": "answer",
+      "index": 3
+    },
+    {
+      "ms": 5672,
+      "type": "statement",
+      "raw": "add(to: \"laptops.t:#rows\", text: \"\"\"\n<tr><td>Price</td><td>₹99,900</td><td>₹1,69,900</td><td>₹1,19,900</td></tr>\n\"\"\")",
+      "source": "answer",
+      "index": 4
+    },
+    {
+      "ms": 6093,
+      "type": "statement",
+      "raw": "say(\"It is also the lightest, at one and a quarter kilos.\")",
+      "source": "answer",
+      "index": 5
+    },
+    {
+      "ms": 6907,
+      "type": "statement",
+      "raw": "add(to: \"laptops.t:#rows\", text: \"\"\"\n<tr><td>Weight</td><td>1.24 kg</td><td>1.55 kg</td><td>1.78 kg</td></tr>\n\"\"\")",
+      "source": "answer",
+      "index": 6
+    },
+    {
+      "ms": 7314,
+      "type": "statement",
+      "raw": "say(\"Battery life is close between the Air and the Pro.\")",
+      "source": "answer",
+      "index": 7
+    },
+    {
+      "ms": 8071,
+      "type": "statement",
+      "raw": "add(to: \"laptops.t:#rows\", text: \"\"\"\n<tr><td>Battery</td><td>18 h</td><td>20 h</td><td>11 h</td></tr>\n\"\"\")",
+      "source": "answer",
+      "index": 8
+    },
+    {
+      "ms": 8528,
+      "type": "statement",
+      "raw": "say(\"The Pro has the brightest screen, which matters outdoors.\")",
+      "source": "answer",
+      "index": 9
+    },
+    {
+      "ms": 9378,
+      "type": "statement",
+      "raw": "add(to: \"laptops.t:#rows\", text: \"\"\"\n<tr><td>Screen</td><td>500 nits</td><td>1,000 nits</td><td>400 nits</td></tr>\n\"\"\")",
+      "source": "answer",
+      "index": 10
+    },
+    {
+      "ms": 9735,
+      "type": "statement",
+      "raw": "say(\"Memory is the same on the Air and the Book.\")",
+      "source": "answer",
+      "index": 11
+    },
+    {
+      "ms": 10506,
+      "type": "statement",
+      "raw": "add(to: \"laptops.t:#rows\", text: \"\"\"\n<tr><td>Memory</td><td>16 GB</td><td>24 GB</td><td>16 GB</td></tr>\n\"\"\")",
+      "source": "answer",
+      "index": 12
+    },
+    {
+      "ms": 10913,
+      "type": "statement",
+      "raw": "say(\"The Book gives you the most storage for the money.\")",
+      "source": "answer",
+      "index": 13
+    },
+    {
+      "ms": 11699,
+      "type": "statement",
+      "raw": "add(to: \"laptops.t:#rows\", text: \"\"\"\n<tr><td>Storage</td><td>256 GB</td><td>512 GB</td><td>1 TB</td></tr>\n\"\"\")",
+      "source": "answer",
+      "index": 14
+    },
+    {
+      "ms": 12135,
+      "type": "statement",
+      "raw": "say(\"And only the Pro has a card reader and a display port.\")",
+      "source": "answer",
+      "index": 15
+    },
+    {
+      "ms": 13106,
+      "type": "statement",
+      "raw": "add(to: \"laptops.t:#rows\", text: \"\"\"\n<tr><td>Ports</td><td>2 × USB-C</td><td>3 × USB-C, HDMI, SD</td><td>2 × USB-C, USB-A</td></tr>\n\"\"\")",
+      "source": "answer",
+      "index": 16
+    },
+    {
+      "ms": 13485,
+      "type": "statement",
+      "raw": "say(\"If you carry it every day, the Air is the one.\")",
+      "source": "answer",
+      "index": 17
+    },
+    {
+      "ms": 14521,
+      "type": "statement",
+      "raw": "html(on: \"laptops\", id: \"pick\", text: \"\"\"\n<note>Pick the Air unless you edit video: then the Pro's screen and ports earn their price.</note>\n\"\"\")",
+      "source": "answer",
+      "index": 18
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,255 @@
+{
+  "answerText" : "They’re **educational lecture videos**—this one explains how large language models work.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1315,
+      "text" : "They",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1315,
+      "text" : "They",
+      "type" : "text"
+    },
+    {
+      "ms" : 1315,
+      "text" : "’re",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1315,
+      "text" : "’re",
+      "type" : "text"
+    },
+    {
+      "ms" : 1315,
+      "text" : " **",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1315,
+      "text" : " **",
+      "type" : "text"
+    },
+    {
+      "ms" : 1316,
+      "text" : "They’re",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1316,
+      "text" : "educ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1316,
+      "text" : "educ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1317,
+      "text" : "ational",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1317,
+      "text" : "ational",
+      "type" : "text"
+    },
+    {
+      "ms" : 1336,
+      "text" : " lecture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1336,
+      "text" : " lecture",
+      "type" : "text"
+    },
+    {
+      "ms" : 1368,
+      "text" : " videos",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1368,
+      "text" : " videos",
+      "type" : "text"
+    },
+    {
+      "ms" : 1379,
+      "text" : "**",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1379,
+      "text" : "**",
+      "type" : "text"
+    },
+    {
+      "ms" : 1395,
+      "text" : "—",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1395,
+      "text" : "—",
+      "type" : "text"
+    },
+    {
+      "ms" : 1413,
+      "text" : "this",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1413,
+      "text" : "this",
+      "type" : "text"
+    },
+    {
+      "ms" : 1427,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1427,
+      "text" : " one",
+      "type" : "text"
+    },
+    {
+      "ms" : 1427,
+      "text" : " educational lecture videos—this",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1450,
+      "text" : " explains",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1450,
+      "text" : " explains",
+      "type" : "text"
+    },
+    {
+      "ms" : 1451,
+      "text" : " one",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1451,
+      "text" : " how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1451,
+      "text" : " how",
+      "type" : "text"
+    },
+    {
+      "ms" : 1451,
+      "text" : " explains",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1470,
+      "text" : " large",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1470,
+      "text" : " large",
+      "type" : "text"
+    },
+    {
+      "ms" : 1472,
+      "text" : " how",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1487,
+      "text" : " language",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1487,
+      "text" : " language",
+      "type" : "text"
+    },
+    {
+      "ms" : 1487,
+      "text" : " large",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1513,
+      "text" : " models",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1513,
+      "text" : " models",
+      "type" : "text"
+    },
+    {
+      "ms" : 1514,
+      "text" : " language",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1527,
+      "text" : " work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1527,
+      "text" : " work",
+      "type" : "text"
+    },
+    {
+      "ms" : 1528,
+      "text" : " models",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1548,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1548,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 1721,
+      "text" : " work.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1315,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11555,
+      "outputTokens" : 22,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "10",
+  "totalMS" : 1721,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11555,
+    "outputTokens" : 22,
+    "reasoningTokens" : 0
+  }
+}

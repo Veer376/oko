@@ -1,0 +1,156 @@
+{
+  "answerText" : "Laptop C is my pick.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 11029,
+      "text" : "Laptop",
+      "type" : "text"
+    },
+    {
+      "ms" : 11029,
+      "text" : " C",
+      "type" : "text"
+    },
+    {
+      "ms" : 11030,
+      "text" : "Laptop",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11032,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 11032,
+      "text" : " C",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11035,
+      "text" : " my",
+      "type" : "text"
+    },
+    {
+      "ms" : 11036,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11057,
+      "text" : " pick",
+      "type" : "text"
+    },
+    {
+      "ms" : 11058,
+      "text" : " my",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11058,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 11059,
+      "text" : " pick.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 11066,
+      "raw" : "say(\"In your sample lineup, Laptop C is the cheapest and lasts the longest.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 11151,
+      "raw" : "canvas(id: \"laptops\", title: \"Three laptops under ₹80,000\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11158,
+      "raw" : "card(on: \"laptops\", id: \"c\", class: \"focus\", text: \"**Laptop C · ₹68,990**\\n\\nLongest battery life · 18 hours\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 11185,
+      "raw" : "say(\"If you carry your laptop every day, Laptop A is the lightest.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11228,
+      "raw" : "card(on: \"laptops\", id: \"a\", text: \"**Laptop A · ₹74,990**\\n\\nLightest · 1.2 kg\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 11242,
+      "raw" : "say(\"If the screen matters most, go with Laptop B.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11290,
+      "raw" : "card(on: \"laptops\", id: \"b\", text: \"**Laptop B · ₹79,990**\\n\\nBest screen · ₹10 under budget\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 11325,
+      "raw" : "text(on: \"laptops\", x: 16, y: 0, class: \"small muted\", text: \"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12250,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 11066,
+  "firstTextMS" : 11029,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9344,
+      "inputTokens" : 11295,
+      "outputTokens" : 254,
+      "reasoningTokens" : 35
+    }
+  ],
+  "run" : "2026-12-02-canvas-v2-sol-medium",
+  "task" : "18",
+  "totalMS" : 12551,
+  "usage" : {
+    "cachedInputTokens" : 9344,
+    "inputTokens" : 11295,
+    "outputTokens" : 254,
+    "reasoningTokens" : 35
+  }
+}

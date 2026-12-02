@@ -1,0 +1,1899 @@
+{
+  "answerText" : "Nifty down 1.20 percent.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1516,
+      "text" : "N",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1516,
+      "text" : "N",
+      "type" : "text"
+    },
+    {
+      "ms" : 1517,
+      "text" : "ifty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1517,
+      "text" : "ifty",
+      "type" : "text"
+    },
+    {
+      "ms" : 1567,
+      "text" : " down",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1568,
+      "text" : " down",
+      "type" : "text"
+    },
+    {
+      "ms" : 1568,
+      "text" : "Nifty",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1569,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1569,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1569,
+      "text" : " down",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1569,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1569,
+      "text" : "1",
+      "type" : "text"
+    },
+    {
+      "ms" : 1587,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1587,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 1652,
+      "text" : "20",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1652,
+      "text" : "20",
+      "type" : "text"
+    },
+    {
+      "ms" : 1748,
+      "text" : " percent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1748,
+      "text" : " percent",
+      "type" : "text"
+    },
+    {
+      "ms" : 1749,
+      "text" : " 1.20",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1750,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1750,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1750,
+      "text" : " percent.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1751,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1755,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1757,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1757,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1760,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1848,
+      "text" : "In",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1850,
+      "text" : " this",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1982,
+      "text" : " sample",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1983,
+      "text" : " session",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1983,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1984,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1984,
+      "text" : " N",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1984,
+      "text" : "ifty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1984,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1985,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2031,
+      "text" : " closed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2031,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2034,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2034,
+      "text" : "24",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2035,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2059,
+      "text" : "186",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2079,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2101,
+      "text" : " down",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2137,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2140,
+      "text" : "294",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2167,
+      "text" : " points",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2189,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2190,
+      "raw" : "say(\"In this sample session, the Nifty 50 closed at 24,186, down 294 points.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2201,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2227,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2247,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2248,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2267,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2289,
+      "text" : "ifty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2312,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2333,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2355,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2377,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2399,
+      "text" : "N",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2421,
+      "text" : "ifty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2505,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2507,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2508,
+      "text" : " intr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2508,
+      "text" : "aday",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2536,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2551,
+      "text" : " Sim",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2597,
+      "text" : "ulated",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2597,
+      "text" : " data",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2634,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2634,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2673,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2678,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2679,
+      "text" : "560",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2695,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2723,
+      "text" : " keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2747,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2795,
+      "text" : " true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2798,
+      "text" : ")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2798,
+      "raw" : "canvas(id: \"nifty\", title: \"Nifty 50 intraday · Simulated data\", w: 560, keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2820,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2821,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2872,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2873,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2876,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2888,
+      "text" : "ifty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2916,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2939,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3030,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3031,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3031,
+      "text" : "close",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3031,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3048,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3050,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3068,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3068,
+      "raw" : "html(on: \"nifty\", id: \"close\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3090,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3111,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3134,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3157,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3182,
+      "text" : "15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3204,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3227,
+      "text" : "30",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3249,
+      "text" : " close",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3293,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3294,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3294,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3316,
+      "text" : "24",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3352,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3354,
+      "text" : "186",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3430,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3431,
+      "text" : " change",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3431,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3450,
+      "text" : "−",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3450,
+      "text" : "294",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3468,
+      "text" : " pts",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3554,
+      "text" : " (",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3555,
+      "text" : "−",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3563,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3607,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3608,
+      "text" : "20",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3608,
+      "text" : "%)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3621,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3641,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3666,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3666,
+      "raw" : "html(on: \"nifty\", id: \"close\", text: \"\"\"\n<stat label=\"15:30 close\" value=\"24,186\" change=\"−294 pts (−1.20%)\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3682,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3707,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3707,
+      "raw" : "html(on: \"nifty\", id: \"close\", text: \"\"\"\n<stat label=\"15:30 close\" value=\"24,186\" change=\"−294 pts (−1.20%)\"></stat>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 3726,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3746,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3766,
+      "text" : "It",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3769,
+      "text" : " was",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3788,
+      "text" : " below",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3810,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3843,
+      "text" : " previous",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3853,
+      "text" : " close",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3876,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3894,
+      "text" : " every",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3916,
+      "text" : " reading",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3937,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3959,
+      "text" : " hit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3982,
+      "text" : " its",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4004,
+      "text" : " lowest",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4079,
+      "text" : " reading",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4081,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4081,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4082,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4090,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4114,
+      "text" : "45",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4141,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4141,
+      "raw" : "say(\"It was below the previous close at every reading and hit its lowest reading at 2:45.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4154,
+      "text" : "chart",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4178,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4199,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4225,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4243,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4266,
+      "text" : "ifty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4286,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4287,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4307,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4332,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4355,
+      "text" : "session",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4372,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4396,
+      "text" : " kind",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4414,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4442,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4458,
+      "text" : "line",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4486,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4505,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4525,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4604,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4606,
+      "text" : "Intr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4606,
+      "text" : "aday",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4607,
+      "text" : " index",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4697,
+      "text" : " levels",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4698,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4717,
+      "text" : " unit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4747,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4748,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4754,
+      "text" : "points",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4770,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4774,
+      "text" : " rows",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4789,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4790,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4790,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4810,
+      "text" : "09",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4831,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4851,
+      "text" : "15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4875,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4894,
+      "text" : "244",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4916,
+      "text" : "55",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4936,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4936,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4974,
+      "text" : "09",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4975,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4991,
+      "text" : "45",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5012,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5034,
+      "text" : "244",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5126,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5128,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5128,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455\n09:45,24410",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5128,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5129,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5147,
+      "text" : "15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5196,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5197,
+      "text" : "243",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5211,
+      "text" : "80",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5211,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5211,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455\n09:45,24410\n10:15,24380",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5230,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5248,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5268,
+      "text" : "45",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5291,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5314,
+      "text" : "243",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5335,
+      "text" : "95",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5373,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5373,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455\n09:45,24410\n10:15,24380\n10:45,24395",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5383,
+      "text" : "11",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5398,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5419,
+      "text" : "15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5445,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5464,
+      "text" : "243",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5484,
+      "text" : "40",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5505,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5505,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455\n09:45,24410\n10:15,24380\n10:45,24395\n11:15,24340",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5527,
+      "text" : "11",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5528,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5549,
+      "text" : "45",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5568,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5650,
+      "text" : "242",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5653,
+      "text" : "90",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5653,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5653,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455\n09:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5658,
+      "text" : "12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5683,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5699,
+      "text" : "15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5720,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5743,
+      "text" : "243",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5768,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5769,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5769,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455\n09:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5797,
+      "text" : "12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5844,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5845,
+      "text" : "45",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5857,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5880,
+      "text" : "242",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5903,
+      "text" : "65",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5927,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5927,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455\n09:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5942,
+      "text" : "13",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5964,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5985,
+      "text" : "15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6006,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6028,
+      "text" : "242",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6030,
+      "text" : "30",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6050,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6050,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455\n09:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265\n13:15,24230",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6071,
+      "text" : "13",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6098,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6175,
+      "text" : "45",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6177,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6177,
+      "text" : "242",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6180,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6205,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6206,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455\n09:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265\n13:15,24230\n13:45,24250",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6222,
+      "text" : "14",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6247,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6266,
+      "text" : "15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6286,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6288,
+      "text" : "242",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6309,
+      "text" : "05",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6330,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6330,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455\n09:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265\n13:15,24230\n13:45,24250\n14:15,24205",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6364,
+      "text" : "14",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6376,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6399,
+      "text" : "45",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6420,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6442,
+      "text" : "241",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6498,
+      "text" : "80",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6498,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6498,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455\n09:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265\n13:15,24230\n13:45,24250\n14:15,24205\n14:45,24180",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6499,
+      "text" : "15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6520,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6542,
+      "text" : "15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6562,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6587,
+      "text" : "241",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6605,
+      "text" : "95",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6700,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6700,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455\n09:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265\n13:15,24230\n13:45,24250\n14:15,24205\n14:45,24180\n15:15,24195",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6700,
+      "text" : "15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6700,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6700,
+      "text" : "30",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6700,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6718,
+      "text" : "241",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6733,
+      "text" : "86",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6759,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6759,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455\n09:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265\n13:15,24230\n13:45,24250\n14:15,24205\n14:45,24180\n15:15,24195\n15:30,24186",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6776,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6804,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6804,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday index levels\", unit: \"points\", rows: \"\"\"\n09:15,24455\n09:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265\n13:15,24230\n13:45,24250\n14:15,24205\n14:45,24180\n15:15,24195\n15:30,24186\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6819,
+      "text" : "line",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6842,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6873,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6888,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6914,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6938,
+      "text" : "ifty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6938,
+      "text" : ".session",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6950,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6980,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6996,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7012,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7033,
+      "text" : "244",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7061,
+      "text" : "80",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7079,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7101,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7120,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7146,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7224,
+      "text" : "Previous",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7224,
+      "text" : " close",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7225,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7232,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7233,
+      "text" : "24",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7249,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7269,
+      "text" : "480",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7298,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7312,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7332,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7360,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7382,
+      "text" : "d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7398,
+      "text" : "ashed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7444,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7444,
+      "raw" : "line(on: \"nifty.session\", y: 24480, label: \"Previous close · 24,480\", class: \"dashed\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7444,
+      "text" : "dot",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7471,
+      "text" : "(at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7489,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7536,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7540,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7540,
+      "text" : "ifty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7548,
+      "text" : ".session",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7583,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7592,
+      "text" : "14",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7612,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7631,
+      "text" : "45",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7653,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7675,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7748,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7749,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7754,
+      "text" : "Low",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7764,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7785,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7788,
+      "text" : "24",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7806,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7853,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7865,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7865,
+      "raw" : "dot(at: \"nifty.session:14:45\", label: \"Low · 24,180\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7876,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7982,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2190,
+  "firstTextMS" : 1516,
+  "format" : "before",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11672,
+      "outputTokens" : 325,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-before",
+  "task" : "21",
+  "totalMS" : 8042,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11672,
+    "outputTokens" : 325,
+    "reasoningTokens" : 0
+  }
+}

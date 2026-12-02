@@ -1,0 +1,2165 @@
+{
+  "answerText" : "Five stations, five teams.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1232,
+      "text" : "Five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1232,
+      "text" : "Five",
+      "type" : "text"
+    },
+    {
+      "ms" : 1240,
+      "text" : " stations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1241,
+      "text" : " stations",
+      "type" : "text"
+    },
+    {
+      "ms" : 1241,
+      "text" : "Five",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1264,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1264,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1289,
+      "text" : " five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1289,
+      "text" : " five",
+      "type" : "text"
+    },
+    {
+      "ms" : 1289,
+      "text" : " stations,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1301,
+      "text" : " teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1301,
+      "text" : " teams",
+      "type" : "text"
+    },
+    {
+      "ms" : 1301,
+      "text" : " five",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1301,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1301,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1302,
+      "text" : " teams.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1319,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1346,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1367,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1374,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1394,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1414,
+      "text" : "Five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1440,
+      "text" : " teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1453,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1476,
+      "text" : " ten",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1493,
+      "text" : " rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1511,
+      "text" : " through",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1539,
+      "text" : " five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1551,
+      "text" : " stations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1595,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1595,
+      "text" : " spending",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1639,
+      "text" : " eight",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1640,
+      "text" : " minutes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1640,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1653,
+      "text" : " each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1681,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1681,
+      "raw" : "say(\"Five teams of ten rotate through five stations, spending eight minutes at each.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 1696,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1703,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1720,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1737,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1766,
+      "text" : "field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1774,
+      "text" : "day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1801,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1823,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1848,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1856,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1877,
+      "text" : "Mini",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1930,
+      "text" : " field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1930,
+      "text" : " day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1931,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1963,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1963,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1968,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1982,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2006,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2032,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2058,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2060,
+      "text" : "green",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2089,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2089,
+      "raw" : "canvas(id: \"fieldday\", title: \"Mini field day · 50 people\", accent: \"green\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2101,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2115,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2149,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2162,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2186,
+      "text" : "field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2196,
+      "text" : "day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2220,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2235,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2265,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2283,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2283,
+      "text" : "overview",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2289,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2309,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2325,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2348,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2348,
+      "raw" : "html(on: \"fieldday\", id: \"overview\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 2371,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2393,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2410,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2429,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2441,
+      "text" : "People",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2468,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2485,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2510,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2511,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2536,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2552,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2573,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2573,
+      "raw" : "html(on: \"fieldday\", id: \"overview\", text: \"\"\"\n<stat label=\"People\" value=\"50\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 2594,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2611,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2625,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2643,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2659,
+      "text" : "Teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2679,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2697,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2722,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2738,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2758,
+      "text" : " ×",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2761,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2789,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2794,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2815,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2843,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2843,
+      "raw" : "html(on: \"fieldday\", id: \"overview\", text: \"\"\"\n<stat label=\"People\" value=\"50\"></stat>\n<stat label=\"Teams\" value=\"5 × 10\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 2859,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2872,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2891,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2911,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2927,
+      "text" : "Stations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2945,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2965,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2983,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3004,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3023,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3045,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3045,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3045,
+      "raw" : "html(on: \"fieldday\", id: \"overview\", text: \"\"\"\n<stat label=\"People\" value=\"50\"></stat>\n<stat label=\"Teams\" value=\"5 × 10\"></stat>\n<stat label=\"Stations\" value=\"5\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3063,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3090,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3113,
+      "text" : " say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3119,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3139,
+      "text" : "Each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3171,
+      "text" : " team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3182,
+      "text" : " tries",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3213,
+      "text" : " every",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3223,
+      "text" : " station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3248,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3257,
+      "text" : " Eight",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3278,
+      "text" : " minutes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3292,
+      "text" : " per",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3316,
+      "text" : " round",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3331,
+      "text" : " means",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3349,
+      "text" : " forty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3367,
+      "text" : " minutes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3369,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3385,
+      "text" : " activities",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3407,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3431,
+      "text" : " plus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3446,
+      "text" : " time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3463,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3499,
+      "text" : " switch",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3507,
+      "text" : ".\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3544,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3544,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3573,
+      "text" : "Activity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3589,
+      "text" : " time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3633,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3633,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3639,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3654,
+      "text" : "40",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3681,
+      "text" : " min",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3697,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3698,
+      "text" : " change",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3722,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3729,
+      "text" : "8",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3751,
+      "text" : " min",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3768,
+      "text" : " ×",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3789,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3817,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3827,
+      "text" : " rounds",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3845,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3870,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3890,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3890,
+      "raw" : "html(on: \"fieldday\", id: \"overview\", text: \"\"\"\n<stat label=\"People\" value=\"50\"></stat>\n<stat label=\"Teams\" value=\"5 × 10\"></stat>\n<stat label=\"Stations\" value=\"5\"></stat>\n<stat say=\"Each team tries every station. Eight minutes per round means forty minutes of activities, plus time to switch.\" label=\"Activity time\" value=\"40 min\" change=\"8 min × 5 rounds\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3912,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3920,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3920,
+      "raw" : "html(on: \"fieldday\", id: \"overview\", text: \"\"\"\n<stat label=\"People\" value=\"50\"></stat>\n<stat label=\"Teams\" value=\"5 × 10\"></stat>\n<stat label=\"Stations\" value=\"5\"></stat>\n<stat say=\"Each team tries every station. Eight minutes per round means forty minutes of activities, plus time to switch.\" label=\"Activity time\" value=\"40 min\" change=\"8 min × 5 rounds\"></stat>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 3940,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3959,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3985,
+      "text" : "Think",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4000,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4000,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4014,
+      "text" : " like",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4033,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4053,
+      "text" : " rotation",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4072,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4092,
+      "text" : " after",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4110,
+      "text" : " each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4128,
+      "text" : " eight",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4147,
+      "text" : "-minute",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4170,
+      "text" : " round",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4190,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4206,
+      "text" : " every",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4228,
+      "text" : " team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4249,
+      "text" : " moves",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4264,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4285,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4302,
+      "text" : " next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4322,
+      "text" : " station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4323,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4323,
+      "raw" : "say(\"Think of it like a rotation: after each eight-minute round, every team moves to the next station.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4340,
+      "text" : "diagram",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4360,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4380,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4399,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4421,
+      "text" : "field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4435,
+      "text" : "day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4456,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4480,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4492,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4516,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4529,
+      "text" : "rotation",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4549,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4568,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4590,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4606,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4606,
+      "raw" : "diagram(on: \"fieldday\", id: \"rotation\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4627,
+      "text" : "flow",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4645,
+      "text" : "chart",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4647,
+      "text" : " LR",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4666,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4667,
+      "raw" : "diagram(on: \"fieldday\", id: \"rotation\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4683,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4705,
+      "text" : " A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4724,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4742,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4762,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4781,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4798,
+      "text" : "]",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4817,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4843,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4871,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4880,
+      "text" : "((",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4910,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4920,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4943,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4943,
+      "text" : "))\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4944,
+      "raw" : "diagram(on: \"fieldday\", id: \"rotation\", text: \"\"\"\nflowchart LR\n  A[Team 1] --> S1((Station 1))",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4955,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4976,
+      "text" : " B",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5004,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5030,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5033,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5048,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5068,
+      "text" : "]",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5087,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5105,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5126,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5144,
+      "text" : "((",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5170,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5197,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5202,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5227,
+      "text" : "))\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5227,
+      "raw" : "diagram(on: \"fieldday\", id: \"rotation\", text: \"\"\"\nflowchart LR\n  A[Team 1] --> S1((Station 1))\n  B[Team 2] --> S2((Station 2))",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5237,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5258,
+      "text" : " C",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5260,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5281,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5297,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5316,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5337,
+      "text" : "]",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5353,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5373,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5390,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5413,
+      "text" : "((",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5429,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5448,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5467,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5486,
+      "text" : "))\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5486,
+      "raw" : "diagram(on: \"fieldday\", id: \"rotation\", text: \"\"\"\nflowchart LR\n  A[Team 1] --> S1((Station 1))\n  B[Team 2] --> S2((Station 2))\n  C[Team 3] --> S3((Station 3))",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5505,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5523,
+      "text" : " D",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5543,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5564,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5588,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5588,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5602,
+      "text" : "]",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5641,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5644,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5658,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5680,
+      "text" : "((",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5696,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5714,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5739,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5765,
+      "text" : "))\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5765,
+      "raw" : "diagram(on: \"fieldday\", id: \"rotation\", text: \"\"\"\nflowchart LR\n  A[Team 1] --> S1((Station 1))\n  B[Team 2] --> S2((Station 2))\n  C[Team 3] --> S3((Station 3))\n  D[Team 4] --> S4((Station 4))",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5779,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5799,
+      "text" : " E",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5810,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5838,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5849,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5869,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5896,
+      "text" : "]",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5896,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5909,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5927,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5962,
+      "text" : "((",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5972,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5996,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6002,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6019,
+      "text" : "))\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6019,
+      "raw" : "diagram(on: \"fieldday\", id: \"rotation\", text: \"\"\"\nflowchart LR\n  A[Team 1] --> S1((Station 1))\n  B[Team 2] --> S2((Station 2))\n  C[Team 3] --> S3((Station 3))\n  D[Team 4] --> S4((Station 4))\n  E[Team 5] --> S5((Station 5))",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6054,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6054,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6103,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6104,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6132,
+      "text" : "|",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6133,
+      "text" : "Next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6155,
+      "text" : " round",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6169,
+      "text" : "|",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6195,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6205,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6242,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6242,
+      "raw" : "diagram(on: \"fieldday\", id: \"rotation\", text: \"\"\"\nflowchart LR\n  A[Team 1] --> S1((Station 1))\n  B[Team 2] --> S2((Station 2))\n  C[Team 3] --> S3((Station 3))\n  D[Team 4] --> S4((Station 4))\n  E[Team 5] --> S5((Station 5))\n  S1 -->|Next round| S2",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6243,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6266,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6286,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6302,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6318,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6338,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6367,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6367,
+      "raw" : "diagram(on: \"fieldday\", id: \"rotation\", text: \"\"\"\nflowchart LR\n  A[Team 1] --> S1((Station 1))\n  B[Team 2] --> S2((Station 2))\n  C[Team 3] --> S3((Station 3))\n  D[Team 4] --> S4((Station 4))\n  E[Team 5] --> S5((Station 5))\n  S1 -->|Next round| S2\n  S2 --> S3",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6367,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6387,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6403,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6425,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6443,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6467,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6467,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6467,
+      "raw" : "diagram(on: \"fieldday\", id: \"rotation\", text: \"\"\"\nflowchart LR\n  A[Team 1] --> S1((Station 1))\n  B[Team 2] --> S2((Station 2))\n  C[Team 3] --> S3((Station 3))\n  D[Team 4] --> S4((Station 4))\n  E[Team 5] --> S5((Station 5))\n  S1 -->|Next round| S2\n  S2 --> S3\n  S3 --> S4",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6489,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6505,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6566,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6567,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6583,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6584,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6613,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6613,
+      "raw" : "diagram(on: \"fieldday\", id: \"rotation\", text: \"\"\"\nflowchart LR\n  A[Team 1] --> S1((Station 1))\n  B[Team 2] --> S2((Station 2))\n  C[Team 3] --> S3((Station 3))\n  D[Team 4] --> S4((Station 4))\n  E[Team 5] --> S5((Station 5))\n  S1 -->|Next round| S2\n  S2 --> S3\n  S3 --> S4\n  S4 --> S5",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6615,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6648,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6648,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6664,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6683,
+      "text" : "|",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6705,
+      "text" : "Then",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6728,
+      "text" : " loop",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6756,
+      "text" : "|",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6766,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6786,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6802,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6802,
+      "raw" : "diagram(on: \"fieldday\", id: \"rotation\", text: \"\"\"\nflowchart LR\n  A[Team 1] --> S1((Station 1))\n  B[Team 2] --> S2((Station 2))\n  C[Team 3] --> S3((Station 3))\n  D[Team 4] --> S4((Station 4))\n  E[Team 5] --> S5((Station 5))\n  S1 -->|Next round| S2\n  S2 --> S3\n  S3 --> S4\n  S4 --> S5\n  S5 -->|Then loop| S1",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6822,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6854,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6854,
+      "raw" : "diagram(on: \"fieldday\", id: \"rotation\", text: \"\"\"\nflowchart LR\n  A[Team 1] --> S1((Station 1))\n  B[Team 2] --> S2((Station 2))\n  C[Team 3] --> S3((Station 3))\n  D[Team 4] --> S4((Station 4))\n  E[Team 5] --> S5((Station 5))\n  S1 -->|Next round| S2\n  S2 --> S3\n  S3 --> S4\n  S4 --> S5\n  S5 -->|Then loop| S1\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6855,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6877,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6894,
+      "text" : "So",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6915,
+      "text" : " everyone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6915,
+      "text" : " gets",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6933,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6951,
+      "text" : " turn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6970,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6991,
+      "text" : " all",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7013,
+      "text" : " five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7029,
+      "text" : " stations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7062,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7062,
+      "text" : " plan",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7093,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7111,
+      "text" : " little",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7132,
+      "text" : " extra",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7132,
+      "text" : " time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7154,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7176,
+      "text" : " transitions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7198,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7198,
+      "raw" : "say(\"So everyone gets a turn at all five stations; plan a little extra time for transitions.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7212,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7233,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7253,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7269,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7293,
+      "text" : "field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7314,
+      "text" : "day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7317,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7331,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7354,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7368,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7390,
+      "text" : "take",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7409,
+      "text" : "away",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7427,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7447,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7467,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7484,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7484,
+      "raw" : "html(on: \"fieldday\", id: \"takeaway\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7521,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7530,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7545,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7567,
+      "text" : "40",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7592,
+      "text" : " minutes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7601,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7617,
+      "text" : " play",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7617,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7649,
+      "text" : " plus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7659,
+      "text" : " transition",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7685,
+      "text" : " time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7700,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7719,
+      "text" : " Keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7740,
+      "text" : " teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7758,
+      "text" : " moving",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7772,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7793,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7815,
+      "text" : " same",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7837,
+      "text" : " direction",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7901,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7902,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7902,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7902,
+      "raw" : "html(on: \"fieldday\", id: \"takeaway\", text: \"\"\"\n<note>40 minutes of play, plus transition time. Keep teams moving in the same direction.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7903,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7908,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7908,
+      "raw" : "html(on: \"fieldday\", id: \"takeaway\", text: \"\"\"\n<note>40 minutes of play, plus transition time. Keep teams moving in the same direction.</note>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7929,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8034,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1681,
+  "firstTextMS" : 1232,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11747,
+      "outputTokens" : 378,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "04",
+  "totalMS" : 8113,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 11747,
+    "outputTokens" : 378,
+    "reasoningTokens" : 0
+  }
+}

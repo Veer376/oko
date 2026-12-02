@@ -1,0 +1,485 @@
+{
+  "answerText" : "Visual explainer videos.\n\nIt’s a slide-based mini-lecture. This one uses a diagram and a formula to show how large language models predict the next token.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1681,
+      "text" : "Visual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1681,
+      "text" : "Visual",
+      "type" : "text"
+    },
+    {
+      "ms" : 1697,
+      "text" : " expl",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1697,
+      "text" : " expl",
+      "type" : "text"
+    },
+    {
+      "ms" : 1697,
+      "text" : "Visual",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1722,
+      "text" : "ainer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1722,
+      "text" : "ainer",
+      "type" : "text"
+    },
+    {
+      "ms" : 1794,
+      "text" : " videos",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1795,
+      "text" : " videos",
+      "type" : "text"
+    },
+    {
+      "ms" : 1795,
+      "text" : " explainer",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1797,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1797,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1797,
+      "text" : " videos.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1867,
+      "text" : "It",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1867,
+      "text" : "It",
+      "type" : "text"
+    },
+    {
+      "ms" : 1868,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1868,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 1869,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1869,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 1870,
+      "text" : "It’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1870,
+      "text" : " slide",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1870,
+      "text" : " slide",
+      "type" : "text"
+    },
+    {
+      "ms" : 1871,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1871,
+      "text" : "-based",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1871,
+      "text" : "-based",
+      "type" : "text"
+    },
+    {
+      "ms" : 1992,
+      "text" : " mini",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1992,
+      "text" : " mini",
+      "type" : "text"
+    },
+    {
+      "ms" : 1992,
+      "text" : " slide-based",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1994,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1994,
+      "text" : "-",
+      "type" : "text"
+    },
+    {
+      "ms" : 1995,
+      "text" : "lecture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1995,
+      "text" : "lecture",
+      "type" : "text"
+    },
+    {
+      "ms" : 2050,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2050,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2051,
+      "text" : " This",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2051,
+      "text" : " This",
+      "type" : "text"
+    },
+    {
+      "ms" : 2052,
+      "text" : " mini-lecture.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2052,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2052,
+      "text" : " one",
+      "type" : "text"
+    },
+    {
+      "ms" : 2053,
+      "text" : " This",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2158,
+      "text" : " uses",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2158,
+      "text" : " uses",
+      "type" : "text"
+    },
+    {
+      "ms" : 2160,
+      "text" : " one",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2160,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2160,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2161,
+      "text" : " uses",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2227,
+      "text" : " diagram",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2227,
+      "text" : " diagram",
+      "type" : "text"
+    },
+    {
+      "ms" : 2228,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2240,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2240,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 2241,
+      "text" : " diagram",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2243,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2243,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2245,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2245,
+      "text" : " formula",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2245,
+      "text" : " formula",
+      "type" : "text"
+    },
+    {
+      "ms" : 2245,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2322,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2322,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 2323,
+      "text" : " formula",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2331,
+      "text" : " show",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2331,
+      "text" : " show",
+      "type" : "text"
+    },
+    {
+      "ms" : 2332,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2333,
+      "text" : " how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2333,
+      "text" : " how",
+      "type" : "text"
+    },
+    {
+      "ms" : 2335,
+      "text" : " show",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2338,
+      "text" : " large",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2338,
+      "text" : " large",
+      "type" : "text"
+    },
+    {
+      "ms" : 2339,
+      "text" : " how",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2340,
+      "text" : " language",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2340,
+      "text" : " language",
+      "type" : "text"
+    },
+    {
+      "ms" : 2341,
+      "text" : " large",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2342,
+      "text" : " models",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2342,
+      "text" : " models",
+      "type" : "text"
+    },
+    {
+      "ms" : 2344,
+      "text" : " language",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2344,
+      "text" : " predict",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2344,
+      "text" : " predict",
+      "type" : "text"
+    },
+    {
+      "ms" : 2345,
+      "text" : " models",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2347,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2347,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 2349,
+      "text" : " predict",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2417,
+      "text" : " next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2417,
+      "text" : " next",
+      "type" : "text"
+    },
+    {
+      "ms" : 2419,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2419,
+      "text" : " token",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2419,
+      "text" : " token",
+      "type" : "text"
+    },
+    {
+      "ms" : 2421,
+      "text" : " next",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2422,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2422,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2652,
+      "text" : " token.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1681,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11562,
+      "outputTokens" : 37,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-app",
+  "task" : "10",
+  "totalMS" : 2652,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11562,
+    "outputTokens" : 37,
+    "reasoningTokens" : 0
+  }
+}

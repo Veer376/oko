@@ -1,0 +1,1072 @@
+{
+  "answerText" : "Four strokes, two turns\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 5147,
+      "text" : "Four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5147,
+      "text" : "Four",
+      "type" : "text"
+    },
+    {
+      "ms" : 5148,
+      "text" : " strokes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5148,
+      "text" : " strokes",
+      "type" : "text"
+    },
+    {
+      "ms" : 5148,
+      "text" : "Four",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5148,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5148,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 5148,
+      "text" : " two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5148,
+      "text" : " two",
+      "type" : "text"
+    },
+    {
+      "ms" : 5148,
+      "text" : " strokes,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5148,
+      "text" : " turns",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5148,
+      "text" : " turns",
+      "type" : "text"
+    },
+    {
+      "ms" : 5149,
+      "text" : " two",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5149,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5149,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5149,
+      "text" : " turns\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5149,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5149,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5149,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5149,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5149,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5149,
+      "text" : ">A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5218,
+      "text" : " four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5218,
+      "text" : "-st",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5218,
+      "text" : "roke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5218,
+      "text" : " engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5218,
+      "text" : " turns",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5219,
+      "text" : " fuel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5219,
+      "text" : " into",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5219,
+      "text" : " motion",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5219,
+      "text" : " through",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5220,
+      "text" : " four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5220,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5220,
+      "text" : " strokes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5220,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5221,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5221,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5221,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5221,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5221,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5221,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5221,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5222,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5222,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5222,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5222,
+      "text" : "The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5222,
+      "text" : " four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5222,
+      "text" : "-st",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5222,
+      "text" : "roke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5223,
+      "text" : " cycle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5223,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5223,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5223,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5223,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5223,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5223,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5223,
+      "text" : "diagram",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5224,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5224,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5261,
+      "text" : "cycle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5262,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5262,
+      "text" : "flow",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5262,
+      "text" : "chart",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5262,
+      "text" : " LR",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5262,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5262,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5262,
+      "text" : " A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5263,
+      "text" : "[\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5263,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5263,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5263,
+      "text" : " Intake",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5263,
+      "text" : "<br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5263,
+      "text" : ">P",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5263,
+      "text" : "iston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5264,
+      "text" : " down",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5264,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5264,
+      "text" : " air",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5264,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5264,
+      "text" : " fuel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5264,
+      "text" : " enter",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5265,
+      "text" : "\"]",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5265,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5265,
+      "text" : " B",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5265,
+      "text" : "[\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5265,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5265,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5266,
+      "text" : " Compression",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5266,
+      "text" : "<br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5266,
+      "text" : ">P",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5266,
+      "text" : "iston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5266,
+      "text" : " up",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5266,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5267,
+      "text" : " valves",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5267,
+      "text" : " closed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5267,
+      "text" : "\"]\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5268,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5268,
+      "text" : " B",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5268,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5268,
+      "text" : " C",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5269,
+      "text" : "[\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5269,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5269,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5269,
+      "text" : " Power",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5270,
+      "text" : "<br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5270,
+      "text" : ">S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5270,
+      "text" : "park",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5271,
+      "text" : " ign",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5271,
+      "text" : "ites",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5271,
+      "text" : " mixture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5271,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5272,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5272,
+      "text" : " driven",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5272,
+      "text" : " down",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5272,
+      "text" : "\"]\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5272,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5273,
+      "text" : " C",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5273,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5273,
+      "text" : " D",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5273,
+      "text" : "[\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5273,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5273,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5274,
+      "text" : " Exhaust",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5274,
+      "text" : "<br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5274,
+      "text" : ">P",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5274,
+      "text" : "iston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5275,
+      "text" : " up",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5275,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5275,
+      "text" : " exhaust",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5275,
+      "text" : " gases",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5276,
+      "text" : " leave",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5276,
+      "text" : "\"]\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5276,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5277,
+      "text" : " D",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5277,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5277,
+      "text" : " A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5277,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5277,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5278,
+      "text" : "diagram",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5278,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5278,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5278,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5278,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5279,
+      "text" : "Int",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5279,
+      "text" : "ake",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5279,
+      "text" : " draws",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5279,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5279,
+      "text" : " mixture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5280,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5280,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5280,
+      "text" : " compression",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5280,
+      "text" : " squeez",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5281,
+      "text" : "es",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5281,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5281,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5281,
+      "text" : " both",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5281,
+      "text" : " valves",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5281,
+      "text" : " closed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5282,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5282,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5282,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5282,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5282,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5282,
+      "text" : ">A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5283,
+      "text" : " spark",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5283,
+      "text" : " ign",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5283,
+      "text" : "ites",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5283,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5283,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5284,
+      "text" : " pushing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5284,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5302,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5302,
+      "text" : " down",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5322,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5355,
+      "text" : " turning",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5358,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5377,
+      "text" : " crank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5405,
+      "text" : "shaft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5419,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5442,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5443,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5463,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5486,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5507,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5528,
+      "text" : "Ex",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5549,
+      "text" : "haust",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5567,
+      "text" : " pushes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5585,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5613,
+      "text" : " spent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5625,
+      "text" : " gases",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5649,
+      "text" : " out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5649,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5666,
+      "text" : " The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5790,
+      "text" : " full",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5790,
+      "text" : " cycle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5790,
+      "text" : " takes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5791,
+      "text" : " two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5791,
+      "text" : " crank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5791,
+      "text" : "shaft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5796,
+      "text" : " revol",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5825,
+      "text" : "utions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5842,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5854,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5876,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5877,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5901,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5916,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5935,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6081,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 5147,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 11430,
+      "outputTokens" : 253,
+      "reasoningTokens" : 50
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "20",
+  "totalMS" : 6167,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 11430,
+    "outputTokens" : 253,
+    "reasoningTokens" : 50
+  }
+}

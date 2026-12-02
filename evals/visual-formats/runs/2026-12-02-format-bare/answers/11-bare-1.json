@@ -1,0 +1,270 @@
+{
+  "answerText" : "7,788 rupees a year.\n\nThat’s 649 rupees times 12 months.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2064,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2064,
+      "text" : "7",
+      "type" : "text"
+    },
+    {
+      "ms" : 2089,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2089,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2152,
+      "text" : "788",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2152,
+      "text" : "788",
+      "type" : "text"
+    },
+    {
+      "ms" : 2152,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2152,
+      "text" : " ru",
+      "type" : "text"
+    },
+    {
+      "ms" : 2152,
+      "text" : "7,788",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2152,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2152,
+      "text" : "pees",
+      "type" : "text"
+    },
+    {
+      "ms" : 2152,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2152,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 2153,
+      "text" : " rupees",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2177,
+      "text" : " year",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2177,
+      "text" : " year",
+      "type" : "text"
+    },
+    {
+      "ms" : 2178,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2188,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2188,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2188,
+      "text" : " year.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2217,
+      "text" : "That",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2217,
+      "text" : "That",
+      "type" : "text"
+    },
+    {
+      "ms" : 2267,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2267,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 2268,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2268,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2269,
+      "text" : "That’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2269,
+      "text" : "649",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2269,
+      "text" : "649",
+      "type" : "text"
+    },
+    {
+      "ms" : 2280,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2280,
+      "text" : " ru",
+      "type" : "text"
+    },
+    {
+      "ms" : 2281,
+      "text" : " 649",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2307,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2307,
+      "text" : "pees",
+      "type" : "text"
+    },
+    {
+      "ms" : 2342,
+      "text" : " times",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2342,
+      "text" : " times",
+      "type" : "text"
+    },
+    {
+      "ms" : 2342,
+      "text" : " rupees",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2344,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2344,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 2345,
+      "text" : " times",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2375,
+      "text" : "12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2375,
+      "text" : "12",
+      "type" : "text"
+    },
+    {
+      "ms" : 2391,
+      "text" : " months",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2392,
+      "text" : " months",
+      "type" : "text"
+    },
+    {
+      "ms" : 2392,
+      "text" : " 12",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2398,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2398,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2524,
+      "text" : " months.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 2064,
+  "format" : "bare",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11574,
+      "outputTokens" : 23,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-bare",
+  "task" : "11",
+  "totalMS" : 2524,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11574,
+    "outputTokens" : 23,
+    "reasoningTokens" : 0
+  }
+}

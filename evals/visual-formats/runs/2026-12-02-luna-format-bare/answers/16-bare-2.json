@@ -1,0 +1,495 @@
+{
+  "answerText" : "Usually, selectively.\n\nIf you mean **your user Library’s `~/Library/Caches`**, its contents are generally temporary and apps can rebuild them—but clearing them may sign you out, slow an app down at first, or remove downloaded temporary data. Quit the apps first, and delete only specific cache contents if you need the space; don’t delete the `Caches` folder itself.\n\nIf you mean **`/Library/Caches`** at the top level of your Mac, leave it alone. Don’t confuse either location with **Application Support**, which can contain important app data. ([device.report](https://device.report/m/1a1dda232c4a31186512ca58131a82592c3de03df94b7672739dcb4329bcbdac.pdf?utm_source=openai#page=16))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1839,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1839,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2617,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6151,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6170,
+      "text" : "Usually, selectively.\n\nIf",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6171,
+      "text" : "Usually, selectively.\n\nIf",
+      "type" : "text"
+    },
+    {
+      "ms" : 6171,
+      "text" : "Usually, selectively.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6265,
+      "text" : " you mean **your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6265,
+      "text" : " you mean **your",
+      "type" : "text"
+    },
+    {
+      "ms" : 6266,
+      "text" : "If you mean",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6303,
+      "text" : " user Library’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6303,
+      "text" : " user Library’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 6374,
+      "text" : " `~/Library/C",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6374,
+      "text" : " `~/Library/C",
+      "type" : "text"
+    },
+    {
+      "ms" : 6445,
+      "text" : "aches`**, its",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6446,
+      "text" : "aches`**, its",
+      "type" : "text"
+    },
+    {
+      "ms" : 6447,
+      "text" : " your user Library’s the Caches folder. See the full path in the conversation,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6504,
+      "text" : " contents are generally temporary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6504,
+      "text" : " contents are generally temporary",
+      "type" : "text"
+    },
+    {
+      "ms" : 6505,
+      "text" : " its contents are generally",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6610,
+      "text" : " and apps can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6610,
+      "text" : " and apps can",
+      "type" : "text"
+    },
+    {
+      "ms" : 6612,
+      "text" : " temporary and apps",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6673,
+      "text" : " rebuild them—but clearing them may sign",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6673,
+      "text" : " rebuild them—but clearing them may sign",
+      "type" : "text"
+    },
+    {
+      "ms" : 6675,
+      "text" : " can rebuild them—but clearing them may",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6791,
+      "text" : " you out,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6791,
+      "text" : " you out,",
+      "type" : "text"
+    },
+    {
+      "ms" : 6794,
+      "text" : " sign you",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6794,
+      "text" : " slow an app down",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6794,
+      "text" : " slow an app down",
+      "type" : "text"
+    },
+    {
+      "ms" : 6797,
+      "text" : " out, slow an app",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6844,
+      "text" : " at first, or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6844,
+      "text" : " at first, or",
+      "type" : "text"
+    },
+    {
+      "ms" : 6847,
+      "text" : " down at first,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6915,
+      "text" : " remove downloaded temporary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6915,
+      "text" : " remove downloaded temporary",
+      "type" : "text"
+    },
+    {
+      "ms" : 6917,
+      "text" : " or remove downloaded",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7022,
+      "text" : " data. Quit the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7022,
+      "text" : " data. Quit the",
+      "type" : "text"
+    },
+    {
+      "ms" : 7023,
+      "text" : " temporary data. Quit",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7153,
+      "text" : " apps first, and delete",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7153,
+      "text" : " apps first, and delete",
+      "type" : "text"
+    },
+    {
+      "ms" : 7155,
+      "text" : " the apps first, and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7315,
+      "text" : " only specific cache contents if you need",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7315,
+      "text" : " only specific cache contents if you need",
+      "type" : "text"
+    },
+    {
+      "ms" : 7318,
+      "text" : " delete only specific cache contents if you",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7364,
+      "text" : " the space; don’t delete the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7364,
+      "text" : " the space; don’t delete the",
+      "type" : "text"
+    },
+    {
+      "ms" : 7366,
+      "text" : " need the space; don’t delete",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7425,
+      "text" : " `Caches` folder",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7425,
+      "text" : " `Caches` folder",
+      "type" : "text"
+    },
+    {
+      "ms" : 7429,
+      "text" : " the Caches",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7510,
+      "text" : " itself.\n\nIf you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7510,
+      "text" : " itself.\n\nIf you",
+      "type" : "text"
+    },
+    {
+      "ms" : 7513,
+      "text" : " folder itself.\nIf",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7589,
+      "text" : " mean **`",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7589,
+      "text" : " mean **`",
+      "type" : "text"
+    },
+    {
+      "ms" : 7594,
+      "text" : " you mean",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7640,
+      "text" : "/Library/Caches",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7640,
+      "text" : "/Library/Caches",
+      "type" : "text"
+    },
+    {
+      "ms" : 7705,
+      "text" : "`** at the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7705,
+      "text" : "`** at the",
+      "type" : "text"
+    },
+    {
+      "ms" : 7709,
+      "text" : " the Caches folder at",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7850,
+      "text" : " top level of your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7850,
+      "text" : " top level of your",
+      "type" : "text"
+    },
+    {
+      "ms" : 7853,
+      "text" : " the top level of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7854,
+      "text" : " Mac, leave it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7854,
+      "text" : " Mac, leave it",
+      "type" : "text"
+    },
+    {
+      "ms" : 7856,
+      "text" : " your Mac, leave",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7904,
+      "text" : " alone. Don’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7904,
+      "text" : " alone. Don’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 7910,
+      "text" : " it alone.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7992,
+      "text" : " confuse either location",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7992,
+      "text" : " confuse either location",
+      "type" : "text"
+    },
+    {
+      "ms" : 7998,
+      "text" : " Don’t confuse either",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8062,
+      "text" : " with **Application Support**,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8062,
+      "text" : " with **Application Support**,",
+      "type" : "text"
+    },
+    {
+      "ms" : 8066,
+      "text" : " location with",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8132,
+      "text" : " which can contain important",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8132,
+      "text" : " which can contain important",
+      "type" : "text"
+    },
+    {
+      "ms" : 8137,
+      "text" : " Application Support, which can contain",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8208,
+      "text" : " app data.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8208,
+      "text" : " app data.",
+      "type" : "text"
+    },
+    {
+      "ms" : 8214,
+      "text" : " important app",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8362,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8362,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 8365,
+      "text" : " data.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8524,
+      "text" : "([device.report](https://device.report/m/1a1dda232c4a31186512ca58131a82592c3de03df94b7672739dcb4329bcbdac.pdf?utm_source=openai#page=16)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8524,
+      "text" : "([device.report](https://device.report/m/1a1dda232c4a31186512ca58131a82592c3de03df94b7672739dcb4329bcbdac.pdf?utm_source=openai#page=16)",
+      "type" : "text"
+    },
+    {
+      "ms" : 8604,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8604,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 8947,
+      "text" : " (the device dot R E P O R T file, linked in the conversation)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 6171,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4096,
+      "inputTokens" : 15756,
+      "outputTokens" : 191,
+      "reasoningTokens" : 47
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "16",
+  "totalMS" : 8947,
+  "usage" : {
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 15756,
+    "outputTokens" : 191,
+    "reasoningTokens" : 47
+  }
+}

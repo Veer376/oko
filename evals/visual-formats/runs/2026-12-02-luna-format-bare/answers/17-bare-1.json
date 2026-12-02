@@ -1,0 +1,316 @@
+{
+  "answerText" : "About $2.30 million\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3720,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3720,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4892,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6277,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6339,
+      "text" : "About $2.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6339,
+      "text" : "About $2.",
+      "type" : "text"
+    },
+    {
+      "ms" : 6339,
+      "text" : "About",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6354,
+      "text" : "30 million\n\n```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6354,
+      "text" : "30 million\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6355,
+      "text" : " $2.30 million\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6451,
+      "text" : "oko\nsay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6496,
+      "text" : "(\"Assuming you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6567,
+      "text" : " invest ten thousand dollars",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6631,
+      "text" : " at the end of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6723,
+      "text" : " each month,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6802,
+      "text" : " and earn twelve percent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6814,
+      "text" : " a year compounded monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6869,
+      "text" : ", you’d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6939,
+      "text" : " have about two-point",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7007,
+      "text" : "-three million dollars",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7071,
+      "text" : " after ten years.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 7072,
+      "raw" : "say(\"Assuming you invest ten thousand dollars at the end of each month, and earn twelve percent a year compounded monthly, you’d have about two-point-three million dollars after ten years.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7142,
+      "text" : "canvas(id:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7390,
+      "text" : " \"investment\", title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7390,
+      "text" : ": \"10-year",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7390,
+      "text" : " investment estimate\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7470,
+      "text" : " accent: \"green",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7550,
+      "text" : "\")\n<stat label=\"Estimated balance",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7550,
+      "raw" : "canvas(id: \"investment\", title: \"10-year investment estimate\", accent: \"green\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7616,
+      "text" : "\" value=\"$2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7677,
+      "text" : ".30M\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7745,
+      "text" : "stat>\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7855,
+      "text" : "That includes one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7862,
+      "text" : "-point-two million in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7934,
+      "text" : " contributions; about one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8001,
+      "text" : "-point-one million",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8071,
+      "text" : " would be growth.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8071,
+      "raw" : "<stat label=\"Estimated balance\" value=\"$2.30M\"></stat>\nsay(\"That includes one-point-two million in contributions; about one-point-one million would be growth.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8131,
+      "text" : "<stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8198,
+      "text" : "Your contributions\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8270,
+      "text" : " value=\"$1.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8385,
+      "text" : "20M\"></stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8397,
+      "text" : ">\n<stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8465,
+      "text" : " label=\"Estimated growth",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8540,
+      "text" : "\" value=\"$1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8605,
+      "text" : ".10M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8670,
+      "text" : "\"></stat>\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8730,
+      "text" : "note class=\"warning",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8798,
+      "text" : "\">Illustration",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8900,
+      "text" : " only; actual returns",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8932,
+      "text" : " vary. Change the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9004,
+      "text" : " inputs to rec",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9075,
+      "text" : "alculate.</note>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9134,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9206,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 7072,
+  "firstTextMS" : 6339,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11764,
+      "outputTokens" : 234,
+      "reasoningTokens" : 71
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "17",
+  "totalMS" : 9303,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11764,
+    "outputTokens" : 234,
+    "reasoningTokens" : 71
+  }
+}

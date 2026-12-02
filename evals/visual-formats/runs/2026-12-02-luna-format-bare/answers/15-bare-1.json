@@ -1,0 +1,284 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2709,
+      "text" : "Yes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2988,
+      "text" : "—",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 3627,
+      "text" : "December",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 3627,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 3756,
+      "text" : " up",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 3757,
+      "text" : " ₹",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 3757,
+      "text" : "250",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 3758,
+      "text" : " from",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 3758,
+      "text" : " January",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 3758,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 4036,
+      "raw" : "say(\"Yes. December is 250 rupees higher than January, about 14 percent.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 4174,
+      "raw" : "canvas(id: \"bill\", title: \"Electricity bill · rupees/month\", accent: \"amber\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4864,
+      "raw" : "<stat label=\"January\" value=\"₹1,800\"></stat>\n<stat label=\"December\" value=\"₹2,050\" change=\"+₹250 · 14%\"></stat>\nsay(\"But it peaked in June at 3,600 rupees, then fell 43 percent by December.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5507,
+      "raw" : "<stat label=\"June peak\" value=\"₹3,600\" change=\"−43% to December\"></stat>\nsay(\"So it rose over the year overall, despite dropping after the summer peak.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5915,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5942,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"\nMonth,Rupees",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6031,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"\nMonth,Rupees\nJan,1800",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6132,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"\nMonth,Rupees\nJan,1800\nFeb,1750",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6249,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"\nMonth,Rupees\nJan,1800\nFeb,1750\nMar,1900",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6310,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"\nMonth,Rupees\nJan,1800\nFeb,1750\nMar,1900\nApr,2400",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6385,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"\nMonth,Rupees\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6547,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"\nMonth,Rupees\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6555,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"\nMonth,Rupees\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6668,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"\nMonth,Rupees\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6749,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"\nMonth,Rupees\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6899,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"\nMonth,Rupees\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7022,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"\nMonth,Rupees\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7022,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"\nMonth,Rupees\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950\nDec,2050",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7047,
+      "raw" : "chart(on: \"bill\", id: \"monthly\", kind: \"line\", rows: \"\"\"\nMonth,Rupees\nJan,1800\nFeb,1750\nMar,1900\nApr,2400\nMay,3100\nJun,3600\nJul,3400\nAug,3200\nSep,2600\nOct,2100\nNov,1950\nDec,2050\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7085,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 7108,
+      "text" : "{}",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7185,
+      "text" : " \n",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7241,
+      "text" : "(",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7242,
+      "text" : "Need",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7242,
+      "text" : " not",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7242,
+      "text" : " mention",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7243,
+      "text" : " Notes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7243,
+      "text" : " screen",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7244,
+      "text" : ".)",
+      "type" : "commentary"
+    }
+  ],
+  "firstStatementMS" : 4036,
+  "firstTextMS" : null,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11633,
+      "outputTokens" : 265,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "15",
+  "totalMS" : 7715,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11633,
+    "outputTokens" : 265,
+    "reasoningTokens" : 0
+  }
+}

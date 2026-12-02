@@ -1,0 +1,306 @@
+{
+  "answerText" : "About $2.30 million.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 6171,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6171,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6287,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6307,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6311,
+      "text" : "About $",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6311,
+      "text" : "About $",
+      "type" : "text"
+    },
+    {
+      "ms" : 6312,
+      "text" : "About",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6313,
+      "text" : "2.30 million",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6313,
+      "text" : "2.30 million",
+      "type" : "text"
+    },
+    {
+      "ms" : 6315,
+      "text" : ".\n\n```oko\nsay(\"You",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6315,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6316,
+      "text" : " $2.30 million.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6318,
+      "text" : "’d put in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6318,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6321,
+      "text" : " point two million dollars, and the projection",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6324,
+      "text" : " adds about one point one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6325,
+      "text" : " million in growth",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6343,
+      "text" : ".\")\ncanvas(id",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6343,
+      "raw" : "say(\"You’d put in one point two million dollars, and the projection adds about one point one million in growth.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6343,
+      "text" : ": \"investment\", title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6344,
+      "text" : ": \"Monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6345,
+      "text" : " investment projection\", keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6345,
+      "text" : ": true, accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6345,
+      "text" : ": \"green\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6345,
+      "raw" : "canvas(id: \"investment\", title: \"Monthly investment projection\", keep: true, accent: \"green\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6345,
+      "text" : "<stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6346,
+      "text" : "Projected balance after ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6347,
+      "text" : "10 years\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6347,
+      "text" : " value=\"$2,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6348,
+      "text" : "300,387",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6348,
+      "text" : "\"></stat>\n<div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6349,
+      "text" : " class=\"row\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6351,
+      "text" : "stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6913,
+      "text" : "Total contributed\" value=\"$1,200,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7233,
+      "text" : "000\"></stat><stat label=\"Projected growth\" value=\"$1,100,387\"></stat></div>\nsay(\"Tell me which number you want",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7379,
+      "text" : " to change, and I’ll update the projection.\")\n<div class=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7379,
+      "raw" : "<stat label=\"Projected balance after 10 years\" value=\"$2,300,387\"></stat>\n<div class=\"row\"><stat label=\"Total contributed\" value=\"$1,200,000\"></stat><stat label=\"Projected growth\" value=\"$1,100,387\"></stat></div>\nsay(\"Tell me which number you want to change, and I’ll update the projection.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7438,
+      "text" : "row\"><span class=\"pill\">$10,000 a month</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7630,
+      "text" : "span><span class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7745,
+      "text" : "=\"pill\">12% annual rate</span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7888,
+      "text" : "><span class=\"pill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7946,
+      "text" : "\">10 years</span></div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8294,
+      "text" : ">\n<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8376,
+      "text" : " class=\"small muted\">Assumes deposits at month-end and a steady 1%",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8491,
+      "text" : " monthly return. Before taxes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8602,
+      "text" : " and fees; not guaranteed.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8730,
+      "text" : "p>\n<button ask=\"Let me",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8921,
+      "text" : " enter a new monthly deposit,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8982,
+      "text" : " annual rate, or number of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9040,
+      "text" : " years for this projection.\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9124,
+      "text" : "Change the numbers</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9253,
+      "text" : "button>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9352,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6343,
+  "firstTextMS" : 6311,
+  "format" : "bare",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11692,
+      "outputTokens" : 297,
+      "reasoningTokens" : 56
+    }
+  ],
+  "run" : "2026-12-02-format-bare",
+  "task" : "17",
+  "totalMS" : 9425,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11692,
+    "outputTokens" : 297,
+    "reasoningTokens" : 56
+  }
+}

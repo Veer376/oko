@@ -1,0 +1,25 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : "failed(code: Optional(\"server_is_overloaded\"), message: Optional(\"Our servers are currently overloaded. Please try again later.\"))",
+  "events" : [
+
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : null,
+  "format" : "bare",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+
+  ],
+  "run" : "2026-12-02-format-bare",
+  "task" : "01",
+  "totalMS" : 40058,
+  "usage" : {
+    "cachedInputTokens" : 0,
+    "inputTokens" : 0,
+    "outputTokens" : 0,
+    "reasoningTokens" : 0
+  }
+}

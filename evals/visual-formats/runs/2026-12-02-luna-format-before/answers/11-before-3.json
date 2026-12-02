@@ -1,0 +1,703 @@
+{
+  "answerText" : "₹7,788\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2615,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2615,
+      "text" : "₹",
+      "type" : "text"
+    },
+    {
+      "ms" : 2615,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2615,
+      "text" : "7",
+      "type" : "text"
+    },
+    {
+      "ms" : 2616,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2616,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2616,
+      "text" : "788",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2616,
+      "text" : "788",
+      "type" : "text"
+    },
+    {
+      "ms" : 2629,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2629,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2630,
+      "text" : "₹7,788\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2648,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2676,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2677,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2697,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2718,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2739,
+      "text" : "You",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2776,
+      "text" : "’d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2778,
+      "text" : " save",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2804,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2828,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2833,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2835,
+      "text" : "788",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2854,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2871,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2890,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2909,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2929,
+      "text" : " year",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2949,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2949,
+      "raw" : "say(\"You’d save 7,788 rupees in a year.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2962,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2991,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3031,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3031,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3046,
+      "text" : "s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3164,
+      "text" : "avings",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3164,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3164,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3165,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3165,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3165,
+      "text" : "Year",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3172,
+      "text" : "ly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3181,
+      "text" : " savings",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3196,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3216,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3237,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3259,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3277,
+      "text" : "green",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3297,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3297,
+      "raw" : "canvas(id: \"savings\", title: \"Yearly savings\", accent: \"green\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 3318,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3320,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3342,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3357,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3376,
+      "text" : "s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3396,
+      "text" : "avings",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3416,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3434,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3452,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3473,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3491,
+      "text" : "total",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3515,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3533,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3551,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3569,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3569,
+      "raw" : "html(on: \"savings\", id: \"total\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3571,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3591,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3661,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3663,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3663,
+      "text" : "Saved",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3664,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3681,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3708,
+      "text" : "12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3719,
+      "text" : " months",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3738,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3755,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3781,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3796,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3814,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3814,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3831,
+      "text" : "788",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3850,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3868,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3896,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3896,
+      "raw" : "html(on: \"savings\", id: \"total\", text: \"\"\"\n<stat label=\"Saved in 12 months\" value=\"₹7,788\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3908,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3929,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3929,
+      "raw" : "html(on: \"savings\", id: \"total\", text: \"\"\"\n<stat label=\"Saved in 12 months\" value=\"₹7,788\"></stat>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 3946,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3959,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3981,
+      "text" : "That",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3996,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4020,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4036,
+      "text" : "649",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4056,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4074,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4074,
+      "text" : " each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4091,
+      "text" : " month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4114,
+      "text" : " times",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4185,
+      "text" : " twelve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4187,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4187,
+      "raw" : "say(\"That’s 649 rupees each month times twelve.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4187,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4187,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4220,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4224,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4249,
+      "text" : "s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4264,
+      "text" : "avings",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4286,
+      "text" : ".total",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4307,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4328,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4329,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4348,
+      "text" : " \"<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4365,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4386,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4406,
+      "text" : "=\\\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4423,
+      "text" : "Monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4442,
+      "text" : " subscription",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4461,
+      "text" : "\\\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4479,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4495,
+      "text" : "=\\\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4518,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4535,
+      "text" : "649",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4552,
+      "text" : "\\\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4570,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4590,
+      "text" : ">\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4590,
+      "raw" : "add(to: \"savings.total\", text: \"<stat label=\\\"Monthly subscription\\\" value=\\\"₹649\\\"></stat>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4612,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4716,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2949,
+  "firstTextMS" : 2615,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11570,
+      "outputTokens" : 120,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "11",
+  "totalMS" : 4781,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11570,
+    "outputTokens" : 120,
+    "reasoningTokens" : 0
+  }
+}

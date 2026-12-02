@@ -1,0 +1,195 @@
+{
+  "answerText" : "Keep the folder.\n\nIt’s generally safe to clear an individual app’s cache in your home Library: quit the app first, then move only its cache to the Trash. Apps can rebuild those files, so any space you free up may be temporary. ([developer.apple.com](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/MacOSXDirectories/MacOSXDirectories.html?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2050,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2051,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2730,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6864,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7030,
+      "text" : "Keep the folder.\n\nIt’s generally",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7030,
+      "text" : "Keep the folder.\n\nIt’s generally",
+      "type" : "text"
+    },
+    {
+      "ms" : 7031,
+      "text" : "Keep the folder.\nIt’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7160,
+      "text" : " safe to clear an individual app’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7160,
+      "text" : " safe to clear an individual app’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 7162,
+      "text" : " generally safe to clear an individual",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7379,
+      "text" : " cache in your home Library: quit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7379,
+      "text" : " cache in your home Library: quit",
+      "type" : "text"
+    },
+    {
+      "ms" : 7380,
+      "text" : " app’s cache in your home Library:",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7438,
+      "text" : " the app first, then move only its cache to the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7438,
+      "text" : " the app first, then move only its cache to the",
+      "type" : "text"
+    },
+    {
+      "ms" : 7440,
+      "text" : " quit the app first, then move only its cache to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7584,
+      "text" : " Trash. Apps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7584,
+      "text" : " Trash. Apps",
+      "type" : "text"
+    },
+    {
+      "ms" : 7585,
+      "text" : " the Trash.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7671,
+      "text" : " can rebuild those files, so any",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7672,
+      "text" : " can rebuild those files, so any",
+      "type" : "text"
+    },
+    {
+      "ms" : 7673,
+      "text" : " Apps can rebuild those files, so",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7795,
+      "text" : " space you free up",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7795,
+      "text" : " space you free up",
+      "type" : "text"
+    },
+    {
+      "ms" : 7799,
+      "text" : " any space you free",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7879,
+      "text" : " may be temporary. ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7879,
+      "text" : " may be temporary. ",
+      "type" : "text"
+    },
+    {
+      "ms" : 7881,
+      "text" : " up may be temporary.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8183,
+      "text" : "([developer.apple.com](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/MacOSXDirectories/MacOSXDirectories.html?utm_source=openai)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8184,
+      "text" : "([developer.apple.com](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/MacOSXDirectories/MacOSXDirectories.html?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 8324,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8324,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 8607,
+      "text" : " (developer.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 7030,
+  "format" : "page",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15494,
+      "outputTokens" : 117,
+      "reasoningTokens" : 40
+    }
+  ],
+  "run" : "2026-12-02-format-page",
+  "task" : "16",
+  "totalMS" : 8607,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15494,
+    "outputTokens" : 117,
+    "reasoningTokens" : 40
+  }
+}

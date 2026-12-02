@@ -1,0 +1,249 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : false,
+      "arguments" : "{\"cmd\":\"?\"}",
+      "ms" : 8422,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "ms" : 8422,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 11143,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11162,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11182,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11211,
+      "text" : "insert",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11233,
+      "text" : "_here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11246,
+      "text" : "(text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11263,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11265,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11392,
+      "text" : "If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11392,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11395,
+      "text" : " invest",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11395,
+      "text" : " $",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11395,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11395,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11416,
+      "text" : "000",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11416,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11437,
+      "text" : " month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11455,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11479,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11505,
+      "text" : "12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11506,
+      "text" : "%",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11516,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11546,
+      "text" : " ten",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11554,
+      "text" : " years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11577,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11592,
+      "text" : " what",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11621,
+      "text" : " will",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11634,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11652,
+      "text" : " have",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11671,
+      "text" : "?",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11694,
+      "text" : " Let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11720,
+      "text" : " me",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11721,
+      "text" : " change",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11731,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11751,
+      "text" : " numbers",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11772,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 11772,
+      "raw" : "insert_here(text: \"If I invest $10,000 a month at 12% for ten years, what will I have? Let me change the numbers.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 11790,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 11916,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 11772,
+  "firstTextMS" : null,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11587,
+      "outputTokens" : 146,
+      "reasoningTokens" : 126
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11759,
+      "outputTokens" : 41,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "17",
+  "totalMS" : 11987,
+  "usage" : {
+    "cachedInputTokens" : 20224,
+    "inputTokens" : 23346,
+    "outputTokens" : 187,
+    "reasoningTokens" : 126
+  }
+}

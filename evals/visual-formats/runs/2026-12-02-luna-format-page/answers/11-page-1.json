@@ -1,0 +1,472 @@
+{
+  "answerText" : "7,788 rupees a year.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2476,
+      "text" : "{\"",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2478,
+      "text" : "cmd",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2478,
+      "text" : "\":\"",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2526,
+      "text" : "true",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2526,
+      "text" : "\"}",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2526,
+      "text" : " \n",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2550,
+      "text" : "[",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2570,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2588,
+      "text" : "]",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6975,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6975,
+      "text" : "7",
+      "type" : "text"
+    },
+    {
+      "ms" : 6975,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6975,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 6976,
+      "text" : "788",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6976,
+      "text" : "788",
+      "type" : "text"
+    },
+    {
+      "ms" : 6976,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6976,
+      "text" : " ru",
+      "type" : "text"
+    },
+    {
+      "ms" : 6976,
+      "text" : "7,788",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6976,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6976,
+      "text" : "pees",
+      "type" : "text"
+    },
+    {
+      "ms" : 6976,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6976,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 6977,
+      "text" : " rupees",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6977,
+      "text" : " year",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6977,
+      "text" : " year",
+      "type" : "text"
+    },
+    {
+      "ms" : 6977,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6977,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6977,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6977,
+      "text" : " year.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6977,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6977,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6977,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6977,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6977,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6978,
+      "text" : ">You",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6978,
+      "text" : "'d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6978,
+      "text" : " save",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6978,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6978,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6979,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6979,
+      "text" : "788",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6979,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6979,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6979,
+      "text" : " over",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6979,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6980,
+      "text" : "12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6980,
+      "text" : " months",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6980,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6980,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6980,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6980,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6981,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6981,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6981,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6981,
+      "text" : "saving",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6981,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6981,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6982,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6982,
+      "text" : "Year",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6982,
+      "text" : "ly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6982,
+      "text" : " savings",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6982,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6982,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6983,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6983,
+      "text" : "420",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6983,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6983,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6983,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6983,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6984,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6984,
+      "text" : "Saved",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6984,
+      "text" : " per",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6984,
+      "text" : " year",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6984,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6984,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6985,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6985,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6985,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6985,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6985,
+      "text" : "788",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6985,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6986,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6986,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6986,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6986,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6986,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6986,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7039,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 6975,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 11445,
+      "outputTokens" : 167,
+      "reasoningTokens" : 81
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "11",
+  "totalMS" : 7119,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 11445,
+    "outputTokens" : 167,
+    "reasoningTokens" : 81
+  }
+}

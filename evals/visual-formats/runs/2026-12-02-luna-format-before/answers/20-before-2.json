@@ -1,0 +1,4302 @@
+{
+  "answerText" : "Four strokes, one cycle\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat /Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-before/skills/canvas/SKILL.md\",\"description\":\"Read canvas guidance\"}",
+      "ms" : 3276,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 23473,
+      "ms" : 3276,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 3276,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 5774,
+      "text" : "Four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5774,
+      "text" : "Four",
+      "type" : "text"
+    },
+    {
+      "ms" : 5793,
+      "text" : " strokes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5793,
+      "text" : " strokes",
+      "type" : "text"
+    },
+    {
+      "ms" : 5793,
+      "text" : "Four",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5818,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5818,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 5821,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5821,
+      "text" : " one",
+      "type" : "text"
+    },
+    {
+      "ms" : 5821,
+      "text" : " strokes,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5843,
+      "text" : " cycle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5843,
+      "text" : " cycle",
+      "type" : "text"
+    },
+    {
+      "ms" : 5844,
+      "text" : " one",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5859,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5859,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5860,
+      "text" : " cycle\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5879,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5899,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5916,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5936,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5968,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5979,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5980,
+      "text" : " four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5995,
+      "text" : "-st",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6018,
+      "text" : "roke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6038,
+      "text" : " engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6064,
+      "text" : " turns",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6080,
+      "text" : " fuel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6097,
+      "text" : " into",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6112,
+      "text" : " repeated",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6193,
+      "text" : " pushes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6194,
+      "text" : " on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6194,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6194,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6212,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6212,
+      "raw" : "say(\"A four-stroke engine turns fuel into repeated pushes on a piston.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6272,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6272,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6272,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6273,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6300,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6314,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6339,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6355,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6355,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6373,
+      "text" : "How",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6392,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6413,
+      "text" : " four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6433,
+      "text" : "-st",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6475,
+      "text" : "roke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6476,
+      "text" : " engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6492,
+      "text" : " works",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6510,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6539,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6557,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6577,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6578,
+      "text" : "640",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6613,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6629,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6639,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6719,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6719,
+      "text" : "orange",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6719,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6721,
+      "text" : " keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6734,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6734,
+      "text" : " true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6752,
+      "text" : ")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6752,
+      "raw" : "canvas(id: \"engine\", title: \"How a four-stroke engine works\", w: 640, accent: \"orange\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6775,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6792,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6812,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6835,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6853,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6872,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6895,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6912,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6913,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6933,
+      "text" : "cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6951,
+      "text" : "away",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6971,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6991,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7011,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7036,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7036,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7051,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7070,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7091,
+      "text" : " view",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7111,
+      "text" : "Box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7114,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7131,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7150,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7244,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7246,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7246,
+      "text" : "608",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7246,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7249,
+      "text" : "250",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7269,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7270,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7291,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7321,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7328,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7329,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7347,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7366,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7387,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7405,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7425,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7447,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7465,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7486,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7503,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7547,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7560,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7594,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7612,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7612,
+      "text" : "fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7612,
+      "text" : ")\">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7612,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">\n<g stroke=\"var(--text)\" stroke-width=\"2\" fill=\"var(--fill)\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7628,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7657,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7658,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7673,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7696,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7768,
+      "text" : "170",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7768,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7768,
+      "text" : "42",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7770,
+      "text" : "H",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7790,
+      "text" : "438",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7815,
+      "text" : "V",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7815,
+      "text" : "196",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7832,
+      "text" : "H",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7855,
+      "text" : "170",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7871,
+      "text" : "Z",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7900,
+      "text" : "\"/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7911,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7934,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7949,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7968,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7996,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8008,
+      "text" : "205",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8029,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8032,
+      "text" : "42",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8051,
+      "text" : "V",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8068,
+      "text" : "20",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8086,
+      "text" : "h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8107,
+      "text" : "54",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8129,
+      "text" : "v",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8147,
+      "text" : "22",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8171,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8185,
+      "text" : "349",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8205,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8292,
+      "text" : "42",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8292,
+      "text" : "V",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8292,
+      "text" : "20",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8293,
+      "text" : "h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8293,
+      "text" : "54",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8302,
+      "text" : "v",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8321,
+      "text" : "22",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8344,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8344,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">\n<g stroke=\"var(--text)\" stroke-width=\"2\" fill=\"var(--fill)\">\n<path d=\"M170 42H438V196H170Z\"/><path d=\"M205 42V20h54v22M349 42V20h54v22\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8365,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8387,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8401,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8422,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8439,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8468,
+      "text" : "216",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8471,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8481,
+      "text" : "196",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8503,
+      "text" : "V",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8520,
+      "text" : "128",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8540,
+      "text" : "h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8559,
+      "text" : "176",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8581,
+      "text" : "v",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8622,
+      "text" : "68",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8623,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8647,
+      "text" : "198",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8660,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8660,
+      "text" : "196",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8685,
+      "text" : "H",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8700,
+      "text" : "410",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8720,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8720,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">\n<g stroke=\"var(--text)\" stroke-width=\"2\" fill=\"var(--fill)\">\n<path d=\"M170 42H438V196H170Z\"/><path d=\"M205 42V20h54v22M349 42V20h54v22\"/>\n<path d=\"M216 196V128h176v68M198 196H410\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8741,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8815,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8817,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8817,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8819,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8837,
+      "text" : "iston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8855,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8875,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8877,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8901,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8915,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8933,
+      "text" : "216",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8961,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8980,
+      "text" : "112",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8996,
+      "text" : "H",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9018,
+      "text" : "392",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9021,
+      "text" : "V",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9041,
+      "text" : "137",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9097,
+      "text" : "H",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9100,
+      "text" : "216",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9107,
+      "text" : "Z",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9111,
+      "text" : "\"/></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9136,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9177,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9177,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">\n<g stroke=\"var(--text)\" stroke-width=\"2\" fill=\"var(--fill)\">\n<path d=\"M170 42H438V196H170Z\"/><path d=\"M205 42V20h54v22M349 42V20h54v22\"/>\n<path d=\"M216 196V128h176v68M198 196H410\"/>\n<g id=\"piston\"><path d=\"M216 112H392V137H216Z\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9179,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9199,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9216,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9219,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9240,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9259,
+      "text" : "304",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9340,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9341,
+      "text" : "137",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9342,
+      "text" : "V",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9374,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9376,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9377,
+      "text" : "274",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9387,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9411,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9434,
+      "text" : "H",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9490,
+      "text" : "334",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9490,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9491,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">\n<g stroke=\"var(--text)\" stroke-width=\"2\" fill=\"var(--fill)\">\n<path d=\"M170 42H438V196H170Z\"/><path d=\"M205 42V20h54v22M349 42V20h54v22\"/>\n<path d=\"M216 196V128h176v68M198 196H410\"/>\n<g id=\"piston\"><path d=\"M216 112H392V137H216Z\"/></g>\n<path d=\"M304 137V180M274 180H334\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9509,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9511,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9530,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9531,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9548,
+      "text" : "cr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9567,
+      "text" : "ank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9590,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9643,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9643,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9644,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9655,
+      "text" : "304",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9688,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9725,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9726,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9739,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9739,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9762,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9867,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9868,
+      "text" : "18",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9868,
+      "text" : "\"/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9928,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9928,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9929,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9929,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9929,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10059,
+      "text" : "304",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10060,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10060,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10060,
+      "text" : "L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10060,
+      "text" : "344",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10060,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10061,
+      "text" : "212",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10061,
+      "text" : "\"/></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10075,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10116,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10116,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">\n<g stroke=\"var(--text)\" stroke-width=\"2\" fill=\"var(--fill)\">\n<path d=\"M170 42H438V196H170Z\"/><path d=\"M205 42V20h54v22M349 42V20h54v22\"/>\n<path d=\"M216 196V128h176v68M198 196H410\"/>\n<g id=\"piston\"><path d=\"M216 112H392V137H216Z\"/></g>\n<path d=\"M304 137V180M274 180H334\"/>\n<g id=\"crank\"><circle cx=\"304\" cy=\"180\" r=\"18\"/><path d=\"M304 180L344 212\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10136,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10136,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10172,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10172,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10175,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10200,
+      "text" : "236",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10221,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10256,
+      "text" : "20",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10257,
+      "text" : "V",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10391,
+      "text" : "42",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10391,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10425,
+      "text" : "376",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10425,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10426,
+      "text" : "20",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10426,
+      "text" : "V",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10426,
+      "text" : "42",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10442,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10443,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">\n<g stroke=\"var(--text)\" stroke-width=\"2\" fill=\"var(--fill)\">\n<path d=\"M170 42H438V196H170Z\"/><path d=\"M205 42V20h54v22M349 42V20h54v22\"/>\n<path d=\"M216 196V128h176v68M198 196H410\"/>\n<g id=\"piston\"><path d=\"M216 112H392V137H216Z\"/></g>\n<path d=\"M304 137V180M274 180H334\"/>\n<g id=\"crank\"><circle cx=\"304\" cy=\"180\" r=\"18\"/><path d=\"M304 180L344 212\"/></g>\n<path d=\"M236 20V42M376 20V42\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10445,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10448,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10467,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10468,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">\n<g stroke=\"var(--text)\" stroke-width=\"2\" fill=\"var(--fill)\">\n<path d=\"M170 42H438V196H170Z\"/><path d=\"M205 42V20h54v22M349 42V20h54v22\"/>\n<path d=\"M216 196V128h176v68M198 196H410\"/>\n<g id=\"piston\"><path d=\"M216 112H392V137H216Z\"/></g>\n<path d=\"M304 137V180M274 180H334\"/>\n<g id=\"crank\"><circle cx=\"304\" cy=\"180\" r=\"18\"/><path d=\"M304 180L344 212\"/></g>\n<path d=\"M236 20V42M376 20V42\"/>\n</g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10468,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10484,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10503,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10683,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10683,
+      "text" : "226",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10687,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10687,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10691,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10692,
+      "text" : "16",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10692,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10694,
+      "text" : "int",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10695,
+      "text" : "ake",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10712,
+      "text" : " valve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10714,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10774,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10775,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10782,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10782,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10796,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10821,
+      "text" : "354",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10822,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10912,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10914,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10917,
+      "text" : "16",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10920,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10976,
+      "text" : "ex",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11054,
+      "text" : "haust",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11054,
+      "text" : " valve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11055,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11055,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11055,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11055,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">\n<g stroke=\"var(--text)\" stroke-width=\"2\" fill=\"var(--fill)\">\n<path d=\"M170 42H438V196H170Z\"/><path d=\"M205 42V20h54v22M349 42V20h54v22\"/>\n<path d=\"M216 196V128h176v68M198 196H410\"/>\n<g id=\"piston\"><path d=\"M216 112H392V137H216Z\"/></g>\n<path d=\"M304 137V180M274 180H334\"/>\n<g id=\"crank\"><circle cx=\"304\" cy=\"180\" r=\"18\"/><path d=\"M304 180L344 212\"/></g>\n<path d=\"M236 20V42M376 20V42\"/>\n</g>\n<text x=\"226\" y=\"16\">intake valve</text><text x=\"354\" y=\"16\">exhaust valve</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11075,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11219,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11656,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11656,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11656,
+      "text" : "220",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11658,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11659,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11659,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11659,
+      "text" : "232",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11659,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11659,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11660,
+      "text" : "iston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11660,
+      "text" : " moves",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11660,
+      "text" : " up",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11660,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11660,
+      "text" : " down",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11661,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11661,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11661,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11661,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">\n<g stroke=\"var(--text)\" stroke-width=\"2\" fill=\"var(--fill)\">\n<path d=\"M170 42H438V196H170Z\"/><path d=\"M205 42V20h54v22M349 42V20h54v22\"/>\n<path d=\"M216 196V128h176v68M198 196H410\"/>\n<g id=\"piston\"><path d=\"M216 112H392V137H216Z\"/></g>\n<path d=\"M304 137V180M274 180H334\"/>\n<g id=\"crank\"><circle cx=\"304\" cy=\"180\" r=\"18\"/><path d=\"M304 180L344 212\"/></g>\n<path d=\"M236 20V42M376 20V42\"/>\n</g>\n<text x=\"226\" y=\"16\">intake valve</text><text x=\"354\" y=\"16\">exhaust valve</text>\n<text x=\"220\" y=\"232\">piston moves up and down</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11661,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11662,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11662,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11662,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11665,
+      "text" : "350",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11668,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11670,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11673,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11675,
+      "text" : "216",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11679,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11680,
+      "text" : "cr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11682,
+      "text" : "ank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11686,
+      "text" : "shaft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11687,
+      "text" : " turns",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11690,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11721,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11722,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11723,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">\n<g stroke=\"var(--text)\" stroke-width=\"2\" fill=\"var(--fill)\">\n<path d=\"M170 42H438V196H170Z\"/><path d=\"M205 42V20h54v22M349 42V20h54v22\"/>\n<path d=\"M216 196V128h176v68M198 196H410\"/>\n<g id=\"piston\"><path d=\"M216 112H392V137H216Z\"/></g>\n<path d=\"M304 137V180M274 180H334\"/>\n<g id=\"crank\"><circle cx=\"304\" cy=\"180\" r=\"18\"/><path d=\"M304 180L344 212\"/></g>\n<path d=\"M236 20V42M376 20V42\"/>\n</g>\n<text x=\"226\" y=\"16\">intake valve</text><text x=\"354\" y=\"16\">exhaust valve</text>\n<text x=\"220\" y=\"232\">piston moves up and down</text>\n<text x=\"350\" y=\"216\">crankshaft turns</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11728,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11732,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11733,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11733,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">\n<g stroke=\"var(--text)\" stroke-width=\"2\" fill=\"var(--fill)\">\n<path d=\"M170 42H438V196H170Z\"/><path d=\"M205 42V20h54v22M349 42V20h54v22\"/>\n<path d=\"M216 196V128h176v68M198 196H410\"/>\n<g id=\"piston\"><path d=\"M216 112H392V137H216Z\"/></g>\n<path d=\"M304 137V180M274 180H334\"/>\n<g id=\"crank\"><circle cx=\"304\" cy=\"180\" r=\"18\"/><path d=\"M304 180L344 212\"/></g>\n<path d=\"M236 20V42M376 20V42\"/>\n</g>\n<text x=\"226\" y=\"16\">intake valve</text><text x=\"354\" y=\"16\">exhaust valve</text>\n<text x=\"220\" y=\"232\">piston moves up and down</text>\n<text x=\"350\" y=\"216\">crankshaft turns</text>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11758,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11763,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11778,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11792,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11802,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11881,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11883,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11883,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11884,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11961,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11961,
+      "text" : "Val",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11963,
+      "text" : "ves",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11963,
+      "text" : " control",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11973,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11973,
+      "text" : " gases",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11997,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12045,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12046,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12049,
+      "text" : " turns",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12082,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12085,
+      "text" : " crank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12106,
+      "text" : "shaft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12133,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12155,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12170,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12171,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">\n<g stroke=\"var(--text)\" stroke-width=\"2\" fill=\"var(--fill)\">\n<path d=\"M170 42H438V196H170Z\"/><path d=\"M205 42V20h54v22M349 42V20h54v22\"/>\n<path d=\"M216 196V128h176v68M198 196H410\"/>\n<g id=\"piston\"><path d=\"M216 112H392V137H216Z\"/></g>\n<path d=\"M304 137V180M274 180H334\"/>\n<g id=\"crank\"><circle cx=\"304\" cy=\"180\" r=\"18\"/><path d=\"M304 180L344 212\"/></g>\n<path d=\"M236 20V42M376 20V42\"/>\n</g>\n<text x=\"226\" y=\"16\">intake valve</text><text x=\"354\" y=\"16\">exhaust valve</text>\n<text x=\"220\" y=\"232\">piston moves up and down</text>\n<text x=\"350\" y=\"216\">crankshaft turns</text>\n</svg>\n<p id=\"cap\" class=\"small muted\">Valves control the gases; the piston turns the crankshaft.</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12182,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12212,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12212,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg viewBox=\"0 0 608 250\">\n<g stroke=\"var(--text)\" stroke-width=\"2\" fill=\"var(--fill)\">\n<path d=\"M170 42H438V196H170Z\"/><path d=\"M205 42V20h54v22M349 42V20h54v22\"/>\n<path d=\"M216 196V128h176v68M198 196H410\"/>\n<g id=\"piston\"><path d=\"M216 112H392V137H216Z\"/></g>\n<path d=\"M304 137V180M274 180H334\"/>\n<g id=\"crank\"><circle cx=\"304\" cy=\"180\" r=\"18\"/><path d=\"M304 180L344 212\"/></g>\n<path d=\"M236 20V42M376 20V42\"/>\n</g>\n<text x=\"226\" y=\"16\">intake valve</text><text x=\"354\" y=\"16\">exhaust valve</text>\n<text x=\"220\" y=\"232\">piston moves up and down</text>\n<text x=\"350\" y=\"216\">crankshaft turns</text>\n</svg>\n<p id=\"cap\" class=\"small muted\">Valves control the gases; the piston turns the crankshaft.</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 12213,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12233,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12258,
+      "text" : "First",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12278,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12296,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12300,
+      "text" : " intake",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12318,
+      "text" : " valve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12342,
+      "text" : " opens",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12366,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12386,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12387,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12407,
+      "text" : " moves",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12485,
+      "text" : " down",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12486,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12486,
+      "text" : " drawing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12493,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12494,
+      "text" : " air",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12520,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12542,
+      "text" : " fuel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12562,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 12562,
+      "raw" : "say(\"First, the intake valve opens and the piston moves down, drawing in air and fuel.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 12578,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12618,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12629,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12639,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12657,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12672,
+      "text" : ".cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12690,
+      "text" : "away",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12692,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12711,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12731,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12753,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12753,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12775,
+      "text" : "<style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12798,
+      "text" : ">#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12813,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12836,
+      "text" : "iston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12838,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12857,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12878,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12900,
+      "text" : "translate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12924,
+      "text" : "Y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12938,
+      "text" : "(",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13009,
+      "text" : "48",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13010,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13010,
+      "text" : ")}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13011,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13018,
+      "text" : "cr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13037,
+      "text" : "ank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13057,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13078,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13096,
+      "text" : "-origin",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13116,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13136,
+      "text" : "304",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13167,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13168,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13190,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13216,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13238,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13239,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13267,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13288,
+      "text" : "rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13291,
+      "text" : "(-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13353,
+      "text" : "45",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13353,
+      "text" : "deg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13357,
+      "text" : ")}</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13369,
+      "text" : "style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13391,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13391,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(48px)}#crank{transform-origin:304px 180px;transform:rotate(-45deg)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13408,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13435,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13435,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13451,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13548,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13550,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13551,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13551,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13552,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13572,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13601,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13601,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13613,
+      "text" : " Intake",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13635,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13663,
+      "text" : " air",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13675,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13697,
+      "text" : " fuel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13710,
+      "text" : " flow",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13733,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13753,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13756,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13778,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13779,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(48px)}#crank{transform-origin:304px 180px;transform:rotate(-45deg)}</style>\n<p id=\"cap\" class=\"small muted\">1 · Intake: air and fuel flow in</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13792,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13824,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13824,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(48px)}#crank{transform-origin:304px 180px;transform:rotate(-45deg)}</style>\n<p id=\"cap\" class=\"small muted\">1 · Intake: air and fuel flow in</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 13839,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13852,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13870,
+      "text" : "Next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13894,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13917,
+      "text" : " both",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13930,
+      "text" : " valves",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13952,
+      "text" : " close",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13961,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13975,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14059,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14059,
+      "text" : " rises",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14060,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14060,
+      "text" : " squeezing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14074,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14102,
+      "text" : " mixture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14111,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 14111,
+      "raw" : "say(\"Next, both valves close and the piston rises, squeezing the mixture.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 14133,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14149,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14164,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14169,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14188,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14208,
+      "text" : ".cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14227,
+      "text" : "away",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14247,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14274,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14286,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14306,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 14307,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14330,
+      "text" : "<style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14344,
+      "text" : ">#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14365,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14369,
+      "text" : "iston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14383,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14402,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14425,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14443,
+      "text" : "translate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14464,
+      "text" : "Y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14482,
+      "text" : "(-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14505,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14582,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14583,
+      "text" : ")}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14583,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14586,
+      "text" : "cr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14586,
+      "text" : "ank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14615,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14626,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14644,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14661,
+      "text" : "rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14680,
+      "text" : "(",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14711,
+      "text" : "45",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14716,
+      "text" : "deg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14728,
+      "text" : ")}</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14747,
+      "text" : "style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14778,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 14778,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(-10px)}#crank{transform:rotate(45deg)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14787,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14811,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14826,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14850,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14867,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14900,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14901,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14905,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14924,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14944,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14967,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14984,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15003,
+      "text" : " Compression",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15027,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15108,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15108,
+      "text" : " mixture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15108,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15109,
+      "text" : " squeezed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15109,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15129,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15155,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 15155,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(-10px)}#crank{transform:rotate(45deg)}</style>\n<p id=\"cap\" class=\"small muted\">2 · Compression: the mixture is squeezed</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15167,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15182,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 15182,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(-10px)}#crank{transform:rotate(45deg)}</style>\n<p id=\"cap\" class=\"small muted\">2 · Compression: the mixture is squeezed</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15210,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15222,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15242,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15265,
+      "text" : " spark",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15291,
+      "text" : " ign",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15291,
+      "text" : "ites",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15309,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15389,
+      "text" : " compressed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15389,
+      "text" : " mixture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15390,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15415,
+      "text" : " expanding",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15416,
+      "text" : " gas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15416,
+      "text" : " drives",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15432,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15458,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15472,
+      "text" : " down",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15501,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15513,
+      "text" : " This",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15530,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15633,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15634,
+      "text" : " power",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15635,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15635,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 15635,
+      "raw" : "say(\"A spark ignites the compressed mixture; expanding gas drives the piston down. This is the power stroke.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15635,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15636,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15655,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15669,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15702,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15747,
+      "text" : ".cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15747,
+      "text" : "away",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15756,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15830,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15831,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15832,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 15832,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15847,
+      "text" : "<style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15848,
+      "text" : ">#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15849,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15877,
+      "text" : "iston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15895,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15895,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15917,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15960,
+      "text" : "translate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15961,
+      "text" : "Y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16005,
+      "text" : "(",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16005,
+      "text" : "48",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16022,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16023,
+      "text" : ")}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16045,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16066,
+      "text" : "cr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16155,
+      "text" : "ank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16156,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16156,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16157,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16168,
+      "text" : "rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16184,
+      "text" : "(",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16184,
+      "text" : "135",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16202,
+      "text" : "deg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16222,
+      "text" : ")}</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16245,
+      "text" : "style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16275,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 16275,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(48px)}#crank{transform:rotate(135deg)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 16292,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16301,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16321,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16341,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16363,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16382,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16384,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16401,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16424,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16437,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16460,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16477,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16498,
+      "text" : " Power",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16516,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16538,
+      "text" : " expanding",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16560,
+      "text" : " gas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16575,
+      "text" : " pushes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16679,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16679,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16681,
+      "text" : " down",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16681,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16682,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16682,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 16682,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(48px)}#crank{transform:rotate(135deg)}</style>\n<p id=\"cap\" class=\"small muted\">3 · Power: expanding gas pushes the piston down</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 16694,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16718,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 16718,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(48px)}#crank{transform:rotate(135deg)}</style>\n<p id=\"cap\" class=\"small muted\">3 · Power: expanding gas pushes the piston down</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 16734,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16759,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16779,
+      "text" : "Finally",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16800,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16800,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16825,
+      "text" : " exhaust",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16836,
+      "text" : " valve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16855,
+      "text" : " opens",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16874,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16894,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16915,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16936,
+      "text" : " rises",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16954,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16979,
+      "text" : " pushing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16998,
+      "text" : " burnt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17000,
+      "text" : " gas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17023,
+      "text" : " out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17084,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 17084,
+      "raw" : "say(\"Finally, the exhaust valve opens and the piston rises, pushing burnt gas out.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 17085,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17085,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17124,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17128,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17204,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17204,
+      "text" : ".cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17205,
+      "text" : "away",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17205,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17212,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17215,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17238,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 17238,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17253,
+      "text" : "<style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17275,
+      "text" : ">#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17328,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17328,
+      "text" : "iston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17332,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17347,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17366,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17387,
+      "text" : "translate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17410,
+      "text" : "Y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17410,
+      "text" : "(-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17425,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17446,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17468,
+      "text" : ")}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17490,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17513,
+      "text" : "cr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17539,
+      "text" : "ank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17540,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17559,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17577,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17601,
+      "text" : "rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17642,
+      "text" : "(",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17652,
+      "text" : "225",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17728,
+      "text" : "deg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17728,
+      "text" : ")}</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17817,
+      "text" : "style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17817,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 17817,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(-10px)}#crank{transform:rotate(225deg)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17819,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17822,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17822,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17823,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17826,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17830,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17981,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18021,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18061,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18061,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18062,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18064,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18064,
+      "text" : " Exhaust",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18064,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18069,
+      "text" : " burnt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18069,
+      "text" : " gas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18069,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18074,
+      "text" : " pushed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18074,
+      "text" : " out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18082,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18084,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18124,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 18124,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(-10px)}#crank{transform:rotate(225deg)}</style>\n<p id=\"cap\" class=\"small muted\">4 · Exhaust: burnt gas is pushed out</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18126,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18144,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 18144,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(-10px)}#crank{transform:rotate(225deg)}</style>\n<p id=\"cap\" class=\"small muted\">4 · Exhaust: burnt gas is pushed out</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 18148,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18170,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18252,
+      "text" : "The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18252,
+      "text" : " crank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18254,
+      "text" : "shaft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18254,
+      "text" : " carries",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18262,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18280,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18299,
+      "text" : " through",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18319,
+      "text" : " all",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18350,
+      "text" : " four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18377,
+      "text" : " strokes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18377,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18387,
+      "text" : " then",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18408,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18440,
+      "text" : " cycle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18441,
+      "text" : " repeats",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18478,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 18478,
+      "raw" : "say(\"The crankshaft carries the piston through all four strokes, then the cycle repeats.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 18490,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18491,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18529,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18548,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18550,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18569,
+      "text" : ".cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18626,
+      "text" : "away",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18626,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18637,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18638,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18654,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 18654,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18675,
+      "text" : "<style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18692,
+      "text" : ">#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18777,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18777,
+      "text" : "iston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18777,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18778,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18795,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18801,
+      "text" : "translate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18817,
+      "text" : "Y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18837,
+      "text" : "(",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18882,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18886,
+      "text" : ")}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18924,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18955,
+      "text" : "cr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18955,
+      "text" : "ank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18956,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18966,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18981,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19002,
+      "text" : "rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19027,
+      "text" : "(",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19046,
+      "text" : "360",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19048,
+      "text" : "deg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19067,
+      "text" : ")}</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19089,
+      "text" : "style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19110,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 19110,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(0)}#crank{transform:rotate(360deg)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19126,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19153,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19167,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19187,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19207,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19301,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19303,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19303,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19304,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19304,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19317,
+      "text" : "Four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19339,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19353,
+      "text" : " strokes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19377,
+      "text" : " turn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19377,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19390,
+      "text" : " crank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19420,
+      "text" : "shaft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19437,
+      "text" : " through",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19455,
+      "text" : " two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19484,
+      "text" : " revol",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19494,
+      "text" : "utions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19518,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19519,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19541,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 19542,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(0)}#crank{transform:rotate(360deg)}</style>\n<p id=\"cap\" class=\"small muted\">Four piston strokes turn the crankshaft through two revolutions.</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19555,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19581,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 19581,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(0)}#crank{transform:rotate(360deg)}</style>\n<p id=\"cap\" class=\"small muted\">Four piston strokes turn the crankshaft through two revolutions.</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 19599,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 19714,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6212,
+  "firstTextMS" : 5774,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11560,
+      "outputTokens" : 64,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 11264,
+      "inputTokens" : 19292,
+      "outputTokens" : 773,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "20",
+  "totalMS" : 19835,
+  "usage" : {
+    "cachedInputTokens" : 21376,
+    "inputTokens" : 30852,
+    "outputTokens" : 837,
+    "reasoningTokens" : 0
+  }
+}

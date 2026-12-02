@@ -1,0 +1,1580 @@
+{
+  "answerText" : "A mini field day works great for 50.\n\nI’ll make it visual.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 11077,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11077,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11492,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11494,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11495,
+      "text" : "A mini field day works great for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11495,
+      "text" : "A mini field day works great for",
+      "type" : "text"
+    },
+    {
+      "ms" : 11496,
+      "text" : "A mini field day works great",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11496,
+      "text" : " 50.\n\n```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11496,
+      "text" : " 50.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 11496,
+      "text" : " for 50.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11496,
+      "text" : "oko\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11496,
+      "text" : "A mini field day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11496,
+      "text" : " is a fun fit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11496,
+      "text" : " for fifty people.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 11497,
+      "raw" : "say(\"A mini field day is a fun fit for fifty people.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 11497,
+      "text" : "canvas(id:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11497,
+      "text" : " \"activities\", title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11497,
+      "text" : ": \"Outdoor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11497,
+      "text" : " activities for 50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11497,
+      "text" : "\", accent:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11497,
+      "text" : " \"green\")\nhtml(on",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 11498,
+      "raw" : "canvas(id: \"activities\", title: \"Outdoor activities for 50\", accent: \"green\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 11498,
+      "text" : ": \"activities",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11498,
+      "text" : "\", id: \"ideas\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11498,
+      "text" : " text: \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11498,
+      "raw" : "html(on: \"activities\", id: \"ideas\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11499,
+      "text" : "card class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11499,
+      "text" : "focus\" icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11499,
+      "text" : "flag\" title=\"Mini",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11499,
+      "text" : " field day\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11499,
+      "text" : "Best all-around",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11500,
+      "text" : "\">Split into 5 teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11500,
+      "text" : " of 10;",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11500,
+      "text" : " rotate through simple games",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11500,
+      "text" : ".</card>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11500,
+      "raw" : "html(on: \"activities\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best all-around\">Split into 5 teams of 10; rotate through simple games.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11501,
+      "text" : "\"\"\")\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11501,
+      "raw" : "html(on: \"activities\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best all-around\">Split into 5 teams of 10; rotate through simple games.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 11501,
+      "text" : "A photo scavenger",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11501,
+      "text" : " hunt gets everyone involved",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11501,
+      "text" : " without needing athletic skills",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11502,
+      "text" : ".\")\nadd(to:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 11502,
+      "raw" : "say(\"A photo scavenger hunt gets everyone involved without needing athletic skills.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 11502,
+      "text" : " \"activities.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11502,
+      "text" : "ideas\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11502,
+      "text" : " \"\"\"\n<card",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11502,
+      "raw" : "add(to: \"activities.ideas\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11502,
+      "text" : " icon=\"camera\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11503,
+      "text" : " title=\"Photo",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11503,
+      "text" : " scavenger hunt\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11503,
+      "text" : "=\"Low-pressure",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11503,
+      "text" : "\">Small teams solve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11504,
+      "text" : " clues and snap photos",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11504,
+      "text" : " around the park",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11504,
+      "text" : ".</card>\n\"\"\")\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11504,
+      "raw" : "add(to: \"activities.ideas\", text: \"\"\"\n<card icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Low-pressure\">Small teams solve clues and snap photos around the park.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11504,
+      "raw" : "add(to: \"activities.ideas\", text: \"\"\"\n<card icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Low-pressure\">Small teams solve clues and snap photos around the park.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 11504,
+      "text" : "Lawn games or a picnic are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11504,
+      "text" : " better if you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11504,
+      "text" : " want a relaxed gathering",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11504,
+      "text" : ".\")\nadd(to:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 11504,
+      "raw" : "say(\"Lawn games or a picnic are better if you want a relaxed gathering.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 11505,
+      "text" : " \"activities.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11883,
+      "text" : "ideas\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11883,
+      "text" : " \"\"\"\n<card",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11883,
+      "raw" : "add(to: \"activities.ideas\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11883,
+      "text" : " icon=\"trophy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11884,
+      "text" : "\" title=\"L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11884,
+      "text" : "awn games tournament",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11884,
+      "text" : "\" tag=\"Cas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11885,
+      "text" : "ual\">Set up",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11885,
+      "text" : " cornhole",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11885,
+      "text" : ", giant Jenga",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11886,
+      "text" : ", or frisbee",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11886,
+      "text" : " stations.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11886,
+      "text" : ">\n<card icon",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11886,
+      "raw" : "add(to: \"activities.ideas\", text: \"\"\"\n<card icon=\"trophy\" title=\"Lawn games tournament\" tag=\"Casual\">Set up cornhole, giant Jenga, or frisbee stations.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11886,
+      "text" : "=\"utens",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11887,
+      "text" : "ils\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11887,
+      "text" : "Picnic and walk",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11887,
+      "text" : "-and-talk\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13065,
+      "text" : " tag=\"Relaxed\">Eat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13280,
+      "text" : " together, then chat in pairs on a short walk.</card>\n\"\"\")\nsay(\"For fifty, smaller teams or activity stations help everyone take part.\")\nadd(to: \"activities.ideas\", text: \"\"\"\n<small class=\"muted\">Ideas: outdoor team games and large-group formats. ([teambuilding.com](https://teambuilding.com/blog/outdoor-team-building?utm_source=openai))</small>\n\"\"\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13280,
+      "raw" : "add(to: \"activities.ideas\", text: \"\"\"\n<card icon=\"trophy\" title=\"Lawn games tournament\" tag=\"Casual\">Set up cornhole, giant Jenga, or frisbee stations.</card>\n<card icon=\"utensils\" title=\"Picnic and walk-and-talk\" tag=\"Relaxed\">Eat together, then chat in pairs on a short walk.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13280,
+      "raw" : "add(to: \"activities.ideas\", text: \"\"\"\n<card icon=\"trophy\" title=\"Lawn games tournament\" tag=\"Casual\">Set up cornhole, giant Jenga, or frisbee stations.</card>\n<card icon=\"utensils\" title=\"Picnic and walk-and-talk\" tag=\"Relaxed\">Eat together, then chat in pairs on a short walk.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 13280,
+      "raw" : "say(\"For fifty, smaller teams or activity stations help everyone take part.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 13280,
+      "raw" : "add(to: \"activities.ideas\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 13280,
+      "raw" : "add(to: \"activities.ideas\", text: \"\"\"\n<small class=\"muted\">Ideas: outdoor team games and large-group formats. ([teambuilding.com](https://teambuilding.com/blog/outdoor-team-building?utm_source=openai))</small>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 13280,
+      "raw" : "add(to: \"activities.ideas\", text: \"\"\"\n<small class=\"muted\">Ideas: outdoor team games and large-group formats. ([teambuilding.com](https://teambuilding.com/blog/outdoor-team-building?utm_source=openai))</small>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13528,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 13674,
+      "text" : "Visualize me.",
+      "turn" : 1,
+      "type" : "followUp"
+    },
+    {
+      "ms" : 16985,
+      "text" : "I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16985,
+      "text" : "I",
+      "type" : "text"
+    },
+    {
+      "ms" : 17003,
+      "text" : "’ll",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17003,
+      "text" : "’ll",
+      "type" : "text"
+    },
+    {
+      "ms" : 17031,
+      "text" : " make",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17031,
+      "text" : " make",
+      "type" : "text"
+    },
+    {
+      "ms" : 17031,
+      "text" : "I’ll",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 17040,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17040,
+      "text" : " it",
+      "type" : "text"
+    },
+    {
+      "ms" : 17040,
+      "text" : " make",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 17055,
+      "text" : " visual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17055,
+      "text" : " visual",
+      "type" : "text"
+    },
+    {
+      "ms" : 17056,
+      "text" : " it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 17075,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17075,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 17076,
+      "text" : " visual.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 17093,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17111,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17140,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17140,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17263,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17263,
+      "text" : "Here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17283,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17291,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17299,
+      "text" : " quick",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17299,
+      "text" : " picture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17308,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17309,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17309,
+      "text" : " group",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17332,
+      "text" : " setup",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17337,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 17337,
+      "raw" : "say(\"Here’s a quick picture of the group setup.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 17337,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17369,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17398,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17421,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17423,
+      "text" : "activities",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17434,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17460,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17470,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17510,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17539,
+      "text" : "visual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17568,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17576,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17578,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17589,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 17589,
+      "raw" : "html(on: \"activities\", id: \"visual\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17608,
+      "text" : "<div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17629,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17646,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17664,
+      "text" : "big",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17786,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17787,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17787,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17787,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17788,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17788,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 17788,
+      "raw" : "html(on: \"activities\", id: \"visual\", text: \"\"\"\n<div class=\"big\">50 people</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17808,
+      "text" : "<div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17831,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17831,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17853,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17867,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17869,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17885,
+      "text" : "Split",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17911,
+      "text" : " into",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17927,
+      "text" : " five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17954,
+      "text" : " teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17967,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17991,
+      "text" : " ten",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18007,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18023,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18045,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 18045,
+      "raw" : "html(on: \"activities\", id: \"visual\", text: \"\"\"\n<div class=\"big\">50 people</div>\n<div class=\"small muted\">Split into five teams of ten</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18064,
+      "text" : "<div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18084,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18107,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18131,
+      "text" : "row",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18185,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 18185,
+      "raw" : "html(on: \"activities\", id: \"visual\", text: \"\"\"\n<div class=\"big\">50 people</div>\n<div class=\"small muted\">Split into five teams of ten</div>\n<div class=\"row\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18185,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18186,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18186,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18312,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18313,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18313,
+      "text" : "box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18313,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18331,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18333,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18333,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18333,
+      "text" : "<br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18333,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18352,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18371,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18399,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18413,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18425,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 18426,
+      "raw" : "html(on: \"activities\", id: \"visual\", text: \"\"\"\n<div class=\"big\">50 people</div>\n<div class=\"small muted\">Split into five teams of ten</div>\n<div class=\"row\">\n  <div class=\"box\">Team 1<br>10 people</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18462,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18492,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18506,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18522,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18554,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18566,
+      "text" : "box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18568,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18568,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18585,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18620,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18628,
+      "text" : "<br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18653,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18668,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18690,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18706,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18730,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18749,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 18750,
+      "raw" : "html(on: \"activities\", id: \"visual\", text: \"\"\"\n<div class=\"big\">50 people</div>\n<div class=\"small muted\">Split into five teams of ten</div>\n<div class=\"row\">\n  <div class=\"box\">Team 1<br>10 people</div>\n  <div class=\"box\">Team 2<br>10 people</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18877,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18878,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18878,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18879,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18879,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18879,
+      "text" : "box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18879,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18887,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18905,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18945,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18949,
+      "text" : "<br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18962,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18994,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19002,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19019,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19035,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19047,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 19048,
+      "raw" : "html(on: \"activities\", id: \"visual\", text: \"\"\"\n<div class=\"big\">50 people</div>\n<div class=\"small muted\">Split into five teams of ten</div>\n<div class=\"row\">\n  <div class=\"box\">Team 1<br>10 people</div>\n  <div class=\"box\">Team 2<br>10 people</div>\n  <div class=\"box\">Team 3<br>10 people</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19067,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19074,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19088,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19102,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19118,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19138,
+      "text" : "box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19155,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19175,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19192,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19218,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19230,
+      "text" : "<br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19248,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19267,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19358,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19360,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19360,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19360,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 19360,
+      "raw" : "html(on: \"activities\", id: \"visual\", text: \"\"\"\n<div class=\"big\">50 people</div>\n<div class=\"small muted\">Split into five teams of ten</div>\n<div class=\"row\">\n  <div class=\"box\">Team 1<br>10 people</div>\n  <div class=\"box\">Team 2<br>10 people</div>\n  <div class=\"box\">Team 3<br>10 people</div>\n  <div class=\"box\">Team 4<br>10 people</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19360,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19395,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19407,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19407,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19426,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19442,
+      "text" : "box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19461,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19489,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19506,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19524,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19545,
+      "text" : "<br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19554,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19564,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19584,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19605,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19624,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19645,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 19645,
+      "raw" : "html(on: \"activities\", id: \"visual\", text: \"\"\"\n<div class=\"big\">50 people</div>\n<div class=\"small muted\">Split into five teams of ten</div>\n<div class=\"row\">\n  <div class=\"box\">Team 1<br>10 people</div>\n  <div class=\"box\">Team 2<br>10 people</div>\n  <div class=\"box\">Team 3<br>10 people</div>\n  <div class=\"box\">Team 4<br>10 people</div>\n  <div class=\"box\">Team 5<br>10 people</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19668,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19687,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19708,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 19708,
+      "raw" : "html(on: \"activities\", id: \"visual\", text: \"\"\"\n<div class=\"big\">50 people</div>\n<div class=\"small muted\">Split into five teams of ten</div>\n<div class=\"row\">\n  <div class=\"box\">Team 1<br>10 people</div>\n  <div class=\"box\">Team 2<br>10 people</div>\n  <div class=\"box\">Team 3<br>10 people</div>\n  <div class=\"box\">Team 4<br>10 people</div>\n  <div class=\"box\">Team 5<br>10 people</div>\n</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19732,
+      "text" : "<div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19746,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19769,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19785,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19801,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19882,
+      "text" : "Rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19882,
+      "text" : " through",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19883,
+      "text" : " game",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19883,
+      "text" : " stations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19903,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19906,
+      "text" : " then",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19949,
+      "text" : " gather",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19960,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19962,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19989,
+      "text" : " picnic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20053,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20053,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20053,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 20054,
+      "raw" : "html(on: \"activities\", id: \"visual\", text: \"\"\"\n<div class=\"big\">50 people</div>\n<div class=\"small muted\">Split into five teams of ten</div>\n<div class=\"row\">\n  <div class=\"box\">Team 1<br>10 people</div>\n  <div class=\"box\">Team 2<br>10 people</div>\n  <div class=\"box\">Team 3<br>10 people</div>\n  <div class=\"box\">Team 4<br>10 people</div>\n  <div class=\"box\">Team 5<br>10 people</div>\n</div>\n<div class=\"small\">Rotate through game stations, then gather for a picnic.</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 20131,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20131,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 20132,
+      "raw" : "html(on: \"activities\", id: \"visual\", text: \"\"\"\n<div class=\"big\">50 people</div>\n<div class=\"small muted\">Split into five teams of ten</div>\n<div class=\"row\">\n  <div class=\"box\">Team 1<br>10 people</div>\n  <div class=\"box\">Team 2<br>10 people</div>\n  <div class=\"box\">Team 3<br>10 people</div>\n  <div class=\"box\">Team 4<br>10 people</div>\n  <div class=\"box\">Team 5<br>10 people</div>\n</div>\n<div class=\"small\">Rotate through game stations, then gather for a picnic.</div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 20132,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 20246,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 11497,
+  "firstTextMS" : 11495,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15984,
+      "outputTokens" : 528,
+      "reasoningTokens" : 190
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4096,
+      "inputTokens" : 12166,
+      "outputTokens" : 178,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "02",
+  "totalMS" : 20300,
+  "usage" : {
+    "cachedInputTokens" : 14208,
+    "inputTokens" : 28150,
+    "outputTokens" : 706,
+    "reasoningTokens" : 190
+  }
+}

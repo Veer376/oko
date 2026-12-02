@@ -1,0 +1,285 @@
+{
+  "answerText" : "Keep the folder.\n\nIt’s generally safe to clear an individual app’s cache in your home Library after quitting that app; it’ll rebuild or redownload what it needs. Leave the Caches folder itself and the system Library alone. ([developer.apple.com](https://developer.apple.com/documentation/foundation/url/cachesdirectory?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3595,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3595,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5080,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8944,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9032,
+      "text" : "Keep the folder",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9032,
+      "text" : "Keep the folder",
+      "type" : "text"
+    },
+    {
+      "ms" : 9032,
+      "text" : "Keep the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9120,
+      "text" : ".\n\nIt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9120,
+      "text" : ".\n\nIt",
+      "type" : "text"
+    },
+    {
+      "ms" : 9121,
+      "text" : " folder.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9202,
+      "text" : "’s generally safe to clear an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9202,
+      "text" : "’s generally safe to clear an",
+      "type" : "text"
+    },
+    {
+      "ms" : 9202,
+      "text" : "It’s generally safe to clear",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9363,
+      "text" : " individual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9363,
+      "text" : " individual",
+      "type" : "text"
+    },
+    {
+      "ms" : 9363,
+      "text" : " an",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9393,
+      "text" : " app’s cache",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9393,
+      "text" : " app’s cache",
+      "type" : "text"
+    },
+    {
+      "ms" : 9393,
+      "text" : " individual app’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9497,
+      "text" : " in your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9497,
+      "text" : " in your",
+      "type" : "text"
+    },
+    {
+      "ms" : 9498,
+      "text" : " cache in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9586,
+      "text" : " home",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9586,
+      "text" : " home",
+      "type" : "text"
+    },
+    {
+      "ms" : 9586,
+      "text" : " your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9704,
+      "text" : " Library after quitting that app; it’ll",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9704,
+      "text" : " Library after quitting that app; it’ll",
+      "type" : "text"
+    },
+    {
+      "ms" : 9705,
+      "text" : " home Library after quitting that app;",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9781,
+      "text" : " rebuild",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9781,
+      "text" : " rebuild",
+      "type" : "text"
+    },
+    {
+      "ms" : 9782,
+      "text" : " it’ll",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9887,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9887,
+      "text" : " or",
+      "type" : "text"
+    },
+    {
+      "ms" : 9887,
+      "text" : " rebuild",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9962,
+      "text" : " redownload",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9962,
+      "text" : " redownload",
+      "type" : "text"
+    },
+    {
+      "ms" : 9963,
+      "text" : " or",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10055,
+      "text" : " what it needs.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10055,
+      "text" : " what it needs.",
+      "type" : "text"
+    },
+    {
+      "ms" : 10056,
+      "text" : " redownload what it",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10123,
+      "text" : " Leave the Caches folder itself and the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10123,
+      "text" : " Leave the Caches folder itself and the",
+      "type" : "text"
+    },
+    {
+      "ms" : 10124,
+      "text" : " needs. Leave the Caches folder itself and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10412,
+      "text" : " system Library alone. ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10412,
+      "text" : " system Library alone. ",
+      "type" : "text"
+    },
+    {
+      "ms" : 10414,
+      "text" : " the system Library alone.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10855,
+      "text" : "([developer.apple.com](https://developer.apple.com/documentation/foundation/url/cachesdirectory?utm_source=openai)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10855,
+      "text" : "([developer.apple.com](https://developer.apple.com/documentation/foundation/url/cachesdirectory?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 10936,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10936,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 11248,
+      "text" : " (developer.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 9032,
+  "format" : "bare",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15700,
+      "outputTokens" : 120,
+      "reasoningTokens" : 39
+    }
+  ],
+  "run" : "2026-12-02-format-bare",
+  "task" : "16",
+  "totalMS" : 11248,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15700,
+    "outputTokens" : 120,
+    "reasoningTokens" : 39
+  }
+}

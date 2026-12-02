@@ -1,0 +1,1572 @@
+{
+  "answerText" : "Four strokes, one power cycle.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2553,
+      "text" : "Four",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2554,
+      "text" : " strokes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2554,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2555,
+      "text" : " one",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2555,
+      "text" : " power",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2974,
+      "text" : " cycle",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2974,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat '/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/skills/canvas/SKILL.md'\",\"description\":\"Read canvas guidance\"}",
+      "ms" : 3976,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 22560,
+      "ms" : 3976,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 3976,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 5930,
+      "text" : "Four",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5950,
+      "text" : " strokes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5968,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5989,
+      "text" : " one",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6012,
+      "text" : " power",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6045,
+      "text" : " cycle",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6060,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6392,
+      "raw" : "say(\"A four-stroke engine turns fuel into repeated pushes on a piston.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6913,
+      "raw" : "canvas(id: \"engine\", title: \"Four-stroke engine\", w: 440, accent: \"orange\", keep: true)",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 17143,
+      "raw" : "<note><b>One cycle:</b> the piston travels down, up, down, up. Only the second downstroke makes power.</note>\n<svg id=\"cutaway\" viewBox=\"0 0 408 260\">\n<g id=\"block\"><path d=\"M93 25H315V207H93Z M111 36H297V174H111Z\" fill=\"var(--fill-2)\" fill-rule=\"evenodd\"/><path d=\"M111 36H297V174H111Z\" fill=\"var(--surface)\" stroke=\"var(--text)\"/>\n<path d=\"M126 36V57M282 36V57\" stroke=\"var(--text)\" stroke-width=\"5\"/><path d=\"M120 36L126 49L132 36M276 36L282 49L288 36\" fill=\"var(--fill-2)\"/>\n<path d=\"M107 174H301\" stroke=\"var(--text)\" stroke-width=\"7\"/>\n<circle cx=\"204\" cy=\"214\" r=\"31\" fill=\"var(--fill-2)\" stroke=\"var(--text)\"/><circle cx=\"204\" cy=\"214\" r=\"5\" fill=\"var(--text)\"/>\n<path d=\"M204 174V214\" stroke=\"var(--text)\" stroke-width=\"6\"/>\n<g id=\"rod\"><path d=\"M198 155L200 210H208L210 155Z\" fill=\"var(--fill-2)\" stroke=\"var(--text)\"/></g>\n<g id=\"piston\"><path d=\"M120 87H288V108H120Z\" fill=\"var(--fill-2)\" stroke=\"var(--text)\" stroke-width=\"2\"/><path d=\"M127 93H281M127 100H281\" stroke=\"var(--secondary)\"/></g>\n<g id=\"gas\"><path d=\"M133 73Q204 44 275 73\" fill=\"none\" stroke=\"var(--blue-3)\" stroke-dasharray=\"4 4\"/></g>\n<g id=\"spark\"><path d=\"M204 54L196 68H203L198 79L212 63H205Z\" fill=\"var(--amber)\"/></g>\n<text x=\"204\" y=\"248\" text-anchor=\"middle\" class=\"small\">crankshaft turns below</text>\n</g>\n</svg>\n<p id=\"cap\" class=\"small muted\">Intake: fresh air and fuel enter as the piston moves down</p>\n<style>#piston{transform:translateY(48px)}#rod{transform:translateY(40px)}#spark{opacity:0}</style>",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 17636,
+      "raw" : "say(\"First, the intake valve opens. The piston moves down and draws in an air-and-fuel mixture.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 18347,
+      "raw" : "<style>#gas path{stroke:var(--blue-3)}#piston{transform:translateY(48px)}#rod{transform:translateY(40px)}#cap{opacity:1}</style>",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 18679,
+      "raw" : "say(\"Next, both valves close and the piston rises, squeezing that mixture.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 19449,
+      "raw" : "<style>#piston{transform:translateY(0)}#rod{transform:translateY(0)}#gas path{stroke:var(--violet-3)}#cap{opacity:0}</style>",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 20159,
+      "raw" : "<p id=\"cap\" class=\"small muted\">Compression: valves closed, mixture squeezed</p>\nsay(\"At the top, a spark ignites it; expanding hot gas drives the piston down.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 21094,
+      "raw" : "<style>#spark{opacity:1}#gas path{stroke:var(--orange-3)}#piston{transform:translateY(48px)}#rod{transform:translateY(40px)}#cap{opacity:0}</style>",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 21820,
+      "raw" : "<p id=\"cap\" class=\"small muted\">Power: burning mixture pushes the piston down</p>\nsay(\"That downstroke turns the crankshaft, which carries the engine through the other strokes.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 23089,
+      "raw" : "<add to=\"#cutaway\"><path d=\"M204 214L227 229\" stroke=\"var(--focus)\" stroke-width=\"5\"/><circle cx=\"227\" cy=\"229\" r=\"5\" fill=\"var(--focus)\"/></add>\nsay(\"Finally, the exhaust valve opens and the piston rises, pushing burned gases out.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 24046,
+      "raw" : "<style>#spark{opacity:0}#piston{transform:translateY(0)}#rod{transform:translateY(0)}#gas path{stroke:var(--red-3)",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 24822,
+      "raw" : "stroke-dasharray:2 3}</style>\n<p id=\"cap\" class=\"small muted\">Exhaust: piston rises and pushes gases out</p>\nsay(\"Then it repeats. The crankshaft gets one power stroke every two turns.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 25355,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 25369,
+      "text" : "But",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25387,
+      "text" : " we",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25407,
+      "text" : " may",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25417,
+      "text" : " improve",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25435,
+      "text" : " potential",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25450,
+      "text" : " SVG",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25468,
+      "text" : " inner",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25490,
+      "text" : " shapes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25504,
+      "text" : " appear",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25526,
+      "text" : " weird",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25544,
+      "text" : ":",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25618,
+      "text" : " path",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25675,
+      "text" : " block",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25676,
+      "text" : " even",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25676,
+      "text" : "odd",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25677,
+      "text" : " then",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25677,
+      "text" : " separate",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25677,
+      "text" : " cylinder",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25687,
+      "text" : " fills",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25707,
+      "text" : " entire",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25754,
+      "text" : " area",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25755,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25764,
+      "text" : " Body",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25783,
+      "text" : " path",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25803,
+      "text" : " first",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25824,
+      "text" : " with",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25837,
+      "text" : " hole",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25840,
+      "text" : " using",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25950,
+      "text" : " even",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25950,
+      "text" : "odd",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25950,
+      "text" : " but",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25950,
+      "text" : " second",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25953,
+      "text" : " cylinder",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25965,
+      "text" : " rectangle",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25969,
+      "text" : " fill",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 25996,
+      "text" : " surface",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26016,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26030,
+      "text" : " okay",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26047,
+      "text" : " inner",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26066,
+      "text" : " cylinder",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26146,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26146,
+      "text" : " labels",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26147,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26147,
+      "text" : " Need",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26154,
+      "text" : " as",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26182,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26186,
+      "text" : " behavior",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26203,
+      "text" : "!",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26327,
+      "text" : " User",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26327,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26327,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26328,
+      "text" : " direct",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26328,
+      "text" : " question",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26328,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26338,
+      "text" : " but",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26440,
+      "text" : " typing",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26441,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26441,
+      "text" : " rule",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26441,
+      "text" : " says",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26441,
+      "text" : " if",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26441,
+      "text" : " words",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26481,
+      "text" : " are",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26481,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26499,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26539,
+      "text" : " you",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26553,
+      "text" : " or",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26558,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26577,
+      "text" : " want",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26591,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26667,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26667,
+      "text" : " The",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26668,
+      "text" : " words",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26668,
+      "text" : " themselves",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26671,
+      "text" : " are",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26763,
+      "text" : " question",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26763,
+      "text" : " meant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26763,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26763,
+      "text" : " assistant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26782,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26802,
+      "text" : " In",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26820,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26838,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26859,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26859,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26864,
+      "text" : " ambiguity",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26886,
+      "text" : " explicit",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26911,
+      "text" : " says",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26932,
+      "text" : " dict",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26941,
+      "text" : "ation",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26979,
+      "text" : " words",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 26993,
+      "text" : " themselves",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27003,
+      "text" : " message",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27021,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27043,
+      "text" : " reply",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27073,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27073,
+      "text" : " note",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27085,
+      "text" : " or",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27101,
+      "text" : " search",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27191,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27191,
+      "text" : " including",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27191,
+      "text" : " questions",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27191,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27213,
+      "text" : " requests",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27225,
+      "text" : " meant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27247,
+      "text" : " for",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27259,
+      "text" : " someone",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27261,
+      "text" : " else",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27280,
+      "text" : " in",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27309,
+      "text" : " window",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27327,
+      "text" : ":",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27338,
+      "text" : " emit",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27358,
+      "text" : " insert",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27376,
+      "text" : "_here",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27402,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27417,
+      "text" : " Here",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27449,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27470,
+      "text" : " in",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27484,
+      "text" : " Notes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27484,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27495,
+      "text" : " Capt",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27515,
+      "text" : "ured",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27544,
+      "text" : " focused",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27570,
+      "text" : "Field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27573,
+      "text" : " mentioned",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27717,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27717,
+      "text" : " metadata",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27717,
+      "text" : " absent",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27718,
+      "text" : " actually",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27718,
+      "text" : " focused",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27770,
+      "text" : "Field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27770,
+      "text" : " in",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27771,
+      "text" : " captured",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27771,
+      "text" : " window",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27771,
+      "text" : " context",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27776,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27789,
+      "text" : " It",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27822,
+      "text" : " says",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27827,
+      "text" : " cursor",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27844,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27872,
+      "text" : " focused",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27886,
+      "text" : "Field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27904,
+      "text" : " in",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27923,
+      "text" : " captured",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27925,
+      "text" : " window",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27945,
+      "text" : " context",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27967,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 27999,
+      "text" : " its",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28015,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28051,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28052,
+      "text" : " selection",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28070,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28110,
+      "text" : " but",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28110,
+      "text" : " screenshot",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28125,
+      "text" : " note",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28146,
+      "text" : " content",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28146,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28166,
+      "text" : " not",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28239,
+      "text" : " selected",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28239,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28239,
+      "text" : " metadata",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28292,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28292,
+      "text" : " Rule",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28292,
+      "text" : " says",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28310,
+      "text" : " if",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28319,
+      "text" : " question",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28319,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28356,
+      "text" : " meant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28361,
+      "text" : " for",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28376,
+      "text" : " someone",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28390,
+      "text" : " else",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28405,
+      "text" : " in",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28421,
+      "text" : " window",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28443,
+      "text" : "—",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28458,
+      "text" : "this",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28458,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28473,
+      "text" : " question",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28501,
+      "text" : " asked",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28509,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28529,
+      "text" : " assistant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28548,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28573,
+      "text" : " likely",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28588,
+      "text" : " dict",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28607,
+      "text" : "ation",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28629,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28669,
+      "text" : " It",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28681,
+      "text" : " says",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28681,
+      "text" : " words",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28764,
+      "text" : " themselves",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28764,
+      "text" : " are",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28765,
+      "text" : " message",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28769,
+      "text" : "...",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28791,
+      "text" : " including",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28812,
+      "text" : " questions",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28836,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28869,
+      "text" : " requests",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28886,
+      "text" : " meant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28886,
+      "text" : " for",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28898,
+      "text" : " someone",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28927,
+      "text" : " else",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28954,
+      "text" : " in",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 28963,
+      "text" : " window",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29034,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29035,
+      "text" : " Here",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29039,
+      "text" : " \"",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29039,
+      "text" : "How",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29068,
+      "text" : " does",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29083,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29083,
+      "text" : " four",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29105,
+      "text" : "-st",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29140,
+      "text" : "roke",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29140,
+      "text" : " engine",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29159,
+      "text" : " work",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29178,
+      "text" : "?\"",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29197,
+      "text" : " likely",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29207,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29296,
+      "text" : " meant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29296,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29296,
+      "text" : " insert",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29296,
+      "text" : " into",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29302,
+      "text" : " Notes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29322,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29350,
+      "text" : " Must",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29371,
+      "text" : " insert",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29377,
+      "text" : " exact",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29399,
+      "text" : " words",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29433,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29438,
+      "text" : " not",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29438,
+      "text" : " answer",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29456,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 29599,
+      "text" : "Four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29599,
+      "text" : "Four",
+      "type" : "text"
+    },
+    {
+      "ms" : 29622,
+      "text" : " strokes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29622,
+      "text" : " strokes",
+      "type" : "text"
+    },
+    {
+      "ms" : 29622,
+      "text" : "Four",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 29645,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29645,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 29646,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29646,
+      "text" : " one",
+      "type" : "text"
+    },
+    {
+      "ms" : 29646,
+      "text" : " strokes,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 29653,
+      "text" : " power",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29653,
+      "text" : " power",
+      "type" : "text"
+    },
+    {
+      "ms" : 29653,
+      "text" : " one",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 29671,
+      "text" : " cycle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29671,
+      "text" : " cycle",
+      "type" : "text"
+    },
+    {
+      "ms" : 29671,
+      "text" : " power",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 29691,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29691,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 29691,
+      "text" : " cycle.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 29723,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29734,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29812,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29813,
+      "text" : "insert",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29813,
+      "text" : "_here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29815,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29833,
+      "text" : "How",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29851,
+      "text" : " does",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29853,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29870,
+      "text" : " four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29891,
+      "text" : "-st",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29909,
+      "text" : "roke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29931,
+      "text" : " engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29949,
+      "text" : " work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29969,
+      "text" : "?\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 29969,
+      "raw" : "insert_here(\"How does a four-stroke engine work?\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 30175,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 30178,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6392,
+  "firstTextMS" : 29599,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11571,
+      "outputTokens" : 80,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 11264,
+      "inputTokens" : 18980,
+      "outputTokens" : 1342,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "20",
+  "totalMS" : 30350,
+  "usage" : {
+    "cachedInputTokens" : 21376,
+    "inputTokens" : 30551,
+    "outputTokens" : 1422,
+    "reasoningTokens" : 0
+  }
+}

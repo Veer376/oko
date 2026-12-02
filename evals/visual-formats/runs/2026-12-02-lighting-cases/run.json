@@ -1,0 +1,149 @@
+{
+  "runName": "2026-12-02-lighting-cases",
+  "date": "2026-12-02",
+  "spec": "canvas-1",
+  "model": "hand-written",
+  "effort": "",
+  "about": "Five hand-written answers that push sentence lighting to its edges (evals/canvas-v2/lighting-cases). Not model output.",
+  "formats": [
+    "app"
+  ],
+  "skillMode": "with",
+  "repeats": 1,
+  "tasks": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05"
+  ],
+  "taskMeta": {
+    "01": {
+      "id": "01",
+      "title": "A table, one row a sentence",
+      "say": "Compare these three laptops for me.",
+      "tests": [
+        "seven rows of the same shape",
+        "is it clear which row the voice is on?"
+      ],
+      "screen": "desktop",
+      "source": "hand-written for the lighting test",
+      "good_answer": "With \"Light with the voice\" on, is it easier to follow than with it off?"
+    },
+    "02": {
+      "id": "02",
+      "title": "Eight cards, very short sentences",
+      "say": "Which Finder shortcuts should I know?",
+      "tests": [
+        "sentences of three to five words",
+        "does the light flash or keep up?"
+      ],
+      "screen": "desktop",
+      "source": "hand-written for the lighting test",
+      "good_answer": "With \"Light with the voice\" on, is it easier to follow than with it off?"
+    },
+    "03": {
+      "id": "03",
+      "title": "One sentence brings everything",
+      "say": "How has my electricity bill changed?",
+      "tests": [
+        "the first sentence brings two figures, a chart and a note",
+        "the next three bring only marks on the chart"
+      ],
+      "screen": "desktop",
+      "source": "hand-written for the lighting test",
+      "good_answer": "With \"Light with the voice\" on, is it easier to follow than with it off?"
+    },
+    "04": {
+      "id": "04",
+      "title": "A drawing the model lights itself",
+      "say": "Teach me bubble sort.",
+      "tests": [
+        "the model already lights the boxes with its own rules",
+        "a caption replaced every sentence",
+        "does Oko's light fight the model's?"
+      ],
+      "screen": "desktop",
+      "source": "hand-written for the lighting test",
+      "good_answer": "With \"Light with the voice\" on, is it easier to follow than with it off?"
+    },
+    "05": {
+      "id": "05",
+      "title": "A diagram, steps and figures together",
+      "say": "What happens when I tap my card?",
+      "tests": [
+        "a diagram that grows is lit only as a whole, when it first appears",
+        "steps are lit one by one",
+        "two parts arrive in one sentence"
+      ],
+      "screen": "desktop",
+      "source": "hand-written for the lighting test",
+      "good_answer": "With \"Light with the voice\" on, is it easier to follow than with it off?"
+    }
+  },
+  "screens": {
+    "desktop": {
+      "app": "Notes",
+      "window": {
+        "x": 90,
+        "y": 95,
+        "w": 640,
+        "h": 520,
+        "title": "Notes"
+      },
+      "sidebar": [
+        {
+          "title": "Shopping List",
+          "sub": "10:15 AM  Milk, eggs...",
+          "active": true
+        },
+        {
+          "title": "Weekend Errands",
+          "sub": "Yesterday  Pick up...",
+          "active": false
+        }
+      ],
+      "heading": "Shopping List",
+      "subheading": "Updated Today at 10:15 AM",
+      "lines": [
+        "•  Whole milk (1 L)",
+        "•  Free-range eggs (12)",
+        "•  Sourdough bread",
+        "•  Whole-bean coffee",
+        "•  Cherry tomatoes & basil"
+      ]
+    }
+  },
+  "jobs": [
+    {
+      "taskId": "01",
+      "format": "app",
+      "baseFormat": "html",
+      "repeat": 1
+    },
+    {
+      "taskId": "02",
+      "format": "app",
+      "baseFormat": "html",
+      "repeat": 1
+    },
+    {
+      "taskId": "03",
+      "format": "app",
+      "baseFormat": "html",
+      "repeat": 1
+    },
+    {
+      "taskId": "04",
+      "format": "app",
+      "baseFormat": "html",
+      "repeat": 1
+    },
+    {
+      "taskId": "05",
+      "format": "app",
+      "baseFormat": "html",
+      "repeat": 1
+    }
+  ]
+}

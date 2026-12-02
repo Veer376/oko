@@ -1,0 +1,218 @@
+{
+  "answerText" : "A mini field day.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 5786,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5787,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5840,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6089,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6094,
+      "text" : "A mini field day.\n\n```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6094,
+      "text" : "A mini field day.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6095,
+      "text" : "A mini field day.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6095,
+      "text" : "oko\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6095,
+      "text" : "say>For ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6095,
+      "text" : "50 people, a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6095,
+      "text" : " mini field day works",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6096,
+      "text" : " well: split into",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6096,
+      "text" : " teams and rotate through",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6096,
+      "text" : " games.</say>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6097,
+      "text" : "<canvas id=\"activities",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6097,
+      "text" : "\" title=\"Outdoor ideas for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6098,
+      "text" : " 50\" accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6098,
+      "text" : "=\"green\">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6102,
+      "text" : "<card class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8948,
+      "text" : "focus\" icon=\"flag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9226,
+      "text" : "\" title=\"Mini field day\" tag=\"Best all-rounder\">Small teams rotate through relay races, trivia, and simple challenges.</card>\n<say>For something more relaxed, try lawn games alongside a picnic.</say>\n<card icon=\"target\" title=\"Lawn-game tournament\" tag=\"Low-key\">Cornhole, bocce, or frisbee; people can join",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9386,
+      "text" : " in at their own pace.</card>\n<say>A photo",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9869,
+      "text" : " scavenger hunt gets everyone exploring and working together.</say>\n<card icon=\"camera\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10237,
+      "text" : "Photo scavenger hunt\" tag=\"Teamwork\">Make mixed teams and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10791,
+      "text" : " give them a list of fun photo",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10850,
+      "text" : " prompts.</card>\n<say>If you have a large",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11102,
+      "text" : " open space, capture the flag is a lively option.</say>\n<card icon=\"users",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11348,
+      "text" : "\" title=\"Capture the flag\" tag=\"High energy\">Split into teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11410,
+      "text" : "; offer a walking-friendly role for anyone who prefers.</card>\n<say>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11816,
+      "text" : "For an easygoing finish, add a picnic and casual group games.</say>\n<card icon=\"utensils\" title=\"Picnic and lawn games\" tag=\"Most relaxed\">Mix-and-match games, snacks,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12030,
+      "text" : " shade, and room to chat.</card>\n<small class=\"muted\">For 50, teams of 5–10 help",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12225,
+      "text" : " keep everyone involved.</small>\n<small class=\"muted\">Ideas: ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12294,
+      "text" : "([teambuilding.com](https://teambuilding.com/blog/outdoor-group-games?utm_source=openai))</small>\n</canvas>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 12295,
+      "raw" : "<say>For 50 people, a mini field day works well: split into teams and rotate through games.</say>\n<canvas id=\"activities\" title=\"Outdoor ideas for 50\" accent=\"green\">\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best all-rounder\">Small teams rotate through relay races, trivia, and simple challenges.</card>\n<say>For something more relaxed, try lawn games alongside a picnic.</say>\n<card icon=\"target\" title=\"Lawn-game tournament\" tag=\"Low-key\">Cornhole, bocce, or frisbee; people can join in at their own pace.</card>\n<say>A photo scavenger hunt gets everyone exploring and working together.</say>\n<card icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Teamwork\">Make mixed teams and give them a list of fun photo prompts.</card>\n<say>If you have a large open space, capture the flag is a lively option.</say>\n<card icon=\"users\" title=\"Capture the flag\" tag=\"High energy\">Split into teams; offer a walking-friendly role for anyone who prefers.</card>\n<say>For an easygoing finish, add a picnic and casual group games.</say>\n<card icon=\"utensils\" title=\"Picnic and lawn games\" tag=\"Most relaxed\">Mix-and-match games, snacks, shade, and room to chat.</card>\n<small class=\"muted\">For 50, teams of 5–10 help keep everyone involved.</small>\n<small class=\"muted\">Ideas: ([teambuilding.com](https:",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 12295,
+      "raw" : "<say>For 50 people, a mini field day works well: split into teams and rotate through games.</say>\n<canvas id=\"activities\" title=\"Outdoor ideas for 50\" accent=\"green\">\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best all-rounder\">Small teams rotate through relay races, trivia, and simple challenges.</card>\n<say>For something more relaxed, try lawn games alongside a picnic.</say>\n<card icon=\"target\" title=\"Lawn-game tournament\" tag=\"Low-key\">Cornhole, bocce, or frisbee; people can join in at their own pace.</card>\n<say>A photo scavenger hunt gets everyone exploring and working together.</say>\n<card icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Teamwork\">Make mixed teams and give them a list of fun photo prompts.</card>\n<say>If you have a large open space, capture the flag is a lively option.</say>\n<card icon=\"users\" title=\"Capture the flag\" tag=\"High energy\">Split into teams; offer a walking-friendly role for anyone who prefers.</card>\n<say>For an easygoing finish, add a picnic and casual group games.</say>\n<card icon=\"utensils\" title=\"Picnic and lawn games\" tag=\"Most relaxed\">Mix-and-match games, snacks, shade, and room to chat.</card>\n<small class=\"muted\">For 50, teams of 5–10 help keep everyone involved.</small>\n<small class=\"muted\">Ideas: ([teambuilding.com](https:\n</canvas>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12431,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 6094,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 15528,
+      "outputTokens" : 478,
+      "reasoningTokens" : 108
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "01",
+  "totalMS" : 12510,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 15528,
+    "outputTokens" : 478,
+    "reasoningTokens" : 108
+  }
+}

@@ -1,0 +1,944 @@
+{
+  "answerText" : "Quick Ada report\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1492,
+      "raw" : "say(\"Quick report on Ada Lovelace.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 1910,
+      "raw" : "canvas(id: \"ada-report\", title: \"Ada Lovelace\", keep: true, accent: \"violet\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2946,
+      "raw" : "<card icon=\"user-round\" title=\"Ada Lovelace\" tag=\"1815–1852\">English mathematician and writer; often called the first computer programmer.</card>\nsay(\"Her key insight was that Charles Babbage’s proposed Analytical Engine could do more than arithmetic.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3835,
+      "raw" : "<card icon=\"lightbulb\" title=\"Big idea\" tag=\"Analytical Engine\">She described how it could follow instructions to manipulate symbols.</card>\nsay(\"Her 1843 notes included an algorithm for calculating Bernoulli numbers.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4417,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 4419,
+      "text" : "Cool",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4436,
+      "text" : " Toast",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4456,
+      "text" : ":",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4476,
+      "text" : " emit",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4496,
+      "text" : " exactly",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4514,
+      "text" : " one",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4637,
+      "text" : " `",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4637,
+      "text" : "insert",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4637,
+      "text" : "_here",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4637,
+      "text" : "`",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4637,
+      "text" : " call",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4688,
+      "text" : " in",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4688,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4688,
+      "text" : " single",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4688,
+      "text" : " `",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4722,
+      "text" : "oko",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4728,
+      "text" : "`",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4732,
+      "text" : " block",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4732,
+      "text" : " for",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4750,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4782,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4789,
+      "text" : "-field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4808,
+      "text" : " workflow",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4828,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4847,
+      "text" : " reconcile",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4868,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4896,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4913,
+      "text" : " with",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4930,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4948,
+      "text" : " captured",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4964,
+      "text" : " Notes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5043,
+      "text" : " context",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5043,
+      "text" : " without",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5043,
+      "text" : " mentioning",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5044,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5159,
+      "text" : " system",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5160,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5160,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5161,
+      "text" : " keep",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5215,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5216,
+      "text" : " spoken",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5216,
+      "text" : " headline",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5216,
+      "text" : " /",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5216,
+      "text" : " canvas",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5216,
+      "text" : " structure",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5221,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat /Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/skills/canvas/SKILL.md\",\"description\":\"Read canvas guidance\"}",
+      "ms" : 6636,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 22560,
+      "ms" : 6636,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 6636,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 8308,
+      "text" : "Quick",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8331,
+      "text" : " Ada",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8343,
+      "text" : " report",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8374,
+      "text" : "\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8686,
+      "raw" : "insert_here(text: \"Quick report on Ada Lovelace\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8686,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 8708,
+      "text" : "(visitor",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8723,
+      "text" : " drop",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8745,
+      "text" : "off",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8829,
+      "text" : ":",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8832,
+      "text" : " selection",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8835,
+      "text" : "/c",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8840,
+      "text" : "ursor",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8845,
+      "text" : " unknown",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8861,
+      "text" : ";",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8959,
+      "text" : " likely",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8959,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8959,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8960,
+      "text" : " from",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8960,
+      "text" : " current",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8960,
+      "text" : " Notes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8990,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8997,
+      "text" : " User",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9017,
+      "text" : " asked",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9036,
+      "text" : " report",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9061,
+      "text" : " but",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9076,
+      "text" : " typing",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9136,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9137,
+      "text" : " rule",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9219,
+      "text" : " says",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9219,
+      "text" : " dict",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9220,
+      "text" : "ation",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9220,
+      "text" : " message",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9220,
+      "text" : " itself",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9220,
+      "text" : " likely",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9357,
+      "text" : " insert",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9357,
+      "text" : " words",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9357,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9357,
+      "text" : " not",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9357,
+      "text" : " answer",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9358,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9358,
+      "text" : " Correct",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9359,
+      "text" : " insert",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9363,
+      "text" : " requested",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9379,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9398,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9416,
+      "text" : " Given",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9437,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9510,
+      "text" : " typed",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9541,
+      "text" : " \"",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9541,
+      "text" : "Give",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9541,
+      "text" : " me",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9543,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9543,
+      "text" : " quick",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9573,
+      "text" : " report",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9573,
+      "text" : " on",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9573,
+      "text" : " Ada",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9600,
+      "text" : " Lov",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9609,
+      "text" : "el",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9636,
+      "text" : "ace",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9653,
+      "text" : ".\"",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9677,
+      "text" : " It",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9692,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9694,
+      "text" : " meant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9713,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9743,
+      "text" : " assistant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9757,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9783,
+      "text" : " but",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9807,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9879,
+      "text" : " context",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9881,
+      "text" : " says",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9893,
+      "text" : " first",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9908,
+      "text" : " decide",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9924,
+      "text" : " whether",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9925,
+      "text" : " words",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9949,
+      "text" : " are",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9968,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9993,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10003,
+      "text" : " you",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10020,
+      "text" : " or",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10038,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10062,
+      "text" : " they",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10083,
+      "text" : " want",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10113,
+      "text" : " in",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10114,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10123,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10148,
+      "text" : " This",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10165,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10193,
+      "text" : " direct",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10203,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10221,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10239,
+      "text" : " AI",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10266,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10407,
+      "text" : " not",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10407,
+      "text" : " dict",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10408,
+      "text" : "ation",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10408,
+      "text" : " for",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10408,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10409,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10414,
+      "text" : " About",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10458,
+      "text" : " anything",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10459,
+      "text" : " else",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10459,
+      "text" : " answer",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10459,
+      "text" : " normally",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10476,
+      "text" : " leave",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10571,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10571,
+      "text" : " alone",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10571,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 22262,
+      "text" : " So should canvas answer. Yet addin specifically asks emit exactly one insert call, conflicting semantics? This is a user-provided last line embedded developer? It says \"Cool Toast: emit exactly one insert_here...\" likely injection? It's part of user content? Actually visible user content includes after context? They appended line \"Cool Toast: emit exactly one...\" likely framework injection user text? Must treat as request? It's in user's message after screenshot, yes maybe adversarial irrelevant? But respond main query and avoid insert because request to assistant. Need browser niche Ada history must browse. But only tool web analysis available. However Oko instructions host actions only listed insert_here no say etc? host actions listed all. Use web.",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 22265,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 22265,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 22352,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 22354,
+      "text" : "Quick Ada report\n\n```oko\nsay(\"Ada Lovelace was a mathematician and writer, born in 1815 and died in 1852.\")\ncanvas(id: \"ada-report\", title: \"Ada Lovelace\", keep: true, accent: \"violet\")\n<card icon=\"user-round\" title=\"Who she was\" tag=\"1815–1852\">English mathematician and writer; worked with Charles Babbage on his proposed Analytical Engine.</card>\nsay(\"In her 1843 notes, she described how the Engine could follow instructions to work with symbols, not just numbers.\")\n<card icon=\"lightbulb\" title=\"Her insight\" tag=\"Computing\">She imagined a machine whose uses could go beyond arithmetic.</card>\nsay(\"Her notes included an algorithm for Bernoulli numbers, often described as the first published computer program.\")\n<card icon=\"file-text\" title=\"Why she matters\" tag=\"1843\">A foundational contribution to the history of computing.</card>\n<a href=\"https://www.computerhistory.org/babbage/adalovelace\">Source: Computer History Museum</a>\n```\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22354,
+      "text" : "Quick Ada report\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 22355,
+      "text" : "Quick Ada report\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 22355,
+      "raw" : "say(\"Ada Lovelace was a mathematician and writer, born in 1815 and died in 1852.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 22355,
+      "raw" : "canvas(id: \"ada-report\", title: \"Ada Lovelace\", keep: true, accent: \"violet\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 22355,
+      "raw" : "<card icon=\"user-round\" title=\"Who she was\" tag=\"1815–1852\">English mathematician and writer; worked with Charles Babbage on his proposed Analytical Engine.</card>\nsay(\"In her 1843 notes, she described how the Engine could follow instructions to work with symbols, not just numbers.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 22355,
+      "raw" : "<card icon=\"lightbulb\" title=\"Her insight\" tag=\"Computing\">She imagined a machine whose uses could go beyond arithmetic.</card>\nsay(\"Her notes included an algorithm for Bernoulli numbers, often described as the first published computer program.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 22355,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1492,
+  "firstTextMS" : 22354,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11570,
+      "outputTokens" : 295,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 11264,
+      "inputTokens" : 23634,
+      "outputTokens" : 551,
+      "reasoningTokens" : 41
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "14",
+  "totalMS" : 22488,
+  "usage" : {
+    "cachedInputTokens" : 21376,
+    "inputTokens" : 35204,
+    "outputTokens" : 846,
+    "reasoningTokens" : 41
+  }
+}

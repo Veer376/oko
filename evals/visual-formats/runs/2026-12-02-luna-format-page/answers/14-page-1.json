@@ -1,0 +1,407 @@
+{
+  "answerText" : "A visionary mathematician\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2435,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2435,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3191,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6881,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7135,
+      "text" : "A visionary mathematician\n\n```oko\n<say>Ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7135,
+      "text" : "A visionary mathematician\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 7136,
+      "text" : "A visionary mathematician\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7360,
+      "text" : " Lovelace was a nineteenth-century mathematician whose",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7493,
+      "text" : " ideas helped shape computing.</say>\n<canvas id=\"ada\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7619,
+      "text" : "Ada Lovelace · quick report\" accent=\"violet",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7764,
+      "text" : "\" keep=\"true\">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7875,
+      "text" : "<div class=\"row\">\n<stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7986,
+      "text" : " label=\"Lived\" value=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8204,
+      "text" : "1815–1852",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8312,
+      "text" : "\"></stat>\n<stat label=\"Known for\" value=\"Early computing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8441,
+      "text" : "\"></stat>\n</div>\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8513,
+      "text" : "say>In 1843",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8591,
+      "text" : ", she described how Charles",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8667,
+      "text" : " Babbage’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8728,
+      "text" : " proposed Analytical Engine could",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8804,
+      "text" : " follow instructions.</say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8872,
+      "text" : ">\n<card icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8943,
+      "text" : "=\"cpu\" title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9013,
+      "text" : "=\"Her key contribution",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9077,
+      "text" : "\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9192,
+      "text" : "1843\">Published",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9200,
+      "text" : " an algorithm for the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9270,
+      "text" : " Engine to calculate Bern",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9465,
+      "text" : "oulli numbers—",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9562,
+      "text" : "often called the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9638,
+      "text" : " first computer program.</card>\n<say>Her wider insight",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9780,
+      "text" : " was that a machine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9849,
+      "text" : " might manipulate symbols, not just numbers.</say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9924,
+      "text" : ">\n<card icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9998,
+      "text" : "=\"sparkles",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10078,
+      "text" : "\" title=\"Why",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10138,
+      "text" : " she matters\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10242,
+      "text" : "=\"Lasting idea",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10267,
+      "text" : "\">She imagined computers",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10367,
+      "text" : " could work with more",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10451,
+      "text" : " than arithmetic, if given",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10526,
+      "text" : " the right rules.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10608,
+      "text" : ">\n<say>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10765,
+      "text" : "Bottom line:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10767,
+      "text" : " she saw the possibilities of programmable",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10816,
+      "text" : " machines before they",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10889,
+      "text" : " could be built.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10968,
+      "text" : "say>\n<note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11037,
+      "text" : " class=\"small muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11110,
+      "text" : "\">Sources: <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11171,
+      "text" : "a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11289,
+      "text" : "://collection.scien",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11305,
+      "text" : "cemuseumgroup",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11346,
+      "text" : ".org.uk/people/c",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11427,
+      "text" : "p38764\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11510,
+      "text" : "Science Museum Group</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11609,
+      "text" : "a> · <a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11705,
+      "text" : " href=\"https://www",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11813,
+      "text" : ".computerhistory.org/b",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11888,
+      "text" : "abbage/adalovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12005,
+      "text" : "ace?trk=public",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12105,
+      "text" : "_post_comment-text\">Computer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12225,
+      "text" : " History Museum</a>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12336,
+      "text" : " · <a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12346,
+      "text" : "://www.unesco",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12420,
+      "text" : ".org/en/virtual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12485,
+      "text" : "-science-museum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12554,
+      "text" : "/women-science",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12628,
+      "text" : "/ada-l",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12704,
+      "text" : "ovelace?hub",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12780,
+      "text" : "=196669\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12864,
+      "text" : "UNESCO</a></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12905,
+      "text" : "note>\n</canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13019,
+      "text" : ">\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13159,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 7135,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 15647,
+      "outputTokens" : 398,
+      "reasoningTokens" : 46
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "14",
+  "totalMS" : 13289,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 15647,
+    "outputTokens" : 398,
+    "reasoningTokens" : 46
+  }
+}

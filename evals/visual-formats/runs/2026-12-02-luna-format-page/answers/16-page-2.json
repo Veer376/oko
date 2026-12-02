@@ -1,0 +1,285 @@
+{
+  "answerText" : "Usually, but don’t delete the whole folder.\n\nIf you mean `~/Library/Caches`, its contents are generally temporary app data that apps can rebuild, though clearing them may sign you out or make apps reload data. Quit apps first, then remove only specific app cache folders if you need space; leave `/System/Library` alone. ([developer.apple.com](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2564,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2564,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3737,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9001,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9111,
+      "text" : "Usually, but don’t delete the whole folder.\n\nIf",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9111,
+      "text" : "Usually, but don’t delete the whole folder.\n\nIf",
+      "type" : "text"
+    },
+    {
+      "ms" : 9111,
+      "text" : "Usually, but don’t delete the whole folder.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9195,
+      "text" : " you mean `~/Library/Caches`, its contents are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9195,
+      "text" : " you mean `~/Library/Caches`, its contents are",
+      "type" : "text"
+    },
+    {
+      "ms" : 9196,
+      "text" : "If you mean the Caches folder. See the full path in the conversation, its contents",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9258,
+      "text" : " generally temporary app data that",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9258,
+      "text" : " generally temporary app data that",
+      "type" : "text"
+    },
+    {
+      "ms" : 9260,
+      "text" : " are generally temporary app data",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9344,
+      "text" : " apps can rebuild",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9344,
+      "text" : " apps can rebuild",
+      "type" : "text"
+    },
+    {
+      "ms" : 9347,
+      "text" : " that apps can",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9504,
+      "text" : ", though",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9504,
+      "text" : ", though",
+      "type" : "text"
+    },
+    {
+      "ms" : 9506,
+      "text" : " rebuild,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9528,
+      "text" : " clearing them may sign you out or make apps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9529,
+      "text" : " clearing them may sign you out or make apps",
+      "type" : "text"
+    },
+    {
+      "ms" : 9531,
+      "text" : " though clearing them may sign you out or make",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9594,
+      "text" : " reload data. Quit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9594,
+      "text" : " reload data. Quit",
+      "type" : "text"
+    },
+    {
+      "ms" : 9597,
+      "text" : " apps reload data.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9654,
+      "text" : " apps first, then",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9654,
+      "text" : " apps first, then",
+      "type" : "text"
+    },
+    {
+      "ms" : 9657,
+      "text" : " Quit apps first,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9732,
+      "text" : " remove only specific app",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9733,
+      "text" : " remove only specific app",
+      "type" : "text"
+    },
+    {
+      "ms" : 9736,
+      "text" : " then remove only specific",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9815,
+      "text" : " cache folders if you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9815,
+      "text" : " cache folders if you",
+      "type" : "text"
+    },
+    {
+      "ms" : 9819,
+      "text" : " app cache folders if",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9877,
+      "text" : " need space; leave",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9878,
+      "text" : " need space; leave",
+      "type" : "text"
+    },
+    {
+      "ms" : 9880,
+      "text" : " you need space;",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9950,
+      "text" : " `/System/Library",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9951,
+      "text" : " `/System/Library",
+      "type" : "text"
+    },
+    {
+      "ms" : 9954,
+      "text" : " leave",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10038,
+      "text" : "` alone.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10038,
+      "text" : "` alone.",
+      "type" : "text"
+    },
+    {
+      "ms" : 10042,
+      "text" : " the Library folder",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10107,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10108,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 10112,
+      "text" : " alone.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10362,
+      "text" : "([developer.apple.com](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html?utm_source=openai)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10362,
+      "text" : "([developer.apple.com](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 10456,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10456,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 10638,
+      "text" : " (developer.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 9111,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 15584,
+      "outputTokens" : 147,
+      "reasoningTokens" : 52
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "16",
+  "totalMS" : 10638,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 15584,
+    "outputTokens" : 147,
+    "reasoningTokens" : 52
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : null,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11567,
+      "outputTokens" : 4,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "07",
+  "totalMS" : 1714,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11567,
+    "outputTokens" : 4,
+    "reasoningTokens" : 0
+  }
+}

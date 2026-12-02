@@ -1,0 +1,285 @@
+{
+  "answerText" : "Usually, but don’t delete the whole folder.\n\n`~/Library/Caches` mostly holds temporary app files; apps can usually rebuild them, though they may reopen more slowly or need to download data again. If you need space, quit the app first and remove only the contents of a specific app’s cache—not the `Caches` folder itself. Avoid changing `/System/Library` or other system folders; macOS manages its own storage. ([support.apple.com](https://support.apple.com/guide/mac-help/find-and-delete-files-on-your-mac-syspf5a64aa6/27/mac/27?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3971,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3972,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4109,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5404,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5494,
+      "text" : "Usually, but don’t delete the whole folder.\n\n`",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5494,
+      "text" : "Usually, but don’t delete the whole folder.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5496,
+      "text" : "Usually, but don’t delete the whole folder.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5604,
+      "text" : "~/Library/Caches` mostly holds temporary app files",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5604,
+      "text" : "`~/Library/Caches` mostly holds temporary app files",
+      "type" : "text"
+    },
+    {
+      "ms" : 5606,
+      "text" : "the Caches folder. See the full path in the conversation mostly holds temporary app",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5841,
+      "text" : "; apps can usually rebuild",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5841,
+      "text" : "; apps can usually rebuild",
+      "type" : "text"
+    },
+    {
+      "ms" : 5843,
+      "text" : " files; apps can usually",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5962,
+      "text" : " them, though they may reopen more slowly or need",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5962,
+      "text" : " them, though they may reopen more slowly or need",
+      "type" : "text"
+    },
+    {
+      "ms" : 5963,
+      "text" : " rebuild them, though they may reopen more slowly or",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6046,
+      "text" : " to download data again. If you need space, quit the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6046,
+      "text" : " to download data again. If you need space, quit the",
+      "type" : "text"
+    },
+    {
+      "ms" : 6049,
+      "text" : " need to download data again. If you need space, quit",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6206,
+      "text" : " app first and remove",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6206,
+      "text" : " app first and remove",
+      "type" : "text"
+    },
+    {
+      "ms" : 6207,
+      "text" : " the app first and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6315,
+      "text" : " only the contents",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6315,
+      "text" : " only the contents",
+      "type" : "text"
+    },
+    {
+      "ms" : 6318,
+      "text" : " remove only the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6376,
+      "text" : " of a specific app’s cache—not the `Caches` folder",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6376,
+      "text" : " of a specific app’s cache—not the `Caches` folder",
+      "type" : "text"
+    },
+    {
+      "ms" : 6379,
+      "text" : " contents of a specific app’s cache—not the Caches",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6463,
+      "text" : " itself. Avoid changing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6463,
+      "text" : " itself. Avoid changing",
+      "type" : "text"
+    },
+    {
+      "ms" : 6465,
+      "text" : " folder itself. Avoid",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6525,
+      "text" : " `/System/Library",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6525,
+      "text" : " `/System/Library",
+      "type" : "text"
+    },
+    {
+      "ms" : 6527,
+      "text" : " changing",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6602,
+      "text" : "` or other system",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6603,
+      "text" : "` or other system",
+      "type" : "text"
+    },
+    {
+      "ms" : 6607,
+      "text" : " the Library folder or other",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6831,
+      "text" : " folders; macOS",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6831,
+      "text" : " folders; macOS",
+      "type" : "text"
+    },
+    {
+      "ms" : 6835,
+      "text" : " system folders;",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6835,
+      "text" : " manages its own storage",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6835,
+      "text" : " manages its own storage",
+      "type" : "text"
+    },
+    {
+      "ms" : 6838,
+      "text" : " macOS manages its own",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6838,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6838,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 6872,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6872,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 6877,
+      "text" : " storage.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8864,
+      "text" : "([support.apple.com](https://support.apple.com/guide/mac-help/find-and-delete-files-on-your-mac-syspf5a64aa6/27/mac/27?utm_source=openai))",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8864,
+      "text" : "([support.apple.com](https://support.apple.com/guide/mac-help/find-and-delete-files-on-your-mac-syspf5a64aa6/27/mac/27?utm_source=openai))",
+      "type" : "text"
+    },
+    {
+      "ms" : 9222,
+      "text" : " (support.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 5494,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 15560,
+      "outputTokens" : 197,
+      "reasoningTokens" : 82
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "16",
+  "totalMS" : 9222,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 15560,
+    "outputTokens" : 197,
+    "reasoningTokens" : 82
+  }
+}

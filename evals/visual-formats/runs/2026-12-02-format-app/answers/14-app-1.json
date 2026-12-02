@@ -1,0 +1,787 @@
+{
+  "answerText" : "A pioneer of programming\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1833,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1834,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3299,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4662,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4663,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4663,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5579,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9470,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9474,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9474,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 10220,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12018,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12019,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12019,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12554,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13053,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 14269,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14269,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 14349,
+      "text" : " pioneer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14349,
+      "text" : " pioneer",
+      "type" : "text"
+    },
+    {
+      "ms" : 14350,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 14437,
+      "text" : " of programming",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14437,
+      "text" : " of programming",
+      "type" : "text"
+    },
+    {
+      "ms" : 14437,
+      "text" : " pioneer of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 14623,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14623,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 14624,
+      "text" : " programming\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 14624,
+      "text" : "```oko\nsay(\"Ada Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14730,
+      "text" : "ace was a British mathematician who",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14823,
+      "text" : " wrote a program for a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14912,
+      "text" : " computer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15007,
+      "text" : " that hadn’t been built",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15150,
+      "text" : ".\")\ncanvas(id: \"ada\", title",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 15150,
+      "raw" : "say(\"Ada Lovelace was a British mathematician who wrote a program for a computer that hadn’t been built.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15211,
+      "text" : ": \"Ada Lovelace\", keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15291,
+      "text" : ": true, accent: \"violet",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15384,
+      "text" : "\")\nhtml(on: \"ada",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 15384,
+      "raw" : "canvas(id: \"ada\", title: \"Ada Lovelace\", keep: true, accent: \"violet\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15476,
+      "text" : "\", id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15579,
+      "text" : "report\", text: \"\"\"\n<div",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 15579,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15674,
+      "text" : " class=\"row\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15729,
+      "text" : "img src=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15803,
+      "text" : "https://upload.wikimedia",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15880,
+      "text" : ".org/wikipedia/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15979,
+      "text" : "commons/a/a4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16046,
+      "text" : "/Ada_Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16199,
+      "text" : "ace_portrait.jpg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16212,
+      "text" : "\" alt=\"Water",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16287,
+      "text" : "color portrait of Ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16360,
+      "text" : " Lovelace\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16461,
+      "text" : " width=\"84\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16543,
+      "text" : " height=\"120\"><div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16615,
+      "text" : "><h2>A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16722,
+      "text" : "da Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16774,
+      "text" : "ace</h2><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16849,
+      "text" : "p>British",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16923,
+      "text" : " mathematician and computing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17007,
+      "text" : " pioneer</p><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17084,
+      "text" : "stat label=\"L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17147,
+      "text" : "ifespan\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17257,
+      "text" : " value=\"1815",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17293,
+      "text" : "–1852\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17368,
+      "text" : "stat></div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17441,
+      "text" : "></div>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 17442,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"\n<div class=\"row\"><img src=\"https://upload.wikimedia.org/wikipedia/commons/a/a4/Ada_Lovelace_portrait.jpg\" alt=\"Watercolor portrait of Ada Lovelace\" width=\"84\" height=\"120\"><div><h2>Ada Lovelace</h2><p>British mathematician and computing pioneer</p><stat label=\"Lifespan\" value=\"1815–1852\"></stat></div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17517,
+      "text" : "\")\nsay(\"Her",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 17517,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"\n<div class=\"row\"><img src=\"https://upload.wikimedia.org/wikipedia/commons/a/a4/Ada_Lovelace_portrait.jpg\" alt=\"Watercolor portrait of Ada Lovelace\" width=\"84\" height=\"120\"><div><h2>Ada Lovelace</h2><p>British mathematician and computing pioneer</p><stat label=\"Lifespan\" value=\"1815–1852\"></stat></div></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 17585,
+      "text" : " 1843",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17664,
+      "text" : " notes showed how Charles",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17770,
+      "text" : " Babbage’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17818,
+      "text" : " Analytical Engine could calculate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17894,
+      "text" : " Bernoulli numbers",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17965,
+      "text" : ".\")\nadd(to",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 17965,
+      "raw" : "say(\"Her 1843 notes showed how Charles Babbage’s Analytical Engine could calculate Bernoulli numbers.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 18047,
+      "text" : ": \"ada.report",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18142,
+      "text" : "\", text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 18142,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18296,
+      "text" : "<card class=\"focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18339,
+      "text" : "\" title=\"An early",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18419,
+      "text" : " computer program\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18492,
+      "text" : "1843\">Her",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18569,
+      "text" : " translation of Luigi",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18641,
+      "text" : " Menabrea’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18818,
+      "text" : " article included seven notes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18824,
+      "text" : " of her own.<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18882,
+      "text" : "br>Note G",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18978,
+      "text" : " gave step-by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19048,
+      "text" : "-step instructions for calculating Bern",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19136,
+      "text" : "oulli numbers.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19241,
+      "text" : "card>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 19241,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card class=\"focus\" title=\"An early computer program\" tag=\"1843\">Her translation of Luigi Menabrea’s article included seven notes of her own.<br>Note G gave step-by-step instructions for calculating Bernoulli numbers.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19366,
+      "text" : "\"\"\")\nsay(\"She also saw that",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 19366,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card class=\"focus\" title=\"An early computer program\" tag=\"1843\">Her translation of Luigi Menabrea’s article included seven notes of her own.<br>Note G gave step-by-step instructions for calculating Bernoulli numbers.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 19550,
+      "text" : " a machine like this could do",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19680,
+      "text" : " more than arithmetic: it might even compose",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19782,
+      "text" : " music.\")\nadd(to: \"ada",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 19782,
+      "raw" : "say(\"She also saw that a machine like this could do more than arithmetic: it might even compose music.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 19868,
+      "text" : ".report\", text: \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 19868,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19926,
+      "text" : "card title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19997,
+      "text" : "Beyond arithmetic\">If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20076,
+      "text" : " musical relationships could be",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20144,
+      "text" : " encoded, the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20224,
+      "text" : " engine could work with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20293,
+      "text" : " them.</card>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 20293,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card title=\"Beyond arithmetic\">If musical relationships could be encoded, the engine could work with them.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 20393,
+      "text" : "<note>The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20441,
+      "text" : " Analytical Engine was never",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20572,
+      "text" : " completed.</note>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 20572,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card title=\"Beyond arithmetic\">If musical relationships could be encoded, the engine could work with them.</card>\n<note>The Analytical Engine was never completed.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 20619,
+      "text" : "<p class=\"small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20684,
+      "text" : " muted\">Sources",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20741,
+      "text" : ": <a href",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20831,
+      "text" : "=\"https://www",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20917,
+      "text" : ".unesco.org/en",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20965,
+      "text" : "/virtual-sc",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21041,
+      "text" : "ience-museum/w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21115,
+      "text" : "omen-science/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21193,
+      "text" : "ada-lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21260,
+      "text" : "ace?hub=",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21350,
+      "text" : "196669\">UN",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21441,
+      "text" : "ESCO</a>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21484,
+      "text" : " · <a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21577,
+      "text" : " href=\"https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21662,
+      "text" : "hsm.ox.ac",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21729,
+      "text" : ".uk/node/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21967,
+      "text" : "2750441",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22034,
+      "text" : "\">History of Science Museum</a> · <a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22115,
+      "text" : " href=\"https://www",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22238,
+      "text" : ".npg.org.uk",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22306,
+      "text" : "/schools-hub/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22376,
+      "text" : "ada-lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22488,
+      "text" : "-by-margaret",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22552,
+      "text" : "-sarah-c",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22611,
+      "text" : "arpenter\">National Portrait",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22685,
+      "text" : " Gallery</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22757,
+      "text" : "></p>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 22758,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card title=\"Beyond arithmetic\">If musical relationships could be encoded, the engine could work with them.</card>\n<note>The Analytical Engine was never completed.</note>\n<p class=\"small muted\">Sources: <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a> · <a href=\"https://hsm.ox.ac.uk/node/2750441\">History of Science Museum</a> · <a href=\"https://www.npg.org.uk/schools-hub/ada-lovelace-by-margaret-sarah-carpenter\">National Portrait Gallery</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 22850,
+      "text" : "\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 22850,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card title=\"Beyond arithmetic\">If musical relationships could be encoded, the engine could work with them.</card>\n<note>The Analytical Engine was never completed.</note>\n<p class=\"small muted\">Sources: <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a> · <a href=\"https://hsm.ox.ac.uk/node/2750441\">History of Science Museum</a> · <a href=\"https://www.npg.org.uk/schools-hub/ada-lovelace-by-margaret-sarah-carpenter\">National Portrait Gallery</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 23150,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 15150,
+  "firstTextMS" : 14269,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 20860,
+      "outputTokens" : 607,
+      "reasoningTokens" : 170
+    }
+  ],
+  "run" : "2026-12-02-format-app",
+  "task" : "14",
+  "totalMS" : 23279,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 20860,
+    "outputTokens" : 607,
+    "reasoningTokens" : 170
+  }
+}

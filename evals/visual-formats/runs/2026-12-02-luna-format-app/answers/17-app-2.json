@@ -1,0 +1,149 @@
+{
+  "answerText" : "What would you like to change?",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : false,
+      "arguments" : "{\"cmd\":\"true\"}",
+      "ms" : 5711,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "ms" : 5711,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 8858,
+      "text" : "What",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8858,
+      "text" : "What",
+      "type" : "text"
+    },
+    {
+      "ms" : 8871,
+      "text" : " would",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8871,
+      "text" : " would",
+      "type" : "text"
+    },
+    {
+      "ms" : 8872,
+      "text" : "What",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8872,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8872,
+      "text" : " you",
+      "type" : "text"
+    },
+    {
+      "ms" : 8872,
+      "text" : " would",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8872,
+      "text" : " like",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8872,
+      "text" : " like",
+      "type" : "text"
+    },
+    {
+      "ms" : 8872,
+      "text" : " you",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8919,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8919,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 8920,
+      "text" : " like",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8920,
+      "text" : " change",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8920,
+      "text" : " change",
+      "type" : "text"
+    },
+    {
+      "ms" : 8920,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8920,
+      "text" : "?",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8920,
+      "text" : "?",
+      "type" : "text"
+    },
+    {
+      "ms" : 9101,
+      "text" : " change?",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 8858,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11582,
+      "outputTokens" : 85,
+      "reasoningTokens" : 65
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11693,
+      "outputTokens" : 11,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "17",
+  "totalMS" : 9101,
+  "usage" : {
+    "cachedInputTokens" : 20224,
+    "inputTokens" : 23275,
+    "outputTokens" : 96,
+    "reasoningTokens" : 65
+  }
+}

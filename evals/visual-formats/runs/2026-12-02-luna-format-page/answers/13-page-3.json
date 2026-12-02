@@ -1,0 +1,382 @@
+{
+  "answerText" : "Check eligibility first.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1717,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1718,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2415,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7750,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7840,
+      "text" : "Check eligibility first.\n\n```oko\n<say>For",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7840,
+      "text" : "Check eligibility first.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 7841,
+      "text" : "Check eligibility first.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7950,
+      "text" : " a U.S. passport, many eligible",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8009,
+      "text" : " adults can renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8065,
+      "text" : " online—no appointment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8148,
+      "text" : " needed.</say>\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8209,
+      "text" : "canvas id=\"renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8274,
+      "text" : "\" title=\"Renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8354,
+      "text" : "ing a U",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8474,
+      "text" : ".S. passport\" accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8531,
+      "text" : "=\"blue\" keep=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8581,
+      "text" : "true\">\n<card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8649,
+      "text" : " class=\"focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8717,
+      "text" : "\" icon=\"badge",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8802,
+      "text" : "-check\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8851,
+      "text" : "Online renewal\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8999,
+      "text" : "=\"Usually simplest\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9013,
+      "text" : "Age 25+ ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9088,
+      "text" : " passport valid for ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9166,
+      "text" : "10 years · exp",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9232,
+      "text" : "iring within 1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9295,
+      "text" : " year or expired less",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9430,
+      "text" : " than 5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9522,
+      "text" : " years</card>\n<say>You",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9580,
+      "text" : " also need to be in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9647,
+      "text" : " the U.S.,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9717,
+      "text" : " not changing personal details",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9801,
+      "text" : ", and at least",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9865,
+      "text" : " six weeks from travel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9960,
+      "text" : ".</say>\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10080,
+      "text" : "card icon=\"calendar\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10216,
+      "text" : " title=\"Check the timing\">Online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10297,
+      "text" : " renewal can’t be expedited. It takes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10378,
+      "text" : " about 4–",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10465,
+      "text" : "6 weeks.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10585,
+      "text" : ">\n<say>If you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10598,
+      "text" : "’re not eligible online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10665,
+      "text" : ", check the mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10779,
+      "text" : "-renewal rules",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10841,
+      "text" : "; an appointment isn’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10908,
+      "text" : " automatically required.</say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10983,
+      "text" : ">\n<card icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11095,
+      "text" : "=\"mail\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11185,
+      "text" : " title=\"If online renewal won",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11329,
+      "text" : "’t work\">Use the State Department",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11436,
+      "text" : "’s mail-renewal instructions.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11523,
+      "text" : " In-person applications are for people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11629,
+      "text" : " who don’t qualify to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11708,
+      "text" : " renew.</card>\n<say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11780,
+      "text" : ">Use the official",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11852,
+      "text" : " State Department site for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11942,
+      "text" : " eligibility, the application",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12145,
+      "text" : ", and the current fee",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12282,
+      "text" : ". Online renewal asks for your passport details, a digital photo,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12434,
+      "text" : " and payment; you don’t mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12544,
+      "text" : " your old passport or proof of address.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12668,
+      "text" : "say>\n<a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12672,
+      "text" : "https://travel.state",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12734,
+      "text" : ".gov/en/passports",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12804,
+      "text" : "/renew-re",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12884,
+      "text" : "place/online.html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12975,
+      "text" : "\">Official online renewal instructions</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13046,
+      "text" : "a>\n</canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13192,
+      "text" : ">\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13313,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 7840,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 15578,
+      "outputTokens" : 353,
+      "reasoningTokens" : 43
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "13",
+  "totalMS" : 13437,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 15578,
+    "outputTokens" : 353,
+    "reasoningTokens" : 43
+  }
+}

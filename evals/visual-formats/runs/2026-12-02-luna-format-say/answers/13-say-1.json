@@ -1,0 +1,689 @@
+{
+  "answerText" : "Renewal is usually by mail or online.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1784,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1785,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2644,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4908,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4973,
+      "text" : "Renewal is usually by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4973,
+      "text" : "Renewal is usually by",
+      "type" : "text"
+    },
+    {
+      "ms" : 4973,
+      "text" : "Renewal is usually",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5055,
+      "text" : " mail or online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5055,
+      "text" : " mail or online",
+      "type" : "text"
+    },
+    {
+      "ms" : 5056,
+      "text" : " by mail or",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5138,
+      "text" : ".\n\n```oko\nsay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5138,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5139,
+      "text" : " online.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5206,
+      "text" : "(\"For a U",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5297,
+      "text" : ".S. passport,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5360,
+      "text" : " you may be able to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5421,
+      "text" : " renew online or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5488,
+      "text" : " by mail—you usually",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5555,
+      "text" : " don’t book",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5660,
+      "text" : " an appointment.\")\ncanvas",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5660,
+      "raw" : "say(\"For a U.S. passport, you may be able to renew online or by mail—you usually don’t book an appointment.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5702,
+      "text" : "(id: \"passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5763,
+      "text" : "-renewal\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5854,
+      "text" : " title: \"Renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5919,
+      "text" : " a U.S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5966,
+      "text" : ". passport\", accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6048,
+      "text" : ": \"blue\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6124,
+      "text" : " keep: true)\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6124,
+      "raw" : "canvas(id: \"passport-renewal\", title: \"Renew a U.S. passport\", accent: \"blue\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6178,
+      "text" : "html(on: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6247,
+      "text" : "passport-renewal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6314,
+      "text" : "\", id:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6368,
+      "text" : " \"steps\", text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6430,
+      "text" : ": \"\"\"\n<note",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6430,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6507,
+      "text" : " class=\"warning",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6564,
+      "text" : "\">Children under ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6625,
+      "text" : "16 can’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6685,
+      "text" : " renew; apply in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6748,
+      "text" : " person instead.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6837,
+      "text" : "note>\n<steps",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6837,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<note class=\"warning\">Children under 16 can’t renew; apply in person instead.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6883,
+      "text" : ">\n  <",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6883,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<note class=\"warning\">Children under 16 can’t renew; apply in person instead.</note>\n<steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6948,
+      "text" : "step title=\"1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7014,
+      "text" : ". Check eligibility\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7110,
+      "text" : "Your most recent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7165,
+      "text" : " passport generally must be und",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7245,
+      "text" : "amaged, issued",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7287,
+      "text" : " within 15 years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7358,
+      "text" : ", and issued when",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7419,
+      "text" : " you were at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7489,
+      "text" : " least 16.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7567,
+      "text" : "step>\n  <",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7567,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<note class=\"warning\">Children under 16 can’t renew; apply in person instead.</note>\n<steps>\n  <step title=\"1. Check eligibility\">Your most recent passport generally must be undamaged, issued within 15 years, and issued when you were at least 16.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7616,
+      "text" : "step say=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7709,
+      "text" : "If eligible, use",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7758,
+      "text" : " the official State Department",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7853,
+      "text" : " site to renew online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7909,
+      "text" : ", or follow its",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7979,
+      "text" : " mail instructions.\" title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8091,
+      "text" : "=\"2. Choose",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8143,
+      "text" : " online or mail\">Online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8212,
+      "text" : " is for eligible applicants",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8313,
+      "text" : " seeking routine service.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8348,
+      "text" : " Mail renewal uses Form",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9199,
+      "text" : " DS-82.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9420,
+      "text" : "step>\n  <step say=\"For mail renewal, send your current passport, a photo, the signed form, and payment. Add a certified name-change document if needed.\" title=\"3. Submit your application\">Follow",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9420,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<note class=\"warning\">Children under 16 can’t renew; apply in person instead.</note>\n<steps>\n  <step title=\"1. Check eligibility\">Your most recent passport generally must be undamaged, issued within 15 years, and issued when you were at least 16.</step>\n  <step say=\"If eligible, use the official State Department site to renew online, or follow its mail instructions.\" title=\"2. Choose online or mail\">Online is for eligible applicants seeking routine service. Mail renewal uses Form DS-82.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9502,
+      "text" : " the official instructions for the correct fee and mailing address.</step>\n ",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9502,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<note class=\"warning\">Children under 16 can’t renew; apply in person instead.</note>\n<steps>\n  <step title=\"1. Check eligibility\">Your most recent passport generally must be undamaged, issued within 15 years, and issued when you were at least 16.</step>\n  <step say=\"If eligible, use the official State Department site to renew online, or follow its mail instructions.\" title=\"2. Choose online or mail\">Online is for eligible applicants seeking routine service. Mail renewal uses Form DS-82.</step>\n  <step say=\"For mail renewal, send your current passport, a photo, the signed form, and payment. Add a certified name-change document if needed.\" title=\"3. Submit your application\">Follow the official instructions for the correct fee and mailing address.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9591,
+      "text" : " <step say=\"If you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9906,
+      "text" : "’re not eligible",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10012,
+      "text" : " to renew online or by mail, apply in person. If travel is in under three weeks,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10116,
+      "text" : " check passport-agency appointment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10211,
+      "text" : " options.\" title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10330,
+      "text" : "=\"4. If you must apply in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10756,
+      "text" : " person\">Bring the required",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10861,
+      "text" : " documents; check the official checklist before you go.</step>\n  <step say=\"Track the application and allow time for processing",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10862,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<note class=\"warning\">Children under 16 can’t renew; apply in person instead.</note>\n<steps>\n  <step title=\"1. Check eligibility\">Your most recent passport generally must be undamaged, issued within 15 years, and issued when you were at least 16.</step>\n  <step say=\"If eligible, use the official State Department site to renew online, or follow its mail instructions.\" title=\"2. Choose online or mail\">Online is for eligible applicants seeking routine service. Mail renewal uses Form DS-82.</step>\n  <step say=\"For mail renewal, send your current passport, a photo, the signed form, and payment. Add a certified name-change document if needed.\" title=\"3. Submit your application\">Follow the official instructions for the correct fee and mailing address.</step>\n  <step say=\"If you’re not eligible to renew online or by mail, apply in person. If travel is in under three weeks, check passport-agency appointment options.\" title=\"4. If you must apply in person\">Bring the required documents; check the official checklist before you go.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10926,
+      "text" : " and delivery.\" title=\"5.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10989,
+      "text" : " Wait for delivery\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11060,
+      "text" : "Processing time varies",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11233,
+      "text" : "; check the State",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11236,
+      "text" : " Department’s current estimate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11256,
+      "text" : ".</step>\n</",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11256,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<note class=\"warning\">Children under 16 can’t renew; apply in person instead.</note>\n<steps>\n  <step title=\"1. Check eligibility\">Your most recent passport generally must be undamaged, issued within 15 years, and issued when you were at least 16.</step>\n  <step say=\"If eligible, use the official State Department site to renew online, or follow its mail instructions.\" title=\"2. Choose online or mail\">Online is for eligible applicants seeking routine service. Mail renewal uses Form DS-82.</step>\n  <step say=\"For mail renewal, send your current passport, a photo, the signed form, and payment. Add a certified name-change document if needed.\" title=\"3. Submit your application\">Follow the official instructions for the correct fee and mailing address.</step>\n  <step say=\"If you’re not eligible to renew online or by mail, apply in person. If travel is in under three weeks, check passport-agency appointment options.\" title=\"4. If you must apply in person\">Bring the required documents; check the official checklist before you go.</step>\n  <step say=\"Track the application and allow time for processing and delivery.\" title=\"5. Wait for delivery\">Processing time varies; check the State Department’s current estimate.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11324,
+      "text" : "steps>\n<p",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11324,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<note class=\"warning\">Children under 16 can’t renew; apply in person instead.</note>\n<steps>\n  <step title=\"1. Check eligibility\">Your most recent passport generally must be undamaged, issued within 15 years, and issued when you were at least 16.</step>\n  <step say=\"If eligible, use the official State Department site to renew online, or follow its mail instructions.\" title=\"2. Choose online or mail\">Online is for eligible applicants seeking routine service. Mail renewal uses Form DS-82.</step>\n  <step say=\"For mail renewal, send your current passport, a photo, the signed form, and payment. Add a certified name-change document if needed.\" title=\"3. Submit your application\">Follow the official instructions for the correct fee and mailing address.</step>\n  <step say=\"If you’re not eligible to renew online or by mail, apply in person. If travel is in under three weeks, check passport-agency appointment options.\" title=\"4. If you must apply in person\">Bring the required documents; check the official checklist before you go.</step>\n  <step say=\"Track the application and allow time for processing and delivery.\" title=\"5. Wait for delivery\">Processing time varies; check the State Department’s current estimate.</step>\n</steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11391,
+      "text" : " class=\"small muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11476,
+      "text" : "\">Your outline’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11541,
+      "text" : " “book an appointment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11686,
+      "text" : "” and “proof",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11760,
+      "text" : " of address” aren’t universal renewal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11804,
+      "text" : " requirements. Use",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11895,
+      "text" : " the official checklist for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11958,
+      "text" : " your situation.</p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12050,
+      "text" : ">\n<p class=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12051,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<note class=\"warning\">Children under 16 can’t renew; apply in person instead.</note>\n<steps>\n  <step title=\"1. Check eligibility\">Your most recent passport generally must be undamaged, issued within 15 years, and issued when you were at least 16.</step>\n  <step say=\"If eligible, use the official State Department site to renew online, or follow its mail instructions.\" title=\"2. Choose online or mail\">Online is for eligible applicants seeking routine service. Mail renewal uses Form DS-82.</step>\n  <step say=\"For mail renewal, send your current passport, a photo, the signed form, and payment. Add a certified name-change document if needed.\" title=\"3. Submit your application\">Follow the official instructions for the correct fee and mailing address.</step>\n  <step say=\"If you’re not eligible to renew online or by mail, apply in person. If travel is in under three weeks, check passport-agency appointment options.\" title=\"4. If you must apply in person\">Bring the required documents; check the official checklist before you go.</step>\n  <step say=\"Track the application and allow time for processing and delivery.\" title=\"5. Wait for delivery\">Processing time varies; check the State Department’s current estimate.</step>\n</steps>\n<p class=\"small muted\">Your outline’s “book an appointment” and “proof of address” aren’t universal renewal requirements. Use the official checklist for your situation.</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12203,
+      "text" : "small\">Official guidance:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12269,
+      "text" : " <a href=\"https://travel.state",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12330,
+      "text" : ".gov/en/passports/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12394,
+      "text" : "renew-replace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12450,
+      "text" : ".html\">Renew or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12536,
+      "text" : " replace</a>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12584,
+      "text" : " · <a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12655,
+      "text" : " href=\"https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12726,
+      "text" : "travel.state.gov/en",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12800,
+      "text" : "/passports/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12876,
+      "text" : "renew-replace/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12916,
+      "text" : "online.html\">Online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13019,
+      "text" : " renewal</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13105,
+      "text" : "> · <a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13193,
+      "text" : "https://travel.state.gov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13253,
+      "text" : "/en/passports/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13317,
+      "text" : "renew-replace/mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13374,
+      "text" : ".html\">Mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13440,
+      "text" : " renewal</a></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13505,
+      "text" : "p>\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13505,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<note class=\"warning\">Children under 16 can’t renew; apply in person instead.</note>\n<steps>\n  <step title=\"1. Check eligibility\">Your most recent passport generally must be undamaged, issued within 15 years, and issued when you were at least 16.</step>\n  <step say=\"If eligible, use the official State Department site to renew online, or follow its mail instructions.\" title=\"2. Choose online or mail\">Online is for eligible applicants seeking routine service. Mail renewal uses Form DS-82.</step>\n  <step say=\"For mail renewal, send your current passport, a photo, the signed form, and payment. Add a certified name-change document if needed.\" title=\"3. Submit your application\">Follow the official instructions for the correct fee and mailing address.</step>\n  <step say=\"If you’re not eligible to renew online or by mail, apply in person. If travel is in under three weeks, check passport-agency appointment options.\" title=\"4. If you must apply in person\">Bring the required documents; check the official checklist before you go.</step>\n  <step say=\"Track the application and allow time for processing and delivery.\" title=\"5. Wait for delivery\">Processing time varies; check the State Department’s current estimate.</step>\n</steps>\n<p class=\"small muted\">Your outline’s “book an appointment” and “proof of address” aren’t universal renewal requirements. Use the official checklist for your situation.</p>\n<p class=\"small\">Official guidance: <a href=\"https://travel.state.gov/en/passports/renew-replace.html\">Renew or replace</a> · <a href=\"https://travel.state.gov/en/passports/renew-replace/online.html\">Online renewal</a> · <a href=\"https://travel.state.gov/en/passports/renew-replace/mail.html\">Mail renewal</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13505,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<note class=\"warning\">Children under 16 can’t renew; apply in person instead.</note>\n<steps>\n  <step title=\"1. Check eligibility\">Your most recent passport generally must be undamaged, issued within 15 years, and issued when you were at least 16.</step>\n  <step say=\"If eligible, use the official State Department site to renew online, or follow its mail instructions.\" title=\"2. Choose online or mail\">Online is for eligible applicants seeking routine service. Mail renewal uses Form DS-82.</step>\n  <step say=\"For mail renewal, send your current passport, a photo, the signed form, and payment. Add a certified name-change document if needed.\" title=\"3. Submit your application\">Follow the official instructions for the correct fee and mailing address.</step>\n  <step say=\"If you’re not eligible to renew online or by mail, apply in person. If travel is in under three weeks, check passport-agency appointment options.\" title=\"4. If you must apply in person\">Bring the required documents; check the official checklist before you go.</step>\n  <step say=\"Track the application and allow time for processing and delivery.\" title=\"5. Wait for delivery\">Processing time varies; check the State Department’s current estimate.</step>\n</steps>\n<p class=\"small muted\">Your outline’s “book an appointment” and “proof of address” aren’t universal renewal requirements. Use the official checklist for your situation.</p>\n<p class=\"small\">Official guidance: <a href=\"https://travel.state.gov/en/passports/renew-replace.html\">Renew or replace</a> · <a href=\"https://travel.state.gov/en/passports/renew-replace/online.html\">Online renewal</a> · <a href=\"https://travel.state.gov/en/passports/renew-replace/mail.html\">Mail renewal</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 13603,
+      "text" : "```\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13603,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5660,
+  "firstTextMS" : 4973,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 15757,
+      "outputTokens" : 542,
+      "reasoningTokens" : 57
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "13",
+  "totalMS" : 13803,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 15757,
+    "outputTokens" : 542,
+    "reasoningTokens" : 57
+  }
+}

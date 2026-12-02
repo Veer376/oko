@@ -1,0 +1,332 @@
+{
+  "answerText" : "Usually, no appointment.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1717,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1719,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2466,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6522,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6663,
+      "text" : "Usually,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6663,
+      "text" : "Usually,",
+      "type" : "text"
+    },
+    {
+      "ms" : 6801,
+      "text" : " no appointment.\n\n```oko\n<say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6801,
+      "text" : " no appointment.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6802,
+      "text" : "Usually, no appointment.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6939,
+      "text" : ">Assuming it’s a U",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7201,
+      "text" : ".S. passport, check online eligibility first.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7204,
+      "text" : "say>\n<canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7255,
+      "text" : " id=\"passport\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7342,
+      "text" : "Renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7561,
+      "text" : " a U.S. passport\" keep>\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7714,
+      "text" : "card title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7721,
+      "text" : "Renew online\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7821,
+      "text" : " tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7886,
+      "text" : "Start here\" class=\"focus\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7976,
+      "text" : "Fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8326,
+      "text" : " out the form, upload a digital photo",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8327,
+      "text" : ", and pay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8386,
+      "text" : " online.<br>Keep your old passport.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8517,
+      "text" : " A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8759,
+      "text" : " passport book costs $130.</card>\n<say>If you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8764,
+      "text" : " don’t qualify",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8881,
+      "text" : " online,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9008,
+      "text" : " check whether you can renew by mail.</say>\n<card title=\"Renew by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9074,
+      "text" : " mail\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9519,
+      "text" : "Form DS-82\">Mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9522,
+      "text" : " the signed form, old passport, new",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9522,
+      "text" : " photo, and payment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9545,
+      "text" : ".</card>\n<say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9651,
+      "text" : ">If you’re traveling",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9806,
+      "text" : " internationally within",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9820,
+      "text" : " two weeks, check for an urgent appointment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10067,
+      "text" : " instead.</say>\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10332,
+      "text" : "note>Urgent travel: Request an appointment at a passport agency.</note>\n<p class=\"small muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10332,
+      "text" : "\">U.S.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10332,
+      "text" : " State Department: <a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10443,
+      "text" : "https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10513,
+      "text" : "://travel.state.gov/en/passports/renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10620,
+      "text" : "-replace/online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10744,
+      "text" : ".html?os=",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10854,
+      "text" : "vb_\">Online eligibility</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10903,
+      "text" : "a> · <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11039,
+      "text" : "a href=\"https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11119,
+      "text" : "travel.state.gov/content/travel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11185,
+      "text" : "/en/passports/h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11379,
+      "text" : "ave-passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11417,
+      "text" : "/renew.online.html\">Mail instructions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11477,
+      "text" : "</a> ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11558,
+      "text" : " <a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11624,
+      "text" : "https://travel.state",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11718,
+      "text" : ".gov/en/passports",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11902,
+      "text" : "/apply/help/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11972,
+      "text" : "where-to-apply.html\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12115,
+      "text" : "Where to apply</a></p>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12320,
+      "text" : "</canvas>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12504,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 6663,
+  "format" : "page",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15535,
+      "outputTokens" : 327,
+      "reasoningTokens" : 38
+    }
+  ],
+  "run" : "2026-12-02-format-page",
+  "task" : "13",
+  "totalMS" : 12528,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15535,
+    "outputTokens" : 327,
+    "reasoningTokens" : 38
+  }
+}

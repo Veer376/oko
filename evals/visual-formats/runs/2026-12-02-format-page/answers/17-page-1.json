@@ -1,0 +1,342 @@
+{
+  "answerText" : "About $2.30 million.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2179,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2181,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2810,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4204,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7671,
+      "text" : "About",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7671,
+      "text" : "About",
+      "type" : "text"
+    },
+    {
+      "ms" : 7682,
+      "text" : " $2.30 million.\n\n```oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7682,
+      "text" : " $2.30 million.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 7686,
+      "text" : "About $2.30 million.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7686,
+      "text" : "\n<say>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7686,
+      "text" : "That’s ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7686,
+      "text" : "1.2 million you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7689,
+      "text" : " put in and about 1.1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7692,
+      "text" : " million in projected growth.</say>\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7692,
+      "text" : "canvas id=\"investment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7693,
+      "text" : "\" title=\"Investment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7693,
+      "text" : " projection\" keep>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7694,
+      "text" : "<stat label=\"Balance",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7699,
+      "text" : " after 10 years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7699,
+      "text" : "\" value=\"$2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7703,
+      "text" : ",300,387",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7703,
+      "text" : "\"></stat>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7705,
+      "text" : "<div class=\"row",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7705,
+      "text" : "\"><stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7707,
+      "text" : "Contributions\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7720,
+      "text" : " value=\"$1,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7721,
+      "text" : "200,000\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7721,
+      "text" : "stat><stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7721,
+      "text" : " label=\"Projected growth",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7721,
+      "text" : "\" value=\"$1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7724,
+      "text" : ",100,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7725,
+      "text" : "387\"></stat></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7739,
+      "text" : "div>\n<say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7739,
+      "text" : ">Tell me which",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7739,
+      "text" : " numbers you’d like to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7739,
+      "text" : " change, and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7739,
+      "text" : " I’ll recalculate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7740,
+      "text" : ".</say>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7829,
+      "text" : "<card title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7829,
+      "text" : "Current inputs\">$10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7829,
+      "text" : ",000 per",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7830,
+      "text" : " month · 12%",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7830,
+      "text" : " annual rate · ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7830,
+      "text" : "10 years</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7831,
+      "text" : "card>\n<p class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7832,
+      "text" : "=\"small muted\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7903,
+      "text" : "Starts at $0. Deposits at month-end",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7959,
+      "text" : ". Assumes a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8017,
+      "text" : " steady 1%",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8080,
+      "text" : " monthly return,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8149,
+      "text" : " before taxes and fees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8226,
+      "text" : ".</p>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8354,
+      "text" : "<button class=\"focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8378,
+      "text" : "\" ask=\"I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8454,
+      "text" : "’d like to change",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8533,
+      "text" : " the investment amount",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8604,
+      "text" : ", return, or time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8677,
+      "text" : " horizon.\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8763,
+      "text" : "Change the numbers</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8880,
+      "text" : "button>\n</canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8928,
+      "text" : ">\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9064,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 7671,
+  "format" : "page",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11542,
+      "outputTokens" : 278,
+      "reasoningTokens" : 51
+    }
+  ],
+  "run" : "2026-12-02-format-page",
+  "task" : "17",
+  "totalMS" : 9171,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11542,
+    "outputTokens" : 278,
+    "reasoningTokens" : 51
+  }
+}

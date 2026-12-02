@@ -1,0 +1,165 @@
+{
+  "answerText" : "They’re educational explainer videos about computer science.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1741,
+      "text" : "They",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1741,
+      "text" : "They",
+      "type" : "text"
+    },
+    {
+      "ms" : 1741,
+      "text" : "’re",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1741,
+      "text" : "’re",
+      "type" : "text"
+    },
+    {
+      "ms" : 1741,
+      "text" : " educational",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1741,
+      "text" : " educational",
+      "type" : "text"
+    },
+    {
+      "ms" : 1742,
+      "text" : "They’re",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1742,
+      "text" : " expl",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1742,
+      "text" : " expl",
+      "type" : "text"
+    },
+    {
+      "ms" : 1743,
+      "text" : " educational",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1743,
+      "text" : "ainer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1743,
+      "text" : "ainer",
+      "type" : "text"
+    },
+    {
+      "ms" : 1766,
+      "text" : " videos",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1766,
+      "text" : " videos",
+      "type" : "text"
+    },
+    {
+      "ms" : 1767,
+      "text" : " explainer",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1779,
+      "text" : " about",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1779,
+      "text" : " about",
+      "type" : "text"
+    },
+    {
+      "ms" : 1780,
+      "text" : " videos",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1807,
+      "text" : " computer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1807,
+      "text" : " computer",
+      "type" : "text"
+    },
+    {
+      "ms" : 1808,
+      "text" : " about",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1808,
+      "text" : " science",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1808,
+      "text" : " science",
+      "type" : "text"
+    },
+    {
+      "ms" : 1809,
+      "text" : " computer",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1844,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1844,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2007,
+      "text" : " science.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1741,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11557,
+      "outputTokens" : 14,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "10",
+  "totalMS" : 2007,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11557,
+    "outputTokens" : 14,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,549 @@
+{
+  "answerText" : "Ada Lovelace: quick report\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1681,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1681,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2748,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6512,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6585,
+      "text" : "Ada Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6585,
+      "text" : "Ada Lovelace",
+      "type" : "text"
+    },
+    {
+      "ms" : 6586,
+      "text" : "Ada",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6642,
+      "text" : ": quick report\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6642,
+      "text" : ": quick report\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6643,
+      "text" : " Lovelace: quick report\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6710,
+      "text" : "```oko\nsay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6785,
+      "text" : "(\"Ada Lov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6848,
+      "text" : "elace was a ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6935,
+      "text" : "19",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7097,
+      "text" : "th-century mathematician who",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7228,
+      "text" : " saw that computers could do more than arithmetic.\")\ncanvas",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 7228,
+      "raw" : "say(\"Ada Lovelace was a 19th-century mathematician who saw that computers could do more than arithmetic.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7290,
+      "text" : "(id: \"ada-report\", title:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7370,
+      "text" : " \"Ada Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7446,
+      "text" : "ace\", accent:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7503,
+      "text" : " \"violet\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7567,
+      "text" : " keep: true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7651,
+      "text" : ")\nhtml(on:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7651,
+      "raw" : "canvas(id: \"ada-report\", title: \"Ada Lovelace\", accent: \"violet\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7714,
+      "text" : " \"ada-report\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7784,
+      "text" : " id: \"overview",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7857,
+      "text" : "\", text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7857,
+      "raw" : "html(on: \"ada-report\", id: \"overview\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7910,
+      "text" : "<stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7983,
+      "text" : "Lived\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8071,
+      "text" : " value=\"1815",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8129,
+      "text" : "–1852\"></stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8192,
+      "text" : ">\n<card",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8192,
+      "raw" : "html(on: \"ada-report\", id: \"overview\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8316,
+      "text" : " say=\"In ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8389,
+      "text" : "1843, she published notes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8454,
+      "text" : " on Charles Babb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8517,
+      "text" : "age’s proposed Analytical",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8581,
+      "text" : " Engine.\" id=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8671,
+      "text" : "work\" icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8739,
+      "text" : "=\"cpu\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8802,
+      "text" : "Her work\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8892,
+      "text" : "=\"1843\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9011,
+      "text" : "Included an algorithm for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9077,
+      "text" : " calculating Bernoulli numbers.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9200,
+      "text" : ">\n<card say=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9200,
+      "raw" : "html(on: \"ada-report\", id: \"overview\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>\n<card say=\"In 1843, she published notes on Charles Babbage’s proposed Analytical Engine.\" id=\"work\" icon=\"cpu\" title=\"Her work\" tag=\"1843\">Included an algorithm for calculating Bernoulli numbers.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9298,
+      "text" : "Her broader insight was that a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9400,
+      "text" : " machine might manipulate symbols,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9467,
+      "text" : " not just numbers.\" id=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9531,
+      "text" : "vision\" icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9597,
+      "text" : "lightbulb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9673,
+      "text" : "\" title=\"Her",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9833,
+      "text" : " vision\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9905,
+      "text" : "Beyond calculation\">A striking early idea about general",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9978,
+      "text" : "-purpose computing.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10049,
+      "text" : ">\n<card",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10049,
+      "raw" : "html(on: \"ada-report\", id: \"overview\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>\n<card say=\"In 1843, she published notes on Charles Babbage’s proposed Analytical Engine.\" id=\"work\" icon=\"cpu\" title=\"Her work\" tag=\"1843\">Included an algorithm for calculating Bernoulli numbers.</card>\n<card say=\"Her broader insight was that a machine might manipulate symbols, not just numbers.\" id=\"vision\" icon=\"lightbulb\" title=\"Her vision\" tag=\"Beyond calculation\">A striking early idea about general-purpose computing.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10139,
+      "text" : " say=\"She’s widely",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10202,
+      "text" : " known as the first computer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10267,
+      "text" : " programmer, though",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10326,
+      "text" : " historians sometimes qualify that",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10405,
+      "text" : " label.\" id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10467,
+      "text" : "=\"legacy\" icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10547,
+      "text" : "star\" title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10663,
+      "text" : "=\"Her legacy\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10850,
+      "text" : " tag=\"Often called\">Her notes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11025,
+      "text" : " helped make the Analytical",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11103,
+      "text" : " Engine’s possibilities visible.</card>\n<p class=\"small muted\">Sources:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11103,
+      "raw" : "html(on: \"ada-report\", id: \"overview\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>\n<card say=\"In 1843, she published notes on Charles Babbage’s proposed Analytical Engine.\" id=\"work\" icon=\"cpu\" title=\"Her work\" tag=\"1843\">Included an algorithm for calculating Bernoulli numbers.</card>\n<card say=\"Her broader insight was that a machine might manipulate symbols, not just numbers.\" id=\"vision\" icon=\"lightbulb\" title=\"Her vision\" tag=\"Beyond calculation\">A striking early idea about general-purpose computing.</card>\n<card say=\"She’s widely known as the first computer programmer, though historians sometimes qualify that label.\" id=\"legacy\" icon=\"star\" title=\"Her legacy\" tag=\"Often called\">Her notes helped make the Analytical Engine’s possibilities visible.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11154,
+      "text" : " <a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11223,
+      "text" : "://collection.sc",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11293,
+      "text" : "iencemuseumgroup",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11357,
+      "text" : ".org.uk/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11407,
+      "text" : "people/cp387",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11475,
+      "text" : "64\">Science",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11535,
+      "text" : " Museum Group</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11635,
+      "text" : "> · <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11673,
+      "text" : "a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11794,
+      "text" : "://www.unesco",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11862,
+      "text" : ".org/en/virtual-science-m",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11920,
+      "text" : "useum/women",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11985,
+      "text" : "-science/ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12049,
+      "text" : "-lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12117,
+      "text" : "?hub=196",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12176,
+      "text" : "669\">UNESCO",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12240,
+      "text" : "</a>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12330,
+      "text" : " · <a href",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12391,
+      "text" : "=\"https://www",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12453,
+      "text" : ".computerhistory.org",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12519,
+      "text" : "/babbage/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12587,
+      "text" : "adalovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12681,
+      "text" : "/\">Computer History Museum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12764,
+      "text" : "</a></p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12847,
+      "text" : ">\n\"\"\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12848,
+      "raw" : "html(on: \"ada-report\", id: \"overview\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>\n<card say=\"In 1843, she published notes on Charles Babbage’s proposed Analytical Engine.\" id=\"work\" icon=\"cpu\" title=\"Her work\" tag=\"1843\">Included an algorithm for calculating Bernoulli numbers.</card>\n<card say=\"Her broader insight was that a machine might manipulate symbols, not just numbers.\" id=\"vision\" icon=\"lightbulb\" title=\"Her vision\" tag=\"Beyond calculation\">A striking early idea about general-purpose computing.</card>\n<card say=\"She’s widely known as the first computer programmer, though historians sometimes qualify that label.\" id=\"legacy\" icon=\"star\" title=\"Her legacy\" tag=\"Often called\">Her notes helped make the Analytical Engine’s possibilities visible.</card>\n<p class=\"small muted\">Sources: <a href=\"https://collection.sciencemuseumgroup.org.uk/people/cp38764\">Science Museum Group</a> · <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a> · <a href=\"https://www.computerhistory.org/babbage/adalovelace/\">Computer History Museum</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12848,
+      "raw" : "html(on: \"ada-report\", id: \"overview\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>\n<card say=\"In 1843, she published notes on Charles Babbage’s proposed Analytical Engine.\" id=\"work\" icon=\"cpu\" title=\"Her work\" tag=\"1843\">Included an algorithm for calculating Bernoulli numbers.</card>\n<card say=\"Her broader insight was that a machine might manipulate symbols, not just numbers.\" id=\"vision\" icon=\"lightbulb\" title=\"Her vision\" tag=\"Beyond calculation\">A striking early idea about general-purpose computing.</card>\n<card say=\"She’s widely known as the first computer programmer, though historians sometimes qualify that label.\" id=\"legacy\" icon=\"star\" title=\"Her legacy\" tag=\"Often called\">Her notes helped make the Analytical Engine’s possibilities visible.</card>\n<p class=\"small muted\">Sources: <a href=\"https://collection.sciencemuseumgroup.org.uk/people/cp38764\">Science Museum Group</a> · <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a> · <a href=\"https://www.computerhistory.org/babbage/adalovelace/\">Computer History Museum</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12935,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 7228,
+  "firstTextMS" : 6585,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 15880,
+      "outputTokens" : 403,
+      "reasoningTokens" : 49
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "14",
+  "totalMS" : 12999,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 15880,
+    "outputTokens" : 403,
+    "reasoningTokens" : 49
+  }
+}

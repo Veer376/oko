@@ -1,0 +1,136 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3032,
+      "text" : "A",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 3048,
+      "text" : " mini",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 3124,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 3127,
+      "text" : " day",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 3128,
+      "text" : "\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3544,
+      "raw" : "say(\"For fifty people, a mini field day works well: split into teams and rotate through activities.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3934,
+      "raw" : "canvas(id: \"outdoors50\", title: \"Outdoor activities for 50\", accent: \"green\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4210,
+      "raw" : "html(on: \"outdoors50\", id: \"ideas\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4934,
+      "raw" : "html(on: \"outdoors50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best all-around\">Team relays, tug-of-war, and lawn games · everyone can join</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5819,
+      "raw" : "html(on: \"outdoors50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best all-around\">Team relays, tug-of-war, and lawn games · everyone can join</card>\n<card say=\"A photo scavenger hunt is easy to run and keeps teams moving.\" icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Low setup\">Small teams · clues around the venue · phones or printed lists</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6736,
+      "raw" : "html(on: \"outdoors50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best all-around\">Team relays, tug-of-war, and lawn games · everyone can join</card>\n<card say=\"A photo scavenger hunt is easy to run and keeps teams moving.\" icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Low setup\">Small teams · clues around the venue · phones or printed lists</card>\n<card say=\"For a calmer gathering, pair a picnic with casual lawn games.\" icon=\"utensils\" title=\"Picnic and lawn games\" tag=\"Relaxed\">Come-and-go games · shade and seating · flexible group size</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7711,
+      "raw" : "html(on: \"outdoors50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best all-around\">Team relays, tug-of-war, and lawn games · everyone can join</card>\n<card say=\"A photo scavenger hunt is easy to run and keeps teams moving.\" icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Low setup\">Small teams · clues around the venue · phones or printed lists</card>\n<card say=\"For a calmer gathering, pair a picnic with casual lawn games.\" icon=\"utensils\" title=\"Picnic and lawn games\" tag=\"Relaxed\">Come-and-go games · shade and seating · flexible group size</card>\n<card say=\"If you have a suitable trail, a group hike with staggered pace groups is another option.\" icon=\"map-pin\" title=\"Group hike\" tag=\"Active\">Choose an accessible route · leaders and sweepers · water breaks</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7749,
+      "raw" : "html(on: \"outdoors50\", id: \"ideas\", text: \"\"\"\n<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best all-around\">Team relays, tug-of-war, and lawn games · everyone can join</card>\n<card say=\"A photo scavenger hunt is easy to run and keeps teams moving.\" icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Low setup\">Small teams · clues around the venue · phones or printed lists</card>\n<card say=\"For a calmer gathering, pair a picnic with casual lawn games.\" icon=\"utensils\" title=\"Picnic and lawn games\" tag=\"Relaxed\">Come-and-go games · shade and seating · flexible group size</card>\n<card say=\"If you have a suitable trail, a group hike with staggered pace groups is another option.\" icon=\"map-pin\" title=\"Group hike\" tag=\"Active\">Choose an accessible route · leaders and sweepers · water breaks</card>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7763,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 7798,
+      "text" : "}",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7798,
+      "text" : " \n",
+      "type" : "commentary"
+    }
+  ],
+  "firstStatementMS" : 3544,
+  "firstTextMS" : null,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4096,
+      "inputTokens" : 11723,
+      "outputTokens" : 457,
+      "reasoningTokens" : 181
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "01",
+  "totalMS" : 17961,
+  "usage" : {
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 11723,
+    "outputTokens" : 457,
+    "reasoningTokens" : 181
+  }
+}

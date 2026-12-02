@@ -1,0 +1,294 @@
+{
+  "answerText" : "Usually no appointment.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1925,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1925,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2475,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5817,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5889,
+      "text" : "Usually no",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5889,
+      "text" : "Usually no",
+      "type" : "text"
+    },
+    {
+      "ms" : 5890,
+      "text" : "Usually",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5989,
+      "text" : " appointment.\n\n```oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5989,
+      "text" : " appointment.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5989,
+      "text" : " no appointment.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6065,
+      "text" : "\nsay(\"If it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6156,
+      "text" : "’s a U.S. passport,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6285,
+      "text" : " check whether you can renew online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6335,
+      "text" : " first.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6335,
+      "raw" : "say(\"If it’s a U.S. passport, check whether you can renew online first.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6885,
+      "text" : "canvas(id:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7000,
+      "text" : " \"passport\", title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7098,
+      "text" : "Renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7353,
+      "text" : " a U.S. passport\", keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7353,
+      "text" : ": true)\n<card",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7353,
+      "raw" : "canvas(id: \"passport\", title: \"Renew a U.S. passport\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7409,
+      "text" : " class=\"focus\" title=\"Online\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7474,
+      "text" : " tag=\"Check",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7589,
+      "text" : " first\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7686,
+      "text" : "If eligible, upload a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7752,
+      "text" : " photo",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7858,
+      "text" : ", pay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7940,
+      "text" : " online, and keep your old passport.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8023,
+      "text" : "card>\nsay(\"If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8115,
+      "text" : " online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8234,
+      "text" : " renewal isn’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8296,
+      "text" : " an option, check",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8394,
+      "text" : " whether you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8659,
+      "text" : " qualify",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9298,
+      "text" : " to renew by mail.\")\n<card title=\"By mail\" tag=\"Form DS-82\">Mail the signed",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9299,
+      "raw" : "<card class=\"focus\" title=\"Online\" tag=\"Check first\">If eligible, upload a photo, pay online, and keep your old passport.</card>\nsay(\"If online renewal isn’t an option, check whether you qualify to renew by mail.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9300,
+      "text" : " form, your old passport, a new photo, and payment.</card>\nsay(\"You don’t need an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9338,
+      "text" : " appointment or proof of address for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10118,
+      "text" : " a standard renewal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10120,
+      "text" : ".\")\n<note>If you’re traveling soon, check urgent service before applying.</note>\n<div class=\"small muted\"><a href=\"https://travel.state.gov/en/passports/renew-replace/online.html\">",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10120,
+      "raw" : "<card title=\"By mail\" tag=\"Form DS-82\">Mail the signed form, your old passport, a new photo, and payment.</card>\nsay(\"You don’t need an appointment or proof of address for a standard renewal.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 10170,
+      "text" : "Online eligibility</a> · <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10264,
+      "text" : "a href=\"https://travel.state.gov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10365,
+      "text" : "/content/travel/en/passports/have",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10487,
+      "text" : "-passport/renew.online.html\">Mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10620,
+      "text" : " instructions</a> · <a href=\"https://travel.state.gov/en/pass",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10716,
+      "text" : "ports/apply/help/where-to-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10813,
+      "text" : "apply.html\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10925,
+      "text" : "Urgent travel</a></div>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12957,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6335,
+  "firstTextMS" : 5889,
+  "format" : "bare",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15599,
+      "outputTokens" : 298,
+      "reasoningTokens" : 39
+    }
+  ],
+  "run" : "2026-12-02-format-bare",
+  "task" : "13",
+  "totalMS" : 13020,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15599,
+    "outputTokens" : 298,
+    "reasoningTokens" : 39
+  }
+}

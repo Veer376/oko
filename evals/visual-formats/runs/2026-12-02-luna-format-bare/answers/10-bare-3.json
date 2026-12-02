@@ -1,0 +1,514 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1322,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1322,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1377,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1377,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1377,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1377,
+      "text" : "They",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1378,
+      "text" : "’re",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1434,
+      "text" : " educational",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1434,
+      "text" : " lecture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1434,
+      "text" : " videos",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1435,
+      "text" : "—",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1453,
+      "text" : "this",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1454,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1493,
+      "text" : " explains",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1493,
+      "text" : " how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1517,
+      "text" : " large",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1518,
+      "text" : " language",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1535,
+      "text" : " models",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1560,
+      "text" : " work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1578,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1578,
+      "raw" : "say(\"They’re educational lecture videos—this one explains how large language models work.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 1627,
+      "text" : "ring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1628,
+      "text" : "(x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1629,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1651,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1671,
+      "text" : "334",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1671,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1716,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1716,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1754,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1754,
+      "text" : "572",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1844,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1845,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1845,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1845,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1848,
+      "text" : "285",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1883,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1895,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1895,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1983,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1983,
+      "text" : "44",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1983,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1984,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1997,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2025,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2025,
+      "text" : "Video",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2043,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2065,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2065,
+      "raw" : "ring(x: 334, y: 572, w: 285, h: 44, label: \"Video title\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2092,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2093,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2122,
+      "text" : "It",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2194,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2195,
+      "text" : " paused",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2195,
+      "text" : " on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2195,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2213,
+      "text" : " visual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2236,
+      "text" : " about",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2247,
+      "text" : " next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2275,
+      "text" : "-token",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2275,
+      "text" : " prediction",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2294,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2294,
+      "raw" : "say(\"It’s paused on a visual about next-token prediction.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2370,
+      "text" : "ring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2372,
+      "text" : "(x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2372,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2372,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2405,
+      "text" : "304",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2406,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2410,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2412,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2427,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2450,
+      "text" : "162",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2467,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2479,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2496,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2523,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2537,
+      "text" : "470",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2553,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2577,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2578,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2592,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2613,
+      "text" : "270",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2631,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2654,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2675,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2695,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2719,
+      "text" : "Lecture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2741,
+      "text" : " slide",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2767,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 2767,
+      "raw" : "ring(x: 304, y: 162, w: 470, h: 270, label: \"Lecture slide\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2790,
+      "text" : "``",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2822,
+      "text" : "`\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 2822,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1578,
+  "firstTextMS" : null,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11573,
+      "outputTokens" : 93,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "10",
+  "totalMS" : 3008,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11573,
+    "outputTokens" : 93,
+    "reasoningTokens" : 0
+  }
+}

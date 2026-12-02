@@ -1,0 +1,273 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2072,
+      "text" : "Phone",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2093,
+      "text" : " B",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2110,
+      "text" : " saves",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2128,
+      "text" : " ₹",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2128,
+      "text" : "10",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2148,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2167,
+      "text" : "000",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2194,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2208,
+      "text" : " has",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2227,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2246,
+      "text" : " larger",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2278,
+      "text" : " battery",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2289,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2615,
+      "raw" : "say(\"Phone B saves ten thousand rupees and has the larger battery.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3233,
+      "raw" : "canvas(id: \"phone-compare\", title: \"Phone comparison\", accent: \"teal\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3251,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3285,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"\n<table>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3769,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"\n<table>\n<tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4191,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"\n<table>\n<tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr>\n<tr say=\"Phone A has a 50-megapixel camera; Phone B has 48 megapixels.\">",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4559,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"\n<table>\n<tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr>\n<tr say=\"Phone A has a 50-megapixel camera; Phone B has 48 megapixels.\">\n<td>Camera</td><td>50 MP</td><td>48 MP</td>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4624,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"\n<table>\n<tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr>\n<tr say=\"Phone A has a 50-megapixel camera; Phone B has 48 megapixels.\">\n<td>Camera</td><td>50 MP</td><td>48 MP</td>\n</tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4908,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"\n<table>\n<tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr>\n<tr say=\"Phone A has a 50-megapixel camera; Phone B has 48 megapixels.\">\n<td>Camera</td><td>50 MP</td><td>48 MP</td>\n</tr>\n<tr say=\"Phone B has 300 milliamp-hours more battery capacity.\">",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5380,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"\n<table>\n<tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr>\n<tr say=\"Phone A has a 50-megapixel camera; Phone B has 48 megapixels.\">\n<td>Camera</td><td>50 MP</td><td>48 MP</td>\n</tr>\n<tr say=\"Phone B has 300 milliamp-hours more battery capacity.\">\n<td>Battery</td><td>4,700 mAh</td><td>5,000 mAh</td>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5411,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"\n<table>\n<tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr>\n<tr say=\"Phone A has a 50-megapixel camera; Phone B has 48 megapixels.\">\n<td>Camera</td><td>50 MP</td><td>48 MP</td>\n</tr>\n<tr say=\"Phone B has 300 milliamp-hours more battery capacity.\">\n<td>Battery</td><td>4,700 mAh</td><td>5,000 mAh</td>\n</tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5646,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"\n<table>\n<tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr>\n<tr say=\"Phone A has a 50-megapixel camera; Phone B has 48 megapixels.\">\n<td>Camera</td><td>50 MP</td><td>48 MP</td>\n</tr>\n<tr say=\"Phone B has 300 milliamp-hours more battery capacity.\">\n<td>Battery</td><td>4,700 mAh</td><td>5,000 mAh</td>\n</tr>\n<tr say=\"Phone B costs ten thousand rupees less.\">",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6082,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"\n<table>\n<tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr>\n<tr say=\"Phone A has a 50-megapixel camera; Phone B has 48 megapixels.\">\n<td>Camera</td><td>50 MP</td><td>48 MP</td>\n</tr>\n<tr say=\"Phone B has 300 milliamp-hours more battery capacity.\">\n<td>Battery</td><td>4,700 mAh</td><td>5,000 mAh</td>\n</tr>\n<tr say=\"Phone B costs ten thousand rupees less.\">\n<td>Price</td><td>₹79,900</td><td>₹69,900</td>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6158,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"\n<table>\n<tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr>\n<tr say=\"Phone A has a 50-megapixel camera; Phone B has 48 megapixels.\">\n<td>Camera</td><td>50 MP</td><td>48 MP</td>\n</tr>\n<tr say=\"Phone B has 300 milliamp-hours more battery capacity.\">\n<td>Battery</td><td>4,700 mAh</td><td>5,000 mAh</td>\n</tr>\n<tr say=\"Phone B costs ten thousand rupees less.\">\n<td>Price</td><td>₹79,900</td><td>₹69,900</td>\n</tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6203,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"\n<table>\n<tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr>\n<tr say=\"Phone A has a 50-megapixel camera; Phone B has 48 megapixels.\">\n<td>Camera</td><td>50 MP</td><td>48 MP</td>\n</tr>\n<tr say=\"Phone B has 300 milliamp-hours more battery capacity.\">\n<td>Battery</td><td>4,700 mAh</td><td>5,000 mAh</td>\n</tr>\n<tr say=\"Phone B costs ten thousand rupees less.\">\n<td>Price</td><td>₹79,900</td><td>₹69,900</td>\n</tr>\n</table>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6841,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"\n<table>\n<tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr>\n<tr say=\"Phone A has a 50-megapixel camera; Phone B has 48 megapixels.\">\n<td>Camera</td><td>50 MP</td><td>48 MP</td>\n</tr>\n<tr say=\"Phone B has 300 milliamp-hours more battery capacity.\">\n<td>Battery</td><td>4,700 mAh</td><td>5,000 mAh</td>\n</tr>\n<tr say=\"Phone B costs ten thousand rupees less.\">\n<td>Price</td><td>₹79,900</td><td>₹69,900</td>\n</tr>\n</table>\n<note say=\"Megapixels and battery capacity alone don’t determine real-world camera quality or battery life.\">These specs don’t guarantee better photos or longer runtime.</note>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6876,
+      "raw" : "html(on: \"phone-compare\", id: \"comparison\", text: \"\"\"\n<table>\n<tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr>\n<tr say=\"Phone A has a 50-megapixel camera; Phone B has 48 megapixels.\">\n<td>Camera</td><td>50 MP</td><td>48 MP</td>\n</tr>\n<tr say=\"Phone B has 300 milliamp-hours more battery capacity.\">\n<td>Battery</td><td>4,700 mAh</td><td>5,000 mAh</td>\n</tr>\n<tr say=\"Phone B costs ten thousand rupees less.\">\n<td>Price</td><td>₹79,900</td><td>₹69,900</td>\n</tr>\n</table>\n<note say=\"Megapixels and battery capacity alone don’t determine real-world camera quality or battery life.\">These specs don’t guarantee better photos or longer runtime.</note>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6946,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 6946,
+      "text" : "</",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6984,
+      "text" : "assistant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6986,
+      "text" : ">",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6986,
+      "text" : " ",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7015,
+      "text" : " (",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7017,
+      "text" : "analysis",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7031,
+      "text" : ")",
+      "type" : "commentary"
+    }
+  ],
+  "firstStatementMS" : 2615,
+  "firstTextMS" : null,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11772,
+      "outputTokens" : 288,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "12",
+  "totalMS" : 7338,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 11772,
+    "outputTokens" : 288,
+    "reasoningTokens" : 0
+  }
+}

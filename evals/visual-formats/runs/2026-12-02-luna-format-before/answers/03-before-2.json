@@ -1,0 +1,335 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1667,
+      "text" : "Id",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1667,
+      "text" : "empot",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1668,
+      "text" : "ency",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1668,
+      "text" : " prevents",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1668,
+      "text" : " duplicate",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1693,
+      "text" : " writes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1693,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat '/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-before/skills/canvas/SKILL.md'\",\"description\":\"Read canvas guidance\"}",
+      "ms" : 3106,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 23473,
+      "ms" : 3106,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 3106,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 5765,
+      "text" : "It",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5765,
+      "text" : "’s",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5765,
+      "text" : " about",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5765,
+      "text" : " making",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5766,
+      "text" : " retries",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5766,
+      "text" : " safe",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5825,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6079,
+      "raw" : "say(\"The page explains how to keep APIs reliable when networks fail and clients retry.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6381,
+      "raw" : "canvas(id: \"api\", title: \"Reliable APIs\", accent: \"blue\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6710,
+      "raw" : "html(on: \"api\", id: \"core\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7096,
+      "raw" : "html(on: \"api\", id: \"core\", text: \"\"\"\n<note id=\"rule\">A write endpoint should be idempotent: repeating the same request has the same effect.</note>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7138,
+      "raw" : "html(on: \"api\", id: \"core\", text: \"\"\"\n<note id=\"rule\">A write endpoint should be idempotent: repeating the same request has the same effect.</note>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7654,
+      "raw" : "say(\"The key is an idempotency key: save it with the original response, so a retry returns the same result instead of creating a duplicate.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7863,
+      "raw" : "add(to: \"api.core\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8510,
+      "raw" : "add(to: \"api.core\", text: \"\"\"\n<card id=\"key\" class=\"focus\" title=\"1 · Prevent duplicates\" tag=\"At least 24 hours\">Store each request key with its response payload.</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8554,
+      "raw" : "add(to: \"api.core\", text: \"\"\"\n<card id=\"key\" class=\"focus\" title=\"1 · Prevent duplicates\" tag=\"At least 24 hours\">Store each request key with its response payload.</card>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 8920,
+      "raw" : "say(\"For temporary failures, retry with exponential backoff and jitter, rather than hammering the service.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9094,
+      "raw" : "add(to: \"api.core\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9688,
+      "raw" : "add(to: \"api.core\", text: \"\"\"\n<card id=\"retry\" title=\"2 · Retry gently\" tag=\"5xx and timeouts\">Increase the wait each time; add randomness.</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9930,
+      "raw" : "add(to: \"api.core\", text: \"\"\"\n<card id=\"retry\" title=\"2 · Retry gently\" tag=\"5xx and timeouts\">Increase the wait each time; add randomness.</card>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 10124,
+      "raw" : "say(\"Write each state change in one atomic database transaction, so partial updates don’t leave inconsistent data.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 10298,
+      "raw" : "add(to: \"api.core\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 10904,
+      "raw" : "add(to: \"api.core\", text: \"\"\"\n<card id=\"atomic\" title=\"3 · Keep state consistent\" tag=\"One transaction\">Record related changes together, or not at all.</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 10906,
+      "raw" : "add(to: \"api.core\", text: \"\"\"\n<card id=\"atomic\" title=\"3 · Keep state consistent\" tag=\"One transaction\">Record related changes together, or not at all.</card>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 11429,
+      "raw" : "say(\"Finally, verify event signatures and handle events that arrive out of order, so forged or late messages don’t corrupt state.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 11527,
+      "raw" : "add(to: \"api.core\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 12182,
+      "raw" : "add(to: \"api.core\", text: \"\"\"\n<card id=\"events\" title=\"4 · Trust and order events\" tag=\"Verify + reconcile\">Check signatures; make handlers safe for out-of-order delivery.</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 12191,
+      "raw" : "add(to: \"api.core\", text: \"\"\"\n<card id=\"events\" title=\"4 · Trust and order events\" tag=\"Verify + reconcile\">Check signatures; make handlers safe for out-of-order delivery.</card>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 12578,
+      "raw" : "say(\"Together, these practices make retries and repeated deliveries much less likely to cause duplicate or incorrect work.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 13091,
+      "raw" : "ring(x: 340, y: 304, w: 520, h: 82, label: \"Core rule\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 13363,
+      "raw" : "arrow(from: \"api.core:key\", to: [440, 350])",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13379,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 13427,
+      "text" : "/",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13427,
+      "text" : "oko",
+      "type" : "commentary"
+    }
+  ],
+  "firstStatementMS" : 6079,
+  "firstTextMS" : null,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4096,
+      "inputTokens" : 11560,
+      "outputTokens" : 79,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 11264,
+      "inputTokens" : 19307,
+      "outputTokens" : 446,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "03",
+  "totalMS" : 13750,
+  "usage" : {
+    "cachedInputTokens" : 15360,
+    "inputTokens" : 30867,
+    "outputTokens" : 525,
+    "reasoningTokens" : 0
+  }
+}

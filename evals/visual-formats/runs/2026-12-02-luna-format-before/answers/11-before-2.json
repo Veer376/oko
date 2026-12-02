@@ -1,0 +1,185 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1696,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1719,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1751,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1755,
+      "text" : "insert",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1778,
+      "text" : "_here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1859,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1859,
+      "text" : "How",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1860,
+      "text" : " much",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1861,
+      "text" : " do",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1861,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1877,
+      "text" : " save",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1912,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1946,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1946,
+      "text" : " year",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1970,
+      "text" : " if",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1978,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1995,
+      "text" : " cancel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2023,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2035,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2035,
+      "text" : "649",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2065,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2079,
+      "text" : "ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2099,
+      "text" : "pee",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2126,
+      "text" : "-a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2145,
+      "text" : "-month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2162,
+      "text" : " subscription",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2202,
+      "text" : "?\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2202,
+      "raw" : "insert_here(\"How much do I save in a year if I cancel a 649-rupee-a-month subscription?\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2282,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 2386,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2202,
+  "firstTextMS" : null,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11570,
+      "outputTokens" : 32,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "11",
+  "totalMS" : 2390,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11570,
+    "outputTokens" : 32,
+    "reasoningTokens" : 0
+  }
+}

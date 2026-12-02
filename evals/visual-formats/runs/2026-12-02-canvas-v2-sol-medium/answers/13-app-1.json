@@ -1,0 +1,314 @@
+{
+  "answerText" : "Usually no appointment.\n\n\nU.S. Department of State: Online renewal. ([travel.state.gov](https://travel.state.gov/en/passports/renew-replace/online.html?os=vb_)) Mail renewal. ([travel.state.gov](https://travel.state.gov/content/travel/en/passports/have-passport/renew.online.html?utm_source=openai)) Urgent appointments. ([travel.state.gov](https://travel.state.gov/en/passports/apply/get-fast/make-appointment.html?pubDate=20260423))",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1709,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1709,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2321,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6388,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6391,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6391,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7485,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9416,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9579,
+      "text" : "Usually",
+      "type" : "text"
+    },
+    {
+      "ms" : 9579,
+      "text" : " no appointment.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 9580,
+      "text" : "Usually no appointment.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 10496,
+      "raw" : "say(\"If it’s a U.S. passport, check online eligibility first. You won’t need an appointment or proof of address for a routine online renewal.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 10962,
+      "raw" : "canvas(id: \"passport\", title: \"Renew a U.S. passport\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11069,
+      "raw" : "card(on: \"passport\", id: \"online\", class: \"focus\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11337,
+      "raw" : "card(on: \"passport\", id: \"online\", class: \"focus\", text: \"\"\"\n**Online · $130 for a passport book**",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11777,
+      "raw" : "card(on: \"passport\", id: \"online\", class: \"focus\", text: \"\"\"\n**Online · $130 for a passport book**\n• Age 25+, in the U.S. or a U.S. territory, no personal information changes",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12573,
+      "raw" : "card(on: \"passport\", id: \"online\", class: \"focus\", text: \"\"\"\n**Online · $130 for a passport book**\n• Age 25+, in the U.S. or a U.S. territory, no personal information changes\n• Have your undamaged 10-year passport; it expires within a year or expired less than five years ago",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12692,
+      "raw" : "card(on: \"passport\", id: \"online\", class: \"focus\", text: \"\"\"\n**Online · $130 for a passport book**\n• Age 25+, in the U.S. or a U.S. territory, no personal information changes\n• Have your undamaged 10-year passport; it expires within a year or expired less than five years ago\n• No international travel for at least six weeks",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12866,
+      "raw" : "card(on: \"passport\", id: \"online\", class: \"focus\", text: \"\"\"\n**Online · $130 for a passport book**\n• Age 25+, in the U.S. or a U.S. territory, no personal information changes\n• Have your undamaged 10-year passport; it expires within a year or expired less than five years ago\n• No international travel for at least six weeks\n• Fill out the form, upload a digital photo, and pay. Keep your old passport.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12948,
+      "raw" : "card(on: \"passport\", id: \"online\", class: \"focus\", text: \"\"\"\n**Online · $130 for a passport book**\n• Age 25+, in the U.S. or a U.S. territory, no personal information changes\n• Have your undamaged 10-year passport; it expires within a year or expired less than five years ago\n• No international travel for at least six weeks\n• Fill out the form, upload a digital photo, and pay. Keep your old passport.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 13552,
+      "raw" : "say(\"If online renewal isn’t an option, check whether you qualify to renew by mail.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13736,
+      "raw" : "card(on: \"passport\", id: \"mail\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13854,
+      "raw" : "card(on: \"passport\", id: \"mail\", text: \"\"\"\n**By mail · Form DS-82**",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 14469,
+      "raw" : "card(on: \"passport\", id: \"mail\", text: \"\"\"\n**By mail · Form DS-82**\nMail the signed form, your old passport, a printed passport photo, and payment. Include name-change documents if applicable.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 14469,
+      "raw" : "card(on: \"passport\", id: \"mail\", text: \"\"\"\n**By mail · Form DS-82**\nMail the signed form, your old passport, a printed passport photo, and payment. Include name-change documents if applicable.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 14982,
+      "raw" : "say(\"If you’re traveling abroad within fourteen days, look for a passport agency appointment instead.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 15123,
+      "raw" : "card(on: \"passport\", id: \"urgent\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 15303,
+      "raw" : "card(on: \"passport\", id: \"urgent\", text: \"\"\"\n**Urgent travel · Passport agency**",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15843,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 15844,
+      "raw" : "card(on: \"passport\", id: \"urgent\", text: \"\"\"\n**Urgent travel · Passport agency**\nBook through the State Department and bring proof of travel. If you already applied, call 877-487-2778.",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 15844,
+      "raw" : "card(on: \"passport\", id: \"urgent\", text: \"\"\"\n**Urgent travel · Passport agency**\nBook through the State Department and bring proof of travel. If you already applied, call 877-487-2778.\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 15844,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 15957,
+      "text" : "U.S. Department of State:",
+      "type" : "text"
+    },
+    {
+      "ms" : 15958,
+      "text" : "U.S. Department of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 16022,
+      "text" : " Online renewal",
+      "type" : "text"
+    },
+    {
+      "ms" : 16023,
+      "text" : " State: Online",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 16148,
+      "text" : ". ",
+      "type" : "text"
+    },
+    {
+      "ms" : 16149,
+      "text" : " renewal.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 16210,
+      "text" : "([travel.state.gov](https://travel.state.gov/en/passports/renew-replace/online.html?os=vb_)) Mail",
+      "type" : "text"
+    },
+    {
+      "ms" : 16211,
+      "text" : " (the travel state dot G O V file, linked in the conversation)",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 16998,
+      "text" : " renewal. ",
+      "type" : "text"
+    },
+    {
+      "ms" : 16999,
+      "text" : " Mail renewal.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 17001,
+      "text" : "([travel.state.gov](https://travel.state.gov/content/travel/en/passports/have-passport/renew.online.html?utm_source=openai)) Urgent appointments. ([travel.state.gov](https://travel.state.gov/en/passports/apply/get-fast/make-appointment.html?pubDate=20260423))",
+      "type" : "text"
+    },
+    {
+      "ms" : 17003,
+      "text" : " (the travel state dot G O V file, linked in the conversation) Urgent appointments.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 17373,
+      "text" : " (the travel state dot G O V file, linked in the conversation)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 10496,
+  "firstTextMS" : 9579,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 19529,
+      "outputTokens" : 484,
+      "reasoningTokens" : 108
+    }
+  ],
+  "run" : "2026-12-02-canvas-v2-sol-medium",
+  "task" : "13",
+  "totalMS" : 17373,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 19529,
+    "outputTokens" : 484,
+    "reasoningTokens" : 108
+  }
+}

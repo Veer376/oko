@@ -1,0 +1,738 @@
+{
+  "answerText" : "Usually by mail or online\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1532,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1532,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2392,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5156,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5226,
+      "text" : "Usually by mail or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5226,
+      "text" : "Usually by mail or",
+      "type" : "text"
+    },
+    {
+      "ms" : 5226,
+      "text" : "Usually by mail",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5294,
+      "text" : " online\n\n```oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5294,
+      "text" : " online\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5294,
+      "text" : " or online\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5396,
+      "text" : "\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5410,
+      "text" : "If you mean a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5506,
+      "text" : " U.S. passport,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5570,
+      "text" : " eligible adults can renew online or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5633,
+      "text" : " by mail.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5707,
+      "text" : " A routine renewal usually",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5763,
+      "text" : " doesn’t require an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5836,
+      "text" : " appointment.\")\ncanvas",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5836,
+      "raw" : "say(\"If you mean a U.S. passport, eligible adults can renew online or by mail. A routine renewal usually doesn’t require an appointment.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5922,
+      "text" : "(id: \"renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6003,
+      "text" : "\", title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6109,
+      "text" : "Renew a U",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6217,
+      "text" : ".S. passport\", accent:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6289,
+      "text" : " \"blue\", keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6290,
+      "text" : ": true)\nhtml",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6290,
+      "raw" : "canvas(id: \"renew\", title: \"Renew a U.S. passport\", accent: \"blue\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6443,
+      "text" : "(on: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6444,
+      "text" : "renew\", id:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6464,
+      "text" : " \"steps\", text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6544,
+      "text" : ": \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6544,
+      "raw" : "html(on: \"renew\", id: \"steps\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6602,
+      "text" : "steps>\n<step",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6602,
+      "raw" : "html(on: \"renew\", id: \"steps\", text: \"\"\"\n<steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6675,
+      "text" : " title=\"Check",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6794,
+      "text" : " eligibility\">For mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6846,
+      "text" : " renewal, your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6879,
+      "text" : " latest passport must be",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6972,
+      "text" : " submit-able, und",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7004,
+      "text" : "amaged, and issued",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7060,
+      "text" : " within 15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7126,
+      "text" : " years.</step>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7126,
+      "raw" : "html(on: \"renew\", id: \"steps\", text: \"\"\"\n<steps>\n<step title=\"Check eligibility\">For mail renewal, your latest passport must be submit-able, undamaged, and issued within 15 years.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7195,
+      "text" : "</steps>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7195,
+      "raw" : "html(on: \"renew\", id: \"steps\", text: \"\"\"\n<steps>\n<step title=\"Check eligibility\">For mail renewal, your latest passport must be submit-able, undamaged, and issued within 15 years.</step>\n</steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7250,
+      "text" : "\"\"\")\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7250,
+      "raw" : "html(on: \"renew\", id: \"steps\", text: \"\"\"\n<steps>\n<step title=\"Check eligibility\">For mail renewal, your latest passport must be submit-able, undamaged, and issued within 15 years.</step>\n</steps>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7321,
+      "text" : "For mail renewal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7404,
+      "text" : ", complete and print",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7491,
+      "text" : " Form DS-82",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7532,
+      "text" : ", then send",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7593,
+      "text" : " it with your passport,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7669,
+      "text" : " photo, and fee",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7727,
+      "text" : ".\")\nadd(to:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7727,
+      "raw" : "say(\"For mail renewal, complete and print Form DS-82, then send it with your passport, photo, and fee.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7908,
+      "text" : " \"renew.steps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7908,
+      "text" : "\", text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7908,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7957,
+      "text" : "<step title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8031,
+      "text" : "Submit by mail\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8082,
+      "text" : "Sign and date",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8141,
+      "text" : " the form. Don",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8237,
+      "text" : "’t book an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8273,
+      "text" : " acceptance-facility",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8350,
+      "text" : " appointment for a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8401,
+      "text" : " DS-82 renewal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8445,
+      "text" : ".</step>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8445,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"\n<step title=\"Submit by mail\">Sign and date the form. Don’t book an acceptance-facility appointment for a DS-82 renewal.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8544,
+      "text" : "\")\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8544,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"\n<step title=\"Submit by mail\">Sign and date the form. Don’t book an acceptance-facility appointment for a DS-82 renewal.</step>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8602,
+      "text" : "Online renewal is also",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8680,
+      "text" : " available to eligible applicants",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8738,
+      "text" : ", and you keep your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8812,
+      "text" : " current passport.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 8812,
+      "raw" : "say(\"Online renewal is also available to eligible applicants, and you keep your current passport.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8860,
+      "text" : "add(to: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8938,
+      "text" : "renew.steps\", text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9068,
+      "text" : ": \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9068,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9069,
+      "text" : "step title=\"Choose",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9170,
+      "text" : " online or mail\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9193,
+      "text" : "Use the State",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9261,
+      "text" : " Department’s official renewal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9324,
+      "text" : " site to check online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9406,
+      "text" : " eligibility and current",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9458,
+      "text" : " instructions.</step>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9458,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"\n<step title=\"Choose online or mail\">Use the State Department’s official renewal site to check online eligibility and current instructions.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9590,
+      "text" : "\"\"\")\nsay",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9590,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"\n<step title=\"Choose online or mail\">Use the State Department’s official renewal site to check online eligibility and current instructions.</step>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9632,
+      "text" : "(\"Bring originals only",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9655,
+      "text" : " if you’re told",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9719,
+      "text" : " to apply in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9792,
+      "text" : " person; proof of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9855,
+      "text" : " address isn’t a standard",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9926,
+      "text" : " mail-renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10004,
+      "text" : "al item.\")\nadd",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 10004,
+      "raw" : "say(\"Bring originals only if you’re told to apply in person; proof of address isn’t a standard mail-renewal item.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 10061,
+      "text" : "(to: \"renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10149,
+      "text" : ".steps\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10210,
+      "text" : " \"\"\"\n<step",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 10210,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10295,
+      "text" : " title=\"If you can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10370,
+      "text" : "’t renew\">You",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10443,
+      "text" : " may need to apply",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10500,
+      "text" : " in person with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10581,
+      "text" : " Form DS-11",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10618,
+      "text" : ". Check official",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10759,
+      "text" : " instructions for required documents",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10764,
+      "text" : " and appointments.</step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10822,
+      "text" : ">\n<note",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 10823,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"\n<step title=\"If you can’t renew\">You may need to apply in person with Form DS-11. Check official instructions for required documents and appointments.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10883,
+      "text" : " class=\"warning\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10985,
+      "text" : "Rules differ for children",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11071,
+      "text" : ", damaged or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11103,
+      "text" : " lost passports, and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11208,
+      "text" : " urgent travel.</note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11287,
+      "text" : ">\n<small",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 11288,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"\n<step title=\"If you can’t renew\">You may need to apply in person with Form DS-11. Check official instructions for required documents and appointments.</step>\n<note class=\"warning\">Rules differ for children, damaged or lost passports, and urgent travel.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11315,
+      "text" : " class=\"muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11350,
+      "text" : "\">Source: U",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11418,
+      "text" : ".S. Department",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11511,
+      "text" : " of State — passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11568,
+      "text" : " renewal instructions</small>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 11568,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"\n<step title=\"If you can’t renew\">You may need to apply in person with Form DS-11. Check official instructions for required documents and appointments.</step>\n<note class=\"warning\">Rules differ for children, damaged or lost passports, and urgent travel.</note>\n<small class=\"muted\">Source: U.S. Department of State — passport renewal instructions</small>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11688,
+      "text" : "</steps>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 11688,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"\n<step title=\"If you can’t renew\">You may need to apply in person with Form DS-11. Check official instructions for required documents and appointments.</step>\n<note class=\"warning\">Rules differ for children, damaged or lost passports, and urgent travel.</note>\n<small class=\"muted\">Source: U.S. Department of State — passport renewal instructions</small>\n</steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11736,
+      "text" : "\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 11736,
+      "raw" : "add(to: \"renew.steps\", text: \"\"\"\n<step title=\"If you can’t renew\">You may need to apply in person with Form DS-11. Check official instructions for required documents and appointments.</step>\n<note class=\"warning\">Rules differ for children, damaged or lost passports, and urgent travel.</note>\n<small class=\"muted\">Source: U.S. Department of State — passport renewal instructions</small>\n</steps>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 11826,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5836,
+  "firstTextMS" : 5226,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15569,
+      "outputTokens" : 425,
+      "reasoningTokens" : 56
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "13",
+  "totalMS" : 11922,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15569,
+    "outputTokens" : 425,
+    "reasoningTokens" : 56
+  }
+}

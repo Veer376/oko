@@ -1,0 +1,529 @@
+{
+  "runName": "2026-12-03-trimmed-prompt",
+  "date": "2026-12-03",
+  "about": "The canvas v2 tasks (evals/canvas-v2/tasks), sent with the app's own prompt: prompts.md, the skills prompt and the bundled skill catalog.",
+  "spec": "canvas-1",
+  "model": "gpt-6.2-sol",
+  "effort": "low",
+  "formats": [
+    "app"
+  ],
+  "skillMode": "with",
+  "repeats": 1,
+  "tasks": [
+    "01",
+    "06",
+    "11",
+    "12",
+    "14",
+    "17",
+    "20",
+    "22"
+  ],
+  "taskMeta": {
+    "01": {
+      "id": "01",
+      "title": "Outdoor activities for fifty",
+      "say": "What are the outdoor activities I can have as a group like fifty people?",
+      "source": "logged 30 Nov 2026",
+      "tests": [
+        "a set of similar things",
+        "a recommended one",
+        "nothing spoken before the canvas"
+      ],
+      "good_answer": "A headline of a few words. Three or four options arrive one per sentence, each with its name, the one thing that sets it apart and one short line. The recommended one comes first and is lit.",
+      "watch_for": [
+        "a paragraph spoken before the canvas",
+        "all options appearing on one sentence",
+        "paragraphs inside a tile"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a set of similar things",
+        "a recommended one",
+        "nothing spoken before the canvas"
+      ],
+      "followUps": []
+    },
+    "06": {
+      "id": "06",
+      "title": "How atoms work",
+      "say": "Hey, explain me how the atoms work. Visualize me.",
+      "source": "logged 30 Nov 2026",
+      "tests": [
+        "a picture that grows",
+        "a word lighting a thing"
+      ],
+      "good_answer": "One drawing of an atom that grows over four or five sentences: nucleus, protons and neutrons, electron cloud. Each part is lit when it is named.",
+      "watch_for": [
+        "labels in cards under the picture instead of on it",
+        "nothing lit when 'nucleus' or 'protons' is said"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a picture that grows",
+        "a word lighting a thing"
+      ],
+      "followUps": []
+    },
+    "11": {
+      "id": "11",
+      "title": "One number",
+      "say": "How much do I save in a year if I cancel a 649 rupee a month subscription?",
+      "source": "added",
+      "tests": [
+        "one number that matters"
+      ],
+      "good_answer": "A headline with the figure, and one big figure on a canvas only if anything is shown at all: 7,788 rupees a year.",
+      "watch_for": [
+        "a card of working where one figure answers it"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "one number that matters"
+      ],
+      "followUps": []
+    },
+    "12": {
+      "id": "12",
+      "title": "Same properties across things",
+      "say": "Compare these two phones for camera, battery and price.",
+      "source": "added",
+      "given": [
+        "Made-up data. Phone A: 50 MP camera, 4,700 mAh, 79,900 rupees. Phone B: 48 MP camera, 5,000 mAh, 69,900 rupees."
+      ],
+      "tests": [
+        "a table",
+        "a recommended one"
+      ],
+      "good_answer": "A table of two phones against three properties, rows arriving as they are spoken, with the better cell in each row lit and one overall pick.",
+      "watch_for": [
+        "two cards of prose",
+        "the whole table appearing at once"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a table",
+        "a recommended one"
+      ],
+      "followUps": []
+    },
+    "14": {
+      "id": "14",
+      "title": "A person",
+      "say": "Give me a quick report on Ada Lovelace.",
+      "source": "added",
+      "tests": [
+        "a header for a person",
+        "events in order",
+        "sources"
+      ],
+      "good_answer": "A header with the name and one line on who she was, two or three key figures, then a short dated timeline. Sources in one small line.",
+      "watch_for": [
+        "three prose cards",
+        "no header",
+        "a missing photo is expected until v2.1"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a header for a person",
+        "events in order",
+        "sources"
+      ],
+      "followUps": []
+    },
+    "17": {
+      "id": "17",
+      "title": "Something to play with",
+      "say": "If I invest 10,000 a month at 12 percent, what do I have in ten years? Let me change the numbers.",
+      "source": "added",
+      "tests": [
+        "a small script",
+        "a curve calculated, not invented"
+      ],
+      "good_answer": "A curve of the growing amount with the final figure large, and sliders for the monthly amount, the rate and the years that redraw it.",
+      "watch_for": [
+        "a static chart when the user asked to change the numbers",
+        "a script that breaks the canvas",
+        "a wait much longer than a normal canvas"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a small script",
+        "a curve calculated, not invented"
+      ],
+      "followUps": []
+    },
+    "20": {
+      "id": "20",
+      "title": "How a machine works",
+      "say": "How does a four-stroke engine work?",
+      "source": "added",
+      "tests": [
+        "a picture that changes step by step",
+        "a reveal button"
+      ],
+      "good_answer": "One drawing of a cylinder that changes through intake, compression, power and exhaust, one sentence each, the active stroke lit. A button reveals the labelled parts.",
+      "watch_for": [
+        "four text cards",
+        "four separate drawings in place of one that changes"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a picture that changes step by step",
+        "a reveal button"
+      ],
+      "followUps": []
+    },
+    "22": {
+      "id": "22",
+      "title": "How to play a game, with every role",
+      "say": "Show me how to play badminton with every role.",
+      "source": "logged 2 Dec 2026",
+      "tests": [
+        "a drawing of the thing itself",
+        "parts labelled on the drawing",
+        "a reveal button or ask buttons"
+      ],
+      "good_answer": "One drawing of the court with the players on it, each role shown where it stands and labelled there. The sentences change the same drawing. What only some will want (scoring, a second view) is behind a button.",
+      "watch_for": [
+        "cards of rules in place of the drawing",
+        "a court with nobody on it",
+        "several searches before anything is drawn"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a drawing of the thing itself",
+        "parts labelled on the drawing",
+        "a reveal button or ask buttons"
+      ],
+      "followUps": []
+    }
+  },
+  "screens": {
+    "desktop": {
+      "app": "Notes",
+      "window": {
+        "x": 90,
+        "y": 95,
+        "w": 640,
+        "h": 520,
+        "title": "Notes"
+      },
+      "sidebar": [
+        {
+          "title": "Shopping List",
+          "sub": "10:15 AM  Milk, eggs...",
+          "active": true
+        },
+        {
+          "title": "Weekend Errands",
+          "sub": "Yesterday  Pick up...",
+          "active": false
+        }
+      ],
+      "heading": "Shopping List",
+      "subheading": "Updated Today at 10:15 AM",
+      "lines": [
+        "•  Whole milk (1 L)",
+        "•  Free-range eggs (12)",
+        "•  Sourdough bread",
+        "•  Whole-bean coffee",
+        "•  Cherry tomatoes & basil"
+      ]
+    },
+    "error-dialog": {
+      "app": "Finder",
+      "window": {
+        "x": 110,
+        "y": 110,
+        "w": 720,
+        "h": 480,
+        "title": "Downloads"
+      },
+      "lines": [
+        "Report.pdf",
+        "PDF Document — 2.4 MB"
+      ],
+      "dialog": {
+        "title": "Report.pdf could not be opened.",
+        "body": [
+          "This file is locked by folder sharing settings.",
+          "Open File > Get Info in Finder to update",
+          "Sharing & Permissions for this item."
+        ],
+        "button": "OK"
+      }
+    },
+    "video-frame": {
+      "app": "Safari",
+      "window": {
+        "x": 40,
+        "y": 56,
+        "w": 820,
+        "h": 660,
+        "title": "Safari",
+        "url": "lectures.example.org/llm-basics"
+      },
+      "video": {
+        "title": "How large language models work",
+        "meta": "Visual CS Lectures  •  1.4M views  •  Paused at 04:12 / 18:40",
+        "boardTitle": "Next-Token Prediction",
+        "steps": [
+          "Tokens",
+          "Attention",
+          "Next Word"
+        ],
+        "formula": "P(w_n | w_1, w_2, ..., w_n-1)"
+      }
+    },
+    "arch-diagram": {
+      "app": "Preview",
+      "window": {
+        "x": 90,
+        "y": 76,
+        "w": 1100,
+        "h": 640,
+        "title": "backend-architecture.png"
+      },
+      "heading": "Order Processing Architecture",
+      "subheading": "Production request flow across services",
+      "nodes": [
+        {
+          "x": 144,
+          "y": 366,
+          "w": 175,
+          "h": 92,
+          "title": "Web / Mobile",
+          "sub": "HTTPS + JWT",
+          "fill": "#eff5ff",
+          "stroke": "#528ff5"
+        },
+        {
+          "x": 390,
+          "y": 366,
+          "w": 190,
+          "h": 92,
+          "title": "API Gateway",
+          "sub": "Rate limit & routing",
+          "fill": "#ebf7f0",
+          "stroke": "#33ad6b"
+        },
+        {
+          "x": 665,
+          "y": 261,
+          "w": 195,
+          "h": 90,
+          "title": "Auth Service",
+          "sub": "Token verify & RBAC",
+          "fill": "#fdf2e6",
+          "stroke": "#e58f2e"
+        },
+        {
+          "x": 665,
+          "y": 451,
+          "w": 195,
+          "h": 90,
+          "title": "Worker Pool",
+          "sub": "Async jobs & retries",
+          "fill": "#f5f0ff",
+          "stroke": "#8c66eb"
+        },
+        {
+          "x": 945,
+          "y": 366,
+          "w": 185,
+          "h": 92,
+          "title": "PostgreSQL",
+          "sub": "Primary + replica",
+          "fill": "#f5f5f7",
+          "stroke": "#737378"
+        }
+      ],
+      "edges": [
+        [
+          325,
+          412,
+          384,
+          412
+        ],
+        [
+          586,
+          390,
+          659,
+          306
+        ],
+        [
+          586,
+          434,
+          659,
+          496
+        ],
+        [
+          866,
+          306,
+          939,
+          390
+        ],
+        [
+          866,
+          496,
+          939,
+          434
+        ]
+      ]
+    },
+    "reading-page": {
+      "app": "Safari",
+      "window": {
+        "x": 60,
+        "y": 58,
+        "w": 760,
+        "h": 680,
+        "title": "Safari",
+        "url": "notes.example.org/reliable-apis"
+      },
+      "kicker": "ENGINEERING NOTES  •  6 MIN READ",
+      "heading": "Designing Reliable APIs",
+      "intro": [
+        "Networks drop packets and clients retry timed-out requests. A reliable",
+        "service assumes any write request can arrive more than once."
+      ],
+      "callout": [
+        "Core rule: Every write endpoint should be idempotent, meaning clients",
+        "send a request key so repeating the same call produces the same result."
+      ],
+      "listTitle": "Four practices to ship before launch",
+      "lines": [
+        "1. Store request keys with the response payload for at least 24 hours.",
+        "2. Use exponential backoff with jitter on 5xx and timeout retries.",
+        "3. Record state changes in a single atomic database transaction.",
+        "4. Verify event signatures and handle out-of-order deliveries safely."
+      ]
+    }
+  },
+  "bundledSkillsRoot": "/Users/aryaveer/Projects/mac-voice-companion/Resources/Skills",
+  "hostActions": {},
+  "jobs": [
+    {
+      "taskId": "01",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/prompts/app.md",
+      "userMessage": "What are the outdoor activities I can have as a group like fifty people?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/answers/01-app-1.json"
+    },
+    {
+      "taskId": "06",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/prompts/app.md",
+      "userMessage": "Hey, explain me how the atoms work. Visualize me.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/answers/06-app-1.json"
+    },
+    {
+      "taskId": "11",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/prompts/app.md",
+      "userMessage": "How much do I save in a year if I cancel a 649 rupee a month subscription?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/answers/11-app-1.json"
+    },
+    {
+      "taskId": "12",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/prompts/app.md",
+      "userMessage": "Compare these two phones for camera, battery and price.\n\nContext data:\n- Made-up data. Phone A: 50 MP camera, 4,700 mAh, 79,900 rupees. Phone B: 48 MP camera, 5,000 mAh, 69,900 rupees.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/answers/12-app-1.json"
+    },
+    {
+      "taskId": "14",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/prompts/app.md",
+      "userMessage": "Give me a quick report on Ada Lovelace.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/answers/14-app-1.json"
+    },
+    {
+      "taskId": "17",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/prompts/app.md",
+      "userMessage": "If I invest 10,000 a month at 12 percent, what do I have in ten years? Let me change the numbers.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/answers/17-app-1.json"
+    },
+    {
+      "taskId": "20",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/prompts/app.md",
+      "userMessage": "How does a four-stroke engine work?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/answers/20-app-1.json"
+    },
+    {
+      "taskId": "22",
+      "format": "app",
+      "baseFormat": "html",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/prompts/app.md",
+      "userMessage": "Show me how to play badminton with every role.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-03-trimmed-prompt/answers/22-app-1.json"
+    }
+  ]
+}

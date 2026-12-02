@@ -1,0 +1,252 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2123,
+      "text" : "Your",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2123,
+      "text" : " monthly",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2141,
+      "text" : " total",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2160,
+      "text" : ":",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2185,
+      "text" : " ₹",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2207,
+      "text" : "75",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2249,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2251,
+      "text" : "000",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2258,
+      "text" : "\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2535,
+      "raw" : "say(\"Your listed monthly salary totals seventy-five thousand rupees.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3004,
+      "raw" : "canvas(id: \"salary\", title: \"Monthly salary breakdown · ₹75,000\", accent: \"teal\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3221,
+      "raw" : "html(on: \"salary\", id: \"total\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3530,
+      "raw" : "html(on: \"salary\", id: \"total\", text: \"\"\"\n<stat label=\"Total allocated\" value=\"₹75,000\"></stat>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3554,
+      "raw" : "html(on: \"salary\", id: \"total\", text: \"\"\"\n<stat label=\"Total allocated\" value=\"₹75,000\"></stat>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3857,
+      "raw" : "say(\"Rent is the largest expense at twenty-eight thousand, about thirty-seven percent.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4316,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", unit: \"₹\", rows: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4378,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", unit: \"₹\", rows: \"\"\"\nCategory,Amount",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4472,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", unit: \"₹\", rows: \"\"\"\nCategory,Amount\nRent,28000",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4578,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", unit: \"₹\", rows: \"\"\"\nCategory,Amount\nRent,28000\nSavings,20000",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4657,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", unit: \"₹\", rows: \"\"\"\nCategory,Amount\nRent,28000\nSavings,20000\nFood,12000",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4760,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", unit: \"₹\", rows: \"\"\"\nCategory,Amount\nRent,28000\nSavings,20000\nFood,12000\nEverything else,8300",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4837,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", unit: \"₹\", rows: \"\"\"\nCategory,Amount\nRent,28000\nSavings,20000\nFood,12000\nEverything else,8300\nTransport,4500",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4937,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", unit: \"₹\", rows: \"\"\"\nCategory,Amount\nRent,28000\nSavings,20000\nFood,12000\nEverything else,8300\nTransport,4500\nSubscriptions,2200",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4973,
+      "raw" : "chart(on: \"salary\", id: \"spend\", kind: \"bar\", unit: \"₹\", rows: \"\"\"\nCategory,Amount\nRent,28000\nSavings,20000\nFood,12000\nEverything else,8300\nTransport,4500\nSubscriptions,2200\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5250,
+      "raw" : "say(\"You’re saving twenty thousand, about twenty-seven percent of the total.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5453,
+      "raw" : "add(to: \"salary.total\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5829,
+      "raw" : "add(to: \"salary.total\", text: \"\"\"\n<stat label=\"Savings\" value=\"₹20,000\" change=\"27% of total\"></stat>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5871,
+      "raw" : "add(to: \"salary.total\", text: \"\"\"\n<stat label=\"Savings\" value=\"₹20,000\" change=\"27% of total\"></stat>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6240,
+      "raw" : "say(\"The remaining forty-seven thousand covers rent, food, transport, subscriptions, and everything else.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6306,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 6306,
+      "text" : "彩票招商",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6308,
+      "text" : "\n",
+      "type" : "commentary"
+    }
+  ],
+  "firstStatementMS" : 2535,
+  "firstTextMS" : null,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11611,
+      "outputTokens" : 245,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "19",
+  "totalMS" : 6600,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11611,
+    "outputTokens" : 245,
+    "reasoningTokens" : 0
+  }
+}

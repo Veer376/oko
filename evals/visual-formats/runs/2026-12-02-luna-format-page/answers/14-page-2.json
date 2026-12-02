@@ -1,0 +1,427 @@
+{
+  "answerText" : "A visionary mathematician.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2894,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2894,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3683,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7670,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7770,
+      "text" : "A visionary mathematician.\n\n```oko\n<say>Ada Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7770,
+      "text" : "A visionary mathematician.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 7771,
+      "text" : "A visionary mathematician.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7851,
+      "text" : "ace was a 19th-century English mathematic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7986,
+      "text" : "ian, often recognized as the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8058,
+      "text" : " first computer programmer.</say>\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8222,
+      "text" : "canvas id=\"ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8276,
+      "text" : "-report\" title=\"Ada Lovelace ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8335,
+      "text" : " quick report\" keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8401,
+      "text" : " accent=\"violet",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8484,
+      "text" : "\">\n<card icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8516,
+      "text" : "=\"user-round",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8590,
+      "text" : "\" title=\"At",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8659,
+      "text" : " a glance\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8737,
+      "text" : "=\"1815–",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8823,
+      "text" : "1852\">Born",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8902,
+      "text" : " Ada Byron;",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9009,
+      "text" : " later known as Ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9037,
+      "text" : " Lovelace.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9113,
+      "text" : " Daughter of poet Lord",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9181,
+      "text" : " Byron.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9236,
+      "text" : ">\n<say>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9307,
+      "text" : "Her key work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9371,
+      "text" : " was a set of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9431,
+      "text" : " 1843 notes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9533,
+      "text" : " on Charles Babb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9565,
+      "text" : "age’s proposed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9632,
+      "text" : " Analytical Engine.</say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9694,
+      "text" : ">\n<card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9765,
+      "text" : " icon=\"cpu\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9835,
+      "text" : " title=\"Her contribution",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9905,
+      "text" : "\" tag=\"184",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9980,
+      "text" : "3\">Described",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10058,
+      "text" : " a step-by-step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10198,
+      "text" : " method",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10276,
+      "text" : " for calculating Bernoulli numbers.</card>\n<say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10397,
+      "text" : ">She",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10461,
+      "text" : " also saw that such a machine might manipulate symbols",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10581,
+      "text" : ", not just numbers",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10590,
+      "text" : ".</say>\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10654,
+      "text" : "card icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10726,
+      "text" : "lightbulb\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11170,
+      "text" : " title=\"Why she",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11240,
+      "text" : " matters\" tag=\"Beyond calculation\">Her ideas anticipated broader possibilities for programmable computing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11321,
+      "text" : ".</card>\n<say>She’s often called the first programmer,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11487,
+      "text" : " though the engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11547,
+      "text" : " was never completed in her lifetime.</say>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11636,
+      "text" : "<note>Her",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11707,
+      "text" : " fame rests on her",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11866,
+      "text" : " published algorithm and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11866,
+      "text" : " insight into computing’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11905,
+      "text" : " potential.</note>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11943,
+      "text" : "<div class=\"small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12011,
+      "text" : " muted\">Sources:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12155,
+      "text" : " <a href",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12174,
+      "text" : "=\"https://www.un",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12244,
+      "text" : "esco.org/en/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12312,
+      "text" : "virtual-science-m",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12389,
+      "text" : "useum/women",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12457,
+      "text" : "-science/ada-l",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12512,
+      "text" : "ovelace?",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12573,
+      "text" : "hub=196669",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12678,
+      "text" : "\">UNESCO</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12714,
+      "text" : "a> ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12787,
+      "text" : " <a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12855,
+      "text" : "https://www.com",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12926,
+      "text" : "puterhistory.org/b",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12994,
+      "text" : "abbage/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13050,
+      "text" : "adalovelace?",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13117,
+      "text" : "trk=public_post",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13216,
+      "text" : "_comment-text\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13246,
+      "text" : "Computer History Museum</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13321,
+      "text" : "a></div>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13381,
+      "text" : "</canvas>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13729,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 7770,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 15494,
+      "outputTokens" : 391,
+      "reasoningTokens" : 54
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "14",
+  "totalMS" : 13809,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 15494,
+    "outputTokens" : 391,
+    "reasoningTokens" : 54
+  }
+}

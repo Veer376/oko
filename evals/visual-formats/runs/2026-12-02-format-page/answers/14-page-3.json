@@ -1,0 +1,567 @@
+{
+  "answerText" : "Ada Lovelace, computing pioneer.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2369,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2369,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3414,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4892,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4895,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4895,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5916,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 10427,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 10428,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 10428,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11044,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12869,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12870,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12870,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13367,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13858,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 16002,
+      "text" : "Ada Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16002,
+      "text" : "Ada Lovelace",
+      "type" : "text"
+    },
+    {
+      "ms" : 16003,
+      "text" : "Ada",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 16072,
+      "text" : ", computing pioneer.\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16072,
+      "text" : ", computing pioneer.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 16073,
+      "text" : " Lovelace, computing pioneer.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 16195,
+      "text" : "```oko\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16281,
+      "text" : "<say>L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16371,
+      "text" : "ovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16482,
+      "text" : " saw",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16571,
+      "text" : " that a machine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16721,
+      "text" : " designed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16739,
+      "text" : " for arithmetic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16953,
+      "text" : " could",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16954,
+      "text" : " do",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17001,
+      "text" : " much more than",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17111,
+      "text" : " crunch numbers.</say>\n<canvas id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17243,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17284,
+      "text" : "ada\" title=\"Ada Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17357,
+      "text" : "\" keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17449,
+      "text" : " accent=\"violet\">\n<div class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17565,
+      "text" : "row\">\n<img src=\"https://thumb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17769,
+      "text" : ".wikimedia.org/wikipedia/commons/thumb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17769,
+      "text" : "/a/a4/Ada_Lovelace_portrait.jpg/250px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17805,
+      "text" : "-Ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17915,
+      "text" : "_Lovelace_portrait.jpg\" alt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18107,
+      "text" : "=\"Watercolor portrait of Ada Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18108,
+      "text" : "ace\" width=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18165,
+      "text" : "92",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18292,
+      "text" : "\"/>\n<div><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18347,
+      "text" : "div class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18444,
+      "text" : "bold\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18532,
+      "text" : "English mathematician and writer</div><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18624,
+      "text" : "stat label=\"Lifespan\" value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18697,
+      "text" : "=\"1815–1852\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18815,
+      "text" : "stat></div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18884,
+      "text" : ">\n</div>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18969,
+      "text" : "<say>In",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18994,
+      "text" : " 1843,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19081,
+      "text" : " her notes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19171,
+      "text" : " on Charles Babb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19269,
+      "text" : "age’s Analytical Engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19365,
+      "text" : " included",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19548,
+      "text" : " what’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19548,
+      "text" : " often called the first published computer program.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19651,
+      "text" : "say>\n<card class=\"focus\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19725,
+      "text" : " title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19865,
+      "text" : "The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19908,
+      "text" : " program\" tag=\"1843\">Step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20000,
+      "text" : "-by-step instructions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20086,
+      "text" : " for calculating Bernoulli numbers.<br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20176,
+      "text" : "/>The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20292,
+      "text" : " Analytical Engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20389,
+      "text" : " was never",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20466,
+      "text" : " completed.</card>\n<say>She",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20548,
+      "text" : " also imagined that a machine could compose music",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20636,
+      "text" : " if",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20727,
+      "text" : " musical",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20824,
+      "text" : " rules",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20915,
+      "text" : " could be expressed in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20999,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21109,
+      "text" : " form it could",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21192,
+      "text" : " process.</say>\n<card title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21301,
+      "text" : "The bigger idea\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21444,
+      "text" : "A machine could",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21483,
+      "text" : " follow rules for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21553,
+      "text" : " more than arithmetic.</card>\n<div class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21709,
+      "text" : "=\"small muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21868,
+      "text" : "\">Sources: <a href=\"https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21869,
+      "text" : "www.computerhistory.org/babb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21961,
+      "text" : "age/adalovelace?trk=",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22025,
+      "text" : "public_post_comment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22109,
+      "text" : "-text\">Computer History Museum</a>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22206,
+      "text" : " · <a href=\"https://www",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22318,
+      "text" : ".unesco.org/en/virtual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22411,
+      "text" : "-science-museum/women",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22487,
+      "text" : "-science/ada-lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22550,
+      "text" : "?hub=",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22640,
+      "text" : "196669\">UN",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22722,
+      "text" : "ESCO</a>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22798,
+      "text" : " · <a href",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22858,
+      "text" : "=\"https://collection",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22935,
+      "text" : ".sciencem",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23016,
+      "text" : "useumgroup.org.uk",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23082,
+      "text" : "/objects/co678",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23155,
+      "text" : "23/portrait-of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23234,
+      "text" : "-ada-co",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23310,
+      "text" : "\">Portrait</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23383,
+      "text" : "></div>\n</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23534,
+      "text" : "canvas>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 23817,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 16002,
+  "format" : "page",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 19920,
+      "outputTokens" : 563,
+      "reasoningTokens" : 182
+    }
+  ],
+  "run" : "2026-12-02-format-page",
+  "task" : "14",
+  "totalMS" : 23908,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 19920,
+    "outputTokens" : 563,
+    "reasoningTokens" : 182
+  }
+}

@@ -1,0 +1,311 @@
+{
+  "answerText" : "Three picks, all under ₹80,000.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 10972,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 10972,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11076,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11212,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 18998,
+      "text" : "Three picks, all",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18998,
+      "text" : "Three picks, all",
+      "type" : "text"
+    },
+    {
+      "ms" : 18998,
+      "text" : "Three picks,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 18998,
+      "text" : " under ₹80",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18998,
+      "text" : " under ₹80",
+      "type" : "text"
+    },
+    {
+      "ms" : 18999,
+      "text" : " all under",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 18999,
+      "text" : ",000.\n\n```oko\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18999,
+      "text" : ",000.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 18999,
+      "text" : " ₹80,000.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 18999,
+      "text" : "All three fit your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18999,
+      "text" : " budget; the best",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18999,
+      "text" : " pick depends on what matters most.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 18999,
+      "raw" : "say(\"All three fit your budget; the best pick depends on what matters most.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 18999,
+      "text" : "canvas(id: \"laptops\", title: \"Three laptop picks · under ₹80,000\", accent: \"blue\")\nhtml(on: \"laptops\", id: \"picks\", text: \"\"\"\n<card class=\"focus\" icon=\"battery\" title=\"Laptop C\" tag=\"Longest battery\">₹68,990 · up to 18 hours</card>\n<card say=\"Choose A",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 19000,
+      "raw" : "canvas(id: \"laptops\", title: \"Three laptop picks · under ₹80,000\", accent: \"blue\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 19000,
+      "raw" : "html(on: \"laptops\", id: \"picks\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 19000,
+      "raw" : "html(on: \"laptops\", id: \"picks\", text: \"\"\"\n<card class=\"focus\" icon=\"battery\" title=\"Laptop C\" tag=\"Longest battery\">₹68,990 · up to 18 hours</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19000,
+      "text" : " if you want the lightest option.\" icon=\"briefcase",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19000,
+      "text" : "\" title=\"Laptop A\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19000,
+      "text" : "Lightest\">₹74,990 ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19000,
+      "text" : " 1.2 kg</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19000,
+      "text" : ">\n<card say",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 19000,
+      "raw" : "html(on: \"laptops\", id: \"picks\", text: \"\"\"\n<card class=\"focus\" icon=\"battery\" title=\"Laptop C\" tag=\"Longest battery\">₹68,990 · up to 18 hours</card>\n<card say=\"Choose A if you want the lightest option.\" icon=\"briefcase\" title=\"Laptop A\" tag=\"Lightest\">₹74,990 · 1.2 kg</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19000,
+      "text" : "=\"Choose B if",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19000,
+      "text" : " screen quality is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19001,
+      "text" : " your priority.\" icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19001,
+      "text" : "=\"monitor\" title=\"Laptop B\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19001,
+      "text" : "Best screen\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19002,
+      "text" : "₹79,990",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19002,
+      "text" : "</card>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 19003,
+      "raw" : "html(on: \"laptops\", id: \"picks\", text: \"\"\"\n<card class=\"focus\" icon=\"battery\" title=\"Laptop C\" tag=\"Longest battery\">₹68,990 · up to 18 hours</card>\n<card say=\"Choose A if you want the lightest option.\" icon=\"briefcase\" title=\"Laptop A\" tag=\"Lightest\">₹74,990 · 1.2 kg</card>\n<card say=\"Choose B if screen quality is your priority.\" icon=\"monitor\" title=\"Laptop B\" tag=\"Best screen\">₹79,990</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19003,
+      "text" : "<note class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19006,
+      "text" : "warning\" say=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19007,
+      "text" : "These are based",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19008,
+      "text" : " on the made-up",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19008,
+      "text" : " details you provided;",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19008,
+      "text" : " I don’t have",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19011,
+      "text" : " the product-page",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19011,
+      "text" : " addresses to check them",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19011,
+      "text" : ".\">Please verify the specs and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19012,
+      "text" : " prices on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19012,
+      "text" : " the product pages before buying",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19014,
+      "text" : ".</note>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 19014,
+      "raw" : "html(on: \"laptops\", id: \"picks\", text: \"\"\"\n<card class=\"focus\" icon=\"battery\" title=\"Laptop C\" tag=\"Longest battery\">₹68,990 · up to 18 hours</card>\n<card say=\"Choose A if you want the lightest option.\" icon=\"briefcase\" title=\"Laptop A\" tag=\"Lightest\">₹74,990 · 1.2 kg</card>\n<card say=\"Choose B if screen quality is your priority.\" icon=\"monitor\" title=\"Laptop B\" tag=\"Best screen\">₹79,990</card>\n<note class=\"warning\" say=\"These are based on the made-up details you provided; I don’t have the product-page addresses to check them.\">Please verify the specs and prices on the product pages before buying.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19014,
+      "text" : "\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 19015,
+      "raw" : "html(on: \"laptops\", id: \"picks\", text: \"\"\"\n<card class=\"focus\" icon=\"battery\" title=\"Laptop C\" tag=\"Longest battery\">₹68,990 · up to 18 hours</card>\n<card say=\"Choose A if you want the lightest option.\" icon=\"briefcase\" title=\"Laptop A\" tag=\"Lightest\">₹74,990 · 1.2 kg</card>\n<card say=\"Choose B if screen quality is your priority.\" icon=\"monitor\" title=\"Laptop B\" tag=\"Best screen\">₹79,990</card>\n<note class=\"warning\" say=\"These are based on the made-up details you provided; I don’t have the product-page addresses to check them.\">Please verify the specs and prices on the product pages before buying.</note>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 19099,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 18999,
+  "firstTextMS" : 18998,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 16083,
+      "outputTokens" : 645,
+      "reasoningTokens" : 408
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "18",
+  "totalMS" : 19198,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 16083,
+    "outputTokens" : 645,
+    "reasoningTokens" : 408
+  }
+}

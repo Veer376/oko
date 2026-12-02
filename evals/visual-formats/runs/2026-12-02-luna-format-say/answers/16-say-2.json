@@ -1,0 +1,360 @@
+{
+  "answerText" : "**Usually—but don’t delete it wholesale.**\n\nIf you mean `~/Library/Caches`, many app cache files can be rebuilt, but deleting the whole folder may disrupt apps or remove useful temporary data. Safer: quit the app, remove only a specific app’s cache if needed, and let macOS clear safe caches automatically when storage is tight. ([support.apple.com](https://support.apple.com/en-is/guide/mac-help/sysp4ee93ca4/mac?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1545,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1545,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2407,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5188,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5235,
+      "text" : "**Usually—but don",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5235,
+      "text" : "**Usually—but don",
+      "type" : "text"
+    },
+    {
+      "ms" : 5285,
+      "text" : "’t delete it wholesale",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5285,
+      "text" : "’t delete it wholesale",
+      "type" : "text"
+    },
+    {
+      "ms" : 5355,
+      "text" : ".**\n\nIf",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5355,
+      "text" : ".**\n\nIf",
+      "type" : "text"
+    },
+    {
+      "ms" : 5356,
+      "text" : "Usually—but don’t delete it wholesale.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5414,
+      "text" : " you mean `~/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5414,
+      "text" : " you mean `~/",
+      "type" : "text"
+    },
+    {
+      "ms" : 5416,
+      "text" : "If you mean",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5507,
+      "text" : "Library/Caches`,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5507,
+      "text" : "Library/Caches`,",
+      "type" : "text"
+    },
+    {
+      "ms" : 5582,
+      "text" : " many app cache",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5582,
+      "text" : " many app cache",
+      "type" : "text"
+    },
+    {
+      "ms" : 5583,
+      "text" : " the Caches folder. See the full path in the conversation, many app",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5610,
+      "text" : " files can be rebuilt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5610,
+      "text" : " files can be rebuilt",
+      "type" : "text"
+    },
+    {
+      "ms" : 5612,
+      "text" : " cache files can be",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5684,
+      "text" : ", but deleting the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5684,
+      "text" : ", but deleting the",
+      "type" : "text"
+    },
+    {
+      "ms" : 5686,
+      "text" : " rebuilt, but deleting",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5746,
+      "text" : " whole folder may",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5746,
+      "text" : " whole folder may",
+      "type" : "text"
+    },
+    {
+      "ms" : 5748,
+      "text" : " the whole folder",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5810,
+      "text" : " disrupt apps or remove",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5811,
+      "text" : " disrupt apps or remove",
+      "type" : "text"
+    },
+    {
+      "ms" : 5812,
+      "text" : " may disrupt apps or",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5875,
+      "text" : " useful temporary data.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5875,
+      "text" : " useful temporary data.",
+      "type" : "text"
+    },
+    {
+      "ms" : 5878,
+      "text" : " remove useful temporary",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5965,
+      "text" : " Safer:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5965,
+      "text" : " Safer:",
+      "type" : "text"
+    },
+    {
+      "ms" : 5968,
+      "text" : " data.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6043,
+      "text" : " quit the app, remove",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6043,
+      "text" : " quit the app, remove",
+      "type" : "text"
+    },
+    {
+      "ms" : 6045,
+      "text" : " Safer: quit the app,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6142,
+      "text" : " only a specific app",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6142,
+      "text" : " only a specific app",
+      "type" : "text"
+    },
+    {
+      "ms" : 6145,
+      "text" : " remove only a specific",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6188,
+      "text" : "’s cache if needed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6188,
+      "text" : "’s cache if needed",
+      "type" : "text"
+    },
+    {
+      "ms" : 6192,
+      "text" : " app’s cache if",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6253,
+      "text" : ", and let mac",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6253,
+      "text" : ", and let mac",
+      "type" : "text"
+    },
+    {
+      "ms" : 6256,
+      "text" : " needed, and let",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6318,
+      "text" : "OS clear safe caches",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6318,
+      "text" : "OS clear safe caches",
+      "type" : "text"
+    },
+    {
+      "ms" : 6321,
+      "text" : " macOS clear safe",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6382,
+      "text" : " automatically when storage is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6382,
+      "text" : " automatically when storage is",
+      "type" : "text"
+    },
+    {
+      "ms" : 6384,
+      "text" : " caches automatically when storage",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6446,
+      "text" : " tight.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6446,
+      "text" : " tight.",
+      "type" : "text"
+    },
+    {
+      "ms" : 6448,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6536,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6536,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 6539,
+      "text" : " tight.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6738,
+      "text" : "([support.apple.com](https://support.apple.com/en-is/guide/mac-help/sysp4ee93ca4/mac?utm_source=openai)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6738,
+      "text" : "([support.apple.com](https://support.apple.com/en-is/guide/mac-help/sysp4ee93ca4/mac?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 6885,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6885,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 7049,
+      "text" : " (support.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 5235,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 15720,
+      "outputTokens" : 149,
+      "reasoningTokens" : 51
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "16",
+  "totalMS" : 7049,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 15720,
+    "outputTokens" : 149,
+    "reasoningTokens" : 51
+  }
+}

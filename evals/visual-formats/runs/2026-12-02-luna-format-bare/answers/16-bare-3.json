@@ -1,0 +1,285 @@
+{
+  "answerText" : "Usually—but don’t delete the whole folder.\n\nYour user Library’s `~/Library/Caches` mostly holds temporary app files that can be recreated, but clearing everything at once may disrupt apps or sign you out. If you need space, quit the app and remove only a specific app’s cache; safer still, use macOS Storage settings. ([support.apple.com](https://support.apple.com/guide/mac-help/find-and-delete-files-on-your-mac-syspf5a64aa6/27/mac/27?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 12001,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12001,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12025,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12150,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12157,
+      "text" : "Usually—but don’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12158,
+      "text" : "Usually—but don’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 12158,
+      "text" : "Usually—but",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12203,
+      "text" : " delete the whole",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12203,
+      "text" : " delete the whole",
+      "type" : "text"
+    },
+    {
+      "ms" : 12204,
+      "text" : " don’t delete the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12204,
+      "text" : " folder.\n\nYour user",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12204,
+      "text" : " folder.\n\nYour user",
+      "type" : "text"
+    },
+    {
+      "ms" : 12205,
+      "text" : " whole folder.\nYour",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12205,
+      "text" : " Library’s `~/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12205,
+      "text" : " Library’s `~/",
+      "type" : "text"
+    },
+    {
+      "ms" : 12206,
+      "text" : " user Library’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12206,
+      "text" : "Library/Caches",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12206,
+      "text" : "Library/Caches",
+      "type" : "text"
+    },
+    {
+      "ms" : 12206,
+      "text" : "` mostly holds temporary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12206,
+      "text" : "` mostly holds temporary",
+      "type" : "text"
+    },
+    {
+      "ms" : 12208,
+      "text" : " the Caches folder. See the full path in the conversation mostly holds",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12208,
+      "text" : " app files that can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12208,
+      "text" : " app files that can",
+      "type" : "text"
+    },
+    {
+      "ms" : 12209,
+      "text" : " temporary app files that",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12209,
+      "text" : " be recreated,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12209,
+      "text" : " be recreated,",
+      "type" : "text"
+    },
+    {
+      "ms" : 12210,
+      "text" : " can be",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12210,
+      "text" : " but clearing everything at once may",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12210,
+      "text" : " but clearing everything at once may",
+      "type" : "text"
+    },
+    {
+      "ms" : 12211,
+      "text" : " recreated, but clearing everything at once",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12211,
+      "text" : " disrupt apps or sign",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12211,
+      "text" : " disrupt apps or sign",
+      "type" : "text"
+    },
+    {
+      "ms" : 12212,
+      "text" : " may disrupt apps or",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12212,
+      "text" : " you out. If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12212,
+      "text" : " you out. If",
+      "type" : "text"
+    },
+    {
+      "ms" : 12213,
+      "text" : " sign you out.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12213,
+      "text" : " you need space,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12213,
+      "text" : " you need space,",
+      "type" : "text"
+    },
+    {
+      "ms" : 12215,
+      "text" : " If you need",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12215,
+      "text" : " quit the app and remove only a specific app’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12215,
+      "text" : " quit the app and remove only a specific app’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 12216,
+      "text" : " space, quit the app and remove only a specific",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12216,
+      "text" : " cache; safer still, use macOS Storage",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12216,
+      "text" : " cache; safer still, use macOS Storage",
+      "type" : "text"
+    },
+    {
+      "ms" : 12217,
+      "text" : " app’s cache; safer still, use macOS",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12217,
+      "text" : " settings. ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12217,
+      "text" : " settings. ",
+      "type" : "text"
+    },
+    {
+      "ms" : 12219,
+      "text" : " Storage settings.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12219,
+      "text" : "([support.apple.com](https://support.apple.com/guide/mac-help/find-and-delete-files-on-your-mac-syspf5a64aa6/27/mac/27?utm_source=openai))",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12219,
+      "text" : "([support.apple.com](https://support.apple.com/guide/mac-help/find-and-delete-files-on-your-mac-syspf5a64aa6/27/mac/27?utm_source=openai))",
+      "type" : "text"
+    },
+    {
+      "ms" : 13581,
+      "text" : " (support.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 12158,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15885,
+      "outputTokens" : 282,
+      "reasoningTokens" : 187
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "16",
+  "totalMS" : 13581,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15885,
+    "outputTokens" : 282,
+    "reasoningTokens" : 187
+  }
+}

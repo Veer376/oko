@@ -1,0 +1,544 @@
+{
+  "answerText" : "A computing visionary.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1313,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1313,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2229,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4993,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5061,
+      "text" : "A computing visionary.\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5061,
+      "text" : "A computing visionary.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5062,
+      "text" : "A computing visionary.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5130,
+      "text" : "```oko\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5204,
+      "text" : "Ada Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5266,
+      "text" : " was a 19",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5333,
+      "text" : "th-century mathematician",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5400,
+      "text" : " whose ideas anticipated",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5466,
+      "text" : " modern computing.\")\ncanvas",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5466,
+      "raw" : "say(\"Ada Lovelace was a 19th-century mathematician whose ideas anticipated modern computing.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5541,
+      "text" : "(id: \"ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5596,
+      "text" : "-report\", title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5676,
+      "text" : ": \"Ada Lov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5734,
+      "text" : "elace · quick",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5801,
+      "text" : " report\", accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5861,
+      "text" : ": \"violet",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5926,
+      "text" : "\", keep:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6166,
+      "text" : " true)\nhtml(on",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6166,
+      "raw" : "canvas(id: \"ada-report\", title: \"Ada Lovelace · quick report\", accent: \"violet\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6166,
+      "text" : ": \"ada-report",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6167,
+      "text" : "\", id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6201,
+      "text" : "summary\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6266,
+      "text" : " \"\"\"\n<stat",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6266,
+      "raw" : "html(on: \"ada-report\", id: \"summary\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6328,
+      "text" : " label=\"Lived",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6394,
+      "text" : "\" value=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6460,
+      "text" : "1815–185",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6531,
+      "text" : "2\"></stat>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6532,
+      "raw" : "html(on: \"ada-report\", id: \"summary\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6597,
+      "text" : "<card say=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6672,
+      "text" : "Her most influential",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6734,
+      "text" : " work explained how Charles",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6798,
+      "text" : " Babbage’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6869,
+      "text" : " proposed Analytical Engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6944,
+      "text" : " could follow instructions.\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7046,
+      "text" : " icon=\"cpu\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7113,
+      "text" : " title=\"What she did\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7181,
+      "text" : " tag=\"Computing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7243,
+      "text" : " pioneer\">W",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7338,
+      "text" : "rote detailed notes on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7383,
+      "text" : " a general-purpose mechanical",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7442,
+      "text" : " computer</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7505,
+      "text" : ">\n<card say",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7505,
+      "raw" : "html(on: \"ada-report\", id: \"summary\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>\n<card say=\"Her most influential work explained how Charles Babbage’s proposed Analytical Engine could follow instructions.\" icon=\"cpu\" title=\"What she did\" tag=\"Computing pioneer\">Wrote detailed notes on a general-purpose mechanical computer</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7575,
+      "text" : "=\"Her 184",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7649,
+      "text" : "3 algorithm for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7710,
+      "text" : " Bernoulli numbers",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7783,
+      "text" : " is widely recognized as",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7849,
+      "text" : " the first published computer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7913,
+      "text" : " program.\" icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7990,
+      "text" : "code\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8055,
+      "text" : "Landmark\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8130,
+      "text" : " tag=\"1843",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8183,
+      "text" : "\">A program designed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8244,
+      "text" : " for a machine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8313,
+      "text" : " that was never built",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8385,
+      "text" : "</card>\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8386,
+      "raw" : "html(on: \"ada-report\", id: \"summary\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>\n<card say=\"Her most influential work explained how Charles Babbage’s proposed Analytical Engine could follow instructions.\" icon=\"cpu\" title=\"What she did\" tag=\"Computing pioneer\">Wrote detailed notes on a general-purpose mechanical computer</card>\n<card say=\"Her 1843 algorithm for Bernoulli numbers is widely recognized as the first published computer program.\" icon=\"code\" title=\"Landmark\" tag=\"1843\">A program designed for a machine that was never built</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8461,
+      "text" : "card say=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8553,
+      "text" : "She also imagined machines",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8602,
+      "text" : " manipulating symbols and creating music",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8668,
+      "text" : ", not just calculating",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8734,
+      "text" : " numbers.\" icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8797,
+      "text" : "lightbulb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8868,
+      "text" : "\" title=\"Why",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8934,
+      "text" : " she matters\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8997,
+      "text" : " tag=\"Big idea",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9056,
+      "text" : "\">Saw computing’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9120,
+      "text" : " possibilities beyond arithmetic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9189,
+      "text" : "</card>\n<p",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9189,
+      "raw" : "html(on: \"ada-report\", id: \"summary\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>\n<card say=\"Her most influential work explained how Charles Babbage’s proposed Analytical Engine could follow instructions.\" icon=\"cpu\" title=\"What she did\" tag=\"Computing pioneer\">Wrote detailed notes on a general-purpose mechanical computer</card>\n<card say=\"Her 1843 algorithm for Bernoulli numbers is widely recognized as the first published computer program.\" icon=\"code\" title=\"Landmark\" tag=\"1843\">A program designed for a machine that was never built</card>\n<card say=\"She also imagined machines manipulating symbols and creating music, not just calculating numbers.\" icon=\"lightbulb\" title=\"Why she matters\" tag=\"Big idea\">Saw computing’s possibilities beyond arithmetic</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9273,
+      "text" : " class=\"small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9321,
+      "text" : " muted\"><a href",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9380,
+      "text" : "=\"https://www",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9445,
+      "text" : ".computerhistory",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9510,
+      "text" : ".org/babbage",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9598,
+      "text" : "/adalovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9645,
+      "text" : "ace\">Computer History",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9700,
+      "text" : " Museum</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9764,
+      "text" : "> · <a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9834,
+      "text" : " href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9891,
+      "text" : "://www.unesco",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9959,
+      "text" : ".org/en/virtual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10020,
+      "text" : "-science-m",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10098,
+      "text" : "useum/women-sc",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10156,
+      "text" : "ience/ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10220,
+      "text" : "-lovelace\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10275,
+      "text" : "UNESCO</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10351,
+      "text" : "a></p>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10351,
+      "raw" : "html(on: \"ada-report\", id: \"summary\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>\n<card say=\"Her most influential work explained how Charles Babbage’s proposed Analytical Engine could follow instructions.\" icon=\"cpu\" title=\"What she did\" tag=\"Computing pioneer\">Wrote detailed notes on a general-purpose mechanical computer</card>\n<card say=\"Her 1843 algorithm for Bernoulli numbers is widely recognized as the first published computer program.\" icon=\"code\" title=\"Landmark\" tag=\"1843\">A program designed for a machine that was never built</card>\n<card say=\"She also imagined machines manipulating symbols and creating music, not just calculating numbers.\" icon=\"lightbulb\" title=\"Why she matters\" tag=\"Big idea\">Saw computing’s possibilities beyond arithmetic</card>\n<p class=\"small muted\"><a href=\"https://www.computerhistory.org/babbage/adalovelace\">Computer History Museum</a> · <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace\">UNESCO</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10453,
+      "text" : "\"\"\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10453,
+      "raw" : "html(on: \"ada-report\", id: \"summary\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>\n<card say=\"Her most influential work explained how Charles Babbage’s proposed Analytical Engine could follow instructions.\" icon=\"cpu\" title=\"What she did\" tag=\"Computing pioneer\">Wrote detailed notes on a general-purpose mechanical computer</card>\n<card say=\"Her 1843 algorithm for Bernoulli numbers is widely recognized as the first published computer program.\" icon=\"code\" title=\"Landmark\" tag=\"1843\">A program designed for a machine that was never built</card>\n<card say=\"She also imagined machines manipulating symbols and creating music, not just calculating numbers.\" icon=\"lightbulb\" title=\"Why she matters\" tag=\"Big idea\">Saw computing’s possibilities beyond arithmetic</card>\n<p class=\"small muted\"><a href=\"https://www.computerhistory.org/babbage/adalovelace\">Computer History Museum</a> · <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace\">UNESCO</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10539,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5466,
+  "firstTextMS" : 5061,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 15928,
+      "outputTokens" : 360,
+      "reasoningTokens" : 54
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "14",
+  "totalMS" : 10628,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 15928,
+    "outputTokens" : 360,
+    "reasoningTokens" : 54
+  }
+}

@@ -1,0 +1,559 @@
+{
+  "answerText" : "Start with online eligibility.\n\n\n([travel.state.gov](https://travel.state.gov/en/passports/apply/help/where-to-apply.html?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1628,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1629,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2492,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5602,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5678,
+      "text" : "Start",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5678,
+      "text" : "Start",
+      "type" : "text"
+    },
+    {
+      "ms" : 5781,
+      "text" : " with online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5781,
+      "text" : " with online",
+      "type" : "text"
+    },
+    {
+      "ms" : 5781,
+      "text" : "Start with",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5874,
+      "text" : " eligibility.\n\n```oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5875,
+      "text" : " eligibility.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5875,
+      "text" : " online eligibility.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6020,
+      "text" : "\nsay(\"If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6054,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6148,
+      "text" : "’s a U.S. passport,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6237,
+      "text" : " check whether you can renew online. You",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6381,
+      "text" : " won’t need an appointment if you qualify",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6544,
+      "text" : ".\")\ncanvas(id: \"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6544,
+      "raw" : "say(\"If it’s a U.S. passport, check whether you can renew online. You won’t need an appointment if you qualify.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6628,
+      "text" : "passport\", title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6705,
+      "text" : "Renewing a U.S. passport\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6825,
+      "text" : " keep: true)\nhtml",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6825,
+      "raw" : "canvas(id: \"passport\", title: \"Renewing a U.S. passport\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6907,
+      "text" : "(on: \"passport\", id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7068,
+      "text" : "routes\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7074,
+      "text" : " text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7074,
+      "raw" : "html(on: \"passport\", id: \"routes\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7178,
+      "text" : "<card class=\"focus\" title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7245,
+      "text" : "=\"Online\" tag=\"Routine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7324,
+      "text" : " service\">Check",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7416,
+      "text" : " eligibility, upload a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7475,
+      "text" : " digital photo,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7593,
+      "text" : " and pay online.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7621,
+      "text" : " Keep your old passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7693,
+      "text" : ".</card>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7693,
+      "raw" : "html(on: \"passport\", id: \"routes\", text: \"\"\"\n<card class=\"focus\" title=\"Online\" tag=\"Routine service\">Check eligibility, upload a digital photo, and pay online. Keep your old passport.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7765,
+      "text" : "\")\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7765,
+      "raw" : "html(on: \"passport\", id: \"routes\", text: \"\"\"\n<card class=\"focus\" title=\"Online\" tag=\"Routine service\">Check eligibility, upload a digital photo, and pay online. Keep your old passport.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7863,
+      "text" : "If you don’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7944,
+      "text" : " qualify online, check whether",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8008,
+      "text" : " you can renew by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8120,
+      "text" : " mail instead.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8121,
+      "raw" : "say(\"If you don’t qualify online, check whether you can renew by mail instead.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8169,
+      "text" : "add(to: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8243,
+      "text" : "passport.routes\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8342,
+      "text" : " text: \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8342,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8380,
+      "text" : "card title=\"By",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8496,
+      "text" : " mail\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8785,
+      "text" : "=\"Routine or expedited",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8785,
+      "text" : "\">Mail signed Form",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8785,
+      "text" : " DS-82",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8817,
+      "text" : ", your old passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8978,
+      "text" : ", a photo",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9011,
+      "text" : ", and payment.</card>\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9011,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"By mail\" tag=\"Routine or expedited\">Mail signed Form DS-82, your old passport, a photo, and payment.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9011,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"By mail\" tag=\"Routine or expedited\">Mail signed Form DS-82, your old passport, a photo, and payment.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9228,
+      "text" : "say(\"If you’re traveling",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9230,
+      "text" : " internationally within two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9236,
+      "text" : " weeks, check for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9321,
+      "text" : " an urgent passport agency",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9385,
+      "text" : " appointment instead.\")\nadd",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9385,
+      "raw" : "say(\"If you’re traveling internationally within two weeks, check for an urgent passport agency appointment instead.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9527,
+      "text" : "(to: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9527,
+      "text" : "passport.routes\", text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9693,
+      "text" : ": \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9693,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9695,
+      "text" : "card title=\"Urg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9732,
+      "text" : "ent travel\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9847,
+      "text" : " tag=\"Within ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9881,
+      "text" : "14 days\">Book",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10002,
+      "text" : " a passport agency appointment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10068,
+      "text" : " and bring proof of travel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10131,
+      "text" : ".</card>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10131,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"Urgent travel\" tag=\"Within 14 days\">Book a passport agency appointment and bring proof of travel.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10217,
+      "text" : "<p class=\"small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10267,
+      "text" : " muted\"><a href",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10339,
+      "text" : "=\"https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10425,
+      "text" : "travel.state.gov/en",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10483,
+      "text" : "/passports/app",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10557,
+      "text" : "ly/help/where",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10633,
+      "text" : "-to-apply.html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10739,
+      "text" : "\">U.S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10781,
+      "text" : ". State Department:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10854,
+      "text" : " Where to apply</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10944,
+      "text" : "a></p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11005,
+      "text" : ">\n\"\"\")\n``",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11005,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"Urgent travel\" tag=\"Within 14 days\">Book a passport agency appointment and bring proof of travel.</card>\n<p class=\"small muted\"><a href=\"https://travel.state.gov/en/passports/apply/help/where-to-apply.html\">U.S. State Department: Where to apply</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11005,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"Urgent travel\" tag=\"Within 14 days\">Book a passport agency appointment and bring proof of travel.</card>\n<p class=\"small muted\"><a href=\"https://travel.state.gov/en/passports/apply/help/where-to-apply.html\">U.S. State Department: Where to apply</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 11066,
+      "text" : "`\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11066,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 11066,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 11380,
+      "text" : "([travel.state.gov](https://travel.state.gov/en/passports/apply/help/where-to-apply.html?utm_source=openai)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11380,
+      "text" : "([travel.state.gov](https://travel.state.gov/en/passports/apply/help/where-to-apply.html?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 11789,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11789,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 11950,
+      "text" : "(the travel state dot G O V file, linked in the conversation)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 6544,
+  "firstTextMS" : 5678,
+  "format" : "before",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15631,
+      "outputTokens" : 344,
+      "reasoningTokens" : 37
+    }
+  ],
+  "run" : "2026-12-02-format-before",
+  "task" : "13",
+  "totalMS" : 11950,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15631,
+    "outputTokens" : 344,
+    "reasoningTokens" : 37
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : false,
+      "arguments" : "{\"cmd\":\"python3 - <<'PY'\\nr=10000\\nn=120\\nfv=r*((1+.12/12)**n-1)/(.12/12)\\nprint(fv)\\nPY\"}",
+      "ms" : 13833,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "ms" : 13833,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 15719,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15730,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15731,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15758,
+      "text" : "insert",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15758,
+      "text" : "_here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15828,
+      "text" : "(text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15829,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15829,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15831,
+      "text" : "If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15855,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15873,
+      "text" : " invest",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15895,
+      "text" : " $",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15915,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15929,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15960,
+      "text" : "000",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15972,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16005,
+      "text" : " month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16006,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16006,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16019,
+      "text" : "12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16041,
+      "text" : "%,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16053,
+      "text" : " what",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16081,
+      "text" : " will",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16155,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16156,
+      "text" : " have",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16156,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16180,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16181,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16216,
+      "text" : " years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16216,
+      "text" : "?",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16242,
+      "text" : " Let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16264,
+      "text" : " me",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16352,
+      "text" : " change",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16352,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16353,
+      "text" : " numbers",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16353,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 16353,
+      "raw" : "insert_here(text: \"If I invest $10,000 a month at 12%, what will I have in 10 years? Let me change the numbers.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 16354,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 16464,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 16353,
+  "firstTextMS" : null,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11573,
+      "outputTokens" : 496,
+      "reasoningTokens" : 436
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 12095,
+      "outputTokens" : 41,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "17",
+  "totalMS" : 16526,
+  "usage" : {
+    "cachedInputTokens" : 20224,
+    "inputTokens" : 23668,
+    "outputTokens" : 537,
+    "reasoningTokens" : 436
+  }
+}

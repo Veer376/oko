@@ -1,0 +1,155 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1235,
+      "text" : "Four",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1246,
+      "text" : " strokes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1267,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1277,
+      "text" : " one",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1295,
+      "text" : " cycle",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1312,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1659,
+      "raw" : "say(\"A four-stroke engine turns fuel into motion in four piston strokes.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2008,
+      "raw" : "canvas(id: \"engine\", title: \"Four-stroke engine\", accent: \"orange\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2243,
+      "raw" : "html(on: \"engine\", id: \"cycle\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2304,
+      "raw" : "html(on: \"engine\", id: \"cycle\", text: \"\"\"\n<steps>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3081,
+      "raw" : "html(on: \"engine\", id: \"cycle\", text: \"\"\"\n<steps>\n  <step say=\"Intake: the piston moves down as the intake valve opens, drawing in air and fuel.\" title=\"1 · Intake\">Piston down · intake valve open · mixture enters</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3740,
+      "raw" : "html(on: \"engine\", id: \"cycle\", text: \"\"\"\n<steps>\n  <step say=\"Intake: the piston moves down as the intake valve opens, drawing in air and fuel.\" title=\"1 · Intake\">Piston down · intake valve open · mixture enters</step>\n  <step say=\"Compression: both valves close and the piston rises, squeezing the mixture.\" title=\"2 · Compression\">Piston up · valves closed · mixture compressed</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4408,
+      "raw" : "html(on: \"engine\", id: \"cycle\", text: \"\"\"\n<steps>\n  <step say=\"Intake: the piston moves down as the intake valve opens, drawing in air and fuel.\" title=\"1 · Intake\">Piston down · intake valve open · mixture enters</step>\n  <step say=\"Compression: both valves close and the piston rises, squeezing the mixture.\" title=\"2 · Compression\">Piston up · valves closed · mixture compressed</step>\n  <step say=\"Power: a spark ignites the mixture; expanding gas drives the piston down.\" title=\"3 · Power\">Spark · expanding gas pushes piston down</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5131,
+      "raw" : "html(on: \"engine\", id: \"cycle\", text: \"\"\"\n<steps>\n  <step say=\"Intake: the piston moves down as the intake valve opens, drawing in air and fuel.\" title=\"1 · Intake\">Piston down · intake valve open · mixture enters</step>\n  <step say=\"Compression: both valves close and the piston rises, squeezing the mixture.\" title=\"2 · Compression\">Piston up · valves closed · mixture compressed</step>\n  <step say=\"Power: a spark ignites the mixture; expanding gas drives the piston down.\" title=\"3 · Power\">Spark · expanding gas pushes piston down</step>\n  <step say=\"Exhaust: the piston rises again, pushing burned gases out through the exhaust valve.\" title=\"4 · Exhaust\">Piston up · exhaust valve open · gases leave</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5187,
+      "raw" : "html(on: \"engine\", id: \"cycle\", text: \"\"\"\n<steps>\n  <step say=\"Intake: the piston moves down as the intake valve opens, drawing in air and fuel.\" title=\"1 · Intake\">Piston down · intake valve open · mixture enters</step>\n  <step say=\"Compression: both valves close and the piston rises, squeezing the mixture.\" title=\"2 · Compression\">Piston up · valves closed · mixture compressed</step>\n  <step say=\"Power: a spark ignites the mixture; expanding gas drives the piston down.\" title=\"3 · Power\">Spark · expanding gas pushes piston down</step>\n  <step say=\"Exhaust: the piston rises again, pushing burned gases out through the exhaust valve.\" title=\"4 · Exhaust\">Piston up · exhaust valve open · gases leave</step>\n</steps>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5455,
+      "raw" : "html(on: \"engine\", id: \"cycle\", text: \"\"\"\n<steps>\n  <step say=\"Intake: the piston moves down as the intake valve opens, drawing in air and fuel.\" title=\"1 · Intake\">Piston down · intake valve open · mixture enters</step>\n  <step say=\"Compression: both valves close and the piston rises, squeezing the mixture.\" title=\"2 · Compression\">Piston up · valves closed · mixture compressed</step>\n  <step say=\"Power: a spark ignites the mixture; expanding gas drives the piston down.\" title=\"3 · Power\">Spark · expanding gas pushes piston down</step>\n  <step say=\"Exhaust: the piston rises again, pushing burned gases out through the exhaust valve.\" title=\"4 · Exhaust\">Piston up · exhaust valve open · gases leave</step>\n</steps>\n<note>One cycle takes two crankshaft revolutions.</note>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5481,
+      "raw" : "html(on: \"engine\", id: \"cycle\", text: \"\"\"\n<steps>\n  <step say=\"Intake: the piston moves down as the intake valve opens, drawing in air and fuel.\" title=\"1 · Intake\">Piston down · intake valve open · mixture enters</step>\n  <step say=\"Compression: both valves close and the piston rises, squeezing the mixture.\" title=\"2 · Compression\">Piston up · valves closed · mixture compressed</step>\n  <step say=\"Power: a spark ignites the mixture; expanding gas drives the piston down.\" title=\"3 · Power\">Spark · expanding gas pushes piston down</step>\n  <step say=\"Exhaust: the piston rises again, pushing burned gases out through the exhaust valve.\" title=\"4 · Exhaust\">Piston up · exhaust valve open · gases leave</step>\n</steps>\n<note>One cycle takes two crankshaft revolutions.</note>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : false,
+      "ms" : 6177,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1659,
+  "firstTextMS" : null,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11719,
+      "outputTokens" : 281,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "20",
+  "totalMS" : 6330,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 11719,
+    "outputTokens" : 281,
+    "reasoningTokens" : 0
+  }
+}

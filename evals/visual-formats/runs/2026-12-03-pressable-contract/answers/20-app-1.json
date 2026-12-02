@@ -1,0 +1,6010 @@
+{
+  "answerText" : "Four strokes, one cycle.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat /Users/aryaveer/Projects/mac-voice-companion/Resources/Skills/canvas/SKILL.md\",\"description\":\"Read guidance for the engine illustration\"}",
+      "ms" : 3197,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 25890,
+      "ms" : 3197,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 3197,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 4518,
+      "text" : "Four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4518,
+      "text" : "Four",
+      "type" : "text"
+    },
+    {
+      "ms" : 4519,
+      "text" : " strokes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4519,
+      "text" : " strokes",
+      "type" : "text"
+    },
+    {
+      "ms" : 4520,
+      "text" : "Four",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4520,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4520,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 4520,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4520,
+      "text" : " one",
+      "type" : "text"
+    },
+    {
+      "ms" : 4521,
+      "text" : " strokes,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4521,
+      "text" : " cycle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4521,
+      "text" : " cycle",
+      "type" : "text"
+    },
+    {
+      "ms" : 4521,
+      "text" : " one",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4536,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4536,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4536,
+      "text" : " cycle.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4554,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4578,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4579,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4598,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4623,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4645,
+      "text" : "On",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4668,
+      "text" : " intake",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4688,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4708,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4729,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4752,
+      "text" : " moves",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4772,
+      "text" : " down",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4793,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4815,
+      "text" : " draws",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4837,
+      "text" : " air",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4839,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4859,
+      "text" : " fuel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4881,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4902,
+      "text" : " through",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4923,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4946,
+      "text" : " open",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4983,
+      "text" : " intake",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4989,
+      "text" : " valve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5009,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5009,
+      "raw" : "say(\"On intake, the piston moves down and draws air and fuel in through the open intake valve.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5040,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5057,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5073,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5096,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5098,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5128,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5139,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5165,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5187,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5209,
+      "text" : "Inside",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5233,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5260,
+      "text" : " four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5275,
+      "text" : "-st",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5303,
+      "text" : "roke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5304,
+      "text" : " gasoline",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5319,
+      "text" : " engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5341,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5363,
+      "text" : " keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5384,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5405,
+      "text" : " true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5427,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5449,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5473,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5502,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5518,
+      "text" : "orange",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5519,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 5519,
+      "raw" : "canvas(id: \"engine\", title: \"Inside a four-stroke gasoline engine\", keep: true, accent: \"orange\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5539,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5560,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5615,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5617,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5639,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5656,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5658,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5679,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5699,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5721,
+      "text" : "cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5743,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5770,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5787,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5811,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5811,
+      "raw" : "html(on: \"engine\", id: \"cut\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5829,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5851,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5871,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5893,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5914,
+      "text" : "motor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5941,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5941,
+      "text" : " view",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5959,
+      "text" : "Box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5980,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6002,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6024,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6045,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6068,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6090,
+      "text" : "388",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6115,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6145,
+      "text" : "245",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6155,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6155,
+      "raw" : "html(on: \"engine\", id: \"cut\", text: \"\"\"\n<svg id=\"motor\" viewBox=\"0 0 388 245\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6176,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6178,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6197,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6219,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6241,
+      "text" : "gas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6263,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6286,
+      "text" : "rect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6306,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6339,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6349,
+      "text" : "charge",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6373,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6393,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6417,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6419,
+      "text" : "121",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6441,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6462,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6493,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6505,
+      "text" : "59",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6530,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6554,
+      "text" : " width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6570,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6595,
+      "text" : "118",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6615,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6637,
+      "text" : " height",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6638,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6657,
+      "text" : "96",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6680,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6710,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6753,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6770,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6773,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6797,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6800,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6820,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6858,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6868,
+      "text" : "\"/></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6905,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6907,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6907,
+      "raw" : "html(on: \"engine\", id: \"cut\", text: \"\"\"\n<svg id=\"motor\" viewBox=\"0 0 388 245\">\n<g id=\"gas\"><rect id=\"charge\" x=\"121\" y=\"59\" width=\"118\" height=\"96\" fill=\"var(--blue-2)\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6931,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6951,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6974,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7015,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7043,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7043,
+      "text" : "120",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7051,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7065,
+      "text" : "176",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7083,
+      "text" : "V",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7109,
+      "text" : "58",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7124,
+      "text" : "L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7153,
+      "text" : "137",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7167,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7188,
+      "text" : "45",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7221,
+      "text" : "H",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7233,
+      "text" : "223",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7254,
+      "text" : "L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7276,
+      "text" : "240",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7278,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7305,
+      "text" : "58",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7318,
+      "text" : "V",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7341,
+      "text" : "176",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7362,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7385,
+      "text" : "120",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7408,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7437,
+      "text" : "58",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7460,
+      "text" : "L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7479,
+      "text" : "86",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7510,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7515,
+      "text" : "34",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7541,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7541,
+      "text" : "240",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7558,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7580,
+      "text" : "58",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7601,
+      "text" : "L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7624,
+      "text" : "274",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7647,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7668,
+      "text" : "34",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7691,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7712,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7734,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7755,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7758,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7788,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7800,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7824,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7846,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7869,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7891,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7943,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7943,
+      "raw" : "html(on: \"engine\", id: \"cut\", text: \"\"\"\n<svg id=\"motor\" viewBox=\"0 0 388 245\">\n<g id=\"gas\"><rect id=\"charge\" x=\"121\" y=\"59\" width=\"118\" height=\"96\" fill=\"var(--blue-2)\"/></g>\n<path d=\"M120 176V58L137 45H223L240 58V176M120 58L86 34M240 58L274 34\" stroke=\"var(--text)\" stroke-width=\"3\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7944,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7944,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7962,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7987,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8007,
+      "text" : "slug",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8029,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8061,
+      "text" : "rect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8061,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8079,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8101,
+      "text" : "122",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8133,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8143,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8184,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8185,
+      "text" : "155",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8208,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8229,
+      "text" : " width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8251,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8272,
+      "text" : "116",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8315,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8315,
+      "text" : " height",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8319,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8394,
+      "text" : "22",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8394,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8395,
+      "text" : " rx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8428,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8443,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8453,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8478,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8503,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8535,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8535,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8543,
+      "text" : "fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8560,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8581,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8602,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8624,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8646,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8666,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8689,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8709,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8731,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8752,
+      "text" : "\"/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8775,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8794,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8816,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8817,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8837,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8861,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8882,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8907,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8926,
+      "text" : "171",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8947,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8967,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8988,
+      "text" : "-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9010,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9031,
+      "text" : "middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9053,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9075,
+      "text" : "P",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9076,
+      "text" : "iston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9098,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9119,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9143,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9161,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9189,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9190,
+      "raw" : "html(on: \"engine\", id: \"cut\", text: \"\"\"\n<svg id=\"motor\" viewBox=\"0 0 388 245\">\n<g id=\"gas\"><rect id=\"charge\" x=\"121\" y=\"59\" width=\"118\" height=\"96\" fill=\"var(--blue-2)\"/></g>\n<path d=\"M120 176V58L137 45H223L240 58V176M120 58L86 34M240 58L274 34\" stroke=\"var(--text)\" stroke-width=\"3\"/>\n<g id=\"slug\"><rect x=\"122\" y=\"155\" width=\"116\" height=\"22\" rx=\"3\" fill=\"var(--fill-3)\" stroke=\"var(--text)\"/><text x=\"180\" y=\"171\" text-anchor=\"middle\">Piston</text></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9204,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9228,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9247,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9247,
+      "raw" : "html(on: \"engine\", id: \"cut\", text: \"\"\"\n<svg id=\"motor\" viewBox=\"0 0 388 245\">\n<g id=\"gas\"><rect id=\"charge\" x=\"121\" y=\"59\" width=\"118\" height=\"96\" fill=\"var(--blue-2)\"/></g>\n<path d=\"M120 176V58L137 45H223L240 58V176M120 58L86 34M240 58L274 34\" stroke=\"var(--text)\" stroke-width=\"3\"/>\n<g id=\"slug\"><rect x=\"122\" y=\"155\" width=\"116\" height=\"22\" rx=\"3\" fill=\"var(--fill-3)\" stroke=\"var(--text)\"/><text x=\"180\" y=\"171\" text-anchor=\"middle\">Piston</text></g>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9275,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9311,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9356,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9360,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9374,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9374,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9377,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9400,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9429,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9444,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9469,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9486,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9510,
+      "text" : " Intake",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9531,
+      "text" : " ↓",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9558,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9573,
+      "text" : " Fresh",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9595,
+      "text" : " charge",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9627,
+      "text" : " enters",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9628,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9644,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9664,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9664,
+      "raw" : "html(on: \"engine\", id: \"cut\", text: \"\"\"\n<svg id=\"motor\" viewBox=\"0 0 388 245\">\n<g id=\"gas\"><rect id=\"charge\" x=\"121\" y=\"59\" width=\"118\" height=\"96\" fill=\"var(--blue-2)\"/></g>\n<path d=\"M120 176V58L137 45H223L240 58V176M120 58L86 34M240 58L274 34\" stroke=\"var(--text)\" stroke-width=\"3\"/>\n<g id=\"slug\"><rect x=\"122\" y=\"155\" width=\"116\" height=\"22\" rx=\"3\" fill=\"var(--fill-3)\" stroke=\"var(--text)\"/><text x=\"180\" y=\"171\" text-anchor=\"middle\">Piston</text></g>\n</svg>\n<p id=\"cap\" class=\"small muted\">1 · Intake ↓ · Fresh charge enters</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9687,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9708,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9708,
+      "raw" : "html(on: \"engine\", id: \"cut\", text: \"\"\"\n<svg id=\"motor\" viewBox=\"0 0 388 245\">\n<g id=\"gas\"><rect id=\"charge\" x=\"121\" y=\"59\" width=\"118\" height=\"96\" fill=\"var(--blue-2)\"/></g>\n<path d=\"M120 176V58L137 45H223L240 58V176M120 58L86 34M240 58L274 34\" stroke=\"var(--text)\" stroke-width=\"3\"/>\n<g id=\"slug\"><rect x=\"122\" y=\"155\" width=\"116\" height=\"22\" rx=\"3\" fill=\"var(--fill-3)\" stroke=\"var(--text)\"/><text x=\"180\" y=\"171\" text-anchor=\"middle\">Piston</text></g>\n</svg>\n<p id=\"cap\" class=\"small muted\">1 · Intake ↓ · Fresh charge enters</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9727,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9748,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9770,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9793,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9817,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9834,
+      "text" : ".cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9857,
+      "text" : ":#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9858,
+      "text" : "motor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9880,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9902,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9922,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9944,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 9944,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9964,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9987,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10009,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10030,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10064,
+      "text" : "15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10075,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10104,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10107,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10128,
+      "text" : "22",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10160,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10180,
+      "text" : "Int",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10212,
+      "text" : "ake",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10222,
+      "text" : " valve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10265,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10266,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10267,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10296,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10305,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10326,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10369,
+      "text" : "278",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10380,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10390,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10409,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10430,
+      "text" : "22",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10452,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10479,
+      "text" : "Ex",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10494,
+      "text" : "haust",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10519,
+      "text" : " valve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10520,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10541,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10560,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10560,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<text x=\"15\" y=\"22\">Intake valve</text><text x=\"278\" y=\"22\">Exhaust valve</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10582,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10603,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10625,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10646,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10680,
+      "text" : "in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10692,
+      "text" : "let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10711,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10737,
+      "text" : " style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10759,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10759,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10777,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10800,
+      "text" : "translate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10821,
+      "text" : "(",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10844,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10871,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10885,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10911,
+      "text" : "8",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10927,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10951,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10970,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10996,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11013,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11037,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11038,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11058,
+      "text" : "117",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11082,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11102,
+      "text" : "31",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11126,
+      "text" : "l",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11146,
+      "text" : "17",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11167,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11191,
+      "text" : "24",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11211,
+      "text" : "m",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11237,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11253,
+      "text" : "9",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11274,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11296,
+      "text" : "6",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11297,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11321,
+      "text" : "18",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11339,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11368,
+      "text" : "12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11391,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11417,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11443,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11443,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11460,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11484,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11508,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11536,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11574,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11574,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11594,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11610,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11631,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11676,
+      "text" : "\"/></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11678,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11701,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 11701,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<text x=\"15\" y=\"22\">Intake valve</text><text x=\"278\" y=\"22\">Exhaust valve</text>\n<g id=\"inlet\" style=\"transform:translate(5px,8px)\"><path d=\"M117 31l17 24m-9 6 18-12\" stroke=\"var(--blue-4)\" stroke-width=\"3\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11707,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11721,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11747,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11767,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11789,
+      "text" : "out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11820,
+      "text" : "let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11837,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11839,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11861,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11881,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11923,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11923,
+      "text" : "243",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11943,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11960,
+      "text" : "31",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11981,
+      "text" : "l",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12002,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12024,
+      "text" : "17",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12044,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12065,
+      "text" : "24",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12087,
+      "text" : "m",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12110,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12137,
+      "text" : "9",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12154,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12175,
+      "text" : "6",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12197,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12197,
+      "text" : "18",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12219,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12250,
+      "text" : "12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12273,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12286,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12309,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12384,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12387,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12392,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12394,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12416,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12439,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12442,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12467,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13124,
+      "text" : "\"/></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13124,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13124,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 13125,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<text x=\"15\" y=\"22\">Intake valve</text><text x=\"278\" y=\"22\">Exhaust valve</text>\n<g id=\"inlet\" style=\"transform:translate(5px,8px)\"><path d=\"M117 31l17 24m-9 6 18-12\" stroke=\"var(--blue-4)\" stroke-width=\"3\"/></g>\n<g id=\"outlet\"><path d=\"M243 31l-17 24m-9-6 18 12\" stroke=\"var(--text)\" stroke-width=\"3\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13129,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13129,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 13129,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<text x=\"15\" y=\"22\">Intake valve</text><text x=\"278\" y=\"22\">Exhaust valve</text>\n<g id=\"inlet\" style=\"transform:translate(5px,8px)\"><path d=\"M117 31l17 24m-9 6 18-12\" stroke=\"var(--blue-4)\" stroke-width=\"3\"/></g>\n<g id=\"outlet\"><path d=\"M243 31l-17 24m-9-6 18 12\" stroke=\"var(--text)\" stroke-width=\"3\"/></g>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 13134,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13134,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13135,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13135,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13143,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13143,
+      "text" : ".cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13143,
+      "text" : ":#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13144,
+      "text" : "motor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13145,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13145,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13145,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13146,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13146,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13146,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13146,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13146,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13146,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13147,
+      "text" : "rod",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13148,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13149,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13150,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13150,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13154,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13156,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13156,
+      "text" : "177",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13158,
+      "text" : "V",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13158,
+      "text" : "224",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13159,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13159,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13180,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13182,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13197,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13199,
+      "text" : "secondary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13220,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13246,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13285,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13287,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13313,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13335,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13335,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<path id=\"rod\" d=\"M180 177V224\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13355,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13402,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13402,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13433,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13433,
+      "text" : "cr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13451,
+      "text" : "ank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13471,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13490,
+      "text" : " style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13516,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13518,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13535,
+      "text" : "-origin",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13571,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13589,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13610,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13631,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13654,
+      "text" : "207",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13679,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13696,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13700,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13719,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13740,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13762,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13787,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13805,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13828,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13855,
+      "text" : "207",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13871,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13905,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13915,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13936,
+      "text" : "18",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13957,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13959,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13978,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14012,
+      "text" : "none",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14030,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14042,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14063,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14086,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14111,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14132,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14153,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14174,
+      "text" : "\"/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14197,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14198,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14217,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14239,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14262,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14283,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14306,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14327,
+      "text" : "207",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14351,
+      "text" : "v",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14372,
+      "text" : "17",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14392,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14413,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14438,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14441,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14460,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14482,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14507,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14527,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14551,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14576,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14577,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14599,
+      "text" : "\"/></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14629,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14642,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 14642,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<path id=\"rod\" d=\"M180 177V224\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>\n<g id=\"crank\" style=\"transform-origin:180px 207px\"><circle cx=\"180\" cy=\"207\" r=\"18\" fill=\"none\" stroke=\"var(--text)\"/><path d=\"M180 207v17\" stroke=\"var(--text)\" stroke-width=\"5\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14687,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14687,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14710,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14733,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14750,
+      "text" : "210",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14771,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14794,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14824,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14824,
+      "text" : "212",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14838,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14867,
+      "text" : "Cr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14882,
+      "text" : "ank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14905,
+      "text" : "shaft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14929,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14949,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14972,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 14972,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<path id=\"rod\" d=\"M180 177V224\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>\n<g id=\"crank\" style=\"transform-origin:180px 207px\"><circle cx=\"180\" cy=\"207\" r=\"18\" fill=\"none\" stroke=\"var(--text)\"/><path d=\"M180 207v17\" stroke=\"var(--text)\" stroke-width=\"5\"/></g>\n<text x=\"210\" y=\"212\">Crankshaft</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15006,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15013,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 15013,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<path id=\"rod\" d=\"M180 177V224\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>\n<g id=\"crank\" style=\"transform-origin:180px 207px\"><circle cx=\"180\" cy=\"207\" r=\"18\" fill=\"none\" stroke=\"var(--text)\"/><path d=\"M180 207v17\" stroke=\"var(--text)\" stroke-width=\"5\"/></g>\n<text x=\"210\" y=\"212\">Crankshaft</text>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15041,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15041,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15056,
+      "text" : "On",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15082,
+      "text" : " compression",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15102,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15135,
+      "text" : " both",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15145,
+      "text" : " valves",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15167,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15195,
+      "text" : " closed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15220,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15236,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15258,
+      "text" : " rising",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15259,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15288,
+      "text" : " squeez",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15311,
+      "text" : "es",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15328,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15354,
+      "text" : " mixture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15369,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 15369,
+      "raw" : "say(\"On compression, both valves are closed and the rising piston squeezes the mixture.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15392,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15420,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15437,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15469,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15475,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15486,
+      "text" : ".cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15509,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15525,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15546,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15618,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 15618,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15618,
+      "text" : "<style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15619,
+      "text" : ">#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15652,
+      "text" : "slug",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15664,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15675,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15702,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15702,
+      "text" : "translate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15723,
+      "text" : "Y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15745,
+      "text" : "(-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15764,
+      "text" : "66",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15785,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15809,
+      "text" : ")}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15838,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15859,
+      "text" : "in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15876,
+      "text" : "let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15893,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15923,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15924,
+      "text" : ":none",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15939,
+      "text" : "!important",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15962,
+      "text" : "}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15984,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16003,
+      "text" : "charge",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16025,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16051,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16069,
+      "text" : "-origin",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16091,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16114,
+      "text" : "121",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16136,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16138,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16159,
+      "text" : "59",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16180,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16202,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16225,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16245,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16267,
+      "text" : "scale",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16293,
+      "text" : "Y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16311,
+      "text" : "(.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16332,
+      "text" : "31",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16354,
+      "text" : ")}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16377,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16381,
+      "text" : "cr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16399,
+      "text" : "ank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16421,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16444,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16465,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16488,
+      "text" : "rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16509,
+      "text" : "(",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16531,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16560,
+      "text" : "deg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16583,
+      "text" : ")}</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16584,
+      "text" : "style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16616,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 16616,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"\n<style>#slug{transform:translateY(-66px)}#inlet{transform:none!important}#charge{transform-origin:121px 59px;transform:scaleY(.31)}#crank{transform:rotate(180deg)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 16621,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16647,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16673,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16702,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16730,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16747,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16756,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16781,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16781,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16800,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16823,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16844,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16889,
+      "text" : " Compression",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16893,
+      "text" : " ↑",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16908,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16930,
+      "text" : " Both",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16964,
+      "text" : " valves",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16970,
+      "text" : " closed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16984,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17029,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17042,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 17042,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"\n<style>#slug{transform:translateY(-66px)}#inlet{transform:none!important}#charge{transform-origin:121px 59px;transform:scaleY(.31)}#crank{transform:rotate(180deg)}</style>\n<p id=\"cap\" class=\"small muted\">2 · Compression ↑ · Both valves closed</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17055,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17073,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 17074,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"\n<style>#slug{transform:translateY(-66px)}#inlet{transform:none!important}#charge{transform-origin:121px 59px;transform:scaleY(.31)}#crank{transform:rotate(180deg)}</style>\n<p id=\"cap\" class=\"small muted\">2 · Compression ↑ · Both valves closed</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 17094,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17123,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17127,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17157,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17214,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17214,
+      "text" : ".cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17217,
+      "text" : ":#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17245,
+      "text" : "motor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17245,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17260,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17283,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17305,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 17305,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17327,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17346,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17388,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17394,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17413,
+      "text" : "rod",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17433,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17455,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17456,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17478,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17499,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17522,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17543,
+      "text" : "111",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17564,
+      "text" : "V",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17587,
+      "text" : "190",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17609,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17636,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17655,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17675,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17696,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17698,
+      "text" : "secondary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17725,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17758,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17761,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17784,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17819,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17831,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 17831,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<path id=\"rod\" d=\"M180 111V190\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17851,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17881,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17898,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17917,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17921,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17952,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17960,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17988,
+      "text" : "30",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18006,
+      "text" : "v",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18025,
+      "text" : "31",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18049,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18073,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18099,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18132,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18133,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18141,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18162,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18183,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18204,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18227,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18248,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18269,
+      "text" : "\"/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18292,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18312,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18335,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18357,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18361,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18386,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18401,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18423,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18446,
+      "text" : "22",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18469,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18492,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18510,
+      "text" : "-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18538,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18555,
+      "text" : "middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18597,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18598,
+      "text" : "Spark",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18599,
+      "text" : " plug",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18626,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18654,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18674,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 18674,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<path id=\"rod\" d=\"M180 111V190\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>\n<path d=\"M180 30v31\" stroke=\"var(--text)\" stroke-width=\"4\"/><text x=\"180\" y=\"22\" text-anchor=\"middle\">Spark plug</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18696,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18742,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 18743,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<path id=\"rod\" d=\"M180 111V190\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>\n<path d=\"M180 30v31\" stroke=\"var(--text)\" stroke-width=\"4\"/><text x=\"180\" y=\"22\" text-anchor=\"middle\">Spark plug</text>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 18743,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18752,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18782,
+      "text" : "On",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18800,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18827,
+      "text" : " power",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18834,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18839,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18860,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18882,
+      "text" : " spark",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18904,
+      "text" : " lights",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18936,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18947,
+      "text" : " mixture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18969,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18992,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19012,
+      "text" : " expanding",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19033,
+      "text" : " gas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19065,
+      "text" : " pushes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19066,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19077,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19107,
+      "text" : " down",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19129,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19209,
+      "text" : " turning",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19210,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19215,
+      "text" : " crank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19215,
+      "text" : "shaft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19241,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 19241,
+      "raw" : "say(\"On the power stroke, the spark lights the mixture, and expanding gas pushes the piston down, turning the crankshaft.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 19269,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19278,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19299,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19300,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19323,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19341,
+      "text" : ".cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19371,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19390,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19416,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19435,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 19435,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19468,
+      "text" : "<style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19470,
+      "text" : ">#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19488,
+      "text" : "slug",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19512,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19536,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19559,
+      "text" : ":none",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19560,
+      "text" : "}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19583,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19616,
+      "text" : "charge",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19617,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19645,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19671,
+      "text" : ":none",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19682,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19707,
+      "text" : "fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19725,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19749,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19772,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19793,
+      "text" : "orange",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19814,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19837,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19839,
+      "text" : ")}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19858,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19879,
+      "text" : "cr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19903,
+      "text" : "ank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19925,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19946,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19969,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19989,
+      "text" : "rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20012,
+      "text" : "(",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20035,
+      "text" : "360",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20057,
+      "text" : "deg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20059,
+      "text" : ")}</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20079,
+      "text" : "style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20101,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 20101,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"\n<style>#slug{transform:none}#charge{transform:none;fill:var(--orange-2)}#crank{transform:rotate(360deg)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 20124,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20156,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20172,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20198,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20215,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20235,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20256,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20257,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20278,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20301,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20323,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20345,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20366,
+      "text" : " Power",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20387,
+      "text" : " ↓",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20409,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20435,
+      "text" : " Burning",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20454,
+      "text" : " gas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20477,
+      "text" : " drives",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20478,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20498,
+      "text" : " crank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20521,
+      "text" : "shaft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20545,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20565,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20587,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 20587,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"\n<style>#slug{transform:none}#charge{transform:none;fill:var(--orange-2)}#crank{transform:rotate(360deg)}</style>\n<p id=\"cap\" class=\"small muted\">3 · Power ↓ · Burning gas drives the crankshaft</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 20609,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20634,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 20635,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"\n<style>#slug{transform:none}#charge{transform:none;fill:var(--orange-2)}#crank{transform:rotate(360deg)}</style>\n<p id=\"cap\" class=\"small muted\">3 · Power ↓ · Burning gas drives the crankshaft</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 20654,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20676,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20677,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20698,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20719,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20746,
+      "text" : ".cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20762,
+      "text" : ":#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20783,
+      "text" : "motor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20804,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20827,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20849,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20870,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 20871,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 20892,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20920,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20959,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20959,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20993,
+      "text" : "rod",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21009,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21009,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21035,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21049,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21093,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21094,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21119,
+      "text" : "177",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21121,
+      "text" : "V",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21140,
+      "text" : "224",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21164,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21207,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21208,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21245,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21247,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21285,
+      "text" : "secondary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21295,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21330,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21354,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21355,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21381,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21394,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 21394,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<path id=\"rod\" d=\"M180 177V224\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 21414,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21436,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21438,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21495,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21496,
+      "text" : "flash",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21532,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21533,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21578,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21581,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21589,
+      "text" : "186",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21605,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21637,
+      "text" : "61",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21651,
+      "text" : "l",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21675,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21697,
+      "text" : "9",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21702,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21719,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21753,
+      "text" : "h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21855,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21856,
+      "text" : "l",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21860,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21860,
+      "text" : "8",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21861,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21899,
+      "text" : "13",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21899,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21937,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21937,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21997,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21997,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22083,
+      "text" : "orange",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22083,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22084,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22084,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22086,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22087,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22113,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22142,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22143,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22171,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22234,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22235,
+      "text" : "none",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22235,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 22235,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<path id=\"rod\" d=\"M180 177V224\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>\n<path id=\"flash\" d=\"M186 61l-9 10h7l-8 13\" stroke=\"var(--orange-5)\" stroke-width=\"3\" fill=\"none\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 22258,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22279,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 22279,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<path id=\"rod\" d=\"M180 177V224\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>\n<path id=\"flash\" d=\"M186 61l-9 10h7l-8 13\" stroke=\"var(--orange-5)\" stroke-width=\"3\" fill=\"none\"/>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 22282,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22322,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22348,
+      "text" : "On",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22348,
+      "text" : " exhaust",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22366,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22387,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22409,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22432,
+      "text" : " rises",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22454,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22479,
+      "text" : " pushes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22501,
+      "text" : " burned",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22507,
+      "text" : " gas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22525,
+      "text" : " out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22545,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22581,
+      "text" : " open",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22603,
+      "text" : " exhaust",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22626,
+      "text" : " valve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22635,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22669,
+      "text" : " finishing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22669,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22693,
+      "text" : " cycle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22713,
+      "text" : " after",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22767,
+      "text" : " two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22768,
+      "text" : " crank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22768,
+      "text" : "shaft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22792,
+      "text" : " turns",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22813,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 22813,
+      "raw" : "say(\"On exhaust, the piston rises and pushes burned gas out the open exhaust valve, finishing the cycle after two crankshaft turns.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 22841,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22843,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22871,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22892,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22915,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22934,
+      "text" : ".cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22953,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22979,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23003,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23003,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 23003,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 23021,
+      "text" : "<style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23053,
+      "text" : ">#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23074,
+      "text" : "slug",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23191,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23236,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23236,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23237,
+      "text" : "translate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23237,
+      "text" : "Y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23238,
+      "text" : "(-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23261,
+      "text" : "66",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23261,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23288,
+      "text" : ")}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23294,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23307,
+      "text" : "out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23308,
+      "text" : "let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23372,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23372,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23376,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23409,
+      "text" : "translate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23411,
+      "text" : "(-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23444,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23446,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23481,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23484,
+      "text" : "8",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23504,
+      "text" : "px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23527,
+      "text" : ")}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23548,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23572,
+      "text" : "charge",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23606,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23606,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23656,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23659,
+      "text" : "scale",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23679,
+      "text" : "Y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23681,
+      "text" : "(.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23716,
+      "text" : "31",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23764,
+      "text" : ");",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23766,
+      "text" : "fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23767,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23783,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23816,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23838,
+      "text" : "fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23864,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23864,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23879,
+      "text" : ")}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23902,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23927,
+      "text" : "flash",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23945,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23977,
+      "text" : "opacity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23989,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24013,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24035,
+      "text" : "}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24058,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24060,
+      "text" : "cr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24080,
+      "text" : "ank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24105,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24126,
+      "text" : "transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24150,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24174,
+      "text" : "rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24194,
+      "text" : "(",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24216,
+      "text" : "540",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24218,
+      "text" : "deg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24237,
+      "text" : ")}</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24261,
+      "text" : "style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24287,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 24287,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"\n<style>#slug{transform:translateY(-66px)}#outlet{transform:translate(-5px,8px)}#charge{transform:scaleY(.31);fill:var(--fill-2)}#flash{opacity:0}#crank{transform:rotate(540deg)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 24307,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24332,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24356,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24376,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24378,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24397,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24421,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24442,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24463,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24483,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24507,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24528,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24550,
+      "text" : " Exhaust",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24570,
+      "text" : " ↑",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24593,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24626,
+      "text" : " Burn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24626,
+      "text" : "ed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24637,
+      "text" : " gas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24666,
+      "text" : " goes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24680,
+      "text" : " out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24703,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24724,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24747,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 24748,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"\n<style>#slug{transform:translateY(-66px)}#outlet{transform:translate(-5px,8px)}#charge{transform:scaleY(.31);fill:var(--fill-2)}#flash{opacity:0}#crank{transform:rotate(540deg)}</style>\n<p id=\"cap\" class=\"small muted\">4 · Exhaust ↑ · Burned gas goes out</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 24785,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24786,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 24786,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"\n<style>#slug{transform:translateY(-66px)}#outlet{transform:translate(-5px,8px)}#charge{transform:scaleY(.31);fill:var(--fill-2)}#flash{opacity:0}#crank{transform:rotate(540deg)}</style>\n<p id=\"cap\" class=\"small muted\">4 · Exhaust ↑ · Burned gas goes out</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 24820,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24845,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24845,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24903,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24903,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24976,
+      "text" : ".cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24976,
+      "text" : ":#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24977,
+      "text" : "motor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24996,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24997,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25018,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25055,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 25055,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 25060,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25085,
+      "text" : "path",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25128,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25128,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25128,
+      "text" : "rod",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25154,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25187,
+      "text" : " d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25187,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25228,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25251,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25251,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25290,
+      "text" : "111",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25297,
+      "text" : "V",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25300,
+      "text" : "190",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25318,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25341,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25366,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25386,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25406,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25484,
+      "text" : "secondary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25484,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25488,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25490,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25514,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25559,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25560,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 25560,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<path id=\"rod\" d=\"M180 111V190\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 25576,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25609,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 25609,
+      "raw" : "add(to: \"engine.cut:#motor\", text: \"\"\"\n<path id=\"rod\" d=\"M180 111V190\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 25609,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25639,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25643,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25666,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25746,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25747,
+      "text" : ".cut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25747,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25758,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25784,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25786,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 25786,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 25799,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25821,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25855,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25865,
+      "text" : "Int",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25885,
+      "text" : "ake",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25913,
+      "text" : " →",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25929,
+      "text" : " Compression",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25950,
+      "text" : " →",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25971,
+      "text" : " Power",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25996,
+      "text" : " →",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26017,
+      "text" : " Exhaust",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26019,
+      "text" : "<br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26038,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26071,
+      "text" : "Two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26091,
+      "text" : " crank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26105,
+      "text" : "shaft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26127,
+      "text" : " revol",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26149,
+      "text" : "utions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26172,
+      "text" : " per",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26194,
+      "text" : " cycle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26216,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26219,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26238,
+      "text" : " power",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26269,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26284,
+      "text" : " per",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26308,
+      "text" : " cylinder",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26333,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26356,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26376,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 26376,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"\n<note>Intake → Compression → Power → Exhaust<br>Two crankshaft revolutions per cycle, one power stroke per cylinder.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 26394,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26417,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 26417,
+      "raw" : "add(to: \"engine.cut\", text: \"\"\"\n<note>Intake → Compression → Power → Exhaust<br>Two crankshaft revolutions per cycle, one power stroke per cylinder.</note>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 26418,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 26539,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5009,
+  "firstTextMS" : 4518,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9856,
+      "inputTokens" : 11722,
+      "outputTokens" : 50,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9856,
+      "inputTokens" : 20035,
+      "outputTokens" : 1105,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-03-pressable-contract",
+  "task" : "20",
+  "totalMS" : 26610,
+  "usage" : {
+    "cachedInputTokens" : 19712,
+    "inputTokens" : 31757,
+    "outputTokens" : 1155,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,390 @@
+{
+  "answerText" : "Usually safe—but don’t delete the whole folder.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1366,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1368,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2297,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5052,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5059,
+      "text" : "Usually safe—but don’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5059,
+      "text" : "Usually safe—but don’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 5060,
+      "text" : "Usually safe—but",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5126,
+      "text" : " delete the whole folder",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5126,
+      "text" : " delete the whole folder",
+      "type" : "text"
+    },
+    {
+      "ms" : 5126,
+      "text" : " don’t delete the whole",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5224,
+      "text" : ".\n\n```oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5224,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5225,
+      "text" : " folder.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5280,
+      "text" : "\nsay(\"Usually",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5546,
+      "text" : ", yes—but don’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5748,
+      "text" : " delete the whole folder.\")\ncanvas(id: \"cache-safety\", title:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5748,
+      "raw" : "say(\"Usually, yes—but don’t delete the whole folder.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5751,
+      "text" : " \"Deleting Mac caches\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5815,
+      "text" : " accent: \"amber",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5895,
+      "text" : "\")\nhtml(on: \"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 5895,
+      "raw" : "canvas(id: \"cache-safety\", title: \"Deleting Mac caches\", accent: \"amber\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5944,
+      "text" : "cache-safety\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6063,
+      "text" : " id:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6178,
+      "text" : " \"summary\", text: \"\"\"\n<card",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6178,
+      "raw" : "html(on: \"cache-safety\", id: \"summary\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6366,
+      "text" : " icon=\"check\" title=\"Sa",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6433,
+      "text" : "fer approach\" tag=\"User Library\">Quit apps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6508,
+      "text" : ", then remove only",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6667,
+      "text" : " cache contents you recognize",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6668,
+      "text" : ". Apps may rebuild",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6724,
+      "text" : " them.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6807,
+      "text" : ">\n<card icon=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6807,
+      "raw" : "html(on: \"cache-safety\", id: \"summary\", text: \"\"\"\n<card icon=\"check\" title=\"Safer approach\" tag=\"User Library\">Quit apps, then remove only cache contents you recognize. Apps may rebuild them.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6857,
+      "text" : "triangle-alert\" title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6941,
+      "text" : "=\"Avoid\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6997,
+      "text" : "=\"System Library",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7150,
+      "text" : "\">Don’t remove",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7321,
+      "text" : " the Library folder itself or unfamiliar system files",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7400,
+      "text" : ".</card>\n<note>",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7401,
+      "raw" : "html(on: \"cache-safety\", id: \"summary\", text: \"\"\"\n<card icon=\"check\" title=\"Safer approach\" tag=\"User Library\">Quit apps, then remove only cache contents you recognize. Apps may rebuild them.</card>\n<card icon=\"triangle-alert\" title=\"Avoid\" tag=\"System Library\">Don’t remove the Library folder itself or unfamiliar system files.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7508,
+      "text" : "Cache cleanup can sign you out,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7696,
+      "text" : " reset temporary app data, or slow the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7844,
+      "text" : " next launch. For space, macOS",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7949,
+      "text" : " can clear some caches automatically.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8040,
+      "text" : "note>\n\"\"\")\nsay(\"Caches are temporary",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8040,
+      "raw" : "html(on: \"cache-safety\", id: \"summary\", text: \"\"\"\n<card icon=\"check\" title=\"Safer approach\" tag=\"User Library\">Quit apps, then remove only cache contents you recognize. Apps may rebuild them.</card>\n<card icon=\"triangle-alert\" title=\"Avoid\" tag=\"System Library\">Don’t remove the Library folder itself or unfamiliar system files.</card>\n<note>Cache cleanup can sign you out, reset temporary app data, or slow the next launch. For space, macOS can clear some caches automatically.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8040,
+      "raw" : "html(on: \"cache-safety\", id: \"summary\", text: \"\"\"\n<card icon=\"check\" title=\"Safer approach\" tag=\"User Library\">Quit apps, then remove only cache contents you recognize. Apps may rebuild them.</card>\n<card icon=\"triangle-alert\" title=\"Avoid\" tag=\"System Library\">Don’t remove the Library folder itself or unfamiliar system files.</card>\n<note>Cache cleanup can sign you out, reset temporary app data, or slow the next launch. For space, macOS can clear some caches automatically.</note>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8138,
+      "text" : ", but clearing them can make",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8211,
+      "text" : " apps rebuild data or sign you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8289,
+      "text" : " out.\")\nadd(to",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8290,
+      "raw" : "say(\"Caches are temporary, but clearing them can make apps rebuild data or sign you out.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8371,
+      "text" : ": \"cache-s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8438,
+      "text" : "afety.summary\", text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8490,
+      "text" : ": \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8492,
+      "raw" : "add(to: \"cache-safety.summary\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8569,
+      "text" : "small class=\"mut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8633,
+      "text" : "ed\">Apple says",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8713,
+      "text" : " macOS clears certain",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8782,
+      "text" : " system caches automatically when you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8893,
+      "text" : " need storage.</small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8918,
+      "text" : ">\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8918,
+      "raw" : "add(to: \"cache-safety.summary\", text: \"\"\"\n<small class=\"muted\">Apple says macOS clears certain system caches automatically when you need storage.</small>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8918,
+      "raw" : "add(to: \"cache-safety.summary\", text: \"\"\"\n<small class=\"muted\">Apple says macOS clears certain system caches automatically when you need storage.</small>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8981,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9111,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5748,
+  "firstTextMS" : 5059,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15651,
+      "outputTokens" : 275,
+      "reasoningTokens" : 51
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "16",
+  "totalMS" : 9202,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15651,
+    "outputTokens" : 275,
+    "reasoningTokens" : 51
+  }
+}

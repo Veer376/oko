@@ -1,0 +1,290 @@
+{
+  "answerText" : "Usually—but delete its contents, not the Caches folder itself. Apps may need to rebuild caches, so they can open more slowly at first; quit apps before clearing their caches. Avoid deleting unfamiliar folders elsewhere in Library, and don’t use “sudo” cleanup commands. ([support.apple.com](https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1450,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1450,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2326,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5644,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5645,
+      "text" : "Usually—but delete its",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5645,
+      "text" : "Usually—but delete its",
+      "type" : "text"
+    },
+    {
+      "ms" : 5645,
+      "text" : "Usually—but delete",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5756,
+      "text" : " contents, not the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5756,
+      "text" : " contents, not the",
+      "type" : "text"
+    },
+    {
+      "ms" : 5757,
+      "text" : " its contents, not",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5790,
+      "text" : " Caches folder",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5790,
+      "text" : " Caches folder",
+      "type" : "text"
+    },
+    {
+      "ms" : 5791,
+      "text" : " the Caches",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5829,
+      "text" : " itself. Apps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5829,
+      "text" : " itself. Apps",
+      "type" : "text"
+    },
+    {
+      "ms" : 5830,
+      "text" : " folder itself.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5899,
+      "text" : " may need to rebuild",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5899,
+      "text" : " may need to rebuild",
+      "type" : "text"
+    },
+    {
+      "ms" : 5900,
+      "text" : " Apps may need to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5965,
+      "text" : " caches, so they",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5965,
+      "text" : " caches, so they",
+      "type" : "text"
+    },
+    {
+      "ms" : 5965,
+      "text" : " rebuild caches, so",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6032,
+      "text" : " can open more slowly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6032,
+      "text" : " can open more slowly",
+      "type" : "text"
+    },
+    {
+      "ms" : 6032,
+      "text" : " they can open more",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6104,
+      "text" : " at first; quit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6104,
+      "text" : " at first; quit",
+      "type" : "text"
+    },
+    {
+      "ms" : 6105,
+      "text" : " slowly at first;",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6172,
+      "text" : " apps before clearing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6172,
+      "text" : " apps before clearing",
+      "type" : "text"
+    },
+    {
+      "ms" : 6172,
+      "text" : " quit apps before",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6290,
+      "text" : " their caches. Avoid",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6290,
+      "text" : " their caches. Avoid",
+      "type" : "text"
+    },
+    {
+      "ms" : 6291,
+      "text" : " clearing their caches.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6311,
+      "text" : " deleting unfamiliar folders elsewhere",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6311,
+      "text" : " deleting unfamiliar folders elsewhere",
+      "type" : "text"
+    },
+    {
+      "ms" : 6312,
+      "text" : " Avoid deleting unfamiliar folders",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6378,
+      "text" : " in Library,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6378,
+      "text" : " in Library,",
+      "type" : "text"
+    },
+    {
+      "ms" : 6379,
+      "text" : " elsewhere in",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6480,
+      "text" : " and don’t use",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6480,
+      "text" : " and don’t use",
+      "type" : "text"
+    },
+    {
+      "ms" : 6481,
+      "text" : " Library, and don’t",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6536,
+      "text" : " “sudo” cleanup commands",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6536,
+      "text" : " “sudo” cleanup commands",
+      "type" : "text"
+    },
+    {
+      "ms" : 6538,
+      "text" : " use “sudo” cleanup",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6622,
+      "text" : ". ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6623,
+      "text" : ". ",
+      "type" : "text"
+    },
+    {
+      "ms" : 6625,
+      "text" : " commands.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6830,
+      "text" : "([support.apple.com](https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac?utm_source=openai))",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6830,
+      "text" : "([support.apple.com](https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac?utm_source=openai))",
+      "type" : "text"
+    },
+    {
+      "ms" : 7347,
+      "text" : " (support.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 5645,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15593,
+      "outputTokens" : 124,
+      "reasoningTokens" : 51
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "16",
+  "totalMS" : 7347,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15593,
+    "outputTokens" : 124,
+    "reasoningTokens" : 51
+  }
+}

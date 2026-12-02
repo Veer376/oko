@@ -1,0 +1,179 @@
+{
+  "answerText" : "I’m Oko, your Mac companion.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1514,
+      "text" : "I",
+      "type" : "text"
+    },
+    {
+      "ms" : 1523,
+      "text" : "’m",
+      "type" : "text"
+    },
+    {
+      "ms" : 1552,
+      "text" : " O",
+      "type" : "text"
+    },
+    {
+      "ms" : 1553,
+      "text" : "I’m",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1596,
+      "text" : "ko",
+      "type" : "text"
+    },
+    {
+      "ms" : 1624,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1624,
+      "text" : " your",
+      "type" : "text"
+    },
+    {
+      "ms" : 1625,
+      "text" : " Oko,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1646,
+      "text" : " Mac",
+      "type" : "text"
+    },
+    {
+      "ms" : 1646,
+      "text" : " your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1654,
+      "text" : " companion",
+      "type" : "text"
+    },
+    {
+      "ms" : 1655,
+      "text" : " Mac",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1668,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1669,
+      "text" : " companion.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2317,
+      "raw" : "say(\"I can explain what’s on your screen, point out what to click, or walk you through a task one step at a time.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2799,
+      "raw" : "canvas(id: \"intro\", title: \"What I can help with\", x: 605, y: 125)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3535,
+      "raw" : "card(on: \"intro\", id: \"screen\", text: \"**On your screen**\\nExplain what you’re seeing · point out controls · guide you step by step\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4343,
+      "raw" : "say(\"I can also help with the work itself, from turning this shopping list into a checklist to finding a file or putting together a document.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4771,
+      "raw" : "ring(x: 237, y: 201, w: 164, h: 301)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5382,
+      "raw" : "card(on: \"intro\", id: \"work\", text: \"**On your Mac**\\nClick, type, copy, and open things · find files · work with documents\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5639,
+      "raw" : "arrow(from: \"intro.work\", to: [401, 351])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6370,
+      "raw" : "say(\"And when the answer isn’t on your Mac, I can look it up and show you what I found, with sources.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 6928,
+      "raw" : "card(on: \"intro\", id: \"research\", text: \"**Beyond your Mac**\\nResearch and compare options · show answers with charts, diagrams, or summaries\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7040,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2317,
+  "firstTextMS" : 1514,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9344,
+      "inputTokens" : 11238,
+      "outputTokens" : 271,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-canvas-v2-sol-medium",
+  "task" : "07",
+  "totalMS" : 7206,
+  "usage" : {
+    "cachedInputTokens" : 9344,
+    "inputTokens" : 11238,
+    "outputTokens" : 271,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "answerText" : "₹15,576 per year.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1341,
+      "text" : "₹",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1344,
+      "text" : "7",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1421,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1421,
+      "text" : "788",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1423,
+      "text" : " per",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1440,
+      "text" : " year",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1445,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1818,
+      "raw" : "say(\"You’d save seven thousand seven hundred eighty-eight rupees in a year.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2196,
+      "raw" : "canvas(id: \"saving\", title: \"Yearly subscription savings\", accent: \"green\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 2762,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 2780,
+      "text" : "</",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2802,
+      "text" : "oko",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2821,
+      "text" : ">",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2838,
+      "text" : "2",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2868,
+      "text" : " *",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2871,
+      "text" : " ",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2891,
+      "text" : "778",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2911,
+      "text" : "8",
+      "type" : "commentary"
+    },
+    {
+      "allowed" : false,
+      "arguments" : "{\"cmd\":\"python3 - <<'PY'\\nprint(2*7788)\\nPY\"}",
+      "ms" : 4906,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "ms" : 4906,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 6302,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6302,
+      "text" : "₹",
+      "type" : "text"
+    },
+    {
+      "ms" : 6303,
+      "text" : "15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6303,
+      "text" : "15",
+      "type" : "text"
+    },
+    {
+      "ms" : 6303,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6303,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 6303,
+      "text" : "576",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6304,
+      "text" : "576",
+      "type" : "text"
+    },
+    {
+      "ms" : 6322,
+      "text" : " per",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6322,
+      "text" : " per",
+      "type" : "text"
+    },
+    {
+      "ms" : 6322,
+      "text" : "₹15,576",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6331,
+      "text" : " year",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6331,
+      "text" : " year",
+      "type" : "text"
+    },
+    {
+      "ms" : 6332,
+      "text" : " per",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6344,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6344,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 6670,
+      "text" : " year.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 1818,
+  "firstTextMS" : 6302,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11580,
+      "outputTokens" : 130,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11736,
+      "outputTokens" : 11,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "11",
+  "totalMS" : 6670,
+  "usage" : {
+    "cachedInputTokens" : 20224,
+    "inputTokens" : 23316,
+    "outputTokens" : 141,
+    "reasoningTokens" : 0
+  }
+}

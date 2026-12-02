@@ -1,0 +1,275 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1392,
+      "text" : "Reliable",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1394,
+      "text" : " APIs",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1410,
+      "text" : " prevent",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1411,
+      "text" : " duplicate",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1428,
+      "text" : " writes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1444,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat '/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-say/skills/canvas/SKILL.md'\",\"max_output_tokens\":5000}",
+      "ms" : 3038,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 23765,
+      "ms" : 3038,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 3038,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 4931,
+      "text" : "It",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4955,
+      "text" : "’s",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4979,
+      "text" : " about",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4990,
+      "text" : " safe",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4992,
+      "text" : " retries",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 5012,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5506,
+      "raw" : "say(\"The page explains how to keep an API from doing the same write twice when a network retry resends it.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 5911,
+      "raw" : "canvas(id: \"api\", title: \"Designing reliable APIs\", accent: \"blue\", keep: true)",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6162,
+      "raw" : "html(on: \"api\", id: \"rule\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6905,
+      "raw" : "html(on: \"api\", id: \"rule\", text: \"\"\"\n<note><b>Core idea:</b> Make writes idempotent. The client sends a request key; repeated calls with that key return the same result instead of repeating the action.</note>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6930,
+      "raw" : "html(on: \"api\", id: \"rule\", text: \"\"\"\n<note><b>Core idea:</b> Make writes idempotent. The client sends a request key; repeated calls with that key return the same result instead of repeating the action.</note>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7241,
+      "raw" : "say(\"It recommends saving that key with the response for at least 24 hours.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7534,
+      "raw" : "html(on: \"api\", id: \"practices\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7564,
+      "raw" : "html(on: \"api\", id: \"practices\", text: \"\"\"\n<steps>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8029,
+      "raw" : "html(on: \"api\", id: \"practices\", text: \"\"\"\n<steps>\n<step title=\"1 · Store keys\">Keep each request key with its response payload for 24+ hours.</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8829,
+      "raw" : "html(on: \"api\", id: \"practices\", text: \"\"\"\n<steps>\n<step title=\"1 · Store keys\">Keep each request key with its response payload for 24+ hours.</step>\n<step say=\"For temporary failures, retry gradually and add jitter—small random delays—to prevent retry bursts.\" title=\"2 · Retry carefully\">Use exponential backoff with jitter for timeouts and server errors.</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9553,
+      "raw" : "html(on: \"api\", id: \"practices\", text: \"\"\"\n<steps>\n<step title=\"1 · Store keys\">Keep each request key with its response payload for 24+ hours.</step>\n<step say=\"For temporary failures, retry gradually and add jitter—small random delays—to prevent retry bursts.\" title=\"2 · Retry carefully\">Use exponential backoff with jitter for timeouts and server errors.</step>\n<step say=\"Update related state together in one database transaction, so it can’t be left half-written.\" title=\"3 · Commit atomically\">Record state changes in a single atomic transaction.</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10237,
+      "raw" : "html(on: \"api\", id: \"practices\", text: \"\"\"\n<steps>\n<step title=\"1 · Store keys\">Keep each request key with its response payload for 24+ hours.</step>\n<step say=\"For temporary failures, retry gradually and add jitter—small random delays—to prevent retry bursts.\" title=\"2 · Retry carefully\">Use exponential backoff with jitter for timeouts and server errors.</step>\n<step say=\"Update related state together in one database transaction, so it can’t be left half-written.\" title=\"3 · Commit atomically\">Record state changes in a single atomic transaction.</step>\n<step say=\"Finally, verify event signatures and tolerate events arriving out of order.\" title=\"4 · Handle events safely\">Check signatures; process out-of-order deliveries safely.</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10274,
+      "raw" : "html(on: \"api\", id: \"practices\", text: \"\"\"\n<steps>\n<step title=\"1 · Store keys\">Keep each request key with its response payload for 24+ hours.</step>\n<step say=\"For temporary failures, retry gradually and add jitter—small random delays—to prevent retry bursts.\" title=\"2 · Retry carefully\">Use exponential backoff with jitter for timeouts and server errors.</step>\n<step say=\"Update related state together in one database transaction, so it can’t be left half-written.\" title=\"3 · Commit atomically\">Record state changes in a single atomic transaction.</step>\n<step say=\"Finally, verify event signatures and tolerate events arriving out of order.\" title=\"4 · Handle events safely\">Check signatures; process out-of-order deliveries safely.</step>\n</steps>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10346,
+      "raw" : "html(on: \"api\", id: \"practices\", text: \"\"\"\n<steps>\n<step title=\"1 · Store keys\">Keep each request key with its response payload for 24+ hours.</step>\n<step say=\"For temporary failures, retry gradually and add jitter—small random delays—to prevent retry bursts.\" title=\"2 · Retry carefully\">Use exponential backoff with jitter for timeouts and server errors.</step>\n<step say=\"Update related state together in one database transaction, so it can’t be left half-written.\" title=\"3 · Commit atomically\">Record state changes in a single atomic transaction.</step>\n<step say=\"Finally, verify event signatures and tolerate events arriving out of order.\" title=\"4 · Handle events safely\">Check signatures; process out-of-order deliveries safely.</step>\n</steps>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10351,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 10372,
+      "text" : "<",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10397,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10397,
+      "text" : "fim",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10408,
+      "text" : "_suffix",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10429,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10450,
+      "text" : ">",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10481,
+      "text" : "waswo",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10492,
+      "text" : "\n",
+      "type" : "commentary"
+    }
+  ],
+  "firstStatementMS" : 5506,
+  "firstTextMS" : null,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11720,
+      "outputTokens" : 80,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 19577,
+      "outputTokens" : 321,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "03",
+  "totalMS" : 10781,
+  "usage" : {
+    "cachedInputTokens" : 20480,
+    "inputTokens" : 31297,
+    "outputTokens" : 401,
+    "reasoningTokens" : 0
+  }
+}

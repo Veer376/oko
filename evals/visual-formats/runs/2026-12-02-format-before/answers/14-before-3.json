@@ -1,0 +1,772 @@
+{
+  "answerText" : "Ada Lovelace, computing pioneer\n\n\nSources for the portrait and report: ([collection.sciencemuseumgroup.org.uk](https://collection.sciencemuseumgroup.org.uk/objects/co67823/portrait-of-ada-co?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2247,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2247,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2963,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4403,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4405,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4405,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4995,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8378,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8379,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8379,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8783,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 10519,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 10520,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 10533,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11015,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11413,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12590,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12590,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13133,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13481,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 14798,
+      "text" : "Ada Lovelace,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14798,
+      "text" : "Ada Lovelace,",
+      "type" : "text"
+    },
+    {
+      "ms" : 14798,
+      "text" : "Ada",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 14893,
+      "text" : " computing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14893,
+      "text" : " computing",
+      "type" : "text"
+    },
+    {
+      "ms" : 14893,
+      "text" : " Lovelace,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 14976,
+      "text" : " pioneer\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14976,
+      "text" : " pioneer\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 14977,
+      "text" : " computing pioneer\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 15075,
+      "text" : "```oko\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15194,
+      "text" : "Ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15268,
+      "text" : " Lovelace was",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15345,
+      "text" : " an English mathematician who saw",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15438,
+      "text" : " that computers could do more than",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15530,
+      "text" : " arithmetic.\")\ncanvas(id",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 15530,
+      "raw" : "say(\"Ada Lovelace was an English mathematician who saw that computers could do more than arithmetic.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15623,
+      "text" : ": \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15772,
+      "text" : "ada\", title: \"Ada Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15798,
+      "text" : "ace\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15883,
+      "text" : " keep: true, accent: \"vio",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16003,
+      "text" : "let\")\nimage",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 16003,
+      "raw" : "canvas(id: \"ada\", title: \"Ada Lovelace\", keep: true, accent: \"violet\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 16072,
+      "text" : "(on: \"ada\", id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16171,
+      "text" : "portrait\", src: \"https://co",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16265,
+      "text" : "images.sciencemuseum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16319,
+      "text" : "group.org.uk",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16387,
+      "text" : "/36/789",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16459,
+      "text" : "/small_thumbnail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16531,
+      "text" : "_1995_",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16603,
+      "text" : "0796.jpg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16669,
+      "text" : "\", alt: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16767,
+      "text" : "Watercolor portrait",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16807,
+      "text" : " of Ada Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16887,
+      "text" : "ace\", w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16950,
+      "text" : ": 80,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17020,
+      "text" : " h: ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17092,
+      "text" : "112)\nhtml(on",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 17092,
+      "raw" : "image(on: \"ada\", id: \"portrait\", src: \"https://coimages.sciencemuseumgroup.org.uk/36/789/small_thumbnail_1995_0796.jpg\", alt: \"Watercolor portrait of Ada Lovelace\", w: 80, h: 112)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 17180,
+      "text" : ": \"ada\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17292,
+      "text" : " id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17304,
+      "text" : "report\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17375,
+      "text" : " \"\"\"\n<stat",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 17375,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17445,
+      "text" : " label=\"Ada Lov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17512,
+      "text" : "elace ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17594,
+      "text" : " English mathematician",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17655,
+      "text" : "\" value=\"181",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17725,
+      "text" : "5–1852",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17818,
+      "text" : "\"></stat>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 17819,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"\n<stat label=\"Ada Lovelace · English mathematician\" value=\"1815–1852\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17906,
+      "text" : "\"\"\")\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 17906,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"\n<stat label=\"Ada Lovelace · English mathematician\" value=\"1815–1852\"></stat>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 17969,
+      "text" : "In 1843",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18047,
+      "text" : ", she published step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18152,
+      "text" : "-by-step instructions for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18205,
+      "text" : " an unbuilt machine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18346,
+      "text" : ", earning her the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18379,
+      "text" : " often-cited title of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18454,
+      "text" : " first computer programmer.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 18454,
+      "raw" : "say(\"In 1843, she published step-by-step instructions for an unbuilt machine, earning her the often-cited title of first computer programmer.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 18519,
+      "text" : "add(to:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18585,
+      "text" : " \"ada.report\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18672,
+      "text" : " text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 18672,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18727,
+      "text" : "<card class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18867,
+      "text" : "focus\" title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18870,
+      "text" : "=\"An early computer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18942,
+      "text" : " program\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19018,
+      "text" : "=\"1843\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19098,
+      "text" : "Her notes showed how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19164,
+      "text" : " Babbage’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19235,
+      "text" : " Analytical Engine could",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19308,
+      "text" : " calculate Bernoulli",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19390,
+      "text" : " numbers.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19461,
+      "text" : ">\n\"\"\")\nsay",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 19461,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card class=\"focus\" title=\"An early computer program\" tag=\"1843\">Her notes showed how Babbage’s Analytical Engine could calculate Bernoulli numbers.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 19461,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card class=\"focus\" title=\"An early computer program\" tag=\"1843\">Her notes showed how Babbage’s Analytical Engine could calculate Bernoulli numbers.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 19535,
+      "text" : "(\"She also imagined",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19607,
+      "text" : " the machine composing music",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19688,
+      "text" : ", if musical",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19755,
+      "text" : " relationships could be represented",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19825,
+      "text" : " in a form it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19914,
+      "text" : " could process.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 19914,
+      "raw" : "say(\"She also imagined the machine composing music, if musical relationships could be represented in a form it could process.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 19968,
+      "text" : "add(to: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20037,
+      "text" : "ada.report\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20108,
+      "text" : " text: \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 20108,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 20181,
+      "text" : "card title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20247,
+      "text" : "Beyond arithmetic\">A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20342,
+      "text" : " programmable machine could",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20445,
+      "text" : " work with music,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20548,
+      "text" : " not just quantities.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20627,
+      "text" : ">\n<div class=\"small muted",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 20628,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card title=\"Beyond arithmetic\">A programmable machine could work with music, not just quantities.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 20713,
+      "text" : "\">Sources",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20780,
+      "text" : ": Science Museum Group (portrait",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20854,
+      "text" : " and biography) ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20963,
+      "text" : " Computer History Museum (",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20995,
+      "text" : "1843 notes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21087,
+      "text" : ") · Oxford History",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21148,
+      "text" : " of Science Museum (",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21312,
+      "text" : "Anal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21393,
+      "text" : "ytical Engine)</div>\n\"\"\")\n```\n\nSources",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21393,
+      "text" : "\nSources",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 21394,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card title=\"Beyond arithmetic\">A programmable machine could work with music, not just quantities.</card>\n<div class=\"small muted\">Sources: Science Museum Group (portrait and biography) · Computer History Museum (1843 notes) · Oxford History of Science Museum (Analytical Engine)</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 21394,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card title=\"Beyond arithmetic\">A programmable machine could work with music, not just quantities.</card>\n<div class=\"small muted\">Sources: Science Museum Group (portrait and biography) · Computer History Museum (1843 notes) · Oxford History of Science Museum (Analytical Engine)</div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 21394,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 21526,
+      "text" : " for the portrait and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21526,
+      "text" : " for the portrait and",
+      "type" : "text"
+    },
+    {
+      "ms" : 21527,
+      "text" : "Sources for the portrait",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 21626,
+      "text" : " report: ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21626,
+      "text" : " report: ",
+      "type" : "text"
+    },
+    {
+      "ms" : 21627,
+      "text" : " and report:",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 21908,
+      "text" : "([collection.sciencemuseumgroup.org.uk](https://collection.sciencemuseumgroup.org.uk/objects/co67823/portrait-of-ada-co?utm_source=openai)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21908,
+      "text" : "([collection.sciencemuseumgroup.org.uk](https://collection.sciencemuseumgroup.org.uk/objects/co67823/portrait-of-ada-co?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 22319,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22319,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 22548,
+      "text" : " (the collection sciencemuseumgroup org dot U K file, linked in the conversation)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 15530,
+  "firstTextMS" : 14798,
+  "format" : "before",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 18024,
+      "outputTokens" : 584,
+      "reasoningTokens" : 209
+    }
+  ],
+  "run" : "2026-12-02-format-before",
+  "task" : "14",
+  "totalMS" : 22548,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 18024,
+    "outputTokens" : 584,
+    "reasoningTokens" : 209
+  }
+}

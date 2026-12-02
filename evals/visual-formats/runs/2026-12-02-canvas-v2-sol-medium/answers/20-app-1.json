@@ -1,0 +1,601 @@
+{
+  "answerText" : "Four strokes, one push.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat /Users/aryaveer/Projects/mac-voice-companion/Resources/Skills/canvas/SKILL.md\",\"description\":\"Read the guide for illustrating a moving mechanism\"}",
+      "ms" : 3144,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 23473,
+      "ms" : 3144,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 3144,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 12947,
+      "text" : "Four",
+      "type" : "text"
+    },
+    {
+      "ms" : 12950,
+      "text" : " strokes",
+      "type" : "text"
+    },
+    {
+      "ms" : 12950,
+      "text" : "Four",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12950,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 12951,
+      "text" : " one",
+      "type" : "text"
+    },
+    {
+      "ms" : 12951,
+      "text" : " strokes,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12951,
+      "text" : " push",
+      "type" : "text"
+    },
+    {
+      "ms" : 12951,
+      "text" : " one",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12951,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 12952,
+      "text" : " push.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 12986,
+      "raw" : "say(\"Here’s one cylinder in a gasoline engine, with a piston connected to a crankshaft.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 13006,
+      "raw" : "canvas(id: \"engine\", title: \"Four-stroke gasoline engine\", accent: \"orange\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13119,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13143,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg id=\"cut\" viewBox=\"0 0 388 211\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13145,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg id=\"cut\" viewBox=\"0 0 388 211\">\n<g id=\"gas\"></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13164,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg id=\"cut\" viewBox=\"0 0 388 211\">\n<g id=\"gas\"></g>\n<path d=\"M130 140V44H258V140\" stroke=\"var(--text)\" stroke-width=\"5\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13207,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg id=\"cut\" viewBox=\"0 0 388 211\">\n<g id=\"gas\"></g>\n<path d=\"M130 140V44H258V140\" stroke=\"var(--text)\" stroke-width=\"5\"/>\n<circle cx=\"194\" cy=\"175\" r=\"32\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13340,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg id=\"cut\" viewBox=\"0 0 388 211\">\n<g id=\"gas\"></g>\n<path d=\"M130 140V44H258V140\" stroke=\"var(--text)\" stroke-width=\"5\"/>\n<circle cx=\"194\" cy=\"175\" r=\"32\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n<g id=\"crank\" style=\"transform:translate(194px,175px)\"><path d=\"M0 0V-23\" stroke=\"var(--secondary)\" stroke-width=\"9\"/><circle cy=\"-23\" r=\"5\" fill=\"var(--text)\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13342,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg id=\"cut\" viewBox=\"0 0 388 211\">\n<g id=\"gas\"></g>\n<path d=\"M130 140V44H258V140\" stroke=\"var(--text)\" stroke-width=\"5\"/>\n<circle cx=\"194\" cy=\"175\" r=\"32\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n<g id=\"crank\" style=\"transform:translate(194px,175px)\"><path d=\"M0 0V-23\" stroke=\"var(--secondary)\" stroke-width=\"9\"/><circle cy=\"-23\" r=\"5\" fill=\"var(--text)\"/></g>\n<g id=\"piston\"></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13342,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg id=\"cut\" viewBox=\"0 0 388 211\">\n<g id=\"gas\"></g>\n<path d=\"M130 140V44H258V140\" stroke=\"var(--text)\" stroke-width=\"5\"/>\n<circle cx=\"194\" cy=\"175\" r=\"32\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n<g id=\"crank\" style=\"transform:translate(194px,175px)\"><path d=\"M0 0V-23\" stroke=\"var(--secondary)\" stroke-width=\"9\"/><circle cy=\"-23\" r=\"5\" fill=\"var(--text)\"/></g>\n<g id=\"piston\"></g>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13347,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg id=\"cut\" viewBox=\"0 0 388 211\">\n<g id=\"gas\"></g>\n<path d=\"M130 140V44H258V140\" stroke=\"var(--text)\" stroke-width=\"5\"/>\n<circle cx=\"194\" cy=\"175\" r=\"32\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n<g id=\"crank\" style=\"transform:translate(194px,175px)\"><path d=\"M0 0V-23\" stroke=\"var(--secondary)\" stroke-width=\"9\"/><circle cy=\"-23\" r=\"5\" fill=\"var(--text)\"/></g>\n<g id=\"piston\"></g>\n</svg>\n<p id=\"cap\" class=\"small muted\">Single cylinder · cutaway, not to scale</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13347,
+      "raw" : "html(on: \"engine\", id: \"cutaway\", text: \"\"\"\n<svg id=\"cut\" viewBox=\"0 0 388 211\">\n<g id=\"gas\"></g>\n<path d=\"M130 140V44H258V140\" stroke=\"var(--text)\" stroke-width=\"5\"/>\n<circle cx=\"194\" cy=\"175\" r=\"32\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n<g id=\"crank\" style=\"transform:translate(194px,175px)\"><path d=\"M0 0V-23\" stroke=\"var(--secondary)\" stroke-width=\"9\"/><circle cy=\"-23\" r=\"5\" fill=\"var(--text)\"/></g>\n<g id=\"piston\"></g>\n</svg>\n<p id=\"cap\" class=\"small muted\">Single cylinder · cutaway, not to scale</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 13361,
+      "raw" : "add(to: \"engine.cutaway:#piston\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 13396,
+      "raw" : "add(to: \"engine.cutaway:#piston\", text: \"\"\"\n<path d=\"M194 72V152\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 13622,
+      "raw" : "add(to: \"engine.cutaway:#piston\", text: \"\"\"\n<path d=\"M194 72V152\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>\n<rect x=\"134\" y=\"62\" width=\"120\" height=\"20\" rx=\"3\" fill=\"var(--fill-3)\" stroke=\"var(--text)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 14358,
+      "raw" : "add(to: \"engine.cutaway:#piston\", text: \"\"\"\n<path d=\"M194 72V152\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>\n<rect x=\"134\" y=\"62\" width=\"120\" height=\"20\" rx=\"3\" fill=\"var(--fill-3)\" stroke=\"var(--text)\"/>\n<path d=\"M135 67H253\" stroke=\"var(--text)\"/><circle cx=\"194\" cy=\"74\" r=\"4\" fill=\"var(--text)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 14398,
+      "raw" : "add(to: \"engine.cutaway:#piston\", text: \"\"\"\n<path d=\"M194 72V152\" stroke=\"var(--secondary)\" stroke-width=\"7\"/>\n<rect x=\"134\" y=\"62\" width=\"120\" height=\"20\" rx=\"3\" fill=\"var(--fill-3)\" stroke=\"var(--text)\"/>\n<path d=\"M135 67H253\" stroke=\"var(--text)\"/><circle cx=\"194\" cy=\"74\" r=\"4\" fill=\"var(--text)\"/>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 14694,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 15517,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"\n<path d=\"M67 29H159L165 44M321 29H229L223 44M194 28V48\" stroke=\"var(--secondary)\" stroke-width=\"3\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16252,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"\n<path d=\"M67 29H159L165 44M321 29H229L223 44M194 28V48\" stroke=\"var(--secondary)\" stroke-width=\"3\"/>\n<g id=\"inlet\"><path d=\"M159 32V44M148 44H170\" stroke=\"var(--blue)\" stroke-width=\"4\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 17025,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"\n<path d=\"M67 29H159L165 44M321 29H229L223 44M194 28V48\" stroke=\"var(--secondary)\" stroke-width=\"3\"/>\n<g id=\"inlet\"><path d=\"M159 32V44M148 44H170\" stroke=\"var(--blue)\" stroke-width=\"4\"/></g>\n<g id=\"outlet\"><path d=\"M229 32V44M218 44H240\" stroke=\"var(--violet)\" stroke-width=\"4\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 17027,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"\n<path d=\"M67 29H159L165 44M321 29H229L223 44M194 28V48\" stroke=\"var(--secondary)\" stroke-width=\"3\"/>\n<g id=\"inlet\"><path d=\"M159 32V44M148 44H170\" stroke=\"var(--blue)\" stroke-width=\"4\"/></g>\n<g id=\"outlet\"><path d=\"M229 32V44M218 44H240\" stroke=\"var(--violet)\" stroke-width=\"4\"/></g>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 17290,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 17984,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"\n<text x=\"67\" y=\"20\">Intake valve</text><text x=\"321\" y=\"20\" text-anchor=\"end\">Exhaust valve</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 18396,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"\n<text x=\"67\" y=\"20\">Intake valve</text><text x=\"321\" y=\"20\" text-anchor=\"end\">Exhaust valve</text>\n<text x=\"194\" y=\"19\" text-anchor=\"middle\">Spark plug</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 19081,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"\n<text x=\"67\" y=\"20\">Intake valve</text><text x=\"321\" y=\"20\" text-anchor=\"end\">Exhaust valve</text>\n<text x=\"194\" y=\"19\" text-anchor=\"middle\">Spark plug</text>\n<path d=\"M226 175H253\" stroke=\"var(--line)\"/><text x=\"260\" y=\"179\">Crankshaft</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 19115,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"\n<text x=\"67\" y=\"20\">Intake valve</text><text x=\"321\" y=\"20\" text-anchor=\"end\">Exhaust valve</text>\n<text x=\"194\" y=\"19\" text-anchor=\"middle\">Spark plug</text>\n<path d=\"M226 175H253\" stroke=\"var(--line)\"/><text x=\"260\" y=\"179\">Crankshaft</text>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 19535,
+      "raw" : "say(\"On intake, the piston moves down and draws in air and fuel through the open intake valve.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 19781,
+      "raw" : "add(to: \"engine.cutaway:#gas\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 20490,
+      "raw" : "add(to: \"engine.cutaway:#gas\", text: \"\"\"\n<rect id=\"charge\" x=\"133\" y=\"46\" width=\"122\" height=\"62\" fill=\"var(--blue-2)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 20490,
+      "raw" : "add(to: \"engine.cutaway:#gas\", text: \"\"\"\n<rect id=\"charge\" x=\"133\" y=\"46\" width=\"122\" height=\"62\" fill=\"var(--blue-2)\"/>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 20717,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 21785,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"\n<g id=\"flowin\"><path d=\"M76 35H147Q158 35 158 58V79m-5-6 5 6 5-6\" stroke=\"var(--blue)\" stroke-width=\"3\"/></g>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 21808,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"\n<g id=\"flowin\"><path d=\"M76 35H147Q158 35 158 58V79m-5-6 5 6 5-6\" stroke=\"var(--blue)\" stroke-width=\"3\"/></g>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 22032,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 23058,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(46px)}#crank{transform:translate(194px,175px) rotate(180deg)}#inlet{transform:translateY(8px)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 23380,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(46px)}#crank{transform:translate(194px,175px) rotate(180deg)}#inlet{transform:translateY(8px)}</style>\n<p id=\"cap\" class=\"small muted\">1 · Intake ↓ — fresh charge enters</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 23413,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(46px)}#crank{transform:translate(194px,175px) rotate(180deg)}#inlet{transform:translateY(8px)}</style>\n<p id=\"cap\" class=\"small muted\">1 · Intake ↓ — fresh charge enters</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 23831,
+      "raw" : "say(\"On compression, both valves close and the piston rises, squeezing the mixture into a small space.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 24109,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 25294,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston,#inlet{transform:translateY(0)}#crank{transform:translate(194px,175px) rotate(360deg)}#charge{transform-origin:0 46px;transform:scaleY(.26)}#flowin{opacity:0}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 25708,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston,#inlet{transform:translateY(0)}#crank{transform:translate(194px,175px) rotate(360deg)}#charge{transform-origin:0 46px;transform:scaleY(.26)}#flowin{opacity:0}</style>\n<p id=\"cap\" class=\"small muted\">2 · Compression ↑ — both valves closed</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 25775,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston,#inlet{transform:translateY(0)}#crank{transform:translate(194px,175px) rotate(360deg)}#charge{transform-origin:0 46px;transform:scaleY(.26)}#flowin{opacity:0}</style>\n<p id=\"cap\" class=\"small muted\">2 · Compression ↑ — both valves closed</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 26216,
+      "raw" : "say(\"Then the spark ignites the mixture, and the expanding gases drive the piston down, turning the crankshaft.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 26529,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 27397,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"\n<path id=\"spark\" d=\"M194 45l-6 8h6l-3 8 10-11h-6l3-5z\" fill=\"var(--amber-4)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 27447,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"\n<path id=\"spark\" d=\"M194 45l-6 8h6l-3 8 10-11h-6l3-5z\" fill=\"var(--amber-4)\"/>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 27663,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 28713,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(46px)}#crank{transform:translate(194px,175px) rotate(540deg)}#charge{transform:scaleY(1);fill:var(--orange-3)}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 29169,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(46px)}#crank{transform:translate(194px,175px) rotate(540deg)}#charge{transform:scaleY(1);fill:var(--orange-3)}</style>\n<p id=\"cap\" class=\"small muted\">3 · Power ↓ — burning gases drive the piston</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 29210,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(46px)}#crank{transform:translate(194px,175px) rotate(540deg)}#charge{transform:scaleY(1);fill:var(--orange-3)}</style>\n<p id=\"cap\" class=\"small muted\">3 · Power ↓ — burning gases drive the piston</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 29634,
+      "raw" : "say(\"On exhaust, the piston rises again and pushes the burned gases out through the open exhaust valve.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 29877,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 30797,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"\n<path d=\"M223 66V52Q223 35 241 35H310m-6-5 6 5-6 5\" stroke=\"var(--violet)\" stroke-width=\"3\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 30847,
+      "raw" : "add(to: \"engine.cutaway:#cut\", text: \"\"\"\n<path d=\"M223 66V52Q223 35 241 35H310m-6-5 6 5-6 5\" stroke=\"var(--violet)\" stroke-width=\"3\"/>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 17,
+      "ms" : 31057,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 17,
+      "ms" : 32502,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(0)}#crank{transform:translate(194px,175px) rotate(720deg)}#outlet{transform:translateY(8px)}#charge{transform:scaleY(.26);fill:var(--violet-2)}#spark{opacity:0}</style>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 17,
+      "ms" : 32926,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(0)}#crank{transform:translate(194px,175px) rotate(720deg)}#outlet{transform:translateY(8px)}#charge{transform:scaleY(.26);fill:var(--violet-2)}#spark{opacity:0}</style>\n<p id=\"cap\" class=\"small muted\">4 · Exhaust ↑ — burned gases leave</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 17,
+      "ms" : 32947,
+      "raw" : "add(to: \"engine.cutaway\", text: \"\"\"\n<style>#piston{transform:translateY(0)}#crank{transform:translate(194px,175px) rotate(720deg)}#outlet{transform:translateY(8px)}#charge{transform:scaleY(.26);fill:var(--violet-2)}#spark{opacity:0}</style>\n<p id=\"cap\" class=\"small muted\">4 · Exhaust ↑ — burned gases leave</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 18,
+      "ms" : 33348,
+      "raw" : "say(\"The cycle repeats every two crankshaft turns, and only the power stroke supplies the push.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 19,
+      "ms" : 34211,
+      "raw" : "card(on: \"engine\", id: \"summary\", text: \"**Intake ↓ → Compression ↑ → Power ↓ → Exhaust ↑**\\n\\nTwo crankshaft turns per cycle · One power stroke per cylinder\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 34358,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 12986,
+  "firstTextMS" : 12947,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 11232,
+      "outputTokens" : 52,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 18948,
+      "outputTokens" : 1447,
+      "reasoningTokens" : 93
+    }
+  ],
+  "run" : "2026-12-02-canvas-v2-sol-medium",
+  "task" : "20",
+  "totalMS" : 34433,
+  "usage" : {
+    "cachedInputTokens" : 8448,
+    "inputTokens" : 30180,
+    "outputTokens" : 1499,
+    "reasoningTokens" : 93
+  }
+}

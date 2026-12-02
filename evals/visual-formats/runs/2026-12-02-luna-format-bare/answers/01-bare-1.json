@@ -1,0 +1,115 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2320,
+      "text" : "A",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2339,
+      "text" : " mini",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2355,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2374,
+      "text" : " day",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2403,
+      "text" : "\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2783,
+      "raw" : "say(\"For fifty people, a mini field day keeps everyone involved with simple team stations.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3182,
+      "raw" : "canvas(id: \"outdoor-50\", title: \"Outdoor activities for 50\", accent: \"green\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4182,
+      "raw" : "<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Best for energy\">5 stations · teams of 10 · rotate every 8 minutes</card>\nsay(\"For something more relaxed, try a picnic with lawn games.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5064,
+      "raw" : "<card icon=\"utensils\" title=\"Picnic + lawn games\" tag=\"Easygoing\">Bring blankets, frisbees, cornhole, and snacks</card>\nsay(\"A photo scavenger hunt is low-cost and gets people mixing.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6081,
+      "raw" : "<card icon=\"camera\" title=\"Photo scavenger hunt\" tag=\"Low setup\">Teams of 5–10 · 30–45 minutes · use a shared prompt list</card>\nsay(\"If you have access to a field, a casual tournament works well.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6946,
+      "raw" : "<card icon=\"trophy\" title=\"Casual sports tournament\" tag=\"Active\">Rotate through soccer, volleyball, or relay races</card>\nsay(\"For the simplest plan, choose the field day for active fun or the picnic for conversation.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6986,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 7020,
+      "text" : "-",
+      "type" : "commentary"
+    }
+  ],
+  "firstStatementMS" : 2783,
+  "firstTextMS" : null,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4096,
+      "inputTokens" : 11572,
+      "outputTokens" : 272,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "01",
+  "totalMS" : 7340,
+  "usage" : {
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 11572,
+    "outputTokens" : 272,
+    "reasoningTokens" : 0
+  }
+}

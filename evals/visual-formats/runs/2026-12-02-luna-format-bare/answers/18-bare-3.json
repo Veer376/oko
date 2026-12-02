@@ -1,0 +1,225 @@
+{
+  "answerText" : "Which would you choose—lightest, best screen, or longest battery?",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1992,
+      "text" : "Which",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1992,
+      "text" : "Which",
+      "type" : "text"
+    },
+    {
+      "ms" : 2017,
+      "text" : " would",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2018,
+      "text" : " would",
+      "type" : "text"
+    },
+    {
+      "ms" : 2018,
+      "text" : "Which",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2022,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2022,
+      "text" : " you",
+      "type" : "text"
+    },
+    {
+      "ms" : 2022,
+      "text" : " would",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2022,
+      "text" : " choose",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2022,
+      "text" : " choose",
+      "type" : "text"
+    },
+    {
+      "ms" : 2023,
+      "text" : " you",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2067,
+      "text" : "—",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2067,
+      "text" : "—",
+      "type" : "text"
+    },
+    {
+      "ms" : 2086,
+      "text" : "light",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2086,
+      "text" : "light",
+      "type" : "text"
+    },
+    {
+      "ms" : 2097,
+      "text" : "est",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2097,
+      "text" : "est",
+      "type" : "text"
+    },
+    {
+      "ms" : 2098,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2098,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2101,
+      "text" : " best",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2101,
+      "text" : " best",
+      "type" : "text"
+    },
+    {
+      "ms" : 2101,
+      "text" : " choose—lightest,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2102,
+      "text" : " screen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2102,
+      "text" : " screen",
+      "type" : "text"
+    },
+    {
+      "ms" : 2102,
+      "text" : " best",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2113,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2113,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2237,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2237,
+      "text" : " or",
+      "type" : "text"
+    },
+    {
+      "ms" : 2238,
+      "text" : " screen,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2238,
+      "text" : " longest",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2238,
+      "text" : " longest",
+      "type" : "text"
+    },
+    {
+      "ms" : 2239,
+      "text" : " or",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2272,
+      "text" : " battery",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2272,
+      "text" : " battery",
+      "type" : "text"
+    },
+    {
+      "ms" : 2273,
+      "text" : " longest",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2273,
+      "text" : "?",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2273,
+      "text" : "?",
+      "type" : "text"
+    },
+    {
+      "ms" : 2570,
+      "text" : " battery?",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1992,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11632,
+      "outputTokens" : 19,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "18",
+  "totalMS" : 2570,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11632,
+    "outputTokens" : 19,
+    "reasoningTokens" : 0
+  }
+}

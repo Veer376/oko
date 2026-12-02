@@ -1,0 +1,564 @@
+{
+  "answerText" : "Ada envisioned computing.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1473,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1473,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2309,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6182,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6251,
+      "text" : "Ada envisioned computing.\n\n```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6251,
+      "text" : "Ada envisioned computing.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6253,
+      "text" : "Ada envisioned computing.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6339,
+      "text" : "oko\nsay(\"Ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6428,
+      "text" : " Lovelace was",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6521,
+      "text" : " a nineteenth-century mathematician",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6602,
+      "text" : " who saw that computers",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6633,
+      "text" : " could do more than",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6696,
+      "text" : " arithmetic.\")\ncanvas(id",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6696,
+      "raw" : "say(\"Ada Lovelace was a nineteenth-century mathematician who saw that computers could do more than arithmetic.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6777,
+      "text" : ": \"ada\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6853,
+      "text" : " title: \"Ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7055,
+      "text" : " Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7055,
+      "text" : " · quick report\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7056,
+      "text" : " accent: \"vio",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7098,
+      "text" : "let\", keep:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7164,
+      "text" : " true)\nhtml",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7164,
+      "raw" : "canvas(id: \"ada\", title: \"Ada Lovelace · quick report\", accent: \"violet\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7223,
+      "text" : "(on: \"ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7285,
+      "text" : "\", id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7347,
+      "text" : "profile\", text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7428,
+      "text" : ": \"\"\"\n<stat",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7428,
+      "raw" : "html(on: \"ada\", id: \"profile\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7553,
+      "text" : " label=\"Lived",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7562,
+      "text" : "\" value=\"181",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7627,
+      "text" : "5–1852",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7691,
+      "text" : "\"></stat>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7691,
+      "raw" : "html(on: \"ada\", id: \"profile\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7759,
+      "text" : "<card class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7827,
+      "text" : "focus\" icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7898,
+      "text" : "=\"cpu\" title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7968,
+      "text" : "=\"Her breakthrough\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8077,
+      "text" : " tag=\"1843",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8110,
+      "text" : "\">Published an algorithm",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8173,
+      "text" : " for Babb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8237,
+      "text" : "age’s Analytical Engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8300,
+      "text" : " to calculate Bern",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8360,
+      "text" : "oulli numbers.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8427,
+      "text" : "card>\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8428,
+      "raw" : "html(on: \"ada\", id: \"profile\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>\n<card class=\"focus\" icon=\"cpu\" title=\"Her breakthrough\" tag=\"1843\">Published an algorithm for Babbage’s Analytical Engine to calculate Bernoulli numbers.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8428,
+      "raw" : "html(on: \"ada\", id: \"profile\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>\n<card class=\"focus\" icon=\"cpu\" title=\"Her breakthrough\" tag=\"1843\">Published an algorithm for Babbage’s Analytical Engine to calculate Bernoulli numbers.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8491,
+      "text" : "say(\"Her",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8602,
+      "text" : " notes are widely recognized",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8623,
+      "text" : " as containing the first",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8702,
+      "text" : " published computer program",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8766,
+      "text" : ".\")\nadd(to:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8767,
+      "raw" : "say(\"Her notes are widely recognized as containing the first published computer program.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8833,
+      "text" : " \"ada.profile\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8998,
+      "text" : " text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8998,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9000,
+      "text" : "<card icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9026,
+      "text" : "lightbulb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9127,
+      "text" : "\" title=\"Why",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9148,
+      "text" : " she matters\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9216,
+      "text" : "=\"Big idea\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9322,
+      "text" : "She imagined machines",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9367,
+      "text" : " could manipulate symbols,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9416,
+      "text" : " not just numbers",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9482,
+      "text" : ".</card>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9483,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<card icon=\"lightbulb\" title=\"Why she matters\" tag=\"Big idea\">She imagined machines could manipulate symbols, not just numbers.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9544,
+      "text" : "\")\nsay(\"The",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9544,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<card icon=\"lightbulb\" title=\"Why she matters\" tag=\"Big idea\">She imagined machines could manipulate symbols, not just numbers.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9651,
+      "text" : " engine was never completed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9676,
+      "text" : " in her lifetime",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9756,
+      "text" : ", but her ideas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9815,
+      "text" : " anticipated general-purpose computing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9879,
+      "text" : ".\")\nadd(to:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9879,
+      "raw" : "say(\"The engine was never completed in her lifetime, but her ideas anticipated general-purpose computing.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9954,
+      "text" : " \"ada.profile",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10026,
+      "text" : "\", text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10027,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10087,
+      "text" : "<small class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10175,
+      "text" : "muted\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10210,
+      "text" : "Sources: <a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10287,
+      "text" : " href=\"https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10365,
+      "text" : "www.unesco",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10404,
+      "text" : ".org/en/virtual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10473,
+      "text" : "-science-m",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10538,
+      "text" : "useum/women-sc",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10706,
+      "text" : "ience/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10783,
+      "text" : "ada-lovelace?hub=196669\">UN",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10845,
+      "text" : "ESCO",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10979,
+      "text" : "</a> ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11054,
+      "text" : " <a href=\"https://www.computer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11117,
+      "text" : "history.org/babb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11224,
+      "text" : "age/adalovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11308,
+      "text" : "ace?trk=",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11374,
+      "text" : "public_post_comment-text\">Computer History",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11433,
+      "text" : " Museum</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11497,
+      "text" : "></small>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11497,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<small class=\"muted\">Sources: <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a> · <a href=\"https://www.computerhistory.org/babbage/adalovelace?trk=public_post_comment-text\">Computer History Museum</a></small>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11570,
+      "text" : "\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11570,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<small class=\"muted\">Sources: <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a> · <a href=\"https://www.computerhistory.org/babbage/adalovelace?trk=public_post_comment-text\">Computer History Museum</a></small>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 11665,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6696,
+  "firstTextMS" : 6251,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15756,
+      "outputTokens" : 350,
+      "reasoningTokens" : 46
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "14",
+  "totalMS" : 11785,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15756,
+    "outputTokens" : 350,
+    "reasoningTokens" : 46
+  }
+}

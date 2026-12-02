@@ -1,0 +1,356 @@
+{
+  "answerText" : "Field day works well.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1351,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1351,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1916,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5232,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5363,
+      "text" : "Field day works well.\n\n```oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5363,
+      "text" : "Field day works well.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5364,
+      "text" : "Field day works well.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5425,
+      "text" : "\nsay(\"For fifty people, split",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5506,
+      "text" : " into five to ten",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5585,
+      "text" : "-person teams and run",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5658,
+      "text" : " a few stations.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5659,
+      "raw" : "say(\"For fifty people, split into five to ten-person teams and run a few stations.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5752,
+      "text" : "canvas(id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5778,
+      "text" : "outdoor-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5842,
+      "text" : "ideas\", title:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5895,
+      "text" : " \"Outdoor ideas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5951,
+      "text" : " for 50\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6023,
+      "text" : " accent: \"green",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6123,
+      "text" : "\")\n<card",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6123,
+      "raw" : "canvas(id: \"outdoor-ideas\", title: \"Outdoor ideas for 50\", accent: \"green\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6163,
+      "text" : " class=\"focus\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6277,
+      "text" : " icon=\"flag\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6306,
+      "text" : " title=\"Mini field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6402,
+      "text" : " day\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6455,
+      "text" : "=\"Active\">Relay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6505,
+      "text" : " races, trivia,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6595,
+      "text" : " and lawn games</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6647,
+      "text" : "card>\nsay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6712,
+      "text" : "(\"If you want",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6801,
+      "text" : " something more relaxed,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6852,
+      "text" : " try these.\")\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6853,
+      "raw" : "<card class=\"focus\" icon=\"flag\" title=\"Mini field day\" tag=\"Active\">Relay races, trivia, and lawn games</card>\nsay(\"If you want something more relaxed, try these.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6912,
+      "text" : "card icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6979,
+      "text" : "camera\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7052,
+      "text" : "Photo scavenger hunt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7114,
+      "text" : "\" tag=\"Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7177,
+      "text" : "work\">Small teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7244,
+      "text" : " explore and capture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7327,
+      "text" : " themed photos</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7376,
+      "text" : ">\n<card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7447,
+      "text" : " icon=\"trophy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7518,
+      "text" : "\" title=\"L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7604,
+      "text" : "awn-games tournament\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7665,
+      "text" : " tag=\"Cas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7734,
+      "text" : "ual\">Cornhole",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7851,
+      "text" : ", frisbee,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7852,
+      "text" : " and giant J",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7908,
+      "text" : "enga</card>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7981,
+      "text" : "<card icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8052,
+      "text" : "map\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8127,
+      "text" : "Park treasure hunt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8186,
+      "text" : "\" tag=\"Adventure",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8241,
+      "text" : "\">Teams solve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8376,
+      "text" : " clues across a set",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8376,
+      "text" : " route</card>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8442,
+      "text" : "<card icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8540,
+      "text" : "=\"leaf\" title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8602,
+      "text" : "=\"Group hike and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8644,
+      "text" : " picnic\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8719,
+      "text" : "Low-key\">Enjoy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8899,
+      "text" : " the outdoors with optional",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8954,
+      "text" : " games afterward</card>\n```\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8954,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5659,
+  "firstTextMS" : 5363,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4096,
+      "inputTokens" : 15772,
+      "outputTokens" : 248,
+      "reasoningTokens" : 35
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "01",
+  "totalMS" : 9214,
+  "usage" : {
+    "cachedInputTokens" : 4096,
+    "inputTokens" : 15772,
+    "outputTokens" : 248,
+    "reasoningTokens" : 35
+  }
+}

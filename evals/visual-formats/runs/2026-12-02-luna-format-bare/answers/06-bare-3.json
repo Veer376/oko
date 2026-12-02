@@ -1,0 +1,3671 @@
+{
+  "answerText" : "Atoms, up close\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1478,
+      "text" : "Atoms",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1519,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1564,
+      "text" : " up",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1565,
+      "text" : " close",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1565,
+      "text" : "\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1804,
+      "raw" : "say(\"An atom is a tiny building block of matter.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2152,
+      "raw" : "canvas(id: \"atom\", title: \"How an atom works\", accent: \"violet\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7334,
+      "raw" : "<div class=\"row\"><span class=\"pill\">Everyday matter</span><span>is made of atoms</span></div>\n<svg viewBox=\"0 0 360 190\" role=\"img\" aria-label=\"Atom with a nucleus and electrons\">\n  <ellipse cx=\"180\" cy=\"95\" rx=\"130\" ry=\"53\" fill=\"none\" stroke=\"var(--violet-3)\" stroke-width=\"2\"/>\n  <ellipse cx=\"180\" cy=\"95\" rx=\"130\" ry=\"53\" fill=\"none\" stroke=\"var(--blue-3)\" stroke-width=\"2\" transform=\"rotate(-55 180 95)\"/>\n  <circle cx=\"180\" cy=\"95\" r=\"26\" fill=\"var(--orange-2)\"/>\n  <circle cx=\"171\" cy=\"89\" r=\"7\" fill=\"var(--red-3)\"/><circle cx=\"188\" cy=\"101\" r=\"7\" fill=\"var(--blue-3)\"/>\n  <circle cx=\"310\" cy=\"95\" r=\"7\" fill=\"var(--teal-3)\"/><circle cx=\"131\" cy=\"39\" r=\"7\" fill=\"var(--teal-3)\"/>\n</svg>\n<div class=\"row\"><span class=\"pill\">Nucleus: protons (+) and neutrons (0)</span></div>",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7768,
+      "raw" : "<div class=\"row\"><span class=\"pill\">Electrons (−) occupy regions around it</span></div>",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8091,
+      "raw" : "say(\"At the center, protons are positive and neutrons have no charge.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9056,
+      "raw" : "<card icon=\"circle-dot\" title=\"Nucleus\" tag=\"Center\">Protons set the element’s identity. Neutrons add mass and help stabilize it.</card>\nsay(\"Electrons are negative and occupy regions around the nucleus—not little planets on fixed tracks.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9925,
+      "raw" : "<card icon=\"orbit\" title=\"Electrons\" tag=\"Around the nucleus\">Their arrangement shapes bonding and chemistry.</card>\nsay(\"Most of an atom’s volume is space; the nucleus is tiny by comparison.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10267,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 10268,
+      "text" : " Speaking",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10268,
+      "text" : " aloud",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10276,
+      "text" : ":",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10276,
+      "text" : " *",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10277,
+      "text" : "An",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10277,
+      "text" : " atom",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10277,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10277,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10286,
+      "text" : " tiny",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10308,
+      "text" : " building",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10309,
+      "text" : " block",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10352,
+      "text" : " of",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10355,
+      "text" : " matter",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10375,
+      "text" : ".*",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10391,
+      "text" : " The",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10431,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10431,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10446,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10480,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10485,
+      "text" : " entry",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10497,
+      "text" : " (",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10516,
+      "text" : "a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10538,
+      "text" : " Notes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10563,
+      "text" : " app",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10598,
+      "text" : "),",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10602,
+      "text" : " but",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10607,
+      "text" : " your",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10616,
+      "text" : " words",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10710,
+      "text" : " are",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10711,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10711,
+      "text" : " direct",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10711,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10732,
+      "text" : " about",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10735,
+      "text" : " atoms",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10753,
+      "text" : " (“",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10776,
+      "text" : "ex",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10794,
+      "text" : "plain",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10818,
+      "text" : " me",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10818,
+      "text" : ",”",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10832,
+      "text" : " “",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10853,
+      "text" : "visual",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10880,
+      "text" : "ize",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10903,
+      "text" : " me",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10918,
+      "text" : "”),",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10939,
+      "text" : " not",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10956,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10983,
+      "text" : " intended",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11014,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11016,
+      "text" : " be",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11021,
+      "text" : " entered",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11037,
+      "text" : " into",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11053,
+      "text" : " Notes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11091,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11093,
+      "text" : " The",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11112,
+      "text" : " correct",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11130,
+      "text" : " action",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11162,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11233,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11235,
+      "text" : " leave",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11236,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11236,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11237,
+      "text" : " unchanged",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11268,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11272,
+      "text" : " answer",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11289,
+      "text" : " with",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11306,
+      "text" : " an",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11336,
+      "text" : " explanation",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11348,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11368,
+      "text" : " The",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11395,
+      "text" : " canvas",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11406,
+      "text" : " shows",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11425,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11426,
+      "text" : " requested",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11453,
+      "text" : " visual",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11467,
+      "text" : ":",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11488,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11563,
+      "text" : " nucleus",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11563,
+      "text" : " containing",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11564,
+      "text" : " positive",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11577,
+      "text" : " pro",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11596,
+      "text" : "tons",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11596,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11616,
+      "text" : " neutral",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11641,
+      "text" : " neut",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11658,
+      "text" : "rons",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11685,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11760,
+      "text" : " with",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11760,
+      "text" : " negative",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11760,
+      "text" : " electrons",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11761,
+      "text" : " around",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11770,
+      "text" : " it",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11771,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11786,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11821,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11835,
+      "text" : " note",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11860,
+      "text" : " that",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11885,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11886,
+      "text" : " diagram",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11904,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11920,
+      "text" : " simplified",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11943,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11960,
+      "text" : " No",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 11983,
+      "text" : " web",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12000,
+      "text" : " search",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12021,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12022,
+      "text" : " needed",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12042,
+      "text" : " for",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12069,
+      "text" : " this",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12081,
+      "text" : " stable",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12110,
+      "text" : " basic",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12122,
+      "text" : "-sc",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12141,
+      "text" : "ience",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12162,
+      "text" : " explanation",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12181,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12211,
+      "text" : " The",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12211,
+      "text" : " response",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12282,
+      "text" : " should",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12284,
+      "text" : " be",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12284,
+      "text" : " concise",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12285,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12314,
+      "text" : " spoken",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12323,
+      "text" : " naturally",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12385,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12385,
+      "text" : " There",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12385,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12386,
+      "text" : " no",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12401,
+      "text" : " need",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12422,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12439,
+      "text" : " reference",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12485,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12485,
+      "text" : " shopping",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12524,
+      "text" : " list",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12525,
+      "text" : " on",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12538,
+      "text" : " screen",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12555,
+      "text" : " or",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12587,
+      "text" : " modify",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12607,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12613,
+      "text" : " app",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12621,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12644,
+      "text" : " The",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12652,
+      "text" : " malformed",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12671,
+      "text" : " “",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12689,
+      "text" : "Visual",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12730,
+      "text" : "ize",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12734,
+      "text" : " me",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12807,
+      "text" : "”",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12807,
+      "text" : " should",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12808,
+      "text" : " be",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12808,
+      "text" : " interpreted",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12828,
+      "text" : " as",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12852,
+      "text" : " “",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12852,
+      "text" : "visual",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12873,
+      "text" : "ize",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12890,
+      "text" : " it",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12913,
+      "text" : " for",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12930,
+      "text" : " me",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12944,
+      "text" : ",”",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12975,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 12984,
+      "text" : " no",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13010,
+      "text" : " text",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13029,
+      "text" : " should",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13055,
+      "text" : " be",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13057,
+      "text" : " inserted",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13077,
+      "text" : " into",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13148,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13148,
+      "text" : " Notes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13149,
+      "text" : " field",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13170,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13171,
+      "text" : " The",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13188,
+      "text" : " user",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13218,
+      "text" : " asked",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13218,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13235,
+      "text" : " understand",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13332,
+      "text" : " atoms",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13332,
+      "text" : " simply",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13333,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13334,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13334,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13353,
+      "text" : " canvas",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13467,
+      "text" : " provides",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13468,
+      "text" : " that",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13468,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13495,
+      "text" : " Could",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13495,
+      "text" : " mention",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13496,
+      "text" : " elements",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13500,
+      "text" : " identity",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13500,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13516,
+      "text" : " bonding",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13518,
+      "text" : " in",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13561,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13568,
+      "text" : " cards",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13568,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13612,
+      "text" : " already",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13612,
+      "text" : " there",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13628,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13647,
+      "text" : " Avoid",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13669,
+      "text" : " any",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13688,
+      "text" : " additional",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13704,
+      "text" : " prose",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13726,
+      "text" : " beyond",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13745,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13765,
+      "text" : " required",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13783,
+      "text" : " headline",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13858,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13858,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13858,
+      "text" : " oko",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13859,
+      "text" : " block",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13863,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13994,
+      "text" : "Atoms",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13994,
+      "text" : "Atoms",
+      "type" : "text"
+    },
+    {
+      "ms" : 14014,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14014,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 14042,
+      "text" : " up",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14042,
+      "text" : " up",
+      "type" : "text"
+    },
+    {
+      "ms" : 14043,
+      "text" : "Atoms,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 14043,
+      "text" : " close",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14043,
+      "text" : " close",
+      "type" : "text"
+    },
+    {
+      "ms" : 14043,
+      "text" : " up",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 14056,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14056,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 14057,
+      "text" : " close\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 14078,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14098,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14121,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14152,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14160,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14178,
+      "text" : "An",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14203,
+      "text" : " atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14203,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14222,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14237,
+      "text" : " tiny",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14266,
+      "text" : " building",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14285,
+      "text" : " block",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14298,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14380,
+      "text" : " matter",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14382,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 14382,
+      "raw" : "say(\"An atom is a tiny building block of matter.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 14382,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14383,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14383,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14403,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14417,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14442,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14457,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14477,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14503,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14525,
+      "text" : "How",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14544,
+      "text" : " an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14558,
+      "text" : " atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14577,
+      "text" : " works",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14594,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14597,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14614,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14635,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14652,
+      "text" : "vio",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14673,
+      "text" : "let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14692,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 14692,
+      "raw" : "canvas(id: \"atom\", title: \"How an atom works\", accent: \"violet\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 14715,
+      "text" : "<div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14734,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14757,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14773,
+      "text" : "row",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14791,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14792,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14809,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14831,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14903,
+      "text" : "pill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14904,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14904,
+      "text" : "Every",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14908,
+      "text" : "day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14930,
+      "text" : " matter",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14970,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14971,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15014,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15035,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15035,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15035,
+      "text" : "is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15051,
+      "text" : " made",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15073,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15091,
+      "text" : " atoms",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15113,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15137,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15153,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15169,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15185,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15208,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15208,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15227,
+      "text" : " view",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15249,
+      "text" : "Box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15290,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15293,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15329,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15339,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15352,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15353,
+      "text" : "360",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15428,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15430,
+      "text" : "190",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15430,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15434,
+      "text" : " role",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15463,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15478,
+      "text" : "img",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15491,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15510,
+      "text" : " aria",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15512,
+      "text" : "-label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15533,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15555,
+      "text" : "Atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15573,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15592,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15616,
+      "text" : " nucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15632,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15655,
+      "text" : " electrons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15676,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15691,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15692,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15716,
+      "text" : "ellipse",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15731,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15782,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15782,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15813,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15827,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15827,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15862,
+      "text" : "95",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15910,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15960,
+      "text" : " rx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15960,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15963,
+      "text" : "130",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15963,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15966,
+      "text" : " ry",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15997,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15997,
+      "text" : "53",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16009,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16035,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16073,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16087,
+      "text" : "none",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16087,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16132,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16134,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16134,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16151,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16189,
+      "text" : "vio",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16190,
+      "text" : "let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16209,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16227,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16270,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16272,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16288,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16306,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16307,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16325,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16350,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16376,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16393,
+      "text" : "ellipse",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16476,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16477,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16478,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16478,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16483,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16486,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16503,
+      "text" : "95",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16524,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16544,
+      "text" : " rx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16589,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16609,
+      "text" : "130",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16610,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16620,
+      "text" : " ry",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16646,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16665,
+      "text" : "53",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16681,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16704,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16707,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16734,
+      "text" : "none",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16752,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16771,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16787,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16830,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16831,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16844,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16892,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16892,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16892,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16919,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17000,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17001,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17002,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17002,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17003,
+      "text" : " transform",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17019,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17038,
+      "text" : "rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17061,
+      "text" : "(-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17082,
+      "text" : "55",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17082,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17104,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17125,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17160,
+      "text" : "95",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17186,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17186,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17219,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17234,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17234,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17258,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17275,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17299,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17310,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17336,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17336,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17359,
+      "text" : "95",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17374,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17526,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17526,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17527,
+      "text" : "26",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17527,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17527,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17528,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17528,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17530,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17571,
+      "text" : "orange",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17572,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17578,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17599,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17615,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17681,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17681,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17682,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17712,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17721,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17721,
+      "text" : "171",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17734,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17752,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17793,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17813,
+      "text" : "89",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17814,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17833,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17855,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17858,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17874,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17893,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17916,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17935,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17955,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17974,
+      "text" : "red",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18049,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18049,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18049,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18058,
+      "text" : "\"/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18058,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18090,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18104,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18132,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18132,
+      "text" : "188",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18143,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18162,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18180,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18200,
+      "text" : "101",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18219,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18239,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18269,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18276,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18291,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18339,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18343,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18359,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18388,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18428,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18429,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18429,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18432,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18455,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18483,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18492,
+      "text" : " <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18575,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18575,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18576,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18576,
+      "text" : "310",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18602,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18606,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18609,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18636,
+      "text" : "95",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18647,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18677,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18687,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18708,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18726,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18746,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18764,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18793,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18806,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18831,
+      "text" : "te",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18831,
+      "text" : "al",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18856,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18871,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18893,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18911,
+      "text" : "\"/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18942,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18952,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18971,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18994,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19013,
+      "text" : "131",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19026,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19027,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19098,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19100,
+      "text" : "39",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19100,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19100,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19121,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19142,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19161,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19181,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19204,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19205,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19223,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19252,
+      "text" : "te",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19265,
+      "text" : "al",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19292,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19310,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19335,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19380,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19383,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19387,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19410,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19415,
+      "text" : "<div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19431,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19457,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19470,
+      "text" : "row",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19489,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19509,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19525,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19622,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19623,
+      "text" : "pill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19624,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19625,
+      "text" : "N",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19625,
+      "text" : "ucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19625,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19652,
+      "text" : " pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19678,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19688,
+      "text" : " (+",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19704,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19724,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19741,
+      "text" : " neut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19759,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19775,
+      "text" : " (",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19795,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19797,
+      "text" : ")</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19815,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19842,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19864,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19919,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 19919,
+      "raw" : "<div class=\"row\"><span class=\"pill\">Everyday matter</span><span>is made of atoms</span></div>\n<svg viewBox=\"0 0 360 190\" role=\"img\" aria-label=\"Atom with a nucleus and electrons\">\n  <ellipse cx=\"180\" cy=\"95\" rx=\"130\" ry=\"53\" fill=\"none\" stroke=\"var(--violet-3)\" stroke-width=\"2\"/>\n  <ellipse cx=\"180\" cy=\"95\" rx=\"130\" ry=\"53\" fill=\"none\" stroke=\"var(--blue-3)\" stroke-width=\"2\" transform=\"rotate(-55 180 95)\"/>\n  <circle cx=\"180\" cy=\"95\" r=\"26\" fill=\"var(--orange-2)\"/>\n  <circle cx=\"171\" cy=\"89\" r=\"7\" fill=\"var(--red-3)\"/><circle cx=\"188\" cy=\"101\" r=\"7\" fill=\"var(--blue-3)\"/>\n  <circle cx=\"310\" cy=\"95\" r=\"7\" fill=\"var(--teal-3)\"/><circle cx=\"131\" cy=\"39\" r=\"7\" fill=\"var(--teal-3)\"/>\n</svg>\n<div class=\"row\"><span class=\"pill\">Nucleus: protons (+) and neutrons (0)</span></div>",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 19920,
+      "text" : "<div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19946,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19953,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19965,
+      "text" : "row",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19973,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19999,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20000,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20012,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20033,
+      "text" : "pill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20058,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20075,
+      "text" : "Elect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20151,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20151,
+      "text" : " (",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20154,
+      "text" : "−",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20154,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20174,
+      "text" : " occupy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20200,
+      "text" : " regions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20213,
+      "text" : " around",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20237,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20255,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20257,
+      "text" : "span",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20279,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20295,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20315,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 20315,
+      "raw" : "<div class=\"row\"><span class=\"pill\">Electrons (−) occupy regions around it</span></div>",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 20334,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20354,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20385,
+      "text" : "At",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20392,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20413,
+      "text" : " center",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20436,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20452,
+      "text" : " pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20471,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20471,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20495,
+      "text" : " positive",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20514,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20527,
+      "text" : " neut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20597,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20597,
+      "text" : " have",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20671,
+      "text" : " no",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20672,
+      "text" : " charge",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20673,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 20673,
+      "raw" : "say(\"At the center, protons are positive and neutrons have no charge.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 20673,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20674,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20675,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20706,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20711,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20761,
+      "text" : "-dot",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20763,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20768,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20797,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20798,
+      "text" : "N",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20832,
+      "text" : "ucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20833,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20881,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20881,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20908,
+      "text" : "Center",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20908,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20925,
+      "text" : "Pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20946,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20973,
+      "text" : " set",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20973,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20987,
+      "text" : " element",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21016,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21098,
+      "text" : " identity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21099,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21099,
+      "text" : " Ne",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21099,
+      "text" : "ut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21195,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21197,
+      "text" : " add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21197,
+      "text" : " mass",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21203,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21203,
+      "text" : " help",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21206,
+      "text" : " stabilize",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21223,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21242,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21274,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21275,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21292,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21330,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21345,
+      "text" : "Elect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21363,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21364,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21383,
+      "text" : " negative",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21402,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21432,
+      "text" : " occupy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21432,
+      "text" : " regions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21450,
+      "text" : " around",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21466,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21486,
+      "text" : " nucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21503,
+      "text" : "—not",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21522,
+      "text" : " little",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21569,
+      "text" : " planets",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21570,
+      "text" : " on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21592,
+      "text" : " fixed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21592,
+      "text" : " tracks",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21602,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 21602,
+      "raw" : "<card icon=\"circle-dot\" title=\"Nucleus\" tag=\"Center\">Protons set the element’s identity. Neutrons add mass and help stabilize it.</card>\nsay(\"Electrons are negative and occupy regions around the nucleus—not little planets on fixed tracks.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 21619,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21638,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21719,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21721,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21721,
+      "text" : "orbit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21721,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21745,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21764,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21782,
+      "text" : "Elect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21802,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21808,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21824,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21844,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21866,
+      "text" : "Around",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21913,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21915,
+      "text" : " nucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21929,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21960,
+      "text" : "Their",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21960,
+      "text" : " arrangement",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21986,
+      "text" : " shapes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22010,
+      "text" : " bonding",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22010,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22031,
+      "text" : " chemistry",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22052,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22091,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22099,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22112,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22159,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22159,
+      "text" : "Most",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22163,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22244,
+      "text" : " an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22245,
+      "text" : " atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22245,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22246,
+      "text" : " volume",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22252,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22265,
+      "text" : " space",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22343,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22344,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22547,
+      "text" : " nucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22549,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22549,
+      "text" : " tiny",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22550,
+      "text" : " by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22550,
+      "text" : " comparison",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22550,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 22550,
+      "raw" : "<card icon=\"orbit\" title=\"Electrons\" tag=\"Around the nucleus\">Their arrangement shapes bonding and chemistry.</card>\nsay(\"Most of an atom’s volume is space; the nucleus is tiny by comparison.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 22550,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22550,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22550,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22550,
+      "text" : "Diagram",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22551,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22551,
+      "text" : " simplified",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22551,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22831,
+      "text" : " not",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22947,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22949,
+      "text" : " scale",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22949,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22950,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22950,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22959,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 22965,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1804,
+  "firstTextMS" : 13994,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11576,
+      "outputTokens" : 1184,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "06",
+  "totalMS" : 22970,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11576,
+    "outputTokens" : 1184,
+    "reasoningTokens" : 0
+  }
+}

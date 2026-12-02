@@ -1,0 +1,287 @@
+{
+  "answerText" : "About **$2.30 million**.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1554,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1555,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3041,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4273,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4297,
+      "text" : "About **$",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4297,
+      "text" : "About **$",
+      "type" : "text"
+    },
+    {
+      "ms" : 4298,
+      "text" : "About",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4366,
+      "text" : "2.30 million",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4366,
+      "text" : "2.30 million",
+      "type" : "text"
+    },
+    {
+      "ms" : 4506,
+      "text" : "**.\n\n```oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4506,
+      "text" : "**.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4507,
+      "text" : " $2.30 million.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4509,
+      "text" : "\n<say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4579,
+      "text" : ">At ten thousand dollars",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4641,
+      "text" : " a month and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4722,
+      "text" : " a steady twelve percent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4790,
+      "text" : " annual return, compounded",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4849,
+      "text" : " monthly, you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4934,
+      "text" : "’d have about two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5030,
+      "text" : "-point-three million dollars",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5038,
+      "text" : " after ten years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5115,
+      "text" : ".</say>\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5190,
+      "text" : "canvas id=\"investment\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5256,
+      "text" : " title=\"10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5320,
+      "text" : "-year investment estimate\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5378,
+      "text" : " accent=\"green",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5454,
+      "text" : "\">\n<stat label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5555,
+      "text" : "=\"Estimated balance\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5587,
+      "text" : " value=\"$2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5660,
+      "text" : ".30M\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5722,
+      "text" : "stat>\n<stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5782,
+      "text" : " label=\"Con",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5850,
+      "text" : "tributions\" value=\"$",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5923,
+      "text" : "1.20M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5964,
+      "text" : "\"></stat>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6145,
+      "text" : "<stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6145,
+      "text" : "Estimated growth\" value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6193,
+      "text" : "=\"$1.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6261,
+      "text" : "10M\"></stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6313,
+      "text" : ">\n<note>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6377,
+      "text" : "Assumes deposits at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6451,
+      "text" : " month-end;",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6606,
+      "text" : " actual returns vary and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6635,
+      "text" : " aren’t guaranteed.</note>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6722,
+      "text" : "<button ask=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6835,
+      "text" : "Change the monthly investment, annual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7035,
+      "text" : " return, or time period and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7035,
+      "text" : " recalculate\">Change the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7128,
+      "text" : " numbers</button>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7128,
+      "text" : "</canvas>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7262,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 4297,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 11646,
+      "outputTokens" : 247,
+      "reasoningTokens" : 83
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "17",
+  "totalMS" : 7337,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 11646,
+    "outputTokens" : 247,
+    "reasoningTokens" : 83
+  }
+}

@@ -1,0 +1,457 @@
+{
+  "answerText" : "Renewal is usually by mail.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2982,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2984,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4099,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7064,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7079,
+      "text" : "Renewal is usually by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7079,
+      "text" : "Renewal is usually by",
+      "type" : "text"
+    },
+    {
+      "ms" : 7080,
+      "text" : "Renewal is usually",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7148,
+      "text" : " mail.\n\n```oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7148,
+      "text" : " mail.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 7149,
+      "text" : " by mail.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7237,
+      "text" : "\n<say>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7309,
+      "text" : "For a U.S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7440,
+      "text" : ". passport, many",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7493,
+      "text" : " adults can renew by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7567,
+      "text" : " mail—no appointment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7653,
+      "text" : " is needed.</say>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7720,
+      "text" : "<canvas id=\"renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7770,
+      "text" : "\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7833,
+      "text" : "Renew a U.S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7964,
+      "text" : ". passport\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7969,
+      "text" : " accent=\"blue\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8041,
+      "text" : " keep>\n<steps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8110,
+      "text" : ">\n<step title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8179,
+      "text" : "=\"Check eligibility",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8270,
+      "text" : "\" when=\"First",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8313,
+      "text" : "\">Your passport must",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8383,
+      "text" : " be undamaged,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8488,
+      "text" : " issued at age",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8510,
+      "text" : " 16+, within",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8577,
+      "text" : " 15 years,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8658,
+      "text" : " and in your current",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8729,
+      "text" : " name—or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8787,
+      "text" : " you must document the name",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8932,
+      "text" : " change.</step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9025,
+      "text" : ">\n<step title=\"Prepare the application\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9097,
+      "text" : "Complete and print Form DS-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9190,
+      "text" : "82. Include your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9276,
+      "text" : " most recent passport,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9352,
+      "text" : " a passport photo, and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9411,
+      "text" : " any name-change document",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9537,
+      "text" : " needed.</step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9539,
+      "text" : ">\n<step title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9597,
+      "text" : "=\"Pay and mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9660,
+      "text" : "\">Pay the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9730,
+      "text" : " required fee and mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9802,
+      "text" : " the application and documents",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9908,
+      "text" : " as instructed on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9979,
+      "text" : " the official form.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10065,
+      "text" : "step>\n<step title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10117,
+      "text" : "Track delivery\">Sign",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10191,
+      "text" : " up for email",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10259,
+      "text" : " updates and wait for your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10329,
+      "text" : " new passport and old",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10398,
+      "text" : " passport to arrive by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10456,
+      "text" : " mail.</step>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10586,
+      "text" : "</steps>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10610,
+      "text" : "<say>If you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10704,
+      "text" : " don’t meet every",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11187,
+      "text" : " eligibility rule, apply",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11188,
+      "text" : " in person instead; check the official instructions for what to bring.</say>\n<note class=\"warning\">A passport appointment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11524,
+      "text" : " and proof of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11525,
+      "text" : " address are not standard steps for an eligible mail renewal.</note>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11553,
+      "text" : "<div class=\"small muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11645,
+      "text" : "\">Official U",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11710,
+      "text" : ".S. State Department: <a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11787,
+      "text" : " href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11840,
+      "text" : "://travel.state.gov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11914,
+      "text" : "/en/passports/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11989,
+      "text" : "renew-replace/mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12052,
+      "text" : ".html?os",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12159,
+      "text" : "=999999.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12192,
+      "text" : "9unionallselect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12263,
+      "text" : "123456\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12321,
+      "text" : "Mail renewal requirements</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12393,
+      "text" : "a> · <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12453,
+      "text" : "a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12517,
+      "text" : "https://travel.state",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12588,
+      "text" : ".gov/en/passports",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12682,
+      "text" : "/apply/ad",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12734,
+      "text" : "ults.html\">In",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12794,
+      "text" : "-person adult application</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12867,
+      "text" : "a></div>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12939,
+      "text" : "</canvas>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13032,
+      "text" : "```\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13032,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 7079,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 15501,
+      "outputTokens" : 388,
+      "reasoningTokens" : 54
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "13",
+  "totalMS" : 13120,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 15501,
+    "outputTokens" : 388,
+    "reasoningTokens" : 54
+  }
+}

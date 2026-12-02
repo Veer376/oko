@@ -1,0 +1,1175 @@
+{
+  "answerText" : "Atoms, visualized\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1841,
+      "text" : "Atoms",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1841,
+      "text" : "Atoms",
+      "type" : "text"
+    },
+    {
+      "ms" : 1841,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1841,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1841,
+      "text" : " visual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1841,
+      "text" : " visual",
+      "type" : "text"
+    },
+    {
+      "ms" : 1842,
+      "text" : "Atoms,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1852,
+      "text" : "ized",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1852,
+      "text" : "ized",
+      "type" : "text"
+    },
+    {
+      "ms" : 1873,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1873,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1874,
+      "text" : " visualized\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1892,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1917,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1939,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2047,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2047,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2048,
+      "text" : "Atoms",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2049,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2049,
+      "text" : " tiny",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2074,
+      "text" : " building",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2074,
+      "text" : " blocks",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2075,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2088,
+      "text" : " matter",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2109,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2129,
+      "text" : " Here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2146,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2165,
+      "text" : " what",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2184,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2205,
+      "text" : " inside",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2225,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2250,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2250,
+      "raw" : "say(\"Atoms are tiny building blocks of matter. Here’s what’s inside one.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2250,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2268,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2289,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2368,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2369,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2369,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2369,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2376,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2393,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2421,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2440,
+      "text" : " simple",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2466,
+      "text" : " atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2472,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2559,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2559,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2561,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2561,
+      "text" : "vio",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2590,
+      "text" : "let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2598,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2598,
+      "raw" : "canvas(id: \"atom\", title: \"A simple atom\", accent: \"violet\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2604,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2627,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2639,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2657,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2689,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2696,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2698,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2721,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2744,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2757,
+      "text" : "parts",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2779,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2798,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2814,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2890,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2890,
+      "raw" : "html(on: \"atom\", id: \"parts\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 2890,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2891,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2899,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2911,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2912,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2931,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2953,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2969,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2989,
+      "text" : "N",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3013,
+      "text" : "ucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3085,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3086,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3086,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3086,
+      "text" : "Center",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3122,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3130,
+      "text" : "Pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3150,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3151,
+      "text" : " (+",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3169,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3188,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3207,
+      "text" : " neut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3226,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3247,
+      "text" : " (",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3271,
+      "text" : "neutral",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3286,
+      "text" : ")</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3307,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3411,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3412,
+      "raw" : "html(on: \"atom\", id: \"parts\", text: \"\"\"\n<card icon=\"circle\" title=\"Nucleus\" tag=\"Center\">Protons (+) and neutrons (neutral)</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3412,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3414,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3414,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3428,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3438,
+      "text" : "spark",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3438,
+      "text" : "les",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3444,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3468,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3485,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3513,
+      "text" : "Elect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3534,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3534,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3610,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3610,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3611,
+      "text" : "Around",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3611,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3623,
+      "text" : " nucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3643,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3666,
+      "text" : "Tiny",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3682,
+      "text" : " particles",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3710,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3721,
+      "text" : " negative",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3723,
+      "text" : " charge",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3749,
+      "text" : " (",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3771,
+      "text" : "−",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3781,
+      "text" : ")</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3801,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3839,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3839,
+      "raw" : "html(on: \"atom\", id: \"parts\", text: \"\"\"\n<card icon=\"circle\" title=\"Nucleus\" tag=\"Center\">Protons (+) and neutrons (neutral)</card>\n<card icon=\"sparkles\" title=\"Electrons\" tag=\"Around the nucleus\">Tiny particles with negative charge (−)</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3938,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3940,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3940,
+      "raw" : "html(on: \"atom\", id: \"parts\", text: \"\"\"\n<card icon=\"circle\" title=\"Nucleus\" tag=\"Center\">Protons (+) and neutrons (neutral)</card>\n<card icon=\"sparkles\" title=\"Electrons\" tag=\"Around the nucleus\">Tiny particles with negative charge (−)</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 3940,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3940,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3941,
+      "text" : "An",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3946,
+      "text" : " element",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3946,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3973,
+      "text" : " defined",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4011,
+      "text" : " by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4023,
+      "text" : " how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4037,
+      "text" : " many",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4230,
+      "text" : " pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4230,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4230,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4231,
+      "text" : " has",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4231,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4232,
+      "raw" : "say(\"An element is defined by how many protons it has.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4232,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4232,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4232,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4232,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4232,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4288,
+      "text" : ".parts",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4341,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4341,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4342,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4343,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4344,
+      "raw" : "add(to: \"atom.parts\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4345,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4348,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4349,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4381,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4382,
+      "text" : "hash",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4460,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4474,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4474,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4480,
+      "text" : "Example",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4487,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4505,
+      "text" : " carbon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4505,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4547,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4548,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4668,
+      "text" : "6",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4668,
+      "text" : " pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4668,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4669,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4669,
+      "text" : "Carbon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4684,
+      "text" : " atoms",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4685,
+      "text" : " have",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4800,
+      "text" : " six",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4803,
+      "text" : " pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4804,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4804,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4808,
+      "text" : " Ne",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4808,
+      "text" : "ut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4808,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4847,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4848,
+      "text" : " vary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4848,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4884,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4884,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4884,
+      "raw" : "add(to: \"atom.parts\", text: \"\"\"\n<card icon=\"hash\" title=\"Example: carbon\" tag=\"6 protons\">Carbon atoms have six protons. Neutrons can vary.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4986,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4986,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4987,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4989,
+      "text" : "Di",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4991,
+      "text" : "agrams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5008,
+      "text" : " enlarge",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5010,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5023,
+      "text" : " nucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5084,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5084,
+      "text" : " simplify",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5090,
+      "text" : " electron",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5186,
+      "text" : " motion",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5187,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5187,
+      "text" : " Elect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5187,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5187,
+      "text" : " occupy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5207,
+      "text" : " quantum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5264,
+      "text" : " regions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5264,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5266,
+      "text" : " not",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5374,
+      "text" : " little",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5374,
+      "text" : " planet",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5374,
+      "text" : "-like",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5374,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5375,
+      "text" : "bits",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5391,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5394,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5394,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5394,
+      "raw" : "add(to: \"atom.parts\", text: \"\"\"\n<card icon=\"hash\" title=\"Example: carbon\" tag=\"6 protons\">Carbon atoms have six protons. Neutrons can vary.</card>\n<note>Diagrams enlarge the nucleus and simplify electron motion. Electrons occupy quantum regions, not little planet-like orbits.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5410,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5432,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5432,
+      "raw" : "add(to: \"atom.parts\", text: \"\"\"\n<card icon=\"hash\" title=\"Example: carbon\" tag=\"6 protons\">Carbon atoms have six protons. Neutrons can vary.</card>\n<note>Diagrams enlarge the nucleus and simplify electron motion. Electrons occupy quantum regions, not little planet-like orbits.</note>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5523,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5851,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2250,
+  "firstTextMS" : 1841,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11566,
+      "outputTokens" : 207,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "06",
+  "totalMS" : 6241,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11566,
+    "outputTokens" : 207,
+    "reasoningTokens" : 0
+  }
+}

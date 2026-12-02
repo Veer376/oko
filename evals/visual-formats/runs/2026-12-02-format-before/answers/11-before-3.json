@@ -1,0 +1,130 @@
+{
+  "answerText" : "7,788 rupees a year.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1541,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1542,
+      "text" : "7",
+      "type" : "text"
+    },
+    {
+      "ms" : 1542,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1542,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1692,
+      "text" : "788",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1692,
+      "text" : "788",
+      "type" : "text"
+    },
+    {
+      "ms" : 1692,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1692,
+      "text" : " ru",
+      "type" : "text"
+    },
+    {
+      "ms" : 1693,
+      "text" : "7,788",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1693,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1693,
+      "text" : "pees",
+      "type" : "text"
+    },
+    {
+      "ms" : 1694,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1694,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 1695,
+      "text" : " rupees",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1695,
+      "text" : " year",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1695,
+      "text" : " year",
+      "type" : "text"
+    },
+    {
+      "ms" : 1695,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1695,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1695,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 1773,
+      "text" : " year.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1542,
+  "format" : "before",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11562,
+      "outputTokens" : 12,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-before",
+  "task" : "11",
+  "totalMS" : 1773,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11562,
+    "outputTokens" : 12,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,524 @@
+{
+  "answerText" : "Start with online eligibility.\n\n\n([travel.state.gov](https://travel.state.gov/en/passports/renew-replace/online.html?os=vb_&utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2350,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2350,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2955,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5962,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6055,
+      "text" : "Start",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6055,
+      "text" : "Start",
+      "type" : "text"
+    },
+    {
+      "ms" : 6165,
+      "text" : " with online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6166,
+      "text" : " with online",
+      "type" : "text"
+    },
+    {
+      "ms" : 6166,
+      "text" : "Start with",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6276,
+      "text" : " eligibility.\n\n```oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6276,
+      "text" : " eligibility.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6276,
+      "text" : " online eligibility.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6356,
+      "text" : "\nsay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6413,
+      "text" : "(\"If it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6509,
+      "text" : "’s a U.S. passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6607,
+      "text" : " and you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6710,
+      "text" : " live in the U.S., check whether",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6814,
+      "text" : " you can renew online. You",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6891,
+      "text" : " won’t need an appointment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6965,
+      "text" : " for online or mail renewal.\")\ncanvas",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6965,
+      "raw" : "say(\"If it’s a U.S. passport and you live in the U.S., check whether you can renew online. You won’t need an appointment for online or mail renewal.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7072,
+      "text" : "(id: \"passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7150,
+      "text" : "\", title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7324,
+      "text" : "Renewing a U.S. passport\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7355,
+      "text" : " keep: true)\nhtml",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7355,
+      "raw" : "canvas(id: \"passport\", title: \"Renewing a U.S. passport\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7450,
+      "text" : "(on: \"passport\", id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7529,
+      "text" : "options\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7599,
+      "text" : " \"\"\"\n<card class",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7599,
+      "raw" : "html(on: \"passport\", id: \"options\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7677,
+      "text" : "=\"focus\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7743,
+      "text" : " title=\"Online\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7858,
+      "text" : " tag=\"Check first",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7975,
+      "text" : "\">If eligible",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8098,
+      "text" : ", upload a digital photo, pay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8373,
+      "text" : " online, and keep your old",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8379,
+      "text" : " passport.</card>\n<card say=\"If online renewal isn",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8380,
+      "raw" : "html(on: \"passport\", id: \"options\", text: \"\"\"\n<card class=\"focus\" title=\"Online\" tag=\"Check first\">If eligible, upload a digital photo, pay online, and keep your old passport.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8497,
+      "text" : "’t an option,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8577,
+      "text" : " check whether you can renew by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8644,
+      "text" : " mail.\" title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8900,
+      "text" : "=\"By mail\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8996,
+      "text" : "Send signed Form DS-82, your old passport, a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9070,
+      "text" : " new photo, and payment.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9150,
+      "text" : "card>\n<card",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9150,
+      "raw" : "html(on: \"passport\", id: \"options\", text: \"\"\"\n<card class=\"focus\" title=\"Online\" tag=\"Check first\">If eligible, upload a digital photo, pay online, and keep your old passport.</card>\n<card say=\"If online renewal isn’t an option, check whether you can renew by mail.\" title=\"By mail\">Send signed Form DS-82, your old passport, a new photo, and payment.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9226,
+      "text" : " say=\"If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9299,
+      "text" : " you don’t qualify",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9422,
+      "text" : " for either route,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9458,
+      "text" : " apply in person.\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9524,
+      "text" : " title=\"In",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9603,
+      "text" : " person\">Use Form",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9677,
+      "text" : " DS-11 if",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9742,
+      "text" : " you’re not eligible",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9812,
+      "text" : " to renew.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9955,
+      "text" : ">\n<note",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9955,
+      "raw" : "html(on: \"passport\", id: \"options\", text: \"\"\"\n<card class=\"focus\" title=\"Online\" tag=\"Check first\">If eligible, upload a digital photo, pay online, and keep your old passport.</card>\n<card say=\"If online renewal isn’t an option, check whether you can renew by mail.\" title=\"By mail\">Send signed Form DS-82, your old passport, a new photo, and payment.</card>\n<card say=\"If you don’t qualify for either route, apply in person.\" title=\"In person\">Use Form DS-11 if you’re not eligible to renew.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9991,
+      "text" : " say=\"If you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10053,
+      "text" : "’re traveling soon,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10121,
+      "text" : " check urgent service before",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10238,
+      "text" : " submitting anything.\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10323,
+      "text" : "Travel soon? Online renewal can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10378,
+      "text" : "’t be expedited.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10469,
+      "text" : "note>\n<div class",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10470,
+      "raw" : "html(on: \"passport\", id: \"options\", text: \"\"\"\n<card class=\"focus\" title=\"Online\" tag=\"Check first\">If eligible, upload a digital photo, pay online, and keep your old passport.</card>\n<card say=\"If online renewal isn’t an option, check whether you can renew by mail.\" title=\"By mail\">Send signed Form DS-82, your old passport, a new photo, and payment.</card>\n<card say=\"If you don’t qualify for either route, apply in person.\" title=\"In person\">Use Form DS-11 if you’re not eligible to renew.</card>\n<note say=\"If you’re traveling soon, check urgent service before submitting anything.\">Travel soon? Online renewal can’t be expedited.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10521,
+      "text" : "=\"small muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10605,
+      "text" : "\"><a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10770,
+      "text" : "https://travel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10869,
+      "text" : ".state.gov/en/passports",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10902,
+      "text" : "/renew-replace.html?",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10993,
+      "text" : "trk=public_post",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11057,
+      "text" : "-text\">State",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11137,
+      "text" : " Department renewal options</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11208,
+      "text" : "a> · <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11283,
+      "text" : "a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11378,
+      "text" : "https://travel.state",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11445,
+      "text" : ".gov/en/passports",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11517,
+      "text" : "/apply/help/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11570,
+      "text" : "where-to-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11643,
+      "text" : "apply.html\">Where",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11724,
+      "text" : " to apply and urgent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11789,
+      "text" : " service</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11860,
+      "text" : "></div>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11860,
+      "raw" : "html(on: \"passport\", id: \"options\", text: \"\"\"\n<card class=\"focus\" title=\"Online\" tag=\"Check first\">If eligible, upload a digital photo, pay online, and keep your old passport.</card>\n<card say=\"If online renewal isn’t an option, check whether you can renew by mail.\" title=\"By mail\">Send signed Form DS-82, your old passport, a new photo, and payment.</card>\n<card say=\"If you don’t qualify for either route, apply in person.\" title=\"In person\">Use Form DS-11 if you’re not eligible to renew.</card>\n<note say=\"If you’re traveling soon, check urgent service before submitting anything.\">Travel soon? Online renewal can’t be expedited.</note>\n<div class=\"small muted\"><a href=\"https://travel.state.gov/en/passports/renew-replace.html?trk=public_post-text\">State Department renewal options</a> · <a href=\"https://travel.state.gov/en/passports/apply/help/where-to-apply.html\">Where to apply and urgent service</a></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12043,
+      "text" : "\")\n```\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12043,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12044,
+      "raw" : "html(on: \"passport\", id: \"options\", text: \"\"\"\n<card class=\"focus\" title=\"Online\" tag=\"Check first\">If eligible, upload a digital photo, pay online, and keep your old passport.</card>\n<card say=\"If online renewal isn’t an option, check whether you can renew by mail.\" title=\"By mail\">Send signed Form DS-82, your old passport, a new photo, and payment.</card>\n<card say=\"If you don’t qualify for either route, apply in person.\" title=\"In person\">Use Form DS-11 if you’re not eligible to renew.</card>\n<note say=\"If you’re traveling soon, check urgent service before submitting anything.\">Travel soon? Online renewal can’t be expedited.</note>\n<div class=\"small muted\"><a href=\"https://travel.state.gov/en/passports/renew-replace.html?trk=public_post-text\">State Department renewal options</a> · <a href=\"https://travel.state.gov/en/passports/apply/help/where-to-apply.html\">Where to apply and urgent service</a></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12044,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 12374,
+      "text" : "([travel.state.gov](https://travel.state.gov/en/passports/renew-replace/online.html?os=vb_&utm_source=openai)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12374,
+      "text" : "([travel.state.gov](https://travel.state.gov/en/passports/renew-replace/online.html?os=vb_&utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 12721,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12721,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 12982,
+      "text" : "(the travel state dot G O V file, linked in the conversation)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 6965,
+  "firstTextMS" : 6055,
+  "format" : "say",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 15927,
+      "outputTokens" : 383,
+      "reasoningTokens" : 40
+    }
+  ],
+  "run" : "2026-12-02-format-say",
+  "task" : "13",
+  "totalMS" : 12982,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 15927,
+    "outputTokens" : 383,
+    "reasoningTokens" : 40
+  }
+}

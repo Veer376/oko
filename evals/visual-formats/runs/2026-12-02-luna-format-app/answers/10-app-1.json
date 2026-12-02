@@ -1,0 +1,383 @@
+{
+  "answerText" : "Educational explainer video\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1092,
+      "text" : "Educational",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1092,
+      "text" : "Educational",
+      "type" : "text"
+    },
+    {
+      "ms" : 1093,
+      "text" : " expl",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1093,
+      "text" : " expl",
+      "type" : "text"
+    },
+    {
+      "ms" : 1096,
+      "text" : "Educational",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1097,
+      "text" : "ainer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1097,
+      "text" : "ainer",
+      "type" : "text"
+    },
+    {
+      "ms" : 1097,
+      "text" : " video",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1097,
+      "text" : " video",
+      "type" : "text"
+    },
+    {
+      "ms" : 1097,
+      "text" : " explainer",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1113,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1113,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1113,
+      "text" : " video\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1130,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1149,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1180,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1196,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1216,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1248,
+      "text" : "It",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1259,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1286,
+      "text" : " an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1294,
+      "text" : " educational",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1312,
+      "text" : " expl",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1328,
+      "text" : "ainer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1365,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1366,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1423,
+      "text" : " lecture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1424,
+      "text" : " using",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1424,
+      "text" : " simple",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1427,
+      "text" : " visuals",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1443,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1464,
+      "text" : " teach",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1484,
+      "text" : " how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1505,
+      "text" : " large",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1531,
+      "text" : " language",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1545,
+      "text" : " models",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1545,
+      "text" : " work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1564,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1565,
+      "raw" : "say(\"It’s an educational explainer: a lecture using simple visuals to teach how large language models work.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 1584,
+      "text" : "ring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1602,
+      "text" : "(x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1647,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1661,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1662,
+      "text" : "450",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1696,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1703,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1724,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1745,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1746,
+      "text" : "332",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1761,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1832,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1837,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1849,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1850,
+      "text" : "720",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1880,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1945,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1949,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1950,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1951,
+      "text" : "435",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1952,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1968,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1990,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2006,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2053,
+      "text" : "Animated",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2056,
+      "text" : " lecture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2088,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2089,
+      "raw" : "ring(x: 450, y: 332, w: 720, h: 435, label: \"Animated lecture\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2089,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 2198,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1564,
+  "firstTextMS" : 1092,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11558,
+      "outputTokens" : 62,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "10",
+  "totalMS" : 2299,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11558,
+    "outputTokens" : 62,
+    "reasoningTokens" : 0
+  }
+}

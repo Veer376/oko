@@ -1,0 +1,354 @@
+{
+  "answerText" : "Start with eligibility.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2301,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2301,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2858,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6734,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6736,
+      "text" : "Start",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6736,
+      "text" : "Start",
+      "type" : "text"
+    },
+    {
+      "ms" : 6736,
+      "text" : " with eligibility.\n\n```oko\nsay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6736,
+      "text" : " with eligibility.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6737,
+      "text" : "Start with eligibility.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7249,
+      "text" : "(\"If it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7249,
+      "text" : "’s a U.S. passport,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7250,
+      "text" : " check",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7250,
+      "text" : " online renewal first.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7250,
+      "text" : " If you qualify, there’s no appointment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7535,
+      "text" : ".\")\ncanvas(id: \"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 7535,
+      "raw" : "say(\"If it’s a U.S. passport, check online renewal first. If you qualify, there’s no appointment.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7535,
+      "text" : "passport\", title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7669,
+      "text" : "Renew a U.S. passport\", keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7672,
+      "text" : ": true)\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7672,
+      "raw" : "canvas(id: \"passport\", title: \"Renew a U.S. passport\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7735,
+      "text" : "card class=\"focus\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7826,
+      "text" : "Online\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8139,
+      "text" : "No appointment\">Check eligibility",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8139,
+      "text" : ", upload a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8139,
+      "text" : " photo, and pay online.<br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8381,
+      "text" : ">Keep your old passport.</card>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8674,
+      "text" : "say(\"If you can’t renew online, check whether you can renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8674,
+      "text" : " by mail.\")\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8674,
+      "raw" : "<card class=\"focus\" title=\"Online\" tag=\"No appointment\">Check eligibility, upload a photo, and pay online.<br>Keep your old passport.</card>\nsay(\"If you can’t renew online, check whether you can renew by mail.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8675,
+      "text" : "card title=\"By",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8756,
+      "text" : " mail\">Send signed Form",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8878,
+      "text" : " DS-82",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8917,
+      "text" : ", your old passport, a photo",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8994,
+      "text" : ", and payment.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9063,
+      "text" : "card>\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9142,
+      "text" : "If you’re",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9212,
+      "text" : " traveling internationally within fourteen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9294,
+      "text" : " days, check urgent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9365,
+      "text" : " appointments instead.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 9365,
+      "raw" : "<card title=\"By mail\">Send signed Form DS-82, your old passport, a photo, and payment.</card>\nsay(\"If you’re traveling internationally within fourteen days, check urgent appointments instead.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9518,
+      "text" : "<card title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9520,
+      "text" : "Urgent travel\">Check",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9605,
+      "text" : " appointment availability at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9682,
+      "text" : " a passport agency.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9871,
+      "text" : "card>\n<div class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9958,
+      "text" : "=\"small muted\"><a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10145,
+      "text" : "://travel.state.gov/en",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10567,
+      "text" : "/passports/renew-replace/online.html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10581,
+      "text" : "?os=vb_\">Online eligibility</a> · <a href=\"https://travel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10658,
+      "text" : ".state.gov/en/pass",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10746,
+      "text" : "ports/renew-re",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10824,
+      "text" : "place/mail.html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10888,
+      "text" : "?os=999",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11119,
+      "text" : "999.9union",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11119,
+      "text" : "allselect123456",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11119,
+      "text" : "\">Mail eligibility",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11182,
+      "text" : "</a> ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11612,
+      "text" : " <a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11616,
+      "text" : " href=\"https://travel.state.gov/en/passports/apply/get-fast.html?os=f%2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11787,
+      "text" : "F\">Urg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11883,
+      "text" : "ent appointments</a></div>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12057,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 7535,
+  "firstTextMS" : 6736,
+  "format" : "bare",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15765,
+      "outputTokens" : 312,
+      "reasoningTokens" : 38
+    }
+  ],
+  "run" : "2026-12-02-format-bare",
+  "task" : "13",
+  "totalMS" : 12141,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15765,
+    "outputTokens" : 312,
+    "reasoningTokens" : 38
+  }
+}

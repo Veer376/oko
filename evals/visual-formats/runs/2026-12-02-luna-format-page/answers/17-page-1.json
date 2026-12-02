@@ -1,0 +1,1041 @@
+{
+  "answerText" : "About $2.30 million\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : false,
+      "arguments" : "{\"cmd\":\"python3 - <<'PY'\\nr=0.12/12\\nn=10*12\\nfv=10000*((1+r)**n-1)/r\\nprint(fv)\\nprint(10000*n, fv-10000*n)\\nPY\",\"description\":\"Calculate the investment projection\"}",
+      "ms" : 10846,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "ms" : 10847,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 17699,
+      "text" : "About",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17699,
+      "text" : "About",
+      "type" : "text"
+    },
+    {
+      "ms" : 17699,
+      "text" : " $",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17699,
+      "text" : " $",
+      "type" : "text"
+    },
+    {
+      "ms" : 17700,
+      "text" : "About",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 17700,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17700,
+      "text" : "2",
+      "type" : "text"
+    },
+    {
+      "ms" : 17700,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17700,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 17700,
+      "text" : "30",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17700,
+      "text" : "30",
+      "type" : "text"
+    },
+    {
+      "ms" : 17701,
+      "text" : " million",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17701,
+      "text" : " million",
+      "type" : "text"
+    },
+    {
+      "ms" : 17701,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17701,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 17704,
+      "text" : " $2.30 million\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 17704,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17704,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17705,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17705,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17705,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17705,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17705,
+      "text" : "At",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17705,
+      "text" : " ten",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17705,
+      "text" : " thousand",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17705,
+      "text" : " dollars",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17705,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17706,
+      "text" : " month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17706,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17707,
+      "text" : " twelve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17708,
+      "text" : " percent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17709,
+      "text" : " annual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17709,
+      "text" : " return",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17710,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17711,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17713,
+      "text" : "’d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17713,
+      "text" : " have",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17713,
+      "text" : " about",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17713,
+      "text" : " two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17716,
+      "text" : "-point",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17717,
+      "text" : "-three",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17717,
+      "text" : " million",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17718,
+      "text" : " dollars",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17722,
+      "text" : " after",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17722,
+      "text" : " ten",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17723,
+      "text" : " years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17726,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17726,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17726,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17726,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17726,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17726,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17726,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17727,
+      "text" : "projection",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17729,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17730,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17735,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17736,
+      "text" : "Monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17736,
+      "text" : " investing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17744,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17744,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17744,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17745,
+      "text" : " years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17745,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17745,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17745,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17746,
+      "text" : "green",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17746,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17746,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17747,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17757,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17757,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17757,
+      "text" : "Projected",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17757,
+      "text" : " balance",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17758,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17758,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17758,
+      "text" : "=\"$",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17758,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17759,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17759,
+      "text" : "30",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17760,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17760,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17760,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17761,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17761,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17761,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17762,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17762,
+      "text" : "That",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17762,
+      "text" : " assumes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17762,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17763,
+      "text" : " steady",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17763,
+      "text" : " twelve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17764,
+      "text" : " percent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17765,
+      "text" : " return",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17765,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17767,
+      "text" : " compounded",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17767,
+      "text" : " monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17768,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17768,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17769,
+      "text" : " deposits",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17769,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17770,
+      "text" : " each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17771,
+      "text" : " month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17771,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17772,
+      "text" : " end",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17773,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17773,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17776,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17776,
+      "text" : "<div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17778,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17778,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17779,
+      "text" : "row",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17779,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17779,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17780,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17781,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17782,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17783,
+      "text" : "You",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17784,
+      "text" : " put",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17786,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17789,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17790,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17791,
+      "text" : "=\"$",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17791,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17791,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17792,
+      "text" : "20",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17792,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17793,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17795,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17796,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17796,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17797,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17798,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17798,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17799,
+      "text" : "Estimated",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17800,
+      "text" : " growth",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17802,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17803,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17803,
+      "text" : "=\"$",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17809,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17809,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17810,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17810,
+      "text" : "M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17810,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17811,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17811,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17812,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17812,
+      "text" : "div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17813,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17815,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17815,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17817,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17817,
+      "text" : "Illustr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17817,
+      "text" : "ation",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17822,
+      "text" : " only",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17851,
+      "text" : "—not",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17851,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17851,
+      "text" : " guaranteed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17852,
+      "text" : " return",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17852,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17853,
+      "text" : " Change",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17853,
+      "text" : " any",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17853,
+      "text" : " assumption",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17953,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17953,
+      "text" : " rec",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17954,
+      "text" : "alculate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17954,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17955,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17955,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17985,
+      "text" : "<button",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17990,
+      "text" : " ask",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18012,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18030,
+      "text" : "Re",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18039,
+      "text" : "calculate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18057,
+      "text" : " using",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18072,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18075,
+      "text" : " different",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18103,
+      "text" : " monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18133,
+      "text" : " amount",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18137,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18158,
+      "text" : " annual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18176,
+      "text" : " return",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18191,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18213,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18229,
+      "text" : " time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18231,
+      "text" : " period",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18251,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18269,
+      "text" : "Change",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18279,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18363,
+      "text" : " numbers",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18364,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18368,
+      "text" : "button",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18371,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18399,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18402,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18477,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18478,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 18577,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 17699,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 11452,
+      "outputTokens" : 411,
+      "reasoningTokens" : 331
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 11889,
+      "outputTokens" : 253,
+      "reasoningTokens" : 59
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "17",
+  "totalMS" : 18686,
+  "usage" : {
+    "cachedInputTokens" : 19968,
+    "inputTokens" : 23341,
+    "outputTokens" : 664,
+    "reasoningTokens" : 390
+  }
+}

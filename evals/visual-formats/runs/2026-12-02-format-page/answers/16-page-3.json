@@ -1,0 +1,255 @@
+{
+  "answerText" : "Keep the folder itself.\n\nIt’s generally safe to clear an app’s cache inside your home Library: quit the app first, then move just its cache to the Trash. Apps rebuild caches as needed, so leave the Caches folder itself and the system Library alone. ([developer.apple.com](https://developer.apple.com/documentation/foundation/url/cachesdirectory?changes=_2&utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2106,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2106,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2826,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6025,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6123,
+      "text" : "Keep the folder itself",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6123,
+      "text" : "Keep the folder itself",
+      "type" : "text"
+    },
+    {
+      "ms" : 6123,
+      "text" : "Keep the folder",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6191,
+      "text" : ".\n\nIt’s generally",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6191,
+      "text" : ".\n\nIt’s generally",
+      "type" : "text"
+    },
+    {
+      "ms" : 6192,
+      "text" : " itself.\nIt’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6265,
+      "text" : " safe to clear an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6265,
+      "text" : " safe to clear an",
+      "type" : "text"
+    },
+    {
+      "ms" : 6265,
+      "text" : " generally safe to clear",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6370,
+      "text" : " app’s cache inside your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6370,
+      "text" : " app’s cache inside your",
+      "type" : "text"
+    },
+    {
+      "ms" : 6371,
+      "text" : " an app’s cache inside",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6497,
+      "text" : " home Library:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6497,
+      "text" : " home Library:",
+      "type" : "text"
+    },
+    {
+      "ms" : 6498,
+      "text" : " your home",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6546,
+      "text" : " quit the app first,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6546,
+      "text" : " quit the app first,",
+      "type" : "text"
+    },
+    {
+      "ms" : 6546,
+      "text" : " Library: quit the app",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6642,
+      "text" : " then move just its cache",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6642,
+      "text" : " then move just its cache",
+      "type" : "text"
+    },
+    {
+      "ms" : 6643,
+      "text" : " first, then move just its",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6814,
+      "text" : " to the Trash. Apps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6815,
+      "text" : " to the Trash. Apps",
+      "type" : "text"
+    },
+    {
+      "ms" : 6816,
+      "text" : " cache to the Trash.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6946,
+      "text" : " rebuild caches as needed, so",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6946,
+      "text" : " rebuild caches as needed, so",
+      "type" : "text"
+    },
+    {
+      "ms" : 6948,
+      "text" : " Apps rebuild caches as needed,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7061,
+      "text" : " leave the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7061,
+      "text" : " leave the",
+      "type" : "text"
+    },
+    {
+      "ms" : 7064,
+      "text" : " so leave",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7154,
+      "text" : " Caches folder itself and the system Library",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7154,
+      "text" : " Caches folder itself and the system Library",
+      "type" : "text"
+    },
+    {
+      "ms" : 7155,
+      "text" : " the Caches folder itself and the system",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7444,
+      "text" : " alone. ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7444,
+      "text" : " alone. ",
+      "type" : "text"
+    },
+    {
+      "ms" : 7446,
+      "text" : " Library alone.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7446,
+      "text" : "([developer.apple.com](https://developer.apple.com/documentation/foundation/url/cachesdirectory?changes=_2&utm_source=openai)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7446,
+      "text" : "([developer.apple.com](https://developer.apple.com/documentation/foundation/url/cachesdirectory?changes=_2&utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 7697,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7697,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 8100,
+      "text" : " (developer.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 6123,
+  "format" : "page",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15622,
+      "outputTokens" : 126,
+      "reasoningTokens" : 38
+    }
+  ],
+  "run" : "2026-12-02-format-page",
+  "task" : "16",
+  "totalMS" : 8100,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15622,
+    "outputTokens" : 126,
+    "reasoningTokens" : 38
+  }
+}

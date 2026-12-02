@@ -1,0 +1,2187 @@
+{
+  "answerText" : "**Reliable APIs prevent duplicate writes.**\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1783,
+      "text" : "Reliable",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1785,
+      "text" : " APIs",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1796,
+      "text" : " prevent",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1798,
+      "text" : " duplicate",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1799,
+      "text" : " writes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1805,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat '/Users/aryaveer/Projects/mac-voice-companion/Resources/Skills/canvas/SKILL.md'\",\"description\":\"Review canvas guidance\"}",
+      "ms" : 2823,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 23742,
+      "ms" : 2823,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 2825,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 4544,
+      "text" : "This",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4576,
+      "text" : " page",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4684,
+      "text" : " explains",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4684,
+      "text" : " how",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4685,
+      "text" : " APIs",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4685,
+      "text" : " avoid",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4685,
+      "text" : " duplicate",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4706,
+      "text" : " actions",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4706,
+      "text" : " when",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4706,
+      "text" : " networks",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4845,
+      "text" : " fail",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4845,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "allowed" : false,
+      "arguments" : "{\"cmd\":\"true\",\"description\":\"Reviewing the page\"}",
+      "ms" : 5403,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "ms" : 5403,
+      "round" : 3,
+      "type" : "request"
+    },
+    {
+      "ms" : 7663,
+      "text" : "It",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7672,
+      "text" : " starts",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7697,
+      "text" : " with",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7710,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7739,
+      "text" : " network",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7751,
+      "text" : " problem",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7751,
+      "text" : ":",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7833,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7834,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7834,
+      "text" : " can",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7834,
+      "text" : " time",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7854,
+      "text" : " out",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7892,
+      "text" : " even",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7910,
+      "text" : " if",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7931,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7931,
+      "text" : " server",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7951,
+      "text" : " completed",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7951,
+      "text" : " it",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7972,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8001,
+      "text" : " so",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8015,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8032,
+      "text" : " retry",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8043,
+      "text" : " might",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8068,
+      "text" : " repeat",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8090,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8108,
+      "text" : " payment",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8123,
+      "text" : " or",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8149,
+      "text" : " order",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8149,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "allowed" : false,
+      "arguments" : "{\"cmd\":\"\",\"description\":\"no op\"}",
+      "ms" : 8773,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "ms" : 8773,
+      "round" : 4,
+      "type" : "request"
+    },
+    {
+      "ms" : 10162,
+      "text" : "The",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10162,
+      "text" : " key",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10162,
+      "text" : " idea",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10172,
+      "text" : " is",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10199,
+      "text" : " **",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10237,
+      "text" : "id",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10237,
+      "text" : "empot",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10252,
+      "text" : "ency",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10277,
+      "text" : "**",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10291,
+      "text" : ":",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10368,
+      "text" : " send",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10371,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10376,
+      "text" : " unique",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10377,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10381,
+      "text" : " key",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10473,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10477,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10477,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10487,
+      "text" : " server",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10488,
+      "text" : " remembers",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10502,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10509,
+      "text" : " original",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10509,
+      "text" : " result",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10556,
+      "text" : " so",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10559,
+      "text" : " repeated",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10570,
+      "text" : " calls",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10603,
+      "text" : " return",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10624,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10640,
+      "text" : " same",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10650,
+      "text" : " outcome",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 10671,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat '/Users/aryaveer/Projects/mac-voice-companion/Resources/Skills/canvas/SKILL.md'\",\"description\":\"Read canvas guidance\"}",
+      "ms" : 11717,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 23742,
+      "ms" : 11717,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 11717,
+      "round" : 5,
+      "type" : "request"
+    },
+    {
+      "ms" : 13239,
+      "text" : "The",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13257,
+      "text" : " page",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13286,
+      "text" : " lists",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13299,
+      "text" : " four",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13330,
+      "text" : " safeguards",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13336,
+      "text" : ":",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13336,
+      "text" : " keep",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13357,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13405,
+      "text" : " keys",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13443,
+      "text" : " with",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13444,
+      "text" : " results",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13456,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13597,
+      "text" : " retry",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13598,
+      "text" : " with",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13598,
+      "text" : " exponential",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13598,
+      "text" : " back",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13598,
+      "text" : "off",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13599,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13599,
+      "text" : " jitter",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13599,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13603,
+      "text" : " save",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13620,
+      "text" : " state",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13654,
+      "text" : " changes",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13670,
+      "text" : " atom",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13681,
+      "text" : "ically",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13696,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13699,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13722,
+      "text" : " verify",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13749,
+      "text" : " event",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13755,
+      "text" : " signatures",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13779,
+      "text" : " while",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13799,
+      "text" : " handling",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13814,
+      "text" : " events",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 13836,
+      "text" : " that",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 14045,
+      "text" : " arrive",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 14046,
+      "text" : " out",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 14049,
+      "text" : " of",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 14055,
+      "text" : " order",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 14056,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 14121,
+      "text" : "**",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14121,
+      "text" : "**",
+      "type" : "text"
+    },
+    {
+      "ms" : 14123,
+      "text" : "Reliable",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14123,
+      "text" : "Reliable",
+      "type" : "text"
+    },
+    {
+      "ms" : 14123,
+      "text" : " APIs",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14123,
+      "text" : " APIs",
+      "type" : "text"
+    },
+    {
+      "ms" : 14377,
+      "text" : " prevent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14377,
+      "text" : " prevent",
+      "type" : "text"
+    },
+    {
+      "ms" : 14377,
+      "text" : " duplicate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14377,
+      "text" : " duplicate",
+      "type" : "text"
+    },
+    {
+      "ms" : 14377,
+      "text" : " writes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14377,
+      "text" : " writes",
+      "type" : "text"
+    },
+    {
+      "ms" : 14378,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14378,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 14379,
+      "text" : "**\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14379,
+      "text" : "**\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 14380,
+      "text" : "Reliable APIs prevent duplicate writes.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 14380,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14380,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14380,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14380,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14380,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14380,
+      "text" : "The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14380,
+      "text" : " page",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14384,
+      "text" : " explains",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14412,
+      "text" : " how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14413,
+      "text" : " APIs",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14455,
+      "text" : " stay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14456,
+      "text" : " safe",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14457,
+      "text" : " when",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14474,
+      "text" : " networks",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14475,
+      "text" : " fail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14497,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 14497,
+      "raw" : "say(\"The page explains how APIs stay safe when networks fail.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 14498,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14501,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14524,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14542,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14566,
+      "text" : "api",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14567,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14644,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14647,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14648,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14648,
+      "text" : "Reliable",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14659,
+      "text" : " APIs",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14680,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14700,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14726,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14738,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14757,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14778,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 14778,
+      "raw" : "canvas(id: \"api\", title: \"Reliable APIs\", accent: \"blue\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 14778,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14803,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14819,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14836,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14854,
+      "text" : "api",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14880,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14902,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14915,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14933,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14955,
+      "text" : "core",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14973,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14991,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15016,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15016,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 15017,
+      "raw" : "html(on: \"api\", id: \"core\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15036,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15060,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15081,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15170,
+      "text" : "b",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15170,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15170,
+      "text" : "Core",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15171,
+      "text" : " idea",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15172,
+      "text" : ":</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15204,
+      "text" : "b",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15204,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15219,
+      "text" : " A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15231,
+      "text" : " timed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15249,
+      "text" : "-out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15268,
+      "text" : " request",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15291,
+      "text" : " may",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15321,
+      "text" : " have",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15329,
+      "text" : " succeeded",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15347,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15374,
+      "text" : " so",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15397,
+      "text" : " retries",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15408,
+      "text" : " must",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15408,
+      "text" : " not",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15429,
+      "text" : " repeat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15451,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15470,
+      "text" : " action",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15487,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15512,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15530,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 15530,
+      "raw" : "html(on: \"api\", id: \"core\", text: \"\"\"\n<note><b>Core idea:</b> A timed-out request may have succeeded, so retries must not repeat the action.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15543,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15563,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 15563,
+      "raw" : "html(on: \"api\", id: \"core\", text: \"\"\"\n<note><b>Core idea:</b> A timed-out request may have succeeded, so retries must not repeat the action.</note>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15587,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15620,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15698,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15702,
+      "text" : " request",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15704,
+      "text" : " key",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15705,
+      "text" : " lets",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15706,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15707,
+      "text" : " server",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15728,
+      "text" : " recognize",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15745,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15760,
+      "text" : " retry",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15789,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15803,
+      "text" : " return",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15820,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15854,
+      "text" : " original",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15860,
+      "text" : " result",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15874,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 15874,
+      "raw" : "say(\"A request key lets the server recognize a retry and return the original result.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15944,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15945,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15946,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15951,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15983,
+      "text" : "api",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15990,
+      "text" : ".core",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16001,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16018,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16054,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16071,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16071,
+      "raw" : "add(to: \"api.core\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 16071,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16078,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16095,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16125,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16137,
+      "text" : "key",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16217,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16218,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16222,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16222,
+      "text" : "Id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16234,
+      "text" : "empot",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16237,
+      "text" : "ency",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16257,
+      "text" : " key",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16277,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16292,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16315,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16333,
+      "text" : "Same",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16360,
+      "text" : " request",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16375,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16456,
+      "text" : " same",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16457,
+      "text" : " result",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16472,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16473,
+      "text" : "Store",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16474,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16497,
+      "text" : " key",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16501,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16518,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16530,
+      "text" : " response",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16567,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16572,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16595,
+      "text" : " least",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16613,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16636,
+      "text" : "24",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16653,
+      "text" : " hours",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16653,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16754,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16755,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16756,
+      "raw" : "add(to: \"api.core\", text: \"\"\"\n<card icon=\"key\" title=\"Idempotency key\" tag=\"Same request, same result\">Store the key with the response for at least 24 hours.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 16756,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16756,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16757,
+      "raw" : "add(to: \"api.core\", text: \"\"\"\n<card icon=\"key\" title=\"Idempotency key\" tag=\"Same request, same result\">Store the key with the response for at least 24 hours.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 16757,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16769,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16788,
+      "text" : "The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16811,
+      "text" : " other",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16833,
+      "text" : " safeguards",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16852,
+      "text" : " make",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16856,
+      "text" : " retries",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16872,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16887,
+      "text" : " event",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16909,
+      "text" : " processing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16942,
+      "text" : " more",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16960,
+      "text" : " resilient",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16966,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 16966,
+      "raw" : "say(\"The other safeguards make retries and event processing more resilient.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 16991,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17004,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17025,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17068,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17069,
+      "text" : "api",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17074,
+      "text" : ".core",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17105,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17169,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17180,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17182,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 17182,
+      "raw" : "add(to: \"api.core\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17183,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17184,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17269,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17269,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17269,
+      "text" : "clock",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17269,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17270,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17279,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17303,
+      "text" : "Retry",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17319,
+      "text" : " carefully",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17339,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17366,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17382,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17402,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17424,
+      "text" : "xx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17445,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17458,
+      "text" : " time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17460,
+      "text" : "outs",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17477,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17498,
+      "text" : "Use",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17523,
+      "text" : " exponential",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17537,
+      "text" : " back",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17560,
+      "text" : "off",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17580,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17616,
+      "text" : " jitter",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17628,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17639,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17659,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 17659,
+      "raw" : "add(to: \"api.core\", text: \"\"\"\n<card icon=\"clock\" title=\"Retry carefully\" tag=\"5xx and timeouts\">Use exponential backoff with jitter.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17659,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17677,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17695,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17715,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17790,
+      "text" : "database",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17791,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17791,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17795,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17815,
+      "text" : "Save",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17832,
+      "text" : " atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17857,
+      "text" : "ically",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17894,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17894,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17901,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17926,
+      "text" : "State",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17937,
+      "text" : " changes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17952,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17969,
+      "text" : "Record",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17991,
+      "text" : " related",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18011,
+      "text" : " changes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18029,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18049,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18070,
+      "text" : " database",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18089,
+      "text" : " transaction",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18093,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18111,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18132,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 18132,
+      "raw" : "add(to: \"api.core\", text: \"\"\"\n<card icon=\"clock\" title=\"Retry carefully\" tag=\"5xx and timeouts\">Use exponential backoff with jitter.</card>\n<card icon=\"database\" title=\"Save atomically\" tag=\"State changes\">Record related changes in one database transaction.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18153,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18180,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18201,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18212,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18237,
+      "text" : "shield",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18318,
+      "text" : "-check",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18320,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18320,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18321,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18322,
+      "text" : "Check",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18337,
+      "text" : " events",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18346,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18367,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18391,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18405,
+      "text" : "Sign",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18430,
+      "text" : "atures",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18445,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18479,
+      "text" : " ordering",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18501,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18502,
+      "text" : "Verify",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18520,
+      "text" : " signatures",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18526,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18547,
+      "text" : " handle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18583,
+      "text" : " out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18588,
+      "text" : "-of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18603,
+      "text" : "-order",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18625,
+      "text" : " deliveries",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18644,
+      "text" : " safely",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18670,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18671,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18688,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 18688,
+      "raw" : "add(to: \"api.core\", text: \"\"\"\n<card icon=\"clock\" title=\"Retry carefully\" tag=\"5xx and timeouts\">Use exponential backoff with jitter.</card>\n<card icon=\"database\" title=\"Save atomically\" tag=\"State changes\">Record related changes in one database transaction.</card>\n<card icon=\"shield-check\" title=\"Check events\" tag=\"Signatures and ordering\">Verify signatures; handle out-of-order deliveries safely.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18707,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18736,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 18736,
+      "raw" : "add(to: \"api.core\", text: \"\"\"\n<card icon=\"clock\" title=\"Retry carefully\" tag=\"5xx and timeouts\">Use exponential backoff with jitter.</card>\n<card icon=\"database\" title=\"Save atomically\" tag=\"State changes\">Record related changes in one database transaction.</card>\n<card icon=\"shield-check\" title=\"Check events\" tag=\"Signatures and ordering\">Verify signatures; handle out-of-order deliveries safely.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 18750,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 18878,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 14497,
+  "firstTextMS" : 14121,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11561,
+      "outputTokens" : 61,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 11264,
+      "inputTokens" : 19389,
+      "outputTokens" : 44,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 19200,
+      "inputTokens" : 19459,
+      "outputTokens" : 58,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 19328,
+      "inputTokens" : 19542,
+      "outputTokens" : 86,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 19328,
+      "inputTokens" : 27395,
+      "outputTokens" : 312,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "03",
+  "totalMS" : 18961,
+  "usage" : {
+    "cachedInputTokens" : 79232,
+    "inputTokens" : 97346,
+    "outputTokens" : 561,
+    "reasoningTokens" : 0
+  }
+}

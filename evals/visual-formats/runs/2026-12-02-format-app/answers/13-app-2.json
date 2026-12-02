@@ -1,0 +1,771 @@
+{
+  "answerText" : "Usually no appointment needed\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2334,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2335,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3137,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6598,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6731,
+      "text" : "Usually no",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6731,
+      "text" : "Usually no",
+      "type" : "text"
+    },
+    {
+      "ms" : 6731,
+      "text" : "Usually",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6822,
+      "text" : " appointment needed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6822,
+      "text" : " appointment needed",
+      "type" : "text"
+    },
+    {
+      "ms" : 6823,
+      "text" : " no appointment",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7002,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7002,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 7003,
+      "text" : " needed\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7020,
+      "text" : "```oko\nsay(\"If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7098,
+      "text" : " this is a U.S. passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7197,
+      "text" : ", you can usually renew online or by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7333,
+      "text" : " mail.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7408,
+      "text" : " A routine adult passport book renewal costs",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7534,
+      "text" : " 130 dollars.\")\ncanvas(id",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 7534,
+      "raw" : "say(\"If this is a U.S. passport, you can usually renew online or by mail. A routine adult passport book renewal costs 130 dollars.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7577,
+      "text" : ": \"passport\", title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7653,
+      "text" : "Renew a U.S. passport\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7727,
+      "text" : " keep: true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7858,
+      "text" : ")\nhtml(on:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7858,
+      "raw" : "canvas(id: \"passport\", title: \"Renew a U.S. passport\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7874,
+      "text" : " \"passport\", id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7945,
+      "text" : ": \"routes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8052,
+      "text" : "\", text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8053,
+      "raw" : "html(on: \"passport\", id: \"routes\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8127,
+      "text" : "<stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8194,
+      "text" : "Adult passport book renewal\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8266,
+      "text" : " value=\"$130",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8379,
+      "text" : "\"></stat>\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8379,
+      "raw" : "html(on: \"passport\", id: \"routes\", text: \"\"\"\n<stat label=\"Adult passport book renewal\" value=\"$130\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8428,
+      "text" : "card class=\"focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8508,
+      "text" : "\" title=\"Online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8573,
+      "text" : "\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8733,
+      "text" : "Check first",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8831,
+      "text" : "\">Age 25 or older, living in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9101,
+      "text" : " the U.S., and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9149,
+      "text" : " no travel for at least ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9209,
+      "text" : "6 weeks. Check eligibility",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9279,
+      "text" : ", upload a photo, and pay online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9429,
+      "text" : ". Keep your old",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9543,
+      "text" : " passport.</card>\n<p",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9543,
+      "raw" : "html(on: \"passport\", id: \"routes\", text: \"\"\"\n<stat label=\"Adult passport book renewal\" value=\"$130\"></stat>\n<card class=\"focus\" title=\"Online\" tag=\"Check first\">Age 25 or older, living in the U.S., and no travel for at least 6 weeks. Check eligibility, upload a photo, and pay online. Keep your old passport.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9625,
+      "text" : " class=\"small muted\"><a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9787,
+      "text" : "://travel.state.gov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9844,
+      "text" : "/en/passports/renew-re",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9954,
+      "text" : "place/online.html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9979,
+      "text" : "?os=vb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10059,
+      "text" : "_\">State Department",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10151,
+      "text" : " · Online eligibility",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10245,
+      "text" : " and application</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10321,
+      "text" : "></p>\n\"\"\")\nsay",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10321,
+      "raw" : "html(on: \"passport\", id: \"routes\", text: \"\"\"\n<stat label=\"Adult passport book renewal\" value=\"$130\"></stat>\n<card class=\"focus\" title=\"Online\" tag=\"Check first\">Age 25 or older, living in the U.S., and no travel for at least 6 weeks. Check eligibility, upload a photo, and pay online. Keep your old passport.</card>\n<p class=\"small muted\"><a href=\"https://travel.state.gov/en/passports/renew-replace/online.html?os=vb_\">State Department · Online eligibility and application</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10321,
+      "raw" : "html(on: \"passport\", id: \"routes\", text: \"\"\"\n<stat label=\"Adult passport book renewal\" value=\"$130\"></stat>\n<card class=\"focus\" title=\"Online\" tag=\"Check first\">Age 25 or older, living in the U.S., and no travel for at least 6 weeks. Check eligibility, upload a photo, and pay online. Keep your old passport.</card>\n<p class=\"small muted\"><a href=\"https://travel.state.gov/en/passports/renew-replace/online.html?os=vb_\">State Department · Online eligibility and application</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 10396,
+      "text" : "(\"If you don",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10481,
+      "text" : "’t qualify online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10551,
+      "text" : ", check whether you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10672,
+      "text" : " can mail in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10739,
+      "text" : " your old passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10880,
+      "text" : " instead.\")\nadd",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 10880,
+      "raw" : "say(\"If you don’t qualify online, check whether you can mail in your old passport instead.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 11002,
+      "text" : "(to: \"passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11069,
+      "text" : ".routes\", text: \"\"\"\n<card title",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11070,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11198,
+      "text" : "=\"By mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11259,
+      "text" : "\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11349,
+      "text" : "Form DS-82\">Mail the signed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11432,
+      "text" : " form,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11527,
+      "text" : " your old passport, a new photo,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11620,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11734,
+      "text" : " payment.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11842,
+      "text" : " Include",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11913,
+      "text" : " proof of a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12050,
+      "text" : " name change if",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12078,
+      "text" : " applicable.</card>\n<p class=\"small",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12079,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"By mail\" tag=\"Form DS-82\">Mail the signed form, your old passport, a new photo, and payment. Include proof of a name change if applicable.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12247,
+      "text" : " muted\"><a href=\"https://travel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12269,
+      "text" : ".state.gov/en/passports/renew-re",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12377,
+      "text" : "place/mail.html?wb48617274",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12465,
+      "text" : "=0E26DA12\">State",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12573,
+      "text" : " Department · Mail eligibility",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12613,
+      "text" : " and instructions</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12672,
+      "text" : "></p>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12672,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"By mail\" tag=\"Form DS-82\">Mail the signed form, your old passport, a new photo, and payment. Include proof of a name change if applicable.</card>\n<p class=\"small muted\"><a href=\"https://travel.state.gov/en/passports/renew-replace/mail.html?wb48617274=0E26DA12\">State Department · Mail eligibility and instructions</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12771,
+      "text" : "\")\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12771,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"By mail\" tag=\"Form DS-82\">Mail the signed form, your old passport, a new photo, and payment. Include proof of a name change if applicable.</card>\n<p class=\"small muted\"><a href=\"https://travel.state.gov/en/passports/renew-replace/mail.html?wb48617274=0E26DA12\">State Department · Mail eligibility and instructions</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 12833,
+      "text" : "If you can’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12915,
+      "text" : " renew by mail either",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13010,
+      "text" : ", you’ll generally",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13098,
+      "text" : " apply in person. If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13159,
+      "text" : " you’re traveling soon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13293,
+      "text" : ", check urgent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13295,
+      "text" : " service",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13376,
+      "text" : " before",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13471,
+      "text" : " sending anything.\")\nadd(to: \"passport",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 13471,
+      "raw" : "say(\"If you can’t renew by mail either, you’ll generally apply in person. If you’re traveling soon, check urgent service before sending anything.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 13625,
+      "text" : ".routes\", text: \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13625,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13625,
+      "text" : "card title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13685,
+      "text" : "In person\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13819,
+      "text" : "=\"If ineligible",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13826,
+      "text" : " to renew\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13900,
+      "text" : "Apply with Form DS",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13977,
+      "text" : "-11 if your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14049,
+      "text" : " passport was lost or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14148,
+      "text" : " stolen, for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14197,
+      "text" : " example.</card>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 14198,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"In person\" tag=\"If ineligible to renew\">Apply with Form DS-11 if your passport was lost or stolen, for example.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14344,
+      "text" : "<note class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14362,
+      "text" : "=\"warning\">International travel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14428,
+      "text" : " within 14",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14500,
+      "text" : " days? Check urgent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14574,
+      "text" : " passport appointments.</note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14670,
+      "text" : ">\n<p class",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 14671,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"In person\" tag=\"If ineligible to renew\">Apply with Form DS-11 if your passport was lost or stolen, for example.</card>\n<note class=\"warning\">International travel within 14 days? Check urgent passport appointments.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14722,
+      "text" : "=\"small muted\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14793,
+      "text" : "a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14870,
+      "text" : "://travel.state",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14941,
+      "text" : ".gov/en/passports",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15026,
+      "text" : "/apply/adults",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15197,
+      "text" : ".html\">In-person",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15247,
+      "text" : " application</a> · <a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15310,
+      "text" : " href=\"https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15415,
+      "text" : "travel.state.gov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15475,
+      "text" : "/en/passports/app",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15531,
+      "text" : "ly/get-fast",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15619,
+      "text" : ".html?os=f",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15720,
+      "text" : "%2F\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15748,
+      "text" : "Urgent service",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15829,
+      "text" : "</a></p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15916,
+      "text" : ">\n\"\"\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 15916,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"In person\" tag=\"If ineligible to renew\">Apply with Form DS-11 if your passport was lost or stolen, for example.</card>\n<note class=\"warning\">International travel within 14 days? Check urgent passport appointments.</note>\n<p class=\"small muted\"><a href=\"https://travel.state.gov/en/passports/apply/adults.html\">In-person application</a> · <a href=\"https://travel.state.gov/en/passports/apply/get-fast.html?os=f%2F\">Urgent service</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 15916,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"In person\" tag=\"If ineligible to renew\">Apply with Form DS-11 if your passport was lost or stolen, for example.</card>\n<note class=\"warning\">International travel within 14 days? Check urgent passport appointments.</note>\n<p class=\"small muted\"><a href=\"https://travel.state.gov/en/passports/apply/adults.html\">In-person application</a> · <a href=\"https://travel.state.gov/en/passports/apply/get-fast.html?os=f%2F\">Urgent service</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 16249,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 7534,
+  "firstTextMS" : 6731,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15652,
+      "outputTokens" : 516,
+      "reasoningTokens" : 45
+    }
+  ],
+  "run" : "2026-12-02-format-app",
+  "task" : "13",
+  "totalMS" : 16341,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15652,
+    "outputTokens" : 516,
+    "reasoningTokens" : 45
+  }
+}

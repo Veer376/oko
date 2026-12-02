@@ -1,0 +1,195 @@
+{
+  "answerText" : "7,788 rupees a year.\n\nThat’s 649 rupees a month for 12 months.",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1507,
+      "text" : "7",
+      "type" : "text"
+    },
+    {
+      "ms" : 1524,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1655,
+      "text" : "788",
+      "type" : "text"
+    },
+    {
+      "ms" : 1655,
+      "text" : " ru",
+      "type" : "text"
+    },
+    {
+      "ms" : 1656,
+      "text" : "7,788",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1656,
+      "text" : "pees",
+      "type" : "text"
+    },
+    {
+      "ms" : 1656,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 1657,
+      "text" : " rupees",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1657,
+      "text" : " year",
+      "type" : "text"
+    },
+    {
+      "ms" : 1658,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1660,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1660,
+      "text" : " year.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1671,
+      "text" : "That",
+      "type" : "text"
+    },
+    {
+      "ms" : 1675,
+      "text" : "’s",
+      "type" : "text"
+    },
+    {
+      "ms" : 1725,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1727,
+      "text" : "That’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1728,
+      "text" : "649",
+      "type" : "text"
+    },
+    {
+      "ms" : 1748,
+      "text" : " ru",
+      "type" : "text"
+    },
+    {
+      "ms" : 1748,
+      "text" : " 649",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1840,
+      "text" : "pees",
+      "type" : "text"
+    },
+    {
+      "ms" : 1841,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 1842,
+      "text" : " rupees",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1842,
+      "text" : " month",
+      "type" : "text"
+    },
+    {
+      "ms" : 1842,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1842,
+      "text" : " for",
+      "type" : "text"
+    },
+    {
+      "ms" : 1843,
+      "text" : " month",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1849,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 1849,
+      "text" : " for",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1868,
+      "text" : "12",
+      "type" : "text"
+    },
+    {
+      "ms" : 1891,
+      "text" : " months",
+      "type" : "text"
+    },
+    {
+      "ms" : 1891,
+      "text" : " 12",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1893,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 2098,
+      "text" : " months.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1507,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9344,
+      "inputTokens" : 11239,
+      "outputTokens" : 25,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-canvas-v2-sol-medium",
+  "task" : "11",
+  "totalMS" : 2098,
+  "usage" : {
+    "cachedInputTokens" : 9344,
+    "inputTokens" : 11239,
+    "outputTokens" : 25,
+    "reasoningTokens" : 0
+  }
+}

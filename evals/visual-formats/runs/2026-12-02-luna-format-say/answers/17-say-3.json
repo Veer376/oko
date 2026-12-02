@@ -1,0 +1,496 @@
+{
+  "answerText" : "About **$2.30 million**.\n\nThat assumes you invest $10,000 at the end of each month and earn a steady 12% annual return, compounded monthly. You’d contribute $1.2 million; the rest would be investment growth. You can change the assumptions below.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1492,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1494,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3546,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4452,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4463,
+      "text" : "About **$2.30",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4463,
+      "text" : "About **$2.30",
+      "type" : "text"
+    },
+    {
+      "ms" : 4463,
+      "text" : "About",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4547,
+      "text" : " million**.\n\nThat assumes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4547,
+      "text" : " million**.\n\nThat assumes",
+      "type" : "text"
+    },
+    {
+      "ms" : 4549,
+      "text" : " $2.30 million.\nThat",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4652,
+      "text" : " you invest $10,000",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4652,
+      "text" : " you invest $10,000",
+      "type" : "text"
+    },
+    {
+      "ms" : 4654,
+      "text" : " assumes you invest",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4706,
+      "text" : " at the end of each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4706,
+      "text" : " at the end of each",
+      "type" : "text"
+    },
+    {
+      "ms" : 4773,
+      "text" : " month and earn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4773,
+      "text" : " month and earn",
+      "type" : "text"
+    },
+    {
+      "ms" : 4835,
+      "text" : " a steady 12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4835,
+      "text" : " a steady 12",
+      "type" : "text"
+    },
+    {
+      "ms" : 4906,
+      "text" : "% annual return,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4906,
+      "text" : "% annual return,",
+      "type" : "text"
+    },
+    {
+      "ms" : 4965,
+      "text" : " compounded monthly. You",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4965,
+      "text" : " compounded monthly. You",
+      "type" : "text"
+    },
+    {
+      "ms" : 5043,
+      "text" : "’d contribute $1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5043,
+      "text" : "’d contribute $1",
+      "type" : "text"
+    },
+    {
+      "ms" : 5112,
+      "text" : ".2 million;",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5112,
+      "text" : ".2 million;",
+      "type" : "text"
+    },
+    {
+      "ms" : 5176,
+      "text" : " the rest would be",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5177,
+      "text" : " the rest would be",
+      "type" : "text"
+    },
+    {
+      "ms" : 5244,
+      "text" : " investment growth.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5245,
+      "text" : " investment growth.",
+      "type" : "text"
+    },
+    {
+      "ms" : 5307,
+      "text" : " You can change the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5307,
+      "text" : " You can change the",
+      "type" : "text"
+    },
+    {
+      "ms" : 5375,
+      "text" : " assumptions below.\n\n```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5375,
+      "text" : " assumptions below.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5379,
+      "text" : " $10,000 at the end of each month and earn a steady 12% annual return, compounded monthly. You’d contribute $1.2 million; the rest would be investment growth. You can change the assumptions below.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5446,
+      "text" : "oko\nsay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5505,
+      "text" : "(\"At those assumptions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5571,
+      "text" : ", it grows to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5668,
+      "text" : " about 2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5733,
+      "text" : ".30 million dollars.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5733,
+      "raw" : "say(\"At those assumptions, it grows to about 2.30 million dollars.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5803,
+      "text" : "canvas(id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5867,
+      "text" : "investment\", title:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5928,
+      "text" : " \"Monthly investment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5996,
+      "text" : " growth\", accent:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6057,
+      "text" : " \"green\")\nhtml",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6057,
+      "raw" : "canvas(id: \"investment\", title: \"Monthly investment growth\", accent: \"green\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6125,
+      "text" : "(on: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6196,
+      "text" : "investment\", id:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6252,
+      "text" : " \"result\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6327,
+      "text" : " text: \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6327,
+      "raw" : "html(on: \"investment\", id: \"result\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6391,
+      "text" : "stat label=\"Value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6469,
+      "text" : " after 10 years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6527,
+      "text" : "\" value=\"$2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6684,
+      "text" : ".30M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6758,
+      "text" : "\"></stat>\n<stat say=\"You contribute",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6759,
+      "raw" : "html(on: \"investment\", id: \"result\", text: \"\"\"\n<stat label=\"Value after 10 years\" value=\"$2.30M\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6837,
+      "text" : " 1.2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6903,
+      "text" : " million dollars; the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7106,
+      "text" : " rest is projected growth.\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7176,
+      "text" : " label=\"Total contributed\" value=\"$1.20M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7241,
+      "text" : "\"></stat>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7241,
+      "raw" : "html(on: \"investment\", id: \"result\", text: \"\"\"\n<stat label=\"Value after 10 years\" value=\"$2.30M\"></stat>\n<stat say=\"You contribute 1.2 million dollars; the rest is projected growth.\" label=\"Total contributed\" value=\"$1.20M\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7308,
+      "text" : "<card say=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7434,
+      "text" : "This assumes a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7498,
+      "text" : " steady 12 percent annual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7541,
+      "text" : " return, compounded monthly,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7628,
+      "text" : " with deposits at month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7705,
+      "text" : "-end.\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7827,
+      "text" : "Assumptions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7852,
+      "text" : "\" tag=\"Projection",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7895,
+      "text" : "\">10 years ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7968,
+      "text" : " $10,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8021,
+      "text" : "000 monthly · ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8077,
+      "text" : "12% annual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8152,
+      "text" : " return</card>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8153,
+      "raw" : "html(on: \"investment\", id: \"result\", text: \"\"\"\n<stat label=\"Value after 10 years\" value=\"$2.30M\"></stat>\n<stat say=\"You contribute 1.2 million dollars; the rest is projected growth.\" label=\"Total contributed\" value=\"$1.20M\"></stat>\n<card say=\"This assumes a steady 12 percent annual return, compounded monthly, with deposits at month-end.\" title=\"Assumptions\" tag=\"Projection\">10 years · $10,000 monthly · 12% annual return</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8238,
+      "text" : "<button ask=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8299,
+      "text" : "Recalculate with different",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8343,
+      "text" : " monthly investment, return",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8450,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8495,
+      "text" : " and timeline\">Change the numbers</button",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8562,
+      "text" : ">\n\"\"\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8563,
+      "raw" : "html(on: \"investment\", id: \"result\", text: \"\"\"\n<stat label=\"Value after 10 years\" value=\"$2.30M\"></stat>\n<stat say=\"You contribute 1.2 million dollars; the rest is projected growth.\" label=\"Total contributed\" value=\"$1.20M\"></stat>\n<card say=\"This assumes a steady 12 percent annual return, compounded monthly, with deposits at month-end.\" title=\"Assumptions\" tag=\"Projection\">10 years · $10,000 monthly · 12% annual return</card>\n<button ask=\"Recalculate with different monthly investment, return, and timeline\">Change the numbers</button>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8563,
+      "raw" : "html(on: \"investment\", id: \"result\", text: \"\"\"\n<stat label=\"Value after 10 years\" value=\"$2.30M\"></stat>\n<stat say=\"You contribute 1.2 million dollars; the rest is projected growth.\" label=\"Total contributed\" value=\"$1.20M\"></stat>\n<card say=\"This assumes a steady 12 percent annual return, compounded monthly, with deposits at month-end.\" title=\"Assumptions\" tag=\"Projection\">10 years · $10,000 monthly · 12% annual return</card>\n<button ask=\"Recalculate with different monthly investment, return, and timeline\">Change the numbers</button>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8715,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5733,
+  "firstTextMS" : 4463,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 12027,
+      "outputTokens" : 359,
+      "reasoningTokens" : 118
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "17",
+  "totalMS" : 8777,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 12027,
+    "outputTokens" : 359,
+    "reasoningTokens" : 118
+  }
+}

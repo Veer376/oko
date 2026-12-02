@@ -1,0 +1,1047 @@
+{
+  "answerText" : "Reliable APIs prevent retries from duplicating work.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1453,
+      "text" : "Reliable",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1453,
+      "text" : "Reliable",
+      "type" : "text"
+    },
+    {
+      "ms" : 1454,
+      "text" : " APIs",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1454,
+      "text" : " APIs",
+      "type" : "text"
+    },
+    {
+      "ms" : 1454,
+      "text" : "Reliable",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1454,
+      "text" : " prevent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1454,
+      "text" : " prevent",
+      "type" : "text"
+    },
+    {
+      "ms" : 1455,
+      "text" : " APIs",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1455,
+      "text" : " retries",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1455,
+      "text" : " retries",
+      "type" : "text"
+    },
+    {
+      "ms" : 1455,
+      "text" : " prevent",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1474,
+      "text" : " from",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1474,
+      "text" : " from",
+      "type" : "text"
+    },
+    {
+      "ms" : 1475,
+      "text" : " retries",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1475,
+      "text" : " duplic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1475,
+      "text" : " duplic",
+      "type" : "text"
+    },
+    {
+      "ms" : 1476,
+      "text" : " from",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1507,
+      "text" : "ating",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1507,
+      "text" : "ating",
+      "type" : "text"
+    },
+    {
+      "ms" : 1516,
+      "text" : " work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1516,
+      "text" : " work",
+      "type" : "text"
+    },
+    {
+      "ms" : 1517,
+      "text" : " duplicating",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1721,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1721,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1722,
+      "text" : " work.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1722,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1722,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1722,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1722,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1723,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1723,
+      "text" : ">The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1723,
+      "text" : " page",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1723,
+      "text" : " explains",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1724,
+      "text" : " how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1724,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1763,
+      "text" : " make",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1763,
+      "text" : " APIs",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1764,
+      "text" : " reliable",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1769,
+      "text" : " when",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1786,
+      "text" : " networks",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1809,
+      "text" : " fail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1864,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1864,
+      "text" : " clients",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1865,
+      "text" : " retry",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1904,
+      "text" : " requests",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1913,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1940,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1949,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1949,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2002,
+      "text" : "ring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2003,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2023,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2041,
+      "text" : "344",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2041,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2060,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2080,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2145,
+      "text" : "219",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2146,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2157,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2172,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2174,
+      "text" : "520",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2193,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2214,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2233,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2251,
+      "text" : "44",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2253,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2269,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2288,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2302,
+      "text" : "Why",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2322,
+      "text" : " retries",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2340,
+      "text" : " matter",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2358,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2377,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2398,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2420,
+      "text" : ">The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2420,
+      "text" : " core",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2442,
+      "text" : " idea",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2466,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2513,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2516,
+      "text" : "empot",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2538,
+      "text" : "ency",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2542,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2565,
+      "text" : " give",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2597,
+      "text" : " each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2605,
+      "text" : " write",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2616,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2639,
+      "text" : " request",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2659,
+      "text" : " key",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2677,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2705,
+      "text" : " so",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2720,
+      "text" : " repeating",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2747,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2747,
+      "text" : " returns",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2762,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2788,
+      "text" : " same",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2799,
+      "text" : " result",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2818,
+      "text" : " instead",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2835,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2852,
+      "text" : " doing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2852,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2870,
+      "text" : " work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2891,
+      "text" : " again",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2914,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2932,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2953,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3024,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3024,
+      "text" : "ring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3025,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3080,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3080,
+      "text" : "343",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3080,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3114,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3116,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3150,
+      "text" : "304",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3150,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3166,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3184,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3202,
+      "text" : "664",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3235,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3259,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3259,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3296,
+      "text" : "82",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3309,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3309,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3323,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3397,
+      "text" : "Core",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3397,
+      "text" : " rule",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3397,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3397,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3427,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3455,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3456,
+      "text" : "It",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3456,
+      "text" : " then",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3499,
+      "text" : " lists",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3499,
+      "text" : " four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3532,
+      "text" : " launch",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3533,
+      "text" : " practices",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3667,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3667,
+      "text" : " keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3668,
+      "text" : " keys",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3668,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3669,
+      "text" : " responses",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3669,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3669,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3688,
+      "text" : "24",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3730,
+      "text" : " hours",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3731,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3744,
+      "text" : " retry",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4115,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4115,
+      "text" : " jitter",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4116,
+      "text" : "ed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4116,
+      "text" : " back",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4116,
+      "text" : "off",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4116,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4116,
+      "text" : " save",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4116,
+      "text" : " state",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4117,
+      "text" : " changes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4117,
+      "text" : " atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4117,
+      "text" : "ically",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4117,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4118,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4118,
+      "text" : " verify",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4118,
+      "text" : " event",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4119,
+      "text" : " signatures",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4119,
+      "text" : " while",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4119,
+      "text" : " handling",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4120,
+      "text" : " events",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4120,
+      "text" : " that",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4120,
+      "text" : " arrive",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4141,
+      "text" : " out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4141,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4177,
+      "text" : " order",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4177,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4228,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4228,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4228,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4284,
+      "text" : "ring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4285,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4324,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4324,
+      "text" : "360",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4325,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4337,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4361,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4379,
+      "text" : "464",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4409,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4425,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4442,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4462,
+      "text" : "660",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4481,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4517,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4519,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4519,
+      "text" : "190",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4535,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4550,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4566,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4582,
+      "text" : "Four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4617,
+      "text" : " practices",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4617,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4644,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4666,
+      "text" : "clear",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4667,
+      "text" : "/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4667,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4784,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1453,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 11432,
+      "outputTokens" : 190,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "03",
+  "totalMS" : 4862,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 11432,
+    "outputTokens" : 190,
+    "reasoningTokens" : 0
+  }
+}

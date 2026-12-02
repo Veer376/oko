@@ -1,0 +1,149 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1258,
+      "text" : "₹",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1267,
+      "text" : "7",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1300,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1339,
+      "text" : "788",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1352,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1354,
+      "text" : " year",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1373,
+      "text" : "\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1683,
+      "raw" : "say(\"You’d save 7,788 rupees in a year.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2034,
+      "raw" : "canvas(id: \"savings\", title: \"Annual subscription savings\", accent: \"green\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2296,
+      "raw" : "html(on: \"savings\", id: \"total\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2637,
+      "raw" : "html(on: \"savings\", id: \"total\", text: \"\"\"\n<stat label=\"Saved in 12 months\" value=\"₹7,788\"></stat>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2725,
+      "raw" : "html(on: \"savings\", id: \"total\", text: \"\"\"\n<stat label=\"Saved in 12 months\" value=\"₹7,788\"></stat>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 2996,
+      "raw" : "say(\"That’s 649 rupees each month for 12 months.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 3144,
+      "raw" : "add(to: \"savings.total\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 3619,
+      "raw" : "add(to: \"savings.total\", text: \"\"\"\n<card title=\"Calculation\" tag=\"Monthly × 12\">₹649 × 12 = ₹7,788</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 3658,
+      "raw" : "add(to: \"savings.total\", text: \"\"\"\n<card title=\"Calculation\" tag=\"Monthly × 12\">₹649 × 12 = ₹7,788</card>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 3682,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 3701,
+      "text" : ".",
+      "type" : "commentary"
+    }
+  ],
+  "firstStatementMS" : 1683,
+  "firstTextMS" : null,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11570,
+      "outputTokens" : 148,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "11",
+  "totalMS" : 4009,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11570,
+    "outputTokens" : 148,
+    "reasoningTokens" : 0
+  }
+}

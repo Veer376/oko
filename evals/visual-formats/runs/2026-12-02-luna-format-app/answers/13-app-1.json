@@ -1,0 +1,273 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1875,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1875,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2897,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6363,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9354,
+      "text" : "For U.S.",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9355,
+      "text" : " passports, most eligible",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9355,
+      "text" : " adults renew online or",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9355,
+      "text" : " by mail—",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 9355,
+      "text" : "no appointment.\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 9357,
+      "raw" : "say(\"For a U.S. passport, many adults can renew online or by mail; they usually don't book an appointment.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 9358,
+      "raw" : "canvas(id: \"renew\", title: \"Renew a U.S. passport\", accent: \"blue\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9358,
+      "raw" : "html(on: \"renew\", id: \"path\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9359,
+      "raw" : "html(on: \"renew\", id: \"path\", text: \"\"\"\n<steps>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9938,
+      "raw" : "html(on: \"renew\", id: \"path\", text: \"\"\"\n<steps>\n<step title=\"Check eligibility\">Online: age 25+, 10-year passport, no personal-info changes, and no travel for 6 weeks.</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10601,
+      "raw" : "html(on: \"renew\", id: \"path\", text: \"\"\"\n<steps>\n<step title=\"Check eligibility\">Online: age 25+, 10-year passport, no personal-info changes, and no travel for 6 weeks.</step>\n<step title=\"Choose how to renew\">Online if eligible, or by mail with Form DS-82. In-person applications are for people who can’t renew.</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11335,
+      "raw" : "html(on: \"renew\", id: \"path\", text: \"\"\"\n<steps>\n<step title=\"Check eligibility\">Online: age 25+, 10-year passport, no personal-info changes, and no travel for 6 weeks.</step>\n<step title=\"Choose how to renew\">Online if eligible, or by mail with Form DS-82. In-person applications are for people who can’t renew.</step>\n<step title=\"Pay and submit\">Adult passport book renewal: $130. Online renewals use the official .gov site; mail renewals include your old passport, photo, form, and payment.</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11408,
+      "raw" : "html(on: \"renew\", id: \"path\", text: \"\"\"\n<steps>\n<step title=\"Check eligibility\">Online: age 25+, 10-year passport, no personal-info changes, and no travel for 6 weeks.</step>\n<step title=\"Choose how to renew\">Online if eligible, or by mail with Form DS-82. In-person applications are for people who can’t renew.</step>\n<step title=\"Pay and submit\">Adult passport book renewal: $130. Online renewals use the official .gov site; mail renewals include your old passport, photo, form, and payment.</step>\n</steps>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11462,
+      "raw" : "html(on: \"renew\", id: \"path\", text: \"\"\"\n<steps>\n<step title=\"Check eligibility\">Online: age 25+, 10-year passport, no personal-info changes, and no travel for 6 weeks.</step>\n<step title=\"Choose how to renew\">Online if eligible, or by mail with Form DS-82. In-person applications are for people who can’t renew.</step>\n<step title=\"Pay and submit\">Adult passport book renewal: $130. Online renewals use the official .gov site; mail renewals include your old passport, photo, form, and payment.</step>\n</steps>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 11819,
+      "raw" : "say(\"Online renewal is the easiest when you qualify; the official site lists the eligibility rules.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 11967,
+      "raw" : "add(to: \"renew.path\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12480,
+      "raw" : "add(to: \"renew.path\", text: \"\"\"\n<a href=\"https://travel.state.gov/en/passports/renew-replace/online.html\">Check online eligibility on the State Department site</a>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12551,
+      "raw" : "add(to: \"renew.path\", text: \"\"\"\n<a href=\"https://travel.state.gov/en/passports/renew-replace/online.html\">Check online eligibility on the State Department site</a>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 13074,
+      "raw" : "say(\"If you renew by mail, use Form DS-82 and follow the mailing instructions; proof of address isn’t a standard renewal item.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13281,
+      "raw" : "add(to: \"renew.path\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13805,
+      "raw" : "add(to: \"renew.path\", text: \"\"\"\n<a href=\"https://travel.state.gov/en/passports/renew-replace/mail.html\">See mail-renewal instructions</a>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13805,
+      "raw" : "add(to: \"renew.path\", text: \"\"\"\n<a href=\"https://travel.state.gov/en/passports/renew-replace/mail.html\">See mail-renewal instructions</a>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 14348,
+      "raw" : "say(\"Routine processing currently takes 4 to 6 weeks, plus mailing time; expedited service is 2 to 3 weeks for an extra $60.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 14518,
+      "raw" : "add(to: \"renew.path\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 15004,
+      "raw" : "add(to: \"renew.path\", text: \"\"\"\n<note class=\"warning\">Traveling within 14 days? Check urgent-travel appointments instead of relying on routine renewal.</note>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 15584,
+      "raw" : "add(to: \"renew.path\", text: \"\"\"\n<note class=\"warning\">Traveling within 14 days? Check urgent-travel appointments instead of relying on routine renewal.</note>\n<a href=\"https://travel.state.gov/en/passports/apply/help/processing-time.html\">Check current processing times</a>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 15584,
+      "raw" : "add(to: \"renew.path\", text: \"\"\"\n<note class=\"warning\">Traveling within 14 days? Check urgent-travel appointments instead of relying on routine renewal.</note>\n<a href=\"https://travel.state.gov/en/passports/apply/help/processing-time.html\">Check current processing times</a>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 15584,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 16275,
+      "text" : "\n</assistant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 16428,
+      "text" : ">\n (analysis",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 16509,
+      "text" : ") rayele",
+      "type" : "commentary"
+    }
+  ],
+  "firstStatementMS" : 9357,
+  "firstTextMS" : null,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 19898,
+      "outputTokens" : 625,
+      "reasoningTokens" : 136
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "13",
+  "totalMS" : 16798,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 19898,
+    "outputTokens" : 625,
+    "reasoningTokens" : 136
+  }
+}

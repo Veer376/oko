@@ -1,0 +1,1307 @@
+{
+  "answerText" : "A mini field day.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3549,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3550,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 3559,
+      "text" : " mini",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3559,
+      "text" : " mini",
+      "type" : "text"
+    },
+    {
+      "ms" : 3563,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3579,
+      "text" : " field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3579,
+      "text" : " field",
+      "type" : "text"
+    },
+    {
+      "ms" : 3580,
+      "text" : " mini",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3602,
+      "text" : " day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3602,
+      "text" : " day",
+      "type" : "text"
+    },
+    {
+      "ms" : 3603,
+      "text" : " field",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3625,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3625,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3625,
+      "text" : " day.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3626,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3649,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3697,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3706,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3720,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3741,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3765,
+      "text" : "For",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3787,
+      "text" : " fifty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3863,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3863,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3864,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3865,
+      "text" : "’d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3927,
+      "text" : " split",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3928,
+      "text" : " into",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3928,
+      "text" : " five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3941,
+      "text" : " teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3971,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3983,
+      "text" : " ten",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4008,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4008,
+      "text" : " rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4023,
+      "text" : " through",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4046,
+      "text" : " stations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4065,
+      "text" : " so",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4096,
+      "text" : " nobody",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4114,
+      "text" : " waits",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4141,
+      "text" : " long",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4169,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4202,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4212,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4234,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4235,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4269,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4307,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4312,
+      "text" : "out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4387,
+      "text" : "door",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4391,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4391,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4391,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4409,
+      "text" : "Outdoor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4425,
+      "text" : " activities",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4445,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4475,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4476,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4488,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4510,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4535,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4554,
+      "text" : "green",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4574,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4609,
+      "text" : " keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4640,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4662,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4680,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4680,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4696,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4725,
+      "text" : "focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4740,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4766,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4789,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4809,
+      "text" : "flag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4828,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4911,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4914,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4914,
+      "text" : "Mini",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4914,
+      "text" : " field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4916,
+      "text" : " day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4932,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4962,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4984,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4999,
+      "text" : "Best",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5019,
+      "text" : " all",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5047,
+      "text" : "-around",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5064,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5086,
+      "text" : "Try",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5088,
+      "text" : " bean",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5112,
+      "text" : "bag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5137,
+      "text" : " toss",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5165,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5184,
+      "text" : " fris",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5210,
+      "text" : "bee",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5243,
+      "text" : " targets",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5438,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5438,
+      "text" : " trivia",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5438,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5438,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5438,
+      "text" : " rel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5488,
+      "text" : "ays",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5490,
+      "text" : ".<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5491,
+      "text" : "br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5491,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5492,
+      "text" : "Give",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5492,
+      "text" : " each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5492,
+      "text" : " station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5494,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5513,
+      "text" : " seated",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5536,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5555,
+      "text" : " low",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5562,
+      "text" : "-impact",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5611,
+      "text" : " option",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5612,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5629,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5651,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5653,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5675,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5700,
+      "text" : ">A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5725,
+      "text" : " photo",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5745,
+      "text" : " scav",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5764,
+      "text" : "enger",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5787,
+      "text" : " hunt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5958,
+      "text" : " takes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5961,
+      "text" : " less",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6007,
+      "text" : " gear",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6092,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6105,
+      "text" : " just",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6111,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6112,
+      "text" : " clue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6112,
+      "text" : " list",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6195,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6206,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6206,
+      "text" : " phone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6219,
+      "text" : " per",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6219,
+      "text" : " team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6219,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6220,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6220,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6278,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6283,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6285,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6371,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6389,
+      "text" : "camera",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6389,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6397,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6397,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6398,
+      "text" : "Photo",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6398,
+      "text" : " scav",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6401,
+      "text" : "enger",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6485,
+      "text" : " hunt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6486,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6486,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6540,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6553,
+      "text" : "Low",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6554,
+      "text" : " setup",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6557,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6633,
+      "text" : "Teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6723,
+      "text" : " find",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6737,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6818,
+      "text" : " photograph",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6904,
+      "text" : " items",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6918,
+      "text" : " around",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6919,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6920,
+      "text" : " park",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6935,
+      "text" : ".<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6936,
+      "text" : "br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7016,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7017,
+      "text" : "Pick",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7017,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7090,
+      "text" : " short",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7181,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7196,
+      "text" : " step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7196,
+      "text" : "-free",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7201,
+      "text" : " route",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7201,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7257,
+      "text" : " mixed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7270,
+      "text" : " mobility",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7272,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7280,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7280,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7280,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7344,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7361,
+      "text" : ">If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7361,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7446,
+      "text" : " want",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7532,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7534,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7679,
+      "text" : " mingle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7679,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7729,
+      "text" : " make",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7729,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7729,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7729,
+      "text" : " picnic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7795,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7800,
+      "text" : " drop",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7803,
+      "text" : "-in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7880,
+      "text" : " games",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7892,
+      "text" : " instead",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7897,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8111,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8111,
+      "text" : " tournament",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8111,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8111,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8111,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8112,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8112,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8112,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8126,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8126,
+      "text" : "sun",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8127,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8127,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8127,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8127,
+      "text" : "Pic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8161,
+      "text" : "nic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8200,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8201,
+      "text" : " lawn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8201,
+      "text" : " games",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8201,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8201,
+      "text" : " tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8263,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8280,
+      "text" : "Most",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8281,
+      "text" : " relaxed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8357,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8473,
+      "text" : "Set",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8488,
+      "text" : " out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8584,
+      "text" : " cor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8584,
+      "text" : "nh",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8584,
+      "text" : "ole",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8584,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8645,
+      "text" : " boc",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8646,
+      "text" : "ce",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8646,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8728,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8749,
+      "text" : " giant",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8825,
+      "text" : " J",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8842,
+      "text" : "enga",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8842,
+      "text" : ".<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8842,
+      "text" : "br",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8907,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8921,
+      "text" : "Keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8921,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8928,
+      "text" : " shaded",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8939,
+      "text" : " seating",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9104,
+      "text" : " area",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9106,
+      "text" : " near",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9106,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9107,
+      "text" : " games",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9107,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9107,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9107,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9107,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9128,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9129,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9129,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9484,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 3550,
+  "format" : "page",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 11426,
+      "outputTokens" : 249,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-page",
+  "task" : "01",
+  "totalMS" : 9565,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 11426,
+    "outputTokens" : 249,
+    "reasoningTokens" : 0
+  }
+}

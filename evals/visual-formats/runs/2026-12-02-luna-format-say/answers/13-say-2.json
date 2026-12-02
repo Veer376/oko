@@ -1,0 +1,678 @@
+{
+  "answerText" : "U.S. passport renewal\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1998,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1998,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2592,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5282,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11230,
+      "text" : "U.S. passport renewal\n\n```oko\nsay(\"For a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11230,
+      "text" : "U.S. passport renewal\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 11231,
+      "text" : "U.S. passport renewal\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 11231,
+      "text" : " U.S. passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11231,
+      "text" : ", you may be",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11232,
+      "text" : " able to renew online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11232,
+      "text" : " or by mail—an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11232,
+      "text" : " appointment isn’t usually needed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11232,
+      "text" : ".\")\ncanvas(id:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 11232,
+      "raw" : "say(\"For a U.S. passport, you may be able to renew online or by mail—an appointment isn’t usually needed.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 11232,
+      "text" : " \"passport-renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11232,
+      "text" : "al\", title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11232,
+      "text" : "Renew a U.S.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11232,
+      "text" : " passport\", accent: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11232,
+      "text" : "blue\", keep:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11260,
+      "text" : " true)\nhtml(on",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 11260,
+      "raw" : "canvas(id: \"passport-renewal\", title: \"Renew a U.S. passport\", accent: \"blue\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 11260,
+      "text" : ": \"passport-renewal\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11260,
+      "text" : " id: \"steps\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11260,
+      "text" : " \"\"\"\n<steps>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11260,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11260,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11260,
+      "text" : "  <step title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11260,
+      "text" : "Check eligibility\">Online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11261,
+      "text" : " renewal is for eligible",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11261,
+      "text" : " adults seeking routine service",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11261,
+      "text" : ". Mail renewal usually",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11261,
+      "text" : " requires an und",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11261,
+      "text" : "amaged passport issued within",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11262,
+      "text" : " the past 15",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11262,
+      "text" : " years.</step>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11262,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step title=\"Check eligibility\">Online renewal is for eligible adults seeking routine service. Mail renewal usually requires an undamaged passport issued within the past 15 years.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11262,
+      "text" : "  <step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11262,
+      "text" : " say=\"If you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11262,
+      "text" : " qualify online, use",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11262,
+      "text" : " the State Department",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11262,
+      "text" : "’s official renewal site",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11263,
+      "text" : ". Online renewal is routine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11263,
+      "text" : " service only.\" title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11263,
+      "text" : "=\"Renew online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11263,
+      "text" : "\">Complete the application",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11300,
+      "text" : " and pay online.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11300,
+      "text" : " Keep your current",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11300,
+      "text" : " passport.</step>\n  <",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11300,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step title=\"Check eligibility\">Online renewal is for eligible adults seeking routine service. Mail renewal usually requires an undamaged passport issued within the past 15 years.</step>\n  <step say=\"If you qualify online, use the State Department’s official renewal site. Online renewal is routine service only.\" title=\"Renew online\">Complete the application and pay online. Keep your current passport.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11301,
+      "text" : "step say=\"If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11301,
+      "text" : " renewing by mail,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11301,
+      "text" : " fill out and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11302,
+      "text" : " print Form DS-82",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11302,
+      "text" : ", include your current",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11302,
+      "text" : " passport and photo, and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11303,
+      "text" : " mail the application with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11303,
+      "text" : " payment.\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11303,
+      "text" : "Or renew by mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11304,
+      "text" : "\">Follow the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11304,
+      "text" : " State Department’s instructions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11304,
+      "text" : " for your documents",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11304,
+      "text" : " and mailing address.</step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11305,
+      "text" : ">\n  <",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11305,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step title=\"Check eligibility\">Online renewal is for eligible adults seeking routine service. Mail renewal usually requires an undamaged passport issued within the past 15 years.</step>\n  <step say=\"If you qualify online, use the State Department’s official renewal site. Online renewal is routine service only.\" title=\"Renew online\">Complete the application and pay online. Keep your current passport.</step>\n  <step say=\"If renewing by mail, fill out and print Form DS-82, include your current passport and photo, and mail the application with payment.\" title=\"Or renew by mail\">Follow the State Department’s instructions for your documents and mailing address.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11305,
+      "text" : "step say=\"If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11317,
+      "text" : " you’re not eligible",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11456,
+      "text" : " to renew online or by mail, or need urgent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11530,
+      "text" : " travel service, check the State Department’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11590,
+      "text" : " in-person instructions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11653,
+      "text" : ".\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11716,
+      "text" : "If you need to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11779,
+      "text" : " apply in person",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11836,
+      "text" : "\">Appointments are generally",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11910,
+      "text" : " for passport agencies or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11976,
+      "text" : " centers handling urgent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12110,
+      "text" : " travel—not a routine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12198,
+      "text" : " renewal step.</step>\n</steps>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12198,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step title=\"Check eligibility\">Online renewal is for eligible adults seeking routine service. Mail renewal usually requires an undamaged passport issued within the past 15 years.</step>\n  <step say=\"If you qualify online, use the State Department’s official renewal site. Online renewal is routine service only.\" title=\"Renew online\">Complete the application and pay online. Keep your current passport.</step>\n  <step say=\"If renewing by mail, fill out and print Form DS-82, include your current passport and photo, and mail the application with payment.\" title=\"Or renew by mail\">Follow the State Department’s instructions for your documents and mailing address.</step>\n  <step say=\"If you’re not eligible to renew online or by mail, or need urgent travel service, check the State Department’s in-person instructions.\" title=\"If you need to apply in person\">Appointments are generally for passport agencies or centers handling urgent travel—not a routine renewal step.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12198,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step title=\"Check eligibility\">Online renewal is for eligible adults seeking routine service. Mail renewal usually requires an undamaged passport issued within the past 15 years.</step>\n  <step say=\"If you qualify online, use the State Department’s official renewal site. Online renewal is routine service only.\" title=\"Renew online\">Complete the application and pay online. Keep your current passport.</step>\n  <step say=\"If renewing by mail, fill out and print Form DS-82, include your current passport and photo, and mail the application with payment.\" title=\"Or renew by mail\">Follow the State Department’s instructions for your documents and mailing address.</step>\n  <step say=\"If you’re not eligible to renew online or by mail, or need urgent travel service, check the State Department’s in-person instructions.\" title=\"If you need to apply in person\">Appointments are generally for passport agencies or centers handling urgent travel—not a routine renewal step.</step>\n</steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12260,
+      "text" : "<note class=\"warning",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12333,
+      "text" : "\" say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12415,
+      "text" : "=\"Requirements vary by situation",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12486,
+      "text" : ". Check the official instructions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12556,
+      "text" : " before sending documents",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12610,
+      "text" : " or paying.\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12668,
+      "text" : "A child under",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12737,
+      "text" : " 16 cannot renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12823,
+      "text" : "; they must",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12866,
+      "text" : " apply in person.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12932,
+      "text" : "note>\n<p class",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12932,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step title=\"Check eligibility\">Online renewal is for eligible adults seeking routine service. Mail renewal usually requires an undamaged passport issued within the past 15 years.</step>\n  <step say=\"If you qualify online, use the State Department’s official renewal site. Online renewal is routine service only.\" title=\"Renew online\">Complete the application and pay online. Keep your current passport.</step>\n  <step say=\"If renewing by mail, fill out and print Form DS-82, include your current passport and photo, and mail the application with payment.\" title=\"Or renew by mail\">Follow the State Department’s instructions for your documents and mailing address.</step>\n  <step say=\"If you’re not eligible to renew online or by mail, or need urgent travel service, check the State Department’s in-person instructions.\" title=\"If you need to apply in person\">Appointments are generally for passport agencies or centers handling urgent travel—not a routine renewal step.</step>\n</steps>\n<note class=\"warning\" say=\"Requirements vary by situation. Check the official instructions before sending documents or paying.\">A child under 16 cannot renew; they must apply in person.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12992,
+      "text" : "=\"small muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13054,
+      "text" : "\" say=\"These",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13116,
+      "text" : " official pages explain",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13236,
+      "text" : " eligibility and the right",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13300,
+      "text" : " process for your situation.\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13375,
+      "text" : "a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13428,
+      "text" : "://travel.state.gov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13491,
+      "text" : "/en/passports",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13555,
+      "text" : "/renew-replace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13618,
+      "text" : "/online.html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13697,
+      "text" : "\">Online renewal</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13750,
+      "text" : "a> ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13813,
+      "text" : " <a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13878,
+      "text" : "https://travel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13946,
+      "text" : ".state.gov/en/pass",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14015,
+      "text" : "ports/renew-re",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14067,
+      "text" : "place/mail.html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14133,
+      "text" : "\">Renew by mail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14197,
+      "text" : "</a>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14270,
+      "text" : " · <a href",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14328,
+      "text" : "=\"https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14392,
+      "text" : "travel.state.gov/en",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14467,
+      "text" : "/passports/app",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14531,
+      "text" : "ly/help/where-to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14637,
+      "text" : "-apply.html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14697,
+      "text" : "\">Where to apply</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14847,
+      "text" : "></p>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 14848,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step title=\"Check eligibility\">Online renewal is for eligible adults seeking routine service. Mail renewal usually requires an undamaged passport issued within the past 15 years.</step>\n  <step say=\"If you qualify online, use the State Department’s official renewal site. Online renewal is routine service only.\" title=\"Renew online\">Complete the application and pay online. Keep your current passport.</step>\n  <step say=\"If renewing by mail, fill out and print Form DS-82, include your current passport and photo, and mail the application with payment.\" title=\"Or renew by mail\">Follow the State Department’s instructions for your documents and mailing address.</step>\n  <step say=\"If you’re not eligible to renew online or by mail, or need urgent travel service, check the State Department’s in-person instructions.\" title=\"If you need to apply in person\">Appointments are generally for passport agencies or centers handling urgent travel—not a routine renewal step.</step>\n</steps>\n<note class=\"warning\" say=\"Requirements vary by situation. Check the official instructions before sending documents or paying.\">A child under 16 cannot renew; they must apply in person.</note>\n<p class=\"small muted\" say=\"These official pages explain eligibility and the right process for your situation.\"><a href=\"https://travel.state.gov/en/passports/renew-replace/online.html\">Online renewal</a> · <a href=\"https://travel.state.gov/en/passports/renew-replace/mail.html\">Renew by mail</a> · <a href=\"https://travel.state.gov/en/passports/apply/help/where-to-apply.html\">Where to apply</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14880,
+      "text" : "\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 14880,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step title=\"Check eligibility\">Online renewal is for eligible adults seeking routine service. Mail renewal usually requires an undamaged passport issued within the past 15 years.</step>\n  <step say=\"If you qualify online, use the State Department’s official renewal site. Online renewal is routine service only.\" title=\"Renew online\">Complete the application and pay online. Keep your current passport.</step>\n  <step say=\"If renewing by mail, fill out and print Form DS-82, include your current passport and photo, and mail the application with payment.\" title=\"Or renew by mail\">Follow the State Department’s instructions for your documents and mailing address.</step>\n  <step say=\"If you’re not eligible to renew online or by mail, or need urgent travel service, check the State Department’s in-person instructions.\" title=\"If you need to apply in person\">Appointments are generally for passport agencies or centers handling urgent travel—not a routine renewal step.</step>\n</steps>\n<note class=\"warning\" say=\"Requirements vary by situation. Check the official instructions before sending documents or paying.\">A child under 16 cannot renew; they must apply in person.</note>\n<p class=\"small muted\" say=\"These official pages explain eligibility and the right process for your situation.\"><a href=\"https://travel.state.gov/en/passports/renew-replace/online.html\">Online renewal</a> · <a href=\"https://travel.state.gov/en/passports/renew-replace/mail.html\">Renew by mail</a> · <a href=\"https://travel.state.gov/en/passports/apply/help/where-to-apply.html\">Where to apply</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 14988,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 11232,
+  "firstTextMS" : 11230,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 15822,
+      "outputTokens" : 575,
+      "reasoningTokens" : 139
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "13",
+  "totalMS" : 15080,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 15822,
+    "outputTokens" : 575,
+    "reasoningTokens" : 139
+  }
+}

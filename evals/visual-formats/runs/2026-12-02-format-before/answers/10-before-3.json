@@ -1,0 +1,418 @@
+{
+  "answerText" : "Slide-based explainer videos\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1798,
+      "text" : "Slide",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1798,
+      "text" : "Slide",
+      "type" : "text"
+    },
+    {
+      "ms" : 1799,
+      "text" : "-based",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1799,
+      "text" : "-based",
+      "type" : "text"
+    },
+    {
+      "ms" : 1799,
+      "text" : " expl",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1799,
+      "text" : " expl",
+      "type" : "text"
+    },
+    {
+      "ms" : 1799,
+      "text" : "Slide-based",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1799,
+      "text" : "ainer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1799,
+      "text" : "ainer",
+      "type" : "text"
+    },
+    {
+      "ms" : 1813,
+      "text" : " videos",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1813,
+      "text" : " videos",
+      "type" : "text"
+    },
+    {
+      "ms" : 1813,
+      "text" : " explainer",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1842,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1842,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1842,
+      "text" : " videos\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1873,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1890,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1890,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1907,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1960,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1987,
+      "text" : "This",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1988,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1995,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2099,
+      "text" : " lecture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2100,
+      "text" : "-style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2100,
+      "text" : " expl",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2100,
+      "text" : "ainer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2201,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2202,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2202,
+      "text" : " presenter",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2202,
+      "text" : " appears",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2253,
+      "text" : " beside",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2351,
+      "text" : " slides",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2375,
+      "text" : " that",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2375,
+      "text" : " use",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2376,
+      "text" : " diagrams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2446,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2454,
+      "text" : " show",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2454,
+      "text" : " how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2456,
+      "text" : " large",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2458,
+      "text" : " language",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2459,
+      "text" : " models",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2460,
+      "text" : " work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2521,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2521,
+      "raw" : "say(\"This is a lecture-style explainer: the presenter appears beside slides that use diagrams to show how large language models work.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2600,
+      "text" : "ring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2602,
+      "text" : "(x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2602,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2618,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2631,
+      "text" : "235",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2631,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2634,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2634,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2739,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2739,
+      "text" : "200",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2739,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2739,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2739,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2804,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2810,
+      "text" : "372",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2820,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2820,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2820,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2911,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2911,
+      "text" : "343",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2912,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2912,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2912,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2976,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3124,
+      "text" : "Visual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3127,
+      "text" : " teaching",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3127,
+      "text" : " slides",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3160,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3160,
+      "raw" : "ring(x: 235, y: 200, w: 372, h: 343, label: \"Visual teaching slides\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 3160,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 3230,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2521,
+  "firstTextMS" : 1798,
+  "format" : "before",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 11546,
+      "outputTokens" : 68,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-before",
+  "task" : "10",
+  "totalMS" : 3297,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 11546,
+    "outputTokens" : 68,
+    "reasoningTokens" : 0
+  }
+}

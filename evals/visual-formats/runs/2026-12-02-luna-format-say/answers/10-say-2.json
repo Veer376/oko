@@ -1,0 +1,115 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1549,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1549,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1549,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1564,
+      "text" : "insert",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1581,
+      "text" : "_here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1604,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1622,
+      "text" : "What",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1623,
+      "text" : " type",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1645,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1662,
+      "text" : " videos",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1680,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1700,
+      "text" : " these",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1717,
+      "text" : "?\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1717,
+      "raw" : "insert_here(\"What type of videos are these?\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 1736,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 1841,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1717,
+  "firstTextMS" : null,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11713,
+      "outputTokens" : 18,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "10",
+  "totalMS" : 1911,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 11713,
+    "outputTokens" : 18,
+    "reasoningTokens" : 0
+  }
+}

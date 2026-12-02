@@ -1,0 +1,312 @@
+{
+  "answerText" : "Three options under ₹80,000\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1473,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1473,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2005,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3409,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3437,
+      "text" : "Three options under",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3437,
+      "text" : "Three options under",
+      "type" : "text"
+    },
+    {
+      "ms" : 3438,
+      "text" : "Three options",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3543,
+      "text" : " ₹80,000",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3543,
+      "text" : " ₹80,000",
+      "type" : "text"
+    },
+    {
+      "ms" : 3543,
+      "text" : " under",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3670,
+      "text" : "\n\n```oko\n<say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3670,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 3671,
+      "text" : " ₹80,000\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3749,
+      "text" : ">All three are under your ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3842,
+      "text" : "80,000",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3938,
+      "text" : " budget; I’ve ranked them",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4005,
+      "text" : " by their standout feature.</say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4105,
+      "text" : ">\n<canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4154,
+      "text" : " id=\"laptops",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4225,
+      "text" : "\" title=\"L",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4280,
+      "text" : "aptops under ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4351,
+      "text" : "80,000\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4462,
+      "text" : " accent=\"blue\">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4478,
+      "text" : "<card id=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4549,
+      "text" : "c\" class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4643,
+      "text" : "=\"focus\" icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4677,
+      "text" : "=\"battery\" title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4754,
+      "text" : "=\"Laptop C",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4841,
+      "text" : "\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4983,
+      "text" : "Longest battery\">₹68",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5013,
+      "text" : ",990 · up to 18",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5086,
+      "text" : " hours</card>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5162,
+      "text" : "<say>Laptop",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5281,
+      "text" : " A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5350,
+      "text" : " is the lightest at 1.2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5422,
+      "text" : " kilograms.</say>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5526,
+      "text" : "<card id=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5626,
+      "text" : "a\" icon=\"briefcase",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5666,
+      "text" : "\" title=\"Laptop A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5823,
+      "text" : "\" tag=\"Light",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5879,
+      "text" : "est\">₹74,990 ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5941,
+      "text" : " 1.2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6032,
+      "text" : " kg</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6065,
+      "text" : ">\n<say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6137,
+      "text" : ">Laptop B is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6202,
+      "text" : " closest to your budget",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6271,
+      "text" : ", with the best",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6352,
+      "text" : " screen.</say>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6406,
+      "text" : "<card id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6471,
+      "text" : "=\"b\" icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6589,
+      "text" : "=\"monitor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6724,
+      "text" : "\" title=\"Laptop B\" tag=\"Best screen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6806,
+      "text" : "\">₹79,990 · ₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6944,
+      "text" : "10 under budget",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7079,
+      "text" : "</card>\n</canvas>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7193,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 3437,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 11543,
+      "outputTokens" : 227,
+      "reasoningTokens" : 23
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "18",
+  "totalMS" : 7320,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 11543,
+    "outputTokens" : 227,
+    "reasoningTokens" : 23
+  }
+}

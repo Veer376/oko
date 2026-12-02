@@ -1,0 +1,115 @@
+{
+  "answerText" : "₹7,788 a year.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1380,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1380,
+      "text" : "₹",
+      "type" : "text"
+    },
+    {
+      "ms" : 1381,
+      "text" : "7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1381,
+      "text" : "7",
+      "type" : "text"
+    },
+    {
+      "ms" : 1381,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1381,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1381,
+      "text" : "788",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1381,
+      "text" : "788",
+      "type" : "text"
+    },
+    {
+      "ms" : 1381,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1381,
+      "text" : " a",
+      "type" : "text"
+    },
+    {
+      "ms" : 1382,
+      "text" : "₹7,788",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1382,
+      "text" : " year",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1382,
+      "text" : " year",
+      "type" : "text"
+    },
+    {
+      "ms" : 1382,
+      "text" : " a",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1382,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1382,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 1545,
+      "text" : " year.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1380,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 11440,
+      "outputTokens" : 11,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "11",
+  "totalMS" : 1545,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 11440,
+    "outputTokens" : 11,
+    "reasoningTokens" : 0
+  }
+}

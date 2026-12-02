@@ -1,0 +1,692 @@
+{
+  "answerText" : "A pioneer of programming.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 3059,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3059,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4268,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7404,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7406,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7407,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8581,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13219,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13221,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13221,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13707,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 16523,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 16524,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 16524,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 17591,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 19319,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 29408,
+      "text" : "A pioneer of programming",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29408,
+      "text" : "A pioneer of programming",
+      "type" : "text"
+    },
+    {
+      "ms" : 29409,
+      "text" : "A pioneer of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 29478,
+      "text" : ".\n\n```oko\nsay(\"Ada Lov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29478,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 29479,
+      "text" : " programming.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 29575,
+      "text" : "elace imagined",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29666,
+      "text" : " what computers could do",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29846,
+      "text" : " before",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29951,
+      "text" : " Babbage’s machine was ever built.\")\ncanvas(id",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 29951,
+      "raw" : "say(\"Ada Lovelace imagined what computers could do before Babbage’s machine was ever built.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 30031,
+      "text" : ": \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 30139,
+      "text" : "ada\", title: \"Ada Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 30210,
+      "text" : "ace\", keep: true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 30328,
+      "text" : ", accent: \"violet\")\nimage",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 30328,
+      "raw" : "canvas(id: \"ada\", title: \"Ada Lovelace\", keep: true, accent: \"violet\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 30413,
+      "text" : "(on: \"ada\", id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 30503,
+      "text" : ": \"portrait\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 30570,
+      "text" : " src: \"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 30662,
+      "text" : "://upload.wikimedia",
+      "type" : "raw"
+    },
+    {
+      "ms" : 30743,
+      "text" : ".org/wikipedia/commons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 30852,
+      "text" : "/c/c0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 30902,
+      "text" : "/Ada_Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 30971,
+      "text" : "ace_Chalon_por",
+      "type" : "raw"
+    },
+    {
+      "ms" : 31069,
+      "text" : "trait.jpg\", alt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 31138,
+      "text" : ": \"Watercolor portrait",
+      "type" : "raw"
+    },
+    {
+      "ms" : 31208,
+      "text" : " of Ada Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 31285,
+      "text" : "ace\", h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 31368,
+      "text" : ": 145,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 31441,
+      "text" : " fit: \"contain",
+      "type" : "raw"
+    },
+    {
+      "ms" : 31517,
+      "text" : "\")\nhtml(on",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 31517,
+      "raw" : "image(on: \"ada\", id: \"portrait\", src: \"https://upload.wikimedia.org/wikipedia/commons/c/c0/Ada_Lovelace_Chalon_portrait.jpg\", alt: \"Watercolor portrait of Ada Lovelace\", h: 145, fit: \"contain\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 31588,
+      "text" : ": \"ada\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 31669,
+      "text" : " id: \"report",
+      "type" : "raw"
+    },
+    {
+      "ms" : 31739,
+      "text" : "\", text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 31739,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 31812,
+      "text" : "<p class=\"mut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 31895,
+      "text" : "ed\">English",
+      "type" : "raw"
+    },
+    {
+      "ms" : 31945,
+      "text" : " mathematician and computing pioneer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 32018,
+      "text" : "</p>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 32018,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"\n<p class=\"muted\">English mathematician and computing pioneer</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 32102,
+      "text" : "<div class=\"row",
+      "type" : "raw"
+    },
+    {
+      "ms" : 32176,
+      "text" : "\"><stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 32251,
+      "text" : "Lifetime\" value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 32340,
+      "text" : "=\"1815–",
+      "type" : "raw"
+    },
+    {
+      "ms" : 32431,
+      "text" : "1852\"></stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 32501,
+      "text" : "><stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 32572,
+      "text" : "Landmark notes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 32649,
+      "text" : "\" value=\"184",
+      "type" : "raw"
+    },
+    {
+      "ms" : 32725,
+      "text" : "3\"></stat></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 32801,
+      "text" : "div>\n<card",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 32802,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"\n<p class=\"muted\">English mathematician and computing pioneer</p>\n<div class=\"row\"><stat label=\"Lifetime\" value=\"1815–1852\"></stat><stat label=\"Landmark notes\" value=\"1843\"></stat></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 32942,
+      "text" : " say=\"Her",
+      "type" : "raw"
+    },
+    {
+      "ms" : 32962,
+      "text" : " notes on Charles B",
+      "type" : "raw"
+    },
+    {
+      "ms" : 33039,
+      "text" : "abbage’s Analytical",
+      "type" : "raw"
+    },
+    {
+      "ms" : 33117,
+      "text" : " Engine included what’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 33197,
+      "text" : " often called the first",
+      "type" : "raw"
+    },
+    {
+      "ms" : 33283,
+      "text" : " published computer program.\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 33356,
+      "text" : " class=\"focus\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 33466,
+      "text" : " icon=\"code\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 33500,
+      "text" : " title=\"An early",
+      "type" : "raw"
+    },
+    {
+      "ms" : 33585,
+      "text" : " computer program\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 33655,
+      "text" : " tag=\"Note G",
+      "type" : "raw"
+    },
+    {
+      "ms" : 33737,
+      "text" : "\">Step-by-step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 33809,
+      "text" : " instructions to calculate Bern",
+      "type" : "raw"
+    },
+    {
+      "ms" : 33878,
+      "text" : "oulli numbers.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 33991,
+      "text" : "card>\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 33991,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"\n<p class=\"muted\">English mathematician and computing pioneer</p>\n<div class=\"row\"><stat label=\"Lifetime\" value=\"1815–1852\"></stat><stat label=\"Landmark notes\" value=\"1843\"></stat></div>\n<card say=\"Her notes on Charles Babbage’s Analytical Engine included what’s often called the first published computer program.\" class=\"focus\" icon=\"code\" title=\"An early computer program\" tag=\"Note G\">Step-by-step instructions to calculate Bernoulli numbers.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 34036,
+      "text" : "card say=\"She",
+      "type" : "raw"
+    },
+    {
+      "ms" : 34106,
+      "text" : " also saw that a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 34178,
+      "text" : " machine like this could",
+      "type" : "raw"
+    },
+    {
+      "ms" : 34251,
+      "text" : " do more than",
+      "type" : "raw"
+    },
+    {
+      "ms" : 34331,
+      "text" : " arithmetic. It might",
+      "type" : "raw"
+    },
+    {
+      "ms" : 34409,
+      "text" : " even compose music.\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 34516,
+      "text" : " icon=\"music\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 34558,
+      "text" : " title=\"Beyond arithmetic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 34637,
+      "text" : "\">A programmable machine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 34707,
+      "text" : " could work with musical",
+      "type" : "raw"
+    },
+    {
+      "ms" : 34777,
+      "text" : " rules.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 34858,
+      "text" : ">\n<p class=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 34858,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"\n<p class=\"muted\">English mathematician and computing pioneer</p>\n<div class=\"row\"><stat label=\"Lifetime\" value=\"1815–1852\"></stat><stat label=\"Landmark notes\" value=\"1843\"></stat></div>\n<card say=\"Her notes on Charles Babbage’s Analytical Engine included what’s often called the first published computer program.\" class=\"focus\" icon=\"code\" title=\"An early computer program\" tag=\"Note G\">Step-by-step instructions to calculate Bernoulli numbers.</card>\n<card say=\"She also saw that a machine like this could do more than arithmetic. It might even compose music.\" icon=\"music\" title=\"Beyond arithmetic\">A programmable machine could work with musical rules.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 35046,
+      "text" : "small muted\"><a href",
+      "type" : "raw"
+    },
+    {
+      "ms" : 35072,
+      "text" : "=\"https://www.unesco.org",
+      "type" : "raw"
+    },
+    {
+      "ms" : 35151,
+      "text" : "/en/virtual-sc",
+      "type" : "raw"
+    },
+    {
+      "ms" : 35227,
+      "text" : "ience-museum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 35312,
+      "text" : "/women-science",
+      "type" : "raw"
+    },
+    {
+      "ms" : 35386,
+      "text" : "/ada-lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 35475,
+      "text" : "ace?hub=",
+      "type" : "raw"
+    },
+    {
+      "ms" : 35564,
+      "text" : "196669\">UN",
+      "type" : "raw"
+    },
+    {
+      "ms" : 35630,
+      "text" : "ESCO</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 35695,
+      "text" : "> · <a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 35771,
+      "text" : " href=\"https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 35838,
+      "text" : "hsm.ox",
+      "type" : "raw"
+    },
+    {
+      "ms" : 35930,
+      "text" : ".ac.uk/node",
+      "type" : "raw"
+    },
+    {
+      "ms" : 35982,
+      "text" : "/2750441",
+      "type" : "raw"
+    },
+    {
+      "ms" : 36088,
+      "text" : "\">History of Science",
+      "type" : "raw"
+    },
+    {
+      "ms" : 36131,
+      "text" : " Museum, Oxford</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 36208,
+      "text" : "a> ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 36281,
+      "text" : " <a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 36373,
+      "text" : "https://www.com",
+      "type" : "raw"
+    },
+    {
+      "ms" : 36448,
+      "text" : "puterhistory.org/b",
+      "type" : "raw"
+    },
+    {
+      "ms" : 36526,
+      "text" : "abbage/adal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 36613,
+      "text" : "ovelace?trk",
+      "type" : "raw"
+    },
+    {
+      "ms" : 36713,
+      "text" : "=public_post_comment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 36812,
+      "text" : "-text\">Computer History",
+      "type" : "raw"
+    },
+    {
+      "ms" : 36882,
+      "text" : " Museum</a></p>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 36882,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"\n<p class=\"muted\">English mathematician and computing pioneer</p>\n<div class=\"row\"><stat label=\"Lifetime\" value=\"1815–1852\"></stat><stat label=\"Landmark notes\" value=\"1843\"></stat></div>\n<card say=\"Her notes on Charles Babbage’s Analytical Engine included what’s often called the first published computer program.\" class=\"focus\" icon=\"code\" title=\"An early computer program\" tag=\"Note G\">Step-by-step instructions to calculate Bernoulli numbers.</card>\n<card say=\"She also saw that a machine like this could do more than arithmetic. It might even compose music.\" icon=\"music\" title=\"Beyond arithmetic\">A programmable machine could work with musical rules.</card>\n<p class=\"small muted\"><a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a> · <a href=\"https://hsm.ox.ac.uk/node/2750441\">History of Science Museum, Oxford</a> · <a href=\"https://www.computerhistory.org/babbage/adalovelace?trk=public_post_comment-text\">Computer History Museum</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 36953,
+      "text" : "\"\"\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 36953,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"\n<p class=\"muted\">English mathematician and computing pioneer</p>\n<div class=\"row\"><stat label=\"Lifetime\" value=\"1815–1852\"></stat><stat label=\"Landmark notes\" value=\"1843\"></stat></div>\n<card say=\"Her notes on Charles Babbage’s Analytical Engine included what’s often called the first published computer program.\" class=\"focus\" icon=\"code\" title=\"An early computer program\" tag=\"Note G\">Step-by-step instructions to calculate Bernoulli numbers.</card>\n<card say=\"She also saw that a machine like this could do more than arithmetic. It might even compose music.\" icon=\"music\" title=\"Beyond arithmetic\">A programmable machine could work with musical rules.</card>\n<p class=\"small muted\"><a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a> · <a href=\"https://hsm.ox.ac.uk/node/2750441\">History of Science Museum, Oxford</a> · <a href=\"https://www.computerhistory.org/babbage/adalovelace?trk=public_post_comment-text\">Computer History Museum</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 37311,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 29951,
+  "firstTextMS" : 29408,
+  "format" : "say",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9856,
+      "inputTokens" : 21522,
+      "outputTokens" : 577,
+      "reasoningTokens" : 185
+    }
+  ],
+  "run" : "2026-12-02-format-say",
+  "task" : "14",
+  "totalMS" : 37424,
+  "usage" : {
+    "cachedInputTokens" : 9856,
+    "inputTokens" : 21522,
+    "outputTokens" : 577,
+    "reasoningTokens" : 185
+  }
+}

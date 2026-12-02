@@ -1,0 +1,1562 @@
+{
+  "answerText" : "Meet your Mac companion.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1653,
+      "text" : "Meet",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1654,
+      "text" : "Meet",
+      "type" : "text"
+    },
+    {
+      "ms" : 1759,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1759,
+      "text" : " your",
+      "type" : "text"
+    },
+    {
+      "ms" : 1759,
+      "text" : "Meet",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1761,
+      "text" : " Mac",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1761,
+      "text" : " Mac",
+      "type" : "text"
+    },
+    {
+      "ms" : 1761,
+      "text" : " your",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1762,
+      "text" : " companion",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1762,
+      "text" : " companion",
+      "type" : "text"
+    },
+    {
+      "ms" : 1762,
+      "text" : " Mac",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1762,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1762,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1762,
+      "text" : " companion.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1762,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1765,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1765,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1765,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1844,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1933,
+      "text" : ">I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1934,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1934,
+      "text" : " explain",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1934,
+      "text" : " what",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1934,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2007,
+      "text" : " on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2020,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2021,
+      "text" : " screen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2024,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2108,
+      "text" : " point",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2117,
+      "text" : " out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2118,
+      "text" : " where",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2119,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2123,
+      "text" : " click",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2123,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2135,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2135,
+      "text" : " walk",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2193,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2210,
+      "text" : " through",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2210,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2210,
+      "text" : " task",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2211,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2222,
+      "text" : " step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2227,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2245,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2265,
+      "text" : " time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2349,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2352,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2353,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2353,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2377,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2377,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2393,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2413,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2432,
+      "text" : "abilities",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2455,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2484,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2501,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2526,
+      "text" : "What",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2552,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2570,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2593,
+      "text" : " help",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2593,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2612,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2661,
+      "text" : " keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2663,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2702,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2702,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2734,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2741,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2758,
+      "text" : "focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2784,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2872,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2872,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2874,
+      "text" : "mouse",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2874,
+      "text" : "-pointer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2876,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2893,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2914,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2935,
+      "text" : "Understand",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2957,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2981,
+      "text" : " screen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3018,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3036,
+      "text" : "Explain",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3036,
+      "text" : " what",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3109,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3113,
+      "text" : " open",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3146,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3149,
+      "text" : " point",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3159,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3163,
+      "text" : " controls",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3185,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3206,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3208,
+      "text" : " guide",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3235,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3254,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3275,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3298,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3321,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3397,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3397,
+      "text" : ">I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3397,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3397,
+      "text" : " also",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3482,
+      "text" : " take",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3491,
+      "text" : " small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3493,
+      "text" : " actions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3494,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3498,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3555,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3604,
+      "text" : " like",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3635,
+      "text" : " opening",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3635,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3636,
+      "text" : " file",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3636,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3746,
+      "text" : " typing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3781,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3784,
+      "text" : " draft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3786,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3789,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3789,
+      "text" : " copying",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3807,
+      "text" : " something",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3807,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3826,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3838,
+      "text" : " clipboard",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3842,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3924,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3924,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3924,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3924,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3928,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3956,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3972,
+      "text" : "keyboard",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3996,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4024,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4046,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4063,
+      "text" : "Work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4094,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4125,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4136,
+      "text" : " apps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4137,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4158,
+      "text" : "Click",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4174,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4201,
+      "text" : " type",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4219,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4232,
+      "text" : " open",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4249,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4303,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4303,
+      "text" : " copy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4344,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4362,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4362,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4446,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4448,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4448,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4448,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4475,
+      "text" : "file",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4490,
+      "text" : "-text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4498,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4519,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4553,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4565,
+      "text" : "Find",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4592,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4605,
+      "text" : " work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4607,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4627,
+      "text" : " files",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4651,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4694,
+      "text" : "Find",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4698,
+      "text" : " downloads",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4719,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4752,
+      "text" : " summarize",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4762,
+      "text" : " documents",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4839,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4969,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5023,
+      "text" : " pull",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5036,
+      "text" : " pages",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5119,
+      "text" : " from",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5139,
+      "text" : " PDFs",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5142,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5144,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5147,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5148,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5152,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5153,
+      "text" : ">I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5207,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5301,
+      "text" : " look",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5313,
+      "text" : " things",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5397,
+      "text" : " up",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5399,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5399,
+      "text" : " compare",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5403,
+      "text" : " options",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5407,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5410,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5496,
+      "text" : " turn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5496,
+      "text" : " what",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5496,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5497,
+      "text" : " find",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5498,
+      "text" : " into",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5502,
+      "text" : " something",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5504,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5573,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5586,
+      "text" : " scan",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5589,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5589,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5589,
+      "text" : " glance",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5593,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5593,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5593,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5673,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5673,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5675,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5704,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5704,
+      "text" : "search",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5704,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5705,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5705,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5761,
+      "text" : "Research",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5762,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5766,
+      "text" : " compare",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5786,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5787,
+      "text" : "Look",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5787,
+      "text" : " up",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5787,
+      "text" : " current",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5800,
+      "text" : " information",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5848,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5945,
+      "text" : " show",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5960,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5962,
+      "text" : " sources",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5965,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5965,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5969,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5970,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6020,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6030,
+      "text" : " icon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6040,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6125,
+      "text" : "chart",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6130,
+      "text" : "-bar",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6136,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6136,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6222,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6328,
+      "text" : "Make",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6403,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6418,
+      "text" : " visual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6419,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6545,
+      "text" : "Show",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6547,
+      "text" : " comparisons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6548,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6548,
+      "text" : " charts",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6589,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6597,
+      "text" : " diagrams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6690,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6782,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6804,
+      "text" : " step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6808,
+      "text" : "-by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6866,
+      "text" : "-step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6878,
+      "text" : " explanations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6880,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6881,
+      "text" : "card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6946,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6963,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6963,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6965,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6968,
+      "text" : "For",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6971,
+      "text" : " example",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6975,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6976,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7070,
+      "text" : " could",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7072,
+      "text" : " ask",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7072,
+      "text" : " me",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7072,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7072,
+      "text" : " turn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7072,
+      "text" : " this",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7072,
+      "text" : " shopping",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7073,
+      "text" : " list",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7132,
+      "text" : " into",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7140,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7142,
+      "text" : " checklist",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7144,
+      "text" : " organized",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7171,
+      "text" : " by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7218,
+      "text" : " grocery",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7234,
+      "text" : " aisle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7234,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7237,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7237,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7239,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7241,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7245,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7307,
+      "text" : "Try",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7311,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7327,
+      "text" : " “",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7327,
+      "text" : "Turn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7327,
+      "text" : " this",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7327,
+      "text" : " shopping",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7331,
+      "text" : " list",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7331,
+      "text" : " into",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7404,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7415,
+      "text" : " checklist",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7418,
+      "text" : " by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7421,
+      "text" : " aisle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7421,
+      "text" : ".”",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7423,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7426,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7490,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7493,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7493,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7496,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7499,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7599,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 1654,
+  "format" : "page",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11426,
+      "outputTokens" : 300,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-page",
+  "task" : "07",
+  "totalMS" : 7687,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11426,
+    "outputTokens" : 300,
+    "reasoningTokens" : 0
+  }
+}

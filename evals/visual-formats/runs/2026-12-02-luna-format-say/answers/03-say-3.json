@@ -1,0 +1,516 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1820,
+      "text" : "The",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1842,
+      "text" : " page",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1843,
+      "text" : " explains",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1860,
+      "text" : " how",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1879,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1900,
+      "text" : " make",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1923,
+      "text" : " APIs",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1938,
+      "text" : " safe",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1957,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1984,
+      "text" : " retry",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1995,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2347,
+      "raw" : "say(\"The page is about making APIs safe when networks fail and clients retry.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2647,
+      "raw" : "canvas(id: \"api\", title: \"Reliable APIs\", accent: \"blue\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2896,
+      "raw" : "html(on: \"api\", id: \"overview\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3415,
+      "raw" : "html(on: \"api\", id: \"overview\", text: \"\"\"\n<note class=\"focus\">Core idea: repeated writes should produce the same result.</note>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3415,
+      "raw" : "html(on: \"api\", id: \"overview\", text: \"\"\"\n<note class=\"focus\">Core idea: repeated writes should produce the same result.</note>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3702,
+      "raw" : "say(\"A request key lets the server recognize a repeat and return the original result, instead of doing the write twice.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 3988,
+      "raw" : "html(on: \"api\", id: \"idempotency\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4584,
+      "raw" : "html(on: \"api\", id: \"idempotency\", text: \"\"\"\n<card icon=\"key\" title=\"Idempotency key\" tag=\"Prevent duplicates\">Save the key with the response for at least 24 hours.</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4622,
+      "raw" : "html(on: \"api\", id: \"idempotency\", text: \"\"\"\n<card icon=\"key\" title=\"Idempotency key\" tag=\"Prevent duplicates\">Save the key with the response for at least 24 hours.</card>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 4929,
+      "raw" : "say(\"For transient failures, retry gradually with jitter; keep each state change atomic.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5200,
+      "raw" : "html(on: \"api\", id: \"retries\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5757,
+      "raw" : "html(on: \"api\", id: \"retries\", text: \"\"\"\n<card icon=\"timer\" title=\"Retries\" tag=\"5xx and timeouts\">Exponential backoff plus jitter avoids synchronized retry bursts.</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6198,
+      "raw" : "html(on: \"api\", id: \"retries\", text: \"\"\"\n<card icon=\"timer\" title=\"Retries\" tag=\"5xx and timeouts\">Exponential backoff plus jitter avoids synchronized retry bursts.</card>\n<card icon=\"database\" title=\"State changes\" tag=\"Atomic\">Record each change in one database transaction.</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6235,
+      "raw" : "html(on: \"api\", id: \"retries\", text: \"\"\"\n<card icon=\"timer\" title=\"Retries\" tag=\"5xx and timeouts\">Exponential backoff plus jitter avoids synchronized retry bursts.</card>\n<card icon=\"database\" title=\"State changes\" tag=\"Atomic\">Record each change in one database transaction.</card>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6491,
+      "raw" : "say(\"For events, verify signatures and tolerate out-of-order delivery.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 6740,
+      "raw" : "html(on: \"api\", id: \"events\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7305,
+      "raw" : "html(on: \"api\", id: \"events\", text: \"\"\"\n<card icon=\"shield-check\" title=\"Event delivery\" tag=\"Verify and order\">Check signatures; handle events arriving out of order safely.</card>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7354,
+      "raw" : "html(on: \"api\", id: \"events\", text: \"\"\"\n<card icon=\"shield-check\" title=\"Event delivery\" tag=\"Verify and order\">Check signatures; handle events arriving out of order safely.</card>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7391,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 7407,
+      "text" : "<br",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7432,
+      "text" : ">\n",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7441,
+      "text" : "<",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7451,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7476,
+      "text" : "assistant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7494,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7494,
+      "text" : ">",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7513,
+      "text" : "The",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7533,
+      "text" : " main",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7561,
+      "text" : " idea",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7587,
+      "text" : ":",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7595,
+      "text" : " retries",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7613,
+      "text" : " are",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7633,
+      "text" : " normal",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7652,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7674,
+      "text" : " so",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7731,
+      "text" : " write",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7732,
+      "text" : " endpoints",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7733,
+      "text" : " should",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7746,
+      "text" : " be",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7746,
+      "text" : " id",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7765,
+      "text" : "empot",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7795,
+      "text" : "ent",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7810,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7832,
+      "text" : " On",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7841,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7861,
+      "text" : " canvas",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7883,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7910,
+      "text" : " I",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7917,
+      "text" : "’ve",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7942,
+      "text" : " broken",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7955,
+      "text" : " down",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7975,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7999,
+      "text" : " four",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8020,
+      "text" : " safeguards",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8031,
+      "text" : ":",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8050,
+      "text" : " request",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8084,
+      "text" : " keys",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8084,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8097,
+      "text" : " cautious",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8124,
+      "text" : " retries",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8125,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8150,
+      "text" : " atomic",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8220,
+      "text" : " updates",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8221,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8221,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8221,
+      "text" : " verified",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8237,
+      "text" : " event",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8261,
+      "text" : " handling",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8277,
+      "text" : ".\n",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8298,
+      "text" : "</",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8313,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8335,
+      "text" : "assistant",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8356,
+      "text" : "|",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8375,
+      "text" : ">",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 8390,
+      "text" : " ",
+      "type" : "commentary"
+    }
+  ],
+  "firstStatementMS" : 2347,
+  "firstTextMS" : null,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11720,
+      "outputTokens" : 377,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "03",
+  "totalMS" : 8658,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 11720,
+    "outputTokens" : 377,
+    "reasoningTokens" : 0
+  }
+}

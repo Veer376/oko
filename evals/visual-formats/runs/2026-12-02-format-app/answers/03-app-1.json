@@ -1,0 +1,1355 @@
+{
+  "answerText" : "Safe retries, no duplicates.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2394,
+      "text" : "Safe",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2394,
+      "text" : "Safe",
+      "type" : "text"
+    },
+    {
+      "ms" : 2410,
+      "text" : " retries",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2410,
+      "text" : " retries",
+      "type" : "text"
+    },
+    {
+      "ms" : 2410,
+      "text" : "Safe",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2411,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2411,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 2447,
+      "text" : " no",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2447,
+      "text" : " no",
+      "type" : "text"
+    },
+    {
+      "ms" : 2447,
+      "text" : " retries,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2447,
+      "text" : " duplicates",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2447,
+      "text" : " duplicates",
+      "type" : "text"
+    },
+    {
+      "ms" : 2448,
+      "text" : " no",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2448,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2448,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2449,
+      "text" : " duplicates.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2462,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2508,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2508,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2554,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2556,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2602,
+      "text" : "Imagine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2692,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2712,
+      "text" : " pay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2803,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2886,
+      "text" : " something",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2898,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2911,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2911,
+      "text" : " page",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2911,
+      "text" : " times",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2912,
+      "text" : " out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3005,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3005,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3081,
+      "text" : " charge",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3216,
+      "text" : " might",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3218,
+      "text" : " have",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3218,
+      "text" : " gone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3219,
+      "text" : " through",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3219,
+      "text" : " even",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3249,
+      "text" : " though",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3260,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3342,
+      "text" : " never",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3351,
+      "text" : " got",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3354,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3356,
+      "text" : " reply",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3444,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3444,
+      "raw" : "say(\"Imagine you pay for something and the page times out: the charge might have gone through even though you never got a reply.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 3456,
+      "text" : "highlight",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3473,
+      "text" : "(x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3474,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3538,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3543,
+      "text" : "88",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3550,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3550,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3558,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3625,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3641,
+      "text" : "241",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3642,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3642,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3642,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3760,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3760,
+      "text" : "385",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3761,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3767,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3767,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3769,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3769,
+      "text" : "59",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3814,
+      "text" : ")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3814,
+      "raw" : "highlight(x: 88, y: 241, w: 385, h: 59)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 3835,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3835,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3907,
+      "text" : "The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3916,
+      "text" : " blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3996,
+      "text" : " box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4005,
+      "text" : " gives",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4092,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4186,
+      "text" : " fix",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4280,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4285,
+      "text" : " retry",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4287,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4295,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4296,
+      "text" : " same",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4296,
+      "text" : " request",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4296,
+      "text" : " key",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4365,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4378,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4378,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4460,
+      "text" : " server",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4486,
+      "text" : " returns",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4555,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4566,
+      "text" : " saved",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4569,
+      "text" : " result",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4570,
+      "text" : " instead",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4571,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4647,
+      "text" : " charging",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4661,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4662,
+      "text" : " again",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4666,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4666,
+      "raw" : "say(\"The blue box gives the fix: retry with the same request key, and the server returns the saved result instead of charging you again.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4667,
+      "text" : "clear",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4671,
+      "text" : "()\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4671,
+      "raw" : "clear()",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4671,
+      "text" : "ring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4675,
+      "text" : "(x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4790,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4792,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4834,
+      "text" : "798",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5003,
+      "text" : "/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5003,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5004,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5005,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5005,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5027,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5042,
+      "text" : "329",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5042,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5044,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5044,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5108,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5118,
+      "text" : "522",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5121,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5121,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5125,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5219,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5316,
+      "text" : "102",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5316,
+      "text" : ")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5316,
+      "raw" : "ring(x: 798/10, y: 329, w: 522, h: 102)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5316,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5317,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5382,
+      "text" : "The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5393,
+      "text" : " first",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5490,
+      "text" : " two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5564,
+      "text" : " tips",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5670,
+      "text" : " explain",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5675,
+      "text" : " what",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5676,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5679,
+      "text" : " remember",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5758,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5758,
+      "text" : " when",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5765,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5765,
+      "text" : " retry",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5837,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5839,
+      "text" : " save",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5840,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5840,
+      "text" : " key",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5841,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5853,
+      "text" : " response",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5855,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5858,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5954,
+      "text" : " least",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5957,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5961,
+      "text" : " day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6022,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6034,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6036,
+      "text" : " wait",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6119,
+      "text" : " longer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6129,
+      "text" : " between",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6209,
+      "text" : " attempts",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6220,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6362,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6395,
+      "text" : " little",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6414,
+      "text" : " randomness",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6488,
+      "text" : " so",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6500,
+      "text" : " clients",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6509,
+      "text" : " don",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6509,
+      "text" : "’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6509,
+      "text" : " all",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6509,
+      "text" : " retry",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6509,
+      "text" : " together",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6511,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6511,
+      "raw" : "say(\"The first two tips explain what to remember and when to retry: save the key and response for at least a day, and wait longer between attempts with a little randomness so clients don’t all retry together.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6584,
+      "text" : "clear",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6602,
+      "text" : "()\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6602,
+      "raw" : "clear()",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6602,
+      "text" : "highlight",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6603,
+      "text" : "(x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6603,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6667,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6683,
+      "text" : "88",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6686,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6688,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6690,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6764,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6775,
+      "text" : "511",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6782,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6782,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6783,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6887,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6887,
+      "text" : "415",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6887,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6887,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6887,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6945,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6955,
+      "text" : "84",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6972,
+      "text" : ")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6973,
+      "raw" : "highlight(x: 88, y: 511, w: 415, h: 84)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6973,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6973,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6974,
+      "text" : "The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6974,
+      "text" : " last",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7053,
+      "text" : " two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7053,
+      "text" : " protect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7129,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7129,
+      "text" : " data",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7315,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7330,
+      "text" : " related",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7330,
+      "text" : " database",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7413,
+      "text" : " changes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7421,
+      "text" : " succeed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7421,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7423,
+      "text" : " fail",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7424,
+      "text" : " together",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7426,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7427,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7427,
+      "text" : " incoming",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7503,
+      "text" : " events",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7509,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7512,
+      "text" : " checked",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7515,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7517,
+      "text" : " authenticity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7520,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7620,
+      "text" : " handled",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7622,
+      "text" : " safely",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7622,
+      "text" : " even",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7622,
+      "text" : " if",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7623,
+      "text" : " they",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7623,
+      "text" : " arrive",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7624,
+      "text" : " out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7624,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7689,
+      "text" : " order",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7703,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7703,
+      "raw" : "say(\"The last two protect the data: related database changes succeed or fail together, and incoming events are checked for authenticity and handled safely even if they arrive out of order.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7703,
+      "text" : "clear",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7704,
+      "text" : "()\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 7704,
+      "raw" : "clear()",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7706,
+      "text" : "highlight",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7709,
+      "text" : "(x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7709,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7712,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7783,
+      "text" : "88",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7784,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7784,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7784,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7870,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7889,
+      "text" : "617",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7889,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7889,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7890,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7986,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7986,
+      "text" : "405",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8003,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8005,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8005,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8058,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8062,
+      "text" : "85",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8064,
+      "text" : ")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 8065,
+      "raw" : "highlight(x: 88, y: 617, w: 405, h: 85)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8144,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8167,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3444,
+  "firstTextMS" : 2394,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11562,
+      "outputTokens" : 240,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-app",
+  "task" : "03",
+  "totalMS" : 8243,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11562,
+    "outputTokens" : 240,
+    "reasoningTokens" : 0
+  }
+}

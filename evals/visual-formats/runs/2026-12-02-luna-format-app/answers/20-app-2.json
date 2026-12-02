@@ -1,0 +1,1249 @@
+{
+  "answerText" : "Four strokes, one cycle.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1557,
+      "text" : "Four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1557,
+      "text" : "Four",
+      "type" : "text"
+    },
+    {
+      "ms" : 1565,
+      "text" : " strokes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1565,
+      "text" : " strokes",
+      "type" : "text"
+    },
+    {
+      "ms" : 1566,
+      "text" : "Four",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1601,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1601,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1614,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1614,
+      "text" : " one",
+      "type" : "text"
+    },
+    {
+      "ms" : 1614,
+      "text" : " strokes,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1627,
+      "text" : " cycle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1627,
+      "text" : " cycle",
+      "type" : "text"
+    },
+    {
+      "ms" : 1628,
+      "text" : " one",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1647,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1647,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1648,
+      "text" : " cycle.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1663,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1681,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1705,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1731,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1809,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1810,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1810,
+      "text" : " four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1819,
+      "text" : "-st",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1820,
+      "text" : "roke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1860,
+      "text" : " engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1871,
+      "text" : " turns",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1875,
+      "text" : " fuel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1893,
+      "text" : " into",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1902,
+      "text" : " motion",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1923,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1941,
+      "text" : " four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1956,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1956,
+      "text" : " strokes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1966,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1966,
+      "raw" : "say(\"A four-stroke engine turns fuel into motion in four piston strokes.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 1982,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1997,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2012,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2028,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2045,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2060,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2076,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2103,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2117,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2132,
+      "text" : "Four",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2156,
+      "text" : "-st",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2172,
+      "text" : "roke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2205,
+      "text" : " engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2215,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2234,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2260,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2260,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2332,
+      "text" : "orange",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2334,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2334,
+      "raw" : "canvas(id: \"engine\", title: \"Four-stroke engine\", accent: \"orange\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2334,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2358,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2373,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2398,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2418,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2438,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2457,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2488,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2488,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2508,
+      "text" : "st",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2524,
+      "text" : "rokes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2563,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2565,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2677,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2678,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2678,
+      "raw" : "html(on: \"engine\", id: \"strokes\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 2678,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2678,
+      "text" : "steps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2678,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2678,
+      "raw" : "html(on: \"engine\", id: \"strokes\", text: \"\"\"\n<steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 2678,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2702,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2719,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2736,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2752,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2779,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2779,
+      "text" : " Intake",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2793,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2799,
+      "text" : "P",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2856,
+      "text" : "iston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2858,
+      "text" : " moves",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2858,
+      "text" : " down",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2881,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2905,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2922,
+      "text" : " intake",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2940,
+      "text" : " valve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2951,
+      "text" : " lets",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2983,
+      "text" : " in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3011,
+      "text" : " air",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3022,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3038,
+      "text" : " fuel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3038,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3079,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3082,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3082,
+      "raw" : "html(on: \"engine\", id: \"strokes\", text: \"\"\"\n<steps>\n<step title=\"1. Intake\">Piston moves down; the intake valve lets in air and fuel.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3129,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3130,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3156,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3188,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3202,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3222,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3266,
+      "text" : " Compression",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3266,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3276,
+      "text" : "P",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3277,
+      "text" : "iston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3381,
+      "text" : " rises",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3384,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3384,
+      "text" : " both",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3384,
+      "text" : " valves",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3385,
+      "text" : " close",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3385,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3401,
+      "text" : " squeeze",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3409,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3418,
+      "text" : " mixture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3438,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3454,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3475,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3475,
+      "raw" : "html(on: \"engine\", id: \"strokes\", text: \"\"\"\n<steps>\n<step title=\"1. Intake\">Piston moves down; the intake valve lets in air and fuel.</step>\n<step title=\"2. Compression\">Piston rises; both valves close and squeeze the mixture.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3490,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3510,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3525,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3547,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3576,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3588,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3627,
+      "text" : " Power",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3627,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3631,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3661,
+      "text" : " spark",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3679,
+      "text" : " ign",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3692,
+      "text" : "ites",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3756,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3757,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3761,
+      "text" : " expanding",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3795,
+      "text" : " gas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3798,
+      "text" : " drives",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3820,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3830,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3906,
+      "text" : " down",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3907,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3907,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3908,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3909,
+      "raw" : "html(on: \"engine\", id: \"strokes\", text: \"\"\"\n<steps>\n<step title=\"1. Intake\">Piston moves down; the intake valve lets in air and fuel.</step>\n<step title=\"2. Compression\">Piston rises; both valves close and squeeze the mixture.</step>\n<step title=\"3. Power\">A spark ignites it; expanding gas drives the piston down.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3945,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3946,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3998,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3998,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3999,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4044,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4071,
+      "text" : " Exhaust",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4072,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4072,
+      "text" : "P",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4086,
+      "text" : "iston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4086,
+      "text" : " rises",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4107,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4129,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4145,
+      "text" : " exhaust",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4161,
+      "text" : " valve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4179,
+      "text" : " lets",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4201,
+      "text" : " burnt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4220,
+      "text" : " gas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4270,
+      "text" : " out",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4271,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4278,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4282,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4282,
+      "raw" : "html(on: \"engine\", id: \"strokes\", text: \"\"\"\n<steps>\n<step title=\"1. Intake\">Piston moves down; the intake valve lets in air and fuel.</step>\n<step title=\"2. Compression\">Piston rises; both valves close and squeeze the mixture.</step>\n<step title=\"3. Power\">A spark ignites it; expanding gas drives the piston down.</step>\n<step title=\"4. Exhaust\">Piston rises; the exhaust valve lets burnt gas out.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4318,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4320,
+      "text" : "steps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4345,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4345,
+      "raw" : "html(on: \"engine\", id: \"strokes\", text: \"\"\"\n<steps>\n<step title=\"1. Intake\">Piston moves down; the intake valve lets in air and fuel.</step>\n<step title=\"2. Compression\">Piston rises; both valves close and squeeze the mixture.</step>\n<step title=\"3. Power\">A spark ignites it; expanding gas drives the piston down.</step>\n<step title=\"4. Exhaust\">Piston rises; the exhaust valve lets burnt gas out.</step>\n</steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4355,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4430,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4430,
+      "raw" : "html(on: \"engine\", id: \"strokes\", text: \"\"\"\n<steps>\n<step title=\"1. Intake\">Piston moves down; the intake valve lets in air and fuel.</step>\n<step title=\"2. Compression\">Piston rises; both valves close and squeeze the mixture.</step>\n<step title=\"3. Power\">A spark ignites it; expanding gas drives the piston down.</step>\n<step title=\"4. Exhaust\">Piston rises; the exhaust valve lets burnt gas out.</step>\n</steps>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4432,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4432,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4435,
+      "text" : "The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4454,
+      "text" : " power",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4482,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4505,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4508,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4546,
+      "text" : " one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4571,
+      "text" : " that",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4572,
+      "text" : " pushes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4596,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4605,
+      "text" : " piston",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4640,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4650,
+      "text" : " turns",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4671,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4699,
+      "text" : " crank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4699,
+      "text" : "shaft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4704,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4704,
+      "raw" : "say(\"The power stroke is the one that pushes the piston and turns the crankshaft.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4870,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4870,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4870,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4871,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4871,
+      "text" : "engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4871,
+      "text" : ".st",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4871,
+      "text" : "rokes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4871,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4954,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4955,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4956,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4956,
+      "raw" : "add(to: \"engine.strokes\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4956,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4958,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4967,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4975,
+      "text" : "Then",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4993,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5021,
+      "text" : " cycle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5022,
+      "text" : " repeats",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5030,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5049,
+      "text" : " One",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5062,
+      "text" : " full",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5081,
+      "text" : " cycle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5101,
+      "text" : " takes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5120,
+      "text" : " two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5145,
+      "text" : " crank",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5165,
+      "text" : "shaft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5205,
+      "text" : " revol",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5207,
+      "text" : "utions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5216,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5235,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5263,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5263,
+      "raw" : "add(to: \"engine.strokes\", text: \"\"\"\n<note>Then the cycle repeats. One full cycle takes two crankshaft revolutions.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5281,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5304,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5304,
+      "raw" : "add(to: \"engine.strokes\", text: \"\"\"\n<note>Then the cycle repeats. One full cycle takes two crankshaft revolutions.</note>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5319,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5481,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1966,
+  "firstTextMS" : 1557,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11565,
+      "outputTokens" : 214,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "20",
+  "totalMS" : 5517,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11565,
+    "outputTokens" : 214,
+    "reasoningTokens" : 0
+  }
+}

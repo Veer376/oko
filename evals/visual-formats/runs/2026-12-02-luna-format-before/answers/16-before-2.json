@@ -1,0 +1,541 @@
+{
+  "answerText" : "Usually safe—**with care**.\n\nApple notes that macOS clears certain system caches automatically. ([support.apple.com](https://support.apple.com/en-ie/102624?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1875,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1877,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2864,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5301,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5400,
+      "text" : "Usually safe—**with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5400,
+      "text" : "Usually safe—**with",
+      "type" : "text"
+    },
+    {
+      "ms" : 5400,
+      "text" : "Usually",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5417,
+      "text" : " care**.\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5417,
+      "text" : " care**.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5418,
+      "text" : " safe—with care.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5479,
+      "text" : "```oko\nsay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5539,
+      "text" : "(\"Usually, yes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5617,
+      "text" : ", but don",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5671,
+      "text" : "’t delete the Library",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5748,
+      "text" : " folder itself.\")\ncanvas",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5748,
+      "raw" : "say(\"Usually, yes, but don’t delete the Library folder itself.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5817,
+      "text" : "(id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5921,
+      "text" : "cache-safety\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5953,
+      "text" : " title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6004,
+      "text" : "Deleting Library caches\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6071,
+      "text" : " accent: \"amber",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6166,
+      "text" : "\")\nhtml(on",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6166,
+      "raw" : "canvas(id: \"cache-safety\", title: \"Deleting Library caches\", accent: \"amber\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6238,
+      "text" : ": \"cache-safety\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6300,
+      "text" : " id: \"ad",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6367,
+      "text" : "vice\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6445,
+      "text" : " \"\"\"\n<card class",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6445,
+      "raw" : "html(on: \"cache-safety\", id: \"advice\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6493,
+      "text" : "=\"focus\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6581,
+      "text" : " icon=\"check\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6629,
+      "text" : " title=\"Generally safe",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6714,
+      "text" : "\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6783,
+      "text" : "Caches\">Apps can rebuild",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6833,
+      "text" : " many temporary cache",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6898,
+      "text" : " files.</card>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6898,
+      "raw" : "html(on: \"cache-safety\", id: \"advice\", text: \"\"\"\n<card class=\"focus\" icon=\"check\" title=\"Generally safe\" tag=\"Caches\">Apps can rebuild many temporary cache files.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6974,
+      "text" : "\"\"\")\nsay",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6974,
+      "raw" : "html(on: \"cache-safety\", id: \"advice\", text: \"\"\"\n<card class=\"focus\" icon=\"check\" title=\"Generally safe\" tag=\"Caches\">Apps can rebuild many temporary cache files.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7038,
+      "text" : "(\"Quit apps first",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7107,
+      "text" : ", then remove only",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7170,
+      "text" : " cache contents you recognize",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7246,
+      "text" : ".\")\nadd(to",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7247,
+      "raw" : "say(\"Quit apps first, then remove only cache contents you recognize.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7324,
+      "text" : ": \"cache-s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7365,
+      "text" : "afety.advice",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7494,
+      "text" : "\", text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7494,
+      "raw" : "add(to: \"cache-safety.advice\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7557,
+      "text" : "<card icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7604,
+      "text" : "triangle-alert\" title=\"Possible",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7683,
+      "text" : " side effects\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7738,
+      "text" : " tag=\"Be selective",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7828,
+      "text" : "\">Apps may reopen",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7871,
+      "text" : " slowly or need to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7946,
+      "text" : " reload data.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8039,
+      "text" : "card>\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8039,
+      "raw" : "add(to: \"cache-safety.advice\", text: \"\"\"\n<card icon=\"triangle-alert\" title=\"Possible side effects\" tag=\"Be selective\">Apps may reopen slowly or need to reload data.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8039,
+      "raw" : "add(to: \"cache-safety.advice\", text: \"\"\"\n<card icon=\"triangle-alert\" title=\"Possible side effects\" tag=\"Be selective\">Apps may reopen slowly or need to reload data.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8076,
+      "text" : "say(\"For",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8159,
+      "text" : " routine cleanup, let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8203,
+      "text" : " macOS manage caches",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8289,
+      "text" : "; it clears",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8338,
+      "text" : " some automatically.\")\nadd",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 8339,
+      "raw" : "say(\"For routine cleanup, let macOS manage caches; it clears some automatically.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8401,
+      "text" : "(to: \"cache",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8476,
+      "text" : "-safety.ad",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8548,
+      "text" : "vice\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8607,
+      "text" : " \"\"\"\n<note",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8607,
+      "raw" : "add(to: \"cache-safety.advice\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8680,
+      "text" : " class=\"warning\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8806,
+      "text" : "Don’t delete unfamiliar",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8881,
+      "text" : " folders, app data",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8938,
+      "text" : ", or anything outside Caches just",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8995,
+      "text" : " to free space",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9067,
+      "text" : ".</note>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9067,
+      "raw" : "add(to: \"cache-safety.advice\", text: \"\"\"\n<note class=\"warning\">Don’t delete unfamiliar folders, app data, or anything outside Caches just to free space.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9140,
+      "text" : "\")\n```\nApple",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9140,
+      "text" : "Apple",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9141,
+      "raw" : "add(to: \"cache-safety.advice\", text: \"\"\"\n<note class=\"warning\">Don’t delete unfamiliar folders, app data, or anything outside Caches just to free space.</note>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9141,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 9198,
+      "text" : " notes that mac",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9198,
+      "text" : " notes that mac",
+      "type" : "text"
+    },
+    {
+      "ms" : 9199,
+      "text" : "Apple notes that",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9262,
+      "text" : "OS clears certain system",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9262,
+      "text" : "OS clears certain system",
+      "type" : "text"
+    },
+    {
+      "ms" : 9264,
+      "text" : " macOS clears certain",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9352,
+      "text" : " caches automatically.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9352,
+      "text" : " caches automatically.",
+      "type" : "text"
+    },
+    {
+      "ms" : 9354,
+      "text" : " system caches",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9420,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9420,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 9422,
+      "text" : " automatically.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9661,
+      "text" : "([support.apple.com](https://support.apple.com/en-ie/102624?utm_source=openai))",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9661,
+      "text" : "([support.apple.com](https://support.apple.com/en-ie/102624?utm_source=openai))",
+      "type" : "text"
+    },
+    {
+      "ms" : 9833,
+      "text" : " (support.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 5748,
+  "firstTextMS" : 5400,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15703,
+      "outputTokens" : 295,
+      "reasoningTokens" : 51
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "16",
+  "totalMS" : 9833,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15703,
+    "outputTokens" : 295,
+    "reasoningTokens" : 51
+  }
+}

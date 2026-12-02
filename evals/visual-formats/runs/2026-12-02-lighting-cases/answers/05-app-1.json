@@ -1,0 +1,119 @@
+{
+  "task": "05",
+  "format": "app",
+  "repeat": 1,
+  "run": "2026-12-02-lighting-cases",
+  "model": "hand-written",
+  "effort": "",
+  "firstTextMS": 2200,
+  "totalMS": 12550,
+  "usage": {},
+  "requests": [],
+  "answerText": "Four hops, two seconds.\n\n",
+  "events": [
+    {
+      "ms": 2200,
+      "type": "text",
+      "text": "Four hops, two seconds.\n\n"
+    },
+    {
+      "ms": 2829,
+      "type": "statement",
+      "raw": "say(\"When you tap your card, the shop's terminal sends the payment to the shop's bank.\")",
+      "source": "answer",
+      "index": 0
+    },
+    {
+      "ms": 3393,
+      "type": "statement",
+      "raw": "canvas(id: \"pay\", title: \"A card payment\", w: 520, accent: \"green\", keep: true)",
+      "source": "answer",
+      "index": 1
+    },
+    {
+      "ms": 4143,
+      "type": "statement",
+      "raw": "diagram(on: \"pay\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T[Terminal] -->|amount, card| A[Shop's bank]\n\"\"\")",
+      "source": "answer",
+      "index": 2
+    },
+    {
+      "ms": 5322,
+      "type": "statement",
+      "raw": "html(on: \"pay\", id: \"log\", text: \"\"\"\n<steps id=\"hops\"><step title=\"Terminal to the shop's bank\" when=\"0.1 s\">The amount and a token for your card</step></steps>\n\"\"\")",
+      "source": "answer",
+      "index": 3
+    },
+    {
+      "ms": 5822,
+      "type": "statement",
+      "raw": "say(\"That bank passes it to the card network, which finds your bank.\")",
+      "source": "answer",
+      "index": 4
+    },
+    {
+      "ms": 6386,
+      "type": "statement",
+      "raw": "add(to: \"pay.flow\", text: \"\"\"\n  A --> N[Card network]\n  N --> I[Your bank]\n\"\"\")",
+      "source": "answer",
+      "index": 5
+    },
+    {
+      "ms": 7336,
+      "type": "statement",
+      "raw": "add(to: \"pay.log:#hops\", text: \"\"\"\n<step title=\"Network to your bank\" when=\"0.6 s\">Routed by the first digits of the card</step>\n\"\"\")",
+      "source": "answer",
+      "index": 6
+    },
+    {
+      "ms": 7886,
+      "type": "statement",
+      "raw": "say(\"Your bank checks the balance and its fraud rules, then says yes or no.\")",
+      "source": "answer",
+      "index": 7
+    },
+    {
+      "ms": 8393,
+      "type": "statement",
+      "raw": "add(to: \"pay.flow\", text: \"\"\"\n  I -.->|approved| T\n  class I focus\n\"\"\")",
+      "source": "answer",
+      "index": 8
+    },
+    {
+      "ms": 9286,
+      "type": "statement",
+      "raw": "add(to: \"pay.log:#hops\", text: \"\"\"\n<step title=\"Your bank decides\" when=\"1.4 s\">Balance, limits and a fraud score</step>\n\"\"\")",
+      "source": "answer",
+      "index": 9
+    },
+    {
+      "ms": 10322,
+      "type": "statement",
+      "raw": "html(on: \"pay\", id: \"sum\", text: \"\"\"\n<div class=\"row\"><stat label=\"Round trip\" value=\"2 s\"></stat><stat label=\"Hops\" value=\"4\"></stat></div>\n\"\"\")",
+      "source": "answer",
+      "index": 10
+    },
+    {
+      "ms": 10772,
+      "type": "statement",
+      "raw": "say(\"The money itself moves a day or two later, in one batch.\")",
+      "source": "answer",
+      "index": 11
+    },
+    {
+      "ms": 11779,
+      "type": "statement",
+      "raw": "add(to: \"pay.log:#hops\", text: \"\"\"\n<step title=\"Settlement\" when=\"1 to 2 days\">The banks settle the whole day's payments together</step>\n\"\"\")",
+      "source": "answer",
+      "index": 12
+    },
+    {
+      "ms": 12550,
+      "type": "statement",
+      "raw": "html(on: \"pay\", id: \"note\", text: \"\"\"\n<note>The approval is a promise. The transfer comes later.</note>\n\"\"\")",
+      "source": "answer",
+      "index": 13
+    }
+  ],
+  "error": null
+}

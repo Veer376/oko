@@ -1,0 +1,367 @@
+{
+  "answerText" : "Slide-based video lecture.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2017,
+      "text" : "Slide",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2017,
+      "text" : "Slide",
+      "type" : "text"
+    },
+    {
+      "ms" : 2017,
+      "text" : "-based",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2017,
+      "text" : "-based",
+      "type" : "text"
+    },
+    {
+      "ms" : 2169,
+      "text" : " video",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2170,
+      "text" : " video",
+      "type" : "text"
+    },
+    {
+      "ms" : 2170,
+      "text" : "Slide-based",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2199,
+      "text" : " lecture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2199,
+      "text" : " lecture",
+      "type" : "text"
+    },
+    {
+      "ms" : 2199,
+      "text" : " video",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2199,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2199,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2200,
+      "text" : " lecture.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2202,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2203,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2203,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2206,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2206,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2209,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2289,
+      "text" : "It",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2290,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2397,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2397,
+      "text" : " technical",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2401,
+      "text" : " expl",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2405,
+      "text" : "ainer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2405,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2408,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2474,
+      "text" : " presenter",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2565,
+      "text" : " beside",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2583,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2583,
+      "text" : " slides",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2695,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2802,
+      "text" : " here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2804,
+      "text" : " using",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2806,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2809,
+      "text" : " diagram",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2819,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2819,
+      "text" : " show",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2819,
+      "text" : " how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2819,
+      "text" : " AI",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2841,
+      "text" : " predicts",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2923,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2924,
+      "text" : " next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2924,
+      "text" : " token",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2924,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2927,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2928,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2928,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2970,
+      "text" : "point",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2973,
+      "text" : "_cursor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2973,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2974,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2979,
+      "text" : "420",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2980,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3000,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3088,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3088,
+      "text" : "246",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3090,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3090,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3092,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3092,
+      "text" : "Next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3125,
+      "text" : "-token",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3141,
+      "text" : " prediction",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3141,
+      "text" : " slide",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3218,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3220,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 3331,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 2017,
+  "format" : "page",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11420,
+      "outputTokens" : 62,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-page",
+  "task" : "10",
+  "totalMS" : 3352,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11420,
+    "outputTokens" : 62,
+    "reasoningTokens" : 0
+  }
+}

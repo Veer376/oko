@@ -1,0 +1,272 @@
+{
+  "answerText" : "About $2.30 million.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2039,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2041,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2854,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4110,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4182,
+      "text" : "About $2.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4182,
+      "text" : "About $2.",
+      "type" : "text"
+    },
+    {
+      "ms" : 4183,
+      "text" : "About",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4270,
+      "text" : "30 million.\n\n```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4270,
+      "text" : "30 million.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4270,
+      "text" : " $2.30 million.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4342,
+      "text" : "oko\n<say>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4528,
+      "text" : "That’s with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4636,
+      "text" : " ten thousand dollars",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4719,
+      "text" : " invested at the end of each month and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4848,
+      "text" : " a twelve percent annual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4912,
+      "text" : " rate compounded monthly.</say>\n<canvas id=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5016,
+      "text" : "investment\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5053,
+      "text" : "Investment projection\" keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5163,
+      "text" : ">\n<stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5235,
+      "text" : " label=\"Projected balance after",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5308,
+      "text" : " 10 years\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5408,
+      "text" : " value=\"$2,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5494,
+      "text" : "300,387\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5682,
+      "text" : "stat>\n<div class=\"row",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6242,
+      "text" : "\">\n<stat label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6337,
+      "text" : "=\"You contribute\" value=\"$1,200,000\"></stat>\n<stat label=\"Projected growth\" value=\"$1,100,387\"></stat>\n</div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6395,
+      "text" : ">\n<say>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6483,
+      "text" : "Tell me a new",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6565,
+      "text" : " monthly amount,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6619,
+      "text" : " annual rate, or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6745,
+      "text" : " number of years,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6770,
+      "text" : " and I’ll",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6844,
+      "text" : " update the projection.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6915,
+      "text" : "say>\n<div class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6985,
+      "text" : "=\"small muted\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7104,
+      "text" : "Starts at $",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7164,
+      "text" : "0 · Assumes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7258,
+      "text" : " a steady return ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7313,
+      "text" : " Excludes taxes and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7373,
+      "text" : " fees</div>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7451,
+      "text" : "<button class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7519,
+      "text" : "focus\" ask=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7591,
+      "text" : "What numbers can I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7665,
+      "text" : " change in this projection",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7779,
+      "text" : "?\">Change",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7881,
+      "text" : " the numbers</button>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7933,
+      "text" : "</canvas>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8099,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 4182,
+  "format" : "page",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11543,
+      "outputTokens" : 240,
+      "reasoningTokens" : 44
+    }
+  ],
+  "run" : "2026-12-02-format-page",
+  "task" : "17",
+  "totalMS" : 8192,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11543,
+    "outputTokens" : 240,
+    "reasoningTokens" : 44
+  }
+}

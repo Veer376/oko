@@ -1,0 +1,1347 @@
+{
+  "answerText" : "Badminton roles, on court.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat /Users/aryaveer/Projects/mac-voice-companion/Resources/Skills/canvas/SKILL.md\",\"description\":\"Read visual layout guidance\"}",
+      "ms" : 2589,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 25890,
+      "ms" : 2589,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 2590,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 4641,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4642,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5318,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8722,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8736,
+      "text" : "Badminton roles",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8736,
+      "text" : "Badminton roles",
+      "type" : "text"
+    },
+    {
+      "ms" : 8736,
+      "text" : "Badminton",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8805,
+      "text" : ", on court.\n\n```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8805,
+      "text" : ", on court.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 8806,
+      "text" : " roles, on court.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8884,
+      "text" : "oko\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8954,
+      "text" : "In doubles, roles",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9064,
+      "text" : " change during the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9095,
+      "text" : " rally; in singles",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9166,
+      "text" : ", you cover",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9238,
+      "text" : " the whole court yourself",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9311,
+      "text" : ".\")\ncanvas(id:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 9311,
+      "raw" : "say(\"In doubles, roles change during the rally; in singles, you cover the whole court yourself.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9441,
+      "text" : " \"badminton",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9460,
+      "text" : "\", title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9554,
+      "text" : "Badminton:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9611,
+      "text" : " where to stand",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9746,
+      "text" : " and what to hit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9841,
+      "text" : "\", w: 560,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9963,
+      "text" : " keep: true, accent: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10040,
+      "text" : "teal\")\nhtml(on:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 10040,
+      "raw" : "canvas(id: \"badminton\", title: \"Badminton: where to stand and what to hit\", w: 560, keep: true, accent: \"teal\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 10126,
+      "text" : " \"badminton\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10222,
+      "text" : " id: \"court",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10362,
+      "text" : "\", text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10362,
+      "raw" : "html(on: \"badminton\", id: \"court\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10379,
+      "text" : "<svg id=\"cour",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10461,
+      "text" : "ts\" viewBox",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10538,
+      "text" : "=\"0 0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10625,
+      "text" : " 528 168",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10709,
+      "text" : "\" aria-label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10803,
+      "text" : "Three views of your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10847,
+      "text" : " half of a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10919,
+      "text" : " badminton court\">\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10919,
+      "raw" : "html(on: \"badminton\", id: \"court\", text: \"\"\"\n<svg id=\"courts\" viewBox=\"0 0 528 168\" aria-label=\"Three views of your half of a badminton court\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11003,
+      "text" : "path d=\"M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11069,
+      "text" : "12 38",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11144,
+      "text" : "H166V156",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11283,
+      "text" : "H12ZM187",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11284,
+      "text" : " 38H",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11385,
+      "text" : "341V156H",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11429,
+      "text" : "187ZM362",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11505,
+      "text" : " 38H516",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11579,
+      "text" : "V156H362",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11701,
+      "text" : "Z\" fill=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11794,
+      "text" : "var(--fill)\" stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12047,
+      "text" : "=\"var(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12136,
+      "text" : "line)\"/>\n<path d=\"M12 38H166M",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12136,
+      "raw" : "html(on: \"badminton\", id: \"court\", text: \"\"\"\n<svg id=\"courts\" viewBox=\"0 0 528 168\" aria-label=\"Three views of your half of a badminton court\">\n<path d=\"M12 38H166V156H12ZM187 38H341V156H187ZM362 38H516V156H362Z\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12178,
+      "text" : "187 38",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12412,
+      "text" : "H341M362",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12528,
+      "text" : " 38H516\" stroke=\"var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12590,
+      "text" : "(--text)\" stroke-width=\"3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12660,
+      "text" : "\"/>\n<text x=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12660,
+      "raw" : "html(on: \"badminton\", id: \"court\", text: \"\"\"\n<svg id=\"courts\" viewBox=\"0 0 528 168\" aria-label=\"Three views of your half of a badminton court\">\n<path d=\"M12 38H166V156H12ZM187 38H341V156H187ZM362 38H516V156H362Z\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n<path d=\"M12 38H166M187 38H341M362 38H516\" stroke=\"var(--text)\" stroke-width=\"3\"/>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12728,
+      "text" : "12\" y=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12815,
+      "text" : "29\">Net</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12870,
+      "text" : "text><text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13022,
+      "text" : " x=\"187\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13024,
+      "text" : " y=\"29\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13737,
+      "text" : "Net</text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14369,
+      "text" : "><text x=\"362\" y=\"29\">Net</text>\n</svg>\n\"\"\")\nsay(\"On attack, the back player hits smashes or drops,",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 14370,
+      "raw" : "html(on: \"badminton\", id: \"court\", text: \"\"\"\n<svg id=\"courts\" viewBox=\"0 0 528 168\" aria-label=\"Three views of your half of a badminton court\">\n<path d=\"M12 38H166V156H12ZM187 38H341V156H187ZM362 38H516V156H362Z\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n<path d=\"M12 38H166M187 38H341M362 38H516\" stroke=\"var(--text)\" stroke-width=\"3\"/>\n<text x=\"12\" y=\"29\">Net</text><text x=\"187\" y=\"29\">Net</text><text x=\"362\" y=\"29\">Net</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 14370,
+      "raw" : "html(on: \"badminton\", id: \"court\", text: \"\"\"\n<svg id=\"courts\" viewBox=\"0 0 528 168\" aria-label=\"Three views of your half of a badminton court\">\n<path d=\"M12 38H166V156H12ZM187 38H341V156H187ZM362 38H516V156H362Z\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n<path d=\"M12 38H166M187 38H341M362 38H516\" stroke=\"var(--text)\" stroke-width=\"3\"/>\n<text x=\"12\" y=\"29\">Net</text><text x=\"187\" y=\"29\">Net</text><text x=\"362\" y=\"29\">Net</text>\n</svg>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 14370,
+      "raw" : "html(on: \"badminton\", id: \"court\", text: \"\"\"\n<svg id=\"courts\" viewBox=\"0 0 528 168\" aria-label=\"Three views of your half of a badminton court\">\n<path d=\"M12 38H166V156H12ZM187 38H341V156H187ZM362 38H516V156H362Z\" fill=\"var(--fill)\" stroke=\"var(--line)\"/>\n<path d=\"M12 38H166M187 38H341M362 38H516\" stroke=\"var(--text)\" stroke-width=\"3\"/>\n<text x=\"12\" y=\"29\">Net</text><text x=\"187\" y=\"29\">Net</text><text x=\"362\" y=\"29\">Net</text>\n</svg>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 14578,
+      "text" : " and the front player keeps their racket up to cut off short replies.\")\nadd(to: \"badminton.court:#courts\", text: \"\"\"\n<text x",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 14578,
+      "raw" : "say(\"On attack, the back player hits smashes or drops, and the front player keeps their racket up to cut off short replies.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 14578,
+      "raw" : "add(to: \"badminton.court:#courts\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 14743,
+      "text" : "=\"89\" y=\"16\" text-anchor=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15071,
+      "text" : "middle\">Doubles attack</text>\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 15071,
+      "raw" : "add(to: \"badminton.court:#courts\", text: \"\"\"\n<text x=\"89\" y=\"16\" text-anchor=\"middle\">Doubles attack</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15133,
+      "text" : "circle cx=\"89\" cy=\"65\" r=\"7\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15265,
+      "text" : " fill=\"var(--teal-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15522,
+      "text" : "4)\"/><text x=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15788,
+      "text" : "101\" y=\"69\">Front</text>\n<circle cx=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 15788,
+      "raw" : "add(to: \"badminton.court:#courts\", text: \"\"\"\n<text x=\"89\" y=\"16\" text-anchor=\"middle\">Doubles attack</text>\n<circle cx=\"89\" cy=\"65\" r=\"7\" fill=\"var(--teal-4)\"/><text x=\"101\" y=\"69\">Front</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 15788,
+      "text" : "70\" cy=\"126\" r=\"7",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15846,
+      "text" : "\" fill=\"var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15924,
+      "text" : "(--blue-4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16021,
+      "text" : ")\"/><text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16198,
+      "text" : " x=\"82\" y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16199,
+      "text" : "=\"130\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16240,
+      "text" : "Back</text>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16240,
+      "raw" : "add(to: \"badminton.court:#courts\", text: \"\"\"\n<text x=\"89\" y=\"16\" text-anchor=\"middle\">Doubles attack</text>\n<circle cx=\"89\" cy=\"65\" r=\"7\" fill=\"var(--teal-4)\"/><text x=\"101\" y=\"69\">Front</text>\n<circle cx=\"70\" cy=\"126\" r=\"7\" fill=\"var(--blue-4)\"/><text x=\"82\" y=\"130\">Back</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 16349,
+      "text" : "\"\"\")\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 16350,
+      "raw" : "add(to: \"badminton.court:#courts\", text: \"\"\"\n<text x=\"89\" y=\"16\" text-anchor=\"middle\">Doubles attack</text>\n<circle cx=\"89\" cy=\"65\" r=\"7\" fill=\"var(--teal-4)\"/><text x=\"101\" y=\"69\">Front</text>\n<circle cx=\"70\" cy=\"126\" r=\"7\" fill=\"var(--blue-4)\"/><text x=\"82\" y=\"130\">Back</text>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 16393,
+      "text" : "If your team lifts",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16461,
+      "text" : " the shuttle high",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16555,
+      "text" : ", move side by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16710,
+      "text" : " side so each of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17121,
+      "text" : " you can cover half the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17490,
+      "text" : " width and block a smash.\")\nadd(to: \"badminton.court:#courts\", text",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 17490,
+      "raw" : "say(\"If your team lifts the shuttle high, move side by side so each of you can cover half the width and block a smash.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 17490,
+      "text" : ": \"\"\"\n<text x=\"264\" y=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 17491,
+      "raw" : "add(to: \"badminton.court:#courts\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17632,
+      "text" : "16\" text-anchor=\"middle\">D",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17694,
+      "text" : "oubles defense</text>\n<circle cx=\"222",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 17694,
+      "raw" : "add(to: \"badminton.court:#courts\", text: \"\"\"\n<text x=\"264\" y=\"16\" text-anchor=\"middle\">Doubles defense</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 17823,
+      "text" : "\" cy=\"96",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17896,
+      "text" : "\" r=\"7\" fill=\"var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18006,
+      "text" : "(--teal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18042,
+      "text" : "-4)\"/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18121,
+      "text" : "><text x=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18190,
+      "text" : "222\" y=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18267,
+      "text" : "118\" text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18410,
+      "text" : "-anchor=\"middle\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18574,
+      "text" : "Left</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18626,
+      "text" : "text>\n<circle cx=\"306\" cy=\"96\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 18627,
+      "raw" : "add(to: \"badminton.court:#courts\", text: \"\"\"\n<text x=\"264\" y=\"16\" text-anchor=\"middle\">Doubles defense</text>\n<circle cx=\"222\" cy=\"96\" r=\"7\" fill=\"var(--teal-4)\"/><text x=\"222\" y=\"118\" text-anchor=\"middle\">Left</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18860,
+      "text" : " r=\"7\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19066,
+      "text" : " fill=\"var(--blue-4)\"/><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19119,
+      "text" : "text x=\"306\" y=\"118\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19230,
+      "text" : " text-anchor=\"middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19267,
+      "text" : "\">Right</text>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 19268,
+      "raw" : "add(to: \"badminton.court:#courts\", text: \"\"\"\n<text x=\"264\" y=\"16\" text-anchor=\"middle\">Doubles defense</text>\n<circle cx=\"222\" cy=\"96\" r=\"7\" fill=\"var(--teal-4)\"/><text x=\"222\" y=\"118\" text-anchor=\"middle\">Left</text>\n<circle cx=\"306\" cy=\"96\" r=\"7\" fill=\"var(--blue-4)\"/><text x=\"306\" y=\"118\" text-anchor=\"middle\">Right</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19340,
+      "text" : "\"\"\")\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 19340,
+      "raw" : "add(to: \"badminton.court:#courts\", text: \"\"\"\n<text x=\"264\" y=\"16\" text-anchor=\"middle\">Doubles defense</text>\n<circle cx=\"222\" cy=\"96\" r=\"7\" fill=\"var(--teal-4)\"/><text x=\"222\" y=\"118\" text-anchor=\"middle\">Left</text>\n<circle cx=\"306\" cy=\"96\" r=\"7\" fill=\"var(--blue-4)\"/><text x=\"306\" y=\"118\" text-anchor=\"middle\">Right</text>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 19412,
+      "text" : "In singles, recover",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19484,
+      "text" : " toward the middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19553,
+      "text" : " after each shot,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19633,
+      "text" : " then move again",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19706,
+      "text" : " as your opponent hits",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19776,
+      "text" : ".\")\nadd(to:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 19776,
+      "raw" : "say(\"In singles, recover toward the middle after each shot, then move again as your opponent hits.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 19923,
+      "text" : " \"bad",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20090,
+      "text" : "minton.court:#courts\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20092,
+      "text" : " \"\"\"\n<text",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 20092,
+      "raw" : "add(to: \"badminton.court:#courts\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 20190,
+      "text" : " x=\"439\" y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20365,
+      "text" : "=\"16\" text-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20365,
+      "text" : "=\"middle\">Singles",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20399,
+      "text" : "</text>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 20399,
+      "raw" : "add(to: \"badminton.court:#courts\", text: \"\"\"\n<text x=\"439\" y=\"16\" text-anchor=\"middle\">Singles</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 20477,
+      "text" : "<circle cx=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20601,
+      "text" : "439\" cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20624,
+      "text" : "=\"96\" r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20696,
+      "text" : "=\"7\" fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20806,
+      "text" : "=\"var(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20852,
+      "text" : "teal-4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20922,
+      "text" : ")\"/><text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21003,
+      "text" : " x=\"439\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21215,
+      "text" : " y=\"118\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21265,
+      "text" : " text-anchor=\"middle\">Recovery base</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21316,
+      "text" : "text>\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 21317,
+      "raw" : "add(to: \"badminton.court:#courts\", text: \"\"\"\n<text x=\"439\" y=\"16\" text-anchor=\"middle\">Singles</text>\n<circle cx=\"439\" cy=\"96\" r=\"7\" fill=\"var(--teal-4)\"/><text x=\"439\" y=\"118\" text-anchor=\"middle\">Recovery base</text>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 21317,
+      "raw" : "add(to: \"badminton.court:#courts\", text: \"\"\"\n<text x=\"439\" y=\"16\" text-anchor=\"middle\">Singles</text>\n<circle cx=\"439\" cy=\"96\" r=\"7\" fill=\"var(--teal-4)\"/><text x=\"439\" y=\"118\" text-anchor=\"middle\">Recovery base</text>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 21384,
+      "text" : "say(\"Try",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21504,
+      "text" : " one doubles rally:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21560,
+      "text" : " serve low, have",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21639,
+      "text" : " the receiver return it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21692,
+      "text" : " softly, then",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21760,
+      "text" : " practice moving side by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21843,
+      "text" : " side when either team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21933,
+      "text" : " lifts.\")\nhtml",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 21933,
+      "raw" : "say(\"Try one doubles rally: serve low, have the receiver return it softly, then practice moving side by side when either team lifts.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 22138,
+      "text" : "(on: \"bad",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22138,
+      "text" : "minton\", id: \"practice",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22194,
+      "text" : "\", text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 22194,
+      "raw" : "html(on: \"badminton\", id: \"practice\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 22285,
+      "text" : "<steps>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 22285,
+      "raw" : "html(on: \"badminton\", id: \"practice\", text: \"\"\"\n<steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 22359,
+      "text" : "<step title=\"Server\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22547,
+      "text" : "Serve diagonally.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22549,
+      "text" : " Your side’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22588,
+      "text" : " score: right at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22665,
+      "text" : " zero or even,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22783,
+      "text" : " left at odd.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22879,
+      "text" : "step>\n<step title=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 22879,
+      "raw" : "html(on: \"badminton\", id: \"practice\", text: \"\"\"\n<steps>\n<step title=\"Server\">Serve diagonally. Your side’s score: right at zero or even, left at odd.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 22952,
+      "text" : "Receiver\">Only the diagonal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23160,
+      "text" : " receiver returns serve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23160,
+      "text" : ". Try a soft",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23303,
+      "text" : " push into open space",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23378,
+      "text" : ".</step>\n<step title=\"Partners\">Be",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 23378,
+      "raw" : "html(on: \"badminton\", id: \"practice\", text: \"\"\"\n<steps>\n<step title=\"Server\">Serve diagonally. Your side’s score: right at zero or even, left at odd.</step>\n<step title=\"Receiver\">Only the diagonal receiver returns serve. Try a soft push into open space.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 23454,
+      "text" : " ready for the next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23519,
+      "text" : " shot. Once",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23593,
+      "text" : " the serve is returned",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23666,
+      "text" : ", either partner",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23739,
+      "text" : " can hit.</step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23810,
+      "text" : ">\n<step title",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 23810,
+      "raw" : "html(on: \"badminton\", id: \"practice\", text: \"\"\"\n<steps>\n<step title=\"Server\">Serve diagonally. Your side’s score: right at zero or even, left at odd.</step>\n<step title=\"Receiver\">Only the diagonal receiver returns serve. Try a soft push into open space.</step>\n<step title=\"Partners\">Be ready for the next shot. Once the serve is returned, either partner can hit.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 23885,
+      "text" : "=\"Switch roles",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23981,
+      "text" : "\">Lift high →",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24130,
+      "text" : " defend side by side",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24144,
+      "text" : ". Get a short lift",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24217,
+      "text" : " back → move front",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24293,
+      "text" : " and back to attack",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24365,
+      "text" : ". Swap starting",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24493,
+      "text" : " jobs and repeat.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24611,
+      "text" : "step>\n</steps",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 24611,
+      "raw" : "html(on: \"badminton\", id: \"practice\", text: \"\"\"\n<steps>\n<step title=\"Server\">Serve diagonally. Your side’s score: right at zero or even, left at odd.</step>\n<step title=\"Receiver\">Only the diagonal receiver returns serve. Try a soft push into open space.</step>\n<step title=\"Partners\">Be ready for the next shot. Once the serve is returned, either partner can hit.</step>\n<step title=\"Switch roles\">Lift high → defend side by side. Get a short lift back → move front and back to attack. Swap starting jobs and repeat.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 24725,
+      "text" : ">\n<button reveal=\"#shots\">What’s",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 24725,
+      "raw" : "html(on: \"badminton\", id: \"practice\", text: \"\"\"\n<steps>\n<step title=\"Server\">Serve diagonally. Your side’s score: right at zero or even, left at odd.</step>\n<step title=\"Receiver\">Only the diagonal receiver returns serve. Try a soft push into open space.</step>\n<step title=\"Partners\">Be ready for the next shot. Once the serve is returned, either partner can hit.</step>\n<step title=\"Switch roles\">Lift high → defend side by side. Get a short lift back → move front and back to attack. Swap starting jobs and repeat.</step>\n</steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 24889,
+      "text" : " a lift, drop,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25008,
+      "text" : " or smash?</button>\n<p id=\"shots",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 25008,
+      "raw" : "html(on: \"badminton\", id: \"practice\", text: \"\"\"\n<steps>\n<step title=\"Server\">Serve diagonally. Your side’s score: right at zero or even, left at odd.</step>\n<step title=\"Receiver\">Only the diagonal receiver returns serve. Try a soft push into open space.</step>\n<step title=\"Partners\">Be ready for the next shot. Once the serve is returned, either partner can hit.</step>\n<step title=\"Switch roles\">Lift high → defend side by side. Get a short lift back → move front and back to attack. Swap starting jobs and repeat.</step>\n</steps>\n<button reveal=\"#shots\">What’s a lift, drop, or smash?</button>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 25194,
+      "text" : "\" class=\"small\" hidden",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25281,
+      "text" : "><b>Lift:</b> from low",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25516,
+      "text" : " near the net, send",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25619,
+      "text" : " it high and deep. <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25653,
+      "text" : "b>Drop:</b> from overhead,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25731,
+      "text" : " land it near",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25933,
+      "text" : " the net.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 25993,
+      "text" : " <b>Smash:</b> hit it hard",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26086,
+      "text" : " and steeply",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26174,
+      "text" : " down.</p>\n<p",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 26175,
+      "raw" : "html(on: \"badminton\", id: \"practice\", text: \"\"\"\n<steps>\n<step title=\"Server\">Serve diagonally. Your side’s score: right at zero or even, left at odd.</step>\n<step title=\"Receiver\">Only the diagonal receiver returns serve. Try a soft push into open space.</step>\n<step title=\"Partners\">Be ready for the next shot. Once the serve is returned, either partner can hit.</step>\n<step title=\"Switch roles\">Lift high → defend side by side. Get a short lift back → move front and back to attack. Swap starting jobs and repeat.</step>\n</steps>\n<button reveal=\"#shots\">What’s a lift, drop, or smash?</button>\n<p id=\"shots\" class=\"small\" hidden><b>Lift:</b> from low near the net, send it high and deep. <b>Drop:</b> from overhead, land it near the net. <b>Smash:</b> hit it hard and steeply down.</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 26336,
+      "text" : " class=\"small muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26337,
+      "text" : "\"><a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26483,
+      "text" : "https://system.b",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26489,
+      "text" : "wfbadminton",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26576,
+      "text" : ".com/documents",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26648,
+      "text" : "/folder_1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26795,
+      "text" : "_81/Stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26795,
+      "text" : "utes/CH",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26836,
+      "text" : "APTER-4---",
+      "type" : "raw"
+    },
+    {
+      "ms" : 26950,
+      "text" : "RULES-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 27003,
+      "text" : "OF-THE-G",
+      "type" : "raw"
+    },
+    {
+      "ms" : 27155,
+      "text" : "AME/SECTION%204",
+      "type" : "raw"
+    },
+    {
+      "ms" : 27196,
+      "text" : ".1-%",
+      "type" : "raw"
+    },
+    {
+      "ms" : 27283,
+      "text" : "20Laws%20of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 27667,
+      "text" : "%20Bad",
+      "type" : "raw"
+    },
+    {
+      "ms" : 27750,
+      "text" : "minton.pdf\">BWF rules</a> · <a href=\"https://www.bad",
+      "type" : "raw"
+    },
+    {
+      "ms" : 27856,
+      "text" : "minton.org.au/wp-content/uploads",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29611,
+      "text" : "/2022/11",
+      "type" : "raw"
+    },
+    {
+      "ms" : 29902,
+      "text" : "/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf\">BWF coaching manual</a></p>\n\"\"\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 29902,
+      "raw" : "html(on: \"badminton\", id: \"practice\", text: \"\"\"\n<steps>\n<step title=\"Server\">Serve diagonally. Your side’s score: right at zero or even, left at odd.</step>\n<step title=\"Receiver\">Only the diagonal receiver returns serve. Try a soft push into open space.</step>\n<step title=\"Partners\">Be ready for the next shot. Once the serve is returned, either partner can hit.</step>\n<step title=\"Switch roles\">Lift high → defend side by side. Get a short lift back → move front and back to attack. Swap starting jobs and repeat.</step>\n</steps>\n<button reveal=\"#shots\">What’s a lift, drop, or smash?</button>\n<p id=\"shots\" class=\"small\" hidden><b>Lift:</b> from low near the net, send it high and deep. <b>Drop:</b> from overhead, land it near the net. <b>Smash:</b> hit it hard and steeply down.</p>\n<p class=\"small muted\"><a href=\"https://system.bwfbadminton.com/documents/folder_1_81/Statutes/CHAPTER-4---RULES-OF-THE-GAME/SECTION%204.1-%20Laws%20of%20Badminton.pdf\">BWF rules</a> · <a href=\"https://www.badminton.org.au/wp-content/uploads/2022/11/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf\">BWF coaching manual</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 29902,
+      "raw" : "html(on: \"badminton\", id: \"practice\", text: \"\"\"\n<steps>\n<step title=\"Server\">Serve diagonally. Your side’s score: right at zero or even, left at odd.</step>\n<step title=\"Receiver\">Only the diagonal receiver returns serve. Try a soft push into open space.</step>\n<step title=\"Partners\">Be ready for the next shot. Once the serve is returned, either partner can hit.</step>\n<step title=\"Switch roles\">Lift high → defend side by side. Get a short lift back → move front and back to attack. Swap starting jobs and repeat.</step>\n</steps>\n<button reveal=\"#shots\">What’s a lift, drop, or smash?</button>\n<p id=\"shots\" class=\"small\" hidden><b>Lift:</b> from low near the net, send it high and deep. <b>Drop:</b> from overhead, land it near the net. <b>Smash:</b> hit it hard and steeply down.</p>\n<p class=\"small muted\"><a href=\"https://system.bwfbadminton.com/documents/folder_1_81/Statutes/CHAPTER-4---RULES-OF-THE-GAME/SECTION%204.1-%20Laws%20of%20Badminton.pdf\">BWF rules</a> · <a href=\"https://www.badminton.org.au/wp-content/uploads/2022/11/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf\">BWF coaching manual</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 30749,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 9311,
+  "firstTextMS" : 8736,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9856,
+      "inputTokens" : 11719,
+      "outputTokens" : 48,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9856,
+      "inputTokens" : 24019,
+      "outputTokens" : 1035,
+      "reasoningTokens" : 39
+    }
+  ],
+  "run" : "2026-12-03-pressable-contract",
+  "task" : "22",
+  "totalMS" : 30902,
+  "usage" : {
+    "cachedInputTokens" : 19712,
+    "inputTokens" : 35738,
+    "outputTokens" : 1083,
+    "reasoningTokens" : 39
+  }
+}

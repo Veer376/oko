@@ -1,0 +1,146 @@
+{
+  "answerText" : "Phone B is cheaper.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1671,
+      "text" : "Phone",
+      "type" : "text"
+    },
+    {
+      "ms" : 1701,
+      "text" : " B",
+      "type" : "text"
+    },
+    {
+      "ms" : 1702,
+      "text" : "Phone",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1738,
+      "text" : " is",
+      "type" : "text"
+    },
+    {
+      "ms" : 1738,
+      "text" : " B",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1738,
+      "text" : " cheaper",
+      "type" : "text"
+    },
+    {
+      "ms" : 1738,
+      "text" : " is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1758,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1759,
+      "text" : " cheaper.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2109,
+      "raw" : "say(\"It saves ten thousand rupees and has a larger battery.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2479,
+      "raw" : "canvas(id: \"phones\", title: \"Phone A vs. Phone B\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2783,
+      "raw" : "html(on: \"phones\", id: \"specs\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4887,
+      "raw" : "html(on: \"phones\", id: \"specs\", text: \"\"\"\n<table><thead><tr><th>Spec</th><th>Phone A</th><th>Phone B</th></tr></thead><tbody id=\"rows\"><tr><td>Price</td><td>₹79,900</td><td><b>₹69,900</b></td></tr><tr><td>Battery</td><td>4,700 mAh</td><td><b>5,000 mAh</b></td></tr></tbody></table>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5223,
+      "raw" : "html(on: \"phones\", id: \"specs\", text: \"\"\"\n<table><thead><tr><th>Spec</th><th>Phone A</th><th>Phone B</th></tr></thead><tbody id=\"rows\"><tr><td>Price</td><td>₹79,900</td><td><b>₹69,900</b></td></tr><tr><td>Battery</td><td>4,700 mAh</td><td><b>5,000 mAh</b></td></tr></tbody></table>\n<p class=\"small muted\">Battery capacity alone doesn’t tell you runtime.</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5272,
+      "raw" : "html(on: \"phones\", id: \"specs\", text: \"\"\"\n<table><thead><tr><th>Spec</th><th>Phone A</th><th>Phone B</th></tr></thead><tbody id=\"rows\"><tr><td>Price</td><td>₹79,900</td><td><b>₹69,900</b></td></tr><tr><td>Battery</td><td>4,700 mAh</td><td><b>5,000 mAh</b></td></tr></tbody></table>\n<p class=\"small muted\">Battery capacity alone doesn’t tell you runtime.</p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5698,
+      "raw" : "say(\"Phone A has two more megapixels, but that alone doesn’t tell you which takes better photos.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6670,
+      "raw" : "add(to: \"phones.specs:#rows\", text: \"<tr><td>Camera</td><td><b>50 MP</b></td><td>48 MP</td></tr>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6817,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2109,
+  "firstTextMS" : 1671,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9344,
+      "inputTokens" : 11284,
+      "outputTokens" : 249,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-canvas-v2-sol-medium",
+  "task" : "12",
+  "totalMS" : 6857,
+  "usage" : {
+    "cachedInputTokens" : 9344,
+    "inputTokens" : 11284,
+    "outputTokens" : 249,
+    "reasoningTokens" : 0
+  }
+}

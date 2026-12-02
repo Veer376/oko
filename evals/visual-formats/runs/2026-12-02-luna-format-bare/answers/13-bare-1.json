@@ -1,0 +1,180 @@
+{
+  "answerText" : "{\"insert_here\":\"How do I renew my passport?\"}",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2854,
+      "text" : "{\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2854,
+      "text" : "{\"",
+      "type" : "text"
+    },
+    {
+      "ms" : 2867,
+      "text" : "insert",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2868,
+      "text" : "insert",
+      "type" : "text"
+    },
+    {
+      "ms" : 2990,
+      "text" : "_here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2990,
+      "text" : "_here",
+      "type" : "text"
+    },
+    {
+      "ms" : 2990,
+      "text" : "\":\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2990,
+      "text" : "\":\"",
+      "type" : "text"
+    },
+    {
+      "ms" : 2991,
+      "text" : "How",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2991,
+      "text" : "How",
+      "type" : "text"
+    },
+    {
+      "ms" : 2991,
+      "text" : " do",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2991,
+      "text" : " do",
+      "type" : "text"
+    },
+    {
+      "ms" : 2995,
+      "text" : "{\"insert_here\":\"How",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2995,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2995,
+      "text" : " I",
+      "type" : "text"
+    },
+    {
+      "ms" : 2996,
+      "text" : " do",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2996,
+      "text" : " renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2996,
+      "text" : " renew",
+      "type" : "text"
+    },
+    {
+      "ms" : 2996,
+      "text" : " I",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2996,
+      "text" : " my",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2996,
+      "text" : " my",
+      "type" : "text"
+    },
+    {
+      "ms" : 2996,
+      "text" : " renew",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3088,
+      "text" : " passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3088,
+      "text" : " passport",
+      "type" : "text"
+    },
+    {
+      "ms" : 3088,
+      "text" : " my",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3089,
+      "text" : "?\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3089,
+      "text" : "?\"",
+      "type" : "text"
+    },
+    {
+      "ms" : 3089,
+      "text" : "}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3089,
+      "text" : "}",
+      "type" : "text"
+    },
+    {
+      "ms" : 3247,
+      "text" : " passport?\"}",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 2854,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11609,
+      "outputTokens" : 16,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "13",
+  "totalMS" : 3247,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11609,
+    "outputTokens" : 16,
+    "reasoningTokens" : 0
+  }
+}

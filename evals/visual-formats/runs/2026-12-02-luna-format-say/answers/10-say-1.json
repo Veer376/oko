@@ -1,0 +1,363 @@
+{
+  "answerText" : "They’re educational lecture videos.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1281,
+      "text" : "They",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1281,
+      "text" : "They",
+      "type" : "text"
+    },
+    {
+      "ms" : 1293,
+      "text" : "’re",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1293,
+      "text" : "’re",
+      "type" : "text"
+    },
+    {
+      "ms" : 1301,
+      "text" : " educational",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1301,
+      "text" : " educational",
+      "type" : "text"
+    },
+    {
+      "ms" : 1302,
+      "text" : "They’re",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1317,
+      "text" : " lecture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1317,
+      "text" : " lecture",
+      "type" : "text"
+    },
+    {
+      "ms" : 1318,
+      "text" : " educational",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1376,
+      "text" : " videos",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1376,
+      "text" : " videos",
+      "type" : "text"
+    },
+    {
+      "ms" : 1376,
+      "text" : " lecture",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1376,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1376,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1376,
+      "text" : " videos.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1390,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1430,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1430,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1446,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1456,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1456,
+      "text" : "It",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1470,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1488,
+      "text" : " an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1509,
+      "text" : " educational",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1530,
+      "text" : " lecture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1548,
+      "text" : " video",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1568,
+      "text" : " about",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1597,
+      "text" : " how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1610,
+      "text" : " large",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1651,
+      "text" : " language",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1651,
+      "text" : " models",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1702,
+      "text" : " work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1708,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1708,
+      "raw" : "say(\"It’s an educational lecture video about how large language models work.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 1725,
+      "text" : "ring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1729,
+      "text" : "(x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1755,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1758,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1763,
+      "text" : "283",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1776,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1795,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1816,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1841,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1869,
+      "text" : "571",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1881,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1893,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1913,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1937,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1949,
+      "text" : "420",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1970,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1973,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1989,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2010,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2029,
+      "text" : "44",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2046,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2067,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2086,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2106,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2129,
+      "text" : "Lecture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2145,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2164,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2164,
+      "raw" : "ring(x: 283, y: 571, w: 420, h: 44, label: \"Lecture title\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2182,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 2286,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1708,
+  "firstTextMS" : 1281,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11715,
+      "outputTokens" : 56,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "10",
+  "totalMS" : 2339,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 11715,
+    "outputTokens" : 56,
+    "reasoningTokens" : 0
+  }
+}

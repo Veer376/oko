@@ -1,0 +1,387 @@
+{
+  "answerText" : "About $2.32 million.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat /Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-page/skills/canvas/SKILL.md\",\"description\":\"Read canvas design guidance\"}",
+      "ms" : 2459,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 22725,
+      "ms" : 2459,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 2459,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "allowed" : false,
+      "arguments" : "{\"cmd\":\"python3 - <<'PY'\\npmt=10000;r=.12/12;n=120\\nfv=pmt*((1+r)**n-1)/r*(1+r)\\nprint(fv)\\nPY\",\"description\":\"Calculate monthly investment growth\"}",
+      "ms" : 5286,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "ms" : 5286,
+      "round" : 3,
+      "type" : "request"
+    },
+    {
+      "ms" : 7001,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7001,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8003,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8792,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8840,
+      "text" : "About $2.32",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8840,
+      "text" : "About $2.32",
+      "type" : "text"
+    },
+    {
+      "ms" : 8841,
+      "text" : "About",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8895,
+      "text" : " million.\n\n```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8895,
+      "text" : " million.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 8896,
+      "text" : " $2.32 million.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8962,
+      "text" : "oko\n<say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9032,
+      "text" : ">At ten thousand",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9094,
+      "text" : " dollars a month,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9227,
+      "text" : " with a twelve percent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9237,
+      "text" : " annual return compounded",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9302,
+      "text" : " monthly, you’d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9367,
+      "text" : " have about two point",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9440,
+      "text" : " three two million dollars",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9501,
+      "text" : " after ten years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9569,
+      "text" : ".</say>\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9639,
+      "text" : "canvas id=\"invest",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9751,
+      "text" : "\" title=\"Monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9789,
+      "text" : " investing\" accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9881,
+      "text" : "=\"green\" keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9923,
+      "text" : ">\n<stat label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9982,
+      "text" : "=\"After 10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10051,
+      "text" : " years\" value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10124,
+      "text" : "=\"$2.32M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10204,
+      "text" : "\"></stat>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10276,
+      "text" : "<say>You’d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10344,
+      "text" : " contribute one point two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10385,
+      "text" : " million; roughly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10456,
+      "text" : " one point one two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10531,
+      "text" : " million would be growth",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10621,
+      "text" : ".</say>\n<div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10666,
+      "text" : " class=\"cols\">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10721,
+      "text" : "  <stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10799,
+      "text" : " label=\"You put",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10837,
+      "text" : " in\" value=\"$",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10898,
+      "text" : "1.20M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10987,
+      "text" : "\"></stat>\n ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11063,
+      "text" : " <stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11111,
+      "text" : "Estimated growth\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11210,
+      "text" : " value=\"$1.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11325,
+      "text" : "12M\"></stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11335,
+      "text" : ">\n</div>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11410,
+      "text" : "<say>This assumes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11489,
+      "text" : " deposits at each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11550,
+      "text" : " month’s end,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11618,
+      "text" : " a steady twelve percent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11684,
+      "text" : " return, and no",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11758,
+      "text" : " taxes or fees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11849,
+      "text" : ". Tell me what",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11895,
+      "text" : " numbers you’d like",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11960,
+      "text" : " to change.</say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12029,
+      "text" : ">\n<note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12116,
+      "text" : " class=\"warning\">Returns",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12180,
+      "text" : " aren’t guaranteed;",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12251,
+      "text" : " actual results can vary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12372,
+      "text" : ".</note>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12396,
+      "text" : "</canvas>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12533,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 8840,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 11450,
+      "outputTokens" : 65,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 18922,
+      "outputTokens" : 68,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 11136,
+      "inputTokens" : 19146,
+      "outputTokens" : 265,
+      "reasoningTokens" : 59
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "17",
+  "totalMS" : 12631,
+  "usage" : {
+    "cachedInputTokens" : 31104,
+    "inputTokens" : 49518,
+    "outputTokens" : 398,
+    "reasoningTokens" : 59
+  }
+}

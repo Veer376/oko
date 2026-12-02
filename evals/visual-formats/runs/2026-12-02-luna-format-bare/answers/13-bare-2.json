@@ -1,0 +1,1186 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1760,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1776,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1964,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1964,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1964,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1964,
+      "text" : "It",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1964,
+      "text" : " depends",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1964,
+      "text" : " on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1964,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1965,
+      "text" : " country",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1965,
+      "text" : " issuing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1965,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1976,
+      "text" : " passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2003,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2084,
+      "text" : " If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2092,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2092,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2092,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2095,
+      "text" : " U",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2110,
+      "text" : ".S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2134,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2134,
+      "text" : " passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2246,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2247,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2247,
+      "text" : " renewal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2248,
+      "text" : " steps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2248,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2251,
+      "text" : " differ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2280,
+      "text" : " from",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2289,
+      "text" : " this",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2315,
+      "text" : " outline",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2415,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2416,
+      "text" : " so",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2416,
+      "text" : " check",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2416,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2473,
+      "text" : " official",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2473,
+      "text" : " passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2474,
+      "text" : " agency",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2474,
+      "text" : " instructions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2474,
+      "text" : " first",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2493,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2493,
+      "raw" : "say(\"It depends on the country issuing your passport. If it’s a U.S. passport, the renewal steps can differ from this outline, so check the official passport agency instructions first.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2504,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2530,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2615,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2683,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2683,
+      "text" : "renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2683,
+      "text" : "al",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2683,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2683,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2683,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2686,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2686,
+      "text" : "Passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2692,
+      "text" : " renewal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2717,
+      "text" : " outline",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2748,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2757,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2774,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2796,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2816,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2897,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2897,
+      "raw" : "canvas(id: \"renewal\", title: \"Passport renewal outline\", accent: \"blue\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2897,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2897,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2897,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2897,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2919,
+      "text" : "warning",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2926,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2950,
+      "text" : "Requirements",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2965,
+      "text" : " vary",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2987,
+      "text" : " by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3002,
+      "text" : " country",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3023,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3042,
+      "text" : " Confirm",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3086,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3086,
+      "text" : " process",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3132,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3133,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3133,
+      "text" : " passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3139,
+      "text" : " authority",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3159,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3176,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3198,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3226,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3331,
+      "text" : "steps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3554,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3554,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3554,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3554,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3554,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3554,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3554,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3554,
+      "text" : " Complete",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3555,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3555,
+      "text" : " form",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3555,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3555,
+      "text" : "Use",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3555,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3555,
+      "text" : " official",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3555,
+      "text" : " renewal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3555,
+      "text" : " form",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3556,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3575,
+      "text" : " online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3684,
+      "text" : " service",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3684,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3684,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3684,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3685,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3685,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3713,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3718,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3745,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3745,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3752,
+      "text" : " Pay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3848,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3849,
+      "text" : " fee",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3849,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3849,
+      "text" : "Check",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3871,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3902,
+      "text" : " current",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3902,
+      "text" : " fee",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3910,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4017,
+      "text" : " accepted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4017,
+      "text" : " payment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4018,
+      "text" : " methods",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4018,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4018,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4037,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4037,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4091,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4129,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4129,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4133,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4133,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4182,
+      "text" : " Book",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4185,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4185,
+      "text" : " if",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4360,
+      "text" : " required",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4360,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4361,
+      "text" : "Make",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4361,
+      "text" : " an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4361,
+      "text" : " appointment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4362,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4362,
+      "text" : " an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4363,
+      "text" : " authorized",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4363,
+      "text" : " passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4363,
+      "text" : " office",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4510,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4511,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4511,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4511,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4511,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4511,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4511,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4512,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4766,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4767,
+      "text" : " Bring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4767,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4767,
+      "text" : " documents",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4767,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4767,
+      "text" : "Take",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4767,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4768,
+      "text" : " old",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4768,
+      "text" : " passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4768,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4768,
+      "text" : " any",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4768,
+      "text" : " required",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4768,
+      "text" : " originals",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4768,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4772,
+      "text" : " such",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4793,
+      "text" : " as",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4795,
+      "text" : " proof",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4815,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4843,
+      "text" : " address",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4862,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4874,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4898,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4916,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4935,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4955,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4972,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4996,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4996,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5014,
+      "text" : " Wait",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5050,
+      "text" : " for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5050,
+      "text" : " delivery",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5068,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5288,
+      "text" : "Ask",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5288,
+      "text" : " how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5289,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5289,
+      "text" : " track",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5289,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5290,
+      "text" : " application",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5290,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5291,
+      "text" : " when",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5291,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5291,
+      "text" : " expect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5292,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5413,
+      "text" : " passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5413,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5414,
+      "text" : "step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5414,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5415,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5415,
+      "text" : "steps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5415,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5417,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5544,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5544,
+      "text" : "Before",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5544,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5544,
+      "text" : " go",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5569,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5569,
+      "text" : " verify",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5608,
+      "text" : " which",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5609,
+      "text" : " originals",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5609,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5609,
+      "text" : " photos",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5612,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5642,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5667,
+      "text" : " supporting",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5767,
+      "text" : " documents",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5767,
+      "text" : " your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5767,
+      "text" : " passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5768,
+      "text" : " office",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5768,
+      "text" : " requires",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5769,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5769,
+      "raw" : "<note class=\"warning\">Requirements vary by country. Confirm the process with your passport authority.</note>\n<steps>\n<step title=\"1. Complete the form\">Use the official renewal form or online service.</step>\n<step title=\"2. Pay the fee\">Check the current fee and accepted payment methods.</step>\n<step title=\"3. Book, if required\">Make an appointment with an authorized passport office.</step>\n<step title=\"4. Bring your documents\">Take your old passport and any required originals, such as proof of address.</step>\n<step title=\"5. Wait for delivery\">Ask how to track your application and when to expect your passport.</step>\n</steps>\nsay(\"Before you go, verify which originals, photos, and supporting documents your passport office requires.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5784,
+      "text" : "``",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5810,
+      "text" : "`\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 5811,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2493,
+  "firstTextMS" : null,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11603,
+      "outputTokens" : 229,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "13",
+  "totalMS" : 6026,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11603,
+    "outputTokens" : 229,
+    "reasoningTokens" : 0
+  }
+}

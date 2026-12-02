@@ -1,0 +1,203 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2277,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2277,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4728,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7190,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7204,
+      "text" : "₹75,000",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7274,
+      "text" : " total\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 7554,
+      "raw" : "say(\"Your listed monthly salary allocation totals seventy-five thousand rupees.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7978,
+      "raw" : "canvas(id: \"salary\", title: \"Monthly salary · ₹75,000\", accent: \"green\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8230,
+      "raw" : "html(on: \"salary\", id: \"breakdown\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8317,
+      "raw" : "html(on: \"salary\", id: \"breakdown\", text: \"\"\"\n<table>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8687,
+      "raw" : "html(on: \"salary\", id: \"breakdown\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>₹ / month</th><th>Share</th></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9203,
+      "raw" : "html(on: \"salary\", id: \"breakdown\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>₹ / month</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9706,
+      "raw" : "html(on: \"salary\", id: \"breakdown\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>₹ / month</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10182,
+      "raw" : "html(on: \"salary\", id: \"breakdown\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>₹ / month</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>\n<tr><td>Transport</td><td>₹4,500</td><td>6.0%</td></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10664,
+      "raw" : "html(on: \"salary\", id: \"breakdown\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>₹ / month</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>\n<tr><td>Transport</td><td>₹4,500</td><td>6.0%</td></tr>\n<tr><td>Subscriptions</td><td>₹2,200</td><td>2.9%</td></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11105,
+      "raw" : "html(on: \"salary\", id: \"breakdown\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>₹ / month</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>\n<tr><td>Transport</td><td>₹4,500</td><td>6.0%</td></tr>\n<tr><td>Subscriptions</td><td>₹2,200</td><td>2.9%</td></tr>\n<tr><td>Savings</td><td>₹20,000</td><td>26.7%</td></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11633,
+      "raw" : "html(on: \"salary\", id: \"breakdown\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>₹ / month</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>\n<tr><td>Transport</td><td>₹4,500</td><td>6.0%</td></tr>\n<tr><td>Subscriptions</td><td>₹2,200</td><td>2.9%</td></tr>\n<tr><td>Savings</td><td>₹20,000</td><td>26.7%</td></tr>\n<tr><td>Everything else</td><td>₹8,300</td><td>11.1%</td></tr>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11759,
+      "raw" : "html(on: \"salary\", id: \"breakdown\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>₹ / month</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>\n<tr><td>Transport</td><td>₹4,500</td><td>6.0%</td></tr>\n<tr><td>Subscriptions</td><td>₹2,200</td><td>2.9%</td></tr>\n<tr><td>Savings</td><td>₹20,000</td><td>26.7%</td></tr>\n<tr><td>Everything else</td><td>₹8,300</td><td>11.1%</td></tr>\n</table>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11797,
+      "raw" : "html(on: \"salary\", id: \"breakdown\", text: \"\"\"\n<table>\n<tr><th>Category</th><th>₹ / month</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>\n<tr><td>Transport</td><td>₹4,500</td><td>6.0%</td></tr>\n<tr><td>Subscriptions</td><td>₹2,200</td><td>2.9%</td></tr>\n<tr><td>Savings</td><td>₹20,000</td><td>26.7%</td></tr>\n<tr><td>Everything else</td><td>₹8,300</td><td>11.1%</td></tr>\n</table>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 12108,
+      "raw" : "say(\"Rent is the biggest expense at just over thirty-seven percent; savings are about twenty-seven percent.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12462,
+      "raw" : "html(on: \"salary\", id: \"takeaway\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12968,
+      "raw" : "html(on: \"salary\", id: \"takeaway\", text: \"\"\"\n<note>Expenses: ₹55,000 · Savings: ₹20,000<br>About ₹1 in every ₹4 goes to savings.</note>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12968,
+      "raw" : "html(on: \"salary\", id: \"takeaway\", text: \"\"\"\n<note>Expenses: ₹55,000 · Savings: ₹20,000<br>About ₹1 in every ₹4 goes to savings.</note>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : false,
+      "ms" : 13215,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 7554,
+  "firstTextMS" : null,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 12198,
+      "outputTokens" : 481,
+      "reasoningTokens" : 144
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "19",
+  "totalMS" : 13345,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 12198,
+    "outputTokens" : 481,
+    "reasoningTokens" : 144
+  }
+}

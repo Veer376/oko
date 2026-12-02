@@ -23,6 +23,11 @@ An answer's file name says its format (`08-mermaid-1.json`), and `prompts/<forma
 | | 10 `mermaid` | [prompts/mermaid.md](2026-11-24-baseline2-html-vs-mermaid/prompts/mermaid.md) |
 | `2026-11-24-baseline2-sol` | 10 `mermaid` | [prompts/mermaid.md](2026-11-24-baseline2-sol/prompts/mermaid.md) |
 | `2026-11-24-baseline-sol` | 10 `mermaid` | [prompts/mermaid.md](2026-11-24-baseline-sol/prompts/mermaid.md) |
+| `2026-12-02-canvas-v2-sol-medium` | 21 `app` | [prompts/app.md](2026-12-02-canvas-v2-sol-medium/prompts/app.md): the app's own prompt, on the [canvas v2 tasks](../../canvas-v2/README.md), written by `evals/canvas-v2/prepare.py`. Its sheets are in `contact_sheets/` |
+| `2026-12-02-format-app`, `-before`, `-bare`, `-say`, `-page` | 57 each | `prompts/<format>.md` in each folder: the [format test](../../canvas-v2/page-format/README.md), one format a run, on 19 canvas v2 tasks at low effort. `bare`, `say` and `page` read their skills from `skills/` in the run folder. Read by `measure.mjs`, not drawn |
+| `2026-12-02-luna-format-app`, `-before`, `-bare`, `-say`, `-page` | 57 each | The same five runs on `gpt-6-luna` at low effort |
+| `2026-12-03-pressable-contract` | 8 `app` | [prompts/app.md](2026-12-03-pressable-contract/prompts/app.md): the app's prompt after the pressing and draw-the-thing wording, with `image()` retired, on canvas v2 tasks 01 06 11 12 14 17 20 22, once each on `gpt-6.2-sol` at low effort |
+| `2026-12-02-lighting-cases` | 5 `app` | Not model output: five [hand-written answers](../../canvas-v2/lighting-cases/README.md) for judging sentence lighting with the viewer's "Light with the voice" switch |
 | `2026-11-24-words-md-vs-html` | 16 `mermaid` | [prompts/mermaid.md](2026-11-24-words-md-vs-html/prompts/mermaid.md) |
 | | 16 `mermaid-html` | [prompts/mermaid-html.md](2026-11-24-words-md-vs-html/prompts/mermaid-html.md): Mermaid with HTML card text (retired) |
 

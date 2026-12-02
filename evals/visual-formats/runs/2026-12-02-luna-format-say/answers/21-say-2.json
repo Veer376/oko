@@ -1,0 +1,289 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : "The reply was still arriving after 120 s and was cut off.",
+  "events" : [
+    {
+      "ms" : 1839,
+      "text" : "N",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1839,
+      "text" : "ifty",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1851,
+      "text" : " ",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1898,
+      "text" : "50",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1901,
+      "text" : ":",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1947,
+      "text" : " down",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1948,
+      "text" : " ",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1995,
+      "text" : "1",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2011,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2011,
+      "text" : "2",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2011,
+      "text" : "%",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2012,
+      "text" : " today",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 2029,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2631,
+      "raw" : "say(\"The Nifty 50 closed at 24,186, down 294 points, or 1.2 percent, from the previous close.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3066,
+      "raw" : "canvas(id: \"nifty\", title: \"Nifty 50 · today\", accent: \"violet\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3326,
+      "raw" : "html(on: \"nifty\", id: \"summary\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3836,
+      "raw" : "html(on: \"nifty\", id: \"summary\", text: \"\"\"\n<stat label=\"Close · 15:30\" value=\"24,186\" change=\"−1.2% today\"></stat>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3866,
+      "raw" : "html(on: \"nifty\", id: \"summary\", text: \"\"\"\n<stat label=\"Close · 15:30\" value=\"24,186\" change=\"−1.2% today\"></stat>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4146,
+      "raw" : "say(\"It slid through most of the session, with a small late bounce.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4729,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4802,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4938,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5090,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455\n9:45,24410",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5186,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455\n9:45,24410\n10:15,24380",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5320,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455\n9:45,24410\n10:15,24380\n10:45,24395",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5434,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455\n9:45,24410\n10:15,24380\n10:45,24395\n11:15,24340",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5552,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455\n9:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5680,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455\n9:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5802,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455\n9:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5934,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455\n9:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265\n13:15,24230",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6069,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455\n9:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265\n13:15,24230\n13:45,24250",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6198,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455\n9:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265\n13:15,24230\n13:45,24250\n14:15,24205",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6318,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455\n9:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265\n13:15,24230\n13:45,24250\n14:15,24205\n14:45,24180",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6435,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455\n9:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265\n13:15,24230\n13:45,24250\n14:15,24205\n14:45,24180\n15:15,24195",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6606,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455\n9:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265\n13:15,24230\n13:45,24250\n14:15,24205\n14:45,24180\n15:15,24195\n15:30 close,24186",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6627,
+      "raw" : "chart(on: \"nifty\", id: \"session\", kind: \"line\", title: \"Intraday level\", unit: \"points\", rows: \"\"\"\nTime,Index\n9:15,24455\n9:45,24410\n10:15,24380\n10:45,24395\n11:15,24340\n11:45,24290\n12:15,24310\n12:45,24265\n13:15,24230\n13:45,24250\n14:15,24205\n14:45,24180\n15:15,24195\n15:30 close,24186\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 6934,
+      "raw" : "say(\"It finished 294 points below the previous close of 24,480.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7489,
+      "raw" : "line(on: \"nifty.session\", y: 24480, label: \"Previous close · 24,480\", class: \"dashed\")",
+      "source" : "commentary",
+      "type" : "statement"
+    }
+  ],
+  "firstStatementMS" : 2631,
+  "firstTextMS" : null,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "21",
+  "totalMS" : 120048,
+  "usage" : {
+    "cachedInputTokens" : 0,
+    "inputTokens" : 0,
+    "outputTokens" : 0,
+    "reasoningTokens" : 0
+  }
+}

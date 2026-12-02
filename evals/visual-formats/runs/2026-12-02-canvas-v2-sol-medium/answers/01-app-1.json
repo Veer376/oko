@@ -1,0 +1,218 @@
+{
+  "answerText" : "A mini field day.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2371,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 2372,
+      "text" : " mini",
+      "type" : "text"
+    },
+    {
+      "ms" : 2375,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2375,
+      "text" : " field",
+      "type" : "text"
+    },
+    {
+      "ms" : 2375,
+      "text" : " mini",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2375,
+      "text" : " day",
+      "type" : "text"
+    },
+    {
+      "ms" : 2375,
+      "text" : " field",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2377,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 2377,
+      "text" : " day.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 3009,
+      "raw" : "say(\"For fifty people, I’d make five teams of ten and rotate them through five stations so nobody has to wait for a turn.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3483,
+      "raw" : "canvas(id: \"outdoors\", title: \"Outdoor activities for 50\", keep: true, accent: \"green\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3776,
+      "raw" : "html(on: \"outdoors\", id: \"ideas\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5088,
+      "raw" : "html(on: \"outdoors\", id: \"ideas\", text: \"\"\"\n<div id=\"list\" class=\"col\"><div class=\"card focus\"><b>Mini field day</b> <span class=\"pill\">Best all-around</span><br><span class=\"small\">Cornhole, ring toss, frisbee targets, team trivia, and a relay</span></div></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5122,
+      "raw" : "html(on: \"outdoors\", id: \"ideas\", text: \"\"\"\n<div id=\"list\" class=\"col\"><div class=\"card focus\"><b>Mini field day</b> <span class=\"pill\">Best all-around</span><br><span class=\"small\">Cornhole, ring toss, frisbee targets, team trivia, and a relay</span></div></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5528,
+      "raw" : "say(\"A photo scavenger hunt is the easiest to set up if everyone has room to spread out.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 5814,
+      "raw" : "add(to: \"outdoors.ideas:#list\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6577,
+      "raw" : "add(to: \"outdoors.ideas:#list\", text: \"\"\"\n<div class=\"card\"><b>Photo scavenger hunt</b><br><span class=\"small\">One phone per team · Give everyone the same list of prompts</span></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6623,
+      "raw" : "add(to: \"outdoors.ideas:#list\", text: \"\"\"\n<div class=\"card\"><b>Photo scavenger hunt</b><br><span class=\"small\">One phone per team · Give everyone the same list of prompts</span></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 7036,
+      "raw" : "say(\"For a more relaxed crowd, make it a picnic with games people can join whenever they like.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 7365,
+      "raw" : "add(to: \"outdoors.ideas:#list\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8130,
+      "raw" : "add(to: \"outdoors.ideas:#list\", text: \"\"\"\n<div class=\"card\"><b>Picnic and drop-in games</b><br><span class=\"small\">Bocce, giant Jenga, and seated team trivia</span></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 8175,
+      "raw" : "add(to: \"outdoors.ideas:#list\", text: \"\"\"\n<div class=\"card\"><b>Picnic and drop-in games</b><br><span class=\"small\">Bocce, giant Jenga, and seated team trivia</span></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 8593,
+      "raw" : "say(\"If you’d rather do something together than compete, try a park cleanup followed by lunch.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 8863,
+      "raw" : "add(to: \"outdoors.ideas:#list\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9586,
+      "raw" : "add(to: \"outdoors.ideas:#list\", text: \"\"\"\n<div class=\"card\"><b>Park cleanup and picnic</b><br><span class=\"small\">Coordinate with the park · Give each team its own area</span></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 9632,
+      "raw" : "add(to: \"outdoors.ideas:#list\", text: \"\"\"\n<div class=\"card\"><b>Park cleanup and picnic</b><br><span class=\"small\">Coordinate with the park · Give each team its own area</span></div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9785,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 3009,
+  "firstTextMS" : 2371,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 11236,
+      "outputTokens" : 373,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-canvas-v2-sol-medium",
+  "task" : "01",
+  "totalMS" : 9845,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 11236,
+    "outputTokens" : 373,
+    "reasoningTokens" : 0
+  }
+}

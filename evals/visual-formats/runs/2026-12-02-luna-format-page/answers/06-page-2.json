@@ -1,0 +1,4202 @@
+{
+  "answerText" : "Atoms: tiny nuclei, surrounded by electrons.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat '/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-page/skills/canvas/SKILL.md'\",\"description\":\"Read canvas guidance\"}",
+      "ms" : 3245,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 22725,
+      "ms" : 3245,
+      "path" : "canvas/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 3245,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 6196,
+      "text" : "Atoms",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6197,
+      "text" : "Atoms",
+      "type" : "text"
+    },
+    {
+      "ms" : 6197,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6197,
+      "text" : ":",
+      "type" : "text"
+    },
+    {
+      "ms" : 6202,
+      "text" : " tiny",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6202,
+      "text" : " tiny",
+      "type" : "text"
+    },
+    {
+      "ms" : 6203,
+      "text" : "Atoms:",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6226,
+      "text" : " nuclei",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6226,
+      "text" : " nuclei",
+      "type" : "text"
+    },
+    {
+      "ms" : 6226,
+      "text" : " tiny",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6252,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6252,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 6272,
+      "text" : " surrounded",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6272,
+      "text" : " surrounded",
+      "type" : "text"
+    },
+    {
+      "ms" : 6272,
+      "text" : " nuclei,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6280,
+      "text" : " by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6280,
+      "text" : " by",
+      "type" : "text"
+    },
+    {
+      "ms" : 6281,
+      "text" : " surrounded",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6300,
+      "text" : " electrons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6300,
+      "text" : " electrons",
+      "type" : "text"
+    },
+    {
+      "ms" : 6301,
+      "text" : " by",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6301,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6301,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6302,
+      "text" : " electrons.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6319,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6340,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6362,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6384,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6399,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6419,
+      "text" : ">An",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6437,
+      "text" : " atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6531,
+      "text" : " has",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6531,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6531,
+      "text" : " tiny",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6532,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6556,
+      "text" : " dense",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6556,
+      "text" : " center",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6556,
+      "text" : " called",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6572,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6591,
+      "text" : " nucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6611,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6636,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6649,
+      "text" : " electrons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6672,
+      "text" : " around",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6686,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6710,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6733,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6752,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6754,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6773,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6797,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6816,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6839,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6860,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6882,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6891,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6913,
+      "text" : "Inside",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6935,
+      "text" : " an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6952,
+      "text" : " atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6954,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6972,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6990,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7017,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7029,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7048,
+      "text" : " keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7068,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7084,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7107,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7123,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7141,
+      "text" : "b",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7158,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7179,
+      "text" : "Atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7179,
+      "text" : ":</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7196,
+      "text" : "b",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7214,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7233,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7254,
+      "text" : " nucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7285,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7300,
+      "text" : " pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7320,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7342,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7363,
+      "text" : " neut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7399,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7403,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7404,
+      "text" : " surrounded",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7423,
+      "text" : " by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7444,
+      "text" : " electrons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7462,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7485,
+      "text" : " This",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7500,
+      "text" : " picture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7523,
+      "text" : " is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7537,
+      "text" : " simplified",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7555,
+      "text" : "—not",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7573,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7594,
+      "text" : " scale",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7595,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7614,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7648,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7657,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7679,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7697,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7700,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7733,
+      "text" : "picture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7764,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7764,
+      "text" : " view",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7789,
+      "text" : "Box",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7816,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7817,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7844,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7941,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7941,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7942,
+      "text" : "388",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7942,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7961,
+      "text" : "230",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7961,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7986,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7987,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8011,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8021,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8035,
+      "text" : "194",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8060,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8071,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8089,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8107,
+      "text" : "112",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8141,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8148,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8185,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8186,
+      "text" : "68",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8191,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8209,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8232,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8260,
+      "text" : "none",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8268,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8291,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8310,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8332,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8351,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8368,
+      "text" : "line",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8390,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8393,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8410,
+      "text" : "-d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8441,
+      "text" : "ash",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8532,
+      "text" : "array",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8532,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8533,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8533,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8552,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8572,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8590,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8590,
+      "text" : "ellipse",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8602,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8614,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8630,
+      "text" : "194",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8655,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8664,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8678,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8697,
+      "text" : "112",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8716,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8735,
+      "text" : " rx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8754,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8781,
+      "text" : "105",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8781,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8787,
+      "text" : " ry",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8807,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8824,
+      "text" : "42",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8848,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8869,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8893,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8913,
+      "text" : "none",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8934,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8955,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8978,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9009,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9009,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9020,
+      "text" : "line",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9040,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9062,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9079,
+      "text" : "-d",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9100,
+      "text" : "ash",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9120,
+      "text" : "array",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9141,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9161,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9253,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9254,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9254,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9254,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9254,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9278,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9291,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9294,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9311,
+      "text" : "ucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9329,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9347,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9364,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9388,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9400,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9419,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9436,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9438,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9456,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9477,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9503,
+      "text" : "185",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9518,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9539,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9564,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9564,
+      "text" : "104",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9620,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9622,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9642,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9663,
+      "text" : "13",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9664,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9682,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9704,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9727,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9763,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9770,
+      "text" : "orange",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9791,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9824,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9827,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9844,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9863,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9884,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9906,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9908,
+      "text" : "orange",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9924,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9942,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9965,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9982,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10001,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10025,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10033,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10048,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10067,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10087,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10102,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10128,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10129,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10142,
+      "text" : "207",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10162,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10183,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10207,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10222,
+      "text" : "104",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10245,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10266,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10291,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10312,
+      "text" : "13",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10336,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10336,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10357,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10377,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10395,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10416,
+      "text" : "vio",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10436,
+      "text" : "let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10455,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10473,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10495,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10515,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10534,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10534,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10549,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10567,
+      "text" : "vio",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10585,
+      "text" : "let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10603,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10624,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10644,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10656,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10674,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10691,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10711,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10727,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10728,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10748,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10772,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10790,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10809,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10831,
+      "text" : "185",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10875,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10875,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10894,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10915,
+      "text" : "126",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10939,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10963,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10976,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11026,
+      "text" : "13",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11027,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11027,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11042,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11069,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11082,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11100,
+      "text" : "orange",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11124,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11137,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11161,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11190,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11207,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11219,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11219,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11235,
+      "text" : "orange",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11261,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11272,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11289,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11309,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11327,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11345,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11361,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11381,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11404,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11433,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11435,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11482,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11525,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11526,
+      "text" : "207",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11526,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11534,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11554,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11575,
+      "text" : "126",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11597,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11599,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11616,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11635,
+      "text" : "13",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11657,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11695,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11706,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11740,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11740,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11789,
+      "text" : "vio",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11790,
+      "text" : "let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11790,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11808,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11829,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11830,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11853,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11875,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11913,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11914,
+      "text" : "vio",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11933,
+      "text" : "let",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11962,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11971,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11992,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11996,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12031,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12044,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12044,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12060,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12078,
+      "text" : "185",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12105,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12116,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12138,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12163,
+      "text" : "108",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12180,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12198,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12200,
+      "text" : "-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12234,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12235,
+      "text" : "middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12259,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12262,
+      "text" : "+</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12282,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12298,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12300,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12314,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12330,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12344,
+      "text" : "207",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12363,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12383,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12403,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12423,
+      "text" : "130",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12452,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12476,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12477,
+      "text" : "-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12498,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12533,
+      "text" : "middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12545,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12565,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12594,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12594,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12610,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12632,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12653,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12675,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12699,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12759,
+      "text" : "185",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12759,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12781,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12787,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12823,
+      "text" : "130",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12845,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12846,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12873,
+      "text" : "-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12891,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12938,
+      "text" : "middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12940,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12942,
+      "text" : "+</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12969,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12987,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13019,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13025,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13049,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13051,
+      "text" : "207",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13065,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13085,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13085,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13100,
+      "text" : "108",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13142,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13142,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13156,
+      "text" : "-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13179,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13198,
+      "text" : "middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13217,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13239,
+      "text" : "0",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13241,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13257,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13282,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13299,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13323,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13346,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13371,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13402,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13422,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13430,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13478,
+      "text" : "elect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13478,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13479,
+      "text" : "\">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13547,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13548,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13548,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13554,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13566,
+      "text" : "e",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13586,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13706,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13706,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13707,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13707,
+      "text" : "194",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13707,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13708,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13708,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13717,
+      "text" : "44",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13741,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13862,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13862,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13863,
+      "text" : "8",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13863,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13863,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13864,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13864,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13890,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14015,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14015,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14016,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14016,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14016,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14017,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14024,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14046,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14047,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14079,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14095,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14168,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14169,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14169,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14171,
+      "text" : "circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14174,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14190,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14258,
+      "text" : "e",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14284,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14286,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14286,
+      "text" : " cx",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14324,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14326,
+      "text" : "299",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14326,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14328,
+      "text" : " cy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14344,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14477,
+      "text" : "112",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14633,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14633,
+      "text" : " r",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14635,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14635,
+      "text" : "8",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14636,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14636,
+      "text" : " fill",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14637,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14637,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14637,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14638,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14638,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14639,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14639,
+      "text" : ")\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14639,
+      "text" : " stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14645,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14663,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14707,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14707,
+      "text" : "blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14788,
+      "text" : "-",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14914,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14914,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14915,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14915,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14915,
+      "text" : "g",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14916,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14916,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14916,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14995,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14995,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14995,
+      "text" : "194",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14996,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14996,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14996,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15096,
+      "text" : "20",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15098,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15099,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15099,
+      "text" : "-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15100,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15100,
+      "text" : "middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15100,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15114,
+      "text" : "electron",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15133,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15251,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15252,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15253,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15253,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15254,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15254,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15263,
+      "text" : "194",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15281,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15320,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15322,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15323,
+      "text" : "180",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15408,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15410,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15410,
+      "text" : "-anchor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15411,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15411,
+      "text" : "middle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15426,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15447,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15528,
+      "text" : "ucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15528,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15529,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15529,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15563,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15565,
+      "text" : "svg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15594,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15597,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15689,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15689,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15726,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15726,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15726,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15727,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15727,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15747,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15876,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16032,
+      "text" : "Example",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16032,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16033,
+      "text" : " helium",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16033,
+      "text" : " —",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16033,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16034,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16034,
+      "text" : " pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16034,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16035,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16035,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16035,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16036,
+      "text" : " neut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16140,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16140,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16140,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16141,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16141,
+      "text" : " electrons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16142,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16142,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16142,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16188,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16188,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16188,
+      "text" : ">The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16190,
+      "text" : " nucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16210,
+      "text" : " holds",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16299,
+      "text" : " pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16300,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16300,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16301,
+      "text" : " which",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16310,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16326,
+      "text" : " positive",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16353,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16353,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16371,
+      "text" : " neut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16500,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16501,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16501,
+      "text" : " which",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16502,
+      "text" : " have",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16502,
+      "text" : " no",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16503,
+      "text" : " charge",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16521,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16523,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16528,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16577,
+      "text" : "<style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16578,
+      "text" : ">#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16579,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16586,
+      "text" : "ucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16615,
+      "text" : " circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16650,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16666,
+      "text" : "stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16674,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16696,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16714,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16737,
+      "text" : "focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16757,
+      "text" : ");",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16760,
+      "text" : "stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16796,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16804,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16840,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16858,
+      "text" : "}</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16868,
+      "text" : "style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16879,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 16879,
+      "raw" : "<say>An atom has a tiny, dense center called the nucleus, with electrons around it.</say>\n<canvas id=\"atom\" title=\"Inside an atom\" accent=\"blue\" keep>\n<note><b>Atom:</b> a nucleus of protons and neutrons, surrounded by electrons. This picture is simplified—not to scale.</note>\n<svg id=\"picture\" viewBox=\"0 0 388 230\">\n<circle cx=\"194\" cy=\"112\" r=\"68\" fill=\"none\" stroke=\"var(--line)\" stroke-dasharray=\"3 4\"/>\n<ellipse cx=\"194\" cy=\"112\" rx=\"105\" ry=\"42\" fill=\"none\" stroke=\"var(--line)\" stroke-dasharray=\"3 4\"/>\n<g id=\"nucleus\">\n<circle id=\"p1\" cx=\"185\" cy=\"104\" r=\"13\" fill=\"var(--orange-3)\" stroke=\"var(--orange-4)\"/>\n<circle id=\"n1\" cx=\"207\" cy=\"104\" r=\"13\" fill=\"var(--violet-3)\" stroke=\"var(--violet-4)\"/>\n<circle id=\"p2\" cx=\"185\" cy=\"126\" r=\"13\" fill=\"var(--orange-3)\" stroke=\"var(--orange-4)\"/>\n<circle id=\"n2\" cx=\"207\" cy=\"126\" r=\"13\" fill=\"var(--violet-3)\" stroke=\"var(--violet-4)\"/>\n<text x=\"185\" y=\"108\" text-anchor=\"middle\">+</text><text x=\"207\" y=\"130\" text-anchor=\"middle\">0</text>\n<text x=\"185\" y=\"130\" text-anchor=\"middle\">+</text><text x=\"207\" y=\"108\" text-anchor=\"middle\">0</text>\n</g>\n<g id=\"electrons\">\n<circle id=\"e1\" cx=\"194\" cy=\"44\" r=\"8\" fill=\"var(--blue-3)\" stroke=\"var(--blue-4)\"/>\n<circle id=\"e2\" cx=\"299\" cy=\"112\" r=\"8\" fill=\"var(--blue-3)\" stroke=\"var(--blue-4)\"/>\n</g>\n<text x=\"194\" y=\"20\" text-anchor=\"middle\">electron</text>\n<text x=\"194\" y=\"180\" text-anchor=\"middle\">nucleus</text>\n</svg>\n<p id=\"cap\" class=\"small muted\">Example: helium — 2 protons, 2 neutrons, 2 electrons</p>\n<say>The nucleus holds protons, which are positive, and neutrons, which have no charge.</say>\n<style>#nucleus circle{stroke:var(--focus)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 16906,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16920,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16939,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17065,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17065,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17065,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17066,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17066,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17066,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17066,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17076,
+      "text" : "Pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17093,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17107,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17124,
+      "text" : " +",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17145,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17145,
+      "text" : " neut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17159,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17183,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17198,
+      "text" : " neutral",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17221,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17241,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17260,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17283,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17303,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17330,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17332,
+      "text" : "Elect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17351,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17392,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17392,
+      "text" : " negative",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17416,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17445,
+      "text" : " occupy",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17458,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17479,
+      "text" : " space",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17496,
+      "text" : " around",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17519,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17536,
+      "text" : " nucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17537,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17554,
+      "text" : " they",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17576,
+      "text" : " aren",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17597,
+      "text" : "’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17619,
+      "text" : " little",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17636,
+      "text" : " planets",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17660,
+      "text" : " on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17697,
+      "text" : " fixed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17698,
+      "text" : " tracks",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17707,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17730,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17741,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17768,
+      "text" : "<style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17768,
+      "text" : ">#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17777,
+      "text" : "n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17794,
+      "text" : "ucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17837,
+      "text" : " circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17837,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17871,
+      "text" : "stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17888,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17903,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17919,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17940,
+      "text" : "edge",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17942,
+      "text" : ");",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17971,
+      "text" : "stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17981,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18012,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18024,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18046,
+      "text" : "}",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18067,
+      "text" : "#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18089,
+      "text" : "elect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18118,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18134,
+      "text" : " circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18149,
+      "text" : "{",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18171,
+      "text" : "stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18172,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18185,
+      "text" : "var",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18204,
+      "text" : "(--",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18229,
+      "text" : "focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18247,
+      "text" : ");",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18262,
+      "text" : "stroke",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18300,
+      "text" : "-width",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18300,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18308,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18327,
+      "text" : "}</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18345,
+      "text" : "style",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18370,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 18370,
+      "raw" : "stroke-width:2}</style>\n<p id=\"cap\" class=\"small muted\">Protons are + · neutrons are neutral</p>\n<say>Electrons are negative and occupy the space around the nucleus; they aren’t little planets on fixed tracks.</say>\n<style>#nucleus circle{stroke:var(--edge)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 18370,
+      "raw" : "stroke-width:1}#electrons circle{stroke:var(--focus)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 18383,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18404,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18425,
+      "text" : " x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18426,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18455,
+      "text" : "194",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18469,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18490,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18506,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18531,
+      "text" : "214",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18551,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18580,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18592,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18617,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18633,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18653,
+      "text" : "Elect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18653,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18672,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18692,
+      "text" : " described",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18719,
+      "text" : " by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18733,
+      "text" : " probability",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18758,
+      "text" : " clouds",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18760,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18777,
+      "text" : "text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18794,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18812,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18830,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18849,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18869,
+      "text" : "cap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18892,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18908,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18936,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18948,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18968,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19001,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19002,
+      "text" : "Elect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19008,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19028,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19046,
+      "text" : " negative",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19066,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19091,
+      "text" : " their",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19109,
+      "text" : " locations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19129,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19150,
+      "text" : " described",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19172,
+      "text" : " by",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19192,
+      "text" : " probabilities",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19192,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19211,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19238,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19249,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19268,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19289,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19308,
+      "text" : "In",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19329,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19348,
+      "text" : " neutral",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19363,
+      "text" : " atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19391,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19400,
+      "text" : " positive",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19400,
+      "text" : " pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19418,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19435,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19448,
+      "text" : " negative",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19468,
+      "text" : " electrons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19495,
+      "text" : " balance",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19505,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19534,
+      "text" : " Change",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19555,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19571,
+      "text" : " number",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19593,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19594,
+      "text" : " pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19609,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19634,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19655,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19688,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19703,
+      "text" : " change",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19724,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19742,
+      "text" : " element",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19761,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19788,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19837,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19837,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19838,
+      "text" : "ring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19842,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19861,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19880,
+      "text" : "atom",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19895,
+      "text" : ".p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19911,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19932,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19955,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19967,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19984,
+      "text" : "Pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20001,
+      "text" : "ton",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20019,
+      "text" : " count",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20020,
+      "text" : " defines",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20038,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20061,
+      "text" : " element",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20083,
+      "text" : "\"/>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20105,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20144,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20144,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20174,
+      "text" : "b",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20208,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20209,
+      "text" : "Key",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20225,
+      "text" : " idea",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20254,
+      "text" : ":</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20264,
+      "text" : "b",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20265,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20287,
+      "text" : " pro",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20342,
+      "text" : "tons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20395,
+      "text" : " identify",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20395,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20395,
+      "text" : " element",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20402,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20408,
+      "text" : " electrons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20471,
+      "text" : " shape",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20472,
+      "text" : " its",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20474,
+      "text" : " chemistry",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20502,
+      "text" : ";",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20502,
+      "text" : " neut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20527,
+      "text" : "rons",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20571,
+      "text" : " affect",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20959,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20961,
+      "text" : " nucleus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20961,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20962,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20962,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20962,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20963,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20963,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20963,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 23325,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 16879,
+  "firstTextMS" : 6196,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 11434,
+      "outputTokens" : 65,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4096,
+      "inputTokens" : 18906,
+      "outputTokens" : 812,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "06",
+  "totalMS" : 23566,
+  "usage" : {
+    "cachedInputTokens" : 14080,
+    "inputTokens" : 30340,
+    "outputTokens" : 877,
+    "reasoningTokens" : 0
+  }
+}

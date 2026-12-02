@@ -1,0 +1,2118 @@
+{
+  "answerText" : "Five teams, five stations\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1355,
+      "text" : "Five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1355,
+      "text" : "Five",
+      "type" : "text"
+    },
+    {
+      "ms" : 1355,
+      "text" : " teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1355,
+      "text" : " teams",
+      "type" : "text"
+    },
+    {
+      "ms" : 1356,
+      "text" : "Five",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1388,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1388,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1391,
+      "text" : " five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1391,
+      "text" : " five",
+      "type" : "text"
+    },
+    {
+      "ms" : 1391,
+      "text" : " teams,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1412,
+      "text" : " stations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1412,
+      "text" : " stations",
+      "type" : "text"
+    },
+    {
+      "ms" : 1413,
+      "text" : " five",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1428,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1428,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1429,
+      "text" : " stations\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1458,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1470,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1486,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1510,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1527,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1547,
+      "text" : "Each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1570,
+      "text" : " team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1587,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1606,
+      "text" : " ten",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1607,
+      "text" : " starts",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1626,
+      "text" : " at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1657,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1661,
+      "text" : " different",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1690,
+      "text" : " station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1716,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1721,
+      "text" : " Every",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1736,
+      "text" : " eight",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1763,
+      "text" : " minutes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1795,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1795,
+      "text" : " all",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1815,
+      "text" : " teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1836,
+      "text" : " rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1865,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1880,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1898,
+      "text" : " next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1920,
+      "text" : " station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1935,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1936,
+      "raw" : "say(\"Each team of ten starts at a different station. Every eight minutes, all teams rotate to the next station.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 1946,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1972,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1972,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1988,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2009,
+      "text" : "rotation",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2022,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2039,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2062,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2088,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2099,
+      "text" : "Mini",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2124,
+      "text" : " field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2137,
+      "text" : " day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2165,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2181,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2199,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2211,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2229,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2251,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2277,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2288,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2289,
+      "text" : "green",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2316,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2316,
+      "raw" : "canvas(id: \"rotation\", title: \"Mini field day · 50 people\", accent: \"green\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2332,
+      "text" : "diagram",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2352,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2367,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2387,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2404,
+      "text" : "rotation",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2424,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2443,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2463,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2492,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2502,
+      "text" : "flow",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2521,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2522,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2543,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2562,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2562,
+      "raw" : "diagram(on: \"rotation\", id: \"flow\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 2584,
+      "text" : "flow",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2597,
+      "text" : "chart",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2619,
+      "text" : " LR",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2635,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2635,
+      "raw" : "diagram(on: \"rotation\", id: \"flow\", text: \"\"\"\nflowchart LR",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 2657,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2683,
+      "text" : " T",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2711,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2712,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2744,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2744,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2758,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2789,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2826,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2826,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2848,
+      "text" : "]",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2874,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2874,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2885,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2909,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2925,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2943,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2969,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2981,
+      "text" : "]\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2981,
+      "raw" : "diagram(on: \"rotation\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T1[Team 1 · 10] --> S1[Station 1]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3001,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3018,
+      "text" : " T",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3037,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3066,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3078,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3096,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3115,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3134,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3135,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3162,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3171,
+      "text" : "]",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3191,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3217,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3244,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3264,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3274,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3299,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3311,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3332,
+      "text" : "]\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3332,
+      "raw" : "diagram(on: \"rotation\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T1[Team 1 · 10] --> S1[Station 1]\n  T2[Team 2 · 10] --> S2[Station 2]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3346,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3380,
+      "text" : " T",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3384,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3405,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3405,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3425,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3446,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3470,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3485,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3504,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3519,
+      "text" : "]",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3812,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3812,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3812,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3813,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3813,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3814,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3814,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3814,
+      "text" : "]\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3815,
+      "raw" : "diagram(on: \"rotation\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T1[Team 1 · 10] --> S1[Station 1]\n  T2[Team 2 · 10] --> S2[Station 2]\n  T3[Team 3 · 10] --> S3[Station 3]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 3815,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3815,
+      "text" : " T",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3815,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3816,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3816,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3816,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3817,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3821,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4092,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4092,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4093,
+      "text" : "]",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4093,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4094,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4094,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4094,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4094,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4095,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4095,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4095,
+      "text" : "]\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4095,
+      "raw" : "diagram(on: \"rotation\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T1[Team 1 · 10] --> S1[Station 1]\n  T2[Team 2 · 10] --> S2[Station 2]\n  T3[Team 3 · 10] --> S3[Station 3]\n  T4[Team 4 · 10] --> S4[Station 4]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4096,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4096,
+      "text" : " T",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4096,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4096,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4105,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4124,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4138,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4159,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4177,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4225,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4234,
+      "text" : "]",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4235,
+      "text" : " -->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4242,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4256,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4293,
+      "text" : "[",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4296,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4325,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4334,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4354,
+      "text" : "]\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4354,
+      "raw" : "diagram(on: \"rotation\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T1[Team 1 · 10] --> S1[Station 1]\n  T2[Team 2 · 10] --> S2[Station 2]\n  T3[Team 3 · 10] --> S3[Station 3]\n  T4[Team 4 · 10] --> S4[Station 4]\n  T5[Team 5 · 10] --> S5[Station 5]",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4372,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4401,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4405,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4428,
+      "text" : " -.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4453,
+      "text" : " every",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4476,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4488,
+      "text" : "8",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4491,
+      "text" : " min",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4514,
+      "text" : " .",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4534,
+      "text" : "->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4542,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4563,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4584,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4584,
+      "raw" : "diagram(on: \"rotation\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T1[Team 1 · 10] --> S1[Station 1]\n  T2[Team 2 · 10] --> S2[Station 2]\n  T3[Team 3 · 10] --> S3[Station 3]\n  T4[Team 4 · 10] --> S4[Station 4]\n  T5[Team 5 · 10] --> S5[Station 5]\n  S1 -. every 8 min .-> S2",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4606,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4620,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4642,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4658,
+      "text" : " -.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4677,
+      "text" : " rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4699,
+      "text" : " .",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4714,
+      "text" : "->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4736,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4757,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4758,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4758,
+      "raw" : "diagram(on: \"rotation\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T1[Team 1 · 10] --> S1[Station 1]\n  T2[Team 2 · 10] --> S2[Station 2]\n  T3[Team 3 · 10] --> S3[Station 3]\n  T4[Team 4 · 10] --> S4[Station 4]\n  T5[Team 5 · 10] --> S5[Station 5]\n  S1 -. every 8 min .-> S2\n  S2 -. rotate .-> S3",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4797,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4798,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4832,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4842,
+      "text" : " -.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4864,
+      "text" : " rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4873,
+      "text" : " .",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4893,
+      "text" : "->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4912,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4930,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4952,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4952,
+      "raw" : "diagram(on: \"rotation\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T1[Team 1 · 10] --> S1[Station 1]\n  T2[Team 2 · 10] --> S2[Station 2]\n  T3[Team 3 · 10] --> S3[Station 3]\n  T4[Team 4 · 10] --> S4[Station 4]\n  T5[Team 5 · 10] --> S5[Station 5]\n  S1 -. every 8 min .-> S2\n  S2 -. rotate .-> S3\n  S3 -. rotate .-> S4",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4972,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4987,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5008,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5008,
+      "text" : " -.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5029,
+      "text" : " rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5054,
+      "text" : " .",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5070,
+      "text" : "->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5091,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5100,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5121,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5121,
+      "raw" : "diagram(on: \"rotation\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T1[Team 1 · 10] --> S1[Station 1]\n  T2[Team 2 · 10] --> S2[Station 2]\n  T3[Team 3 · 10] --> S3[Station 3]\n  T4[Team 4 · 10] --> S4[Station 4]\n  T5[Team 5 · 10] --> S5[Station 5]\n  S1 -. every 8 min .-> S2\n  S2 -. rotate .-> S3\n  S3 -. rotate .-> S4\n  S4 -. rotate .-> S5",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5140,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5159,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5190,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5225,
+      "text" : " -.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5225,
+      "text" : " rotate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5226,
+      "text" : " .",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5244,
+      "text" : "->",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5262,
+      "text" : " S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5300,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5302,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5302,
+      "raw" : "diagram(on: \"rotation\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T1[Team 1 · 10] --> S1[Station 1]\n  T2[Team 2 · 10] --> S2[Station 2]\n  T3[Team 3 · 10] --> S3[Station 3]\n  T4[Team 4 · 10] --> S4[Station 4]\n  T5[Team 5 · 10] --> S5[Station 5]\n  S1 -. every 8 min .-> S2\n  S2 -. rotate .-> S3\n  S3 -. rotate .-> S4\n  S4 -. rotate .-> S5\n  S5 -. rotate .-> S1",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 5329,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5342,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 5342,
+      "raw" : "diagram(on: \"rotation\", id: \"flow\", text: \"\"\"\nflowchart LR\n  T1[Team 1 · 10] --> S1[Station 1]\n  T2[Team 2 · 10] --> S2[Station 2]\n  T3[Team 3 · 10] --> S3[Station 3]\n  T4[Team 4 · 10] --> S4[Station 4]\n  T5[Team 5 · 10] --> S5[Station 5]\n  S1 -. every 8 min .-> S2\n  S2 -. rotate .-> S3\n  S3 -. rotate .-> S4\n  S4 -. rotate .-> S5\n  S5 -. rotate .-> S1\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5362,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5388,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5400,
+      "text" : "After",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5418,
+      "text" : " five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5437,
+      "text" : " rounds",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5460,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5461,
+      "text" : " each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5474,
+      "text" : " team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5494,
+      "text" : " has",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5516,
+      "text" : " tried",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5537,
+      "text" : " every",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5554,
+      "text" : " station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5571,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5595,
+      "text" : " forty",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5610,
+      "text" : " minutes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5628,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5648,
+      "text" : " activity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5669,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5686,
+      "text" : " not",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5702,
+      "text" : " counting",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5727,
+      "text" : " transitions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5741,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5741,
+      "raw" : "say(\"After five rounds, each team has tried every station: forty minutes of activity, not counting transitions.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5765,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5781,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5803,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5803,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5824,
+      "text" : "rotation",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5839,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5859,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5880,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5902,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5939,
+      "text" : "tim",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5942,
+      "text" : "ing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5978,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5981,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5999,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6013,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6013,
+      "raw" : "html(on: \"rotation\", id: \"timing\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6032,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6051,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6055,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6074,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6091,
+      "text" : "Teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6111,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6127,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6144,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6165,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6194,
+      "text" : " ×",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6223,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6230,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6265,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6286,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6287,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6327,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6327,
+      "raw" : "html(on: \"rotation\", id: \"timing\", text: \"\"\"\n<stat label=\"Teams\" value=\"5 × 10 people\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6332,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6333,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6347,
+      "text" : " say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6381,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6390,
+      "text" : "That",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6403,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6423,
+      "text" : " five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6451,
+      "text" : " rounds",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6458,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6472,
+      "text" : " eight",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6492,
+      "text" : " minutes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6516,
+      "text" : " each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6529,
+      "text" : ".\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6546,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6566,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6589,
+      "text" : "Rounds",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6608,
+      "text" : "\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6623,
+      "text" : " value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6662,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6663,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6664,
+      "text" : " ×",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6680,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6699,
+      "text" : "8",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6720,
+      "text" : " min",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6740,
+      "text" : "\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6759,
+      "text" : "stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6781,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6781,
+      "raw" : "html(on: \"rotation\", id: \"timing\", text: \"\"\"\n<stat label=\"Teams\" value=\"5 × 10 people\"></stat>\n<stat say=\"That’s five rounds of eight minutes each.\" label=\"Rounds\" value=\"5 × 8 min\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6794,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6817,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6837,
+      "text" : " say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6859,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6873,
+      "text" : "Allow",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6900,
+      "text" : " extra",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6914,
+      "text" : " time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6948,
+      "text" : " if",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6951,
+      "text" : " teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6951,
+      "text" : " need",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6973,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6991,
+      "text" : " walk",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7042,
+      "text" : " between",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7042,
+      "text" : " stations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7057,
+      "text" : ".\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7083,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7090,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7113,
+      "text" : "warning",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7126,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7144,
+      "text" : "Transitions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7175,
+      "text" : " add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7194,
+      "text" : " time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7195,
+      "text" : " beyond",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7256,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7256,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7256,
+      "text" : "40",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7272,
+      "text" : "-minute",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7283,
+      "text" : " activity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7311,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7342,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7348,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7348,
+      "raw" : "html(on: \"rotation\", id: \"timing\", text: \"\"\"\n<stat label=\"Teams\" value=\"5 × 10 people\"></stat>\n<stat say=\"That’s five rounds of eight minutes each.\" label=\"Rounds\" value=\"5 × 8 min\"></stat>\n<note say=\"Allow extra time if teams need to walk between stations.\" class=\"warning\">Transitions add time beyond the 40-minute activity.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7365,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7398,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7398,
+      "raw" : "html(on: \"rotation\", id: \"timing\", text: \"\"\"\n<stat label=\"Teams\" value=\"5 × 10 people\"></stat>\n<stat say=\"That’s five rounds of eight minutes each.\" label=\"Rounds\" value=\"5 × 8 min\"></stat>\n<note say=\"Allow extra time if teams need to walk between stations.\" class=\"warning\">Transitions add time beyond the 40-minute activity.</note>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7399,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7542,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 7548,
+      "text" : "And can you explain like ye these are the games like Cornhole Ring Tours or what are these?\n\nContext data:\n- The five games on screen: cornhole, ring toss, frisbee targets, cup-stacking relay, team puzzle.",
+      "turn" : 1,
+      "type" : "followUp"
+    },
+    {
+      "ms" : 9212,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9213,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9213,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9237,
+      "text" : "insert",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9248,
+      "text" : "_here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9279,
+      "text" : "(text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9283,
+      "text" : ":\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9315,
+      "text" : "And",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9323,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9325,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9371,
+      "text" : " explain",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9371,
+      "text" : " what",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9390,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9406,
+      "text" : " games",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9429,
+      "text" : " are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9453,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9457,
+      "text" : " like",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9477,
+      "text" : " cor",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9497,
+      "text" : "nh",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9516,
+      "text" : "ole",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9536,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9555,
+      "text" : " ring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9576,
+      "text" : " toss",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9594,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9596,
+      "text" : " or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9616,
+      "text" : " fris",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9642,
+      "text" : "bee",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9655,
+      "text" : " targets",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9674,
+      "text" : "?\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9675,
+      "raw" : "insert_here(text:\"And can you explain what the games are, like cornhole, ring toss, or frisbee targets?\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9698,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9801,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1936,
+  "firstTextMS" : 1355,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11750,
+      "outputTokens" : 341,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10368,
+      "inputTokens" : 12202,
+      "outputTokens" : 34,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "05",
+  "totalMS" : 9868,
+  "usage" : {
+    "cachedInputTokens" : 20608,
+    "inputTokens" : 23952,
+    "outputTokens" : 375,
+    "reasoningTokens" : 0
+  }
+}

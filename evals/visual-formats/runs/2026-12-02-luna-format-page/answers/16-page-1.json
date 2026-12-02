@@ -1,0 +1,220 @@
+{
+  "answerText" : "Usually, yes—**but delete the contents, not the `Caches` folder itself.** App caches are generally rebuildable, though apps may run slower or re-download data afterward. Quit apps first, and avoid deleting anything you can’t identify; don’t confuse `~/Library/Caches` with other Library folders. ([developer.apple.com](https://developer.apple.com/documentation/foundation/url/cachesdirectory?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1979,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1979,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2742,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5983,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6173,
+      "text" : "Usually, yes—**but delete",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6173,
+      "text" : "Usually, yes—**but delete",
+      "type" : "text"
+    },
+    {
+      "ms" : 6173,
+      "text" : "Usually, yes—",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6218,
+      "text" : " the contents, not the `Caches",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6218,
+      "text" : " the contents, not the `Caches",
+      "type" : "text"
+    },
+    {
+      "ms" : 6359,
+      "text" : "` folder itself.** App caches are generally rebuild",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6359,
+      "text" : "` folder itself.** App caches are generally rebuild",
+      "type" : "text"
+    },
+    {
+      "ms" : 6365,
+      "text" : "but delete the contents, not the Caches folder itself. App caches are generally",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6483,
+      "text" : "able, though apps may run slower or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6483,
+      "text" : "able, though apps may run slower or",
+      "type" : "text"
+    },
+    {
+      "ms" : 6485,
+      "text" : " rebuildable, though apps may run slower",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6618,
+      "text" : " re-download data afterward. Quit apps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6618,
+      "text" : " re-download data afterward. Quit apps",
+      "type" : "text"
+    },
+    {
+      "ms" : 6621,
+      "text" : " or re-download data afterward. Quit",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6696,
+      "text" : " first, and avoid deleting anything",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6697,
+      "text" : " first, and avoid deleting anything",
+      "type" : "text"
+    },
+    {
+      "ms" : 6700,
+      "text" : " apps first, and avoid deleting",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6776,
+      "text" : " you can’t identify;",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6776,
+      "text" : " you can’t identify;",
+      "type" : "text"
+    },
+    {
+      "ms" : 6778,
+      "text" : " anything you can’t",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6915,
+      "text" : " don’t confuse `~/Library/C",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6915,
+      "text" : " don’t confuse `~/Library/C",
+      "type" : "text"
+    },
+    {
+      "ms" : 6918,
+      "text" : " identify; don’t confuse",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6965,
+      "text" : "aches` with other Library folders",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6965,
+      "text" : "aches` with other Library folders",
+      "type" : "text"
+    },
+    {
+      "ms" : 6970,
+      "text" : " the Caches folder. See the full path in the conversation with other Library",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7036,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7036,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 7102,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7102,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 7105,
+      "text" : " folders.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7384,
+      "text" : "([developer.apple.com](https://developer.apple.com/documentation/foundation/url/cachesdirectory?utm_source=openai))",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7385,
+      "text" : "([developer.apple.com](https://developer.apple.com/documentation/foundation/url/cachesdirectory?utm_source=openai))",
+      "type" : "text"
+    },
+    {
+      "ms" : 7676,
+      "text" : " (developer.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 6173,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 15660,
+      "outputTokens" : 143,
+      "reasoningTokens" : 52
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "16",
+  "totalMS" : 7676,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 15660,
+    "outputTokens" : 143,
+    "reasoningTokens" : 52
+  }
+}

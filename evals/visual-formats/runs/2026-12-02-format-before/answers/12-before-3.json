@@ -1,0 +1,1248 @@
+{
+  "answerText" : "Phone B costs less.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1783,
+      "text" : "Phone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1783,
+      "text" : "Phone",
+      "type" : "text"
+    },
+    {
+      "ms" : 1788,
+      "text" : " B",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1788,
+      "text" : " B",
+      "type" : "text"
+    },
+    {
+      "ms" : 1789,
+      "text" : "Phone",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1842,
+      "text" : " costs",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1842,
+      "text" : " costs",
+      "type" : "text"
+    },
+    {
+      "ms" : 1843,
+      "text" : " B",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1857,
+      "text" : " less",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1857,
+      "text" : " less",
+      "type" : "text"
+    },
+    {
+      "ms" : 1857,
+      "text" : " costs",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1858,
+      "text" : ".\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1858,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1858,
+      "text" : " less.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1860,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1885,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1903,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1928,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1928,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1949,
+      "text" : "It",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1975,
+      "text" : " saves",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2087,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2087,
+      "text" : " ten",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2088,
+      "text" : " thousand",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2088,
+      "text" : " ru",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2089,
+      "text" : "pees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2099,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2118,
+      "text" : " has",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2141,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2159,
+      "text" : " larger",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2179,
+      "text" : " battery",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2201,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2201,
+      "raw" : "say(\"It saves you ten thousand rupees and has a larger battery.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2222,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2248,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2249,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2272,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2290,
+      "text" : "phones",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2310,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2329,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2353,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2382,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2393,
+      "text" : "Phone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2418,
+      "text" : " A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2445,
+      "text" : " vs",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2474,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2496,
+      "text" : " Phone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2506,
+      "text" : " B",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2521,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2612,
+      "text" : " keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2614,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2614,
+      "text" : " true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2614,
+      "text" : ")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2614,
+      "raw" : "canvas(id: \"phones\", title: \"Phone A vs. Phone B\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2614,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2631,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2655,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2672,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2695,
+      "text" : "phones",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2719,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2737,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2760,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2780,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2798,
+      "text" : "comparison",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2819,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2840,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2863,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2865,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2866,
+      "raw" : "html(on: \"phones\", id: \"comparison\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 2886,
+      "text" : "<table",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2916,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2933,
+      "text" : "thead",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2948,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2969,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2993,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3014,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3039,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3136,
+      "text" : "Spec",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3136,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3136,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3137,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3137,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3169,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3183,
+      "text" : "Phone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3204,
+      "text" : " A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3212,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3232,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3255,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3275,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3298,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3319,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3340,
+      "text" : "focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3364,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3383,
+      "text" : "Phone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3385,
+      "text" : " B",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3410,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3430,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3449,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3469,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3492,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3513,
+      "text" : "thead",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3535,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3556,
+      "text" : "tbody",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3576,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3660,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3661,
+      "text" : "spec",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3662,
+      "text" : "s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3665,
+      "text" : "\"><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3665,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3688,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3705,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3726,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3750,
+      "text" : "Price",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3784,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3795,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3820,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3840,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3861,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3883,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3903,
+      "text" : "79",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3924,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3959,
+      "text" : "900",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3977,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3978,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3984,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4007,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4031,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4048,
+      "text" : "₹",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4077,
+      "text" : "69",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4093,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4185,
+      "text" : "900",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4186,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4186,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4186,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4213,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4213,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4227,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4247,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4269,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4289,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4313,
+      "text" : "Battery",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4334,
+      "text" : " capacity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4351,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4374,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4400,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4427,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4453,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4489,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4495,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4506,
+      "text" : "700",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4529,
+      "text" : " m",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4529,
+      "text" : "Ah",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4551,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4565,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4592,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4612,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4637,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4707,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4708,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4708,
+      "text" : "000",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4717,
+      "text" : " m",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4748,
+      "text" : "Ah",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4764,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4784,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4804,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4811,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4824,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4847,
+      "text" : "tbody",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4869,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4887,
+      "text" : "table",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4911,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4911,
+      "raw" : "html(on: \"phones\", id: \"comparison\", text: \"\"\"\n<table><thead><tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr></thead><tbody id=\"specs\"><tr><th>Price</th><td>₹79,900</td><td>₹69,900</td></tr><tr><th>Battery capacity</th><td>4,700 mAh</td><td>5,000 mAh</td></tr></tbody></table>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 4932,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4953,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4953,
+      "raw" : "html(on: \"phones\", id: \"comparison\", text: \"\"\"\n<table><thead><tr><th>Spec</th><th>Phone A</th><th class=\"focus\">Phone B</th></tr></thead><tbody id=\"specs\"><tr><th>Price</th><td>₹79,900</td><td>₹69,900</td></tr><tr><th>Battery capacity</th><td>4,700 mAh</td><td>5,000 mAh</td></tr></tbody></table>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4975,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5000,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5021,
+      "text" : "Phone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5053,
+      "text" : " A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5056,
+      "text" : " has",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5094,
+      "text" : " two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5100,
+      "text" : " more",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5234,
+      "text" : " megap",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5234,
+      "text" : "ixels",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5235,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5235,
+      "text" : " but",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5236,
+      "text" : " that",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5236,
+      "text" : " alone",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5236,
+      "text" : " doesn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5252,
+      "text" : "’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5275,
+      "text" : " tell",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5302,
+      "text" : " you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5329,
+      "text" : " which",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5372,
+      "text" : " takes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5372,
+      "text" : " better",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5373,
+      "text" : " photos",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5387,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 5387,
+      "raw" : "say(\"Phone A has two more megapixels, but that alone doesn’t tell you which takes better photos.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5411,
+      "text" : "add",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5430,
+      "text" : "(to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5453,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5473,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5494,
+      "text" : "phones",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5515,
+      "text" : ".com",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5540,
+      "text" : "parison",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5559,
+      "text" : ":#",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5587,
+      "text" : "spec",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5613,
+      "text" : "s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5647,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5665,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5666,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5684,
+      "text" : " \"<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5761,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5762,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5763,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5772,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5773,
+      "text" : "Camera",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5791,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5811,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5840,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5879,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5880,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5900,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5930,
+      "text" : " MP",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5947,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5963,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5986,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5986,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6011,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6030,
+      "text" : "48",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6057,
+      "text" : " MP",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6070,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6093,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6115,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6136,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6168,
+      "text" : ">\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 6168,
+      "raw" : "add(to: \"phones.comparison:#specs\", text: \"<tr><th>Camera</th><td>50 MP</td><td>48 MP</td></tr>\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6183,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6870,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2201,
+  "firstTextMS" : 1783,
+  "format" : "before",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11603,
+      "outputTokens" : 226,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-format-before",
+  "task" : "12",
+  "totalMS" : 6917,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11603,
+    "outputTokens" : 226,
+    "reasoningTokens" : 0
+  }
+}

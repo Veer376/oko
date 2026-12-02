@@ -1,0 +1,579 @@
+{
+  "answerText" : "I can help with questions, writing, research, and Mac tasks. I’ve added an overview to the note.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 4077,
+      "raw" : "type_text(text: \"I can answer questions, explain what’s on your screen, and guide you through tasks. I can search the web, find information, compare options, and help with current facts. I can write, edit, summarize, translate, brainstorm, and organize notes or plans. I can also work with files—find them, read documents, extract details, and create documents when you ask. I can do quick Mac actions, show steps or visual explanations, and help with calculations and data. I’ll ask before taking an irreversible action, like sending, deleting, or buying.\", x: 474, y: 410, label: \"Add capabilities to note\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 4109,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 4127,
+      "text" : "I",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4176,
+      "text" : " can",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4188,
+      "text" : " help",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4194,
+      "text" : " with",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4219,
+      "text" : " all",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4221,
+      "text" : " of",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4339,
+      "text" : " that",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4339,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4339,
+      "text" : " I",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4339,
+      "text" : "’ll",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4339,
+      "text" : " add",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4339,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4386,
+      "text" : " concise",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4386,
+      "text" : " list",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4395,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4417,
+      "text" : " the",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4435,
+      "text" : " note",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4465,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 4465,
+      "text" : " \n",
+      "type" : "commentary"
+    },
+    {
+      "allowed" : true,
+      "arguments" : "{\"cmd\":\"cat /Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-before/skills/documents/SKILL.md\",\"max_output_tokens\":4000}",
+      "ms" : 6262,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "allowed" : true,
+      "bytes" : 2161,
+      "ms" : 6262,
+      "path" : "documents/SKILL.md",
+      "type" : "skillRead"
+    },
+    {
+      "ms" : 6262,
+      "round" : 2,
+      "type" : "request"
+    },
+    {
+      "ms" : 7611,
+      "text" : "I",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7635,
+      "text" : "’ll",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7651,
+      "text" : " add",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7680,
+      "text" : " a",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7691,
+      "text" : " short",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7691,
+      "text" : " overview",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7717,
+      "text" : " of",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7736,
+      "text" : " what",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7774,
+      "text" : " I",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7774,
+      "text" : " can",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7797,
+      "text" : " do",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7816,
+      "text" : " to",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7851,
+      "text" : " this",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7868,
+      "text" : " note",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7914,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 8221,
+      "raw" : "say(\"I can help with questions, writing, research, and everyday Mac tasks.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10402,
+      "raw" : "type_text(text: \"What I can do\\n\\n• Answer questions and explain things on your screen\\n• Guide you through Mac tasks and help organize notes and plans\\n• Search the web and check current information\\n• Find and read files and documents\\n• Write, edit, summarize, translate, and brainstorm\\n• Compare options, explain data, and help with calculations\\n• Create documents or show visual explanations when you ask\\n\\nI’ll check with you before actions like sending, deleting, or buying.\", x: 480, y: 405, label: \"Add overview to note\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10442,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 10633,
+      "text" : "I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10633,
+      "text" : "I",
+      "type" : "text"
+    },
+    {
+      "ms" : 10633,
+      "text" : " can",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10633,
+      "text" : " can",
+      "type" : "text"
+    },
+    {
+      "ms" : 10634,
+      "text" : "I",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10647,
+      "text" : " help",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10647,
+      "text" : " help",
+      "type" : "text"
+    },
+    {
+      "ms" : 10648,
+      "text" : " can",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10650,
+      "text" : " with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10650,
+      "text" : " with",
+      "type" : "text"
+    },
+    {
+      "ms" : 10650,
+      "text" : " help",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10650,
+      "text" : " questions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10650,
+      "text" : " questions",
+      "type" : "text"
+    },
+    {
+      "ms" : 10651,
+      "text" : " with",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10651,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10651,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 10670,
+      "text" : " writing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10671,
+      "text" : " writing",
+      "type" : "text"
+    },
+    {
+      "ms" : 10671,
+      "text" : " questions,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10698,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10698,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 10706,
+      "text" : " research",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10706,
+      "text" : " research",
+      "type" : "text"
+    },
+    {
+      "ms" : 10707,
+      "text" : " writing,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10744,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10744,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 10745,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10745,
+      "text" : " and",
+      "type" : "text"
+    },
+    {
+      "ms" : 10745,
+      "text" : " research,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10801,
+      "text" : " Mac",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10801,
+      "text" : " Mac",
+      "type" : "text"
+    },
+    {
+      "ms" : 10801,
+      "text" : " and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10801,
+      "text" : " tasks",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10801,
+      "text" : " tasks",
+      "type" : "text"
+    },
+    {
+      "ms" : 10802,
+      "text" : " Mac",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10802,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10802,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 10827,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10827,
+      "text" : " I",
+      "type" : "text"
+    },
+    {
+      "ms" : 10828,
+      "text" : " tasks.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10840,
+      "text" : "’ve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10840,
+      "text" : "’ve",
+      "type" : "text"
+    },
+    {
+      "ms" : 10859,
+      "text" : " added",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10859,
+      "text" : " added",
+      "type" : "text"
+    },
+    {
+      "ms" : 10860,
+      "text" : " I’ve",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10888,
+      "text" : " an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10888,
+      "text" : " an",
+      "type" : "text"
+    },
+    {
+      "ms" : 10890,
+      "text" : " added",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10890,
+      "text" : " overview",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10890,
+      "text" : " overview",
+      "type" : "text"
+    },
+    {
+      "ms" : 10891,
+      "text" : " an",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10897,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10897,
+      "text" : " to",
+      "type" : "text"
+    },
+    {
+      "ms" : 10898,
+      "text" : " overview",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10925,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10925,
+      "text" : " the",
+      "type" : "text"
+    },
+    {
+      "ms" : 10926,
+      "text" : " to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10946,
+      "text" : " note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10946,
+      "text" : " note",
+      "type" : "text"
+    },
+    {
+      "ms" : 10947,
+      "text" : " the",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 10950,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10950,
+      "text" : ".",
+      "type" : "text"
+    },
+    {
+      "ms" : 11184,
+      "text" : " note.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 4077,
+  "firstTextMS" : 10633,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4096,
+      "inputTokens" : 11560,
+      "outputTokens" : 255,
+      "reasoningTokens" : 0
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 12407,
+      "outputTokens" : 191,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "07",
+  "totalMS" : 11184,
+  "usage" : {
+    "cachedInputTokens" : 14208,
+    "inputTokens" : 23967,
+    "outputTokens" : 446,
+    "reasoningTokens" : 0
+  }
+}

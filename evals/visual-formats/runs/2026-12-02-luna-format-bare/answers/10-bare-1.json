@@ -1,0 +1,544 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1959,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1960,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1969,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2089,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2093,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2094,
+      "text" : "It",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2094,
+      "text" : "’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2094,
+      "text" : " an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2103,
+      "text" : " animated",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2103,
+      "text" : " educational",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2245,
+      "text" : " lecture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2245,
+      "text" : " about",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2245,
+      "text" : " how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2314,
+      "text" : " large",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2314,
+      "text" : " language",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2315,
+      "text" : " models",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2315,
+      "text" : " work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2316,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2316,
+      "raw" : "say(\"It’s an animated educational lecture about how large language models work.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2316,
+      "text" : "ring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2316,
+      "text" : "(x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2515,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2515,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2516,
+      "text" : "360",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2516,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2517,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2617,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2617,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2617,
+      "text" : "330",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2618,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2618,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2619,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2619,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2619,
+      "text" : "480",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2620,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2620,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2620,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2620,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2621,
+      "text" : "430",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2724,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2724,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2724,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2724,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2726,
+      "text" : "Lecture",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2767,
+      "text" : " video",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2769,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2770,
+      "raw" : "ring(x: 360, y: 330, w: 480, h: 430, label: \"Lecture video\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 2770,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2771,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2771,
+      "text" : "The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2784,
+      "text" : " paused",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3096,
+      "text" : " frame",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3096,
+      "text" : " illustrates",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3096,
+      "text" : " next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3096,
+      "text" : "-token",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3097,
+      "text" : " prediction",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3097,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3337,
+      "text" : " tokens",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3338,
+      "text" : " go",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3338,
+      "text" : " through",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3338,
+      "text" : " attention",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3339,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3339,
+      "text" : " predict",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3340,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3340,
+      "text" : " next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3340,
+      "text" : " word",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3340,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 3340,
+      "raw" : "say(\"The paused frame illustrates next-token prediction: tokens go through attention to predict the next word.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 3340,
+      "text" : "ring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3341,
+      "text" : "(x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3341,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3341,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3341,
+      "text" : "304",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3341,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3342,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3342,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3342,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3545,
+      "text" : "162",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3545,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3545,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3545,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3546,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3546,
+      "text" : "470",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3546,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3546,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3546,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3835,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3835,
+      "text" : "270",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3836,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3838,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3838,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3838,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3838,
+      "text" : "Next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3839,
+      "text" : "-word",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3839,
+      "text" : " prediction",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3840,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3840,
+      "raw" : "ring(x: 304, y: 162, w: 470, h: 270, label: \"Next-word prediction\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 3840,
+      "text" : "``",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3840,
+      "text" : "``",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 3894,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2316,
+  "firstTextMS" : null,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11567,
+      "outputTokens" : 99,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "10",
+  "totalMS" : 3898,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11567,
+    "outputTokens" : 99,
+    "reasoningTokens" : 0
+  }
+}

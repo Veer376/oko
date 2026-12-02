@@ -1,0 +1,992 @@
+{
+  "answerText" : "An API reliability checklist\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1582,
+      "text" : "An",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1596,
+      "text" : " API",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1600,
+      "text" : " reliability",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1615,
+      "text" : " checklist",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1637,
+      "text" : "\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1963,
+      "raw" : "say(\"This note is about making write APIs safe when networks cause retries.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2432,
+      "raw" : "ring(x: 104, y: 263, w: 664, h: 82, label: \"Core rule\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2835,
+      "raw" : "canvas(id: \"api\", title: \"Reliable APIs\", accent: \"blue\", keep: true)",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3067,
+      "raw" : "html(on: \"api\", id: \"rule\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3675,
+      "raw" : "html(on: \"api\", id: \"rule\", text: \"\"\"\n<note class=\"focus\">Make writes idempotent: repeat the same request key, and the server returns the same result instead of doing the work twice.</note>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 3714,
+      "raw" : "html(on: \"api\", id: \"rule\", text: \"\"\"\n<note class=\"focus\">Make writes idempotent: repeat the same request key, and the server returns the same result instead of doing the work twice.</note>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 3979,
+      "raw" : "arrow(from: \"api.rule\", to: [440, 304])",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 4164,
+      "raw" : "say(\"It lists four safeguards to ship before launch.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 4338,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 4376,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"\n<steps>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 4845,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"\n<steps>\n<step title=\"Deduplicate writes\">Store each request key with its response for at least 24 hours.</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5279,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"\n<steps>\n<step title=\"Deduplicate writes\">Store each request key with its response for at least 24 hours.</step>\n<step title=\"Retry gently\">Use exponential backoff with jitter for timeouts and server errors.</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5581,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"\n<steps>\n<step title=\"Deduplicate writes\">Store each request key with its response for at least 24 hours.</step>\n<step title=\"Retry gently\">Use exponential backoff with jitter for timeouts and server errors.</step>\n<step title=\"Keep changes atomic\">Record each state change in one database transaction.</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5926,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"\n<steps>\n<step title=\"Deduplicate writes\">Store each request key with its response for at least 24 hours.</step>\n<step title=\"Retry gently\">Use exponential backoff with jitter for timeouts and server errors.</step>\n<step title=\"Keep changes atomic\">Record each state change in one database transaction.</step>\n<step title=\"Handle events safely\">Verify signatures and tolerate out-of-order delivery.</step>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6064,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"\n<steps>\n<step title=\"Deduplicate writes\">Store each request key with its response for at least 24 hours.</step>\n<step title=\"Retry gently\">Use exponential backoff with jitter for timeouts and server errors.</step>\n<step title=\"Keep changes atomic\">Record each state change in one database transaction.</step>\n<step title=\"Handle events safely\">Verify signatures and tolerate out-of-order delivery.</step>\n</steps>",
+      "source" : "commentary",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 6066,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"\n<steps>\n<step title=\"Deduplicate writes\">Store each request key with its response for at least 24 hours.</step>\n<step title=\"Retry gently\">Use exponential backoff with jitter for timeouts and server errors.</step>\n<step title=\"Keep changes atomic\">Record each state change in one database transaction.</step>\n<step title=\"Handle events safely\">Verify signatures and tolerate out-of-order delivery.</step>\n</steps>\n\"\"\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6352,
+      "raw" : "say(\"The big idea: retries are normal, so design them not to create duplicate effects.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 6480,
+      "raw" : "clear()",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 6481,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 6481,
+      "text" : "(visitor",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6482,
+      "text" : " turns",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6482,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6588,
+      "text" : " call",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6589,
+      "text" : " arrow",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6589,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6590,
+      "text" : " Maybe",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6590,
+      "text" : " better",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6600,
+      "text" : " ring",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6616,
+      "text" : " core",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6632,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6647,
+      "text" : " canvas",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6666,
+      "text" : " explanatory",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6702,
+      "text" : " concise",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6703,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6800,
+      "text" : " But",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6801,
+      "text" : " screen",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6802,
+      "text" : " ",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6802,
+      "text" : "128",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6802,
+      "text" : "0",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6835,
+      "text" : " wide",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6851,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6851,
+      "text" : " canvas",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6863,
+      "text" : " auto",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6879,
+      "text" : " right",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6913,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6925,
+      "text" : " User",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6941,
+      "text" : " said",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6955,
+      "text" : " explain",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 6975,
+      "text" : " in",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7017,
+      "text" : " here",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7019,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7020,
+      "text" : " Main",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7039,
+      "text" : " point",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7116,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7116,
+      "text" : " practices",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7117,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7122,
+      "text" : " On",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7139,
+      "text" : "screen",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7160,
+      "text" : " only",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7160,
+      "text" : " content",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7177,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7196,
+      "text" : " Use",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7213,
+      "text" : " one",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7232,
+      "text" : " beat",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7254,
+      "text" : "?",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7284,
+      "text" : " canvas",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7294,
+      "text" : " and",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7311,
+      "text" : " arrow",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7327,
+      "text" : " maybe",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7347,
+      "text" : " screen",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7367,
+      "text" : " marks",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7386,
+      "text" : " with",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7407,
+      "text" : " canvas",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7431,
+      "text" : " link",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7447,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7466,
+      "text" : " Avoid",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7468,
+      "text" : " over",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7495,
+      "text" : "long",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7506,
+      "text" : ".",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7526,
+      "text" : " Steps",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7545,
+      "text" : " okay",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7579,
+      "text" : ".)",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7581,
+      "text" : " \n",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7637,
+      "text" : "</",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7639,
+      "text" : "numerusform",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 7759,
+      "text" : "An",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7759,
+      "text" : "An",
+      "type" : "text"
+    },
+    {
+      "ms" : 7759,
+      "text" : " API",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7759,
+      "text" : " API",
+      "type" : "text"
+    },
+    {
+      "ms" : 7760,
+      "text" : "An",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7780,
+      "text" : " reliability",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7780,
+      "text" : " reliability",
+      "type" : "text"
+    },
+    {
+      "ms" : 7780,
+      "text" : " API",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7814,
+      "text" : " checklist",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7814,
+      "text" : " checklist",
+      "type" : "text"
+    },
+    {
+      "ms" : 7814,
+      "text" : " reliability",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7844,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7844,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 7845,
+      "text" : " checklist\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7858,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7865,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7916,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7920,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7974,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7974,
+      "text" : "This",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7985,
+      "text" : " note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7985,
+      "text" : " explains",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8022,
+      "text" : " how",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8022,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8033,
+      "text" : " keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8053,
+      "text" : " API",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8071,
+      "text" : " writes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8079,
+      "text" : " safe",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8161,
+      "text" : " when",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8164,
+      "text" : " networks",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8164,
+      "text" : " trigger",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8164,
+      "text" : " retries",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8180,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 8180,
+      "raw" : "say(\"This note explains how to keep API writes safe when networks trigger retries.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8180,
+      "text" : "ring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8201,
+      "text" : "(x",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8213,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8232,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8295,
+      "text" : "104",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8296,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8306,
+      "text" : " y",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8312,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8332,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8350,
+      "text" : "263",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8375,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8384,
+      "text" : " w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8404,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8421,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8441,
+      "text" : "664",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8462,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8482,
+      "text" : " h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8483,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8501,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8523,
+      "text" : "82",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8542,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8566,
+      "text" : " label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8591,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8602,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8687,
+      "text" : "Core",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8687,
+      "text" : " rule",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8688,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 8688,
+      "raw" : "ring(x: 104, y: 263, w: 664, h: 82, label: \"Core rule\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 12678,
+      "text" : "canvas(id: \"api\", title: \"Reliable APIs\", accent: \"blue\", keep: true)\nhtml(on: \"api\", id: \"rule\", text: \"\"\"\n<note class=\"focus\">Make writes idempotent: repeat the same request key, and the server returns the same result instead of doing the work twice.</note>\n\"\"\")\narrow(from: \"api.rule\", to: [440, 304])\nsay(\"It lists four safeguards to ship before launch.\")\nadd(to: \"api.rule\", text: \"\"\"\n<steps>\n<step title=\"Deduplicate writes\">Store each request key with its response for at least 24 hours.</step>\n<step title=\"Retry gently\">Use exponential backoff with jitter on retries.</step>\n<step title=\"Keep changes atomic\">Record each state change in one database transaction.</step>\n<step title=\"Handle events safely\">Verify signatures and tolerate out-of-order delivery.</step>\n</steps>\n\"\"\")\nsay(\"In short, retries are normal—design them so they don’t cause duplicate effects.\")\nclear()\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 11,
+      "ms" : 12679,
+      "raw" : "canvas(id: \"api\", title: \"Reliable APIs\", accent: \"blue\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 12679,
+      "raw" : "html(on: \"api\", id: \"rule\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 12679,
+      "raw" : "html(on: \"api\", id: \"rule\", text: \"\"\"\n<note class=\"focus\">Make writes idempotent: repeat the same request key, and the server returns the same result instead of doing the work twice.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 12,
+      "ms" : 12679,
+      "raw" : "html(on: \"api\", id: \"rule\", text: \"\"\"\n<note class=\"focus\">Make writes idempotent: repeat the same request key, and the server returns the same result instead of doing the work twice.</note>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 13,
+      "ms" : 12679,
+      "raw" : "arrow(from: \"api.rule\", to: [440, 304])",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 14,
+      "ms" : 12679,
+      "raw" : "say(\"It lists four safeguards to ship before launch.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 12679,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 12679,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"\n<steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 12679,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"\n<steps>\n<step title=\"Deduplicate writes\">Store each request key with its response for at least 24 hours.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 12679,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"\n<steps>\n<step title=\"Deduplicate writes\">Store each request key with its response for at least 24 hours.</step>\n<step title=\"Retry gently\">Use exponential backoff with jitter on retries.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 12679,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"\n<steps>\n<step title=\"Deduplicate writes\">Store each request key with its response for at least 24 hours.</step>\n<step title=\"Retry gently\">Use exponential backoff with jitter on retries.</step>\n<step title=\"Keep changes atomic\">Record each state change in one database transaction.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 12679,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"\n<steps>\n<step title=\"Deduplicate writes\">Store each request key with its response for at least 24 hours.</step>\n<step title=\"Retry gently\">Use exponential backoff with jitter on retries.</step>\n<step title=\"Keep changes atomic\">Record each state change in one database transaction.</step>\n<step title=\"Handle events safely\">Verify signatures and tolerate out-of-order delivery.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 12679,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"\n<steps>\n<step title=\"Deduplicate writes\">Store each request key with its response for at least 24 hours.</step>\n<step title=\"Retry gently\">Use exponential backoff with jitter on retries.</step>\n<step title=\"Keep changes atomic\">Record each state change in one database transaction.</step>\n<step title=\"Handle events safely\">Verify signatures and tolerate out-of-order delivery.</step>\n</steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 15,
+      "ms" : 12679,
+      "raw" : "add(to: \"api.rule\", text: \"\"\"\n<steps>\n<step title=\"Deduplicate writes\">Store each request key with its response for at least 24 hours.</step>\n<step title=\"Retry gently\">Use exponential backoff with jitter on retries.</step>\n<step title=\"Keep changes atomic\">Record each state change in one database transaction.</step>\n<step title=\"Handle events safely\">Verify signatures and tolerate out-of-order delivery.</step>\n</steps>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 16,
+      "ms" : 12679,
+      "raw" : "say(\"In short, retries are normal—design them so they don’t cause duplicate effects.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 17,
+      "ms" : 12679,
+      "raw" : "clear()",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12682,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1963,
+  "firstTextMS" : 7759,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11559,
+      "outputTokens" : 617,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "03",
+  "totalMS" : 12756,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11559,
+    "outputTokens" : 617,
+    "reasoningTokens" : 0
+  }
+}

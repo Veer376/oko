@@ -1,0 +1,219 @@
+{
+  "answerText" : "A pioneer of computing.\n\n\n([unesco.org](https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669&utm_source=openai))",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1842,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1842,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3110,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4394,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4395,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4395,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5410,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9284,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9285,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9285,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9802,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11952,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11957,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11957,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12745,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13677,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 15353,
+      "text" : "A pioneer of computing.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 15355,
+      "text" : "A pioneer of computing.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 15510,
+      "raw" : "say(\"Ada Lovelace was an English mathematician who saw that computers could do more than arithmetic.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 16030,
+      "raw" : "canvas(id: \"ada\", title: \"Ada Lovelace\", w: 400, keep: true, accent: \"violet\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 17496,
+      "raw" : "image(on: \"ada\", id: \"portrait\", src: \"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Ada_Lovelace_portrait.jpg/250px-Ada_Lovelace_portrait.jpg\", alt: \"Watercolor portrait of Ada Lovelace\", w: 112, fit: \"contain\", class: \"plain\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 18082,
+      "raw" : "card(on: \"ada\", id: \"bio\", class: \"plain\", text: \"**1815–1852** · English mathematician\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 18594,
+      "raw" : "say(\"In 1843, her notes on Charles Babbage’s Analytical Engine included what’s often called the first published computer program.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 19440,
+      "raw" : "card(on: \"ada\", id: \"program\", text: \"**1843 · Note G**\\nAn algorithm for calculating Bernoulli numbers.\\nBabbage’s Analytical Engine was never completed.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 19902,
+      "raw" : "say(\"She also imagined the machine composing music, if musical rules could be expressed in a form it could process.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 20595,
+      "raw" : "card(on: \"ada\", id: \"vision\", text: \"**Beyond arithmetic**\\nA machine could follow rules for music, not just numbers.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 21237,
+      "raw" : "card(on: \"ada\", id: \"sources\", class: \"small muted plain\", text: \"Sources: UNESCO, Computer History Museum, Oxford’s History of Science Museum.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 21317,
+      "text" : "\n",
+      "type" : "text"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 21318,
+      "source" : "answer",
+      "type" : "blockEnd"
+    },
+    {
+      "ms" : 21657,
+      "text" : "([unesco.org](https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669&utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 22171,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 22755,
+      "text" : "(unesco.org)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : 15510,
+  "firstTextMS" : 15353,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9344,
+      "inputTokens" : 19845,
+      "outputTokens" : 556,
+      "reasoningTokens" : 188
+    }
+  ],
+  "run" : "2026-12-02-canvas-v2-sol-medium",
+  "task" : "14",
+  "totalMS" : 22756,
+  "usage" : {
+    "cachedInputTokens" : 9344,
+    "inputTokens" : 19845,
+    "outputTokens" : 556,
+    "reasoningTokens" : 188
+  }
+}

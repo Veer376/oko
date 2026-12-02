@@ -1,0 +1,592 @@
+{
+  "answerText" : "Usually no appointment needed.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1999,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1999,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2848,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6063,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6193,
+      "text" : "Usually",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6194,
+      "text" : "Usually",
+      "type" : "text"
+    },
+    {
+      "ms" : 6243,
+      "text" : " no appointment needed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6243,
+      "text" : " no appointment needed",
+      "type" : "text"
+    },
+    {
+      "ms" : 6243,
+      "text" : "Usually no appointment",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6390,
+      "text" : ".\n\n```oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6390,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6391,
+      "text" : " needed.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6427,
+      "text" : "\nsay(\"If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6519,
+      "text" : " it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6629,
+      "text" : "’s a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6719,
+      "text" : " U.S.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6829,
+      "text" : " passport, check",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6915,
+      "text" : " online eligibility first. You",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6990,
+      "text" : "’ll upload a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7243,
+      "text" : " photo",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7267,
+      "text" : ", pay, and keep your old passport.\")\ncanvas",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 7267,
+      "raw" : "say(\"If it’s a U.S. passport, check online eligibility first. You’ll upload a photo, pay, and keep your old passport.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7436,
+      "text" : "(id: \"passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7444,
+      "text" : "\", title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7545,
+      "text" : "Renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7637,
+      "text" : " a U.S. passport\", keep:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7766,
+      "text" : " true)\nhtml",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7767,
+      "raw" : "canvas(id: \"passport\", title: \"Renew a U.S. passport\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7821,
+      "text" : "(on: \"passport\", id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7963,
+      "text" : "routes\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8000,
+      "text" : " \"\"\"\n<stat label=\"Adult passport book",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8000,
+      "raw" : "html(on: \"passport\", id: \"routes\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8101,
+      "text" : " renewal\" value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8190,
+      "text" : "=\"$130\"></stat>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8190,
+      "raw" : "html(on: \"passport\", id: \"routes\", text: \"\"\"\n<stat label=\"Adult passport book renewal\" value=\"$130\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8301,
+      "text" : "<card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8387,
+      "text" : " title=\"Online\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8498,
+      "text" : "Routine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8560,
+      "text" : " service only",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8661,
+      "text" : "\" class=\"focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8733,
+      "text" : "\">Check eligibility",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8821,
+      "text" : ", upload a digital photo, and pay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8936,
+      "text" : " online.</card>\n\"\"\")\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8937,
+      "raw" : "html(on: \"passport\", id: \"routes\", text: \"\"\"\n<stat label=\"Adult passport book renewal\" value=\"$130\"></stat>\n<card title=\"Online\" tag=\"Routine service only\" class=\"focus\">Check eligibility, upload a digital photo, and pay online.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8937,
+      "raw" : "html(on: \"passport\", id: \"routes\", text: \"\"\"\n<stat label=\"Adult passport book renewal\" value=\"$130\"></stat>\n<card title=\"Online\" tag=\"Routine service only\" class=\"focus\">Check eligibility, upload a digital photo, and pay online.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9013,
+      "text" : "If you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9111,
+      "text" : " don’t qualify",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9197,
+      "text" : " online, you may",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9389,
+      "text" : " still be able to renew by mail.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 9389,
+      "raw" : "say(\"If you don’t qualify online, you may still be able to renew by mail.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9536,
+      "text" : "add(to: \"passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9563,
+      "text" : ".routes\", text: \"\"\"\n<card title",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9563,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9676,
+      "text" : "=\"By mail\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9748,
+      "text" : "Form DS-82\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9863,
+      "text" : "Send the form, your old passport,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9927,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10061,
+      "text" : " printed photo, and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10107,
+      "text" : " payment.</card>\n\"\"\")\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10107,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"By mail\" tag=\"Form DS-82\">Send the form, your old passport, a printed photo, and payment.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10107,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"By mail\" tag=\"Form DS-82\">Send the form, your old passport, a printed photo, and payment.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 10230,
+      "text" : "If you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10280,
+      "text" : "’re traveling",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10444,
+      "text" : " internationally within",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10584,
+      "text" : " two weeks, check for an urgent passport agency appointment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10660,
+      "text" : " instead.\")\nadd(to: \"passport.routes",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 10660,
+      "raw" : "say(\"If you’re traveling internationally within two weeks, check for an urgent passport agency appointment instead.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 10912,
+      "text" : "\", text: \"\"\"\n<card title=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10912,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10945,
+      "text" : "In person\" tag=\"Urgent travel or ineligible",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11107,
+      "text" : " to renew\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11113,
+      "text" : "Urgent travel:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11197,
+      "text" : " book an agency appointment and bring proof of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11293,
+      "text" : " travel.<br>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11435,
+      "text" : "Not eligible to renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11488,
+      "text" : "? Apply",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11557,
+      "text" : " in person with Form DS-11.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11647,
+      "text" : "card>\n<p class=\"small muted",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11648,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"In person\" tag=\"Urgent travel or ineligible to renew\">Urgent travel: book an agency appointment and bring proof of travel.<br>Not eligible to renew? Apply in person with Form DS-11.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11744,
+      "text" : "\">U.S.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11837,
+      "text" : " State Department: <a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11959,
+      "text" : "://travel.state.gov/en/passports/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12027,
+      "text" : "renew-replace/online.html?os",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12156,
+      "text" : "=vb_\">Online eligibility</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12192,
+      "text" : "> · <a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12268,
+      "text" : "https://travel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12335,
+      "text" : ".state.gov/content/tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12482,
+      "text" : "avel/en/passports",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12503,
+      "text" : "/have-passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12562,
+      "text" : "/renew.online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12680,
+      "text" : ".html\">Mail instructions",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12707,
+      "text" : "</a> ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12792,
+      "text" : " <a href",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12854,
+      "text" : "=\"https://travel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13009,
+      "text" : ".state.gov/en/pass",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13091,
+      "text" : "ports/apply/help",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13206,
+      "text" : "/where-to-apply.html\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13229,
+      "text" : "In-person options",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13347,
+      "text" : "</a></p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13729,
+      "text" : ">\n\"\"\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13729,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"In person\" tag=\"Urgent travel or ineligible to renew\">Urgent travel: book an agency appointment and bring proof of travel.<br>Not eligible to renew? Apply in person with Form DS-11.</card>\n<p class=\"small muted\">U.S. State Department: <a href=\"https://travel.state.gov/en/passports/renew-replace/online.html?os=vb_\">Online eligibility</a> · <a href=\"https://travel.state.gov/content/travel/en/passports/have-passport/renew.online.html\">Mail instructions</a> · <a href=\"https://travel.state.gov/en/passports/apply/help/where-to-apply.html\">In-person options</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13729,
+      "raw" : "add(to: \"passport.routes\", text: \"\"\"\n<card title=\"In person\" tag=\"Urgent travel or ineligible to renew\">Urgent travel: book an agency appointment and bring proof of travel.<br>Not eligible to renew? Apply in person with Form DS-11.</card>\n<p class=\"small muted\">U.S. State Department: <a href=\"https://travel.state.gov/en/passports/renew-replace/online.html?os=vb_\">Online eligibility</a> · <a href=\"https://travel.state.gov/content/travel/en/passports/have-passport/renew.online.html\">Mail instructions</a> · <a href=\"https://travel.state.gov/en/passports/apply/help/where-to-apply.html\">In-person options</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13972,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 7267,
+  "firstTextMS" : 6194,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15687,
+      "outputTokens" : 409,
+      "reasoningTokens" : 38
+    }
+  ],
+  "run" : "2026-12-02-format-app",
+  "task" : "13",
+  "totalMS" : 14111,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15687,
+    "outputTokens" : 409,
+    "reasoningTokens" : 38
+  }
+}

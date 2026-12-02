@@ -1,0 +1,366 @@
+{
+  "answerText" : "Keep the folder itself.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1815,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1815,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2519,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6139,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6234,
+      "text" : "Keep the folder itself.\n\n```oko\nsay(\"It’s generally",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6234,
+      "text" : "Keep the folder itself.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6235,
+      "text" : "Keep the folder itself.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6311,
+      "text" : " safe to clear specific",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6381,
+      "text" : " app caches in your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6500,
+      "text" : " personal Library. Apps can rebuild",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6519,
+      "text" : " them.\")\ncanvas",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6519,
+      "raw" : "say(\"It’s generally safe to clear specific app caches in your personal Library. Apps can rebuild them.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6593,
+      "text" : "(id: \"c",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6661,
+      "text" : "aches\", title:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6737,
+      "text" : " \"What’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6797,
+      "text" : " safe to clear",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6872,
+      "text" : "\")\n<card class",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6872,
+      "raw" : "canvas(id: \"caches\", title: \"What’s safe to clear\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7024,
+      "text" : "=\"focus\" title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7091,
+      "text" : "=\"Your user cache",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7150,
+      "text" : "\" tag=\"Generally safe",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7234,
+      "text" : "\"><code>~/Library",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7328,
+      "text" : "/Caches</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7390,
+      "text" : "code> ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7451,
+      "text" : " Keep the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7549,
+      "text" : " top-level folder.</card>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7574,
+      "text" : "say(\"Quit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7644,
+      "text" : " the app first,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7728,
+      "text" : " then move only",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7919,
+      "text" : " its cache to the Trash",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7989,
+      "text" : ". Reopen the app and check it before",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8086,
+      "text" : " emptying the Trash",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8141,
+      "text" : ".\")\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8141,
+      "raw" : "<card class=\"focus\" title=\"Your user cache\" tag=\"Generally safe\"><code>~/Library/Caches</code> · Keep the top-level folder.</card>\nsay(\"Quit the app first, then move only its cache to the Trash. Reopen the app and check it before emptying the Trash.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8184,
+      "text" : "card title=\"Clear",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8266,
+      "text" : " one app at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8340,
+      "text" : " a time\">The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8411,
+      "text" : " app may be slower",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8482,
+      "text" : " on its first launch",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8597,
+      "text" : " while it rebuild",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8636,
+      "text" : "s the cache.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8717,
+      "text" : "card>\n<note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8789,
+      "text" : ">Leave the system",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8927,
+      "text" : " Library and Application Support",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9018,
+      "text" : " alone.</note>\n<small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9120,
+      "text" : " class=\"muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9170,
+      "text" : "\"><a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9229,
+      "text" : "https://developer.apple",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9312,
+      "text" : ".com/documentation",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9405,
+      "text" : "/foundation/url/c",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9491,
+      "text" : "achesdirectory\">Apple",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9552,
+      "text" : ": Where caches live",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9654,
+      "text" : "</a> ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9689,
+      "text" : " <a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9760,
+      "text" : "https://developer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9836,
+      "text" : ".apple.com/library/archive",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9911,
+      "text" : "/documentation/M",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9987,
+      "text" : "acOSX/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10048,
+      "text" : "Conceptual/BP",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10171,
+      "text" : "FileSystem/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10187,
+      "text" : "Articles/LibraryDirectory",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10260,
+      "text" : ".html\">Apple",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10349,
+      "text" : ": Library folders</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10424,
+      "text" : "a></small>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10699,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6519,
+  "firstTextMS" : 6234,
+  "format" : "bare",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15633,
+      "outputTokens" : 268,
+      "reasoningTokens" : 38
+    }
+  ],
+  "run" : "2026-12-02-format-bare",
+  "task" : "16",
+  "totalMS" : 10814,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15633,
+    "outputTokens" : 268,
+    "reasoningTokens" : 38
+  }
+}

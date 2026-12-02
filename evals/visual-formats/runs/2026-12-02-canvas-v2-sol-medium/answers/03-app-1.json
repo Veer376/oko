@@ -1,0 +1,175 @@
+{
+  "answerText" : "Safe retries, no duplicates.\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1735,
+      "text" : "Safe",
+      "type" : "text"
+    },
+    {
+      "ms" : 1753,
+      "text" : " retries",
+      "type" : "text"
+    },
+    {
+      "ms" : 1753,
+      "text" : "Safe",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1773,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 1795,
+      "text" : " no",
+      "type" : "text"
+    },
+    {
+      "ms" : 1796,
+      "text" : " retries,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1816,
+      "text" : " duplicates",
+      "type" : "text"
+    },
+    {
+      "ms" : 1817,
+      "text" : " no",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 1847,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 1847,
+      "text" : " duplicates.\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 2824,
+      "raw" : "say(\"A timeout doesn't mean the request failed. The server might have created your order, and only the reply got lost.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 3270,
+      "raw" : "highlight(x: 89, y: 244, w: 389, h: 56)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 4427,
+      "raw" : "say(\"That's why the blue box says writes should be idempotent: retry with the same request key, and the server returns the saved result instead of creating a second order.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 4428,
+      "raw" : "clear()",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 4719,
+      "raw" : "ring(x: 80, y: 328, w: 521, h: 103, label: \"Same key, same result\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 5827,
+      "raw" : "say(\"The first two tips say to keep that result for at least a day and spread retries out with longer, slightly randomized waits so clients don't all retry at once.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 5827,
+      "raw" : "clear()",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 6239,
+      "raw" : "highlight(x: 89, y: 511, w: 378, h: 85)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 8,
+      "ms" : 7390,
+      "raw" : "say(\"The last two say to save related changes all together or not at all, and to check that incoming events are genuine and can be handled even if they arrive out of order.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 9,
+      "ms" : 7450,
+      "raw" : "clear()",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 10,
+      "ms" : 7849,
+      "raw" : "highlight(x: 89, y: 617, w: 369, h: 85)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7851,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 2824,
+  "firstTextMS" : 1735,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 4224,
+      "inputTokens" : 11233,
+      "outputTokens" : 245,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-canvas-v2-sol-medium",
+  "task" : "03",
+  "totalMS" : 7854,
+  "usage" : {
+    "cachedInputTokens" : 4224,
+    "inputTokens" : 11233,
+    "outputTokens" : 245,
+    "reasoningTokens" : 0
+  }
+}

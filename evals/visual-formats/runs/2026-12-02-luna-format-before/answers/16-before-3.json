@@ -1,0 +1,450 @@
+{
+  "answerText" : "Usually—but don’t delete the whole folder.\n\nIf you mean **`~/Library/Caches`**, its contents are mostly temporary files that apps can recreate, but deleting them may sign you out, slow apps down temporarily, or remove cached offline data. Quit apps first, and if you’re clearing space, remove only the contents you recognize—or use the app’s own cleanup option. **Don’t confuse it with `/System/Library` or delete unfamiliar system files.** ([support.apple.com](https://support.apple.com/en-us/102624?utm_source=openai))",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1538,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1538,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2137,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4057,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4133,
+      "text" : "Usually—but don’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4133,
+      "text" : "Usually—but don’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 4134,
+      "text" : "Usually—but",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4210,
+      "text" : " delete the whole folder",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4210,
+      "text" : " delete the whole folder",
+      "type" : "text"
+    },
+    {
+      "ms" : 4210,
+      "text" : " don’t delete the whole",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4305,
+      "text" : ".\n\nIf you mean",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4305,
+      "text" : ".\n\nIf you mean",
+      "type" : "text"
+    },
+    {
+      "ms" : 4306,
+      "text" : " folder.\nIf you",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4351,
+      "text" : " **`~/Library",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4351,
+      "text" : " **`~/Library",
+      "type" : "text"
+    },
+    {
+      "ms" : 4352,
+      "text" : " mean",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4485,
+      "text" : "/Caches`**,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4485,
+      "text" : "/Caches`**,",
+      "type" : "text"
+    },
+    {
+      "ms" : 4487,
+      "text" : " its contents are",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4487,
+      "text" : " its contents are",
+      "type" : "text"
+    },
+    {
+      "ms" : 4489,
+      "text" : " the Caches folder. See the full path in the conversation, its contents",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4536,
+      "text" : " mostly temporary files that",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4536,
+      "text" : " mostly temporary files that",
+      "type" : "text"
+    },
+    {
+      "ms" : 4538,
+      "text" : " are mostly temporary files",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4621,
+      "text" : " apps can recreate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4621,
+      "text" : " apps can recreate",
+      "type" : "text"
+    },
+    {
+      "ms" : 4624,
+      "text" : " that apps can",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4658,
+      "text" : ", but deleting them",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4658,
+      "text" : ", but deleting them",
+      "type" : "text"
+    },
+    {
+      "ms" : 4660,
+      "text" : " recreate, but deleting",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4732,
+      "text" : " may sign you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4732,
+      "text" : " may sign you",
+      "type" : "text"
+    },
+    {
+      "ms" : 4734,
+      "text" : " them may sign",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4791,
+      "text" : " out, slow apps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4791,
+      "text" : " out, slow apps",
+      "type" : "text"
+    },
+    {
+      "ms" : 4792,
+      "text" : " you out, slow",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4859,
+      "text" : " down temporarily,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4860,
+      "text" : " down temporarily,",
+      "type" : "text"
+    },
+    {
+      "ms" : 4862,
+      "text" : " apps down",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4918,
+      "text" : " or remove cached offline",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4918,
+      "text" : " or remove cached offline",
+      "type" : "text"
+    },
+    {
+      "ms" : 4920,
+      "text" : " temporarily, or remove cached",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4997,
+      "text" : " data. Quit apps",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4997,
+      "text" : " data. Quit apps",
+      "type" : "text"
+    },
+    {
+      "ms" : 5000,
+      "text" : " offline data. Quit",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5095,
+      "text" : " first, and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5096,
+      "text" : " first, and",
+      "type" : "text"
+    },
+    {
+      "ms" : 5099,
+      "text" : " apps first,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5135,
+      "text" : " if you’re clearing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5135,
+      "text" : " if you’re clearing",
+      "type" : "text"
+    },
+    {
+      "ms" : 5137,
+      "text" : " and if you’re",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5222,
+      "text" : " space, remove only",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5222,
+      "text" : " space, remove only",
+      "type" : "text"
+    },
+    {
+      "ms" : 5226,
+      "text" : " clearing space, remove",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5268,
+      "text" : " the contents you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5268,
+      "text" : " the contents you",
+      "type" : "text"
+    },
+    {
+      "ms" : 5271,
+      "text" : " only the contents",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5326,
+      "text" : " recognize—or use the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5326,
+      "text" : " recognize—or use the",
+      "type" : "text"
+    },
+    {
+      "ms" : 5328,
+      "text" : " you recognize—or use",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5391,
+      "text" : " app’s own",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5391,
+      "text" : " app’s own",
+      "type" : "text"
+    },
+    {
+      "ms" : 5393,
+      "text" : " the app’s",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5445,
+      "text" : " cleanup option. **",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5446,
+      "text" : " cleanup option. **",
+      "type" : "text"
+    },
+    {
+      "ms" : 5449,
+      "text" : " own cleanup option.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5513,
+      "text" : "Don’t confuse it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5513,
+      "text" : "Don’t confuse it",
+      "type" : "text"
+    },
+    {
+      "ms" : 5588,
+      "text" : " with `/System",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5588,
+      "text" : " with `/System",
+      "type" : "text"
+    },
+    {
+      "ms" : 5639,
+      "text" : "/Library` or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5639,
+      "text" : "/Library` or",
+      "type" : "text"
+    },
+    {
+      "ms" : 5705,
+      "text" : " delete unfamiliar system files",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5706,
+      "text" : " delete unfamiliar system files",
+      "type" : "text"
+    },
+    {
+      "ms" : 5789,
+      "text" : ".**",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5789,
+      "text" : ".**",
+      "type" : "text"
+    },
+    {
+      "ms" : 5851,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5851,
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "ms" : 5854,
+      "text" : " Don’t confuse it with the Library folder or delete unfamiliar system files.",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6079,
+      "text" : "([support.apple.com](https://support.apple.com/en-us/102624?utm_source=openai)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6079,
+      "text" : "([support.apple.com](https://support.apple.com/en-us/102624?utm_source=openai)",
+      "type" : "text"
+    },
+    {
+      "ms" : 6210,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6210,
+      "text" : ")",
+      "type" : "text"
+    },
+    {
+      "ms" : 6382,
+      "text" : " (support.apple.com)",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 4133,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15736,
+      "outputTokens" : 173,
+      "reasoningTokens" : 52
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "16",
+  "totalMS" : 6383,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15736,
+    "outputTokens" : 173,
+    "reasoningTokens" : 52
+  }
+}

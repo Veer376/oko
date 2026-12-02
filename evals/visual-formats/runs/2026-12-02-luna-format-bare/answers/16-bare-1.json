@@ -1,0 +1,325 @@
+{
+  "answerText" : "Usually, yes—if you mean **your user Library’s `~/Library/Caches`**. Its contents are temporary and generally get recreated, though apps may load more slowly or rebuild data afterward.\n\nQuit apps first, delete only contents you recognize as cache files, and **don’t delete the `Caches` folder itself or similarly named folders like `Application Support`**. You don’t need to clear caches routinely; macOS and apps manage them.",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1475,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1475,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2036,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5221,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5349,
+      "text" : "Usually, yes—if you mean **your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5349,
+      "text" : "Usually, yes—if you mean **your",
+      "type" : "text"
+    },
+    {
+      "ms" : 5350,
+      "text" : "Usually, yes—if you mean",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5481,
+      "text" : " user Library’s `~/Library/Caches",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5481,
+      "text" : " user Library’s `~/Library/Caches",
+      "type" : "text"
+    },
+    {
+      "ms" : 5666,
+      "text" : "`**. Its contents are temporary and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5666,
+      "text" : "`**. Its contents are temporary and",
+      "type" : "text"
+    },
+    {
+      "ms" : 5669,
+      "text" : " your user Library’s the Caches folder. See the full path in the conversation. Its contents are temporary",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5669,
+      "text" : " generally get recreated,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5669,
+      "text" : " generally get recreated,",
+      "type" : "text"
+    },
+    {
+      "ms" : 5671,
+      "text" : " and generally get",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5736,
+      "text" : " though apps may load",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5736,
+      "text" : " though apps may load",
+      "type" : "text"
+    },
+    {
+      "ms" : 5738,
+      "text" : " recreated, though apps may",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5751,
+      "text" : " more slowly or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5751,
+      "text" : " more slowly or",
+      "type" : "text"
+    },
+    {
+      "ms" : 5752,
+      "text" : " load more slowly",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5828,
+      "text" : " rebuild data afterward.\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5828,
+      "text" : " rebuild data afterward.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5830,
+      "text" : " or rebuild data afterward.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5949,
+      "text" : "Quit apps first,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5949,
+      "text" : "Quit apps first,",
+      "type" : "text"
+    },
+    {
+      "ms" : 5952,
+      "text" : "Quit apps",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5958,
+      "text" : " delete only contents you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5958,
+      "text" : " delete only contents you",
+      "type" : "text"
+    },
+    {
+      "ms" : 5959,
+      "text" : " first, delete only contents",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6042,
+      "text" : " recognize as cache files",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6042,
+      "text" : " recognize as cache files",
+      "type" : "text"
+    },
+    {
+      "ms" : 6045,
+      "text" : " you recognize as cache",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6087,
+      "text" : ", and **don",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6087,
+      "text" : ", and **don",
+      "type" : "text"
+    },
+    {
+      "ms" : 6090,
+      "text" : " files, and",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6152,
+      "text" : "’t delete the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6152,
+      "text" : "’t delete the",
+      "type" : "text"
+    },
+    {
+      "ms" : 6229,
+      "text" : " `Caches` folder",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6229,
+      "text" : " `Caches` folder",
+      "type" : "text"
+    },
+    {
+      "ms" : 6302,
+      "text" : " itself or similarly named",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6302,
+      "text" : " itself or similarly named",
+      "type" : "text"
+    },
+    {
+      "ms" : 6397,
+      "text" : " folders like `",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6397,
+      "text" : " folders like `",
+      "type" : "text"
+    },
+    {
+      "ms" : 6468,
+      "text" : "Application Support`**",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6468,
+      "text" : "Application Support`**",
+      "type" : "text"
+    },
+    {
+      "ms" : 6510,
+      "text" : ". You don’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6510,
+      "text" : ". You don’t",
+      "type" : "text"
+    },
+    {
+      "ms" : 6515,
+      "text" : " don’t delete the Caches folder itself or similarly named folders like Application Support. You",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6637,
+      "text" : " need to clear",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6637,
+      "text" : " need to clear",
+      "type" : "text"
+    },
+    {
+      "ms" : 6640,
+      "text" : " don’t need to",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6738,
+      "text" : " caches routinely; macOS and apps manage",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6738,
+      "text" : " caches routinely; macOS and apps manage",
+      "type" : "text"
+    },
+    {
+      "ms" : 6741,
+      "text" : " clear caches routinely; macOS and apps",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6807,
+      "text" : " them.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6807,
+      "text" : " them.",
+      "type" : "text"
+    },
+    {
+      "ms" : 6812,
+      "text" : " manage",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7016,
+      "text" : " them.",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 5349,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15755,
+      "outputTokens" : 128,
+      "reasoningTokens" : 33
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "16",
+  "totalMS" : 7017,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15755,
+    "outputTokens" : 128,
+    "reasoningTokens" : 33
+  }
+}

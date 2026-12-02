@@ -1,0 +1,85 @@
+{
+  "answerText" : "Educational explainer video",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2940,
+      "text" : "Educational",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2940,
+      "text" : "Educational",
+      "type" : "text"
+    },
+    {
+      "ms" : 2967,
+      "text" : " expl",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2967,
+      "text" : " expl",
+      "type" : "text"
+    },
+    {
+      "ms" : 2968,
+      "text" : "Educational",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 2980,
+      "text" : "ainer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 2980,
+      "text" : "ainer",
+      "type" : "text"
+    },
+    {
+      "ms" : 3007,
+      "text" : " video",
+      "type" : "raw"
+    },
+    {
+      "ms" : 3007,
+      "text" : " video",
+      "type" : "text"
+    },
+    {
+      "ms" : 3008,
+      "text" : " explainer",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 3504,
+      "text" : " video",
+      "type" : "spoken"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 2940,
+  "format" : "page",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9984,
+      "inputTokens" : 11426,
+      "outputTokens" : 8,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-page",
+  "task" : "10",
+  "totalMS" : 3504,
+  "usage" : {
+    "cachedInputTokens" : 9984,
+    "inputTokens" : 11426,
+    "outputTokens" : 8,
+    "reasoningTokens" : 0
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "answerText" : "Laptop C stands out.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 7411,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7411,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7545,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7843,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7844,
+      "text" : "Laptop C stands",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7844,
+      "text" : "Laptop C stands",
+      "type" : "text"
+    },
+    {
+      "ms" : 7845,
+      "text" : "Laptop C",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7845,
+      "text" : " out.\n\n```oko\n<say>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7845,
+      "text" : " out.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 7845,
+      "text" : " stands out.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 7845,
+      "text" : "In your sample shortlist,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7845,
+      "text" : " C costs the least and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7845,
+      "text" : " lasts",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7845,
+      "text" : " the longest.</say>\n<canvas id=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7845,
+      "text" : "laptops\" title=\"Three sample",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7849,
+      "text" : " laptops under ₹80,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7849,
+      "text" : "000\" keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9424,
+      "text" : ">\n<card title=\"Laptop C ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9778,
+      "text" : " ₹68,990\" tag=\"Longest battery\" class=\"focus\">18 hours",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10731,
+      "text" : " · lowest price of the three</card>\n<say>If you carry",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10953,
+      "text" : " your laptop every day, A is the lightest.</say>\n<card title=\"Laptop A · ₹74,990\" tag=\"Lightest\">1.2 kg</card>\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11871,
+      "text" : "say>Pick B if the screen matters most to you.</say>\n<card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12226,
+      "text" : " title=\"Laptop B · ₹79,990\" tag=\"Best screen\">Just ₹10 below budget</card>\n<p class=\"small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12599,
+      "text" : " muted\">Fictional comparison. Product page addresses weren’t included.</p>\n</canvas>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12828,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 7844,
+  "format" : "page",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 15743,
+      "outputTokens" : 286,
+      "reasoningTokens" : 97
+    }
+  ],
+  "run" : "2026-12-02-format-page",
+  "task" : "18",
+  "totalMS" : 13025,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 15743,
+    "outputTokens" : 286,
+    "reasoningTokens" : 97
+  }
+}

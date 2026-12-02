@@ -1,0 +1,224 @@
+{
+  "task": "04",
+  "format": "app",
+  "repeat": 1,
+  "run": "2026-12-02-lighting-cases",
+  "model": "hand-written",
+  "effort": "",
+  "firstTextMS": 2200,
+  "totalMS": 30307,
+  "usage": {},
+  "requests": [],
+  "answerText": "Swap neighbours until sorted.\n\n",
+  "events": [
+    {
+      "ms": 2200,
+      "type": "text",
+      "text": "Swap neighbours until sorted.\n\n"
+    },
+    {
+      "ms": 2793,
+      "type": "statement",
+      "raw": "say(\"Bubble sort fixes a list by swapping neighbours that are in the wrong order.\")",
+      "source": "answer",
+      "index": 0
+    },
+    {
+      "ms": 3293,
+      "type": "statement",
+      "raw": "canvas(id: \"sort\", title: \"Bubble sort\", accent: \"violet\", keep: true)",
+      "source": "answer",
+      "index": 1
+    },
+    {
+      "ms": 4564,
+      "type": "statement",
+      "raw": "html(on: \"sort\", id: \"def\", text: \"\"\"\n<note><b>Bubble sort:</b> look at two neighbours. If the left one is bigger, swap them. Repeat until a whole pass swaps nothing.</note>\n\"\"\")",
+      "source": "answer",
+      "index": 2
+    },
+    {
+      "ms": 4871,
+      "type": "statement",
+      "raw": "say(\"Let's take four numbers: 5, 2, 4, 1.\")",
+      "source": "answer",
+      "index": 3
+    },
+    {
+      "ms": 8621,
+      "type": "statement",
+      "raw": "html(on: \"sort\", id: \"row\", text: \"\"\"\n<style>#r{position:relative;height:98px}#r .box{position:absolute;top:0}#ij{position:absolute;top:74px;left:0;display:grid;grid-template-columns:68px 68px;gap:12px;text-align:center}</style>\n<div id=\"r\"><div id=\"n5\" class=\"box big\" style=\"left:0\">5</div><div id=\"n2\" class=\"box big\" style=\"left:80px\">2</div><div id=\"n4\" class=\"box big\" style=\"left:160px\">4</div><div id=\"n1\" class=\"box big\" style=\"left:240px\">1</div></div>\n<p id=\"cap\" class=\"small muted mono\">a = [5, 2, 4, 1]</p>\n\"\"\")",
+      "source": "answer",
+      "index": 4
+    },
+    {
+      "ms": 9242,
+      "type": "statement",
+      "raw": "say(\"We look at two neighbours at a time: position i, and the one after it, i plus 1.\")",
+      "source": "answer",
+      "index": 5
+    },
+    {
+      "ms": 10985,
+      "type": "statement",
+      "raw": "add(to: \"sort.row:#r\", text: \"\"\"\n<div id=\"ij\" class=\"small mono\"><span>i</span><span>i+1</span></div>\n<style>#n5,#n2{border-color:var(--focus);box-shadow:var(--lit)}</style>\n<p id=\"cap\" class=\"small muted mono\">i = 0: is a[i] > a[i+1]?</p>\n\"\"\")",
+      "source": "answer",
+      "index": 6
+    },
+    {
+      "ms": 11392,
+      "type": "statement",
+      "raw": "say(\"5 is bigger than 2, so they swap. That's step one.\")",
+      "source": "answer",
+      "index": 7
+    },
+    {
+      "ms": 12421,
+      "type": "statement",
+      "raw": "add(to: \"sort.row\", text: \"\"\"\n<style>#n5{left:80px}#n2{left:0}</style>\n<p id=\"cap\" class=\"small muted mono\">5 > 2: swap a[i] and a[i+1]</p>\n\"\"\")",
+      "source": "answer",
+      "index": 8
+    },
+    {
+      "ms": 13242,
+      "type": "statement",
+      "raw": "html(on: \"sort\", id: \"steps\", text: \"\"\"\n<steps id=\"log\"><step><code>i = 0</code> · 5 > 2 · swap</step></steps>\n\"\"\")",
+      "source": "answer",
+      "index": 9
+    },
+    {
+      "ms": 13699,
+      "type": "statement",
+      "raw": "say(\"Move one place right. Now i points at 5 again, next to 4.\")",
+      "source": "answer",
+      "index": 10
+    },
+    {
+      "ms": 15263,
+      "type": "statement",
+      "raw": "add(to: \"sort.row\", text: \"\"\"\n<style>#ij{left:80px}#n2{border-color:var(--edge);box-shadow:none}#n4{border-color:var(--focus);box-shadow:var(--lit)}</style>\n<p id=\"cap\" class=\"small muted mono\">i = 1: is 5 > 4?</p>\n\"\"\")",
+      "source": "answer",
+      "index": 11
+    },
+    {
+      "ms": 15613,
+      "type": "statement",
+      "raw": "say(\"5 is bigger again, so they swap. Step two.\")",
+      "source": "answer",
+      "index": 12
+    },
+    {
+      "ms": 16556,
+      "type": "statement",
+      "raw": "add(to: \"sort.row\", text: \"\"\"\n<style>#n5{left:160px}#n4{left:80px}</style>\n<p id=\"cap\" class=\"small muted mono\">5 > 4: swap</p>\n\"\"\")",
+      "source": "answer",
+      "index": 13
+    },
+    {
+      "ms": 17142,
+      "type": "statement",
+      "raw": "add(to: \"sort.steps:#log\", text: \"<step><code>i = 1</code> · 5 > 4 · swap</step>\")",
+      "source": "answer",
+      "index": 14
+    },
+    {
+      "ms": 17756,
+      "type": "statement",
+      "raw": "say(\"It goes on the same way: 5 passes 1 and has bubbled to the end, where it stays.\")",
+      "source": "answer",
+      "index": 15
+    },
+    {
+      "ms": 19556,
+      "type": "statement",
+      "raw": "add(to: \"sort.row\", text: \"\"\"\n<style>#ij{left:160px}#n5{left:240px;border-color:var(--success);box-shadow:none}#n1{left:160px}#n4{border-color:var(--edge);box-shadow:none}</style>\n<p id=\"cap\" class=\"small muted mono\">Pass 1 done: 5 is in place</p>\n\"\"\")",
+      "source": "answer",
+      "index": 16
+    },
+    {
+      "ms": 20299,
+      "type": "statement",
+      "raw": "add(to: \"sort.steps:#log\", text: \"<step><code>i = 2</code> · 5 > 1 · swap. <b>5 is in place</b></step>\")",
+      "source": "answer",
+      "index": 17
+    },
+    {
+      "ms": 20892,
+      "type": "statement",
+      "raw": "say(\"Then we start again from the left. 2 is not bigger than 4, so nothing moves.\")",
+      "source": "answer",
+      "index": 18
+    },
+    {
+      "ms": 22221,
+      "type": "statement",
+      "raw": "add(to: \"sort.row\", text: \"\"\"\n<style>#ij{left:0}#n2,#n4{border-color:var(--focus);box-shadow:var(--lit)}</style>\n<p id=\"cap\" class=\"small muted mono\">Pass 2, i = 0: is 2 > 4? No</p>\n\"\"\")",
+      "source": "answer",
+      "index": 19
+    },
+    {
+      "ms": 22892,
+      "type": "statement",
+      "raw": "add(to: \"sort.steps:#log\", text: \"<step>Pass 2 · <code>i = 0</code> · 2 &lt; 4 · stay</step>\")",
+      "source": "answer",
+      "index": 20
+    },
+    {
+      "ms": 23313,
+      "type": "statement",
+      "raw": "say(\"4 is bigger than 1, so they swap, and 4 is in place.\")",
+      "source": "answer",
+      "index": 21
+    },
+    {
+      "ms": 25042,
+      "type": "statement",
+      "raw": "add(to: \"sort.row\", text: \"\"\"\n<style>#ij{left:80px}#n2{border-color:var(--edge);box-shadow:none}#n4{left:160px;border-color:var(--success);box-shadow:none}#n1{left:80px}</style>\n<p id=\"cap\" class=\"small muted mono\">i = 1: 4 > 1, swap</p>\n\"\"\")",
+      "source": "answer",
+      "index": 22
+    },
+    {
+      "ms": 25849,
+      "type": "statement",
+      "raw": "add(to: \"sort.steps:#log\", text: \"<step>Pass 2 · <code>i = 1</code> · 4 > 1 · swap. <b>4 is in place</b></step>\")",
+      "source": "answer",
+      "index": 23
+    },
+    {
+      "ms": 26485,
+      "type": "statement",
+      "raw": "say(\"Third pass: 2 and 1 swap. One more pass would swap nothing, so the list is sorted.\")",
+      "source": "answer",
+      "index": 24
+    },
+    {
+      "ms": 27821,
+      "type": "statement",
+      "raw": "add(to: \"sort.row\", text: \"\"\"\n<style>#ij{opacity:0}#n2{left:80px}#n1{left:0}#r .box{border-color:var(--success)}</style>\n<p id=\"cap\" class=\"small muted mono\">Sorted: [1, 2, 4, 5]</p>\n\"\"\")",
+      "source": "answer",
+      "index": 25
+    },
+    {
+      "ms": 28578,
+      "type": "statement",
+      "raw": "add(to: \"sort.steps:#log\", text: \"<step>Pass 3 · <code>i = 0</code> · 2 > 1 · swap. <b>Sorted</b></step>\")",
+      "source": "answer",
+      "index": 26
+    },
+    {
+      "ms": 29128,
+      "type": "statement",
+      "raw": "say(\"So the whole method is one comparison, repeated. Want to see the code?\")",
+      "source": "answer",
+      "index": 27
+    },
+    {
+      "ms": 30307,
+      "type": "statement",
+      "raw": "html(on: \"sort\", id: \"rule\", text: \"\"\"\n<note><b>In code:</b> <code>if a[i] > a[i+1]</code>, swap them. Do that for every <code>i</code>, pass after pass.</note>\n\"\"\")",
+      "source": "answer",
+      "index": 28
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,645 @@
+{
+  "answerText" : "It depends on your passport.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1767,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1767,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2645,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6293,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6330,
+      "text" : "It depends on your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6330,
+      "text" : "It depends on your",
+      "type" : "text"
+    },
+    {
+      "ms" : 6331,
+      "text" : "It depends on",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6467,
+      "text" : " passport.\n\n```oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6467,
+      "text" : " passport.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6467,
+      "text" : " your passport.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6497,
+      "text" : "\nsay(\"If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6521,
+      "text" : " you mean a U",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6598,
+      "text" : ".S. passport,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6700,
+      "text" : " you usually renew online or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6788,
+      "text" : " by mail—not by booking",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6830,
+      "text" : " an appointment.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6830,
+      "raw" : "say(\"If you mean a U.S. passport, you usually renew online or by mail—not by booking an appointment.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6893,
+      "text" : "canvas(id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6988,
+      "text" : "renew\", title:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7056,
+      "text" : " \"Renew a U.S",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7113,
+      "text" : ". passport\", accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7197,
+      "text" : ": \"blue",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7264,
+      "text" : "\", keep: true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7335,
+      "text" : ")\nhtml(on:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7335,
+      "raw" : "canvas(id: \"renew\", title: \"Renew a U.S. passport\", accent: \"blue\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7416,
+      "text" : " \"renew\", id:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7489,
+      "text" : " \"route\", text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7561,
+      "text" : ": \"\"\"\n<card",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7561,
+      "raw" : "html(on: \"renew\", id: \"route\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7631,
+      "text" : " class=\"focus\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7701,
+      "text" : " icon=\"globe",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7761,
+      "text" : "\" title=\"Online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7836,
+      "text" : "\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7906,
+      "text" : "If eligible\">Age",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8017,
+      "text" : " 25+ ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8034,
+      "text" : " passport valid for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8123,
+      "text" : " 10 years ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8187,
+      "text" : " routine service</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8253,
+      "text" : ">\n\"\"\")\nsay",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8253,
+      "raw" : "html(on: \"renew\", id: \"route\", text: \"\"\"\n<card class=\"focus\" icon=\"globe\" title=\"Online\" tag=\"If eligible\">Age 25+ · passport valid for 10 years · routine service</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8253,
+      "raw" : "html(on: \"renew\", id: \"route\", text: \"\"\"\n<card class=\"focus\" icon=\"globe\" title=\"Online\" tag=\"If eligible\">Age 25+ · passport valid for 10 years · routine service</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8311,
+      "text" : "(\"Online renewal is",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8421,
+      "text" : " only for eligible adults",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8443,
+      "text" : " in the U",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8540,
+      "text" : ".S. who aren",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8576,
+      "text" : "’t traveling within six",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8643,
+      "text" : " weeks.\")\nadd",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8643,
+      "raw" : "say(\"Online renewal is only for eligible adults in the U.S. who aren’t traveling within six weeks.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8722,
+      "text" : "(to: \"renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8776,
+      "text" : ".route\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8897,
+      "text" : " \"\"\"\n<card",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8897,
+      "raw" : "add(to: \"renew.route\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8977,
+      "text" : " icon=\"mail\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9121,
+      "text" : "By mail\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9259,
+      "text" : "=\"If online doesn’t fit\">Check eligibility and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9319,
+      "text" : " use Form DS-82; include",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9381,
+      "text" : " your current passport.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9445,
+      "text" : "card>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9445,
+      "raw" : "add(to: \"renew.route\", text: \"\"\"\n<card icon=\"mail\" title=\"By mail\" tag=\"If online doesn’t fit\">Check eligibility and use Form DS-82; include your current passport.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9586,
+      "text" : "\")\nsay(\"If",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9586,
+      "raw" : "add(to: \"renew.route\", text: \"\"\"\n<card icon=\"mail\" title=\"By mail\" tag=\"If online doesn’t fit\">Check eligibility and use Form DS-82; include your current passport.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9587,
+      "text" : " you don’t qualify",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9647,
+      "text" : " to renew,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9709,
+      "text" : " apply in person instead",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9776,
+      "text" : ". An appointment may",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9844,
+      "text" : " be required.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9844,
+      "raw" : "say(\"If you don’t qualify to renew, apply in person instead. An appointment may be required.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9998,
+      "text" : "add(to: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10110,
+      "text" : "renew.route\", text: \"\"\"\n<card",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10110,
+      "raw" : "add(to: \"renew.route\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10137,
+      "text" : " icon=\"building\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10205,
+      "text" : " title=\"In person",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10259,
+      "text" : "\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10328,
+      "text" : "Not eligible to renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10399,
+      "text" : "\">Use Form DS",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10456,
+      "text" : "-11 at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10535,
+      "text" : " a passport acceptance facility",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10637,
+      "text" : "; bring required documents",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10794,
+      "text" : " and photo.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10859,
+      "text" : "card>\n<note class=\"warning\">Don’t rely on",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10859,
+      "raw" : "add(to: \"renew.route\", text: \"\"\"\n<card icon=\"building\" title=\"In person\" tag=\"Not eligible to renew\">Use Form DS-11 at a passport acceptance facility; bring required documents and photo.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10928,
+      "text" : " the outline",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10994,
+      "text" : "’s “proof of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11062,
+      "text" : " address” requirement:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11159,
+      "text" : " check the official checklist for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11234,
+      "text" : " your route.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11594,
+      "text" : " Use only travel.state.gov or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11596,
+      "text" : " another .gov site",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11596,
+      "text" : ".</note>\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11596,
+      "raw" : "add(to: \"renew.route\", text: \"\"\"\n<card icon=\"building\" title=\"In person\" tag=\"Not eligible to renew\">Use Form DS-11 at a passport acceptance facility; bring required documents and photo.</card>\n<note class=\"warning\">Don’t rely on the outline’s “proof of address” requirement: check the official checklist for your route. Use only travel.state.gov or another .gov site.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11596,
+      "text" : "small class=\"mut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11597,
+      "text" : "ed\"><a href",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11683,
+      "text" : "=\"https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11711,
+      "text" : "travel.state.gov/en",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11779,
+      "text" : "/passports/renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11849,
+      "text" : "-replace/online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11918,
+      "text" : ".html\">Official",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11980,
+      "text" : " online renewal eligibility</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12046,
+      "text" : "a> · <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12115,
+      "text" : "a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12206,
+      "text" : "https://travel.state",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12256,
+      "text" : ".gov/en/passports",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12315,
+      "text" : "/renew-replace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12382,
+      "text" : ".html\">Renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12449,
+      "text" : "al options</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12529,
+      "text" : "></small>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 12529,
+      "raw" : "add(to: \"renew.route\", text: \"\"\"\n<card icon=\"building\" title=\"In person\" tag=\"Not eligible to renew\">Use Form DS-11 at a passport acceptance facility; bring required documents and photo.</card>\n<note class=\"warning\">Don’t rely on the outline’s “proof of address” requirement: check the official checklist for your route. Use only travel.state.gov or another .gov site.</note>\n<small class=\"muted\"><a href=\"https://travel.state.gov/en/passports/renew-replace/online.html\">Official online renewal eligibility</a> · <a href=\"https://travel.state.gov/en/passports/renew-replace.html\">Renewal options</a></small>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12731,
+      "text" : "\")\nsay(\"Start by",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 12731,
+      "raw" : "add(to: \"renew.route\", text: \"\"\"\n<card icon=\"building\" title=\"In person\" tag=\"Not eligible to renew\">Use Form DS-11 at a passport acceptance facility; bring required documents and photo.</card>\n<note class=\"warning\">Don’t rely on the outline’s “proof of address” requirement: check the official checklist for your route. Use only travel.state.gov or another .gov site.</note>\n<small class=\"muted\"><a href=\"https://travel.state.gov/en/passports/renew-replace/online.html\">Official online renewal eligibility</a> · <a href=\"https://travel.state.gov/en/passports/renew-replace.html\">Renewal options</a></small>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 12737,
+      "text" : " checking which route fits your passport and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12821,
+      "text" : " travel date.\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 12821,
+      "raw" : "say(\"Start by checking which route fits your passport and travel date.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12971,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6830,
+  "firstTextMS" : 6330,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15689,
+      "outputTokens" : 426,
+      "reasoningTokens" : 56
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "13",
+  "totalMS" : 13059,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15689,
+    "outputTokens" : 426,
+    "reasoningTokens" : 56
+  }
+}

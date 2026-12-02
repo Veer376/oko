@@ -1,0 +1,557 @@
+{
+  "answerText" : "A pioneer of programming.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2586,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2586,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4180,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5480,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5482,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5482,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6554,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11519,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11521,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11521,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12543,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 14824,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 14825,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 14825,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 15352,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 16241,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 17691,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17691,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 17795,
+      "text" : " pioneer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17795,
+      "text" : " pioneer",
+      "type" : "text"
+    },
+    {
+      "ms" : 17796,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 17970,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17970,
+      "text" : " of",
+      "type" : "text"
+    },
+    {
+      "ms" : 17970,
+      "text" : " pioneer",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 17987,
+      "text" : " programming",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17987,
+      "text" : " programming",
+      "type" : "text"
+    },
+    {
+      "ms" : 17988,
+      "text" : " of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 18072,
+      "text" : ".\n\n```oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18072,
+      "text" : ".\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 18073,
+      "text" : " programming.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 18328,
+      "text" : "\n<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18494,
+      "text" : "say>Ada Lovelace saw",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18549,
+      "text" : " that a computer could do more than",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18635,
+      "text" : " arithmetic.</say>\n<canvas id=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18706,
+      "text" : "ada\" title=\"Ada Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18855,
+      "text" : "\" keep accent=\"violet\">\n<div",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18902,
+      "text" : " class=\"row\"><img src=\"https://upload",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19021,
+      "text" : ".wikimedia.org/wikipedia/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19065,
+      "text" : "commons/a/a4/Ada_Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19173,
+      "text" : "ace_portrait.jpg\" alt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19232,
+      "text" : "=\"Watercolor portrait",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19326,
+      "text" : " of Ada Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19385,
+      "text" : "ace\" width=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19542,
+      "text" : "94\" height=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19563,
+      "text" : "135\"/><div><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19645,
+      "text" : "div class=\"title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19735,
+      "text" : "\">Ada Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19802,
+      "text" : "ace</div><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19875,
+      "text" : "div>English mathematic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19964,
+      "text" : "ian and computing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20070,
+      "text" : " pioneer</div><stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20140,
+      "text" : " label=\"Lifes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20219,
+      "text" : "pan\" value=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20287,
+      "text" : "1815–185",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20365,
+      "text" : "2\"></stat></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20441,
+      "text" : "div></div>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20517,
+      "text" : "<say>In",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20596,
+      "text" : " eighteen forty-three",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20669,
+      "text" : ", her notes on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20751,
+      "text" : " Charles Babbage",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20811,
+      "text" : "’s proposed machine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20883,
+      "text" : " included",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20987,
+      "text" : " what’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21115,
+      "text" : " often called the first",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21204,
+      "text" : " published computer program.</say>\n<card class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21284,
+      "text" : "=\"focus\" title=\"An algorithm",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21366,
+      "text" : " for an unbuilt",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21487,
+      "text" : " machine\" tag=\"184",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21640,
+      "text" : "3\">Her instructions showed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21669,
+      "text" : " how the Analytical Engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21834,
+      "text" : " could calculate Bernoulli",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21901,
+      "text" : " numbers.</card>\n<say>She also",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22034,
+      "text" : " imagined it",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22082,
+      "text" : " composing music",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22186,
+      "text" : ", if",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22238,
+      "text" : " musical notes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22337,
+      "text" : " and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22434,
+      "text" : " their relationships could be represented as numbers.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22534,
+      "text" : "say>\n<card title=\"Beyond arithmetic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22612,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22853,
+      "text" : "Numbers could represent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22936,
+      "text" : " things like",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23073,
+      "text" : " musical notes, not just quantities.</card>\n<div class=\"small muted\"><a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23213,
+      "text" : " href=\"https://www.unesco.org",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23235,
+      "text" : "/en/virtual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23356,
+      "text" : "-science-museum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23452,
+      "text" : "/women-science/ada-lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23529,
+      "text" : "ace?hub",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23604,
+      "text" : "=196669\">UNESCO</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23753,
+      "text" : "> · <a href=\"https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23797,
+      "text" : "www.computerhistory",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23864,
+      "text" : ".org/babbage/history",
+      "type" : "raw"
+    },
+    {
+      "ms" : 23944,
+      "text" : "\">Computer History Museum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24061,
+      "text" : "</a>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24119,
+      "text" : " · <a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24261,
+      "text" : "https://collection.sc",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24265,
+      "text" : "iencemuseumgroup",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24360,
+      "text" : ".org.uk/objects",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24438,
+      "text" : "/co67823/portrait",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24509,
+      "text" : "-of-ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24618,
+      "text" : "-co\">Portrait:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24714,
+      "text" : " Science Museum Group</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24808,
+      "text" : "></div>\n</canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 24878,
+      "text" : ">\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 25220,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : 17691,
+  "format" : "page",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 20787,
+      "outputTokens" : 547,
+      "reasoningTokens" : 182
+    }
+  ],
+  "run" : "2026-12-02-format-page",
+  "task" : "14",
+  "totalMS" : 25369,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 20787,
+    "outputTokens" : 547,
+    "reasoningTokens" : 182
+  }
+}

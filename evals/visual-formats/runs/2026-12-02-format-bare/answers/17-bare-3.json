@@ -1,0 +1,339 @@
+{
+  "answerText" : "About $2.30 million.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2252,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2252,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2760,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3952,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4025,
+      "text" : "About $2.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4025,
+      "text" : "About $2.",
+      "type" : "text"
+    },
+    {
+      "ms" : 4025,
+      "text" : "About",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4088,
+      "text" : "30 million.\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4088,
+      "text" : "30 million.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 4089,
+      "text" : " $2.30 million.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 4173,
+      "text" : "```oko\nsay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4269,
+      "text" : "(\"That assumes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4370,
+      "text" : " a steady",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4456,
+      "text" : " twelve percent annual rate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4547,
+      "text" : ", compounded monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4626,
+      "text" : ", with deposits at the end of each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4747,
+      "text" : " month.\")\ncanvas(id: \"investment",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 4747,
+      "raw" : "say(\"That assumes a steady twelve percent annual rate, compounded monthly, with deposits at the end of each month.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 4795,
+      "text" : "\", title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4854,
+      "text" : "Investment projection\", keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 4925,
+      "text" : ": true)\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 4925,
+      "raw" : "canvas(id: \"investment\", title: \"Investment projection\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5068,
+      "text" : "stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5086,
+      "text" : "Projected balance after ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5149,
+      "text" : "10 years\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5223,
+      "text" : " value=\"$2,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5291,
+      "text" : "300,387\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5377,
+      "text" : "stat>\n<div class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5475,
+      "text" : "=\"small muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5592,
+      "text" : "\">$10,000",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5593,
+      "text" : "/month · 12",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5673,
+      "text" : "% annual rate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5739,
+      "text" : " · 10 years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5812,
+      "text" : "</div>\nsay",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5894,
+      "text" : "(\"You’d put",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5956,
+      "text" : " in one point",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6035,
+      "text" : " two million, and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6118,
+      "text" : " the rest would",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6168,
+      "text" : " be growth before taxes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6244,
+      "text" : " and fees.\")\n<div",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6244,
+      "raw" : "<stat label=\"Projected balance after 10 years\" value=\"$2,300,387\"></stat>\n<div class=\"small muted\">$10,000/month · 12% annual rate · 10 years</div>\nsay(\"You’d put in one point two million, and the rest would be growth before taxes and fees.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6315,
+      "text" : " class=\"row",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6436,
+      "text" : "\"><stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6463,
+      "text" : "Contributions\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6585,
+      "text" : " value=\"$1,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6641,
+      "text" : "200,000\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6695,
+      "text" : "stat><stat label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6794,
+      "text" : "=\"Projected growth\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6914,
+      "text" : " value=\"$1,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6972,
+      "text" : "100,387\"></stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7061,
+      "text" : "></div>\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7179,
+      "text" : "Tell me a new",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7239,
+      "text" : " monthly amount, rate,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7311,
+      "text" : " or number of years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7400,
+      "text" : ", and I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7469,
+      "text" : "’ll update it.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7469,
+      "raw" : "<div class=\"row\"><stat label=\"Contributions\" value=\"$1,200,000\"></stat><stat label=\"Projected growth\" value=\"$1,100,387\"></stat></div>\nsay(\"Tell me a new monthly amount, rate, or number of years, and I’ll update it.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7522,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 7627,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 4747,
+  "firstTextMS" : 4025,
+  "format" : "bare",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11678,
+      "outputTokens" : 219,
+      "reasoningTokens" : 38
+    }
+  ],
+  "run" : "2026-12-02-format-bare",
+  "task" : "17",
+  "totalMS" : 7635,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11678,
+    "outputTokens" : 219,
+    "reasoningTokens" : 38
+  }
+}

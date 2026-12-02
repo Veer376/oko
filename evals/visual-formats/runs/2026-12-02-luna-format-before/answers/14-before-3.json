@@ -1,0 +1,504 @@
+{
+  "answerText" : "A computing pioneer\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1505,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1506,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2410,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5857,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5920,
+      "text" : "A computing pioneer\n\n```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5920,
+      "text" : "A computing pioneer\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5921,
+      "text" : "A computing pioneer\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6044,
+      "text" : "oko\nsay(\"Ada Lovelace was a 19th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6108,
+      "text" : "-century mathematician whose ideas helped shape",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6214,
+      "text" : " the history of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6279,
+      "text" : " computing.\")\ncanvas(id",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6279,
+      "raw" : "say(\"Ada Lovelace was a 19th-century mathematician whose ideas helped shape the history of computing.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6319,
+      "text" : ": \"ada-report",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6382,
+      "text" : "\", title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6465,
+      "text" : "Ada Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6539,
+      "text" : " · quick report\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6625,
+      "text" : " accent: \"vio",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6732,
+      "text" : "let\", keep:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6757,
+      "text" : " true)\nhtml(on",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6757,
+      "raw" : "canvas(id: \"ada-report\", title: \"Ada Lovelace · quick report\", accent: \"violet\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6816,
+      "text" : ": \"ada-report",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6878,
+      "text" : "\", id:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6986,
+      "text" : " \"bio\", text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7061,
+      "text" : ": \"\"\"\n<card title=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7061,
+      "raw" : "html(on: \"ada-report\", id: \"bio\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7124,
+      "text" : "Augusta Ada King",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7258,
+      "text" : ", Countess of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7262,
+      "text" : " Lovelace\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7355,
+      "text" : " tag=\"1815",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7404,
+      "text" : "–1852\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7477,
+      "text" : " icon=\"user",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7536,
+      "text" : "\">English mathematician",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7598,
+      "text" : " and writer; worked",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7662,
+      "text" : " with Charles Babb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7781,
+      "text" : "age.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7865,
+      "text" : ">\n\"\"\")\nsay",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7865,
+      "raw" : "html(on: \"ada-report\", id: \"bio\", text: \"\"\"\n<card title=\"Augusta Ada King, Countess of Lovelace\" tag=\"1815–1852\" icon=\"user\">English mathematician and writer; worked with Charles Babbage.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7865,
+      "raw" : "html(on: \"ada-report\", id: \"bio\", text: \"\"\"\n<card title=\"Augusta Ada King, Countess of Lovelace\" tag=\"1815–1852\" icon=\"user\">English mathematician and writer; worked with Charles Babbage.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7931,
+      "text" : "(\"Her best-known contribution",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7997,
+      "text" : " came in 1843",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8115,
+      "text" : ".\")\nadd(to: \"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8115,
+      "raw" : "say(\"Her best-known contribution came in 1843.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8168,
+      "text" : "ada-report.bio",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8214,
+      "text" : "\", text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8214,
+      "raw" : "add(to: \"ada-report.bio\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8305,
+      "text" : "<card title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8333,
+      "text" : "The key idea\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8416,
+      "text" : " tag=\"184",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8501,
+      "text" : "3\" icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8568,
+      "text" : "cpu\">She described steps for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8632,
+      "text" : " the Analytical Engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8715,
+      "text" : " to calculate Bernou",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8832,
+      "text" : "lli numbers—often recognized",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8860,
+      "text" : " as the first published",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8956,
+      "text" : " computer program.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8993,
+      "text" : ">\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8993,
+      "raw" : "add(to: \"ada-report.bio\", text: \"\"\"\n<card title=\"The key idea\" tag=\"1843\" icon=\"cpu\">She described steps for the Analytical Engine to calculate Bernoulli numbers—often recognized as the first published computer program.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8993,
+      "raw" : "add(to: \"ada-report.bio\", text: \"\"\"\n<card title=\"The key idea\" tag=\"1843\" icon=\"cpu\">She described steps for the Analytical Engine to calculate Bernoulli numbers—often recognized as the first published computer program.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9113,
+      "text" : "say(\"Her vision",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9180,
+      "text" : " went beyond arithmetic: she imagined machines",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9256,
+      "text" : " could work with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9354,
+      "text" : " symbols and even music",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9441,
+      "text" : ".\")\nadd(to:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9441,
+      "raw" : "say(\"Her vision went beyond arithmetic: she imagined machines could work with symbols and even music.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9456,
+      "text" : " \"ada-report.bio",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9521,
+      "text" : "\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9646,
+      "text" : " \"\"\"\n<card title",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9646,
+      "raw" : "add(to: \"ada-report.bio\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9712,
+      "text" : "=\"Why she matters\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9789,
+      "text" : "Legacy\" icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9878,
+      "text" : "lightbulb\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9908,
+      "text" : "She saw that programmable",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9979,
+      "text" : " machines might manipulate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10050,
+      "text" : " more than numbers,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10112,
+      "text" : " if their rules could",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10185,
+      "text" : " be represented.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10281,
+      "text" : ">\n<small class",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10281,
+      "raw" : "add(to: \"ada-report.bio\", text: \"\"\"\n<card title=\"Why she matters\" tag=\"Legacy\" icon=\"lightbulb\">She saw that programmable machines might manipulate more than numbers, if their rules could be represented.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10408,
+      "text" : "=\"muted\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10411,
+      "text" : "Sources: UNESCO ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10498,
+      "text" : " Computer History Museum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10545,
+      "text" : "</small>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10545,
+      "raw" : "add(to: \"ada-report.bio\", text: \"\"\"\n<card title=\"Why she matters\" tag=\"Legacy\" icon=\"lightbulb\">She saw that programmable machines might manipulate more than numbers, if their rules could be represented.</card>\n<small class=\"muted\">Sources: UNESCO · Computer History Museum</small>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10665,
+      "text" : "\")\n```\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10665,
+      "raw" : "add(to: \"ada-report.bio\", text: \"\"\"\n<card title=\"Why she matters\" tag=\"Legacy\" icon=\"lightbulb\">She saw that programmable machines might manipulate more than numbers, if their rules could be represented.</card>\n<small class=\"muted\">Sources: UNESCO · Computer History Museum</small>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 10665,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6279,
+  "firstTextMS" : 5920,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15794,
+      "outputTokens" : 325,
+      "reasoningTokens" : 47
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "14",
+  "totalMS" : 10933,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15794,
+    "outputTokens" : 325,
+    "reasoningTokens" : 47
+  }
+}

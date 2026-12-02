@@ -1,0 +1,2460 @@
+{
+  "answerText" : "Five stations, five rounds\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 9931,
+      "text" : "Five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9931,
+      "text" : "Five",
+      "type" : "text"
+    },
+    {
+      "ms" : 9931,
+      "text" : " stations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9932,
+      "text" : " stations",
+      "type" : "text"
+    },
+    {
+      "ms" : 9932,
+      "text" : "Five",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9932,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9932,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 9933,
+      "text" : " five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9933,
+      "text" : " five",
+      "type" : "text"
+    },
+    {
+      "ms" : 9933,
+      "text" : " stations,",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9938,
+      "text" : " rounds",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9938,
+      "text" : " rounds",
+      "type" : "text"
+    },
+    {
+      "ms" : 9939,
+      "text" : " five",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9939,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9939,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 9939,
+      "text" : " rounds\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 9939,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9940,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9940,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9940,
+      "text" : "say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9940,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9941,
+      "text" : "Each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9941,
+      "text" : " team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9941,
+      "text" : " visits",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9942,
+      "text" : " every",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9942,
+      "text" : " station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9953,
+      "text" : " once",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9953,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9954,
+      "text" : " Five",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9954,
+      "text" : " eight",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9955,
+      "text" : "-minute",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9956,
+      "text" : " rounds",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9956,
+      "text" : " make",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9956,
+      "text" : " a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9957,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9957,
+      "text" : "40",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9984,
+      "text" : "-minute",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9985,
+      "text" : " activity",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9985,
+      "text" : ".\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 9985,
+      "raw" : "say(\"Each team visits every station once. Five eight-minute rounds make a 40-minute activity.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9986,
+      "text" : "canvas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9986,
+      "text" : "(id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9986,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9987,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9987,
+      "text" : "rot",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9987,
+      "text" : "ations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9988,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9988,
+      "text" : " title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9988,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9989,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9989,
+      "text" : "Mini",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9990,
+      "text" : " field",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9990,
+      "text" : " day",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9990,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9991,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9991,
+      "text" : "50",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9991,
+      "text" : " people",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9991,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9992,
+      "text" : " accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9992,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9992,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9993,
+      "text" : "green",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9993,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 9993,
+      "raw" : "canvas(id: \"rotations\", title: \"Mini field day · 50 people\", accent: \"green\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9993,
+      "text" : "html",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9994,
+      "text" : "(on",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9994,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9994,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9994,
+      "text" : "rot",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9994,
+      "text" : "ations",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9995,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9995,
+      "text" : " id",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9995,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10031,
+      "text" : " \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10031,
+      "text" : "schedule",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10032,
+      "text" : "\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10032,
+      "text" : " text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10033,
+      "text" : ":",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10033,
+      "text" : " \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10033,
+      "raw" : "html(on: \"rotations\", id: \"schedule\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10034,
+      "text" : "<p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10034,
+      "text" : " class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10034,
+      "text" : "=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10035,
+      "text" : "small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10035,
+      "text" : " muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10035,
+      "text" : "\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10036,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10036,
+      "text" : " teams",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10036,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10036,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10037,
+      "text" : "10",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10037,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10037,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10038,
+      "text" : "8",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10038,
+      "text" : " minutes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10038,
+      "text" : " per",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10038,
+      "text" : " round",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10038,
+      "text" : " ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10039,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10039,
+      "text" : "40",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10039,
+      "text" : " minutes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10039,
+      "text" : " total",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10040,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10040,
+      "text" : "p",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10040,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10040,
+      "raw" : "html(on: \"rotations\", id: \"schedule\", text: \"\"\"\n<p class=\"small muted\">5 teams of 10 · 8 minutes per round · 40 minutes total</p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10040,
+      "text" : "<table",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10041,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10041,
+      "raw" : "html(on: \"rotations\", id: \"schedule\", text: \"\"\"\n<p class=\"small muted\">5 teams of 10 · 8 minutes per round · 40 minutes total</p>\n<table>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10041,
+      "text" : "<thead",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10041,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10041,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10041,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10042,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10042,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10042,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10042,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10043,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10043,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10043,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10043,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10043,
+      "text" : "Round",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10044,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10044,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10044,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10044,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10044,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10045,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10045,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10045,
+      "text" : "Round",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10045,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10045,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10046,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10046,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10046,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10046,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10046,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10047,
+      "text" : "Round",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10047,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10047,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10047,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10047,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10048,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10048,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10048,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10048,
+      "text" : "Round",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10048,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10049,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10049,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10049,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10089,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10089,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10090,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10090,
+      "text" : "Round",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10091,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10091,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10091,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10092,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10092,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10092,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10093,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10093,
+      "text" : "thead",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10093,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10093,
+      "raw" : "html(on: \"rotations\", id: \"schedule\", text: \"\"\"\n<p class=\"small muted\">5 teams of 10 · 8 minutes per round · 40 minutes total</p>\n<table>\n<thead><tr><th>Team</th><th>Round 1</th><th>Round 2</th><th>Round 3</th><th>Round 4</th><th>Round 5</th></tr></thead>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10094,
+      "text" : "<tbody",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10094,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10094,
+      "raw" : "html(on: \"rotations\", id: \"schedule\", text: \"\"\"\n<p class=\"small muted\">5 teams of 10 · 8 minutes per round · 40 minutes total</p>\n<table>\n<thead><tr><th>Team</th><th>Round 1</th><th>Round 2</th><th>Round 3</th><th>Round 4</th><th>Round 5</th></tr></thead>\n<tbody>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10094,
+      "text" : "<tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10094,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10095,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10095,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10095,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10095,
+      "text" : " A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10096,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10096,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10096,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10096,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10097,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10097,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10097,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10097,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10097,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10098,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10098,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10098,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10098,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10098,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10099,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10099,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10099,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10099,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10100,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10100,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10100,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10100,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10101,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10101,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10101,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10101,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10102,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10102,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10102,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10102,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10102,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10103,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10103,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10103,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10103,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10103,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10104,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10104,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10104,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10104,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10104,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10104,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10105,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10105,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10105,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10105,
+      "raw" : "html(on: \"rotations\", id: \"schedule\", text: \"\"\"\n<p class=\"small muted\">5 teams of 10 · 8 minutes per round · 40 minutes total</p>\n<table>\n<thead><tr><th>Team</th><th>Round 1</th><th>Round 2</th><th>Round 3</th><th>Round 4</th><th>Round 5</th></tr></thead>\n<tbody>\n<tr><th>Team A</th><td>Station 1</td><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td></tr>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10105,
+      "text" : "<tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10105,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10106,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10106,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10106,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10147,
+      "text" : " B",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10148,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10148,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10149,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10149,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10150,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10150,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10150,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10150,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10151,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10151,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10151,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10151,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10152,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10152,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10152,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10152,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10152,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10152,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10153,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10153,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10153,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10153,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10153,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10153,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10154,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10154,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10154,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10154,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10154,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10154,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10154,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10155,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10155,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10155,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10155,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10155,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10156,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10156,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10156,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10156,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10156,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10156,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10157,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10157,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10157,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10157,
+      "raw" : "html(on: \"rotations\", id: \"schedule\", text: \"\"\"\n<p class=\"small muted\">5 teams of 10 · 8 minutes per round · 40 minutes total</p>\n<table>\n<thead><tr><th>Team</th><th>Round 1</th><th>Round 2</th><th>Round 3</th><th>Round 4</th><th>Round 5</th></tr></thead>\n<tbody>\n<tr><th>Team A</th><td>Station 1</td><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td></tr>\n<tr><th>Team B</th><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td></tr>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10157,
+      "text" : "<tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10158,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10158,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10158,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10158,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10158,
+      "text" : " C",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10159,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10159,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10159,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10159,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10159,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10160,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10160,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10160,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10160,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10160,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10161,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10161,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10161,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10161,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10161,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10162,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10162,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10162,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10162,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10162,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10201,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10207,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10207,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10265,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10265,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10266,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10319,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10319,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10320,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10357,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10357,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10385,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10387,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10414,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10414,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10444,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10457,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10495,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10497,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10569,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10569,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10571,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10620,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10620,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10682,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10682,
+      "raw" : "html(on: \"rotations\", id: \"schedule\", text: \"\"\"\n<p class=\"small muted\">5 teams of 10 · 8 minutes per round · 40 minutes total</p>\n<table>\n<thead><tr><th>Team</th><th>Round 1</th><th>Round 2</th><th>Round 3</th><th>Round 4</th><th>Round 5</th></tr></thead>\n<tbody>\n<tr><th>Team A</th><td>Station 1</td><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td></tr>\n<tr><th>Team B</th><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td></tr>\n<tr><th>Team C</th><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td><td>Station 2</td></tr>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10682,
+      "text" : "<tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10684,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10684,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10687,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10796,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10796,
+      "text" : " D",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10796,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10797,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10797,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10797,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10797,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11019,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11019,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11020,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11020,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11023,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11023,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11025,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11025,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11025,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11037,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11037,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11137,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11137,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11138,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11139,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11139,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11139,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11152,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11152,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11152,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11169,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11190,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11209,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11237,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11259,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11273,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11273,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11293,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11434,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11434,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11435,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11435,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11435,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11435,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11436,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11448,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11487,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11487,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11686,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11688,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11688,
+      "raw" : "html(on: \"rotations\", id: \"schedule\", text: \"\"\"\n<p class=\"small muted\">5 teams of 10 · 8 minutes per round · 40 minutes total</p>\n<table>\n<thead><tr><th>Team</th><th>Round 1</th><th>Round 2</th><th>Round 3</th><th>Round 4</th><th>Round 5</th></tr></thead>\n<tbody>\n<tr><th>Team A</th><td>Station 1</td><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td></tr>\n<tr><th>Team B</th><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td></tr>\n<tr><th>Team C</th><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td><td>Station 2</td></tr>\n<tr><th>Team D</th><td>Station 4</td><td>Station 5</td><td>Station 1</td><td>Station 2</td><td>Station 3</td></tr>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11688,
+      "text" : "<tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11689,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11693,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11693,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11695,
+      "text" : "Team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11695,
+      "text" : " E",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11695,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11701,
+      "text" : "th",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11701,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11704,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11729,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11749,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11766,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11768,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11789,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12249,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12251,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12265,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12265,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12266,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12266,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12266,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12267,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12267,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12267,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12268,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12268,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12268,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12269,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12269,
+      "text" : "2",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12269,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12269,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12270,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12276,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12276,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12276,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12276,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12277,
+      "text" : "3",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12277,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12277,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12317,
+      "text" : "><",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12318,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12318,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12335,
+      "text" : "Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12335,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12372,
+      "text" : "4",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12372,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12399,
+      "text" : "td",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12402,
+      "text" : "></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12425,
+      "text" : "tr",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12462,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12462,
+      "raw" : "html(on: \"rotations\", id: \"schedule\", text: \"\"\"\n<p class=\"small muted\">5 teams of 10 · 8 minutes per round · 40 minutes total</p>\n<table>\n<thead><tr><th>Team</th><th>Round 1</th><th>Round 2</th><th>Round 3</th><th>Round 4</th><th>Round 5</th></tr></thead>\n<tbody>\n<tr><th>Team A</th><td>Station 1</td><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td></tr>\n<tr><th>Team B</th><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td></tr>\n<tr><th>Team C</th><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td><td>Station 2</td></tr>\n<tr><th>Team D</th><td>Station 4</td><td>Station 5</td><td>Station 1</td><td>Station 2</td><td>Station 3</td></tr>\n<tr><th>Team E</th><td>Station 5</td><td>Station 1</td><td>Station 2</td><td>Station 3</td><td>Station 4</td></tr>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12462,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12489,
+      "text" : "tbody",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12497,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12498,
+      "raw" : "html(on: \"rotations\", id: \"schedule\", text: \"\"\"\n<p class=\"small muted\">5 teams of 10 · 8 minutes per round · 40 minutes total</p>\n<table>\n<thead><tr><th>Team</th><th>Round 1</th><th>Round 2</th><th>Round 3</th><th>Round 4</th><th>Round 5</th></tr></thead>\n<tbody>\n<tr><th>Team A</th><td>Station 1</td><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td></tr>\n<tr><th>Team B</th><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td></tr>\n<tr><th>Team C</th><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td><td>Station 2</td></tr>\n<tr><th>Team D</th><td>Station 4</td><td>Station 5</td><td>Station 1</td><td>Station 2</td><td>Station 3</td></tr>\n<tr><th>Team E</th><td>Station 5</td><td>Station 1</td><td>Station 2</td><td>Station 3</td><td>Station 4</td></tr>\n</tbody>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12498,
+      "text" : "</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12520,
+      "text" : "table",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12541,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12541,
+      "raw" : "html(on: \"rotations\", id: \"schedule\", text: \"\"\"\n<p class=\"small muted\">5 teams of 10 · 8 minutes per round · 40 minutes total</p>\n<table>\n<thead><tr><th>Team</th><th>Round 1</th><th>Round 2</th><th>Round 3</th><th>Round 4</th><th>Round 5</th></tr></thead>\n<tbody>\n<tr><th>Team A</th><td>Station 1</td><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td></tr>\n<tr><th>Team B</th><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td></tr>\n<tr><th>Team C</th><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td><td>Station 2</td></tr>\n<tr><th>Team D</th><td>Station 4</td><td>Station 5</td><td>Station 1</td><td>Station 2</td><td>Station 3</td></tr>\n<tr><th>Team E</th><td>Station 5</td><td>Station 1</td><td>Station 2</td><td>Station 3</td><td>Station 4</td></tr>\n</tbody>\n</table>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12571,
+      "text" : "<",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12582,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12613,
+      "text" : ">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12616,
+      "text" : "At",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12653,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12654,
+      "text" : " end",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12667,
+      "text" : " of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12688,
+      "text" : " each",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12707,
+      "text" : " round",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12727,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12742,
+      "text" : " every",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12771,
+      "text" : " team",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12771,
+      "text" : " moves",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12788,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12814,
+      "text" : " the",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12822,
+      "text" : " next",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12843,
+      "text" : "-number",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12863,
+      "text" : "ed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12881,
+      "text" : " station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12900,
+      "text" : ".",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12920,
+      "text" : " After",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12937,
+      "text" : " Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12963,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12976,
+      "text" : "5",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12995,
+      "text" : ",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13014,
+      "text" : " circle",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13037,
+      "text" : " back",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13037,
+      "text" : " to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13055,
+      "text" : " Station",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13070,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13093,
+      "text" : "1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13112,
+      "text" : ".</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13150,
+      "text" : "note",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13180,
+      "text" : ">\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13181,
+      "raw" : "html(on: \"rotations\", id: \"schedule\", text: \"\"\"\n<p class=\"small muted\">5 teams of 10 · 8 minutes per round · 40 minutes total</p>\n<table>\n<thead><tr><th>Team</th><th>Round 1</th><th>Round 2</th><th>Round 3</th><th>Round 4</th><th>Round 5</th></tr></thead>\n<tbody>\n<tr><th>Team A</th><td>Station 1</td><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td></tr>\n<tr><th>Team B</th><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td></tr>\n<tr><th>Team C</th><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td><td>Station 2</td></tr>\n<tr><th>Team D</th><td>Station 4</td><td>Station 5</td><td>Station 1</td><td>Station 2</td><td>Station 3</td></tr>\n<tr><th>Team E</th><td>Station 5</td><td>Station 1</td><td>Station 2</td><td>Station 3</td><td>Station 4</td></tr>\n</tbody>\n</table>\n<note>At the end of each round, every team moves to the next-numbered station. After Station 5, circle back to Station 1.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13181,
+      "text" : "\"\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13190,
+      "text" : "\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 13191,
+      "raw" : "html(on: \"rotations\", id: \"schedule\", text: \"\"\"\n<p class=\"small muted\">5 teams of 10 · 8 minutes per round · 40 minutes total</p>\n<table>\n<thead><tr><th>Team</th><th>Round 1</th><th>Round 2</th><th>Round 3</th><th>Round 4</th><th>Round 5</th></tr></thead>\n<tbody>\n<tr><th>Team A</th><td>Station 1</td><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td></tr>\n<tr><th>Team B</th><td>Station 2</td><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td></tr>\n<tr><th>Team C</th><td>Station 3</td><td>Station 4</td><td>Station 5</td><td>Station 1</td><td>Station 2</td></tr>\n<tr><th>Team D</th><td>Station 4</td><td>Station 5</td><td>Station 1</td><td>Station 2</td><td>Station 3</td></tr>\n<tr><th>Team E</th><td>Station 5</td><td>Station 1</td><td>Station 2</td><td>Station 3</td><td>Station 4</td></tr>\n</tbody>\n</table>\n<note>At the end of each round, every team moves to the next-numbered station. After Station 5, circle back to Station 1.</note>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 13212,
+      "text" : "``",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13260,
+      "text" : "`\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13260,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 9985,
+  "firstTextMS" : 9931,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 11751,
+      "outputTokens" : 665,
+      "reasoningTokens" : 210
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "04",
+  "totalMS" : 13406,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 11751,
+    "outputTokens" : 665,
+    "reasoningTokens" : 210
+  }
+}

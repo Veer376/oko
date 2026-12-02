@@ -1,0 +1,589 @@
+{
+  "answerText" : "Ada Lovelace\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1790,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1790,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2641,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6225,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6247,
+      "text" : "Ada Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6247,
+      "text" : "Ada Lovelace",
+      "type" : "text"
+    },
+    {
+      "ms" : 6248,
+      "text" : "Ada",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6347,
+      "text" : "\n\n```oko\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6347,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6348,
+      "text" : " Lovelace\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6420,
+      "text" : "say(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6517,
+      "text" : "Ada Lovelace was a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6568,
+      "text" : " 19th-century",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6606,
+      "text" : " mathematician whose ideas",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6676,
+      "text" : " anticipated modern computing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6778,
+      "text" : ".\")\ncanvas(id:",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6778,
+      "raw" : "say(\"Ada Lovelace was a 19th-century mathematician whose ideas anticipated modern computing.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6829,
+      "text" : " \"ada\", title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6880,
+      "text" : ": \"Ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6954,
+      "text" : " Lovelace ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7012,
+      "text" : " quick report\", accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7086,
+      "text" : ": \"vio",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7147,
+      "text" : "let\", keep:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7211,
+      "text" : " true)\nhtml",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7211,
+      "raw" : "canvas(id: \"ada\", title: \"Ada Lovelace · quick report\", accent: \"violet\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7302,
+      "text" : "(on: \"ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7416,
+      "text" : "\", id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7488,
+      "text" : "profile\", text: \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7488,
+      "raw" : "html(on: \"ada\", id: \"profile\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7552,
+      "text" : "card class=\"focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7606,
+      "text" : "\" icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7659,
+      "text" : "brain\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7723,
+      "text" : "Who she was\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7828,
+      "text" : " tag=\"181",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7868,
+      "text" : "5–1852",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7917,
+      "text" : "\">English mathematic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7972,
+      "text" : "ian and writer;",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8038,
+      "text" : " worked with Charles",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8100,
+      "text" : " Babbage.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8169,
+      "text" : "card>\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8169,
+      "raw" : "html(on: \"ada\", id: \"profile\", text: \"\"\"\n<card class=\"focus\" icon=\"brain\" title=\"Who she was\" tag=\"1815–1852\">English mathematician and writer; worked with Charles Babbage.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8169,
+      "raw" : "html(on: \"ada\", id: \"profile\", text: \"\"\"\n<card class=\"focus\" icon=\"brain\" title=\"Who she was\" tag=\"1815–1852\">English mathematician and writer; worked with Charles Babbage.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8255,
+      "text" : "say(\"In",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8352,
+      "text" : " 1843, she",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8372,
+      "text" : " published detailed notes",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8439,
+      "text" : " on Babbage",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8517,
+      "text" : "’s proposed Analytical",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8581,
+      "text" : " Engine.\")\nadd(to",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8581,
+      "raw" : "say(\"In 1843, she published detailed notes on Babbage’s proposed Analytical Engine.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8665,
+      "text" : ": \"ada.profile\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8762,
+      "text" : " text: \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8762,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8796,
+      "text" : "card icon=\"cpu",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8874,
+      "text" : "\" title=\"Her",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8946,
+      "text" : " contribution\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9021,
+      "text" : "=\"1843\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9122,
+      "text" : "Outlined an algorithm for",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9168,
+      "text" : " Bernoulli numbers",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9314,
+      "text" : "—the first published",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9314,
+      "text" : " computer program.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9402,
+      "text" : ">\n\"\"\")\nsay",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9402,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<card icon=\"cpu\" title=\"Her contribution\" tag=\"1843\">Outlined an algorithm for Bernoulli numbers—the first published computer program.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9402,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<card icon=\"cpu\" title=\"Her contribution\" tag=\"1843\">Outlined an algorithm for Bernoulli numbers—the first published computer program.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9416,
+      "text" : "(\"She also saw",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9498,
+      "text" : " that such a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9574,
+      "text" : " machine might work with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9641,
+      "text" : " more than numbers.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 9641,
+      "raw" : "say(\"She also saw that such a machine might work with more than numbers.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9694,
+      "text" : "add(to: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9752,
+      "text" : "ada.profile\", text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9812,
+      "text" : ": \"\"\"\n<card",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 9812,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9924,
+      "text" : " icon=\"light",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9983,
+      "text" : "bulb\" title=\"Why",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10046,
+      "text" : " she matters\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10120,
+      "text" : "=\"A broader",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10218,
+      "text" : " vision\">Recognized",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10345,
+      "text" : " the engine’s potential",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10447,
+      "text" : " to manipulate symbols, not just calculate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10449,
+      "text" : ".</card>\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10449,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<card icon=\"lightbulb\" title=\"Why she matters\" tag=\"A broader vision\">Recognized the engine’s potential to manipulate symbols, not just calculate.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10519,
+      "text" : "small class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10596,
+      "text" : "muted\">Sources",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10668,
+      "text" : ": <a href",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10773,
+      "text" : "=\"https://www",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10840,
+      "text" : ".computerhistory.org/babb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10972,
+      "text" : "age/adalovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10990,
+      "text" : "ace/\">Computer History Museum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11134,
+      "text" : "</a>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11223,
+      "text" : " · <a href=\"https",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11278,
+      "text" : "://www.unesco.org/en",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11377,
+      "text" : "/virtual-science",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11495,
+      "text" : "-museum/women",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11496,
+      "text" : "-science/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11572,
+      "text" : "ada-lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11609,
+      "text" : "?hub=196",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11704,
+      "text" : "669\">UN",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11813,
+      "text" : "ESCO</a></small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11838,
+      "text" : ">\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11838,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<card icon=\"lightbulb\" title=\"Why she matters\" tag=\"A broader vision\">Recognized the engine’s potential to manipulate symbols, not just calculate.</card>\n<small class=\"muted\">Sources: <a href=\"https://www.computerhistory.org/babbage/adalovelace/\">Computer History Museum</a> · <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a></small>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11838,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<card icon=\"lightbulb\" title=\"Why she matters\" tag=\"A broader vision\">Recognized the engine’s potential to manipulate symbols, not just calculate.</card>\n<small class=\"muted\">Sources: <a href=\"https://www.computerhistory.org/babbage/adalovelace/\">Computer History Museum</a> · <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a></small>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 12022,
+      "text" : "```\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12022,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6778,
+  "firstTextMS" : 6247,
+  "format" : "before",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15715,
+      "outputTokens" : 370,
+      "reasoningTokens" : 52
+    }
+  ],
+  "run" : "2026-12-02-luna-format-before",
+  "task" : "14",
+  "totalMS" : 12101,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15715,
+    "outputTokens" : 370,
+    "reasoningTokens" : 52
+  }
+}

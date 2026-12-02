@@ -1,0 +1,354 @@
+{
+  "answerText" : "About $2.30 million.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1849,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1849,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3930,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5042,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5109,
+      "text" : "About $2.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5109,
+      "text" : "About $2.",
+      "type" : "text"
+    },
+    {
+      "ms" : 5110,
+      "text" : "About",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5169,
+      "text" : "30 million.\n\n```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5169,
+      "text" : "30 million.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5170,
+      "text" : " $2.30 million.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5233,
+      "text" : "oko\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5361,
+      "text" : "At ten thousand",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5365,
+      "text" : " dollars monthly and twelve",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5438,
+      "text" : " percent annual return,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5521,
+      "text" : " compounded monthly,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5619,
+      "text" : " you’d have about two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5697,
+      "text" : " point three million dollars after",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5773,
+      "text" : " ten years, assuming deposits at",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5892,
+      "text" : " the end of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5898,
+      "text" : " each month.\")\ncanvas",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5898,
+      "raw" : "say(\"At ten thousand dollars monthly and twelve percent annual return, compounded monthly, you’d have about two point three million dollars after ten years, assuming deposits at the end of each month.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5957,
+      "text" : "(id: \"investment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6011,
+      "text" : "\", title:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6073,
+      "text" : " \"10-year investment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6140,
+      "text" : " estimate\", accent:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6211,
+      "text" : " \"green\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6211,
+      "raw" : "canvas(id: \"investment\", title: \"10-year investment estimate\", accent: \"green\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6293,
+      "text" : "<stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6411,
+      "text" : "Projected balance\" value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6463,
+      "text" : "=\"$2.30",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6621,
+      "text" : "M\"></stat",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6621,
+      "text" : ">\nsay(\"You",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6676,
+      "text" : "’d contribute one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6707,
+      "text" : " point two million;",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6776,
+      "text" : " the remaining roughly one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6826,
+      "text" : " point one million",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6934,
+      "text" : " is growth.\")\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6934,
+      "raw" : "<stat label=\"Projected balance\" value=\"$2.30M\"></stat>\nsay(\"You’d contribute one point two million; the remaining roughly one point one million is growth.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6957,
+      "text" : "stat label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7021,
+      "text" : "Your contributions\" value",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7088,
+      "text" : "=\"$1.20",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7155,
+      "text" : "M\"></stat>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7223,
+      "text" : "<stat label",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7293,
+      "text" : "=\"Estimated growth\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7382,
+      "text" : " value=\"$1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7481,
+      "text" : ".10M\"></stat>\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7540,
+      "text" : "say(\"If you deposit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7604,
+      "text" : " at the beginning",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7668,
+      "text" : " of each month,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7764,
+      "text" : " it’s about two",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7831,
+      "text" : " point three two million.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7899,
+      "text" : " Actual returns vary,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7985,
+      "text" : " and taxes and fees",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8063,
+      "text" : " aren’t included.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8063,
+      "raw" : "<stat label=\"Your contributions\" value=\"$1.20M\"></stat>\n<stat label=\"Estimated growth\" value=\"$1.10M\"></stat>\nsay(\"If you deposit at the beginning of each month, it’s about two point three two million. Actual returns vary, and taxes and fees aren’t included.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8132,
+      "text" : "<note>Ass",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8188,
+      "text" : "umes a steady ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8255,
+      "text" : "12% annual return",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8329,
+      "text" : ", compounded monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8511,
+      "text" : "; not guaranteed.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8512,
+      "text" : "note>\n````",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 8615,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5898,
+  "firstTextMS" : 5109,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11891,
+      "outputTokens" : 318,
+      "reasoningTokens" : 123
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "17",
+  "totalMS" : 8701,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11891,
+    "outputTokens" : 318,
+    "reasoningTokens" : 123
+  }
+}

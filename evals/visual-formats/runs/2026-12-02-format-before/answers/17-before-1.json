@@ -1,0 +1,403 @@
+{
+  "answerText" : "About 2.3 million dollars.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 6084,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6084,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6450,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6451,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6453,
+      "text" : "About 2.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6453,
+      "text" : "About 2.",
+      "type" : "text"
+    },
+    {
+      "ms" : 6454,
+      "text" : "About",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6454,
+      "text" : "3 million dollars.\n\n```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6454,
+      "text" : "3 million dollars.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6454,
+      "text" : " 2.3 million dollars.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6454,
+      "text" : "oko\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6454,
+      "text" : "That",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6454,
+      "text" : " assumes a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6454,
+      "text" : " steady",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6455,
+      "text" : " twelve percent annual rate",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6455,
+      "text" : ", compounded monthly, with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6455,
+      "text" : " deposits at the end of each month.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6455,
+      "raw" : "say(\"That assumes a steady twelve percent annual rate, compounded monthly, with deposits at the end of each month.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6456,
+      "text" : "canvas(id: \"investment\", title:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6456,
+      "text" : " \"Investment projection\", keep: true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6456,
+      "text" : ")\nhtml(on",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6456,
+      "raw" : "canvas(id: \"investment\", title: \"Investment projection\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6457,
+      "text" : ": \"investment\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6457,
+      "text" : " id: \"projection",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6457,
+      "text" : "\", text:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6458,
+      "text" : " \"\"\"\n<stat label",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6458,
+      "raw" : "html(on: \"investment\", id: \"projection\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6458,
+      "text" : "=\"Projected balance",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6458,
+      "text" : " after 10 years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6459,
+      "text" : "\" value=\"$2,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6459,
+      "text" : "300,387",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6459,
+      "text" : "\"></stat>\n<div",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6459,
+      "raw" : "html(on: \"investment\", id: \"projection\", text: \"\"\"\n<stat label=\"Projected balance after 10 years\" value=\"$2,300,387\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6459,
+      "text" : " class=\"small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6460,
+      "text" : " muted\">$10,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6460,
+      "text" : "000/month",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6460,
+      "text" : " · 12% annual rate ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6753,
+      "text" : " 10 years</div>\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6753,
+      "raw" : "html(on: \"investment\", id: \"projection\", text: \"\"\"\n<stat label=\"Projected balance after 10 years\" value=\"$2,300,387\"></stat>\n<div class=\"small muted\">$10,000/month · 12% annual rate · 10 years</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6753,
+      "raw" : "html(on: \"investment\", id: \"projection\", text: \"\"\"\n<stat label=\"Projected balance after 10 years\" value=\"$2,300,387\"></stat>\n<div class=\"small muted\">$10,000/month · 12% annual rate · 10 years</div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6970,
+      "text" : "say(\"Tap Change numbers or just tell me what to",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7126,
+      "text" : " swap.\")\nadd(to: \"investment.projection\", text: \"\"\"\n<div class=\"row\"><",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 7126,
+      "raw" : "say(\"Tap Change numbers or just tell me what to swap.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7126,
+      "raw" : "add(to: \"investment.projection\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7266,
+      "text" : "stat label=\"Contributions\" value=\"$1,200,000\"></stat><stat label=\"Projected",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7316,
+      "text" : " growth\" value=\"$1,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7391,
+      "text" : "100,387\"></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7580,
+      "text" : "stat></div>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7580,
+      "raw" : "add(to: \"investment.projection\", text: \"\"\"\n<div class=\"row\"><stat label=\"Contributions\" value=\"$1,200,000\"></stat><stat label=\"Projected growth\" value=\"$1,100,387\"></stat></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7581,
+      "text" : "<div class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7613,
+      "text" : "small muted\">Before",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7684,
+      "text" : " taxes and fees.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7751,
+      "text" : " Returns aren’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7828,
+      "text" : " guaranteed.</div>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 7829,
+      "raw" : "add(to: \"investment.projection\", text: \"\"\"\n<div class=\"row\"><stat label=\"Contributions\" value=\"$1,200,000\"></stat><stat label=\"Projected growth\" value=\"$1,100,387\"></stat></div>\n<div class=\"small muted\">Before taxes and fees. Returns aren’t guaranteed.</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7913,
+      "text" : "<button ask=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7998,
+      "text" : "Ask me what monthly",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8032,
+      "text" : " contribution, annual",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8194,
+      "text" : " return, or time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8194,
+      "text" : " period I want",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8295,
+      "text" : " to change in this",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8310,
+      "text" : " projection.\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8524,
+      "text" : "Change numbers</button",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8525,
+      "text" : ">\n\"\"\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8525,
+      "raw" : "add(to: \"investment.projection\", text: \"\"\"\n<div class=\"row\"><stat label=\"Contributions\" value=\"$1,200,000\"></stat><stat label=\"Projected growth\" value=\"$1,100,387\"></stat></div>\n<div class=\"small muted\">Before taxes and fees. Returns aren’t guaranteed.</div>\n<button ask=\"Ask me what monthly contribution, annual return, or time period I want to change in this projection.\">Change numbers</button>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 8525,
+      "raw" : "add(to: \"investment.projection\", text: \"\"\"\n<div class=\"row\"><stat label=\"Contributions\" value=\"$1,200,000\"></stat><stat label=\"Projected growth\" value=\"$1,100,387\"></stat></div>\n<div class=\"small muted\">Before taxes and fees. Returns aren’t guaranteed.</div>\n<button ask=\"Ask me what monthly contribution, annual return, or time period I want to change in this projection.\">Change numbers</button>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 9053,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6455,
+  "firstTextMS" : 6453,
+  "format" : "before",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 11681,
+      "outputTokens" : 284,
+      "reasoningTokens" : 57
+    }
+  ],
+  "run" : "2026-12-02-format-before",
+  "task" : "17",
+  "totalMS" : 9058,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 11681,
+    "outputTokens" : 284,
+    "reasoningTokens" : 57
+  }
+}

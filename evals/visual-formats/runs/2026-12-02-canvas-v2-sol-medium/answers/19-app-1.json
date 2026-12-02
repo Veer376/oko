@@ -1,0 +1,223 @@
+{
+  "answerText" : "₹75,000 accounted for\n\n",
+  "effort" : "medium",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 12750,
+      "text" : "₹",
+      "type" : "text"
+    },
+    {
+      "ms" : 12750,
+      "text" : "75",
+      "type" : "text"
+    },
+    {
+      "ms" : 12750,
+      "text" : ",",
+      "type" : "text"
+    },
+    {
+      "ms" : 12750,
+      "text" : "000",
+      "type" : "text"
+    },
+    {
+      "ms" : 12750,
+      "text" : " accounted",
+      "type" : "text"
+    },
+    {
+      "ms" : 12751,
+      "text" : "₹75,000",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12751,
+      "text" : " for",
+      "type" : "text"
+    },
+    {
+      "ms" : 12751,
+      "text" : " accounted",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 12751,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 12751,
+      "text" : " for\n",
+      "type" : "spoken"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 12754,
+      "raw" : "say(\"In this example, you spend fifty-five thousand rupees a month and save twenty thousand.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 12778,
+      "raw" : "canvas(id: \"salary\", title: \"Monthly salary breakdown\", keep: true, accent: \"teal\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12794,
+      "raw" : "html(on: \"salary\", id: \"summary\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12829,
+      "raw" : "html(on: \"salary\", id: \"summary\", text: \"\"\"\n<div class=\"cols\">",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12878,
+      "raw" : "html(on: \"salary\", id: \"summary\", text: \"\"\"\n<div class=\"cols\">\n  <div class=\"col\"><b class=\"big\">₹55,000</b><span class=\"small muted\">Spending · 73.3%</span></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12903,
+      "raw" : "html(on: \"salary\", id: \"summary\", text: \"\"\"\n<div class=\"cols\">\n  <div class=\"col\"><b class=\"big\">₹55,000</b><span class=\"small muted\">Spending · 73.3%</span></div>\n  <div class=\"col\"><b class=\"big success\">₹20,000</b><span class=\"small muted\">Savings · 26.7%</span></div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12904,
+      "raw" : "html(on: \"salary\", id: \"summary\", text: \"\"\"\n<div class=\"cols\">\n  <div class=\"col\"><b class=\"big\">₹55,000</b><span class=\"small muted\">Spending · 73.3%</span></div>\n  <div class=\"col\"><b class=\"big success\">₹20,000</b><span class=\"small muted\">Savings · 26.7%</span></div>\n</div>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 12904,
+      "raw" : "html(on: \"salary\", id: \"summary\", text: \"\"\"\n<div class=\"cols\">\n  <div class=\"col\"><b class=\"big\">₹55,000</b><span class=\"small muted\">Spending · 73.3%</span></div>\n  <div class=\"col\"><b class=\"big success\">₹20,000</b><span class=\"small muted\">Savings · 26.7%</span></div>\n</div>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 12931,
+      "raw" : "say(\"Rent is your biggest expense at just over a third of your salary, followed by food.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 12998,
+      "raw" : "chart(on: \"salary\", id: \"breakdown\", kind: \"bar\", title: \"Where it goes · amount and share of salary\", unit: \"₹\", rows: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13004,
+      "raw" : "chart(on: \"salary\", id: \"breakdown\", kind: \"bar\", title: \"Where it goes · amount and share of salary\", unit: \"₹\", rows: \"\"\"\nRent · 37.3%,28000",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13016,
+      "raw" : "chart(on: \"salary\", id: \"breakdown\", kind: \"bar\", title: \"Where it goes · amount and share of salary\", unit: \"₹\", rows: \"\"\"\nRent · 37.3%,28000\nSavings · 26.7%,20000",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13024,
+      "raw" : "chart(on: \"salary\", id: \"breakdown\", kind: \"bar\", title: \"Where it goes · amount and share of salary\", unit: \"₹\", rows: \"\"\"\nRent · 37.3%,28000\nSavings · 26.7%,20000\nFood · 16%,12000",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13050,
+      "raw" : "chart(on: \"salary\", id: \"breakdown\", kind: \"bar\", title: \"Where it goes · amount and share of salary\", unit: \"₹\", rows: \"\"\"\nRent · 37.3%,28000\nSavings · 26.7%,20000\nFood · 16%,12000\nEverything else · 11.1%,8300",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13064,
+      "raw" : "chart(on: \"salary\", id: \"breakdown\", kind: \"bar\", title: \"Where it goes · amount and share of salary\", unit: \"₹\", rows: \"\"\"\nRent · 37.3%,28000\nSavings · 26.7%,20000\nFood · 16%,12000\nEverything else · 11.1%,8300\nTransport · 6%,4500",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13080,
+      "raw" : "chart(on: \"salary\", id: \"breakdown\", kind: \"bar\", title: \"Where it goes · amount and share of salary\", unit: \"₹\", rows: \"\"\"\nRent · 37.3%,28000\nSavings · 26.7%,20000\nFood · 16%,12000\nEverything else · 11.1%,8300\nTransport · 6%,4500\nSubscriptions · 2.9%,2200",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 13083,
+      "raw" : "chart(on: \"salary\", id: \"breakdown\", kind: \"bar\", title: \"Where it goes · amount and share of salary\", unit: \"₹\", rows: \"\"\"\nRent · 37.3%,28000\nSavings · 26.7%,20000\nFood · 16%,12000\nEverything else · 11.1%,8300\nTransport · 6%,4500\nSubscriptions · 2.9%,2200\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13180,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 12753,
+  "firstTextMS" : 12750,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9344,
+      "inputTokens" : 11279,
+      "outputTokens" : 332,
+      "reasoningTokens" : 57
+    }
+  ],
+  "run" : "2026-12-02-canvas-v2-sol-medium",
+  "task" : "19",
+  "totalMS" : 13279,
+  "usage" : {
+    "cachedInputTokens" : 9344,
+    "inputTokens" : 11279,
+    "outputTokens" : 332,
+    "reasoningTokens" : 57
+  }
+}

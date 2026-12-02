@@ -1,0 +1,49 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "allowed" : false,
+      "arguments" : "{\"cmd\":\"true\",\"description\":\"Leave the field unchanged\"}",
+      "ms" : 9456,
+      "name" : "exec_command",
+      "type" : "toolCall"
+    },
+    {
+      "ms" : 9456,
+      "round" : 2,
+      "type" : "request"
+    }
+  ],
+  "firstStatementMS" : null,
+  "firstTextMS" : null,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11577,
+      "outputTokens" : 216,
+      "reasoningTokens" : 189
+    },
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 11264,
+      "inputTokens" : 11819,
+      "outputTokens" : 4,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "07",
+  "totalMS" : 12040,
+  "usage" : {
+    "cachedInputTokens" : 21376,
+    "inputTokens" : 23396,
+    "outputTokens" : 220,
+    "reasoningTokens" : 189
+  }
+}

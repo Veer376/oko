@@ -1,0 +1,437 @@
+{
+  "answerText" : "A pioneer of programming\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1949,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1949,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3141,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7563,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7564,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8019,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8809,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 10719,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 10720,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 10720,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11188,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 11578,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 14268,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14268,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 14395,
+      "text" : " pioneer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14395,
+      "text" : " pioneer",
+      "type" : "text"
+    },
+    {
+      "ms" : 14396,
+      "text" : "A",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 14551,
+      "text" : " of programming",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14552,
+      "text" : " of programming",
+      "type" : "text"
+    },
+    {
+      "ms" : 14552,
+      "text" : " pioneer of",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 14674,
+      "text" : "\n\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14674,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 14674,
+      "text" : " programming\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 14730,
+      "text" : "```oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 14884,
+      "text" : "\nsay(\"Ada Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15069,
+      "text" : " was a British mathematician who",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15198,
+      "text" : " saw what computers could do before they existed.\")\ncanvas(id: \"ada",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 15198,
+      "raw" : "say(\"Ada Lovelace was a British mathematician who saw what computers could do before they existed.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15742,
+      "text" : "\", title: \"Ada Lovelace\", keep: true",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15894,
+      "text" : ")\nimage(on: \"ada\", src: \"https://thumb.wikimedia.org/w",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 15894,
+      "raw" : "canvas(id: \"ada\", title: \"Ada Lovelace\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15991,
+      "text" : "ikipedia/commons/thumb/a/a4/Ada_Lovelace_portrait.jpg/250px-Ada_Lovelace_portrait.jpg",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16329,
+      "text" : "\", alt: \"Water",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16330,
+      "text" : "color portrait of Ada Lovelace\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16360,
+      "text" : " h: 155, fit:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16690,
+      "text" : " \"contain\")\n<stat",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 16691,
+      "raw" : "image(on: \"ada\", src: \"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Ada_Lovelace_portrait.jpg/250px-Ada_Lovelace_portrait.jpg\", alt: \"Watercolor portrait of Ada Lovelace\", h: 155, fit: \"contain\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 17297,
+      "text" : " label=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17343,
+      "text" : "British mathematician\" value=\"1815–1852\"></stat>\nsay(\"In 1843, she published step-by-step instructions for a machine that was never completed.\")\n<card class=\"focus\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 17343,
+      "raw" : "<stat label=\"British mathematician\" value=\"1815–1852\"></stat>\nsay(\"In 1843, she published step-by-step instructions for a machine that was never completed.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 17718,
+      "text" : "An early computer",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17819,
+      "text" : " program\" tag=\"1843\">Her notes on Charles Babbage’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17846,
+      "text" : " Analytical Engine showed how it could",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17942,
+      "text" : " calculate Bernoulli numbers",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18014,
+      "text" : ".</card>\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18100,
+      "text" : "Her bigger insight",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18168,
+      "text" : " was that a machine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18244,
+      "text" : " could work with more",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18346,
+      "text" : " than numbers.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18407,
+      "text" : " She imagined it composing",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18475,
+      "text" : " music.\")\n<card title",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 18475,
+      "raw" : "<card class=\"focus\" title=\"An early computer program\" tag=\"1843\">Her notes on Charles Babbage’s Analytical Engine showed how it could calculate Bernoulli numbers.</card>\nsay(\"Her bigger insight was that a machine could work with more than numbers. She imagined it composing music.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 18553,
+      "text" : "=\"Beyond arithmetic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18624,
+      "text" : "\">Numbers could represent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18702,
+      "text" : " musical notes, not",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18770,
+      "text" : " just quantities.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18869,
+      "text" : "card>\n<p class",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18909,
+      "text" : "=\"small muted",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18994,
+      "text" : "\"><a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19079,
+      "text" : "https://www.com",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19143,
+      "text" : "puterhistory.org",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19213,
+      "text" : "/babbage/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19274,
+      "text" : "adalovelace?",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19394,
+      "text" : "trk=public",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19424,
+      "text" : "_post_comment-text\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19497,
+      "text" : "Computer History Museum</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19573,
+      "text" : "a> ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19648,
+      "text" : " <a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19716,
+      "text" : "https://collection.sc",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19791,
+      "text" : "iencemuseum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19918,
+      "text" : "group.org.uk/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19964,
+      "text" : "objects/co67823",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20020,
+      "text" : "/portrait-of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20098,
+      "text" : "-ada-co\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20164,
+      "text" : "Portrait: Science Museum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20238,
+      "text" : " Group</a></",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20318,
+      "text" : "p>\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 20699,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 15198,
+  "firstTextMS" : 14268,
+  "format" : "bare",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 20140,
+      "outputTokens" : 433,
+      "reasoningTokens" : 122
+    }
+  ],
+  "run" : "2026-12-02-format-bare",
+  "task" : "14",
+  "totalMS" : 20792,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 20140,
+    "outputTokens" : 433,
+    "reasoningTokens" : 122
+  }
+}

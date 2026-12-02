@@ -1,0 +1,115 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1506,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1608,
+      "text" : "oko",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1608,
+      "text" : "\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1608,
+      "text" : "insert",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1608,
+      "text" : "_here",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1679,
+      "text" : "(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1680,
+      "text" : "How",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1680,
+      "text" : " do",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1680,
+      "text" : " I",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1680,
+      "text" : " renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1681,
+      "text" : " my",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1681,
+      "text" : " passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 1898,
+      "text" : "?\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1898,
+      "raw" : "insert_here(\"How do I renew my passport?\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 1898,
+      "text" : "```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 1899,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1898,
+  "firstTextMS" : null,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11611,
+      "outputTokens" : 18,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "13",
+  "totalMS" : 1903,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11611,
+    "outputTokens" : 18,
+    "reasoningTokens" : 0
+  }
+}

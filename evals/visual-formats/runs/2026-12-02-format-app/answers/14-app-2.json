@@ -1,0 +1,697 @@
+{
+  "answerText" : "A computing pioneer.\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1830,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1830,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 3022,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4348,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4349,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4349,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5395,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9756,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9758,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 9759,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 10411,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12164,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12165,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12165,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 12739,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 13964,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 15223,
+      "text" : "A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15223,
+      "text" : "A",
+      "type" : "text"
+    },
+    {
+      "ms" : 15310,
+      "text" : " computing pioneer.\n\n```oko\nsay(\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15310,
+      "text" : " computing pioneer.\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 15311,
+      "text" : "A computing pioneer.\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 15386,
+      "text" : "Ada Lovelace was",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15465,
+      "text" : " a British mathematic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15602,
+      "text" : "ian who saw",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15683,
+      "text" : " that computers could do more than",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15777,
+      "text" : " arithmetic.\")\ncanvas(id",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 15777,
+      "raw" : "say(\"Ada Lovelace was a British mathematician who saw that computers could do more than arithmetic.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 15836,
+      "text" : ": \"ada\", title:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15900,
+      "text" : " \"Ada Lov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 15988,
+      "text" : "elace\", keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16053,
+      "text" : ": true, accent",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16139,
+      "text" : ": \"violet",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16204,
+      "text" : "\")\nimage(on",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 16204,
+      "raw" : "canvas(id: \"ada\", title: \"Ada Lovelace\", keep: true, accent: \"violet\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 16292,
+      "text" : ": \"ada\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16354,
+      "text" : " id: \"portrait",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16432,
+      "text" : "\", src: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16511,
+      "text" : "https://thumb.wik",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16588,
+      "text" : "imedia.org/wikipedia",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16664,
+      "text" : "/commons/thumb/c",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16741,
+      "text" : "/c0/A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16813,
+      "text" : "da_Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 16905,
+      "text" : "_Chalon_portrait",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17036,
+      "text" : ".jpg/250px",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17058,
+      "text" : "-Ada_Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17157,
+      "text" : "ace_Chalon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17211,
+      "text" : "_portrait.jpg\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17571,
+      "text" : " alt: \"Portrait",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17572,
+      "text" : " of Ada Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17572,
+      "text" : "ace by Alfred Edward Chalon",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17572,
+      "text" : "\", w: 120",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17660,
+      "text" : ", h:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17712,
+      "text" : " 120)\nhtml",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 17712,
+      "raw" : "image(on: \"ada\", id: \"portrait\", src: \"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Ada_Lovelace_Chalon_portrait.jpg/250px-Ada_Lovelace_Chalon_portrait.jpg\", alt: \"Portrait of Ada Lovelace by Alfred Edward Chalon\", w: 120, h: 120)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 17799,
+      "text" : "(on: \"ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 17899,
+      "text" : "\", id: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18096,
+      "text" : "report\", text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18181,
+      "text" : ": \"\"\"\n<stat label=\"British mathematician\" value=\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 18181,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18283,
+      "text" : "1815–185",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18366,
+      "text" : "2\"></stat>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 18366,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"\n<stat label=\"British mathematician\" value=\"1815–1852\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 18442,
+      "text" : "\")\nsay(\"In",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 18442,
+      "raw" : "html(on: \"ada\", id: \"report\", text: \"\"\"\n<stat label=\"British mathematician\" value=\"1815–1852\"></stat>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 18512,
+      "text" : " 1843,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18639,
+      "text" : " her notes on Charles",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18731,
+      "text" : " Babbage’s Analytical Engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18785,
+      "text" : " included what’s often",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18860,
+      "text" : " called the first",
+      "type" : "raw"
+    },
+    {
+      "ms" : 18943,
+      "text" : " published computer program.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 18944,
+      "raw" : "say(\"In 1843, her notes on Charles Babbage’s Analytical Engine included what’s often called the first published computer program.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 19040,
+      "text" : "add(to: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19133,
+      "text" : "ada.report\", text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19175,
+      "text" : ": \"\"\"\n<card",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 19175,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 19241,
+      "text" : " class=\"focus",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19316,
+      "text" : "\" title=\"A",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19411,
+      "text" : " program for an un",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19470,
+      "text" : "built machine\" tag",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19550,
+      "text" : "=\"1843\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19661,
+      "text" : "Her instructions showed",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19712,
+      "text" : " how to calculate Bern",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19764,
+      "text" : "oulli numbers.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19841,
+      "text" : "card>\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 19841,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card class=\"focus\" title=\"A program for an unbuilt machine\" tag=\"1843\">Her instructions showed how to calculate Bernoulli numbers.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 19841,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card class=\"focus\" title=\"A program for an unbuilt machine\" tag=\"1843\">Her instructions showed how to calculate Bernoulli numbers.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 19939,
+      "text" : "say(\"She",
+      "type" : "raw"
+    },
+    {
+      "ms" : 19988,
+      "text" : " even imagined that a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20188,
+      "text" : " machine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20274,
+      "text" : " could compose music if sounds could be represented by symbols.\")\nadd",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 20274,
+      "raw" : "say(\"She even imagined that a machine could compose music if sounds could be represented by symbols.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 20375,
+      "text" : "(to: \"ada.report",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20455,
+      "text" : "\", text: \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 20455,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 20525,
+      "text" : "card title=\"Beyond",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20607,
+      "text" : " arithmetic\">The",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20708,
+      "text" : " same machine could follow",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20749,
+      "text" : " rules for numbers or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20824,
+      "text" : " music.</card>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 20824,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card title=\"Beyond arithmetic\">The same machine could follow rules for numbers or music.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 20908,
+      "text" : "<p class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 20970,
+      "text" : "small muted\">Sources",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21047,
+      "text" : ": <a href",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21121,
+      "text" : "=\"https://www",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21231,
+      "text" : ".unesco.org",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21297,
+      "text" : "/en/virtual-science",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21359,
+      "text" : "-museum/w",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21464,
+      "text" : "omen-science/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21516,
+      "text" : "ada-lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21588,
+      "text" : "?hub=196",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21666,
+      "text" : "669\">UNESCO",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21753,
+      "text" : "</a>",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21804,
+      "text" : " · <a href",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21880,
+      "text" : "=\"https://h",
+      "type" : "raw"
+    },
+    {
+      "ms" : 21955,
+      "text" : "sm.ox",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22038,
+      "text" : ".ac.uk/node/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22108,
+      "text" : "2750441\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22196,
+      "text" : "Oxford History of Science",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22281,
+      "text" : " Museum</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 22330,
+      "text" : "></p>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 22330,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card title=\"Beyond arithmetic\">The same machine could follow rules for numbers or music.</card>\n<p class=\"small muted\">Sources: <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a> · <a href=\"https://hsm.ox.ac.uk/node/2750441\">Oxford History of Science Museum</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 22423,
+      "text" : "\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 7,
+      "ms" : 22423,
+      "raw" : "add(to: \"ada.report\", text: \"\"\"\n<card title=\"Beyond arithmetic\">The same machine could follow rules for numbers or music.</card>\n<p class=\"small muted\">Sources: <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a> · <a href=\"https://hsm.ox.ac.uk/node/2750441\">Oxford History of Science Museum</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 22665,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 15777,
+  "firstTextMS" : 15223,
+  "format" : "app",
+  "model" : "gpt-6.2-sol",
+  "repeat" : 2,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 9600,
+      "inputTokens" : 20123,
+      "outputTokens" : 549,
+      "reasoningTokens" : 182
+    }
+  ],
+  "run" : "2026-12-02-format-app",
+  "task" : "14",
+  "totalMS" : 22807,
+  "usage" : {
+    "cachedInputTokens" : 9600,
+    "inputTokens" : 20123,
+    "outputTokens" : 549,
+    "reasoningTokens" : 182
+  }
+}

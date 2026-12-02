@@ -1,0 +1,109 @@
+{
+  "answerText" : "",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1419,
+      "text" : "A",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1436,
+      "text" : " ₹",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1438,
+      "text" : "75",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1468,
+      "text" : ",",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1475,
+      "text" : "000",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1561,
+      "text" : " monthly",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1562,
+      "text" : " breakdown",
+      "type" : "commentary"
+    },
+    {
+      "ms" : 1562,
+      "text" : ".\n\n",
+      "type" : "commentary"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 1812,
+      "raw" : "say(\"Your listed monthly salary totals ₹75,000.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 2255,
+      "raw" : "canvas(id: \"salary\", title: \"Where ₹75,000 goes\", accent: \"teal\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 2822,
+      "raw" : "<stat label=\"Monthly total\" value=\"₹75,000\"></stat>\nsay(\"Rent is the largest share at ₹28,000, about 37 percent.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 6594,
+      "raw" : "<table>\n<tr><th>Category</th><th>Amount</th><th>Share</th></tr>\n<tr><td>Rent</td><td>₹28,000</td><td>37.3%</td></tr>\n<tr><td>Food</td><td>₹12,000</td><td>16.0%</td></tr>\n<tr><td>Transport</td><td>₹4,500</td><td>6.0%</td></tr>\n<tr><td>Subscriptions</td><td>₹2,200</td><td>2.9%</td></tr>\n<tr><td>Savings</td><td>₹20,000</td><td>26.7%</td></tr>\n<tr><td>Everything else</td><td>₹8,300</td><td>11.1%</td></tr>\n</table>\nsay(\"You’re saving ₹20,000, or about 27 percent of the total.\")",
+      "source" : "commentary",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : false,
+      "ms" : 7382,
+      "source" : "commentary",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 1812,
+  "firstTextMS" : null,
+  "format" : "bare",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 11617,
+      "outputTokens" : 325,
+      "reasoningTokens" : 0
+    }
+  ],
+  "run" : "2026-12-02-luna-format-bare",
+  "task" : "19",
+  "totalMS" : 7387,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 11617,
+    "outputTokens" : 325,
+    "reasoningTokens" : 0
+  }
+}

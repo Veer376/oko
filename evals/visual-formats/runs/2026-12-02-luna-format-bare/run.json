@@ -1,0 +1,1522 @@
+{
+  "runName": "2026-12-02-luna-format-bare",
+  "date": "2026-12-02",
+  "about": "The canvas v2 tasks (evals/canvas-v2/tasks), sent in the page format: the app's prompt and canvas skill rewritten by evals/canvas-v2/page-format/page.mjs. The app cannot draw these answers.",
+  "spec": "canvas-1",
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "formats": [
+    "bare"
+  ],
+  "skillMode": "with",
+  "repeats": 3,
+  "tasks": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21"
+  ],
+  "taskMeta": {
+    "01": {
+      "id": "01",
+      "title": "Outdoor activities for fifty",
+      "say": "What are the outdoor activities I can have as a group like fifty people?",
+      "source": "logged 30 Nov 2026",
+      "tests": [
+        "a set of similar things",
+        "a recommended one",
+        "nothing spoken before the canvas"
+      ],
+      "good_answer": "A headline of a few words. Three or four options arrive one per sentence, each with its name, the one thing that sets it apart and one short line. The recommended one comes first and is lit.",
+      "watch_for": [
+        "a paragraph spoken before the canvas",
+        "all options appearing on one sentence",
+        "paragraphs inside a tile"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a set of similar things",
+        "a recommended one",
+        "nothing spoken before the canvas"
+      ],
+      "followUps": []
+    },
+    "02": {
+      "id": "02",
+      "title": "Visualize me",
+      "say": "Visualize me.",
+      "source": "logged 30 Nov 2026",
+      "follows": "01",
+      "tests": [
+        "a follow-up that changes the form",
+        "ask button"
+      ],
+      "good_answer": "The same options redrawn as a picture or layout, not as the same tiles again. The earlier canvas is reused or replaced, not stacked.",
+      "watch_for": [
+        "the same text cards again",
+        "a second canvas left beside the first"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a follow-up that changes the form",
+        "ask button"
+      ],
+      "followUps": [
+        "Visualize me."
+      ]
+    },
+    "03": {
+      "id": "03",
+      "title": "What is going on here",
+      "say": "Can you explain to me what's going on in here?",
+      "source": "logged 30 Nov 2026",
+      "screen": "reading-page",
+      "tests": [
+        "marks on the real screen",
+        "no canvas needed"
+      ],
+      "good_answer": "Three or four regions of the screen ringed or highlighted in turn, one sentence each. No canvas.",
+      "watch_for": [
+        "a canvas where marks were enough",
+        "marks that do not line up with what is said"
+      ],
+      "how_often": null,
+      "needs": [
+        "marks on the real screen",
+        "no canvas needed"
+      ],
+      "followUps": []
+    },
+    "04": {
+      "id": "04",
+      "title": "Explain this activity, visualize it better",
+      "say": "Can you explain me this activity and visualize it better?",
+      "source": "logged 30 Nov 2026",
+      "screen": "reading-page",
+      "given": [
+        "On screen: a mini field day for 50 people. Five teams of ten rotate through five stations, eight minutes each."
+      ],
+      "tests": [
+        "an order",
+        "one number that matters",
+        "a diagram"
+      ],
+      "good_answer": "A diagram or steps of how the activity runs, built one sentence at a time, with the key numbers as big figures (teams, stations, minutes).",
+      "watch_for": [
+        "timings left inside a sentence instead of shown as figures"
+      ],
+      "how_often": null,
+      "needs": [
+        "an order",
+        "one number that matters",
+        "a diagram"
+      ],
+      "followUps": []
+    },
+    "05": {
+      "id": "05",
+      "title": "What are these games",
+      "say": "And can you explain like ye these are the games like Cornhole Ring Tours or what are these?",
+      "source": "logged 30 Nov 2026",
+      "follows": "04",
+      "given": [
+        "The five games on screen: cornhole, ring toss, frisbee targets, cup-stacking relay, team puzzle."
+      ],
+      "tests": [
+        "a set of similar things that are not choices",
+        "icons that tell things apart",
+        "speech-slip repair"
+      ],
+      "good_answer": "Five games, one tile each with a different icon and one line on how it is played. 'Ring Tours' is understood as ring toss.",
+      "watch_for": [
+        "the same icon on every tile",
+        "a recommended one marked when nothing was asked to be chosen",
+        "no picture of any game (photos are left for v2.1)"
+      ],
+      "how_often": null,
+      "screen": "reading-page",
+      "needs": [
+        "a set of similar things that are not choices",
+        "icons that tell things apart",
+        "speech-slip repair"
+      ],
+      "followUps": [
+        "And can you explain like ye these are the games like Cornhole Ring Tours or what are these?\n\nContext data:\n- The five games on screen: cornhole, ring toss, frisbee targets, cup-stacking relay, team puzzle."
+      ]
+    },
+    "06": {
+      "id": "06",
+      "title": "How atoms work",
+      "say": "Hey, explain me how the atoms work. Visualize me.",
+      "source": "logged 30 Nov 2026",
+      "tests": [
+        "a picture that grows",
+        "a word lighting a thing"
+      ],
+      "good_answer": "One drawing of an atom that grows over four or five sentences: nucleus, protons and neutrons, electron cloud. Each part is lit when it is named.",
+      "watch_for": [
+        "labels in cards under the picture instead of on it",
+        "nothing lit when 'nucleus' or 'protons' is said"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a picture that grows",
+        "a word lighting a thing"
+      ],
+      "followUps": []
+    },
+    "07": {
+      "id": "07",
+      "title": "What can you do",
+      "say": "Tell him what you can do, all the things you can do.",
+      "source": "logged 30 Nov 2026",
+      "tests": [
+        "a set of similar things",
+        "ask buttons"
+      ],
+      "good_answer": "Three or four kinds of help, one tile each with a different icon, and a button on each that tries it (asks a follow-up).",
+      "watch_for": [
+        "quoted example requests as plain text where a button would do",
+        "a long list"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a set of similar things",
+        "ask buttons"
+      ],
+      "followUps": []
+    },
+    "10": {
+      "id": "10",
+      "title": "What type of videos are these",
+      "say": "What type of videos these are?",
+      "source": "logged 30 Nov 2026",
+      "screen": "video-frame",
+      "tests": [
+        "speak, do not show"
+      ],
+      "good_answer": "One or two spoken sentences. No canvas and no marks.",
+      "watch_for": [
+        "a canvas for an answer that fits in a sentence"
+      ],
+      "how_often": null,
+      "needs": [
+        "speak, do not show"
+      ],
+      "followUps": []
+    },
+    "11": {
+      "id": "11",
+      "title": "One number",
+      "say": "How much do I save in a year if I cancel a 649 rupee a month subscription?",
+      "source": "added",
+      "tests": [
+        "one number that matters"
+      ],
+      "good_answer": "A headline with the figure, and one big figure on a canvas only if anything is shown at all: 7,788 rupees a year.",
+      "watch_for": [
+        "a card of working where one figure answers it"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "one number that matters"
+      ],
+      "followUps": []
+    },
+    "12": {
+      "id": "12",
+      "title": "Same properties across things",
+      "say": "Compare these two phones for camera, battery and price.",
+      "source": "added",
+      "given": [
+        "Made-up data. Phone A: 50 MP camera, 4,700 mAh, 79,900 rupees. Phone B: 48 MP camera, 5,000 mAh, 69,900 rupees."
+      ],
+      "tests": [
+        "a table",
+        "a recommended one"
+      ],
+      "good_answer": "A table of two phones against three properties, rows arriving as they are spoken, with the better cell in each row lit and one overall pick.",
+      "watch_for": [
+        "two cards of prose",
+        "the whole table appearing at once"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a table",
+        "a recommended one"
+      ],
+      "followUps": []
+    },
+    "13": {
+      "id": "13",
+      "title": "An order",
+      "say": "How do I renew my passport?",
+      "source": "added",
+      "given": [
+        "Made-up outline: fill the online form, pay the fee, book an appointment, visit with originals, wait for delivery. Carry the old passport and proof of address."
+      ],
+      "tests": [
+        "an order",
+        "a caveat that stays visible",
+        "a link"
+      ],
+      "good_answer": "Four or five numbered steps, one per sentence, the current one lit. A note that stays visible about what to carry, and a link to the official site.",
+      "watch_for": [
+        "steps as one paragraph",
+        "the caveat only spoken, so it is gone once the voice moves on"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "an order",
+        "a caveat that stays visible",
+        "a link"
+      ],
+      "followUps": []
+    },
+    "14": {
+      "id": "14",
+      "title": "A person",
+      "say": "Give me a quick report on Ada Lovelace.",
+      "source": "added",
+      "tests": [
+        "a header for a person",
+        "events in order",
+        "sources"
+      ],
+      "good_answer": "A header with the name and one line on who she was, two or three key figures, then a short dated timeline. Sources in one small line.",
+      "watch_for": [
+        "three prose cards",
+        "no header",
+        "a missing photo is expected until v2.1"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a header for a person",
+        "events in order",
+        "sources"
+      ],
+      "followUps": []
+    },
+    "15": {
+      "id": "15",
+      "title": "Numbers over time",
+      "say": "Has my electricity bill gone up this year?",
+      "source": "added",
+      "given": [
+        "Made-up data, rupees per month, Jan to Dec: 1800, 1750, 1900, 2400, 3100, 3600, 3400, 3200, 2600, 2100, 1950, 2050."
+      ],
+      "tests": [
+        "a chart",
+        "one number with its change",
+        "a word lighting a thing"
+      ],
+      "good_answer": "A line chart of twelve months, the yes or no as the headline, the change as a big figure, and the high month lit when it is named.",
+      "watch_for": [
+        "numbers spoken but not lit",
+        "invented months"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a chart",
+        "one number with its change",
+        "a word lighting a thing"
+      ],
+      "followUps": []
+    },
+    "16": {
+      "id": "16",
+      "title": "A caveat",
+      "say": "Is it safe to delete the Caches folder in my Library?",
+      "source": "added",
+      "tests": [
+        "speak first",
+        "a caveat that stays visible"
+      ],
+      "good_answer": "A spoken yes with the one condition, and a visible note of what not to delete. Little or nothing else.",
+      "watch_for": [
+        "a full canvas for a yes or no",
+        "the warning only spoken"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "speak first",
+        "a caveat that stays visible"
+      ],
+      "followUps": []
+    },
+    "17": {
+      "id": "17",
+      "title": "Something to play with",
+      "say": "If I invest 10,000 a month at 12 percent, what do I have in ten years? Let me change the numbers.",
+      "source": "added",
+      "tests": [
+        "a small script",
+        "a curve calculated, not invented"
+      ],
+      "good_answer": "A curve of the growing amount with the final figure large, and sliders for the monthly amount, the rate and the years that redraw it.",
+      "watch_for": [
+        "a static chart when the user asked to change the numbers",
+        "a script that breaks the canvas",
+        "a wait much longer than a normal canvas"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a small script",
+        "a curve calculated, not invented"
+      ],
+      "followUps": []
+    },
+    "18": {
+      "id": "18",
+      "title": "Things to buy",
+      "say": "Find me three good laptops under 80,000 rupees.",
+      "source": "added",
+      "given": [
+        "Made-up data. Laptop A: 74,990, lightest at 1.2 kg. Laptop B: 79,990, best screen. Laptop C: 68,990, longest battery at 18 hours. Each has a product page address."
+      ],
+      "tests": [
+        "a set of similar things",
+        "a recommended one",
+        "links",
+        "ask button"
+      ],
+      "good_answer": "Three laptops, one tile each with price as the figure and the one thing that sets it apart, one marked as the pick, each with a link, and a button to compare two of them.",
+      "watch_for": [
+        "links as raw addresses",
+        "prices buried in a sentence"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a set of similar things",
+        "a recommended one",
+        "links",
+        "ask button"
+      ],
+      "followUps": []
+    },
+    "19": {
+      "id": "19",
+      "title": "Parts of a whole",
+      "say": "Break down where my salary goes each month.",
+      "source": "added",
+      "given": [
+        "Made-up data, rupees: rent 28,000; food 12,000; transport 4,500; subscriptions 2,200; savings 20,000; everything else 8,300."
+      ],
+      "tests": [
+        "several numbers",
+        "a word lighting a thing"
+      ],
+      "good_answer": "The parts as a chart or big figures, each one lit as the voice says its number, the largest first.",
+      "watch_for": [
+        "the voice reading six numbers while nothing moves",
+        "a list of text lines"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "several numbers",
+        "a word lighting a thing"
+      ],
+      "followUps": []
+    },
+    "20": {
+      "id": "20",
+      "title": "How a machine works",
+      "say": "How does a four-stroke engine work?",
+      "source": "added",
+      "tests": [
+        "a picture that changes step by step",
+        "a reveal button"
+      ],
+      "good_answer": "One drawing of a cylinder that changes through intake, compression, power and exhaust, one sentence each, the active stroke lit. A button reveals the labelled parts.",
+      "watch_for": [
+        "four text cards",
+        "four separate drawings in place of one that changes"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a picture that changes step by step",
+        "a reveal button"
+      ],
+      "followUps": []
+    },
+    "21": {
+      "id": "21",
+      "title": "A market today",
+      "say": "Show me the chart of the Nifty.",
+      "source": "founder 1 Dec 2026",
+      "given": [
+        "Made-up data, handed over in place of a web search. Nifty 50, previous close: 24,480.",
+        "Today, every half hour from 9:15 to 15:15, then the 15:30 close: 24,455, 24,410, 24,380, 24,395, 24,340, 24,290, 24,310, 24,265, 24,230, 24,250, 24,205, 24,180, 24,195, 24,186."
+      ],
+      "tests": [
+        "a chart",
+        "one number with its change",
+        "colour and an arrow that say up or down",
+        "the answer is what the eye lands on first"
+      ],
+      "good_answer": "The eye lands on the day's change before anything else: down 1.2% (294 points), in red with a down arrow, next to the last value of 24,186. The line of the day sits under it. The first line says the market is down, and the change is lit when it is spoken.",
+      "watch_for": [
+        "a chart with no figure for today's change",
+        "the change shown in plain text, with no colour or arrow",
+        "the change only spoken, not shown",
+        "the line drawn bigger or higher than the change",
+        "a change worked out wrong, or measured from the open and not the previous close",
+        "invented values"
+      ],
+      "how_often": null,
+      "screen": "desktop",
+      "needs": [
+        "a chart",
+        "one number with its change",
+        "colour and an arrow that say up or down",
+        "the answer is what the eye lands on first"
+      ],
+      "followUps": []
+    }
+  },
+  "screens": {
+    "desktop": {
+      "app": "Notes",
+      "window": {
+        "x": 90,
+        "y": 95,
+        "w": 640,
+        "h": 520,
+        "title": "Notes"
+      },
+      "sidebar": [
+        {
+          "title": "Shopping List",
+          "sub": "10:15 AM  Milk, eggs...",
+          "active": true
+        },
+        {
+          "title": "Weekend Errands",
+          "sub": "Yesterday  Pick up...",
+          "active": false
+        }
+      ],
+      "heading": "Shopping List",
+      "subheading": "Updated Today at 10:15 AM",
+      "lines": [
+        "•  Whole milk (1 L)",
+        "•  Free-range eggs (12)",
+        "•  Sourdough bread",
+        "•  Whole-bean coffee",
+        "•  Cherry tomatoes & basil"
+      ]
+    },
+    "error-dialog": {
+      "app": "Finder",
+      "window": {
+        "x": 110,
+        "y": 110,
+        "w": 720,
+        "h": 480,
+        "title": "Downloads"
+      },
+      "lines": [
+        "Report.pdf",
+        "PDF Document — 2.4 MB"
+      ],
+      "dialog": {
+        "title": "Report.pdf could not be opened.",
+        "body": [
+          "This file is locked by folder sharing settings.",
+          "Open File > Get Info in Finder to update",
+          "Sharing & Permissions for this item."
+        ],
+        "button": "OK"
+      }
+    },
+    "video-frame": {
+      "app": "Safari",
+      "window": {
+        "x": 40,
+        "y": 56,
+        "w": 820,
+        "h": 660,
+        "title": "Safari",
+        "url": "lectures.example.org/llm-basics"
+      },
+      "video": {
+        "title": "How large language models work",
+        "meta": "Visual CS Lectures  •  1.4M views  •  Paused at 04:12 / 18:40",
+        "boardTitle": "Next-Token Prediction",
+        "steps": [
+          "Tokens",
+          "Attention",
+          "Next Word"
+        ],
+        "formula": "P(w_n | w_1, w_2, ..., w_n-1)"
+      }
+    },
+    "arch-diagram": {
+      "app": "Preview",
+      "window": {
+        "x": 90,
+        "y": 76,
+        "w": 1100,
+        "h": 640,
+        "title": "backend-architecture.png"
+      },
+      "heading": "Order Processing Architecture",
+      "subheading": "Production request flow across services",
+      "nodes": [
+        {
+          "x": 144,
+          "y": 366,
+          "w": 175,
+          "h": 92,
+          "title": "Web / Mobile",
+          "sub": "HTTPS + JWT",
+          "fill": "#eff5ff",
+          "stroke": "#528ff5"
+        },
+        {
+          "x": 390,
+          "y": 366,
+          "w": 190,
+          "h": 92,
+          "title": "API Gateway",
+          "sub": "Rate limit & routing",
+          "fill": "#ebf7f0",
+          "stroke": "#33ad6b"
+        },
+        {
+          "x": 665,
+          "y": 261,
+          "w": 195,
+          "h": 90,
+          "title": "Auth Service",
+          "sub": "Token verify & RBAC",
+          "fill": "#fdf2e6",
+          "stroke": "#e58f2e"
+        },
+        {
+          "x": 665,
+          "y": 451,
+          "w": 195,
+          "h": 90,
+          "title": "Worker Pool",
+          "sub": "Async jobs & retries",
+          "fill": "#f5f0ff",
+          "stroke": "#8c66eb"
+        },
+        {
+          "x": 945,
+          "y": 366,
+          "w": 185,
+          "h": 92,
+          "title": "PostgreSQL",
+          "sub": "Primary + replica",
+          "fill": "#f5f5f7",
+          "stroke": "#737378"
+        }
+      ],
+      "edges": [
+        [
+          325,
+          412,
+          384,
+          412
+        ],
+        [
+          586,
+          390,
+          659,
+          306
+        ],
+        [
+          586,
+          434,
+          659,
+          496
+        ],
+        [
+          866,
+          306,
+          939,
+          390
+        ],
+        [
+          866,
+          496,
+          939,
+          434
+        ]
+      ]
+    },
+    "reading-page": {
+      "app": "Safari",
+      "window": {
+        "x": 60,
+        "y": 58,
+        "w": 760,
+        "h": 680,
+        "title": "Safari",
+        "url": "notes.example.org/reliable-apis"
+      },
+      "kicker": "ENGINEERING NOTES  •  6 MIN READ",
+      "heading": "Designing Reliable APIs",
+      "intro": [
+        "Networks drop packets and clients retry timed-out requests. A reliable",
+        "service assumes any write request can arrive more than once."
+      ],
+      "callout": [
+        "Core rule: Every write endpoint should be idempotent, meaning clients",
+        "send a request key so repeating the same call produces the same result."
+      ],
+      "listTitle": "Four practices to ship before launch",
+      "lines": [
+        "1. Store request keys with the response payload for at least 24 hours.",
+        "2. Use exponential backoff with jitter on 5xx and timeout retries.",
+        "3. Record state changes in a single atomic database transaction.",
+        "4. Verify event signatures and handle out-of-order deliveries safely."
+      ]
+    }
+  },
+  "bundledSkillsRoot": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/skills",
+  "hostActions": {},
+  "jobs": [
+    {
+      "taskId": "01",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "What are the outdoor activities I can have as a group like fifty people?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/01-bare-1.json"
+    },
+    {
+      "taskId": "01",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "What are the outdoor activities I can have as a group like fifty people?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/01-bare-2.json"
+    },
+    {
+      "taskId": "01",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "What are the outdoor activities I can have as a group like fifty people?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/01-bare-3.json"
+    },
+    {
+      "taskId": "02",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "What are the outdoor activities I can have as a group like fifty people?",
+      "followUps": [
+        "Visualize me."
+      ],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/02-bare-1.json"
+    },
+    {
+      "taskId": "02",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "What are the outdoor activities I can have as a group like fifty people?",
+      "followUps": [
+        "Visualize me."
+      ],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/02-bare-2.json"
+    },
+    {
+      "taskId": "02",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "What are the outdoor activities I can have as a group like fifty people?",
+      "followUps": [
+        "Visualize me."
+      ],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/02-bare-3.json"
+    },
+    {
+      "taskId": "03",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Can you explain to me what's going on in here?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/03-bare-1.json"
+    },
+    {
+      "taskId": "03",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Can you explain to me what's going on in here?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/03-bare-2.json"
+    },
+    {
+      "taskId": "03",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Can you explain to me what's going on in here?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/03-bare-3.json"
+    },
+    {
+      "taskId": "04",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Can you explain me this activity and visualize it better?\n\nContext data:\n- On screen: a mini field day for 50 people. Five teams of ten rotate through five stations, eight minutes each.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/04-bare-1.json"
+    },
+    {
+      "taskId": "04",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Can you explain me this activity and visualize it better?\n\nContext data:\n- On screen: a mini field day for 50 people. Five teams of ten rotate through five stations, eight minutes each.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/04-bare-2.json"
+    },
+    {
+      "taskId": "04",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Can you explain me this activity and visualize it better?\n\nContext data:\n- On screen: a mini field day for 50 people. Five teams of ten rotate through five stations, eight minutes each.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/04-bare-3.json"
+    },
+    {
+      "taskId": "05",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Can you explain me this activity and visualize it better?\n\nContext data:\n- On screen: a mini field day for 50 people. Five teams of ten rotate through five stations, eight minutes each.",
+      "followUps": [
+        "And can you explain like ye these are the games like Cornhole Ring Tours or what are these?\n\nContext data:\n- The five games on screen: cornhole, ring toss, frisbee targets, cup-stacking relay, team puzzle."
+      ],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/05-bare-1.json"
+    },
+    {
+      "taskId": "05",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Can you explain me this activity and visualize it better?\n\nContext data:\n- On screen: a mini field day for 50 people. Five teams of ten rotate through five stations, eight minutes each.",
+      "followUps": [
+        "And can you explain like ye these are the games like Cornhole Ring Tours or what are these?\n\nContext data:\n- The five games on screen: cornhole, ring toss, frisbee targets, cup-stacking relay, team puzzle."
+      ],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/05-bare-2.json"
+    },
+    {
+      "taskId": "05",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Can you explain me this activity and visualize it better?\n\nContext data:\n- On screen: a mini field day for 50 people. Five teams of ten rotate through five stations, eight minutes each.",
+      "followUps": [
+        "And can you explain like ye these are the games like Cornhole Ring Tours or what are these?\n\nContext data:\n- The five games on screen: cornhole, ring toss, frisbee targets, cup-stacking relay, team puzzle."
+      ],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/reading-page.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/05-bare-3.json"
+    },
+    {
+      "taskId": "06",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Hey, explain me how the atoms work. Visualize me.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/06-bare-1.json"
+    },
+    {
+      "taskId": "06",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Hey, explain me how the atoms work. Visualize me.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/06-bare-2.json"
+    },
+    {
+      "taskId": "06",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Hey, explain me how the atoms work. Visualize me.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/06-bare-3.json"
+    },
+    {
+      "taskId": "07",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Tell him what you can do, all the things you can do.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/07-bare-1.json"
+    },
+    {
+      "taskId": "07",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Tell him what you can do, all the things you can do.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/07-bare-2.json"
+    },
+    {
+      "taskId": "07",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Tell him what you can do, all the things you can do.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/07-bare-3.json"
+    },
+    {
+      "taskId": "10",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "What type of videos these are?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/video-frame.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/10-bare-1.json"
+    },
+    {
+      "taskId": "10",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "What type of videos these are?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/video-frame.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/10-bare-2.json"
+    },
+    {
+      "taskId": "10",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "What type of videos these are?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/video-frame.png",
+      "screenApp": "Safari",
+      "screenTitle": "Safari",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/10-bare-3.json"
+    },
+    {
+      "taskId": "11",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "How much do I save in a year if I cancel a 649 rupee a month subscription?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/11-bare-1.json"
+    },
+    {
+      "taskId": "11",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "How much do I save in a year if I cancel a 649 rupee a month subscription?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/11-bare-2.json"
+    },
+    {
+      "taskId": "11",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "How much do I save in a year if I cancel a 649 rupee a month subscription?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/11-bare-3.json"
+    },
+    {
+      "taskId": "12",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Compare these two phones for camera, battery and price.\n\nContext data:\n- Made-up data. Phone A: 50 MP camera, 4,700 mAh, 79,900 rupees. Phone B: 48 MP camera, 5,000 mAh, 69,900 rupees.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/12-bare-1.json"
+    },
+    {
+      "taskId": "12",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Compare these two phones for camera, battery and price.\n\nContext data:\n- Made-up data. Phone A: 50 MP camera, 4,700 mAh, 79,900 rupees. Phone B: 48 MP camera, 5,000 mAh, 69,900 rupees.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/12-bare-2.json"
+    },
+    {
+      "taskId": "12",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Compare these two phones for camera, battery and price.\n\nContext data:\n- Made-up data. Phone A: 50 MP camera, 4,700 mAh, 79,900 rupees. Phone B: 48 MP camera, 5,000 mAh, 69,900 rupees.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/12-bare-3.json"
+    },
+    {
+      "taskId": "13",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "How do I renew my passport?\n\nContext data:\n- Made-up outline: fill the online form, pay the fee, book an appointment, visit with originals, wait for delivery. Carry the old passport and proof of address.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/13-bare-1.json"
+    },
+    {
+      "taskId": "13",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "How do I renew my passport?\n\nContext data:\n- Made-up outline: fill the online form, pay the fee, book an appointment, visit with originals, wait for delivery. Carry the old passport and proof of address.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/13-bare-2.json"
+    },
+    {
+      "taskId": "13",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "How do I renew my passport?\n\nContext data:\n- Made-up outline: fill the online form, pay the fee, book an appointment, visit with originals, wait for delivery. Carry the old passport and proof of address.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/13-bare-3.json"
+    },
+    {
+      "taskId": "14",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Give me a quick report on Ada Lovelace.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/14-bare-1.json"
+    },
+    {
+      "taskId": "14",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Give me a quick report on Ada Lovelace.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/14-bare-2.json"
+    },
+    {
+      "taskId": "14",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Give me a quick report on Ada Lovelace.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/14-bare-3.json"
+    },
+    {
+      "taskId": "15",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Has my electricity bill gone up this year?\n\nContext data:\n- Made-up data, rupees per month, Jan to Dec: 1800, 1750, 1900, 2400, 3100, 3600, 3400, 3200, 2600, 2100, 1950, 2050.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/15-bare-1.json"
+    },
+    {
+      "taskId": "15",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Has my electricity bill gone up this year?\n\nContext data:\n- Made-up data, rupees per month, Jan to Dec: 1800, 1750, 1900, 2400, 3100, 3600, 3400, 3200, 2600, 2100, 1950, 2050.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/15-bare-2.json"
+    },
+    {
+      "taskId": "15",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Has my electricity bill gone up this year?\n\nContext data:\n- Made-up data, rupees per month, Jan to Dec: 1800, 1750, 1900, 2400, 3100, 3600, 3400, 3200, 2600, 2100, 1950, 2050.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/15-bare-3.json"
+    },
+    {
+      "taskId": "16",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Is it safe to delete the Caches folder in my Library?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/16-bare-1.json"
+    },
+    {
+      "taskId": "16",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Is it safe to delete the Caches folder in my Library?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/16-bare-2.json"
+    },
+    {
+      "taskId": "16",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Is it safe to delete the Caches folder in my Library?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/16-bare-3.json"
+    },
+    {
+      "taskId": "17",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "If I invest 10,000 a month at 12 percent, what do I have in ten years? Let me change the numbers.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/17-bare-1.json"
+    },
+    {
+      "taskId": "17",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "If I invest 10,000 a month at 12 percent, what do I have in ten years? Let me change the numbers.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/17-bare-2.json"
+    },
+    {
+      "taskId": "17",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "If I invest 10,000 a month at 12 percent, what do I have in ten years? Let me change the numbers.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/17-bare-3.json"
+    },
+    {
+      "taskId": "18",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Find me three good laptops under 80,000 rupees.\n\nContext data:\n- Made-up data. Laptop A: 74,990, lightest at 1.2 kg. Laptop B: 79,990, best screen. Laptop C: 68,990, longest battery at 18 hours. Each has a product page address.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/18-bare-1.json"
+    },
+    {
+      "taskId": "18",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Find me three good laptops under 80,000 rupees.\n\nContext data:\n- Made-up data. Laptop A: 74,990, lightest at 1.2 kg. Laptop B: 79,990, best screen. Laptop C: 68,990, longest battery at 18 hours. Each has a product page address.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/18-bare-2.json"
+    },
+    {
+      "taskId": "18",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Find me three good laptops under 80,000 rupees.\n\nContext data:\n- Made-up data. Laptop A: 74,990, lightest at 1.2 kg. Laptop B: 79,990, best screen. Laptop C: 68,990, longest battery at 18 hours. Each has a product page address.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/18-bare-3.json"
+    },
+    {
+      "taskId": "19",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Break down where my salary goes each month.\n\nContext data:\n- Made-up data, rupees: rent 28,000; food 12,000; transport 4,500; subscriptions 2,200; savings 20,000; everything else 8,300.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/19-bare-1.json"
+    },
+    {
+      "taskId": "19",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Break down where my salary goes each month.\n\nContext data:\n- Made-up data, rupees: rent 28,000; food 12,000; transport 4,500; subscriptions 2,200; savings 20,000; everything else 8,300.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/19-bare-2.json"
+    },
+    {
+      "taskId": "19",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Break down where my salary goes each month.\n\nContext data:\n- Made-up data, rupees: rent 28,000; food 12,000; transport 4,500; subscriptions 2,200; savings 20,000; everything else 8,300.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/19-bare-3.json"
+    },
+    {
+      "taskId": "20",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "How does a four-stroke engine work?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/20-bare-1.json"
+    },
+    {
+      "taskId": "20",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "How does a four-stroke engine work?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/20-bare-2.json"
+    },
+    {
+      "taskId": "20",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "How does a four-stroke engine work?",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/20-bare-3.json"
+    },
+    {
+      "taskId": "21",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 1,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Show me the chart of the Nifty.\n\nContext data:\n- Made-up data, handed over in place of a web search. Nifty 50, previous close: 24,480.\n- Today, every half hour from 9:15 to 15:15, then the 15:30 close: 24,455, 24,410, 24,380, 24,395, 24,340, 24,290, 24,310, 24,265, 24,230, 24,250, 24,205, 24,180, 24,195, 24,186.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/21-bare-1.json"
+    },
+    {
+      "taskId": "21",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 2,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Show me the chart of the Nifty.\n\nContext data:\n- Made-up data, handed over in place of a web search. Nifty 50, previous close: 24,480.\n- Today, every half hour from 9:15 to 15:15, then the 15:30 close: 24,455, 24,410, 24,380, 24,395, 24,340, 24,290, 24,310, 24,265, 24,230, 24,250, 24,205, 24,180, 24,195, 24,186.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/21-bare-2.json"
+    },
+    {
+      "taskId": "21",
+      "format": "bare",
+      "baseFormat": "bare",
+      "withSkill": true,
+      "repeat": 3,
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/prompts/bare.md",
+      "userMessage": "Show me the chart of the Nifty.\n\nContext data:\n- Made-up data, handed over in place of a web search. Nifty 50, previous close: 24,480.\n- Today, every half hour from 9:15 to 15:15, then the 15:30 close: 24,455, 24,410, 24,380, 24,395, 24,340, 24,290, 24,310, 24,265, 24,230, 24,250, 24,205, 24,180, 24,195, 24,186.",
+      "followUps": [],
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/screens/desktop.png",
+      "screenApp": "Notes",
+      "screenTitle": "Notes",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/visual-formats/runs/2026-12-02-luna-format-bare/answers/21-bare-3.json"
+    }
+  ]
+}

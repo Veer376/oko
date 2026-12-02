@@ -1,0 +1,509 @@
+{
+  "answerText" : "Pioneer of computing\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 2086,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2087,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2973,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 7913,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 8014,
+      "text" : "Pioneer of computing\n\n```oko\nsay(\"Ada Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8014,
+      "text" : "Pioneer of computing\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 8014,
+      "text" : "Pioneer of computing\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 8030,
+      "text" : " was a 19th-century mathematician whose ideas helped",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8142,
+      "text" : " shape computing.\")\ncanvas(id",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 8142,
+      "raw" : "say(\"Ada Lovelace was a 19th-century mathematician whose ideas helped shape computing.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8164,
+      "text" : ": \"ada\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8231,
+      "text" : " title: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8296,
+      "text" : "Ada Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8366,
+      "text" : " · quick report\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8443,
+      "text" : " accent: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8515,
+      "text" : "violet\", keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8552,
+      "text" : ": true)\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 8552,
+      "raw" : "canvas(id: \"ada\", title: \"Ada Lovelace · quick report\", accent: \"violet\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8627,
+      "text" : "html(on: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8690,
+      "text" : "ada\", id:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8751,
+      "text" : " \"profile\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9056,
+      "text" : " text: \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9056,
+      "raw" : "html(on: \"ada\", id: \"profile\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9086,
+      "text" : "card icon=\"user\" title=\"Augusta Ada King,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9182,
+      "text" : " Countess of Lov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9314,
+      "text" : "elace\" tag=\"181",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9377,
+      "text" : "5–1852\">English mathematic",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9453,
+      "text" : "ian and writer; daughter of",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9563,
+      "text" : " poet Lord Byron.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9584,
+      "text" : "card>\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9584,
+      "raw" : "html(on: \"ada\", id: \"profile\", text: \"\"\"\n<card icon=\"user\" title=\"Augusta Ada King, Countess of Lovelace\" tag=\"1815–1852\">English mathematician and writer; daughter of poet Lord Byron.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9584,
+      "raw" : "html(on: \"ada\", id: \"profile\", text: \"\"\"\n<card icon=\"user\" title=\"Augusta Ada King, Countess of Lovelace\" tag=\"1815–1852\">English mathematician and writer; daughter of poet Lord Byron.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9649,
+      "text" : "say(\"Her best",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9766,
+      "text" : "-known work was",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9782,
+      "text" : " on Charles Babb",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9865,
+      "text" : "age’s proposed Analytical",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9985,
+      "text" : " Engine.\")\nadd",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 9986,
+      "raw" : "say(\"Her best-known work was on Charles Babbage’s proposed Analytical Engine.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 10114,
+      "text" : "(to: \"ada.profile\", text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10377,
+      "text" : ": \"\"\"\n<card icon=\"cpu\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10378,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10378,
+      "text" : " title=\"Her computing legacy\" tag=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10420,
+      "text" : "1843\">Published an",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10483,
+      "text" : " algorithm for calculating Bern",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10613,
+      "text" : "oulli numbers",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10641,
+      "text" : "—often called the first",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10718,
+      "text" : " computer program.</card",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10774,
+      "text" : ">\n\"\"\")\nsay",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10774,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<card icon=\"cpu\" title=\"Her computing legacy\" tag=\"1843\">Published an algorithm for calculating Bernoulli numbers—often called the first computer program.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 10774,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<card icon=\"cpu\" title=\"Her computing legacy\" tag=\"1843\">Published an algorithm for calculating Bernoulli numbers—often called the first computer program.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 10854,
+      "text" : "(\"She also",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10904,
+      "text" : " saw that machines might",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10973,
+      "text" : " work with more than",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11064,
+      "text" : " numbers.\")\nadd(to",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 11064,
+      "raw" : "say(\"She also saw that machines might work with more than numbers.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 11141,
+      "text" : ": \"ada.profile\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11197,
+      "text" : " text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11197,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11265,
+      "text" : "<card icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11337,
+      "text" : "lightbulb\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11398,
+      "text" : " title=\"Why she",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11664,
+      "text" : " matters\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11716,
+      "text" : " tag=\"A visionary idea\">She imagined programmable machines handling symbols, not just",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11826,
+      "text" : " arithmetic.</card>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 11826,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<card icon=\"lightbulb\" title=\"Why she matters\" tag=\"A visionary idea\">She imagined programmable machines handling symbols, not just arithmetic.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11886,
+      "text" : "<p class=\"small",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12111,
+      "text" : " muted\">Sources",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12113,
+      "text" : ": <a href=\"https://collection.sc",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12194,
+      "text" : "iencemuseumgroup.org",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12270,
+      "text" : ".uk/people/cp387",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12422,
+      "text" : "64/ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12463,
+      "text" : "-lovelace\">Science Museum Group</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12536,
+      "text" : "a> · <",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12613,
+      "text" : "a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12713,
+      "text" : "https://www.un",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12730,
+      "text" : "esco.org/en/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12829,
+      "text" : "virtual-science",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12897,
+      "text" : "-museum/women-science",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12961,
+      "text" : "/ada-l",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13152,
+      "text" : "ovelace?hub",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13154,
+      "text" : "=196669\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13281,
+      "text" : "UNESCO</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 13284,
+      "text" : "></p>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13284,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<card icon=\"lightbulb\" title=\"Why she matters\" tag=\"A visionary idea\">She imagined programmable machines handling symbols, not just arithmetic.</card>\n<p class=\"small muted\">Sources: <a href=\"https://collection.sciencemuseumgroup.org.uk/people/cp38764/ada-lovelace\">Science Museum Group</a> · <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 13379,
+      "text" : "\"\"\")\n```\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 13379,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<card icon=\"lightbulb\" title=\"Why she matters\" tag=\"A visionary idea\">She imagined programmable machines handling symbols, not just arithmetic.</card>\n<p class=\"small muted\">Sources: <a href=\"https://collection.sciencemuseumgroup.org.uk/people/cp38764/ada-lovelace\">Science Museum Group</a> · <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 13379,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 8142,
+  "firstTextMS" : 8014,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 1,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15859,
+      "outputTokens" : 374,
+      "reasoningTokens" : 51
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "14",
+  "totalMS" : 13649,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15859,
+    "outputTokens" : 374,
+    "reasoningTokens" : 51
+  }
+}

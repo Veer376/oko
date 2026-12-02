@@ -1,0 +1,492 @@
+{
+  "answerText" : "Computing visionary\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1808,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1808,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2886,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6522,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 6699,
+      "text" : "Computing visionary\n\n```oko\nsay(\"Ada Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6699,
+      "text" : "Computing visionary\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 6700,
+      "text" : "Computing visionary\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 6797,
+      "text" : " was a nineteenth-century mathematician whose ideas anticipated",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6994,
+      "text" : " modern computing.\")\ncanvas(id: \"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 6994,
+      "raw" : "say(\"Ada Lovelace was a nineteenth-century mathematician whose ideas anticipated modern computing.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7079,
+      "text" : "ada\", title: \"Ada Lovelace",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7149,
+      "text" : " · quick report\", accent: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7234,
+      "text" : "violet\", keep",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7302,
+      "text" : ": true)\nhtml",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 7302,
+      "raw" : "canvas(id: \"ada\", title: \"Ada Lovelace · quick report\", accent: \"violet\", keep: true)",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 7433,
+      "text" : "(on: \"ada",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7444,
+      "text" : "\", id:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7510,
+      "text" : " \"profile\", text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7576,
+      "text" : ": \"\"\"\n<stat",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7576,
+      "raw" : "html(on: \"ada\", id: \"profile\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7738,
+      "text" : " label=\"Lived",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7796,
+      "text" : "\" value=\"1815–1852",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7885,
+      "text" : "\"></stat>\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7885,
+      "raw" : "html(on: \"ada\", id: \"profile\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8773,
+      "text" : "card icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8822,
+      "text" : "cpu\" title=\"What she did\" tag=\"1843\">Published notes on Charles Babbage’s proposed Analytical Engine.</card>\n\"\"\")\nsay(\"Her notes described an algorithm for calculating Bernoulli numbers—often called the first published computer program",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8822,
+      "raw" : "html(on: \"ada\", id: \"profile\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>\n<card icon=\"cpu\" title=\"What she did\" tag=\"1843\">Published notes on Charles Babbage’s proposed Analytical Engine.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8822,
+      "raw" : "html(on: \"ada\", id: \"profile\", text: \"\"\"\n<stat label=\"Lived\" value=\"1815–1852\"></stat>\n<card icon=\"cpu\" title=\"What she did\" tag=\"1843\">Published notes on Charles Babbage’s proposed Analytical Engine.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8866,
+      "text" : ".\")\nadd",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 8866,
+      "raw" : "say(\"Her notes described an algorithm for calculating Bernoulli numbers—often called the first published computer program.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 8980,
+      "text" : "(to: \"ada.profile",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9046,
+      "text" : "\", text: \"\"\"\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9046,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9079,
+      "text" : "<card icon=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9146,
+      "text" : "code\" title=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9221,
+      "text" : "Why she matters\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9283,
+      "text" : " tag=\"Beyond",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9357,
+      "text" : " arithmetic\">She saw",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9421,
+      "text" : " a machine could work",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9504,
+      "text" : " with symbols, not",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9550,
+      "text" : " just numbers.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9635,
+      "text" : "card>\n\"\"\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9635,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<card icon=\"code\" title=\"Why she matters\" tag=\"Beyond arithmetic\">She saw a machine could work with symbols, not just numbers.</card>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 4,
+      "ms" : 9635,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<card icon=\"code\" title=\"Why she matters\" tag=\"Beyond arithmetic\">She saw a machine could work with symbols, not just numbers.</card>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 9711,
+      "text" : "say(\"The engine",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9821,
+      "text" : " was never built in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9882,
+      "text" : " her lifetime, so her program was",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9953,
+      "text" : " a design for a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10031,
+      "text" : " machine that didn",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10091,
+      "text" : "’t yet exist.\")\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 5,
+      "ms" : 10091,
+      "raw" : "say(\"The engine was never built in her lifetime, so her program was a design for a machine that didn’t yet exist.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 10175,
+      "text" : "add(to: \"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10225,
+      "text" : "ada.profile\", text",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10293,
+      "text" : ": \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10293,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10367,
+      "text" : "note>In one",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10434,
+      "text" : " line: Lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10562,
+      "text" : "ace imagined",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10667,
+      "text" : " computing as a general-purpose tool.</note>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 10667,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<note>In one line: Lovelace imagined computing as a general-purpose tool.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10766,
+      "text" : "<p class=\"small muted\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10836,
+      "text" : "Sources: <a href=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10910,
+      "text" : "https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10966,
+      "text" : "collection.sciencemuseum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11085,
+      "text" : "group.org.uk/",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11110,
+      "text" : "people/cp387",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11192,
+      "text" : "64\">Science Museum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11246,
+      "text" : " Group</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11314,
+      "text" : "> · <a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11391,
+      "text" : " href=\"https://",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11465,
+      "text" : "www.unesco.org",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11529,
+      "text" : "/en/virtual-sc",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11603,
+      "text" : "ience-museum",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11655,
+      "text" : "/women-science",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11726,
+      "text" : "/ada-lovel",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11793,
+      "text" : "ace?hub=",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11896,
+      "text" : "196669\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11936,
+      "text" : "UNESCO</a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12039,
+      "text" : "></p>\n\"\"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 12039,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<note>In one line: Lovelace imagined computing as a general-purpose tool.</note>\n<p class=\"small muted\">Sources: <a href=\"https://collection.sciencemuseumgroup.org.uk/people/cp38764\">Science Museum Group</a> · <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a></p>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 12096,
+      "text" : "\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 6,
+      "ms" : 12097,
+      "raw" : "add(to: \"ada.profile\", text: \"\"\"\n<note>In one line: Lovelace imagined computing as a general-purpose tool.</note>\n<p class=\"small muted\">Sources: <a href=\"https://collection.sciencemuseumgroup.org.uk/people/cp38764\">Science Museum Group</a> · <a href=\"https://www.unesco.org/en/virtual-science-museum/women-science/ada-lovelace?hub=196669\">UNESCO</a></p>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "block" : 0,
+      "closed" : true,
+      "ms" : 12227,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 6994,
+  "firstTextMS" : 6699,
+  "format" : "app",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10112,
+      "inputTokens" : 15832,
+      "outputTokens" : 372,
+      "reasoningTokens" : 52
+    }
+  ],
+  "run" : "2026-12-02-luna-format-app",
+  "task" : "14",
+  "totalMS" : 12394,
+  "usage" : {
+    "cachedInputTokens" : 10112,
+    "inputTokens" : 15832,
+    "outputTokens" : 372,
+    "reasoningTokens" : 52
+  }
+}

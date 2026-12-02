@@ -1,0 +1,656 @@
+{
+  "answerText" : "Renewal is usually by mail or online\n\n",
+  "effort" : "low",
+  "error" : null,
+  "events" : [
+    {
+      "ms" : 1772,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 1772,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 2796,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 4951,
+      "name" : "webSearch",
+      "type" : "activity"
+    },
+    {
+      "ms" : 5022,
+      "text" : "Renewal is usually",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5022,
+      "text" : "Renewal is usually",
+      "type" : "text"
+    },
+    {
+      "ms" : 5023,
+      "text" : "Renewal is",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5092,
+      "text" : " by mail or online",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5092,
+      "text" : " by mail or online",
+      "type" : "text"
+    },
+    {
+      "ms" : 5093,
+      "text" : " usually by mail or",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5159,
+      "text" : "\n\n```oko\n",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5159,
+      "text" : "\n\n",
+      "type" : "text"
+    },
+    {
+      "ms" : 5160,
+      "text" : " online\n",
+      "type" : "spoken"
+    },
+    {
+      "ms" : 5223,
+      "text" : "say(\"For a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5283,
+      "text" : " U.S. passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5355,
+      "text" : ", eligible adults",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5457,
+      "text" : " can renew online or",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5506,
+      "text" : " by mail—usually",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5562,
+      "text" : " without booking an appointment",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5632,
+      "text" : ".\")\ncanvas(id",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 0,
+      "ms" : 5632,
+      "raw" : "say(\"For a U.S. passport, eligible adults can renew online or by mail—usually without booking an appointment.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 5696,
+      "text" : ": \"passport-ren",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5763,
+      "text" : "ewal\", title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5833,
+      "text" : ": \"Renew a",
+      "type" : "raw"
+    },
+    {
+      "ms" : 5901,
+      "text" : " U.S. passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6034,
+      "text" : "\", accent:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6097,
+      "text" : " \"blue\")\nhtml(on: \"",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 1,
+      "ms" : 6097,
+      "raw" : "canvas(id: \"passport-renewal\", title: \"Renew a U.S. passport\", accent: \"blue\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 6206,
+      "text" : "passport-renewal",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6278,
+      "text" : "\", id: \"steps\",",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6352,
+      "text" : " text: \"\"\"\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6352,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6440,
+      "text" : "steps>\n  <",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 6440,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 6571,
+      "text" : "step say=\"First,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6647,
+      "text" : " check whether you",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6724,
+      "text" : " qualify to renew. Your last passport generally",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6788,
+      "text" : " must have been issued when",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6861,
+      "text" : " you were ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 6956,
+      "text" : "16 or older,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7055,
+      "text" : " within the past 15 years",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7092,
+      "text" : ", and be und",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7156,
+      "text" : "amaged and available",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7249,
+      "text" : ".\" title=\"1",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7301,
+      "text" : " · Check eligibility\">",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7399,
+      "text" : "If you don’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7457,
+      "text" : " qualify, apply in person",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7532,
+      "text" : " instead.</step>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 7532,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step say=\"First, check whether you qualify to renew. Your last passport generally must have been issued when you were 16 or older, within the past 15 years, and be undamaged and available.\" title=\"1 · Check eligibility\">If you don’t qualify, apply in person instead.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 7624,
+      "text" : "  <step say",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7691,
+      "text" : "=\"If eligible, renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7778,
+      "text" : " online or complete Form",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7834,
+      "text" : " DS-82 and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 7900,
+      "text" : " mail it with",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8009,
+      "text" : " your current passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8064,
+      "text" : ", photo, and fee.",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8130,
+      "text" : " Don’t mail originals like",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8232,
+      "text" : " proof of address",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8432,
+      "text" : " unless the instructions request them.\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8502,
+      "text" : " title=\"2 · Apply\">Online renewal is for eligible",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8562,
+      "text" : " routine applications.</step",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8627,
+      "text" : ">\n  <",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 8628,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step say=\"First, check whether you qualify to renew. Your last passport generally must have been issued when you were 16 or older, within the past 15 years, and be undamaged and available.\" title=\"1 · Check eligibility\">If you don’t qualify, apply in person instead.</step>\n  <step say=\"If eligible, renew online or complete Form DS-82 and mail it with your current passport, photo, and fee. Don’t mail originals like proof of address unless the instructions request them.\" title=\"2 · Apply\">Online renewal is for eligible routine applications.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 8696,
+      "text" : "step say=\"If",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8768,
+      "text" : " you must apply in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8839,
+      "text" : " person, use",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8899,
+      "text" : " Form DS-11",
+      "type" : "raw"
+    },
+    {
+      "ms" : 8963,
+      "text" : " and book or visit",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9032,
+      "text" : " an acceptance facility",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9101,
+      "text" : " as directed. Bring",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9166,
+      "text" : " citizenship evidence, photo",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9230,
+      "text" : " ID, and required",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9332,
+      "text" : " documents.\" title",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9379,
+      "text" : "=\"3 · Apply in",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9446,
+      "text" : " person\">An",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9560,
+      "text" : " appointment isn’t part",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9703,
+      "text" : " of every renewal.</step>\n ",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 9703,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step say=\"First, check whether you qualify to renew. Your last passport generally must have been issued when you were 16 or older, within the past 15 years, and be undamaged and available.\" title=\"1 · Check eligibility\">If you don’t qualify, apply in person instead.</step>\n  <step say=\"If eligible, renew online or complete Form DS-82 and mail it with your current passport, photo, and fee. Don’t mail originals like proof of address unless the instructions request them.\" title=\"2 · Apply\">Online renewal is for eligible routine applications.</step>\n  <step say=\"If you must apply in person, use Form DS-11 and book or visit an acceptance facility as directed. Bring citizenship evidence, photo ID, and required documents.\" title=\"3 · Apply in person\">An appointment isn’t part of every renewal.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 9782,
+      "text" : " <step say=\"Track the application and",
+      "type" : "raw"
+    },
+    {
+      "ms" : 9869,
+      "text" : " allow for mailing time",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10038,
+      "text" : ". Check current fees,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10122,
+      "text" : " processing times, and the official instructions before applying",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10205,
+      "text" : ".\" title=\"4 ·",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10350,
+      "text" : " Track delivery\">Use",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10472,
+      "text" : " the U.S. State Department’s passport",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10543,
+      "text" : " site.</step>\n</steps>\n",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10544,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step say=\"First, check whether you qualify to renew. Your last passport generally must have been issued when you were 16 or older, within the past 15 years, and be undamaged and available.\" title=\"1 · Check eligibility\">If you don’t qualify, apply in person instead.</step>\n  <step say=\"If eligible, renew online or complete Form DS-82 and mail it with your current passport, photo, and fee. Don’t mail originals like proof of address unless the instructions request them.\" title=\"2 · Apply\">Online renewal is for eligible routine applications.</step>\n  <step say=\"If you must apply in person, use Form DS-11 and book or visit an acceptance facility as directed. Bring citizenship evidence, photo ID, and required documents.\" title=\"3 · Apply in person\">An appointment isn’t part of every renewal.</step>\n  <step say=\"Track the application and allow for mailing time. Check current fees, processing times, and the official instructions before applying.\" title=\"4 · Track delivery\">Use the U.S. State Department’s passport site.</step>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10544,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step say=\"First, check whether you qualify to renew. Your last passport generally must have been issued when you were 16 or older, within the past 15 years, and be undamaged and available.\" title=\"1 · Check eligibility\">If you don’t qualify, apply in person instead.</step>\n  <step say=\"If eligible, renew online or complete Form DS-82 and mail it with your current passport, photo, and fee. Don’t mail originals like proof of address unless the instructions request them.\" title=\"2 · Apply\">Online renewal is for eligible routine applications.</step>\n  <step say=\"If you must apply in person, use Form DS-11 and book or visit an acceptance facility as directed. Bring citizenship evidence, photo ID, and required documents.\" title=\"3 · Apply in person\">An appointment isn’t part of every renewal.</step>\n  <step say=\"Track the application and allow for mailing time. Check current fees, processing times, and the official instructions before applying.\" title=\"4 · Track delivery\">Use the U.S. State Department’s passport site.</step>\n</steps>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 10608,
+      "text" : "<note class=\"",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10672,
+      "text" : "warning\">Use only",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10735,
+      "text" : " official .gov",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10806,
+      "text" : " instructions; requirements depend",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10874,
+      "text" : " on your situation.</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 10935,
+      "text" : "note>\n<",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 10935,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step say=\"First, check whether you qualify to renew. Your last passport generally must have been issued when you were 16 or older, within the past 15 years, and be undamaged and available.\" title=\"1 · Check eligibility\">If you don’t qualify, apply in person instead.</step>\n  <step say=\"If eligible, renew online or complete Form DS-82 and mail it with your current passport, photo, and fee. Don’t mail originals like proof of address unless the instructions request them.\" title=\"2 · Apply\">Online renewal is for eligible routine applications.</step>\n  <step say=\"If you must apply in person, use Form DS-11 and book or visit an acceptance facility as directed. Bring citizenship evidence, photo ID, and required documents.\" title=\"3 · Apply in person\">An appointment isn’t part of every renewal.</step>\n  <step say=\"Track the application and allow for mailing time. Check current fees, processing times, and the official instructions before applying.\" title=\"4 · Track delivery\">Use the U.S. State Department’s passport site.</step>\n</steps>\n<note class=\"warning\">Use only official .gov instructions; requirements depend on your situation.</note>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "ms" : 11023,
+      "text" : "small class=\"mut",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11074,
+      "text" : "ed\">Source:",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11141,
+      "text" : " U.S. Department",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11225,
+      "text" : " of State</",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11325,
+      "text" : "small>\n\"\"\")\nsay",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11325,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step say=\"First, check whether you qualify to renew. Your last passport generally must have been issued when you were 16 or older, within the past 15 years, and be undamaged and available.\" title=\"1 · Check eligibility\">If you don’t qualify, apply in person instead.</step>\n  <step say=\"If eligible, renew online or complete Form DS-82 and mail it with your current passport, photo, and fee. Don’t mail originals like proof of address unless the instructions request them.\" title=\"2 · Apply\">Online renewal is for eligible routine applications.</step>\n  <step say=\"If you must apply in person, use Form DS-11 and book or visit an acceptance facility as directed. Bring citizenship evidence, photo ID, and required documents.\" title=\"3 · Apply in person\">An appointment isn’t part of every renewal.</step>\n  <step say=\"Track the application and allow for mailing time. Check current fees, processing times, and the official instructions before applying.\" title=\"4 · Track delivery\">Use the U.S. State Department’s passport site.</step>\n</steps>\n<note class=\"warning\">Use only official .gov instructions; requirements depend on your situation.</note>\n<small class=\"muted\">Source: U.S. Department of State</small>",
+      "source" : "answer",
+      "type" : "partialStatement"
+    },
+    {
+      "block" : 0,
+      "index" : 2,
+      "ms" : 11325,
+      "raw" : "html(on: \"passport-renewal\", id: \"steps\", text: \"\"\"\n<steps>\n  <step say=\"First, check whether you qualify to renew. Your last passport generally must have been issued when you were 16 or older, within the past 15 years, and be undamaged and available.\" title=\"1 · Check eligibility\">If you don’t qualify, apply in person instead.</step>\n  <step say=\"If eligible, renew online or complete Form DS-82 and mail it with your current passport, photo, and fee. Don’t mail originals like proof of address unless the instructions request them.\" title=\"2 · Apply\">Online renewal is for eligible routine applications.</step>\n  <step say=\"If you must apply in person, use Form DS-11 and book or visit an acceptance facility as directed. Bring citizenship evidence, photo ID, and required documents.\" title=\"3 · Apply in person\">An appointment isn’t part of every renewal.</step>\n  <step say=\"Track the application and allow for mailing time. Check current fees, processing times, and the official instructions before applying.\" title=\"4 · Track delivery\">Use the U.S. State Department’s passport site.</step>\n</steps>\n<note class=\"warning\">Use only official .gov instructions; requirements depend on your situation.</note>\n<small class=\"muted\">Source: U.S. Department of State</small>\n\"\"\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 11402,
+      "text" : "(\"The steps in your",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11465,
+      "text" : " outline aren’t quite",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11527,
+      "text" : " right: many renew",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11590,
+      "text" : "als don’t",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11664,
+      "text" : " require an appointment,",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11806,
+      "text" : " and proof of address",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11878,
+      "text" : " isn’t a standard renewal item. Check",
+      "type" : "raw"
+    },
+    {
+      "ms" : 11944,
+      "text" : " the State Department’s",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12018,
+      "text" : " current requirements before applying",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12089,
+      "text" : ".\")\n```",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "index" : 3,
+      "ms" : 12089,
+      "raw" : "say(\"The steps in your outline aren’t quite right: many renewals don’t require an appointment, and proof of address isn’t a standard renewal item. Check the State Department’s current requirements before applying.\")",
+      "source" : "answer",
+      "type" : "statement"
+    },
+    {
+      "ms" : 12154,
+      "text" : " ",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12472,
+      "text" : "([travel.state.gov](https://travel.state.gov/content/travel/en/passports/have-passport/renew.online.html?utm_source=openai)",
+      "type" : "raw"
+    },
+    {
+      "ms" : 12811,
+      "text" : ")",
+      "type" : "raw"
+    },
+    {
+      "block" : 0,
+      "closed" : false,
+      "ms" : 13166,
+      "source" : "answer",
+      "type" : "blockEnd"
+    }
+  ],
+  "firstStatementMS" : 5632,
+  "firstTextMS" : 5022,
+  "format" : "say",
+  "model" : "gpt-6-luna",
+  "repeat" : 3,
+  "requests" : [
+    {
+      "cacheWriteInputTokens" : 0,
+      "cachedInputTokens" : 10240,
+      "inputTokens" : 15769,
+      "outputTokens" : 496,
+      "reasoningTokens" : 58
+    }
+  ],
+  "run" : "2026-12-02-luna-format-say",
+  "task" : "13",
+  "totalMS" : 13219,
+  "usage" : {
+    "cachedInputTokens" : 10240,
+    "inputTokens" : 15769,
+    "outputTokens" : 496,
+    "reasoningTokens" : 58
+  }
+}
