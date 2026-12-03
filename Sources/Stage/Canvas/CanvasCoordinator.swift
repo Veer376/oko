@@ -132,6 +132,8 @@ protocol CanvasWebSurface: AnyObject {
     func setStyle(_ style: CanvasStyle) async throws
     func reset() async throws
     func dismiss() async throws
+    func turnCompleted()
+    func interrupt()
     func showPanel()
     func hidePanel()
     func focusCanvas(id: String)
@@ -144,6 +146,8 @@ extension CanvasWebSurface {
     func setSpokenBeat(_ beat: Int?) async throws {}
     func allowRemoteMediaURLs(from text: String) {}
     func dismiss() async throws { try await reset() }
+    func turnCompleted() {}
+    func interrupt() {}
     func focusCanvas(id: String) {}
     var onCanvasDismissed: ((String) -> Void)? {
         get { nil }
@@ -234,6 +238,9 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         panel.onCanvasHoverChanged = { [weak web] id, control in
             web?.setHover(canvasID: id, control: control?.rawValue)
         }
+        panel.onCanvasPointerMoved = { [weak web] id, nx, ny in
+            web?.setPointer(canvasID: id, nx: Double(nx), ny: Double(ny))
+        }
         screenObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
             object: nil,
@@ -291,6 +298,14 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         try await web.dismiss()
     }
 
+    func turnCompleted() {
+        web.turnCompleted()
+    }
+
+    func interrupt() {
+        web.interrupt()
+    }
+
     func showPanel() {
         panel.alphaValue = 1
         panel.orderFrontRegardless()
@@ -339,6 +354,7 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         panel.onCanvasToggleCollapse = nil
         panel.onCanvasClose = nil
         panel.onCanvasHoverChanged = nil
+        panel.onCanvasPointerMoved = nil
         panel.stopFollowingPointer()
         panel.clearForHide()
         panel.orderOut(nil)
@@ -508,6 +524,7 @@ final class CanvasCoordinator: CanvasPresenting {
     /// Called when the current turn's voice/answer finishes. Fades out non-kept canvases after `fadeDelay`.
     func turnCompleted() {
         guard hasShownCanvas || hasPendingStatements else { return }
+        surface?.turnCompleted()
         guard keepCanvasIDs.isEmpty && !pinnedByUser else { return }
         scheduleAutoFade()
     }
@@ -516,6 +533,7 @@ final class CanvasCoordinator: CanvasPresenting {
     /// keeping already-shown canvases on screen until dismissed or replaced.
     func interrupt() {
         pendingUpdates.removeAll(where: \.isStatement)
+        if hasShownCanvas { surface?.interrupt() }
     }
 
     func setPinned(_ pinned: Bool) {

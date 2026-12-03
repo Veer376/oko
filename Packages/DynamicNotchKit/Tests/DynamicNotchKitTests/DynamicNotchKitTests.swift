@@ -229,6 +229,28 @@ final class DynamicNotchKitTests: XCTestCase {
         XCTAssertEqual(panel.level, .statusBar)
         XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
     }
+
+    func testPointerLocationDrivesHoverEntryAndFirstMouseAcceptance() async throws {
+        _ = NSApplication.shared
+        guard let screen = NSScreen.screens.first else { throw XCTSkip("Native window server unavailable") }
+        let notch = DynamicNotch(hoverBehavior: [.increaseShadow], style: .notch) {
+            Text("Response").padding(20).frame(width: 360)
+        } compactLeading: { Text("L").frame(width: 24, height: 18) }
+          compactTrailing: { Text("R").frame(width: 24, height: 18) }
+        defer { notch.dismiss() }
+        await notch.compact(on: screen)
+        try await Task.sleep(for: .milliseconds(400))
+        let window = try XCTUnwrap(notch.windowController?.window)
+        let hostView = try XCTUnwrap(window.contentView?.subviews.first)
+        XCTAssertTrue(hostView.acceptsFirstMouse(for: nil), "Hosted notch view must accept first mouse click in background panel")
+        let frame = try XCTUnwrap(notch.hoverFrame)
+        notch.updatePointerLocation(CGPoint(x: frame.midX, y: frame.midY))
+        XCTAssertFalse(window.ignoresMouseEvents)
+        XCTAssertTrue(notch.isHovering, "Entering hoverFrame via pointer monitor must set isHovering immediately")
+        notch.updatePointerLocation(CGPoint(x: window.frame.minX + 1, y: window.frame.minY + 1))
+        XCTAssertTrue(window.ignoresMouseEvents)
+        XCTAssertFalse(notch.isHovering, "Leaving hoverFrame via pointer monitor must clear isHovering immediately")
+    }
 }
 
 @MainActor

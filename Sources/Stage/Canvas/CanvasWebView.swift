@@ -351,6 +351,23 @@ final class CanvasWebView: NSObject {
         webView.callAsyncJavaScript("okoCanvas.setHover(canvasId, control)", arguments: args, in: nil, in: world, completionHandler: nil)
     }
 
+    func setPointer(canvasID: String?, nx: Double, ny: Double) {
+        let args: [String: Any] = [
+            "canvasId": canvasID as Any? ?? NSNull(),
+            "nx": nx,
+            "ny": ny,
+        ]
+        webView.callAsyncJavaScript("okoCanvas.setPointer(canvasId, nx, ny)", arguments: args, in: nil, in: world, completionHandler: nil)
+    }
+
+    func turnCompleted() {
+        webView.callAsyncJavaScript("okoCanvas.turnCompleted()", arguments: [:], in: nil, in: world, completionHandler: nil)
+    }
+
+    func interrupt() {
+        webView.callAsyncJavaScript("okoCanvas.interrupt()", arguments: [:], in: nil, in: world, completionHandler: nil)
+    }
+
     func allowRemoteMediaURLs(from text: String) {
         mediaStore.allowRemoteURLs(from: text)
     }

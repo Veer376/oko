@@ -35,7 +35,7 @@
     --canvas-shadow: 0 8px 18px -6px rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.06);
   }
   /* Native window chrome: draggable title bar, always-reachable controls, clean scrolling & overflow. */
-  .oko-native .oko-bar { cursor: grab; user-select: none; -webkit-user-select: none; }
+  .oko-native .oko-bar { cursor: grab; user-select: none; -webkit-user-select: none; padding: 0 10px 0 16px; }
   .oko-native .oko-bar:active { cursor: grabbing; }
   .oko-native .oko-canvas[data-resize-cursor="ew"] { cursor: ew-resize !important; }
   .oko-native .oko-canvas[data-resize-cursor="ns"] { cursor: ns-resize !important; }
@@ -49,32 +49,34 @@
   .oko-native .oko-resize-edge { position: absolute; z-index: 40; pointer-events: auto; }
   .oko-native .oko-resize-edge--l { left: 0; top: 14px; bottom: 14px; width: 8px; cursor: ew-resize; }
   .oko-native .oko-resize-edge--r { right: 0; top: 36px; bottom: 14px; width: 8px; cursor: ew-resize; }
-  .oko-native .oko-resize-edge--t { left: 14px; right: 56px; top: 0; height: 8px; cursor: ns-resize; }
+  .oko-native .oko-resize-edge--t { left: 14px; right: 76px; top: 0; height: 8px; cursor: ns-resize; }
   .oko-native .oko-resize-edge--b { left: 14px; right: 14px; bottom: 0; height: 8px; cursor: ns-resize; }
   .oko-native .oko-resize-edge--tl { left: 0; top: 0; width: 14px; height: 14px; cursor: nwse-resize; }
   .oko-native .oko-resize-edge--bl { left: 0; bottom: 0; width: 14px; height: 14px; cursor: nesw-resize; }
   .oko-native .oko-resize-edge--br { right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; }
-  .oko-native .oko-canvas-controls { position: relative; z-index: 50; }
-  .oko-native .oko-canvas-controls { opacity: 0.78; gap: 6px; align-items: center; }
+  .oko-native .oko-canvas-controls { position: relative; z-index: 50; opacity: 0.78; gap: 4px; align-items: center; }
   .oko-native .oko-canvas:hover .oko-canvas-controls,
+  .oko-native .oko-canvas.is-hovered .oko-canvas-controls,
   .oko-native .oko-canvas:focus-within .oko-canvas-controls { opacity: 1; }
   .oko-native .oko-minimize,
   .oko-native .oko-close {
-    width: 22px;
-    height: 22px;
+    width: 26px;
+    height: 26px;
     display: inline-grid;
     place-items: center;
-    border-radius: 6px;
+    border-radius: 7px;
     cursor: pointer;
     font-size: 14px;
     line-height: 1;
     transition: background-color 120ms ease, color 120ms ease;
   }
-  .oko-native .oko-minimize:hover {
+  .oko-native .oko-minimize:hover,
+  .oko-native .oko-minimize.is-hovered {
     background: color-mix(in srgb, var(--oko-text) 10%, transparent);
     color: var(--oko-text);
   }
-  .oko-native .oko-close:hover {
+  .oko-native .oko-close:hover,
+  .oko-native .oko-close.is-hovered {
     background: color-mix(in srgb, var(--oko-error) 16%, transparent);
     color: var(--oko-error);
   }

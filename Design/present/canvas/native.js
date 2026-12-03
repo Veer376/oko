@@ -79,12 +79,14 @@ class NativeStage extends Stage {
       this.dismissedIds.add(id);
       this.canvases.delete(id);
       this.canvasNodes.delete(id);
+      this.eyes.clearPointer(id);
       post({ type: 'dismiss', id });
       if (this.canvases.size > 0) {
         this.placeCanvases();
         this.report();
       }
       this.playLeave(section).then(() => {
+        this.eyes.unmount(id);
         section.remove();
         this.report();
       });
@@ -170,6 +172,7 @@ class NativeStage extends Stage {
       minBtn.textContent = c.collapsed ? '+' : '–';
       minBtn.title = c.collapsed ? 'Expand' : 'Collapse';
     }
+    this.eyes.onCollapsed(id, c.collapsed);
     this.placeCanvases();
     if (!c.collapsed) this.drawCanvasDrawings(c);
     this.drawCanvasInk({ quiet: true });
@@ -193,6 +196,13 @@ class NativeStage extends Stage {
       const closeBtn = cached.controlsEl?.querySelector('.oko-close');
       if (minBtn) minBtn.classList.toggle('is-hovered', isCanvas && control === 'minimize');
       if (closeBtn) closeBtn.classList.toggle('is-hovered', isCanvas && control === 'close');
+    }
+    if (!canvasId) {
+      this.eyes.clearPointer();
+    } else if (control === 'close') {
+      this.eyes.setPointer(canvasId, 0.92, -0.25);
+    } else if (control === 'minimize') {
+      this.eyes.setPointer(canvasId, 0.72, -0.25);
     }
   }
 
@@ -305,6 +315,7 @@ class NativeStage extends Stage {
     if (!c) return;
     if (c.el) c.el.classList.remove('is-resizing');
     this.bringToFront(id);
+    this.eyes.onSettledInteraction(id);
     this.render({ beat: this.beat, animate: false });
     post({ type: 'interact', kind: 'resize', id });
   }
@@ -696,6 +707,7 @@ globalThis.okoCanvas = {
       const c = stage.canvases.get(id);
       if (c?.el) c.el.classList.remove('is-dragging');
       stage.bringToFront(id);
+      stage.eyes.onSettledInteraction(id);
     }
     stage.report();
   },
@@ -724,6 +736,28 @@ globalThis.okoCanvas = {
 
   setHover(canvasId, control) {
     stage?.setHover(canvasId ?? null, control ?? null);
+  },
+
+  setPointer(canvasId, nx, ny) {
+    if (!stage) return;
+    if (!canvasId) stage.eyes.clearPointer();
+    else stage.eyes.setPointer(canvasId, nx, ny);
+  },
+
+  turnCompleted() {
+    stage?.eyes.onTurnCompleted();
+  },
+
+  interrupt() {
+    stage?.eyes.onInterrupted();
+  },
+
+  inspectEyes(id) {
+    return stage?.eyes.inspect(id) ?? null;
+  },
+
+  advanceEyes(seconds) {
+    stage?.eyes.advance(seconds);
   },
 
   /** One statement; returns its issues and how long it took to apply and render. */

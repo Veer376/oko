@@ -71,14 +71,21 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
                       width: rect.width, height: rect.height)
     }
 
-    /// The host's existing pointer monitors drive pass-through. A fixed backing
-    /// window must never intercept the transparent area around the visible shape.
+    /// The host's existing pointer monitors drive pass-through and hover.
+    /// Driving hover directly from the measured frame avoids missed `.onHover`
+    /// enters when `ignoresMouseEvents` flips from true to false in the background.
     public func updatePointerLocation(_ point: CGPoint) {
         refreshInput(at: point)
-        if hoverFrame?.contains(point) != true { updateHoverState(false) }
+        updateHoverState(hoverFrame?.contains(point) == true)
     }
     private func refreshInput(at point: CGPoint) {
-        windowController?.window?.ignoresMouseEvents = visibleFrame?.contains(point) != true
+        guard let window = windowController?.window else { return }
+        let shouldIgnore = visibleFrame?.contains(point) != true
+        guard window.ignoresMouseEvents != shouldIgnore else { return }
+        window.ignoresMouseEvents = shouldIgnore
+        if !shouldIgnore, let contentView = window.contentView {
+            window.invalidateCursorRects(for: contentView)
+        }
     }
 
     public init(hoverBehavior: DynamicNotchHoverBehavior = [], style: DynamicNotchStyle = .auto,
@@ -163,7 +170,7 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
                                width: size.width, height: size.height)
             let panel = DynamicNotchPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
             let effective = style == .auto ? (screen.hasNotch ? DynamicNotchStyle.notch : .floating) : style
-            let host = NSHostingView(rootView: NotchContentView(dynamicNotch: self, style: effective,
+            let host = NotchHostingView(rootView: NotchContentView(dynamicNotch: self, style: effective,
                 isCurrentSurface: { [weak self, weak panel] in
                     guard let self, let panel else { return false }
                     return windowController?.window === panel
@@ -200,11 +207,20 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
         guard rect.minX.isFinite, rect.minY.isFinite, rect.width.isFinite, rect.height.isFinite,
               rect.width > 0, rect.height > 0 else { return }
         visibleRect = rect
-        refreshInput(at: NSEvent.mouseLocation)
+        let point = NSEvent.mouseLocation
+        refreshInput(at: point)
+        updateHoverState(hoverFrame?.contains(point) == true)
     }
     func updateHoverRect(_ rect: CGRect) {
         guard rect.minX.isFinite, rect.minY.isFinite, rect.width.isFinite, rect.height.isFinite,
               rect.width > 0, rect.height > 0 else { return }
         hoverRect = rect
+        updateHoverState(hoverFrame?.contains(NSEvent.mouseLocation) == true)
     }
+}
+
+/// Accepts the first mouse click in a non-activating background panel so notch buttons
+/// respond immediately without requiring an extra activation click.
+private final class NotchHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }

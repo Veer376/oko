@@ -19,6 +19,7 @@ import { renderMarkdown, escapeHtml } from './markdown.js';
 import { diagramSvg } from './diagram.js';
 import { HtmlParts, MEDIA_URL, sanitizeHtml, forgetBeats, lightElements } from './html.js';
 import { arrive, animateChart, animateDiagramEdges, finishDrawing } from './motion.js';
+import { CanvasEyeStage } from './eyes.js';
 import { handLoop, roundRect } from '../ideas/hand.js';
 import { PEN_DEFAULTS, INK } from '../ideas/pen.js';
 
@@ -161,12 +162,14 @@ export class Stage {
     this.htmlParts = new HtmlParts(); // outlives reset(), so add() can animate an HTML part in place
     this.canvasNodes = new Map();     // keeps shown canvas/part/drawing DOM nodes across renders
     this.leavingParts = new Set();
+    this.eyes = new CanvasEyeStage(this.root);
     this.setTheme('light');
     this.reset();
   }
 
   /** Drops all cached DOM nodes (use when rewinding or switching answers). */
   clearDomCache() {
+    this.eyes.clear();
     this.htmlParts.cache.clear();
     this.canvasNodes.clear();
     this.leavingParts.clear();
@@ -494,6 +497,7 @@ export class Stage {
     HIGHLIGHT.forEach((c, i) => svg('stop', { offset: i / (HIGHLIGHT.length - 1), 'stop-color': c }, grad));
     for (const [id, cached] of [...this.canvasNodes.entries()]) {
       if (!this.canvases.has(id)) {
+        this.eyes.unmount(id);
         cached.section.remove();
         this.canvasNodes.delete(id);
       }
@@ -535,10 +539,23 @@ export class Stage {
    */
   light(lit) {
     const on = Number.isInteger(lit) ? lit : null;
+    const speakingCanvases = new Set();
     for (const node of this.canvasLayer.querySelectorAll('.oko-part[data-beat]')) {
-      node.classList.toggle('oko-lit', on !== null && Number(node.dataset.beat) === on);
+      const isLit = on !== null && Number(node.dataset.beat) === on;
+      node.classList.toggle('oko-lit', isLit);
+      if (isLit) {
+        const cid = node.closest('.oko-canvas')?.dataset?.id;
+        if (cid) speakingCanvases.add(cid);
+      }
     }
-    for (const entry of this.htmlParts.cache.values()) lightElements(entry.shadow, on);
+    for (const [key, entry] of this.htmlParts.cache.entries()) {
+      lightElements(entry.shadow, on);
+      if (on !== null && entry.shadow?.querySelector?.('.oko-lit')) {
+        const dot = key.indexOf('.');
+        if (dot > 0) speakingCanvases.add(key.slice(0, dot));
+      }
+    }
+    this.eyes.setSpeakingCanvases(speakingCanvases);
   }
 
   /**
@@ -547,6 +564,7 @@ export class Stage {
    * that sentence brings, never what an earlier answer's sentence 2 brought.
    */
   endLighting() {
+    this.eyes.onSpeakingEnded();
     this.light(null);
     for (const c of this.canvases.values()) {
       for (const p of c.parts) {
@@ -607,22 +625,17 @@ export class Stage {
       const bar = el('header', 'oko-bar', section);
       const eyesEl = el('span', 'oko-bar-eyes', bar);
       eyesEl.setAttribute('aria-hidden', 'true');
-      const cs = getComputedStyle(this.root);
-      const eyeRatio = parseFloat(cs.getPropertyValue('--oko-eye-ratio')) || 0.62;
-      const eyeGap = parseFloat(cs.getPropertyValue('--oko-eye-gap')) || 1.1;
-      const eyeTilt = parseFloat(cs.getPropertyValue('--oko-eye-tilt')) || 0;
-      const eh = 8.0;
-      const ew = +(eh * eyeRatio).toFixed(2);
-      const erx = +(ew / 2).toFixed(2);
-      const half = (eh * eyeGap) / 2;
-      const cx = 8.0;
-      const cy = 5.0;
-      const xl = +(cx - half - ew / 2).toFixed(2);
-      const xr = +(cx + half - ew / 2).toFixed(2);
-      const ey = +(cy - eh / 2).toFixed(2);
-      const tl = eyeTilt ? ` transform="rotate(${-eyeTilt} ${+(cx - half).toFixed(2)} ${cy})"` : '';
-      const tr = eyeTilt ? ` transform="rotate(${eyeTilt} ${+(cx + half).toFixed(2)} ${cy})"` : '';
-      eyesEl.innerHTML = `<svg viewBox="0 0 16 10" width="16" height="10"><rect class="oko-eye oko-eye-l" x="${xl}" y="${ey}" width="${ew}" height="${eh}" rx="${erx}"${tl}/><rect class="oko-eye oko-eye-r" x="${xr}" y="${ey}" width="${ew}" height="${eh}" rx="${erx}"${tr}/></svg>`;
+      this.eyes.mount(c.id, eyesEl, { animated: this.animating && c.fresh });
+      section.addEventListener('mousemove', (e) => {
+        const r = section.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const ox = r.left + 26;
+        const oy = r.top + 17;
+        const nx = clamp((e.clientX - ox) / Math.max(120, r.width * 0.55), -1, 1);
+        const ny = clamp((e.clientY - oy) / Math.max(100, r.height * 0.55), -1, 1);
+        this.eyes.setPointer(c.id, nx, ny);
+      }, { passive: true });
+      section.addEventListener('mouseleave', () => this.eyes.clearPointer(c.id), { passive: true });
       const titleEl = el('span', 'oko-canvas-title', bar);
       const controlsEl = el('span', 'oko-canvas-controls', bar);
       const body = el('div', 'oko-body', section);
@@ -667,6 +680,7 @@ export class Stage {
     const builtParts = [];
     let widestDiagram = 0;
     for (const p of c.parts) {
+      if (this.animating && p.fresh) this.eyes.onPart(c.id, p.kind, { animated: true });
       if (p.drawing) {
         if (p.kind === 'dot' && p.args.id && p.args.x !== undefined && p.args.y !== undefined) {
           c.rects.set(p.args.id, { ...p, rect: { x: p.args.x - 4, y: p.args.y - 4, w: 8, h: 8 } });
@@ -775,10 +789,11 @@ export class Stage {
     cancel.textContent = 'Cancel';
     const open = el('button', 'oko-confirm-open', actions);
     open.textContent = 'Open';
-    const close = () => box.remove();
-    cancel.onclick = (e) => { e.stopPropagation(); close(); };
-    open.onclick = (e) => { e.stopPropagation(); if (!e.isTrusted) return; close(); this.onOpenLink?.(url); };
-    box.onkeydown = (e) => { if (e.key === 'Escape') close(); };
+    this.eyes.onConfirmLink(canvasId, 'open');
+    const close = (outcome) => { box.remove(); this.eyes.onConfirmLink(canvasId, outcome); };
+    cancel.onclick = (e) => { e.stopPropagation(); close('denied'); };
+    open.onclick = (e) => { e.stopPropagation(); if (!e.isTrusted) return; close('approved'); this.onOpenLink?.(url); };
+    box.onkeydown = (e) => { if (e.key === 'Escape') close('denied'); };
     cancel.focus({ preventScroll: true });
   }
 
@@ -844,6 +859,7 @@ export class Stage {
       } else if (d?.error) {
         node.classList.add('is-error');
         node.textContent = `Diagram didn't parse: ${d.error}`;
+        this.eyes.onError(c.id);
         this.layoutIssues.push({ index: p.index, message: `diagram${a.id ? ` "${a.id}"` : ''} didn't parse: ${d.error}` });
       }
       return node;
@@ -872,7 +888,7 @@ export class Stage {
     } else if (p.kind === 'diagram') {
       const d = diagramSvg(p.text, this.theme, () => this.redrawSoon());
       if (d?.svg) node.innerHTML = d.svg;
-      else if (d?.error) { node.classList.add('is-error'); node.textContent = `Diagram didn't parse: ${d.error}`; this.layoutIssues.push({ index: p.index, message: `diagram${a.id ? ` "${a.id}"` : ''} didn't parse: ${d.error}` }); }
+      else if (d?.error) { node.classList.add('is-error'); node.textContent = `Diagram didn't parse: ${d.error}`; this.eyes.onError(c.id); this.layoutIssues.push({ index: p.index, message: `diagram${a.id ? ` "${a.id}"` : ''} didn't parse: ${d.error}` }); }
       else { node.classList.add('is-pending'); node.textContent = 'Drawing…'; }
       cached.parts.set(partKey, { node, kind: 'diagram', svg: d?.svg || null });
     } else if (p.kind === 'circle') {
@@ -970,6 +986,7 @@ export class Stage {
       figure.dataset.state = 'error';
       fallbackEl.textContent = altText;
       fallbackEl.hidden = false;
+      this.eyes.onError(c.id);
       this.onMediaError?.(c.id, a.id);
       this.restackSoon(c);
     };
@@ -990,6 +1007,7 @@ export class Stage {
             fallbackEl.hidden = true;
             imgEl.src = rawSrc;
             figure.dataset.state = 'loaded';
+            this.eyes.onImageLoaded(c.id);
             this.restackSoon(c);
           };
           probe.onerror = () => {
@@ -1041,6 +1059,7 @@ export class Stage {
       if (entry.loadSeq !== seq || !figure.isConnected) return;
       fallbackEl.hidden = true;
       figure.dataset.state = 'loaded';
+      this.eyes.onImageLoaded(c.id);
       this.restackSoon(c);
     });
     imgEl.addEventListener('error', () => {
@@ -1052,6 +1071,7 @@ export class Stage {
       if (imgEl.naturalWidth > 0) {
         fallbackEl.hidden = true;
         figure.dataset.state = 'loaded';
+        this.eyes.onImageLoaded(c.id);
         this.restackSoon(c);
       } else {
         setErrorState(figure, fallbackEl);

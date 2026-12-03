@@ -966,10 +966,9 @@ final class CanvasCoordinatorTests: XCTestCase {
         let stripCount = try await web.call(#"return document.querySelectorAll('section[data-id="left"] .oko-resize-edge').length"#, [:]) as? Int ?? 0
         XCTAssertEqual(stripCount, 7, "Each canvas must have 7 resize edge/corner cursor strips")
 
-        // 3b. Signature eyes use Design/oko.css capsule tokens (ratio 0.62 -> w=4.96, h=8, rx=2.48, tilt=0), and ● dot is removed
-        let eyeW = try await web.call(#"return parseFloat(document.querySelector('section[data-id="left"] .oko-eye-l')?.getAttribute('width') || '0')"#, [:]) as? Double ?? 0
-        let eyeH = try await web.call(#"return parseFloat(document.querySelector('section[data-id="left"] .oko-eye-l')?.getAttribute('height') || '0')"#, [:]) as? Double ?? 0
-        XCTAssertEqual(eyeW / max(1, eyeH), 0.62, accuracy: 0.02, "Canvas eyes must match signature capsule ratio 0.62")
+        // 3b. Signature eyes are driven by Design/eyes/engine.js inside .oko-bar-eyes, and ● dot is removed
+        let eyeInfo = try await web.call(#"return okoCanvas.inspectEyes('left')"#, [:]) as? [String: Any]
+        XCTAssertEqual(eyeInfo?["paths"] as? Int, 2, "Canvas eyes must render both SVG paths via Eyes engine")
         let keptDotCount = try await web.call(#"return document.querySelectorAll('section[data-id="left"] .oko-kept').length"#, [:]) as? Int ?? -1
         XCTAssertEqual(keptDotCount, 0, "Non-clickable ● kept dot must be removed")
 
@@ -1055,5 +1054,68 @@ final class CanvasCoordinatorTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(300))
         XCTAssertEqual(dismissed, ["c1"])
         XCTAssertEqual(web.latestLayout?.canvases.count, 0)
+    }
+
+    func testLiveNativeCanvasEyesExpressionLifecycle() async throws {
+        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let build = repo.appendingPathComponent("build/canvas-web", isDirectory: true)
+        guard FileManager.default.fileExists(atPath: build.appendingPathComponent("renderer.js").path) else {
+            throw XCTSkip("build/canvas-web/renderer.js not built")
+        }
+        let spec = try JSONSerialization.jsonObject(with: Data(contentsOf: repo.appendingPathComponent("Design/present/canvas/spec.json")))
+        let web = try await CanvasWebView.make(repository: repo, build: build, lockdown: .full)
+        defer { web.close() }
+        try await web.load()
+        _ = try await web.start(spec: spec, format: "html", theme: "light", style: .glass, maxHeight: 752, viewportWidth: 1280, viewportHeight: 800, columnX: 834, settle: "measure")
+
+        func inspect(_ id: String) async throws -> [String: Any]? {
+            try await web.call("return okoCanvas.inspectEyes(id)", ["id": id]) as? [String: Any]
+        }
+        func requireInspect(_ id: String) async throws -> [String: Any] {
+            let value = try await inspect(id)
+            return try XCTUnwrap(value)
+        }
+
+        // 1. Canvas arrives -> wakes up with 2 rendered eye paths.
+        _ = try await web.apply(#"canvas(id: "life", title: "Lifecycle", keep: true)"#, index: 0, beat: 0)
+        let onArrive = try await requireInspect("life")
+        XCTAssertEqual(onArrive["paths"] as? Int, 2)
+        XCTAssertEqual(onArrive["act"] as? String, "wake")
+
+        // 2. Spoken beat lights a part on this canvas -> eyes enter speaking.
+        _ = try await web.apply(#"card(on: "life", text: "Hello world")"#, index: 1, beat: 0)
+        try await web.setSpokenBeat(0)
+        try await Task.sleep(for: .milliseconds(80))
+        let whileSpeaking = try await requireInspect("life")
+        XCTAssertEqual(whileSpeaking["state"] as? String, "speaking")
+
+        // 3. Spoken beat ends -> celebrates with done act.
+        try await web.setSpokenBeat(nil)
+        try await Task.sleep(for: .milliseconds(80))
+        let onDone = try await requireInspect("life")
+        XCTAssertEqual(onDone["act"] as? String, "done")
+
+        // 4. Collapse -> sleep; expand -> wake.
+        web.toggleCollapse(id: "life")
+        try await Task.sleep(for: .milliseconds(100))
+        let whileCollapsed = try await requireInspect("life")
+        XCTAssertEqual(whileCollapsed["state"] as? String, "sleep")
+
+        web.toggleCollapse(id: "life")
+        try await Task.sleep(for: .milliseconds(100))
+        let onExpand = try await requireInspect("life")
+        XCTAssertEqual(onExpand["act"] as? String, "wake")
+
+        // 5. Interrupt -> interrupted act.
+        web.interrupt()
+        try await Task.sleep(for: .milliseconds(100))
+        let onInterrupt = try await requireInspect("life")
+        XCTAssertEqual(onInterrupt["act"] as? String, "interrupted")
+
+        // 6. Close -> unmounts eyes cleanly after leave animation.
+        web.closeCanvas(id: "life")
+        try await Task.sleep(for: .milliseconds(350))
+        let afterClose = try await inspect("life")
+        XCTAssertNil(afterClose, "Closed canvas eyes must unmount cleanly")
     }
 }
