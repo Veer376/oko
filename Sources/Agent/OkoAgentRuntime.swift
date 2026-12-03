@@ -18,6 +18,7 @@ final class OkoAgentRuntime: AgentRunning {
     private let permissionStore: ResourcePermissionStore?
     private let reviewer: (any CommandReviewing)?
     private let diagnostics: DiagnosticStore?
+    let historyStore: ConversationStore?
     private var diagnosticContext: DiagnosticContext?
     private var callIDs: Set<String> = []
     private var cleanupFailure: String?
@@ -40,12 +41,14 @@ final class OkoAgentRuntime: AgentRunning {
     init(client: ModelClient, model: String, effort: String, commands: HarnessCommandTool,
          skills: SkillCatalog = .empty, permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil,
          reviewer: (any CommandReviewing)? = nil,
+         historyStore: ConversationStore? = nil,
          configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
          modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil,
          openCanvases: (@MainActor () -> [OpenCanvasSummary])? = nil) {
         self.client = client; self.model = model; self.effort = effort
         self.commands = commands; self.skills = skills
         self.permissionStore = permissionStore; self.diagnostics = diagnostics; self.reviewer = reviewer
+        self.historyStore = historyStore
         self.configuration = configuration; self.modelCatalog = modelCatalog
         self.openCanvases = openCanvases
     }
@@ -53,6 +56,7 @@ final class OkoAgentRuntime: AgentRunning {
     static func makeDefault(settings: AgentRuntimeSettings,
                             authorizer: (any ModelAuthorizing)? = nil,
                             permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil,
+                            historyStore: ConversationStore? = .standard,
                             configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
                             modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil,
                             openCanvases: (@MainActor () -> [OpenCanvasSummary])? = nil) -> OkoAgentRuntime {
@@ -62,7 +66,7 @@ final class OkoAgentRuntime: AgentRunning {
                                   socket: ModelSocket(connector: URLSessionModelSocket.connector())),
               model: settings.openAIModel, effort: settings.effort.rawValue,
               commands: .init(settings: settings), skills: .standard, permissionStore: permissionStore,
-              diagnostics: diagnostics, configuration: configuration, modelCatalog: modelCatalog,
+              diagnostics: diagnostics, historyStore: historyStore, configuration: configuration, modelCatalog: modelCatalog,
               openCanvases: openCanvases)
     }
 
@@ -92,14 +96,43 @@ final class OkoAgentRuntime: AgentRunning {
     @discardableResult func selectModel(_ model: String, effort: AgentReasoningEffort) -> Bool {
         guard active == nil else { return false }
         self.model = model; self.effort = effort.rawValue
+        if let historyStore, !transcript.stored.isEmpty {
+            let id = conversationID
+            let payload = ThreadSettingsPayload(model: model, effort: effort.rawValue, title: nil)
+            Task { try? await historyStore.appendThreadSettings(payload, conversationID: id) }
+        }
         return true
     }
 
     func prepare(conversation: AgentConversation) async throws -> String? {
         try Task.checkCancellation()
         if conversation.id != conversationID {
-            guard active == nil, conversation.threadID == nil else { throw unavailableHistory }
-            conversationID = conversation.id; transcript = .init(); timeline = []; callIDs = []; state = .idle
+            guard active == nil else { throw unavailableHistory }
+            if let existingThread = conversation.threadID {
+                guard let historyStore else { throw unavailableHistory }
+                let loaded = try await historyStore.load(conversationID: conversation.id)
+                try Task.checkCancellation()
+                guard active == nil else { throw unavailableHistory }
+                guard loaded.meta.threadID == existingThread || existingThread == "oko-" + conversation.id.uuidString.lowercased() else {
+                    throw unavailableHistory
+                }
+                conversationID = conversation.id
+                transcript = loaded.history
+                timeline = loaded.timeline
+                callIDs = loaded.callIDs
+                state = .idle
+            } else {
+                conversationID = conversation.id; transcript = .init(); timeline = []; callIDs = []; state = .idle
+            }
+        } else if conversation.threadID != nil, transcript.stored.isEmpty, let historyStore {
+            if let loaded = try? await historyStore.load(conversationID: conversation.id) {
+                try Task.checkCancellation()
+                if active == nil && conversationID == conversation.id && transcript.stored.isEmpty {
+                    transcript = loaded.history
+                    timeline = loaded.timeline
+                    callIDs = loaded.callIDs
+                }
+            }
         }
         guard conversation.threadID == nil || conversation.threadID == thread else { throw unavailableHistory }
         // Preparation runs as the talk key goes down or the panel opens; the model connection opens alongside.
@@ -110,8 +143,34 @@ final class OkoAgentRuntime: AgentRunning {
 
     private var unavailableHistory: AgentError { .localRequestFailed("This chat is not in the harness's memory. Start a new chat.") }
     func readHistory(threadID: String) async throws -> [AgentTimelineItem] {
-        guard threadID == thread else { throw unavailableHistory }
-        return timeline
+        if threadID == thread {
+            if !timeline.isEmpty { return timeline }
+            if let historyStore {
+                let loaded = try await historyStore.load(conversationID: conversationID)
+                try Task.checkCancellation()
+                if thread == threadID && transcript.stored.isEmpty {
+                    transcript = loaded.history
+                    timeline = loaded.timeline
+                    callIDs = loaded.callIDs
+                }
+                return loaded.timeline
+            }
+            return timeline
+        }
+        if let historyStore, threadID.hasPrefix("oko-"),
+           let id = UUID(uuidString: String(threadID.dropFirst(4))) {
+            let loaded = try await historyStore.load(conversationID: id)
+            try Task.checkCancellation()
+            if active == nil {
+                conversationID = id
+                transcript = loaded.history
+                timeline = loaded.timeline
+                callIDs = loaded.callIDs
+                state = .idle
+            }
+            return loaded.timeline
+        }
+        throw unavailableHistory
     }
 
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL,
@@ -174,6 +233,8 @@ final class OkoAgentRuntime: AgentRunning {
                 hostRun?.revoke(); computerUseRun = nil; active = nil; state = .finished
             }
             var started = false
+            let activeConversationID = conversationID
+            let historyStore = self.historyStore
             var meter = HarnessTurnDiagnostics(diagnostics: diagnostics, context: diagnosticContext)
             do {
                 if let bridge, let hostRun { try bridge.register(hostRun, policy: policy, conversationID: conversationID) }
@@ -203,20 +264,26 @@ final class OkoAgentRuntime: AgentRunning {
                 let developer = JSONValue.object(["type": .string("message"), "role": .string("developer"),
                     "content": .array([.object(["type": .string("input_text"),
                                                "text": .string(try AgentPrompts.shared + "\n\n" + catalog.prompt)])])])
+                let turnStartedAt = Date()
                 var pending = transcript
                 pending.append(input)
                 var userSaved = false
+                var persistedUser = false
                 var count = 0
                 let user = JSONValue.object(["type": .string("userMessage"), "id": .string("user"),
                     "content": .array([.object(["type": .string("text"), "text": .string(prompt)])])])
+                var userTimelineRow = AgentTimelineProjection.item(user, turnID: turn)
+                userTimelineRow?.scene = scene
+                userTimelineRow?.additionalScenes = additionalScenes
+                userTimelineRow?.attachments = attachments
+                userTimelineRow?.skills = selectedSkills
+                userTimelineRow?.workspace = workspace.path
                 @MainActor func saveUser() {
                     guard !userSaved else { return }
-                    if var row = AgentTimelineProjection.item(user, turnID: turn) {
-                        row.scene = scene; row.additionalScenes = additionalScenes; row.attachments = attachments; row.skills = selectedSkills
-                        timeline.append(row)
-                    }
+                    if let row = userTimelineRow { timeline.append(row) }
                     userSaved = true
                 }
+                let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
                 while true {
                     try Task.checkCancellation()
                     guard thread == selected else { throw AgentError.interrupted }
@@ -272,6 +339,23 @@ final class OkoAgentRuntime: AgentRunning {
                         started = true; content?(.turnStarted(turn))
                         try Task.checkCancellation()
                         content?(.item(turnID: turn, value: user, completed: true))
+                        if let historyStore, !persistedUser {
+                            persistedUser = true
+                            let meta = ThreadMetaPayload(id: activeConversationID, threadID: selected,
+                                createdAt: turnStartedAt, workspace: workspace.path, model: model,
+                                effort: effort, accountID: nil, appVersion: appVersion)
+                            let turnStart = TurnStartedPayload(turnID: turn, model: model, effort: effort,
+                                workspace: workspace.path, startedAt: turnStartedAt)
+                            _ = try? await historyStore.ensureThread(meta: meta)
+                            try? await historyStore.appendTurnStarted(turnStart, conversationID: activeConversationID)
+                            if let row = userTimelineRow {
+                                try? await historyStore.appendUserMessage(turnID: turn, itemID: "user",
+                                    text: prompt, steered: false, skills: selectedSkills,
+                                    attachments: attachments, modelInput: input.user,
+                                    capturedPartIndices: Set(input.capturedImages.keys),
+                                    timelineItem: row, conversationID: activeConversationID)
+                            }
+                        }
                     }
                     var output = AgentTurnOutput(turnID: turn)
                     var steeredStream = false
@@ -347,6 +431,15 @@ final class OkoAgentRuntime: AgentRunning {
                         currentTurn.acceptingSteers = false
                         if let bridge, let hostRun { try await bridge.end(hostRun) }
                         try Task.checkCancellation()
+                        if let historyStore {
+                            try? await historyStore.appendModelItems(turnID: turn, rawItems: output.raw,
+                                timelineItems: output.rows, conversationID: activeConversationID)
+                            let completedAt = Date()
+                            let ended = TurnEndedPayload(turnID: turn, status: "completed",
+                                finalText: answer, error: nil, completedAt: completedAt,
+                                durationMS: max(0, Int(completedAt.timeIntervalSince(turnStartedAt) * 1000)))
+                            try? await historyStore.appendTurnEnded(ended, conversationID: activeConversationID)
+                        }
                         meter.evidence.answer = .text
                         if output.hasAnswerBlock {
                             meter.evidence.answer = answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .blocks : .textAndBlocks
@@ -364,6 +457,10 @@ final class OkoAgentRuntime: AgentRunning {
                     pending.append(contentsOf: output.raw, provider: providerID)
                     callIDs.formUnion(output.calls.map(\.id))
                     saveUser(); timeline.append(contentsOf: output.rows)
+                    if let historyStore {
+                        try? await historyStore.appendModelItems(turnID: turn, rawItems: output.raw,
+                            timelineItems: output.rows, conversationID: activeConversationID)
+                    }
                     var limitReached = false, replan = false
                     for call in output.calls {
                         if ComputerUseTools.names.contains(call.name) {
@@ -382,7 +479,13 @@ final class OkoAgentRuntime: AgentRunning {
                                     activity?(ComputerUseTools.title(item["arguments"], reset: call.name.hasSuffix("reset")))
                                 }
                             pending.append(computerUse: result.response, hasImages: result.hasImages)
-                            if let row = AgentTimelineProjection.item(result.item, turnID: turn) { timeline.append(row) }
+                            let cuaRow = AgentTimelineProjection.item(result.item, turnID: turn)
+                            if let cuaRow { timeline.append(cuaRow) }
+                            if let historyStore {
+                                try? await historyStore.appendToolOutput(turnID: turn, callID: call.id,
+                                    toolName: call.name, rawOutput: result.response,
+                                    timelineItem: cuaRow, conversationID: activeConversationID)
+                            }
                             content?(.item(turnID: turn, value: result.item, completed: true))
                             if !result.cleanupConfirmed { cleanupFailure = "Computer-use cleanup could not be confirmed. Restart Oko before running another request." }
                             continue
@@ -458,9 +561,16 @@ final class OkoAgentRuntime: AgentRunning {
                         if outcome.processID == nil {
                             trace.emit("harnessCommandNotStarted", .init(outcome: outcome.status == "interrupted" ? .cancelled : .rejected, running: false))
                         }
-                        pending.append(call.response(outcome.text))
+                        let toolResponse = call.response(outcome.text)
+                        pending.append(toolResponse)
                         let item = commands.item(call: call, prepared: prepared, outcome: outcome)
-                        if let row = AgentTimelineProjection.item(item, turnID: turn) { timeline.append(row) }
+                        let commandRow = AgentTimelineProjection.item(item, turnID: turn)
+                        if let commandRow { timeline.append(commandRow) }
+                        if let historyStore {
+                            try? await historyStore.appendToolOutput(turnID: turn, callID: call.id,
+                                toolName: call.name, rawOutput: toolResponse,
+                                timelineItem: commandRow, conversationID: activeConversationID)
+                        }
                         content?(.item(turnID: turn, value: item, completed: true))
                     }
                     // Side effects survive a failed model continuation or Stop. Never replay commands.
@@ -480,7 +590,18 @@ final class OkoAgentRuntime: AgentRunning {
                 let stopped = cleanupFailure == nil && (Task.isCancelled || error is CancellationError)
                 let cancelReason: AgentTurnDiagnostic.CancelReason? = stopped ? (pendingCancelReason ?? (thread != selected ? .newTurn : .userStop)) : nil
                 meter.summarize(stopped ? .cancelled : .failed, error: error, cancelReason: cancelReason)
-                if started { content?(.turnEnded(id: turn, status: stopped ? "interrupted" : "failed")) }
+                let finalError = stopped ? nil : (cleanupFailure ?? Self.present(error).userMessage)
+                if started {
+                    if let historyStore {
+                        let completedAt = Date()
+                        let ended = TurnEndedPayload(turnID: turn,
+                            status: stopped ? "interrupted" : "failed",
+                            finalText: nil, error: finalError, completedAt: completedAt,
+                            durationMS: nil)
+                        try? await historyStore.appendTurnEnded(ended, conversationID: activeConversationID)
+                    }
+                    content?(.turnEnded(id: turn, status: stopped ? "interrupted" : "failed"))
+                }
                 throw stopped ? AgentError.interrupted : cleanupFailure.map(AgentError.localRequestFailed) ?? Self.present(error)
             }
         }

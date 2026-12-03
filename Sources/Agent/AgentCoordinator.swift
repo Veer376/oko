@@ -147,8 +147,8 @@ final class AgentCoordinator {
     private let makeWorker: @MainActor (AgentRuntimeSettings) -> any AgentRunning
     private let harness: OkoAgentRuntime?
     var harnessModel: String? { harness?.model }
-    private var memoryOnlyChat: Bool { harnessModel != nil }
-    private var diagnosticModel: String { memoryOnlyChat ? "oko-harness" : settings.diagnosticModel }
+    private var historyStore: ConversationStore? { harness?.historyStore }
+    private var diagnosticModel: String { harness != nil ? "oko-harness" : settings.diagnosticModel }
     /// Survives worker/conversation replacement so failed retirement stays fenced.
     private let computerUse: ComputerUseBridge?
     private let defaults: UserDefaults
@@ -219,6 +219,9 @@ final class AgentCoordinator {
             defaults.set(true, forKey: "ComputerUse.nativeTools.v2")
         }
         refreshMetadata(); persist()
+        if historyStore != nil {
+            Task { [weak self] in await self?.refreshHistoryIndex() }
+        }
     }
 
     func isCurrentPermissionContext(_ context: ResourcePermissionContext) -> Bool {
@@ -426,6 +429,9 @@ final class AgentCoordinator {
                 let wasStopping = display.phase == .stopping
                 conversation.threadID = result.threadID; persist(); timeline.threadID = result.threadID
                 completeSubmission(submission.id, result: result.text, interrupted: wasStopping)
+                if historyStore != nil {
+                    Task { [weak self] in await self?.refreshHistoryIndex() }
+                }
                 flushDeltas(); display.answer = result.text; display.threadID = result.threadID
                 if firstTokenGeneration != current, !result.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     firstTokenGeneration = current
@@ -811,15 +817,47 @@ final class AgentCoordinator {
             timeline.turns[index].durationMS = max(0, Int((monotonicNow() - started) * 1000))
         }
     }
+    private var persistedSummaries: [UUID: AgentChatSummary] = [:]
+
+    func refreshHistoryIndex() async {
+        guard let historyStore else { return }
+        let summaries = await historyStore.listSummaries()
+        let persistedRecords = await historyStore.listRecords(runtimeHome: settings.home.path)
+        persistedSummaries = Dictionary(uniqueKeysWithValues: summaries.map { ($0.id, $0) })
+        var merged = persistedRecords
+        if !merged.contains(where: { $0.conversation.id == conversation.id }) {
+            if let existing = records.first(where: { $0.conversation.id == conversation.id }) {
+                merged.append(existing)
+            } else {
+                merged.append(.init(conversation: conversation))
+            }
+        }
+        records = merged
+        refreshMetadata()
+        flushTimeline()
+    }
+
     private func refreshMetadata() {
         timeline.conversationID = conversation.id; timeline.workspace = conversation.workspace
-        timeline.chats = records.sorted { $0.updatedAt > $1.updatedAt }.map(\.summary)
+        timeline.chats = records.sorted { $0.updatedAt > $1.updatedAt }.map { record in
+            if var summary = persistedSummaries[record.conversation.id] {
+                if record.updatedAt > summary.updatedAt { summary.updatedAt = record.updatedAt }
+                if summary.preview.isEmpty && !record.preview.isEmpty { summary.preview = record.preview }
+                return summary
+            }
+            return record.summary
+        }
         timeline.canNavigate = canNavigate
     }
     private func persist() {
         if let index = records.firstIndex(where: { $0.conversation.id == conversation.id }) { records[index].conversation = conversation }
         else { records.append(.init(conversation: conversation)) }
-        guard !memoryOnlyChat else { return }
+        if let historyStore {
+            let selectedID = conversation.id
+            Task { await historyStore.setSelectedConversationID(selectedID) }
+            return
+        }
+        guard harness == nil else { return }
         let index = AgentConversationIndex(selected: conversation.id, chats: records)
         if let data = try? JSONEncoder().encode(index) { defaults.set(data, forKey: Self.indexKey) }
         if let data = try? JSONEncoder().encode(conversation) { defaults.set(data, forKey: Self.conversationKey) }
@@ -834,11 +872,31 @@ final class AgentCoordinator {
         guard canNavigate, id != conversation.id, let record = records.first(where: { $0.conversation.id == id }) else { return false }
         do { if record.conversation.workspace != settings.scratch.path { try validateWorkspace(record.conversation.workspace) } }
         catch { timeline.error = (error as? AgentError)?.userMessage; flushTimeline(); return false }
-        savedTimelines[conversation.id] = timeline
-        retireWorker(); conversation = record.conversation
+        let old = conversation
+        if old.threadID == nil && timeline.items.isEmpty && historyStore != nil {
+            records.removeAll { $0.conversation.id == old.id }
+        } else {
+            savedTimelines[old.id] = timeline
+        }
+        resetForIdleConversationSwitch(); conversation = record.conversation
         timeline = savedTimelines[id] ?? .init(); timeline.error = nil; timeline.threadID = conversation.threadID
         display = .init(); display.threadID = conversation.threadID
         historyLoaded = false; persist(); flushTimeline(); loadHistory(); return true
+    }
+    @discardableResult func deleteChat(_ id: UUID) async -> Bool {
+        guard canNavigate else { return false }
+        if let historyStore {
+            try? await historyStore.delete(conversationID: id)
+        }
+        persistedSummaries.removeValue(forKey: id)
+        savedTimelines.removeValue(forKey: id)
+        records.removeAll { $0.conversation.id == id }
+        if id == conversation.id {
+            resetForIdleConversationSwitch()
+            conversation = .init(runtimeHome: settings.home.path, workspace: settings.scratch.path)
+            display = AgentDisplay(); timeline = AgentTimelineSnapshot(); historyLoaded = false
+        }
+        persist(); flushTimeline(); return true
     }
     func listSkills() async throws -> [AgentSkill] {
         let selected = conversation.id, current = generation
@@ -972,12 +1030,32 @@ final class AgentCoordinator {
                           details: .init(outcome: .cancelled, queueCount: 0, generation: generation, running: false))
         renderTask?.cancel(); renderTask = nil; dismissTask?.cancel(); recentDelta = ""; currentTrace = nil
     }
+    /// Switches conversations while idle without shutting down `OkoAgentRuntime` or closing its warm WebSocket.
+    private func resetForIdleConversationSwitch() {
+        guard harness != nil else {
+            retireWorker()
+            return
+        }
+        permissionStore?.interactions.cancelQuestions()
+        permissionStore?.cancel()
+        cancelSteering()
+        preparingScene?.discard(); preparingScene = nil
+        historyToken = nil; historyTask?.cancel(); historyTask = nil; timeline.isLoading = false
+        preparationToken = UUID(); preparationTask?.cancel(); preparationTask = nil
+        generation += 1
+        renderTask?.cancel(); renderTask = nil; dismissTask?.cancel(); recentDelta = ""; currentTrace = nil
+    }
     func newConversation() {
         guard canNavigate else { return }
-        if memoryOnlyChat { records.removeAll() }
-        else { savedTimelines[conversation.id] = timeline }
+        if historyStore == nil && harness != nil {
+            records.removeAll()
+        } else if conversation.threadID == nil && timeline.items.isEmpty && historyStore != nil {
+            records.removeAll { $0.conversation.id == conversation.id }
+        } else {
+            savedTimelines[conversation.id] = timeline
+        }
         let selectedWorkspace = settings.scratch.path
-        retireWorker()
+        resetForIdleConversationSwitch()
         conversation = .init(runtimeHome: settings.home.path, workspace: selectedWorkspace)
         persist(); display = AgentDisplay(); timeline = AgentTimelineSnapshot(); historyLoaded = false; flushTimeline()
     }

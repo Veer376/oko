@@ -500,6 +500,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         onClearQueue: { [weak self] in self?.clearAgentQueue() },
         onAllowScreenRecording: { [weak self] in self?.requestScreenRecording() },
         onSelectChat: { [weak self] in self?.selectPanelChat($0) },
+        onDeleteChat: { [weak self] in self?.deletePanelChat($0) },
         onSpeak: { [weak self] in self?.speakMessage($0) },
         onLoadSkills: { [weak self] in self?.loadPanelSkills() },
         onOpenSettings: { [weak self] in self?.showSettings() },
@@ -514,6 +515,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         onPrepareCommands: { [weak self] in
             guard let self, self.permitRegularInteraction() else { return }
             agent.prepare(); agent.loadHistory(); loadPanelSkills()
+            Task { await self.agent.refreshHistoryIndex() }
         },
         onPreview: { [weak self] in self?.previewPanelAttachment($0) }
     )
@@ -1421,6 +1423,19 @@ final class AppCoordinator: NSObject, ObservableObject {
         let old = agent.conversationID
         guard agent.selectChat(id) else { return }
         conversationTraceID = UUID(); changePanelDraft(from: old)
+    }
+    private func deletePanelChat(_ id: UUID) {
+        guard permitRegularInteraction(), canChangePanelConversation else { return }
+        let old = agent.conversationID
+        panelDrafts.removeValue(forKey: id)
+        Task { [weak self] in
+            guard let self else { return }
+            guard await agent.deleteChat(id) else { return }
+            if id == old {
+                conversationTraceID = UUID()
+                changePanelDraft(from: old)
+            }
+        }
     }
     private func cancelVoiceInput() {
         wasWorkingAtShortcutDown = false

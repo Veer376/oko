@@ -21,6 +21,16 @@ struct HarnessHistory {
     private var reasoningProviders: [Int: String] = [:]
     private var latestUser: Int?
 
+    init() {}
+
+    init(stored: [JSONValue], capturedParts: [Int: Set<Int>], latestUser: Int?) {
+        self.stored = stored
+        self.capturedParts = capturedParts.mapValues { indices in
+            Dictionary(uniqueKeysWithValues: indices.map { ($0, "") })
+        }
+        self.latestUser = latestUser
+    }
+
     mutating func append(_ input: HarnessTurnInput) {
         let index = stored.count
         latestUser = index

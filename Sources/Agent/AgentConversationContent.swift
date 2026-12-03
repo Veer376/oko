@@ -67,6 +67,13 @@ struct AgentChatSummary: Equatable, Sendable, Identifiable {
     var workspace: String
     var preview: String
     var updatedAt: Date
+    var title: String = ""
+    var turnCount: Int = 0
+
+    var displayTitle: String {
+        if !title.isEmpty { return title }
+        return preview.isEmpty ? "New conversation" : preview
+    }
 }
 
 /// Staged, immutable input. A context bundle can also include a captured image.

@@ -289,6 +289,123 @@ final class HarnessRequestLiveTests: XCTestCase {
             XCTFail("Live request acceptance failed. Check the bounded diagnostics in the acceptance output.")
         }
     }
+
+    /// Live A -> A -> B -> A -> A test measuring prompt cache reuse and WebSocket continuity
+    /// across idle thread switches after removing `retireWorker()` on idle navigation.
+    func testLiveThreadSwitchCacheReuse() async throws {
+        let env = ProcessInfo.processInfo.environment
+        guard env["OKO_HISTORY_CACHE_LIVE"] == "1" else {
+            throw XCTSkip("Opt-in live history cache test (set OKO_HISTORY_CACHE_LIVE=1).")
+        }
+        let output = URL(fileURLWithPath: env["OKO_HISTORY_CACHE_OUTPUT"] ?? "/tmp/oko-history-cache-live", isDirectory: true)
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        let historyRoot = output.appendingPathComponent("History", isDirectory: true)
+        let scratch = output.appendingPathComponent("Scratch", isDirectory: true)
+        let diagDir = output.appendingPathComponent("Diagnostics", isDirectory: true)
+        try? FileManager.default.removeItem(at: historyRoot)
+        try? FileManager.default.removeItem(at: diagDir)
+        try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
+
+        let authorization = ChatGPTAuthorization()
+        let probe = PreparationSocketProbe()
+        let store = DiagnosticStore(directory: diagDir)
+        let historyStore = ConversationStore(root: historyRoot)
+        do {
+            let model = try await authorization.modelSelection()
+            let client = ModelClient(authorizer: authorization, socket: ModelSocket(connector: probe.connector))
+            var settings = AgentRuntimeSettings.standard
+            settings.scratch = scratch
+            let runtime = OkoAgentRuntime(
+                client: client,
+                model: model.slug,
+                effort: model.effort ?? "low",
+                commands: .init(settings: settings),
+                diagnostics: store,
+                historyStore: historyStore,
+                configuration: { _, _ in model }
+            )
+            let coord = AgentCoordinator(
+                defaults: UserDefaults(suiteName: "live-cache-\(UUID())")!,
+                settings: settings,
+                harness: runtime,
+                diagnostics: store
+            ) { _ in }
+
+            func sendAndWait(_ prompt: String) async throws -> String {
+                coord.submit(prompt)
+                for _ in 0..<600 {
+                    if coord.display.phase == .completed || coord.display.phase == .failed { break }
+                    try await Task.sleep(for: .milliseconds(50))
+                }
+                XCTAssertEqual(coord.display.phase, .completed, "Turn failed: \(coord.display.error ?? "unknown")")
+                return coord.display.answer
+            }
+
+            let chatA = coord.conversationID
+            _ = try await sendAndWait("Remember the code word COBALT-7. Reply with exactly OK. Do not use tools.")
+            _ = try await sendAndWait("Confirm the code word. Reply with just the code word. Do not use tools.")
+
+            // Switch to new chat B while idle (must keep WebSocket open)
+            coord.newConversation()
+            let chatB = coord.conversationID
+            XCTAssertNotEqual(chatA, chatB)
+            _ = try await sendAndWait("Remember the code word AMBER-3. Reply with exactly OK. Do not use tools.")
+
+            // Switch back to chat A while idle (must keep WebSocket open & hydrate from JSONL)
+            XCTAssertTrue(coord.selectChat(chatA))
+            for _ in 0..<200 {
+                if !coord.timeline.isLoading && coord.timeline.items.count >= 4 { break }
+                try await Task.sleep(for: .milliseconds(25))
+            }
+            let a3 = try await sendAndWait("What was the code word in this chat? Reply with just the code word. Do not use tools.")
+            XCTAssertTrue(a3.uppercased().contains("COBALT"), "Resumed chat A lost context: \(a3)")
+
+            let a4 = try await sendAndWait("Say YES. Do not use tools.")
+            XCTAssertFalse(a4.isEmpty)
+
+            await coord.shutdown()
+            await store.flush()
+            await authorization.shutdown()
+
+            let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+            let records = try FileManager.default.contentsOfDirectory(at: diagDir, includingPropertiesForKeys: nil)
+                .filter { $0.pathExtension == "jsonl" }
+                .flatMap { try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) } }
+                .sorted { $0.sequence < $1.sequence }
+            let calls = records.filter { $0.event == "harnessModelCall" }.compactMap(\.details.modelCall)
+            let retiredCount = records.filter { $0.event == "runtimeRetired" }.count
+            let labels = ["A1_cold", "A2_same_thread", "B1_new_thread", "A3_return_to_A", "A4_same_thread_again"]
+            var rows: [[String: Any]] = []
+            for (idx, call) in calls.enumerated() {
+                let input = call.tokens?.input ?? 0
+                let cached = call.tokens?.cachedInput ?? 0
+                let pct = input > 0 ? (Double(cached) / Double(input) * 100.0) : 0
+                rows.append([
+                    "step": idx < labels.count ? labels[idx] : "call_\(idx + 1)",
+                    "transport": call.connection?.transport.rawValue ?? "unknown",
+                    "reused": call.connection?.reused ?? false,
+                    "connectedMS": call.connectedMS ?? -1,
+                    "input": input,
+                    "cached": cached,
+                    "cachePct": (pct * 10).rounded() / 10,
+                    "instructionsBytes": call.composition?.instructionsBytes ?? 0,
+                    "inputItems": call.inputItems ?? 0
+                ])
+            }
+            let summary: [String: Any] = [
+                "model": model.slug,
+                "socketOpens": probe.opens,
+                "socketSends": probe.sends,
+                "runtimeRetiredBeforeShutdown": max(0, retiredCount - 1),
+                "calls": rows
+            ]
+            let json = try JSONSerialization.data(withJSONObject: summary, options: [.prettyPrinted, .sortedKeys])
+            try json.write(to: output.appendingPathComponent("cache-report.json"), options: .atomic)
+        } catch {
+            await authorization.shutdown()
+            throw error
+        }
+    }
 }
 
 /// Observe transport calls without recording credentials, prompt contents or images.

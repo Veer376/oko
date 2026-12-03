@@ -16,7 +16,7 @@ enum SlashCommand: Equatable, Identifiable, Sendable {
         switch self { case .skill(let skill): "skill:" + skill.path; case .modelChoice(let choice): choice.id; case .thinkingChoice(let choice): "thinking:" + choice.id; default: rawValue }
     }
     var title: String {
-        switch self { case .conversation(let chat): chat.preview.isEmpty ? "New conversation" : chat.preview; case .notice(let text): text; case .modelChoice(let choice): choice.name; case .thinkingChoice(let choice): choice.title; default: "/" + rawValue }
+        switch self { case .conversation(let chat): chat.displayTitle; case .notice(let text): text; case .modelChoice(let choice): choice.name; case .thinkingChoice(let choice): choice.title; default: "/" + rawValue }
     }
     var isSelected: Bool {
         switch self { case .modelChoice(let choice): choice.selected; case .thinkingChoice(let choice): choice.selected; default: false }
@@ -29,7 +29,10 @@ enum SlashCommand: Equatable, Identifiable, Sendable {
         case .new: "New conversation"; case .copy: "Copy last answer"; case .speak: "Speak last answer"
         case .stop: "Stop the current turn"; case .history: "Search conversations"
         case .settings: "Settings"
-        case .conversation(let chat): Self.historyTimestamp(chat.updatedAt)
+        case .conversation(let chat):
+            chat.turnCount > 0
+                ? "\(chat.turnCount) \(chat.turnCount == 1 ? "turn" : "turns") · \(Self.historyTimestamp(chat.updatedAt))"
+                : Self.historyTimestamp(chat.updatedAt)
         case .context: "Attach focused-field context and window screenshot"; case .screenshot: "Attach window image pixels"; case .image: "Attach an image"; case .file: "Attach a file reference"
         case .model: "Choose the model for the next turn"
         case .thinking: "Choose a supported reasoning level"
@@ -73,7 +76,10 @@ enum SlashCommand: Equatable, Identifiable, Sendable {
         let parts = text.split(maxSplits: 1, whereSeparator: { $0.isWhitespace })
         let filter = parts.count > 1 ? String(parts[1]).lowercased() : ""
         if parts.first == "/history" {
-            let choices = chats.filter { filter.isEmpty || $0.preview.localizedCaseInsensitiveContains(filter) }
+            let choices = chats.filter {
+                (!$0.title.isEmpty || !$0.preview.isEmpty) &&
+                (filter.isEmpty || $0.title.localizedCaseInsensitiveContains(filter) || $0.preview.localizedCaseInsensitiveContains(filter))
+            }
                 .sorted { $0.updatedAt > $1.updatedAt }.map(Self.conversation)
             return choices.isEmpty ? [.notice("No matching conversations")] : choices
         }

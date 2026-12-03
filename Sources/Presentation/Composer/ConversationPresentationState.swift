@@ -16,6 +16,7 @@ struct SidePanelActions {
     var onClearQueue: () -> Void = {}
     var onAllowScreenRecording: () -> Void = {}
     var onSelectChat: (UUID) -> Void = { _ in }
+    var onDeleteChat: (UUID) -> Void = { _ in }
     var onSpeak: (AgentTimelineItem) -> Void = { _ in }
     var onLoadSkills: () -> Void = {}
     var onOpenSettings: () -> Void = {}

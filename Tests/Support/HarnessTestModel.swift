@@ -17,6 +17,7 @@ struct HarnessTestModel {
     }
     @MainActor static func runtime(_ replies: [StubModelProtocol.Reply], commands: HarnessCommandTool? = nil,
                                   permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil, skills: SkillCatalog = .empty,
+                                  historyStore: ConversationStore? = nil,
                                   retry: ModelRetryPolicy = .disabled, reviewer: (any CommandReviewing)? = nil,
                                   configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
                                   modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil) -> OkoAgentRuntime {
@@ -26,7 +27,7 @@ struct HarnessTestModel {
         let work = FileManager.default.temporaryDirectory
         return .init(client: client, model: "fixture", effort: "low", commands: commands ?? .init(workspace: work,
             environment: ["PATH": "/usr/bin:/bin", "HOME": work.path, "SHELL": "/bin/sh"]),
-                     skills: skills, permissionStore: permissionStore, diagnostics: diagnostics, reviewer: reviewer,
+                     skills: skills, permissionStore: permissionStore, diagnostics: diagnostics, reviewer: reviewer, historyStore: historyStore,
                      configuration: configuration, modelCatalog: modelCatalog)
     }
 }
