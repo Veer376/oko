@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- The picture a link to the website shows in chats and feeds: 1200 × 630, the notch's curtain look.
+     Rendered once to share-card.png (see README.md); crawlers need a raster file at a fixed address. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Share card</title>
+  <link rel="stylesheet" href="../signature.css">
+  <style>
+    @font-face { font-family: "Geist"; font-weight: 600; src: url("../../Packages/Island/Sources/IslandUI/Resources/Geist-SemiBold.ttf"); }
+    @font-face { font-family: "Geist"; font-weight: 400; src: url("../../Packages/Island/Sources/IslandUI/Resources/Geist-Regular.ttf"); }
+    html, body { margin: 0; }
+    .card { width: 1200px; height: 630px; display: grid; place-content: center; justify-items: center; background: var(--ground); color: var(--ink);
+      font-family: "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    .card img { height: 150px; }
+    .card h1 { margin: 56px 0 0; font-size: 76px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+    .card p { margin: 26px 0 0; font-size: 30px; color: var(--mute); letter-spacing: -0.01em; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="eyes-small.svg" alt="">
+    <h1>Your Mac, awake.</h1>
+    <p>A voice companion that lives in your Mac’s notch.</p>
+  </div>
+</body>
+</html>

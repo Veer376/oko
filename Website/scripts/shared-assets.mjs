@@ -7,6 +7,8 @@ export const sharedAssets = {
   'assets/brand/shapes.js': 'Design/brand/shapes.js',
   'assets/brand/favicon.svg': 'Design/brand/favicon.svg',
   'assets/brand/eyes-small.svg': 'Design/brand/eyes-small.svg',
+  // Served at /share-card.png: link previews need a picture at a fixed address.
+  'assets/public/share-card.png': 'Design/brand/share-card.png',
   'assets/eyes/engine.js': 'Design/eyes/engine.js',
   'assets/icons/icons.js': 'Design/icons/icons.js',
   'assets/icons/search-glass.js': 'Design/icons/search-glass.js',

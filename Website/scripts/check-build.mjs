@@ -17,6 +17,11 @@ for (const page of pages) {
     assert.match(html, /type="email"[^>]*required/);
     assert.match(html, /id="waitlist-status"[^>]*role="status"/);
     assert.match(html, /data-app-name="[^"]+"/);
+    // Chat and feed previews fetch this picture by its full address.
+    const [, card] = html.match(/<meta property="og:image" content="https:\/\/withoko\.com(\/[^"]+\.png)">/) ?? [];
+    assert(card, 'No link-preview picture on the landing page');
+    const picture = await readFile(resolve(dist, card.slice(1)));
+    assert.equal(picture.readUInt32BE(16), 1200); assert.equal(picture.readUInt32BE(20), 630);
     assert.match(html, /<script type="module"[^>]* src="\/assets\/[^"]+\.js"/);
     const tutorials = [...html.matchAll(/<video src="(\/assets\/[^"]+\.mp4)" poster="(\/assets\/[^"]+\.jpg)"[^>]* muted[^>]* playsinline/g)];
     assert(tutorials.length > 0, 'No muted, inline tutorial videos on the landing page');
