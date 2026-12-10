@@ -37,12 +37,14 @@ enum AgentPrompts {
         ("workspace", "the folder commands run in"),
         ("host_actions", "the `oko` calls available this turn"),
         ("open_canvases", "canvases still on screen, with their place and size"),
+        ("now", "the local date and time"),
     ]
 
     /// Facts frozen for one harness turn, separate from the reusable behavior rules.
-    static func runtimeContext(workspace: URL, hostActions: [String], openCanvases: [OpenCanvasSummary] = []) throws -> String {
+    static func runtimeContext(workspace: URL, hostActions: [String], openCanvases: [OpenCanvasSummary] = [],
+                               now: Date = Date(), timeZone: TimeZone = .current) throws -> String {
         var context: [String: JSONValue] = ["workspace": .string(workspace.path),
-            "host_actions": .array(hostActions.map(JSONValue.string))]
+            "host_actions": .array(hostActions.map(JSONValue.string)), "now": .string(localTime(now, in: timeZone))]
         if !openCanvases.isEmpty {
             context["open_canvases"] = .array(openCanvases.map { c in
                 var obj: [String: JSONValue] = [
@@ -64,6 +66,14 @@ enum AgentPrompts {
             + String(decoding: encoder.encode(JSONValue.object(context)), as: UTF8.self)
     }
 
+    /// To the minute, with its offset and weekday, e.g. "2026-12-10T21:05+05:30 (Wednesday)".
+    static func localTime(_ date: Date, in timeZone: TimeZone) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX"); formatter.timeZone = timeZone
+        formatter.dateFormat = "yyyy-MM-dd'T'HH:mmxxxxx' ('EEEE')'"
+        return formatter.string(from: date)
+    }
+
     // Instruction text map. If you are an AI agent must update this.
     //
     //   shared = Agent/prompts.md + Agent/Skills/prompts.md
@@ -71,12 +81,14 @@ enum AgentPrompts {
     //
     //   Turn request (assembled in Agent/OkoAgentRuntime.swift):
     //     input[0], role=developer: shared + skill catalog (names/descriptions, not all bodies)
+    //                               + memory list (names/descriptions, the profile's text; read once per chat)
     //     instructions: [Agent/prompts.dictation.md: "## The user is typing in a field ..."]
     //                   only when host_actions has insert_here, then a blank line
     //       Runtime context (data): facts about this turn.
     //       - `workspace`: the folder commands run in
     //       - `host_actions`: the `oko` calls available this turn
-    //       {"host_actions":["open","copy_to_clipboard",...],"workspace":"/work"}
+    //       - `now`: the local date and time
+    //       {"host_actions":["click","type_text",...],"now":"2026-12-10T21:05+05:30 (Wednesday)","workspace":"/work"}
     //
     // One meaning line per key the turn sends, then the JSON alone on the last line.
     // The runtime adds insert_here to host_actions only with a current unprotected focused field,

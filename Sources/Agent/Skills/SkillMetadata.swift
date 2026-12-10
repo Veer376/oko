@@ -6,6 +6,15 @@ enum SkillMetadata {
     struct Invalid: Error {}
 
     static func header(_ document: String) throws -> (name: String, description: String) {
+        let values = try fields(document, keys: ["name", "description"])
+        guard let name = values["name"], !name.isEmpty, name.count <= 128,
+              !name.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains),
+              let description = values["description"], !description.isEmpty, description.count <= 4096 else { throw Invalid() }
+        return (name, description)
+    }
+
+    /// The scalar values of `keys` in a document's front matter. Other keys are skipped; a repeated key is invalid.
+    static func fields(_ document: String, keys: Set<String>) throws -> [String: String] {
         let lines = document.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
         guard lines.first == "---", let end = lines.dropFirst().firstIndex(of: "---"), end < 256 else { throw Invalid() }
         var values: [String: String] = [:]
@@ -14,7 +23,7 @@ enum SkillMetadata {
             let line = lines[index]; index += 1
             guard !line.hasPrefix(" "), !line.hasPrefix("\t"), let colon = line.firstIndex(of: ":") else { continue }
             let key = String(line[..<colon])
-            guard key == "name" || key == "description" else { continue }
+            guard keys.contains(key) else { continue }
             guard values[key] == nil else { throw Invalid() }
             let raw = String(line[line.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
             var continuations: [String] = []
@@ -27,10 +36,7 @@ enum SkillMetadata {
                 values[key] = try scalar(raw) + (continuations.filter { !$0.isEmpty }.isEmpty ? "" : " " + continuations.joined(separator: " "))
             }
         }
-        guard let name = values["name"], !name.isEmpty, name.count <= 128,
-              !name.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains),
-              let description = values["description"], !description.isEmpty, description.count <= 4096 else { throw Invalid() }
-        return (name, description)
+        return values
     }
 
     static func implicitInvocation(_ yaml: String) throws -> Bool {

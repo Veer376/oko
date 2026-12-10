@@ -1,0 +1,55 @@
+{
+  "actionMS" : 3391,
+  "arm" : "tool-first",
+  "calls" : [
+    {
+      "arguments" : "{\"action\":\"get\"}",
+      "ms" : 3391,
+      "name" : "clipboard"
+    }
+  ],
+  "effort" : "medium",
+  "error" : null,
+  "firstSpokenMS" : 6072,
+  "firstTextMS" : 6072,
+  "kind" : "get",
+  "model" : "gpt-6.2-sol",
+  "phasesBeforeCall" : [
+
+  ],
+  "repeat" : 3,
+  "requests" : [
+    {
+      "createdMS" : 648,
+      "finishedMS" : 3474,
+      "functionCalls" : 1,
+      "messages" : [
+
+      ],
+      "startMS" : 49
+    },
+    {
+      "createdMS" : 4443,
+      "finishedMS" : 7512,
+      "firstTextMS" : 6072,
+      "functionCalls" : 0,
+      "messages" : [
+        {
+          "phase" : "final_answer",
+          "text" : "Dentist reminder\n\nThursday at 4 p.m.: Call the dentist to reschedule your cleaning."
+        }
+      ],
+      "startMS" : 3478
+    }
+  ],
+  "run" : "2026-12-10-ab",
+  "spokenText" : "Dentist reminder\n\nThursday at 4 p.m.: Call the dentist to reschedule your cleaning.",
+  "statements" : [
+
+  ],
+  "task" : "use-clipboard",
+  "taskId" : "use-clipboard",
+  "textBeforeCall" : "",
+  "totalMS" : 7512,
+  "words" : "Turn what I copied into a one-line reminder."
+}

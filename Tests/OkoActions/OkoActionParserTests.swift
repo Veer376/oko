@@ -14,17 +14,19 @@ final class OkoActionParserTests: XCTestCase {
         XCTAssertEqual(actions[0].argument(named: "label", positionalIndex: 2)?.stringValue, "Enable Screen Access")
     }
 
-    func testParsesStringArraysForCopyAndOpenActions() throws {
+    func testOpenAndCopyAreNoLongerOkoActions() throws {
+        // Opening and the clipboard are harness tools now. The statements still parse as calls,
+        // but no action kind matches them, so the router records them as unknown and nothing runs.
         let actions = try OkoActionParser.parse("""
             open(path: "~/Downloads/Report.pdf", with: "/Applications/Preview.app")
             copy_to_clipboard(files: ["~/Downloads/Report.pdf", "~/Notes.md"])
             """).get()
-        XCTAssertEqual(actions.count, 2)
-        XCTAssertEqual(actions[0].kind, .open)
-        XCTAssertEqual(actions[0].argument(named: "path", positionalIndex: 0)?.stringValue, "~/Downloads/Report.pdf")
-        XCTAssertEqual(actions[0].argument(named: "with", positionalIndex: 1)?.stringValue, "/Applications/Preview.app")
-        XCTAssertEqual(actions[1].kind, .copyToClipboard)
-        XCTAssertEqual(actions[1].argument(named: "files")?.stringArrayValue, ["~/Downloads/Report.pdf", "~/Notes.md"])
+        XCTAssertEqual(actions.map(\.name), ["open", "copy_to_clipboard"])
+        XCTAssertEqual(actions.compactMap(\.kind), [])
+        XCTAssertNil(OkoActionKind(rawValue: "open"))
+        XCTAssertNil(OkoActionKind(rawValue: "copy_to_clipboard"))
+        XCTAssertFalse(AgentPrompts.hostActions.contains("open"))
+        XCTAssertFalse(AgentPrompts.hostActions.contains("copy_to_clipboard"))
     }
 
     func testParsesTripleQuotedMultilineStringsAndActions() throws {
@@ -34,13 +36,13 @@ final class OkoActionParserTests: XCTestCase {
 
             Thanks for the "notes".
             \"\"\", replace: "all")
-            copy_to_clipboard(text: \"\"\"single line\"\"\")
+            type_text(text: \"\"\"single line\"\"\")
             """).get()
         XCTAssertEqual(actions.count, 2)
         XCTAssertEqual(actions[0].kind, .insertHere)
         XCTAssertEqual(actions[0].argument(named: "text", positionalIndex: 0)?.stringValue, "Hi Priya:\n\nThanks for the \"notes\".")
         XCTAssertEqual(actions[0].argument(named: "replace")?.stringValue, "all")
-        XCTAssertEqual(actions[1].kind, .copyToClipboard)
+        XCTAssertEqual(actions[1].kind, .quickTypeText)
         XCTAssertEqual(actions[1].argument(named: "text", positionalIndex: 0)?.stringValue, "single line")
     }
 

@@ -37,6 +37,9 @@ export const TOOLS = {
 };
 
 const ACCESS = { title: 'Downloads', detail: 'Oko wants to move 14 files into three folders.', reason: 'You asked it to tidy this folder.', resource: 'Folder · ~/Downloads · read and write', command: 'mv ~/Downloads/*.dmg ~/Downloads/Installers/', pending: 2 };
+// One open or clipboard read, named the way the person would say it. Nothing here is a command.
+const CLIPBOARD = { ask: 'Read your clipboard?', detail: 'Oko will see the text or files you last copied.', durations: 'once' };
+const SITE = { ask: 'Open youtube.com?', detail: 'In your browser.', address: 'https://www.youtube.com/watch?v=2u0mJ4Jy3WM', durations: 'once' };
 const QUESTION = { title: 'Where should the installers go?', options: [['A new Installers folder', 'Inside Downloads'], ['Applications', 'With the apps they install'], ['The Trash', 'They can be downloaded again']], text: 'Somewhere else' };
 const done = [['file', 'Read Downloads', '214 items'], ['terminal', 'Listed by kind', 'ls -la ~/Downloads']];
 const worked = ['activity', { state: 'worked', time: '12s', rows: [...done, ['pointer', 'Moved 14 items', 'Finder']] }];
@@ -135,6 +138,18 @@ export const SCENES = {
     note: 'Work is paused on your decision. The amber stays until you answer; it never times out into a yes. "This chat" is the prominent choice because it is the narrowest.',
     island: { primary: 'stop', mode: 'cue', cue: { tone: 'warn', title: 'Access', icon: 'lock', detail: 'Oko needs access to Downloads.' }, blocks: [...turn, ['access', ACCESS, true]] },
     panel: { blocks: [...turn, ['activity', { state: 'waiting', time: '6s', rows: done }], ['access', ACCESS]], composer: { primary: 'stop' } },
+  },
+  clipboard: {
+    group: 'needs', label: 'Read the clipboard', eyes: 'access',
+    note: 'Reading the clipboard always asks, because it often holds a password or a code copied from somewhere else. "Allow once" is the loud choice; "Always" stops the asking. Saving to the clipboard never asks.',
+    island: { primary: 'stop', mode: 'cue', cue: { tone: 'warn', title: 'Clipboard', icon: 'lock', detail: CLIPBOARD.ask }, blocks: [...past, ['say', 'Turn what I copied into a reminder.'], ['access', CLIPBOARD, true]] },
+    panel: { blocks: [...past, ['say', 'Turn what I copied into a reminder.'], ['access', CLIPBOARD]], composer: { primary: 'stop' } },
+  },
+  'open-site': {
+    group: 'needs', label: 'Open a website', eyes: 'access',
+    note: 'A website asks only when your words didn’t name it, here because it came from a search. Its address is the one thing that leaves the Mac, so it is one click away. Apps, folders, files and Settings never ask.',
+    island: { primary: 'stop', mode: 'cue', cue: { tone: 'warn', title: 'Open', icon: 'lock', detail: SITE.ask }, blocks: [...past, ['say', 'Play the Demo Day video from YC.'], ['access', SITE, true]] },
+    panel: { blocks: [...past, ['say', 'Play the Demo Day video from YC.'], ['activity', { state: 'waiting', time: '4s', rows: [['search', 'Searched the web', 'YC Demo Day video']] }], ['access', SITE]], composer: { primary: 'stop' } },
   },
   question: {
     group: 'needs', label: 'Question', eyes: 'question',

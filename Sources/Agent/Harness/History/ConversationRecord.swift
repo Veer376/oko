@@ -346,7 +346,7 @@ struct PersistedHostActionOutcome: Codable, Equatable, Sendable {
     }
 
     var outcome: HostActionOutcome? {
-        guard let resolvedKind = OkoActionKind(rawValue: kind),
+        guard let resolvedKind = HostActionKind(rawValue: kind),
               let resolvedState = HostActionOutcome.State(rawValue: state) else { return nil }
         return HostActionOutcome(
             kind: resolvedKind,

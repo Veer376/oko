@@ -1,0 +1,58 @@
+[
+  {
+    "type": "function",
+    "name": "clipboard",
+    "strict": false,
+    "description": "Reads or replaces the user's clipboard. get returns the copied text, or the paths of copied files. save puts text, or up to 5 files or folders, on the clipboard for the user to paste.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "get",
+            "save"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "description": "For save: the exact text to copy."
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "For save: paths of files or folders, absolute or starting with ~."
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "name": "open",
+    "strict": false,
+    "description": "Opens a file, folder, app, web page or System Settings pane in front of the user. Programs, installers and profiles are refused.",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "A path (absolute or starting with ~), an installed app's name, an http or https address, or an x-apple.systempreferences: link."
+        },
+        "with": {
+          "type": "string",
+          "description": "The app to open a file, folder or web page in, when the user chose one: its name or full path."
+        }
+      }
+    }
+  }
+]

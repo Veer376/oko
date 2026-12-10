@@ -88,7 +88,7 @@ final class ConversationStoreTests: XCTestCase {
             id: "turn-1:msg_1", turnID: "turn-1", itemID: "msg_1", kind: .assistant,
             title: AppBrand.displayName, text: "Done!", status: "completed", workspace: "/tmp/scratch",
             blocks: [OkoBlock(body: "copy_to_clipboard(text: \"copied\")", closed: true)],
-            actions: [HostActionOutcome(kind: .copyToClipboard, state: .done, message: "Copied")]
+            actions: [HostActionOutcome(kind: .copy, state: .done, message: "Copied")]
         )
         try await store.appendModelItems(turnID: "turn-1", rawItems: [assistantMsg], timelineItems: [assistantRow], conversationID: id)
         try await store.appendTurnEnded(

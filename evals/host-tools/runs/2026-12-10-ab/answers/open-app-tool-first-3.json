@@ -1,0 +1,58 @@
+{
+  "actionMS" : 3305,
+  "arm" : "tool-first",
+  "calls" : [
+    {
+      "arguments" : "{\"target\":\"Safari\"}",
+      "ms" : 3305,
+      "name" : "open"
+    }
+  ],
+  "effort" : "medium",
+  "error" : null,
+  "firstSpokenMS" : null,
+  "firstTextMS" : 2826,
+  "kind" : "open",
+  "model" : "gpt-6.2-sol",
+  "phasesBeforeCall" : [
+    "commentary"
+  ],
+  "repeat" : 3,
+  "requests" : [
+    {
+      "createdMS" : 766,
+      "finishedMS" : 3420,
+      "firstTextMS" : 2826,
+      "functionCalls" : 1,
+      "messages" : [
+        {
+          "phase" : "commentary",
+          "text" : "Opening Safari."
+        }
+      ],
+      "startMS" : 54
+    },
+    {
+      "createdMS" : 4058,
+      "finishedMS" : 6757,
+      "functionCalls" : 0,
+      "messages" : [
+        {
+          "phase" : "final_answer",
+          "text" : ""
+        }
+      ],
+      "startMS" : 3427
+    }
+  ],
+  "run" : "2026-12-10-ab",
+  "spokenText" : "",
+  "statements" : [
+
+  ],
+  "task" : "open-app",
+  "taskId" : "open-app",
+  "textBeforeCall" : "Opening Safari.",
+  "totalMS" : 6757,
+  "words" : "Open Safari."
+}

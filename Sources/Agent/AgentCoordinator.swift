@@ -715,6 +715,9 @@ final class AgentCoordinator {
             }
             drainSteering()
         case .item(let turn, let value, let completed):
+            if completed, value["type"].string == "hostTool", let outcome = HostActionOutcome(json: value["outcome"]) {
+                executionObserver?(.hostOutcome(submission.identity, outcome))
+            }
             if completed, let itemType = value["type"].string, itemType == "webSearch" || itemType == "commandExecution" {
                 let text = Self.extractHTTPSURLsText(from: value)
                 if !text.isEmpty {

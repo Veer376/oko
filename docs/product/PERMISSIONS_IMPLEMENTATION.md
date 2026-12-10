@@ -64,6 +64,10 @@ Revocation invalidates an execution lease checked at spawn admission and while t
 
 Local diagnostics distinguish consent requested/resolved, command not started, child spawn and terminal result. They contain local IDs, cause enums, PID, timing and exit/signal status, without paths or command text. Shell error text is only a hint of an access restriction, not proof of user refusal or sandbox cause. [Step 5 verification](../../evaluations/harness-step-5-2026-11-17/REPORT.md) separates fixture results from signed-app acceptance.
 
+### Single acts: clipboard reads and websites (10 December 2026)
+
+The `clipboard` and `open` tools ask through the same store for two resource kinds that are single acts, not standing access: `clipboard` (reading what the user copied) and `website` (a host, without `www.`). Their card offers **Not now**, **Always** and **Allow once** and names the act ("Read your clipboard?", "Open youtube.com?"). Allow once grants nothing; Always persists a grant listed in Settings → Access. These grants never reach commands: they are left out of the command runner's snapshot, and removing one does not end a running command. Which uses ask, and why, is in [host actions](../host-actions/README.md#asking-first).
+
 ### Native Codex baseline
 
 `scripts/test-integration.sh automated` passes: 558 XCTest checks and 14 Python tests. This includes 20 resource-store tests, four coordinator tests and 74 Codex client tests. `git diff --check` passes. Test-generated PNGs were preserved separately and the pre-test tracked visual fixtures restored.

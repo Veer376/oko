@@ -14,7 +14,11 @@ final class OkoAgentRuntime: AgentRunning {
     private var computerUseRun: ComputerUseRun?
     private var controlPolicy = ComputerControlPolicy()
     private let commands: HarnessCommandTool
+    private let hostTools: HarnessHostTools
     private let skills: SkillCatalog
+    private let memory: MemoryStore?
+    /// The memory list sent in this chat, read once when the chat starts or is reopened.
+    private var memoryList: (conversation: UUID, prompt: String)?
     private let permissionStore: ResourcePermissionStore?
     private let reviewer: (any CommandReviewing)?
     private let diagnostics: DiagnosticStore?
@@ -44,9 +48,11 @@ final class OkoAgentRuntime: AgentRunning {
          historyStore: ConversationStore? = nil,
          configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
          modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil,
-         openCanvases: (@MainActor () -> [OpenCanvasSummary])? = nil) {
+         openCanvases: (@MainActor () -> [OpenCanvasSummary])? = nil,
+         hostTools: HarnessHostTools = .init(),
+         memory: MemoryStore? = nil) {
         self.client = client; self.model = model; self.effort = effort
-        self.commands = commands; self.skills = skills
+        self.commands = commands; self.hostTools = hostTools; self.skills = skills; self.memory = memory
         self.permissionStore = permissionStore; self.diagnostics = diagnostics; self.reviewer = reviewer
         self.historyStore = historyStore
         self.configuration = configuration; self.modelCatalog = modelCatalog
@@ -59,7 +65,8 @@ final class OkoAgentRuntime: AgentRunning {
                             historyStore: ConversationStore? = .standard,
                             configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
                             modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil,
-                            openCanvases: (@MainActor () -> [OpenCanvasSummary])? = nil) -> OkoAgentRuntime {
+                            openCanvases: (@MainActor () -> [OpenCanvasSummary])? = nil,
+                            memory: MemoryStore? = .standard) -> OkoAgentRuntime {
         let authorizer = authorizer ?? UnconfiguredModelAuthorization()
         // The review is a request of its own over plain HTTP, so it never shares the conversation's socket.
         return .init(client: ModelClient(authorizer: authorizer,
@@ -67,7 +74,17 @@ final class OkoAgentRuntime: AgentRunning {
               model: settings.openAIModel, effort: settings.effort.rawValue,
               commands: .init(settings: settings), skills: .standard, permissionStore: permissionStore,
               diagnostics: diagnostics, historyStore: historyStore, configuration: configuration, modelCatalog: modelCatalog,
-              openCanvases: openCanvases)
+              openCanvases: openCanvases, memory: memory)
+    }
+
+    /// The memory list for this chat. It is read when the chat starts or is reopened and then kept as is,
+    /// so a save during the chat never changes the cached developer message; the save itself is in the chat.
+    private func memoryPrompt(for conversation: UUID) async -> String {
+        guard let memory else { return "" }
+        if let kept = memoryList, kept.conversation == conversation { return kept.prompt }
+        let prompt = await memory.snapshot().prompt
+        if conversationID == conversation { memoryList = (conversation, prompt) }
+        return prompt
     }
 
     func setComputerUseBridge(_ bridge: ComputerUseBridge?) {
@@ -256,20 +273,26 @@ final class OkoAgentRuntime: AgentRunning {
                 try Task.checkCancellation()
                 let hostActions = AgentPrompts.hostActions.filter { $0 != "insert_here" || input.hasFocusedField }
                 // One turn -> one instruction snapshot, reused through its tool loop:
-                //   developer = shared behavior + skill catalog
-                //   instructions = workspace + available host actions
+                //   developer = shared behavior + skill catalog + memory list (kept for the whole chat, last,
+                //               so the part before it stays the same across chats)
+                //   instructions = workspace + available host actions + local date and time
                 // Selected skill bodies belong to input.user, not the reusable developer prefix.
                 let instructionText = try AgentPrompts.runtimeContext(workspace: commands.workspace, hostActions: hostActions,
-                    openCanvases: openCanvases?() ?? [])
+                    openCanvases: openCanvases?() ?? [], now: Date())
+                let memoryText = await self.memoryPrompt(for: activeConversationID)
                 let developer = JSONValue.object(["type": .string("message"), "role": .string("developer"),
                     "content": .array([.object(["type": .string("input_text"),
-                                               "text": .string(try AgentPrompts.shared + "\n\n" + catalog.prompt)])])])
+                                               "text": .string(try AgentPrompts.shared + "\n\n" + catalog.prompt
+                                                   + (memoryText.isEmpty ? "" : "\n\n" + memoryText))])])])
                 let turnStartedAt = Date()
                 var pending = transcript
                 pending.append(input)
                 var userSaved = false
                 var persistedUser = false
                 var count = 0
+                // The person's own words name what `open` may open without a card; steered words add to them.
+                var hostTurn = HarnessHostTools.Turn(words: prompt,
+                    consent: HarnessHostConsent(store: permissionStore, context: owner), diagnosticContext: diagnosticContext)
                 let user = JSONValue.object(["type": .string("userMessage"), "id": .string("user"),
                     "content": .array([.object(["type": .string("text"), "text": .string(prompt)])])])
                 var userTimelineRow = AgentTimelineProjection.item(user, turnID: turn)
@@ -294,6 +317,7 @@ final class OkoAgentRuntime: AgentRunning {
                         pending.append(entry.input)
                         meter.prepared(entry.input, skills: entry.skills.count)
                         entry.markDispatched()
+                        hostTurn.words += "\n" + entry.prompt; hostTurn.opens = 0
                     }
                     state = .streaming
                     meter.evidence.lastStage = .request
@@ -504,6 +528,31 @@ final class OkoAgentRuntime: AgentRunning {
                                 if let row = AgentTimelineProjection.item(item, turnID: turn) { timeline.append(row) }
                                 content?(.item(turnID: turn, value: item, completed: true))
                             }
+                            continue
+                        }
+                        if HarnessTools.hostToolNames.contains(call.name) {
+                            let refusal: String?
+                            if Task.isCancelled { refusal = "Interrupted by user." }
+                            else if cleanupFailure != nil { refusal = "Skipped: an earlier step could not be cleaned up." }
+                            else if replan { refusal = "Skipped so you can replan after the user said no." }
+                            else if count >= HarnessCommandTool.maximumCalls { limitReached = true; refusal = "Skipped: this turn's tool limit was reached." }
+                            else { count += 1; refusal = nil }
+                            let done = await hostTools.run(call, turn: &hostTurn, refusal: refusal,
+                                onWait: { state = .waitingOnUser }) { item in
+                                    state = .runningTool
+                                    content?(.item(turnID: turn, value: item, completed: false))
+                                    content?(.activity("hostTool")); activity?(item["title"].string ?? "Working")
+                                }
+                            if done.declined { replan = true }
+                            pending.append(done.response)
+                            let hostRow = AgentTimelineProjection.item(done.item, turnID: turn)
+                            if let hostRow { timeline.append(hostRow) }
+                            if let historyStore {
+                                try? await historyStore.appendToolOutput(turnID: turn, callID: call.id,
+                                    toolName: call.name, rawOutput: done.response,
+                                    timelineItem: hostRow, conversationID: activeConversationID)
+                            }
+                            content?(.item(turnID: turn, value: done.item, completed: true))
                             continue
                         }
                         var prepared = try? commands.prepare(call)

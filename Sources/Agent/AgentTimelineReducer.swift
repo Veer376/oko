@@ -127,6 +127,11 @@ enum AgentTimelineProjection {
             row.title = title
             row.tool = .init(family: "webSearch", presentation: .init(kind: .webSearch, title: title,
                 subtitle: subject.map(AgentToolPresentation.label)), arguments: action != .null ? action : value["query"])
+        case "hostTool":
+            // `open` and `clipboard`: the row says what happened in the person's words, such as "Opened Safari".
+            row.kind = .tool; row.title = value["title"].string ?? "Tool"
+            row.tool = .init(family: "hostTool", presentation: .init(kind: .other, title: AgentToolPresentation.label(row.title)),
+                             arguments: value["arguments"])
         case "imageView":
             row.kind = .tool; row.title = "Viewed image"
             row.tool = .init(family: "imageView", arguments: .object(["path": value["path"]]))

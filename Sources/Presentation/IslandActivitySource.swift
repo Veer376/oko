@@ -217,7 +217,7 @@ final class IslandActivitySource: IslandAgentEventSource {
     }
 }
 
-private extension OkoActionKind {
+private extension HostActionKind {
     /// The notch's words for this kind's outcomes. A failure's reason is shown only where it
     /// helps: a failed insert keeps its draft in the chat with Copy instead. `symbol` stands in
     /// for a success that reached no app.
@@ -225,13 +225,13 @@ private extension OkoActionKind {
         switch self {
         case .insertHere: ("Inserted", "Check insertion", "Couldn’t insert", false, "arrow.down.to.line")
         case .open: ("Opened", "Check what opened", "Couldn’t open", true, "arrow.down.to.line")
-        case .copyToClipboard: ("Copied", "Check the clipboard", "Couldn’t copy", true, "doc.on.clipboard")
+        case .copy: ("Copied", "Check the clipboard", "Couldn’t copy", true, "doc.on.clipboard")
         case .pointCursor: ("Pointed", "Check pointer", "Couldn’t point", true, "cursorarrow")
-        case .quickClick: ("Clicked", "Check click", "Couldn’t click", true, "cursorarrow.click")
-        case .quickTypeText: ("Typed", "Check text", "Couldn’t type", true, "keyboard")
-        case .quickPressKey: ("Pressed key", "Check shortcut", "Couldn’t press key", true, "command")
-        case .say, .ring, .frame, .arrow, .dot, .highlight, .line, .text, .waitFor, .clear,
-             .canvas, .card, .chart, .diagram, .html, .image, .add: ("Shown", "Check overlay", "Couldn’t show", false, "pencil.tip")
+        case .click: ("Clicked", "Check click", "Couldn’t click", true, "cursorarrow.click")
+        case .typeText: ("Typed", "Check text", "Couldn’t type", true, "keyboard")
+        case .pressKey: ("Pressed key", "Check shortcut", "Couldn’t press key", true, "command")
+        case .remember: ("Remembered", "Check memory", "Couldn’t remember", true, "bookmark")
+        case .forget: ("Forgot", "Check memory", "Couldn’t forget", true, "bookmark.slash")
         }
     }
 }

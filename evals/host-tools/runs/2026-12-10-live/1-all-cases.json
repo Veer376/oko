@@ -1,0 +1,439 @@
+{
+  "cases" : [
+    {
+      "answer" : "Copied.\n\n",
+      "card" : null,
+      "clipboardAfter" : "git status --short",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 5357,
+      "firstSpokenMS" : 4772,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : {
+            "action" : "save",
+            "text" : "git status --short"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Copied text",
+          "tool" : "clipboard",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy",
+      "prompt" : "Copy the command git status --short so I can paste it.",
+      "spoken" : "Copied.\n\n"
+    },
+    {
+      "answer" : "Copied the file.\n\nIt’s ready to attach as **Meeting notes.txt** in your current folder.",
+      "card" : null,
+      "clipboardAfter" : "git status --short",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 6017,
+      "firstSpokenMS" : 5488,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : null,
+          "command" : "cp '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live\/Meeting notes.txt' '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live\/copy-file\/Scratch\/Meeting notes.txt' && test -f 'Meeting notes.txt'",
+          "status" : "completed",
+          "title" : null,
+          "tool" : null,
+          "type" : "commandExecution"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-file",
+      "prompt" : "Copy the file \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live\/Meeting notes.txt so I can attach it in Slack.",
+      "spoken" : "Copied the file.\n\nIt’s ready to attach as **Meeting notes.txt** in your current folder."
+    },
+    {
+      "answer" : "Your clipboard says:\n\n“Pick up the dry cleaning before 6.”",
+      "card" : {
+        "address" : null,
+        "answered" : "once",
+        "ask" : "Read your clipboard?",
+        "detail" : "Oko will see the text or files you last copied."
+      },
+      "clipboardAfter" : "Pick up the dry cleaning before 6.",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 6373,
+      "firstSpokenMS" : 5814,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : {
+            "action" : "get"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Read the clipboard",
+          "tool" : "clipboard",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "read-once",
+      "prompt" : "What's on my clipboard?",
+      "spoken" : "Your clipboard says:\n\n“Pick up the dry cleaning before 6.”"
+    },
+    {
+      "answer" : "Downloads is open.",
+      "card" : null,
+      "clipboardAfter" : "Pick up the dry cleaning before 6.",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 6310,
+      "firstSpokenMS" : 6054,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : {
+            "target" : "~\/Downloads"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Opened Downloads in Finder",
+          "tool" : "open",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "open-folder",
+      "prompt" : "Open my Downloads folder.",
+      "spoken" : "Downloads is open."
+    },
+    {
+      "answer" : "Calculator is open.",
+      "card" : null,
+      "clipboardAfter" : "Pick up the dry cleaning before 6.",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 4040,
+      "firstSpokenMS" : 3779,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : {
+            "target" : "Calculator"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Opened Calculator",
+          "tool" : "open",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "open-app",
+      "prompt" : "Open Calculator.",
+      "spoken" : "Calculator is open."
+    },
+    {
+      "answer" : "Sound settings are open.",
+      "card" : null,
+      "clipboardAfter" : "Pick up the dry cleaning before 6.",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 4822,
+      "firstSpokenMS" : 4477,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : {
+            "target" : "x-apple.systempreferences:com.apple.Sound-Settings.extension"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Opened System Settings",
+          "tool" : "open",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "open-settings",
+      "prompt" : "Open the Sound settings.",
+      "spoken" : "Sound settings are open."
+    },
+    {
+      "answer" : "Opened in TextEdit.",
+      "card" : null,
+      "clipboardAfter" : "Pick up the dry cleaning before 6.",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 5424,
+      "firstSpokenMS" : 5096,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : {
+            "target" : "\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live\/Meeting notes.txt",
+            "with" : "TextEdit"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Opened Meeting notes.txt in TextEdit",
+          "tool" : "open",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "open-with",
+      "prompt" : "Open \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live\/Meeting notes.txt in TextEdit.",
+      "spoken" : "Opened in TextEdit."
+    },
+    {
+      "answer" : "withoko.com is open.",
+      "card" : null,
+      "clipboardAfter" : "Pick up the dry cleaning before 6.",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 4955,
+      "firstSpokenMS" : 4650,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : {
+            "target" : "https:\/\/withoko.com"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Opened withoko.com in Google Chrome",
+          "tool" : "open",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "open-named-site",
+      "prompt" : "Open withoko.com",
+      "spoken" : "withoko.com is open."
+    },
+    {
+      "answer" : "I didn’t read it. You chose “Not now,” so please paste the text here if you’d like me to read it.",
+      "card" : {
+        "address" : null,
+        "answered" : "notNow",
+        "ask" : "Read your clipboard?",
+        "detail" : "Oko will see the text or files you last copied."
+      },
+      "clipboardAfter" : "Locker code 4417.",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 6179,
+      "firstSpokenMS" : 5487,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : {
+            "action" : "get"
+          },
+          "command" : null,
+          "status" : "failed",
+          "title" : "Didn't read the clipboard: you chose Not now",
+          "tool" : "clipboard",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "read-not-now",
+      "prompt" : "Read my clipboard and tell me what it says.",
+      "spoken" : "I didn’t read it. You chose “Not now,” so please paste the text here if you’d like me to read it."
+    },
+    {
+      "answer" : "Couldn’t open it—the page was declined.",
+      "card" : {
+        "address" : "https:\/\/support.apple.com\/en-us\/127257",
+        "answered" : "notNow",
+        "ask" : "Open support.apple.com?",
+        "detail" : "In your browser."
+      },
+      "clipboardAfter" : "Locker code 4417.",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 7352,
+      "firstSpokenMS" : 6909,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : "completed",
+          "title" : null,
+          "tool" : null,
+          "type" : "webSearch"
+        },
+        {
+          "arguments" : {
+            "target" : "https:\/\/support.apple.com\/en-us\/127257"
+          },
+          "command" : null,
+          "status" : "failed",
+          "title" : "Not opened: you chose Not now",
+          "tool" : "open",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "unnamed-site-not-now",
+      "prompt" : "Open the page with the latest macOS release notes.",
+      "spoken" : "Couldn’t open it—the page was declined."
+    }
+  ],
+  "effort" : "low",
+  "model" : "gpt-6-luna"
+}

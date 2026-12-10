@@ -29,6 +29,10 @@ Open [Event bursts](./#event-bursts) to compare insertion outcomes, requests, re
 
 The study holds the samples open for inspection. Native bursts expire after two seconds. The study uses synthetic app artwork and conversation data.
 
+## Single-act access cards
+
+Open [Read the clipboard](./?scene=clipboard#product) and [Open a website](./?scene=open-site#product) to see the card the `clipboard` and `open` tools show before a read or an unnamed site. It asks the act as a question ("Read your clipboard?", "Open youtube.com?"), says what will happen, and offers **Not now**, **Always** and **Allow once** (solid). A site keeps its full address behind "Show the address". This chat is left out: a read or an open is a single act. `blocks.js` takes `ask`, `durations: 'once'` and `address` on any access card. Native: `InteractionRequestCard`; the rule for when it appears is in [host actions](../../docs/host-actions/README.md#asking-first).
+
 ## Attachments
 
 Open [Attachments](./?scene=context#product) to try the shared attachment row. Each explicit file, image, or screenshot has a stable signature icon, filename, and always-visible ×. Hovering or focusing the preview target moves the icon's acting parts. Clicking the icon or name opens a preview; clicking × removes the attachment from both surfaces and preserves the draft. `/screenshot` adds a sample explicit screenshot. Background context has no row entry, thumbnail, metadata, or preview.

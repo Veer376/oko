@@ -22,6 +22,8 @@ enum AgentExecutionEvent {
     case block(AgentSubmissionIdentity, OkoBlockEvent)
     /// Trusted tool output text (`web_search`, `exec_command`) used to register allowed remote canvas media URLs.
     case mediaProvenance(AgentSubmissionIdentity, String)
+    /// What `open` or `clipboard` did, for the notch to announce as it announces an `oko` action's outcome.
+    case hostOutcome(AgentSubmissionIdentity, HostActionOutcome)
     case completed(AgentSubmissionIdentity, String)
     case failed(AgentSubmissionIdentity)
 }

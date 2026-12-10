@@ -135,14 +135,14 @@ final class QuickActionCoordinator {
 
         switch verifier.verify(x: x, y: y, requestedSnapshotID: requestedID, snapshot: snapshot, live: live) {
         case .failure(let reason):
-            record(.failed, kind: .quickClick, message: Self.failureMessage(reason), event: "quickActionRejected", context: context)
+            record(.failed, kind: .click, message: Self.failureMessage(reason), event: "quickActionRejected", context: context)
             return
         case .success(let mapped):
             guard let signature = snapshot?.signature else { return }
             let cleanLabel = Self.cleanLabel(label)
             guard injector.isAccessibilityTrusted() else {
                 presenter.show(point: mapped, label: cleanLabel ?? "Click here", signature: signature)
-                record(.unconfirmed, kind: .quickClick,
+                record(.unconfirmed, kind: .click,
                        message: "Allow Accessibility to click automatically — pointed instead.",
                        event: "quickActionAccessibilityFallback", context: context)
                 return
@@ -159,7 +159,7 @@ final class QuickActionCoordinator {
                 )
                 guard !Task.isCancelled, self.activeSubmission == targetSubmission else { return }
                 guard completedFlight else {
-                    self.record(.unconfirmed, kind: .quickClick,
+                    self.record(.unconfirmed, kind: .click,
                                 message: "Cancelled — mouse or keyboard moved.",
                                 event: "quickActionAbortedByUser", context: context)
                     return
@@ -170,7 +170,7 @@ final class QuickActionCoordinator {
                     x: x, y: y, requestedSnapshotID: requestedID, snapshot: snapshot, live: freshLive
                 ) else {
                     self.presenter.dismiss(reason: .appSwitch)
-                    self.record(.failed, kind: .quickClick,
+                    self.record(.failed, kind: .click,
                                 message: "The screen changed before clicking.",
                                 event: "quickActionRejected", context: context)
                     return
@@ -178,7 +178,7 @@ final class QuickActionCoordinator {
 
                 await self.injector.click(at: freshMapped.quartzPoint, button: button)
                 let summary = cleanLabel.map { "Clicked \($0)" } ?? (button == .right ? "Right-clicked" : (button == .double ? "Double-clicked" : "Clicked"))
-                self.record(.done, kind: .quickClick, message: summary, event: "quickActionExecuted", context: context)
+                self.record(.done, kind: .click, message: summary, event: "quickActionExecuted", context: context)
             }
         }
     }
@@ -194,7 +194,7 @@ final class QuickActionCoordinator {
         guard claimTurnSlot(context: context) else { return }
 
         guard !text.isEmpty, text.count <= 500 else {
-            record(.failed, kind: .quickTypeText, message: "Text to type was empty or too long.", event: "quickActionRejected", context: context)
+            record(.failed, kind: .typeText, message: "Text to type was empty or too long.", event: "quickActionRejected", context: context)
             return
         }
 
@@ -206,13 +206,13 @@ final class QuickActionCoordinator {
         if let x, let y {
             switch verifier.verify(x: x, y: y, requestedSnapshotID: requestedID, snapshot: snapshot, live: live) {
             case .failure(let reason):
-                record(.failed, kind: .quickTypeText, message: Self.failureMessage(reason), event: "quickActionRejected", context: context)
+                record(.failed, kind: .typeText, message: Self.failureMessage(reason), event: "quickActionRejected", context: context)
                 return
             case .success(let mapped):
                 guard let signature = snapshot?.signature else { return }
                 guard injector.isAccessibilityTrusted() else {
                     presenter.show(point: mapped, label: cleanLabel ?? "Type here", signature: signature)
-                    record(.unconfirmed, kind: .quickTypeText,
+                    record(.unconfirmed, kind: .typeText,
                            message: "Allow Accessibility to type automatically — pointed instead.",
                            event: "quickActionAccessibilityFallback", context: context)
                     return
@@ -229,7 +229,7 @@ final class QuickActionCoordinator {
                     )
                     guard !Task.isCancelled, self.activeSubmission == targetSubmission else { return }
                     guard completedFlight else {
-                        self.record(.unconfirmed, kind: .quickTypeText,
+                        self.record(.unconfirmed, kind: .typeText,
                                     message: "Cancelled — mouse or keyboard moved.",
                                     event: "quickActionAbortedByUser", context: context)
                         return
@@ -239,7 +239,7 @@ final class QuickActionCoordinator {
                         x: x, y: y, requestedSnapshotID: requestedID, snapshot: snapshot, live: freshLive
                     ) else {
                         self.presenter.dismiss(reason: .appSwitch)
-                        self.record(.failed, kind: .quickTypeText,
+                        self.record(.failed, kind: .typeText,
                                     message: "The screen changed before typing.",
                                     event: "quickActionRejected", context: context)
                         return
@@ -255,7 +255,7 @@ final class QuickActionCoordinator {
                         guard !Task.isCancelled, self.activeSubmission == targetSubmission else { return }
                     }
                     if let state = focused, !state.isEditable {
-                        self.record(.unconfirmed, kind: .quickTypeText,
+                        self.record(.unconfirmed, kind: .typeText,
                                     message: "Clicked target, but no text field took focus — nothing was typed.",
                                     event: "quickActionFocusNotAcquired", context: context)
                         return
@@ -271,13 +271,13 @@ final class QuickActionCoordinator {
 
         // Bare focus-only typing path (no coordinates).
         guard injector.isAccessibilityTrusted() else {
-            record(.failed, kind: .quickTypeText,
+            record(.failed, kind: .typeText,
                    message: "Allow Accessibility in System Settings to type automatically.",
                    event: "quickActionAccessibilityFallback", context: context)
             return
         }
         if let snapshot, !Self.isFrontmostStillMatching(snapshot: snapshot, live: live) {
-            record(.failed, kind: .quickTypeText,
+            record(.failed, kind: .typeText,
                    message: "The active app changed before typing.",
                    event: "quickActionRejected", context: context)
             return
@@ -296,7 +296,7 @@ final class QuickActionCoordinator {
             }
             let beforeFocus = self.fieldVerifier.focusedField(pid: targetPID)
             if let beforeFocus, !beforeFocus.isEditable {
-                self.record(.unconfirmed, kind: .quickTypeText,
+                self.record(.unconfirmed, kind: .typeText,
                             message: "No editable text field is focused — click the field or pass x, y.",
                             event: "quickActionFocusNotAcquired", context: context)
                 return
@@ -334,7 +334,7 @@ final class QuickActionCoordinator {
 
         let afterType = fieldVerifier.focusedField(pid: pid)
         if let before = beforeValue, let after = afterType?.value, after == before {
-            record(.unconfirmed, kind: .quickTypeText,
+            record(.unconfirmed, kind: .typeText,
                    message: "Typed text didn't appear in the focused field — check focus.",
                    event: "quickActionTypeUnconfirmed", context: context)
             return
@@ -347,7 +347,7 @@ final class QuickActionCoordinator {
             let afterSubmit = fieldVerifier.focusedField(pid: pid)
             if let typedVal = afterType?.value, let subVal = afterSubmit?.value,
                !typedVal.isEmpty, subVal == typedVal {
-                record(.unconfirmed, kind: .quickTypeText,
+                record(.unconfirmed, kind: .typeText,
                        message: "Typed text, but pressing Return didn't clear the input — check if it submitted.",
                        event: "quickActionSubmitUnconfirmed", context: context)
                 return
@@ -355,7 +355,7 @@ final class QuickActionCoordinator {
         }
 
         let summary = cleanLabel ?? (submit ? "Typed and submitted" : "Typed text")
-        record(.done, kind: .quickTypeText, message: summary, event: "quickActionExecuted", context: context)
+        record(.done, kind: .typeText, message: summary, event: "quickActionExecuted", context: context)
     }
 
     /// Executes `press_key(keys:, label?:)`.
@@ -363,11 +363,11 @@ final class QuickActionCoordinator {
         guard claimTurnSlot(context: context) else { return }
 
         guard let combo = KeyComboParser.parse(rawKeys) else {
-            record(.failed, kind: .quickPressKey, message: "Unrecognized key shortcut \"\(rawKeys)\".", event: "quickActionRejected", context: context)
+            record(.failed, kind: .pressKey, message: "Unrecognized key shortcut \"\(rawKeys)\".", event: "quickActionRejected", context: context)
             return
         }
         guard injector.isAccessibilityTrusted() else {
-            record(.failed, kind: .quickPressKey,
+            record(.failed, kind: .pressKey,
                    message: "Allow Accessibility in System Settings to press keys.",
                    event: "quickActionAccessibilityFallback", context: context)
             return
@@ -376,7 +376,7 @@ final class QuickActionCoordinator {
         if let snapshot = snapshots.current {
             let live = probe.probe(windowID: snapshot.signature.frontmostWindowID)
             if !Self.isFrontmostStillMatching(snapshot: snapshot, live: live) {
-                record(.failed, kind: .quickPressKey,
+                record(.failed, kind: .pressKey,
                        message: "The active app changed before pressing \(combo.displayLabel).",
                        event: "quickActionRejected", context: context)
                 return
@@ -389,7 +389,7 @@ final class QuickActionCoordinator {
             guard let self else { return }
             self.presenter.showKeyPress(combo: combo, label: summary, signature: self.snapshots.current?.signature)
             self.injector.pressKey(combo)
-            self.record(.done, kind: .quickPressKey, message: summary, event: "quickActionExecuted", context: context)
+            self.record(.done, kind: .pressKey, message: summary, event: "quickActionExecuted", context: context)
         }
         if pendingTasks.isEmpty {
             executeKey()
@@ -423,7 +423,7 @@ final class QuickActionCoordinator {
     }
 
     private func record(_ state: HostActionOutcome.State,
-                        kind: OkoActionKind,
+                        kind: HostActionKind,
                         message: String,
                         event: String,
                         context: OkoActionContext) {

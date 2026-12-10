@@ -20,22 +20,38 @@ export function toolRow(key, live = true) {
 
 const ACTIONS = { copy: ['copy', 'Copy'], speak: ['speak', 'Speak'], speaking: ['speak', 'Stop speaking', true] };
 
-/// Access: one decision, three durations. The narrowest grant is the loud one.
-function access(ctx, data, inNotch) {
-  const card = h('div', `ask${inNotch ? ' ask--bare' : ''}`);
-  const head = h('div', 'ask__head', `<i class="sig sig--warn"></i><span>${inNotch ? `Allow access to ${data.title}?` : 'Access requested'}</span>${data.pending > 1 ? `<em>${data.pending} pending</em>` : ''}`);
-  const title = inNotch ? null : h('p', 'ask__title', `Allow access to ${data.title}?`);
-  const detail = h('p', 'ask__detail', `${data.detail} <span>${data.reason}</span>`);
-  const more = text('ask__more', 'Access details'); more.insertAdjacentHTML('afterbegin', icon('chevron')); more.setAttribute('aria-expanded', 'false');
-  const facts = h('div', 'ask__facts', `<p>${icon('folder')}<span>${data.resource}</span></p><code>${data.command}</code>`); facts.hidden = true;
-  more.addEventListener('click', () => { facts.hidden = !facts.hidden; more.setAttribute('aria-expanded', String(!facts.hidden)); ctx.relayout?.(); });
-  const hint = h('p', 'ask__hint', '&nbsp;');
-  const actions = h('div', 'ask__actions');
-  const choices = [
+/// The durations a request offers. Folder and network access lasts for a chat; a single
+/// open or clipboard read is allowed once. Either way the narrowest grant is the loud one.
+const DURATIONS = {
+  chat: [
     ['btn btn--quiet', 'Not now', 'Skips this step. It will tell you what it could not do.', 'Not allowed', 'working'],
     ['btn btn--ghost', 'Always', 'Saved for future chats. Remove it any time in Settings, under Access.', 'Always allowed', 'tool'],
     ['btn btn--solid', 'This chat', 'Lasts until Oko quits.', 'Allowed for this chat', 'tool'],
-  ].map(([cls, label, explain, receipt, next], index) => {
+  ],
+  once: [
+    ['btn btn--quiet', 'Not now', 'Oko won’t do it, and will say what it couldn’t do.', 'Not allowed', 'working'],
+    ['btn btn--ghost', 'Always', 'It won’t ask again. Remove it any time in Settings, under Access.', 'Always allowed', 'tool'],
+    ['btn btn--solid', 'Allow once', 'Just this time. Nothing is saved.', 'Allowed once', 'tool'],
+  ],
+};
+
+/// Access: one decision, a few durations. `ask` names the thing in the user's words
+/// ("Read your clipboard?"); without it the card asks for access to a named resource.
+function access(ctx, data, inNotch) {
+  const card = h('div', `ask${inNotch ? ' ask--bare' : ''}`);
+  const ask = data.ask ?? `Allow access to ${data.title}?`;
+  const head = h('div', 'ask__head', `<i class="sig sig--warn"></i><span>${inNotch ? ask : 'Access requested'}</span>${data.pending > 1 ? `<em>${data.pending} pending</em>` : ''}`);
+  const title = inNotch ? null : h('p', 'ask__title', ask);
+  const detail = h('p', 'ask__detail', `${data.detail}${data.reason ? ` <span>${data.reason}</span>` : ''}`);
+  let more = null, facts = null;
+  if (data.resource || data.address) {
+    more = text('ask__more', data.address ? 'Show the address' : 'Access details'); more.insertAdjacentHTML('afterbegin', icon('chevron')); more.setAttribute('aria-expanded', 'false');
+    facts = h('div', 'ask__facts', data.address ? `<code>${data.address}</code>` : `<p>${icon('folder')}<span>${data.resource}</span></p><code>${data.command}</code>`); facts.hidden = true;
+    more.addEventListener('click', () => { facts.hidden = !facts.hidden; more.setAttribute('aria-expanded', String(!facts.hidden)); ctx.relayout?.(); });
+  }
+  const hint = h('p', 'ask__hint', '&nbsp;');
+  const actions = h('div', 'ask__actions');
+  const choices = DURATIONS[data.durations ?? 'chat'].map(([cls, label, explain, receipt, next], index) => {
     const b = text(cls, label);
     const show = () => { hint.textContent = explain; }, clear = () => { hint.innerHTML = '&nbsp;'; };
     b.addEventListener('pointerenter', show); b.addEventListener('focus', show);

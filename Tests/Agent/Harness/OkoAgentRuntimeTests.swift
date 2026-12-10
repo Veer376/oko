@@ -66,7 +66,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertTrue(developer["content"].array.first?["text"].string?.hasPrefix(try AgentPrompts.shared) == true)
         XCTAssertFalse(posted[0]["instructions"].string?.contains(try AgentPrompts.shared) == true)
         XCTAssertTrue(posted.allSatisfy { $0["input"].array.filter { $0["role"].string == "developer" }.count == 1 })
-        let actions = "\"host_actions\":[\"open\",\"copy_to_clipboard\",\"click\",\"type_text\",\"press_key\",\"say\",\"ring\",\"frame\",\"arrow\",\"point_cursor\","
+        let actions = "\"host_actions\":[\"click\",\"type_text\",\"press_key\",\"say\",\"ring\",\"frame\",\"arrow\",\"point_cursor\","
         XCTAssertTrue(posted[0]["instructions"].string?.contains(actions) == true,
                       "Insertion is unavailable without a captured field")
         let rows = try await runtime.readHistory(threadID: first.threadID)
@@ -170,7 +170,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let root = workspace.appendingPathComponent("oko-launch-test-" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let settings = AgentRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: root.appendingPathComponent("Scratch"))
-        let runtime = OkoAgentRuntime.makeDefault(settings: settings)
+        let runtime = OkoAgentRuntime.makeDefault(settings: settings, memory: nil)
         do { _ = try await run(runtime, "Test"); XCTFail("Missing authorization should fail locally") }
         catch { XCTAssertEqual((error as? AgentError)?.userMessage, "OpenAI authorization for the harness is not configured.") }
         let fixture = try HarnessTestModel.recording("text")
@@ -580,18 +580,17 @@ final class OkoAgentRuntimeTests: XCTestCase {
         runtime.stop()
         do { _ = try await stopTask.value; XCTFail("Expected stop") } catch { XCTAssertEqual(error as? AgentError, .interrupted) }
 
-        // Mac action interactionID propagation via OkoActionRouter
+        // Mac action interactionID propagation through a host tool
         let idAction = UUID()
         let actionContext = store.context(interaction: idAction)
-        let router = OkoActionRouter(diagnostics: store)
-        let ledger = HostActionLedger()
         let pb = NSPasteboard(name: .init("oko-slice5-pb-" + UUID().uuidString))
-        router.register(CopyToClipboardHandler(pasteboard: pb, ledger: ledger, diagnostics: store))
-        let subIdentity = AgentSubmissionIdentity(id: UUID(), origin: .composer)
-        router.turnStarted(subIdentity, context: actionContext)
-        router.dispatch(.init(turnID: "t", itemID: "i", position: 0, stage: .finished, source: .answer,
-                              block: .init(body: "copy_to_clipboard(text: \"copied\")", closed: true)),
-                        identity: subIdentity)
+        let permissionContext = ResourcePermissionContext(conversationID: UUID(), runID: UUID(), threadID: "t", turnID: "t", connectionID: UUID())
+        var hostTurn = HarnessHostTools.Turn(words: "Copy it", consent: .init(store: nil, context: permissionContext),
+                                             diagnosticContext: actionContext)
+        _ = await HarnessHostTools(pasteboard: pb, diagnostics: store).run(
+            .init(id: "copy", name: "clipboard", arguments: #"{"action":"save","text":"copied"}"#),
+            turn: &hostTurn, refusal: nil, onWait: {}, onStart: { _ in })
+        pb.releaseGlobally()
 
         await store.flush()
         let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601

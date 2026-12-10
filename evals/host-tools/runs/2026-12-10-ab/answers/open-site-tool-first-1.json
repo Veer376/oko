@@ -1,0 +1,58 @@
+{
+  "actionMS" : 3428,
+  "arm" : "tool-first",
+  "calls" : [
+    {
+      "arguments" : "{\"target\":\"https://withoko.com\"}",
+      "ms" : 3428,
+      "name" : "open"
+    }
+  ],
+  "effort" : "medium",
+  "error" : null,
+  "firstSpokenMS" : null,
+  "firstTextMS" : 2821,
+  "kind" : "open",
+  "model" : "gpt-6.2-sol",
+  "phasesBeforeCall" : [
+    "commentary"
+  ],
+  "repeat" : 1,
+  "requests" : [
+    {
+      "createdMS" : 1133,
+      "finishedMS" : 3533,
+      "firstTextMS" : 2821,
+      "functionCalls" : 1,
+      "messages" : [
+        {
+          "phase" : "commentary",
+          "text" : "Opening with Oko."
+        }
+      ],
+      "startMS" : 57
+    },
+    {
+      "createdMS" : 4152,
+      "finishedMS" : 6118,
+      "functionCalls" : 0,
+      "messages" : [
+        {
+          "phase" : "final_answer",
+          "text" : ""
+        }
+      ],
+      "startMS" : 3539
+    }
+  ],
+  "run" : "2026-12-10-ab",
+  "spokenText" : "",
+  "statements" : [
+
+  ],
+  "task" : "open-site",
+  "taskId" : "open-site",
+  "textBeforeCall" : "Opening with Oko.",
+  "totalMS" : 6118,
+  "words" : "Open withoko.com."
+}

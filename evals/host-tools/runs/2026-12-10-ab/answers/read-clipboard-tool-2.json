@@ -1,0 +1,55 @@
+{
+  "actionMS" : 2394,
+  "arm" : "tool",
+  "calls" : [
+    {
+      "arguments" : "{\"action\":\"get\"}",
+      "ms" : 2394,
+      "name" : "clipboard"
+    }
+  ],
+  "effort" : "medium",
+  "error" : null,
+  "firstSpokenMS" : 5205,
+  "firstTextMS" : 5205,
+  "kind" : "get",
+  "model" : "gpt-6.2-sol",
+  "phasesBeforeCall" : [
+
+  ],
+  "repeat" : 2,
+  "requests" : [
+    {
+      "createdMS" : 1030,
+      "finishedMS" : 2559,
+      "functionCalls" : 1,
+      "messages" : [
+
+      ],
+      "startMS" : 73
+    },
+    {
+      "createdMS" : 3634,
+      "finishedMS" : 6258,
+      "firstTextMS" : 5205,
+      "functionCalls" : 0,
+      "messages" : [
+        {
+          "phase" : "final_answer",
+          "text" : "A dentist reminder.\n\nYour clipboard says, “Call the dentist Thursday at 4 pm to move the cleaning.”"
+        }
+      ],
+      "startMS" : 2565
+    }
+  ],
+  "run" : "2026-12-10-ab",
+  "spokenText" : "A dentist reminder.\n\nYour clipboard says, “Call the dentist Thursday at 4 pm to move the cleaning.”",
+  "statements" : [
+
+  ],
+  "task" : "read-clipboard",
+  "taskId" : "read-clipboard",
+  "textBeforeCall" : "",
+  "totalMS" : 6259,
+  "words" : "What's on my clipboard?"
+}

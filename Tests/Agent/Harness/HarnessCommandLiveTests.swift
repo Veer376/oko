@@ -61,7 +61,7 @@ final class HarnessCommandLiveTests: XCTestCase {
                 var settings = AgentRuntimeSettings.standard
                 settings.scratch = fixture.work
                 let runtime = OkoAgentRuntime.makeDefault(settings: settings,
-                    authorizer: authorization, configuration: { _, _ in model })
+                    authorizer: authorization, configuration: { _, _ in model }, memory: nil)
                 let baseline = try Self.manifest(fixture.work)
                 var sample = Sample(task: task, prompt: prompt, before: baseline)
                 results.samples.append(sample); try save()

@@ -344,7 +344,7 @@ final class IslandIntegrationTests: XCTestCase {
             (.init(kind: .open, state: .done, message: "Opened Report.pdf in Editor", application: .init(target)), "Opened",
              .application(bundleID: target.bundleID, processID: target.processID, launchedAt: target.processLaunchedAt), .completion),
             (.init(kind: .open, state: .failed, message: "Couldn't find it"), "Couldn’t open", .symbol("exclamationmark.circle"), .failure),
-            (.init(kind: .copyToClipboard, state: .done, message: "Copied Report.pdf"), "Copied", .symbol("doc.on.clipboard"), .completion),
+            (.init(kind: .copy, state: .done, message: "Copied Report.pdf"), "Copied", .symbol("doc.on.clipboard"), .completion),
         ]
         for (outcome, label, indicator, severity) in cases {
             source.announce(outcome, for: submission)

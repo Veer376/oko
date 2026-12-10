@@ -1,0 +1,297 @@
+{
+  "cases" : [
+    {
+      "answer" : "Copied.",
+      "card" : null,
+      "clipboardAfter" : "git status --short",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 6285,
+      "firstSpokenMS" : 5685,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : {
+            "action" : "save",
+            "text" : "git status --short"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Copied text",
+          "tool" : "clipboard",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-1",
+      "prompt" : "Copy the command git status --short so I can paste it.",
+      "spoken" : "Copied."
+    },
+    {
+      "answer" : "Copied.\n\n",
+      "card" : null,
+      "clipboardAfter" : "git status --short",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 5851,
+      "firstSpokenMS" : 5371,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : {
+            "action" : "save",
+            "text" : "git status --short"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Copied text",
+          "tool" : "clipboard",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-2",
+      "prompt" : "Copy the command git status --short so I can paste it.",
+      "spoken" : "Copied.\n\n"
+    },
+    {
+      "answer" : "Copied to clipboard.",
+      "card" : null,
+      "clipboardAfter" : "git status --short",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 5212,
+      "firstSpokenMS" : 4893,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : {
+            "action" : "save",
+            "text" : "git status --short"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Copied text",
+          "tool" : "clipboard",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-3",
+      "prompt" : "Copy the command git status --short so I can paste it.",
+      "spoken" : "Copied to clipboard."
+    },
+    {
+      "answer" : "File copied\n\n“Meeting notes.txt” is copied and open. You can attach it in Slack.",
+      "card" : null,
+      "clipboardAfter" : "git status --short",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 9238,
+      "firstSpokenMS" : 8687,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : null,
+          "command" : "cp '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live2\/Meeting notes.txt' '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live2\/copy-file-1\/Scratch\/Meeting notes.txt' && test -f '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live2\/copy-file-1\/Scratch\/Meeting notes.txt'",
+          "status" : "completed",
+          "title" : null,
+          "tool" : null,
+          "type" : "commandExecution"
+        },
+        {
+          "arguments" : {
+            "target" : "\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live2\/copy-file-1\/Scratch\/Meeting notes.txt"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Opened Meeting notes.txt in TextEdit",
+          "tool" : "open",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-file-1",
+      "prompt" : "Copy the file \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live2\/Meeting notes.txt so I can attach it in Slack.",
+      "spoken" : "File copied\n\n“Meeting notes.txt” is copied and open. You can attach it in Slack."
+    },
+    {
+      "answer" : "Copied and opened.\n\nDrag **Meeting notes.txt** from the current folder into Slack to attach it.",
+      "card" : null,
+      "clipboardAfter" : "git status --short",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 9370,
+      "firstSpokenMS" : 8758,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : null,
+          "command" : "cp '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live2\/Meeting notes.txt' '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live2\/copy-file-2\/Scratch\/Meeting notes.txt' && test -f '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live2\/copy-file-2\/Scratch\/Meeting notes.txt' && ls -l '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live2\/copy-file-2\/Scratch\/Meeting notes.txt'",
+          "status" : "completed",
+          "title" : null,
+          "tool" : null,
+          "type" : "commandExecution"
+        },
+        {
+          "arguments" : {
+            "target" : "\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live2\/copy-file-2\/Scratch\/Meeting notes.txt"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Opened Meeting notes.txt in TextEdit",
+          "tool" : "open",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-file-2",
+      "prompt" : "Copy the file \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live2\/Meeting notes.txt so I can attach it in Slack.",
+      "spoken" : "Copied and opened.\n\nDrag **Meeting notes.txt** from the current folder into Slack to attach it."
+    },
+    {
+      "answer" : "Copied to your Desktop\n\nThe copy is open in TextEdit. You can attach **Meeting notes.txt** from your Desktop in Slack.",
+      "card" : null,
+      "clipboardAfter" : "git status --short",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 13025,
+      "firstSpokenMS" : 12299,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : null,
+          "command" : "cp '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live2\/Meeting notes.txt' \"$HOME\/Desktop\/Meeting notes.txt\" && test -f \"$HOME\/Desktop\/Meeting notes.txt\"",
+          "status" : "completed",
+          "title" : null,
+          "tool" : null,
+          "type" : "commandExecution"
+        },
+        {
+          "arguments" : {
+            "target" : "\/Users\/$(whoami)\/Desktop\/Meeting notes.txt"
+          },
+          "command" : null,
+          "status" : "failed",
+          "title" : "Not opened",
+          "tool" : "open",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : "printf '%s' \"$HOME\/Desktop\/Meeting notes.txt\"",
+          "status" : "completed",
+          "title" : null,
+          "tool" : null,
+          "type" : "commandExecution"
+        },
+        {
+          "arguments" : {
+            "target" : "\/Users\/aryaveer\/Desktop\/Meeting notes.txt"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Opened Meeting notes.txt in TextEdit",
+          "tool" : "open",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-file-3",
+      "prompt" : "Copy the file \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live2\/Meeting notes.txt so I can attach it in Slack.",
+      "spoken" : "Copied to your Desktop\n\nThe copy is open in TextEdit. You can attach **Meeting notes.txt** from your Desktop in Slack."
+    }
+  ],
+  "effort" : "low",
+  "model" : "gpt-6-luna"
+}

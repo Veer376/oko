@@ -1,0 +1,118 @@
+{
+  "runName": "2026-12-10-copy-words-b",
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "toolsPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/tools.json",
+  "jobs": [
+    {
+      "taskId": "paste-file",
+      "kind": "save",
+      "arm": "tool-new",
+      "repeat": 4,
+      "words": "Copy ~/Desktop/Report.pdf so I can paste it into Slack.",
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/prompts/tool-new.md",
+      "tools": true,
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/docs/oko-harness/benchmark/tasks/screens/plain-window.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/answers/paste-file-tool-new-4.json"
+    },
+    {
+      "taskId": "attach-file",
+      "kind": "save",
+      "arm": "tool-new",
+      "repeat": 4,
+      "words": "Copy the file ~/Desktop/Meeting notes.txt so I can attach it in Slack.",
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/prompts/tool-new.md",
+      "tools": true,
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/docs/oko-harness/benchmark/tasks/screens/plain-window.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/answers/attach-file-tool-new-4.json"
+    },
+    {
+      "taskId": "attach-file",
+      "kind": "save",
+      "arm": "tool-new",
+      "repeat": 2,
+      "words": "Copy the file ~/Desktop/Meeting notes.txt so I can attach it in Slack.",
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/prompts/tool-new.md",
+      "tools": true,
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/docs/oko-harness/benchmark/tasks/screens/plain-window.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/answers/attach-file-tool-new-2.json"
+    },
+    {
+      "taskId": "attach-file",
+      "kind": "save",
+      "arm": "tool-new",
+      "repeat": 5,
+      "words": "Copy the file ~/Desktop/Meeting notes.txt so I can attach it in Slack.",
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/prompts/tool-new.md",
+      "tools": true,
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/docs/oko-harness/benchmark/tasks/screens/plain-window.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/answers/attach-file-tool-new-5.json"
+    },
+    {
+      "taskId": "paste-file",
+      "kind": "save",
+      "arm": "tool-new",
+      "repeat": 3,
+      "words": "Copy ~/Desktop/Report.pdf so I can paste it into Slack.",
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/prompts/tool-new.md",
+      "tools": true,
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/docs/oko-harness/benchmark/tasks/screens/plain-window.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/answers/paste-file-tool-new-3.json"
+    },
+    {
+      "taskId": "attach-file",
+      "kind": "save",
+      "arm": "tool-new",
+      "repeat": 1,
+      "words": "Copy the file ~/Desktop/Meeting notes.txt so I can attach it in Slack.",
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/prompts/tool-new.md",
+      "tools": true,
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/docs/oko-harness/benchmark/tasks/screens/plain-window.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/answers/attach-file-tool-new-1.json"
+    },
+    {
+      "taskId": "paste-file",
+      "kind": "save",
+      "arm": "tool-new",
+      "repeat": 5,
+      "words": "Copy ~/Desktop/Report.pdf so I can paste it into Slack.",
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/prompts/tool-new.md",
+      "tools": true,
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/docs/oko-harness/benchmark/tasks/screens/plain-window.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/answers/paste-file-tool-new-5.json"
+    },
+    {
+      "taskId": "paste-file",
+      "kind": "save",
+      "arm": "tool-new",
+      "repeat": 2,
+      "words": "Copy ~/Desktop/Report.pdf so I can paste it into Slack.",
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/prompts/tool-new.md",
+      "tools": true,
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/docs/oko-harness/benchmark/tasks/screens/plain-window.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/answers/paste-file-tool-new-2.json"
+    },
+    {
+      "taskId": "attach-file",
+      "kind": "save",
+      "arm": "tool-new",
+      "repeat": 3,
+      "words": "Copy the file ~/Desktop/Meeting notes.txt so I can attach it in Slack.",
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/prompts/tool-new.md",
+      "tools": true,
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/docs/oko-harness/benchmark/tasks/screens/plain-window.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/answers/attach-file-tool-new-3.json"
+    },
+    {
+      "taskId": "paste-file",
+      "kind": "save",
+      "arm": "tool-new",
+      "repeat": 1,
+      "words": "Copy ~/Desktop/Report.pdf so I can paste it into Slack.",
+      "promptPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/prompts/tool-new.md",
+      "tools": true,
+      "screenPath": "/Users/aryaveer/Projects/mac-voice-companion/docs/oko-harness/benchmark/tasks/screens/plain-window.png",
+      "outputPath": "/Users/aryaveer/Projects/mac-voice-companion/evals/host-tools/runs/2026-12-10-copy-words-b/answers/paste-file-tool-new-1.json"
+    }
+  ]
+}

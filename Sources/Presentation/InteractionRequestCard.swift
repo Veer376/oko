@@ -33,7 +33,7 @@ private struct SignatureRequestForm: View {
     private var ink: Color { Color(nsColor: inNotch ? IslandDesignTokens.signatureInk : SidePanelTokens.ink) }
     private var ground: Color { inNotch ? .black : Color(nsColor: SidePanelTokens.canvas) }
     private var questionTitle: String { prompt.questions.count == 1 ? prompt.questions[0].title : "Input needed" }
-    private var title: String { prompt.permission.map { $0.question ?? "Allow access to \($0.title)?" } ?? questionTitle }
+    private var title: String { prompt.permission.map { $0.question ?? ($0.ask.isEmpty ? "Allow access to \($0.title)?" : $0.ask) } ?? questionTitle }
     private func control(_ treatment: SignatureButtonStyle.Treatment = .quiet) -> SignatureButtonStyle {
         SignatureButtonStyle(treatment, ink: ink, ground: ground)
     }
@@ -58,22 +58,32 @@ private struct SignatureRequestForm: View {
             if let permission = prompt.permission {
                 if !permission.detail.isEmpty { Text(permission.detail).foregroundStyle(ink.opacity(0.56)).textSelection(.enabled) }
                 if let reason = permission.reason { Text(reason).foregroundStyle(ink.opacity(0.3)).textSelection(.enabled) }
+                // A once request has nothing to expand but a website's address.
+                if permission.durations == .chat || permission.address != nil {
                 Button { details.toggle() } label: {
                     HStack(spacing: 5) {
                         SignatureIcon(.chevron).scaleEffect(0.7).rotationEffect(.degrees(details ? 90 : 0))
                             .animation(reduced ? nil : SignatureMotion.arrive(0.3), value: details)
-                        Text(permission.question == nil ? "Access details" : "Show the command")
+                        Text(permission.address != nil ? "Show the address" : permission.question == nil ? "Access details" : "Show the command")
                     }.font(SignatureTypography.font(size: 12)).padding(.vertical, 3).padding(.trailing, 7)
                 }.buttonStyle(control()).accessibilityValue(details ? "Expanded" : "Collapsed")
+                }
                 if details {
                     VStack(alignment: .leading, spacing: 6) {
                         if !permission.resourcesSummary.isEmpty { Text(permission.resourcesSummary) }
                         if let command = permission.command { Text(command).font(SignatureTypography.font(size: 11.5, mono: true)) }
+                        if let address = permission.address { Text(address).font(SignatureTypography.font(size: 11.5, mono: true)) }
                     }.textSelection(.enabled).padding(10)
                         .background(ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 9))
                         .modifier(NotchRequestDetailEntrance())
                 }
                 HStack(spacing: 6) {
+                    if permission.durations == .once {
+                        grant("Not now", decision: .notNow, treatment: .quiet, help: "\(AppBrand.displayName) won’t do it, and will say what it couldn’t do.")
+                        Spacer(minLength: 0)
+                        grant("Always", decision: .always, treatment: .secondary, help: "It won’t ask again. Remove it any time in Settings, under Access.")
+                        grant("Allow once", decision: .once, treatment: .solid, help: "Just this time. Nothing is saved.")
+                    } else {
                     grant("Not now", decision: .notNow, treatment: .quiet, help: "Decline this request; no access is granted.")
                     Spacer(minLength: 0)
                     if permission.question != nil {
@@ -81,6 +91,7 @@ private struct SignatureRequestForm: View {
                     } else {
                     grant("Always", decision: .always, treatment: .secondary, help: "Save this access for future conversations.")
                     grant("This chat", decision: .thisChat, treatment: .solid, help: "Allow only this conversation, until \(AppBrand.displayName) quits.")
+                    }
                     }
                 }.padding(.top, 4)
                 Text(hint.isEmpty ? " " : hint).font(SignatureTypography.font(size: 11.5))

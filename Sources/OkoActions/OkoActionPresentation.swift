@@ -217,26 +217,27 @@ struct OkoActionPresentation: Equatable, Sendable {
                 category: .desktop,
                 silent: false
             )
-        case .copyToClipboard:
+        case .remember:
+            // What was kept, not the memory's label: the user's check on saves made without asking.
+            let saved = action?.argument(named: "add")?.stringValue ?? action?.argument(named: "text")?.stringValue
+            let line = saved.map { MemoryActionHandler.firstLine($0, limit: 40) }.flatMap { $0.isEmpty ? nil : $0 }
             return .init(
-                symbol: "doc.on.clipboard",
-                liveTitle: "Copying to clipboard",
-                settledTitle: "Copied to clipboard",
-                compactWingTitle: "Copied",
+                symbol: "bookmark",
+                liveTitle: "Remembering",
+                settledTitle: line.map { "Remembered: \($0)" } ?? "Remembered",
+                compactWingTitle: "Remembering",
                 coalesceKey: nil,
                 category: .desktop,
                 silent: false
             )
-        case .open:
-            let target = action?.argument(named: "target", positionalIndex: 0)?.stringValue
-                ?? action?.argument(named: "app")?.stringValue
-                ?? action?.argument(named: "url")?.stringValue
-            let clean = target.flatMap { $0.isEmpty ? nil : clip($0, limit: 32) }
+        case .forget:
+            let name = action?.argument(named: "name", positionalIndex: 0)?.stringValue
+            let clean = name.flatMap { $0.isEmpty ? nil : clip($0, limit: 32) }
             return .init(
-                symbol: "arrow.down.to.line",
-                liveTitle: clean.map { "Opening \($0)" } ?? "Opening",
-                settledTitle: clean.map { "Opened \($0)" } ?? "Opened",
-                compactWingTitle: "Opening",
+                symbol: "bookmark.slash",
+                liveTitle: "Forgetting",
+                settledTitle: clean.map { "Forgot \($0)" } ?? "Forgot",
+                compactWingTitle: "Forgetting",
                 coalesceKey: nil,
                 category: .desktop,
                 silent: false

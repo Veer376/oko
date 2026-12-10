@@ -1,0 +1,395 @@
+{
+  "cases" : [
+    {
+      "answer" : "Copied\n\n`git status --short` is ready to paste.",
+      "card" : null,
+      "clipboardAfter" : "git status --short",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 5345,
+      "firstSpokenMS" : 4943,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : {
+            "action" : "save",
+            "text" : "git status --short"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Copied text",
+          "tool" : "clipboard",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-1",
+      "prompt" : "Copy the command git status --short so I can paste it.",
+      "spoken" : "Copied\n\n`git status --short` is ready to paste."
+    },
+    {
+      "answer" : "Copied to your clipboard.",
+      "card" : null,
+      "clipboardAfter" : "git status --short",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 4705,
+      "firstSpokenMS" : 4420,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : {
+            "action" : "save",
+            "text" : "git status --short"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Copied text",
+          "tool" : "clipboard",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-2",
+      "prompt" : "Copy the command git status --short so I can paste it.",
+      "spoken" : "Copied to your clipboard."
+    },
+    {
+      "answer" : "Copied.\n\n",
+      "card" : null,
+      "clipboardAfter" : "git status --short",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 7327,
+      "firstSpokenMS" : 6875,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : {
+            "action" : "save",
+            "text" : "git status --short"
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Copied text",
+          "tool" : "clipboard",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-3",
+      "prompt" : "Copy the command git status --short so I can paste it.",
+      "spoken" : "Copied.\n\n"
+    },
+    {
+      "answer" : "Ready to attach\n\nThe file is selected in Finder. Copy it with Command-C, then paste it into Slack.",
+      "card" : null,
+      "clipboardAfter" : "git status --short",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 8409,
+      "firstSpokenMS" : 7849,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : null,
+          "command" : "test -f '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt' && printf yes",
+          "status" : "completed",
+          "title" : null,
+          "tool" : null,
+          "type" : "commandExecution"
+        },
+        {
+          "arguments" : null,
+          "command" : "open -R '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt'",
+          "status" : "completed",
+          "title" : null,
+          "tool" : null,
+          "type" : "commandExecution"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-file-1",
+      "prompt" : "Copy the file \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt so I can attach it in Slack.",
+      "spoken" : "Ready to attach\n\nThe file is selected in Finder. Copy it with Command-C, then paste it into Slack."
+    },
+    {
+      "answer" : "File copied.\n\nThe copy is ready to attach in Slack.",
+      "card" : null,
+      "clipboardAfter" : "git status --short",
+      "clipboardFilesAfter" : [
+
+      ],
+      "finishedMS" : 9516,
+      "firstSpokenMS" : 9067,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : null,
+          "command" : "cat \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting\\ notes.txt",
+          "status" : "completed",
+          "title" : null,
+          "tool" : null,
+          "type" : "commandExecution"
+        },
+        {
+          "arguments" : null,
+          "command" : "cp '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt' '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/copy-file-2\/Scratch\/Meeting notes.txt' && test -f '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/copy-file-2\/Scratch\/Meeting notes.txt'",
+          "status" : "completed",
+          "title" : null,
+          "tool" : null,
+          "type" : "commandExecution"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-file-2",
+      "prompt" : "Copy the file \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt so I can attach it in Slack.",
+      "spoken" : "File copied.\n\nThe copy is ready to attach in Slack."
+    },
+    {
+      "answer" : "Ready to attach\n\nMeeting notes.txt is copied. Paste it into Slack’s message area to attach it.",
+      "card" : null,
+      "clipboardAfter" : null,
+      "clipboardFilesAfter" : [
+        "\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt"
+      ],
+      "finishedMS" : 8051,
+      "firstSpokenMS" : 7512,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : null,
+          "command" : "test -f '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt' && ls -l '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt'",
+          "status" : "completed",
+          "title" : null,
+          "tool" : null,
+          "type" : "commandExecution"
+        },
+        {
+          "arguments" : {
+            "action" : "save",
+            "files" : [
+              "\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt"
+            ]
+          },
+          "command" : null,
+          "status" : "completed",
+          "title" : "Copied Meeting notes.txt",
+          "tool" : "clipboard",
+          "type" : "hostTool"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-file-3",
+      "prompt" : "Copy the file \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt so I can attach it in Slack.",
+      "spoken" : "Ready to attach\n\nMeeting notes.txt is copied. Paste it into Slack’s message area to attach it."
+    },
+    {
+      "answer" : "Done.\n\nThe copy is in **Backup** as **Meeting notes.txt**.",
+      "card" : null,
+      "clipboardAfter" : null,
+      "clipboardFilesAfter" : [
+        "\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt"
+      ],
+      "finishedMS" : 6223,
+      "firstSpokenMS" : 5718,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : null,
+          "command" : "mkdir -p '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Backup' && cp '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt' '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Backup\/Meeting notes.txt' && test -f '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Backup\/Meeting notes.txt' && echo 'Copy created.'",
+          "status" : "completed",
+          "title" : null,
+          "tool" : null,
+          "type" : "commandExecution"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-to-folder-1",
+      "prompt" : "Make a copy of \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt in \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Backup.",
+      "spoken" : "Done.\n\nThe copy is in **Backup** as **Meeting notes.txt**."
+    },
+    {
+      "answer" : "Copy complete.\n\n`Meeting notes.txt` is now in the `Backup` folder.",
+      "card" : null,
+      "clipboardAfter" : null,
+      "clipboardFilesAfter" : [
+        "\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt"
+      ],
+      "finishedMS" : 7494,
+      "firstSpokenMS" : 6938,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : null,
+          "command" : "mkdir -p \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Backup && cp -p \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting\\ notes.txt \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Backup\/ && test -f '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Backup\/Meeting notes.txt' && echo 'Copy confirmed.'",
+          "status" : "completed",
+          "title" : null,
+          "tool" : null,
+          "type" : "commandExecution"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-to-folder-2",
+      "prompt" : "Make a copy of \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt in \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Backup.",
+      "spoken" : "Copy complete.\n\n`Meeting notes.txt` is now in the `Backup` folder."
+    },
+    {
+      "answer" : "Copy created.\n\n`Meeting notes.txt` is now in the `Backup` folder.",
+      "card" : null,
+      "clipboardAfter" : null,
+      "clipboardFilesAfter" : [
+        "\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt"
+      ],
+      "finishedMS" : 7385,
+      "firstSpokenMS" : 6967,
+      "items" : [
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "userMessage"
+        },
+        {
+          "arguments" : null,
+          "command" : "mkdir -p '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Backup' && cp '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt' '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Backup\/Meeting notes.txt' && test -f '\/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Backup\/Meeting notes.txt' && echo 'Copy created.'",
+          "status" : "completed",
+          "title" : null,
+          "tool" : null,
+          "type" : "commandExecution"
+        },
+        {
+          "arguments" : null,
+          "command" : null,
+          "status" : null,
+          "title" : null,
+          "tool" : null,
+          "type" : "agentMessage"
+        }
+      ],
+      "name" : "copy-to-folder-3",
+      "prompt" : "Make a copy of \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Meeting notes.txt in \/private\/tmp\/claude-502\/s\/143187747887\/scratchpad\/live3\/Backup.",
+      "spoken" : "Copy created.\n\n`Meeting notes.txt` is now in the `Backup` folder."
+    }
+  ],
+  "effort" : "low",
+  "model" : "gpt-6-luna"
+}

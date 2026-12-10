@@ -1,0 +1,45 @@
+{
+  "actionMS" : 2240,
+  "arm" : "block",
+  "calls" : [
+
+  ],
+  "effort" : "medium",
+  "error" : null,
+  "firstSpokenMS" : 2180,
+  "firstTextMS" : 2179,
+  "kind" : "open",
+  "model" : "gpt-6.2-sol",
+  "phasesBeforeCall" : [
+
+  ],
+  "repeat" : 3,
+  "requests" : [
+    {
+      "createdMS" : 599,
+      "finishedMS" : 2295,
+      "firstTextMS" : 2179,
+      "functionCalls" : 0,
+      "messages" : [
+        {
+          "phase" : "final_answer",
+          "text" : "Opening Downloads.\n\n```oko\nopen(path: \"~/Downloads\")\n```"
+        }
+      ],
+      "startMS" : 52
+    }
+  ],
+  "run" : "2026-12-10-ab",
+  "spokenText" : "Opening Downloads.\n\n",
+  "statements" : [
+    {
+      "ms" : 2240,
+      "raw" : "open(path: \"~/Downloads\")"
+    }
+  ],
+  "task" : "open-folder",
+  "taskId" : "open-folder",
+  "textBeforeCall" : null,
+  "totalMS" : 2295,
+  "words" : "Open my Downloads folder."
+}

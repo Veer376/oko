@@ -11,7 +11,12 @@ struct ResourcePermissionContext: Equatable, Sendable {
     let connectionID: UUID
 }
 
-enum ResourcePermissionDecision: String, Sendable { case notNow, thisChat, always }
+/// `once` answers a request that offers it (`ResourcePermissionDurations.once`) and saves nothing.
+enum ResourcePermissionDecision: String, Sendable { case notNow, once, thisChat, always }
+
+/// The choices a request offers besides Not now. Folder, file and network access last for a chat or
+/// always; one clipboard read or one website open is allowed once or always.
+enum ResourcePermissionDurations: Sendable { case chat, once }
 
 enum ResourcePermissionDenial: String, Error, Codable, Sendable {
     case userDeclined, timedOut, cancelled, staleRequest, restrictedResource, invalidRequest, storageFailure, revoked
@@ -73,23 +78,54 @@ enum ResourcePermissionScope: Codable, Equatable, Sendable {
 }
 
 struct ResourcePermissionResource: Codable, Hashable, Sendable {
-    enum Kind: String, Codable, Sendable { case file, folder, network, application }
+    /// `clipboard` is reading the clipboard; `website` is opening one site, its host in `path`.
+    /// Neither reaches commands: only files, folders and the network are in the runner's snapshot.
+    enum Kind: String, Codable, Sendable { case file, folder, network, application, clipboard, website }
     let kind: Kind
     let path: String
     let resolvedPath: String
     let access: ResourcePermissionAccess
     private(set) var bundleID: String? = nil
     var isFileSystem: Bool { kind == .file || kind == .folder }
+    /// Granted to commands through the runner's snapshot; revoking one stops running commands.
+    var reachesCommands: Bool { isFileSystem || kind == .network }
+    var durations: ResourcePermissionDurations { kind == .clipboard || kind == .website ? .once : .chat }
     var title: String {
-        if kind == .network { return "Network access" }
-        if kind == .application, let bundleID {
+        switch kind {
+        case .network: return "Network access"
+        case .clipboard: return "Read your clipboard"
+        case .website: return "Open \(path)"
+        case .application:
+            guard let bundleID else { break }
             return NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)?.deletingPathExtension().lastPathComponent ?? bundleID
+        case .file, .folder: break
         }
         return URL(fileURLWithPath: path).lastPathComponent.nonempty ?? path
     }
     var detail: String {
-        if kind == .application { return "Read and operate this app’s windows; actions may bring it to the foreground · \(bundleID ?? "")" }
-        return kind == .network ? "Internet and local network services for internal commands" : "\(access.title) · \(path)"
+        switch kind {
+        case .application: "Read and operate this app’s windows; actions may bring it to the foreground · \(bundleID ?? "")"
+        case .network: "Internet and local network services for internal commands"
+        case .clipboard: "\(AppBrand.displayName) will see the text or files you last copied."
+        case .website: "In your browser."
+        case .file, .folder: "\(access.title) · \(path)"
+        }
+    }
+    /// The card's question, in the person's words: "Read your clipboard?", "Open withoko.com?".
+    var ask: String { durations == .once ? title + "?" : "Allow access to \(title)?" }
+
+    static let clipboard = Self(kind: .clipboard, path: "", resolvedPath: "", access: .read)
+
+    /// One site, by its host name as the address spells it, without a leading `www.`.
+    static func website(_ host: String) throws -> Self {
+        var name = host.lowercased()
+        if name.hasPrefix("www.") { name.removeFirst(4) }
+        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789-.")
+        guard !name.isEmpty, name.utf8.count <= 253, name.unicodeScalars.allSatisfy(allowed.contains),
+              !name.hasPrefix("."), !name.hasSuffix("."), !name.contains("..") else {
+            throw ResourcePermissionError.invalidRequest
+        }
+        return .init(kind: .website, path: name, resolvedPath: name, access: .read)
     }
 
     static func application(bundleID: String) throws -> Self {
@@ -164,24 +200,30 @@ struct ResourcePermissionRequest: Sendable {
     let command: String?
     /// Set for a one-time yes or no about one command: it names no resource and nothing is saved.
     let question: String?
+    /// The full web address behind a website request, shown on request. The grant names only its site.
+    let address: String?
     let targetIsCurrent: @MainActor @Sendable () -> Bool
+    var durations: ResourcePermissionDurations { resources.count == 1 ? resources[0].durations : .chat }
 
     init(confirming question: String, command: String, context: ResourcePermissionContext) {
         id = UUID(); resources = []; self.context = context; lease = .init(); targetIsCurrent = { true }
-        reason = nil; self.command = String(command.prefix(8192)); self.question = String(question.prefix(200))
+        reason = nil; self.command = String(command.prefix(8192)); self.question = String(question.prefix(200)); address = nil
     }
 
-    init(resources: [ResourcePermissionResource], reason: String? = nil, command: String? = nil,
+    init(resources: [ResourcePermissionResource], reason: String? = nil, command: String? = nil, address: String? = nil,
          context: ResourcePermissionContext, lease: ResourcePermissionLease = .init(),
          targetIsCurrent: @escaping @MainActor @Sendable () -> Bool = { true }) throws {
         var seen = Set<ResourcePermissionResource>()
         let unique = resources.filter { seen.insert($0).inserted }
-        guard !unique.isEmpty, unique.count <= 32, unique.count == 1 || !unique.contains(where: { $0.kind == .application }) else {
+        // An app, the clipboard or a website is asked about on a card of its own.
+        guard !unique.isEmpty, unique.count <= 32,
+              unique.count == 1 || !unique.contains(where: { $0.kind == .application || $0.durations == .once }) else {
             throw ResourcePermissionError.invalidRequest
         }
         self.id = UUID(); self.resources = unique; self.context = context; self.lease = lease
         self.targetIsCurrent = targetIsCurrent
         self.reason = reason.map { String($0.prefix(1000)) }; self.command = command.map { String($0.prefix(8192)) }
+        self.address = address.map { String($0.prefix(2048)) }
         question = nil
     }
 }
@@ -196,6 +238,10 @@ struct PendingResourcePermission: Identifiable, Equatable, Sendable {
     let command: String?
     /// The question of a one-time confirmation; nil for an access request.
     var question: String? = nil
+    /// What the card asks, such as "Read your clipboard?".
+    var ask: String = ""
+    var durations: ResourcePermissionDurations = .chat
+    var address: String? = nil
 }
 
 enum ResourcePermissionError: Error, LocalizedError, Equatable {
@@ -289,8 +335,9 @@ final class ResourcePermissionStore: ObservableObject {
     }
 
     func snapshot(conversationID: UUID) -> ResourcePermissionSnapshot {
-        // This snapshot feeds command runners. App access is only usable at the native window boundary.
-        let effective = grants.filter { $0.resource.kind != .application && ($0.scope == .always || $0.scope == .chat(conversationID)) && Self.validStoredResource($0.resource) }
+        // This snapshot feeds command runners. App access is only usable at the native window boundary,
+        // and clipboard and website grants only by the tools that ask for them.
+        let effective = grants.filter { $0.resource.reachesCommands && ($0.scope == .always || $0.scope == .chat(conversationID)) && Self.validStoredResource($0.resource) }
         return .init(revision: revision, resources: effective.map(\.resource),
                      protectedReadOnly: protectedReadablePaths.subtracting(protectedPaths).sorted(), protectedDenied: protectedPaths.sorted())
     }
@@ -315,13 +362,19 @@ final class ResourcePermissionStore: ObservableObject {
                 let summary = missing.map(\.detail).joined(separator: "\n")
                 if let question = request.question {
                     pending.append(.init(id: request.id, context: request.context, title: question, detail: "",
-                        resourcesSummary: "", reason: nil, command: request.command, question: question))
+                        resourcesSummary: "", reason: nil, command: request.command, question: question, ask: question))
+                } else if request.durations == .once {
+                    // One thing, named as the person would say it. Nothing to expand but a website's address.
+                    pending.append(.init(id: request.id, context: request.context, title: missing[0].title,
+                        detail: missing[0].detail, resourcesSummary: "", reason: request.reason, command: nil,
+                        ask: missing[0].ask, durations: .once, address: request.address))
                 } else {
                 pending.append(.init(id: request.id, context: request.context,
                     title: missing.count == 1 ? missing[0].title : "Resource access",
                     detail: missing.count == 1 ? missing[0].detail : "Access to \(missing.count) resources" +
                         (missing.contains(.network) ? " · Internet and local network" : ""),
-                    resourcesSummary: summary, reason: request.reason, command: request.command))
+                    resourcesSummary: summary, reason: request.reason, command: request.command,
+                    ask: missing.count == 1 ? missing[0].ask : "Allow access to Resource access?"))
                 }
                 onChange?()
             }
@@ -337,9 +390,18 @@ final class ResourcePermissionStore: ObservableObject {
         guard current(waiter.request.context) else { finish(id, response: .denied(.staleRequest)); return }
         guard waiter.request.targetIsCurrent() else { finish(id, response: .denied(.invalidRequest)); return }
         guard decision != .notNow else {
-            finish(id, response: .denied(.userDeclined), receipt: waiter.request.question == nil ? "Access declined" : "Not done"); return
+            let receipt = waiter.request.question != nil ? "Not done" : waiter.request.durations == .once ? "Not allowed" : "Access declined"
+            finish(id, response: .denied(.userDeclined), receipt: receipt); return
         }
         if waiter.request.question != nil { finish(id, response: .granted([]), receipt: "Allowed"); return }
+        // A once request is answered here and saves nothing. A chat request never offers Once.
+        if waiter.request.durations == .once && decision != .always {
+            guard waiter.request.resources.allSatisfy(isPermittedTarget) else {
+                finish(id, response: .denied(targetDenial(waiter.request))); return
+            }
+            finish(id, response: .granted(waiter.request.resources), receipt: "Allowed once"); return
+        }
+        let decision = decision == .once ? ResourcePermissionDecision.thisChat : decision
         do {
             let committed = try waiter.request.lease.whileValid {
                 guard waiter.request.resources.allSatisfy(isPermittedTarget) else { throw ResourcePermissionError.invalidRequest }
@@ -373,22 +435,23 @@ final class ResourcePermissionStore: ObservableObject {
         let updated = grants.filter { $0.id != grantID }
         do {
             try persist(updated)
-            if grant.resource.kind == .application {
+            if grant.resource.reachesCommands {
+                executionLease.invalidate(); executionLease = .init()
+                grants = updated; revision &+= 1; error = nil
+                cancel(); onRevocation?()
+            } else {
+                // An app, the clipboard or a website: only requests about it are affected, never commands.
                 applicationLeases.removeValue(forKey: grantID)?.invalidate()
                 grants = updated; error = nil
                 for id in waiters.values.filter({ $0.request.resources.contains(grant.resource) &&
                     (grant.scope == .always || grant.scope == .chat($0.request.context.conversationID)) }).map(\.request.id) {
                     finish(id, response: .denied(.revoked))
                 }
-            } else {
-                executionLease.invalidate(); executionLease = .init()
-                grants = updated; revision &+= 1; error = nil
-                cancel(); onRevocation?()
             }
             onChange?()
         } catch {
             self.error = "Saved access could not be revoked. This grant remains active."
-            if grant.resource.kind != .application { cancel(); onRevocation?() }
+            if grant.resource.reachesCommands { cancel(); onRevocation?() }
             onChange?()
         }
     }
@@ -413,8 +476,13 @@ final class ResourcePermissionStore: ObservableObject {
     func current(_ context: ResourcePermissionContext) -> Bool { isContextCurrent?(context) ?? true }
 
     func allowsApplication(_ bundleID: String, context: ResourcePermissionContext) -> Bool {
-        guard current(context), let resource = try? ResourcePermissionResource.application(bundleID: bundleID) else { return false }
-        return covers(resource, conversationID: context.conversationID)
+        guard let resource = try? ResourcePermissionResource.application(bundleID: bundleID) else { return false }
+        return allows(resource, context: context)
+    }
+
+    /// Whether a saved grant already covers this resource, so a request would not show a card.
+    func allows(_ resource: ResourcePermissionResource, context: ResourcePermissionContext) -> Bool {
+        current(context) && covers(resource, conversationID: context.conversationID)
     }
 
     private func targetDenial(_ request: ResourcePermissionRequest) -> ResourcePermissionDenial {
@@ -453,7 +521,7 @@ final class ResourcePermissionStore: ObservableObject {
         guard updated != grants else { return }
         try persist(updated)
         grants = updated; error = nil
-        if resources.contains(where: { $0.kind != .application }) { revision &+= 1 }
+        if resources.contains(where: \.reachesCommands) { revision &+= 1 }
         if notify { onChange?() }
     }
 
@@ -521,6 +589,8 @@ final class ResourcePermissionStore: ObservableObject {
         }
         guard resource.bundleID == nil else { return false }
         if resource.kind == .network { return resource == .network }
+        if resource.kind == .clipboard { return resource == .clipboard }
+        if resource.kind == .website { return (try? ResourcePermissionResource.website(resource.path)) == resource }
         guard let current = try? ResourcePermissionResource.file(URL(fileURLWithPath: resource.path), access: resource.access) else { return false }
         return current.resolvedPath == resource.resolvedPath && current.path == resource.path && current.kind == resource.kind
     }

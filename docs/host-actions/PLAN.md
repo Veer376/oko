@@ -1,6 +1,6 @@
 # Open: show anything, run nothing
 
-**Status:** planned on 19 November 2026 and agreed with the founder, to be built on branch `claude/host-actions-open` in two slices. Read [README.md](README.md) first: it describes host actions, the `open` contract and where the code lives.
+**Status:** planned on 19 November 2026 and agreed with the founder, to be built on branch `claude/host-actions-open` in two slices. Since 10 December 2026 `open` is a harness tool rather than an `oko` action; the rules this plan set are unchanged. Read [README.md](README.md) first: it describes host actions, the `open` contract and where the code lives.
 
 ## Where things stand
 

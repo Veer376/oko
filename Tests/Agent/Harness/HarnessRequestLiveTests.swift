@@ -65,7 +65,7 @@ final class HarnessRequestLiveTests: XCTestCase {
             let store = DiagnosticStore(directory: output.appendingPathComponent("ImageDiagnostics"))
             var settings = AgentRuntimeSettings.standard; settings.scratch = work
             let runtime = OkoAgentRuntime.makeDefault(settings: settings,
-                authorizer: authorization, diagnostics: store, configuration: { _, _ in model })
+                authorizer: authorization, diagnostics: store, configuration: { _, _ in model }, memory: nil)
             var rows: [JSONValue] = []
             do {
                 for kind in ["editor", "spreadsheet"] {
@@ -125,7 +125,7 @@ final class HarnessRequestLiveTests: XCTestCase {
             var settings = AgentRuntimeSettings.standard; settings.scratch = work
             let store = DiagnosticStore(directory: output.appendingPathComponent("HostActionDiagnostics"))
             let runtime = OkoAgentRuntime.makeDefault(settings: settings,
-                authorizer: authorization, diagnostics: store, configuration: { _, _ in model })
+                authorizer: authorization, diagnostics: store, configuration: { _, _ in model }, memory: nil)
             do {
                 var actual: [OkoBlock] = []
                 runtime.observeContent {
@@ -213,7 +213,7 @@ final class HarnessRequestLiveTests: XCTestCase {
                 var sample = sample
                 // A runtime per sample, so no sample sees another's draft in its history.
                 let runtime = OkoAgentRuntime.makeDefault(settings: settings, authorizer: authorization,
-                    diagnostics: DiagnosticStore(directory: output.appendingPathComponent("Diagnostics")), configuration: { _, _ in model })
+                    diagnostics: DiagnosticStore(directory: output.appendingPathComponent("Diagnostics")), configuration: { _, _ in model }, memory: nil)
                 var blocks: [String] = []
                 runtime.observeContent {
                     if case .block(let event) = $0, event.stage == .finished, event.source == .answer { blocks.append(event.block.body) }
@@ -262,7 +262,7 @@ final class HarnessRequestLiveTests: XCTestCase {
             let workspace = output.appendingPathComponent("Scratch")
             var settings = AgentRuntimeSettings.standard; settings.scratch = workspace
             let runtime = OkoAgentRuntime.makeDefault(settings: settings,
-                authorizer: authorization, diagnostics: store, configuration: { _, _ in model })
+                authorizer: authorization, diagnostics: store, configuration: { _, _ in model }, memory: nil)
             do {
                 _ = try await runtime.prepare(conversation: .init(runtimeHome: settings.home.path, workspace: workspace.path))
                 let answer = try await runtime.run(prompt: "Reply with exactly OK. Do not use tools.", threadID: nil,

@@ -7,14 +7,13 @@ enum OkoActionKind: String, CaseIterable, Sendable {
     enum Category: Equatable, Sendable {
         /// Live narration and screen-pinned overlay marks paced by `StagePacer`.
         case stage
-        /// Actions executed directly against the user's macOS desktop or clipboard.
+        /// Actions executed directly against the user's macOS desktop. Opening and the clipboard are
+        /// function tools of the harness (`open`, `clipboard`), not `oko` actions.
         case desktop
     }
 
     // Desktop actions
     case insertHere = "insert_here"
-    case open
-    case copyToClipboard = "copy_to_clipboard"
     case quickClick = "click"
     case quickTypeText = "type_text"
     case quickPressKey = "press_key"
@@ -39,12 +38,16 @@ enum OkoActionKind: String, CaseIterable, Sendable {
     case image
     case add
 
+    // Memory actions: run by the host like desktop actions, on the agent's own memory files
+    case remember
+    case forget
+
     var category: Category {
         switch self {
         case .say, .ring, .frame, .arrow, .pointCursor, .dot, .highlight, .line, .text, .waitFor, .clear,
              .canvas, .card, .chart, .diagram, .html, .image, .add:
             return .stage
-        case .insertHere, .open, .copyToClipboard, .quickClick, .quickTypeText, .quickPressKey:
+        case .insertHere, .quickClick, .quickTypeText, .quickPressKey, .remember, .forget:
             return .desktop
         }
     }

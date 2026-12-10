@@ -1,0 +1,58 @@
+{
+  "actionMS" : 2943,
+  "arm" : "tool-first",
+  "calls" : [
+    {
+      "arguments" : "{\"target\":\"~/Downloads\"}",
+      "ms" : 2943,
+      "name" : "open"
+    }
+  ],
+  "effort" : "medium",
+  "error" : null,
+  "firstSpokenMS" : null,
+  "firstTextMS" : 2444,
+  "kind" : "open",
+  "model" : "gpt-6.2-sol",
+  "phasesBeforeCall" : [
+    "commentary"
+  ],
+  "repeat" : 1,
+  "requests" : [
+    {
+      "createdMS" : 548,
+      "finishedMS" : 3043,
+      "firstTextMS" : 2444,
+      "functionCalls" : 1,
+      "messages" : [
+        {
+          "phase" : "commentary",
+          "text" : "Opening Downloads."
+        }
+      ],
+      "startMS" : 55
+    },
+    {
+      "createdMS" : 3713,
+      "finishedMS" : 6020,
+      "functionCalls" : 0,
+      "messages" : [
+        {
+          "phase" : "final_answer",
+          "text" : ""
+        }
+      ],
+      "startMS" : 3051
+    }
+  ],
+  "run" : "2026-12-10-ab",
+  "spokenText" : "",
+  "statements" : [
+
+  ],
+  "task" : "open-folder",
+  "taskId" : "open-folder",
+  "textBeforeCall" : "Opening Downloads.",
+  "totalMS" : 6020,
+  "words" : "Open my Downloads folder."
+}

@@ -848,12 +848,13 @@ final class AppCoordinator: NSObject, ObservableObject {
             if let announce { islandModel.announce(outcome, for: announce) }
         }
         // Register all desktop and stage actions directly on `OkoActionRouter`.
+        // Opening and the clipboard are harness tools (`HarnessHostTools`); their outcomes arrive as `.hostOutcome`.
         okoActions.register(InsertHereHandler(targets: composerTargets, ledger: hostActions))
-        okoActions.register(OpenHandler(ledger: hostActions))
-        okoActions.register(CopyToClipboardHandler(ledger: hostActions))
         okoActions.register(ClickActionHandler(coordinator: quickActions))
         okoActions.register(TypeTextActionHandler(coordinator: quickActions))
         okoActions.register(PressKeyActionHandler(coordinator: quickActions))
+        okoActions.register(MemoryActionHandler(.remember, store: .standard, ledger: hostActions))
+        okoActions.register(MemoryActionHandler(.forget, store: .standard, ledger: hostActions))
         stage.onEnqueueSpeechBeat = { [weak self] beat, text in
             self?.speech.enqueueBeat(beat, text: text)
         }
@@ -1276,6 +1277,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech { speech.receive(message: message) }
         case .block(let identity, let event): okoActions.dispatch(event, identity: identity)
         case .mediaProvenance(_, let text): stage.allowCanvasRemoteMediaURLs(from: text)
+        // The host reports a tool's outcome itself. It is shown, never spoken.
+        case .hostOutcome(let identity, let outcome): islandModel.announce(outcome, for: identity)
         case .completed(let identity, let text):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech {
                 speech.completeTurn(fallbackFinalText: text)
