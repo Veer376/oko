@@ -152,7 +152,7 @@ final class IslandNativeReadingTests: XCTestCase {
         XCTAssertGreaterThan(starts[1], starts[2])
     }
 
-    func testLatestEqualHeightMeasurementInvalidatesPendingStaleResize() async {
+    func testLatestEqualHeightMeasurementInvalidatesPendingStaleResize() async throws {
         _ = NSApplication.shared
         let scroll = IslandReaderScrollView(frame: NSRect(x: 0, y: 0, width: 360, height: 100))
         scroll.documentView = scroll.document
@@ -162,9 +162,9 @@ final class IslandNativeReadingTests: XCTestCase {
                       content: AnyView(Text(text).fixedSize(horizontal: false, vertical: true)))
         scroll.layoutSubtreeIfNeeded()
         let correctHeight = scroll.metrics.contentHeight
-        let generation = scroll.contentGeneration
-        scroll.contentHeightChanged(correctHeight + 100, generation: generation)
-        scroll.contentHeightChanged(correctHeight, generation: generation)
+        let page = try XCTUnwrap(scroll.document.pageHosts.first).frame.height
+        scroll.document.observeHeight(page + 100, ofPage: 0)
+        scroll.document.observeHeight(page, ofPage: 0)
         for _ in 0..<4 { await Task.yield() }
         XCTAssertEqual(scroll.metrics.contentHeight, correctHeight, accuracy: 0.5)
         scroll.retire()
@@ -181,8 +181,9 @@ final class IslandNativeReadingTests: XCTestCase {
         scroll.update(identity: "one", key: .init(content: first), width: 360,
                       content: AnyView(Text(initial).fixedSize(horizontal: false, vertical: true)))
         scroll.layoutSubtreeIfNeeded()
-        XCTAssertTrue(scroll.host.isFlipped, "The native reader must use top-origin scrolling")
-        XCTAssertEqual(scroll.host.frame.minY, 0, accuracy: 0.1)
+        let host = try XCTUnwrap(scroll.document.pageHosts.first)
+        XCTAssertTrue(scroll.document.isFlipped && host.isFlipped, "The native reader must use top-origin scrolling")
+        XCTAssertEqual(host.frame.minY, 0, accuracy: 0.1)
         XCTAssertTrue(scroll.metrics.overflows)
         XCTAssertFalse(scroll.metrics.hasMoreBelow)
         let document = scroll.documentView
@@ -209,8 +210,9 @@ final class IslandNativeReadingTests: XCTestCase {
         scroll.update(identity: "draft", key: .init(content: shown), width: 360,
                       content: AnyView(Text("Short recognized sentence").fixedSize(horizontal: false, vertical: true)))
         scroll.layoutSubtreeIfNeeded()
-        XCTAssertEqual(scroll.host.frame.minY, 0, accuracy: 0.1)
-        XCTAssertLessThan(scroll.host.frame.height, scroll.contentView.bounds.height)
+        let host = try XCTUnwrap(scroll.document.pageHosts.first)
+        XCTAssertEqual(host.frame.minY, 0, accuracy: 0.1)
+        XCTAssertLessThan(host.frame.height, scroll.contentView.bounds.height)
         XCTAssertEqual(scroll.document.frame.height, scroll.contentView.bounds.height, accuracy: 0.1)
         XCTAssertFalse(scroll.metrics.overflows)
         scroll.retire()
@@ -342,5 +344,158 @@ final class IslandNativeReadingTests: XCTestCase {
         XCTAssertEqual(live.fittingSize.width, IslandLayout.readerWidth, accuracy: 1)
         XCTAssertEqual(live.fittingSize, submitted.fittingSize)
         XCTAssertGreaterThan(live.fittingSize.height, single.fittingSize.height * 2)
+    }
+}
+
+/// Records which pages rendered and whether each arrived as restored history.
+@MainActor private final class PageLog {
+    var rendered: [Int] = []
+    var restored: [Int: Bool] = [:]
+}
+
+private struct PageProbe: View {
+    let index: Int
+    let height: CGFloat
+    let log: PageLog
+    @Environment(\.islandReaderRestoresHistory) private var restores
+    var body: some View {
+        log.restored[index] = restores
+        return Color.clear.frame(height: height)
+    }
+}
+
+@MainActor
+final class IslandPagedReaderTests: XCTestCase {
+    private let footer = IslandReaderPage(key: 0) { AnyView(Color.clear.frame(height: 20)) }
+
+    private func pages(_ count: Int, heights: [Int: CGFloat] = [:], log: PageLog) -> [IslandReaderPage] {
+        (0..<count).map { index in
+            let height = heights[index] ?? 100
+            return IslandReaderPage(key: [Double(index), Double(height)]) {
+                log.rendered.append(index)
+                return AnyView(PageProbe(index: index, height: height, log: log))
+            }
+        }
+    }
+
+    private func key(_ revision: UInt64) -> IslandReaderContentKey {
+        .init(content: .init(.init(id: "turn", revision: revision, phase: .completed, responseText: "Revision \(revision)")))
+    }
+
+    private func settle() async { for _ in 0..<40 { await Task.yield() } }
+
+    func testLongThreadOpensWithNewestPagesAndPagesHistoryInWithoutMovingRows() async throws {
+        _ = NSApplication.shared
+        let scroll = IslandReaderScrollView(frame: .init(x: 0, y: 0, width: 360, height: 200))
+        scroll.documentView = scroll.document
+        defer { scroll.retire() }
+        let log = PageLog()
+        scroll.update(identity: "chat", key: key(1), width: 360, pages: pages(50, log: log), footer: footer)
+        scroll.layoutSubtreeIfNeeded()
+        await settle()
+        XCTAssertEqual(Set(log.rendered), Set(43..<50), "Opening lays out a few viewports, not the thread")
+        XCTAssertEqual(scroll.metrics.contentHeight, 720, accuracy: 1)
+        XCTAssertFalse(scroll.metrics.hasMoreBelow, "A conversation opens at its newest row")
+        XCTAssertEqual(log.restored[45], false, "Rows shown on open arrive like the rest of the card")
+        XCTAssertEqual(log.restored[44], true, "Rows filled beyond the window appear in place when first reached")
+
+        let created = scroll.document.pageHosts.count
+        scroll.contentView.scroll(to: .init(x: 0, y: 100)); scroll.reflectScrolledClipView(scroll.contentView)
+        await settle()
+        let added = scroll.document.pageHosts.count - created
+        XCTAssertGreaterThan(added, 0, "Reading back creates earlier pages")
+        XCTAssertEqual(scroll.metrics.offset, 100 + CGFloat(added) * 100, accuracy: 0.5, "Rows on screen stay put")
+        XCTAssertTrue(scroll.metrics.hasMoreBelow, "Paging in history does not return to following")
+        XCTAssertEqual(log.restored[42], true, "History appears in place")
+
+        log.rendered = []
+        let reading = scroll.metrics.offset
+        scroll.update(identity: "chat", key: key(2), width: 360, pages: pages(50, heights: [49: 160], log: log), footer: footer)
+        XCTAssertEqual(log.rendered, [49], "A streamed row renders only its own page")
+        XCTAssertEqual(scroll.metrics.offset, reading, accuracy: 0.5)
+
+        while scroll.document.hasEarlierPages {
+            scroll.contentView.scroll(to: .init(x: 0, y: 0)); scroll.reflectScrolledClipView(scroll.contentView)
+            await settle()
+        }
+        XCTAssertEqual(scroll.document.pageHosts.count, 50)
+        XCTAssertEqual(scroll.metrics.contentHeight, 5080, accuracy: 1)
+        let attached = scroll.document.pageHosts.filter { $0.superview === scroll.document }
+        // The viewport plus two viewports either side: about eleven 100 pt pages.
+        XCTAssertLessThan(attached.count, 14, "Hosts far from the viewport leave the window")
+        XCTAssertNil(scroll.document.pageHosts[49].superview)
+
+        scroll.contentView.scroll(to: .init(x: 0, y: 1000)); scroll.reflectScrolledClipView(scroll.contentView)
+        await settle()
+        scroll.document.observeHeight(150, ofPage: 0)
+        await settle()
+        XCTAssertEqual(scroll.metrics.offset, 1050, accuracy: 0.5, "A page growing above the viewport keeps the rows being read in place")
+
+        scroll.requestBottom(UUID(), animated: false)
+        await settle()
+        XCTAssertFalse(scroll.metrics.hasMoreBelow)
+        XCTAssertTrue(scroll.document.pageHosts[49].superview === scroll.document, "Returning to the newest row re-attaches it")
+
+        scroll.contentView.scroll(to: .zero); scroll.reflectScrolledClipView(scroll.contentView)
+        await settle()
+        scroll.requestBottom(UUID(), animated: true)
+        var frames = 0
+        var gaps = 0
+        while scroll.metrics.hasMoreBelow, frames < 120 {
+            try await Task.sleep(for: .milliseconds(16)); frames += 1
+            let visible = scroll.contentView.bounds
+            if zip(scroll.document.pageHosts, scroll.document.pageFrames)
+                .contains(where: { $0.superview == nil && $1.intersects(visible) }) { gaps += 1 }
+        }
+        XCTAssertGreaterThan(frames, 2, "The return glides")
+        XCTAssertEqual(gaps, 0, "Rows on screen are in the window in every frame of the glide")
+        try await Task.sleep(for: .milliseconds(100)); await settle()
+        XCTAssertFalse(scroll.metrics.hasMoreBelow, "A long glide reaches the newest row")
+        let visible = scroll.contentView.bounds
+        let near = zip(scroll.document.pageHosts, scroll.document.pageFrames)
+            .filter { $1.maxY > visible.minY - visible.height && $1.minY < visible.maxY }.map(\.0)
+        XCTAssertFalse(near.isEmpty)
+        XCTAssertTrue(near.allSatisfy { $0.superview === scroll.document }, "The glide ends with the newest rows and a viewport above them in the window")
+        XCTAssertNil(scroll.document.pageHosts[0].superview, "History the glide crossed leaves the window")
+    }
+
+    func testHistoryArrivingAllAtOnceFillsFromTheNewestRow() async throws {
+        _ = NSApplication.shared
+        let scroll = IslandReaderScrollView(frame: .init(x: 0, y: 0, width: 360, height: 200))
+        scroll.documentView = scroll.document
+        defer { scroll.retire() }
+        let log = PageLog()
+        scroll.update(identity: "chat", key: key(1), width: 360, pages: pages(1, log: log), footer: footer)
+        log.rendered = []; log.restored = [:]
+        scroll.update(identity: "chat", key: key(2), width: 360, pages: pages(50, log: log), footer: footer)
+        XCTAssertEqual(Set(log.rendered), Set(43..<50), "A history load lays out a few viewports, not the thread")
+        XCTAssertFalse(scroll.metrics.hasMoreBelow, "It shows the newest row, as a new conversation does")
+        XCTAssertEqual(log.restored[49], true, "Loaded history appears in place")
+        log.rendered = []
+        scroll.update(identity: "chat", key: key(3), width: 360, pages: pages(52, log: log), footer: footer)
+        XCTAssertEqual(log.rendered, [50, 51], "Rows arriving as a stream still append")
+    }
+
+    func testNewConversationStartsFreshAndAnimatesItsFirstRows() async throws {
+        _ = NSApplication.shared
+        let scroll = IslandReaderScrollView(frame: .init(x: 0, y: 0, width: 360, height: 200))
+        scroll.documentView = scroll.document
+        defer { scroll.retire() }
+        let log = PageLog()
+        scroll.update(identity: "old", key: key(1), width: 360, pages: pages(30, log: log), footer: footer)
+        scroll.update(identity: "new", key: key(2), width: 360, pages: [], footer: footer)
+        XCTAssertTrue(scroll.document.pageHosts.isEmpty)
+        log.restored = [:]
+        scroll.update(identity: "new", key: key(3), width: 360, pages: pages(1, log: log), footer: footer)
+        XCTAssertEqual(scroll.document.pageHosts.count, 1)
+        XCTAssertEqual(log.restored[0], false, "The first reply of a new conversation is new, not history")
+    }
+}
+
+extension IslandReaderScrollView {
+    /// A short conversation: all of `content` in one page and no footer.
+    func update(identity: String, key: IslandReaderContentKey, width: CGFloat, content: AnyView) {
+        update(identity: identity, key: key, width: width, pages: [IslandReaderPage(key: key) { content }],
+               footer: IslandReaderPage(key: 0) { AnyView(EmptyView()) })
     }
 }

@@ -16,15 +16,27 @@ struct IslandReaderMetrics: Equatable {
     var userScrolling = false
     var hasMoreBelow: Bool { contentHeight - viewportHeight - offset > 2 }
     var overflows: Bool { contentHeight - viewportHeight > 2 }
+    var chrome: IslandReaderChrome { .init(topFaded: offset > 2, hasMoreBelow: hasMoreBelow, userScrolling: userScrolling) }
+}
+
+/// What the card draws from the reader's metrics: edge fades and the
+/// return-to-latest control. Scrolling within one state changes none of it.
+struct IslandReaderChrome: Equatable {
+    var topFaded = false
+    var hasMoreBelow = false
+    var userScrolling = false
 }
 
 /// A single native scroll/document pair survives header replacement, stream
 /// updates and height growth. Only conversation identity resets its offset.
+/// Rows arrive as pages; the document creates and attaches only those near
+/// what is being read, so a long thread costs what a viewport costs.
 struct IslandReader: NSViewRepresentable {
     let identity: String
     let contentKey: IslandReaderContentKey
     let width: CGFloat
-    let content: AnyView
+    let pages: [IslandReaderPage]
+    let footer: IslandReaderPage
     var scrollRequest: UUID?
     var reduceMotion = false
     var viewportRange: ClosedRange<CGFloat>?
@@ -55,8 +67,14 @@ struct IslandReader: NSViewRepresentable {
         scroll.onLayout = onLayout
         scroll.reduceMotion = reduceMotion
         scroll.viewportRange = viewportRange
-        scroll.update(identity: identity, key: contentKey, width: width, content: content)
+        scroll.update(identity: identity, key: contentKey, width: width, pages: pages, footer: footer)
         scroll.requestBottom(scrollRequest, animated: !reduceMotion)
+    }
+
+    /// The reader fills the frame it is given. Answering here keeps SwiftUI from
+    /// asking AppKit for a fitting size, which walks every view in the document.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: IslandReaderScrollView, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? width, height: proposal.height ?? viewportRange?.lowerBound ?? 0)
     }
 
     static func dismantleNSView(_ scroll: IslandReaderScrollView, coordinator: ()) {
@@ -66,7 +84,6 @@ struct IslandReader: NSViewRepresentable {
 
 @MainActor
 final class IslandReaderScrollView: NSScrollView {
-    let host = NSHostingView(rootView: AnyView(EmptyView()))
     let document = IslandReaderDocumentView()
     var onMetrics: (@MainActor (IslandReaderMetrics) -> Void)?
     var onBeginSelection: (@MainActor () -> Void)?
@@ -86,7 +103,8 @@ final class IslandReaderScrollView: NSScrollView {
     private var measuredHeight: CGFloat = 1
     private var updating = false
     private var delivery: Task<Void, Never>?
-    private var sizing: Task<Void, Never>?
+    private var windowing: Task<Void, Never>?
+    private var retired = false
     private var generation: UInt64 = 0
     private(set) var contentGeneration: UInt64 = 0
     private var lastMetrics: IslandReaderMetrics?
@@ -152,7 +170,8 @@ final class IslandReaderScrollView: NSScrollView {
         publishMetrics()
     }
 
-    func update(identity nextID: String, key nextKey: IslandReaderContentKey, width: CGFloat, content: AnyView) {
+    func update(identity nextID: String, key nextKey: IslandReaderContentKey, width: CGFloat,
+                pages: [IslandReaderPage], footer: IslandReaderPage) {
         let reset = identity != nextID
         let changed = key != nextKey || contentWidth != width
         let previousUser = key?.content.messages.last(where: { $0.kind == .user })?.id
@@ -164,8 +183,10 @@ final class IslandReaderScrollView: NSScrollView {
         if reset {
             scrolling?.cancel(); scrolling = nil
             scrollStillness?.cancel(); scrollStillness = nil; userScrolling = false
+            windowing?.cancel(); windowing = nil
+            document.reset()
         }
-        if host.superview !== document { document.addSubview(host) }
+        document.onResize = { [weak self] top, old, delta in self?.pageResized(top: top, oldHeight: old, delta: delta) }
         contentGeneration &+= 1
         let currentContent = contentGeneration
         let began = ProcessInfo.processInfo.systemUptime
@@ -175,19 +196,24 @@ final class IslandReaderScrollView: NSScrollView {
                 durationMS: Int((ProcessInfo.processInfo.systemUptime - began) * 1000)))
         }
         let oldOffset = contentView.bounds.origin
-        let follow = reset || submitted || following
         updating = true
-        host.rootView = AnyView(content.frame(width: width, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .onGeometryChange(for: CGFloat.self, of: \.size.height) { [weak self] height in
-                self?.contentHeightChanged(height, generation: currentContent)
-            })
-        host.frame.size.width = width
-        host.layoutSubtreeIfNeeded()
-        measuredHeight = max(1, host.fittingSize.height)
+        // A bulk arrival replaces what was being read, like a new conversation.
+        let restarted = document.update(pages: pages, footer: footer, width: width)
+        let follow = reset || restarted || submitted || following
+        // Fill a few viewports from the newest row. On open the rows that will be
+        // on screen arrive like the rest of the card; everything else is history
+        // and appears in place when it is first scrolled to.
+        var inserted: CGFloat = 0
+        while document.contentHeight < reach + viewportEstimate {
+            let shownOnOpen = reset && document.contentHeight < viewportEstimate + attachMargin
+            guard let height = document.createEarlierPage(restoresHistory: !shownOnOpen) else { break }
+            inserted += height
+        }
+        measuredHeight = max(1, document.contentHeight)
         placeDocument()
         following = follow
-        maintainPosition(oldOffset, immediate: reset || reduceMotion)
+        maintainPosition(.init(x: 0, y: restarted ? 0 : oldOffset.y + inserted), immediate: reset || restarted || reduceMotion)
+        attachWindow()
         reflectScrolledClipView(contentView)
         lastOffset = contentView.bounds.minY
         updating = false
@@ -207,11 +233,14 @@ final class IslandReaderScrollView: NSScrollView {
         maintainPosition(offset, immediate: reduceMotion)
         lastOffset = contentView.bounds.minY
         updating = false
+        scheduleWindowing()
         publishMetrics()
     }
 
     override func reflectScrolledClipView(_ clipView: NSClipView) {
         super.reflectScrolledClipView(clipView)
+        attachWindow()
+        scheduleWindowing()
         guard !updating else { return }
         // AppKit constrains the clip origin before layout() sees a resize.
         // That movement is geometry, not a user's request to stop following.
@@ -247,34 +276,78 @@ final class IslandReaderScrollView: NSScrollView {
         }
     }
 
-    /// Async images and equations can change height without a stream delta.
-    /// Coalesce those measurements and reject retired content before resizing.
-    func contentHeightChanged(_ height: CGFloat, generation: UInt64) {
-        guard height.isFinite, height > 0, generation == contentGeneration else { return }
-        sizing?.cancel()
-        sizing = nil
-        // A new equal-height observation is still authoritative: it invalidates
-        // a queued different height from this same mounted content generation.
-        guard abs(height - measuredHeight) > 0.5 else { return }
-        sizing = Task { [weak self] in
+    /// A page changed height without a new key. A page wholly above the
+    /// viewport moves the offset with it, so what is being read stays put.
+    private func pageResized(top: CGFloat, oldHeight: CGFloat, delta: CGFloat) {
+        var offset = contentView.bounds.origin
+        if !following && top + oldHeight <= offset.y { offset.y += delta }
+        measuredHeight = max(1, document.contentHeight)
+        updating = true
+        placeDocument()
+        maintainPosition(offset, immediate: reduceMotion)
+        lastOffset = contentView.bounds.minY
+        updating = false
+        reflectScrolledClipView(contentView)
+        needsLayout = true
+        publishMetrics()
+    }
+
+    private var viewportEstimate: CGFloat {
+        max(contentView.bounds.height, viewportRange?.upperBound ?? 0, IslandLayout.minimumReaderHeight)
+    }
+    /// Pages are created two viewports ahead of the reader but join the window
+    /// only within one, so creating and first drawing a page land in different
+    /// frames. Joining happens in the pass that moves the viewport, so no frame
+    /// commits with rows missing; creation waits for the next pass.
+    private var reach: CGFloat { viewportEstimate * 2 }
+    private var attachMargin: CGFloat { viewportEstimate }
+
+    /// Creates pages after the scroll event that moved the viewport, never inside it.
+    private func scheduleWindowing() {
+        guard windowing == nil, !retired else { return }
+        windowing = Task { [weak self] in
             await Task.yield()
-            guard let self, !Task.isCancelled, generation == self.contentGeneration else { return }
-            let offset = self.contentView.bounds.origin
-            self.measuredHeight = height
-            self.updating = true
-            self.placeDocument()
-            self.maintainPosition(offset, immediate: self.reduceMotion)
-            self.lastOffset = self.contentView.bounds.minY
-            self.updating = false
-            self.reflectScrolledClipView(self.contentView)
-            self.needsLayout = true
-            self.publishMetrics()
+            guard let self, !Task.isCancelled else { return }
+            self.windowing = nil
+            self.updateWindow()
         }
+    }
+
+    /// Creates at most one earlier page per pass, shifting the offset by its
+    /// height so the rows on screen do not move, then re-attaches hosts.
+    private func updateWindow() {
+        if document.hasEarlierPages, contentView.bounds.minY < reach {
+            contentGeneration &+= 1
+            let observed = contentGeneration, began = ProcessInfo.processInfo.systemUptime
+            onLayout?(.init(generation: observed, width: contentWidth, height: measuredHeight, durationMS: nil))
+            let inserted = document.createEarlierPage(restoresHistory: true) ?? 0
+            let wasUpdating = updating
+            updating = true
+            let offset = contentView.bounds.minY + inserted
+            measuredHeight = max(1, document.contentHeight)
+            placeDocument()
+            contentView.scroll(to: .init(x: 0, y: offset)); lastOffset = contentView.bounds.minY
+            reflectScrolledClipView(contentView)
+            updating = wasUpdating
+            publishMetrics()
+            onLayout?(.init(generation: observed, width: contentWidth, height: measuredHeight,
+                durationMS: Int((ProcessInfo.processInfo.systemUptime - began) * 1000)))
+        }
+        attachWindow()
+    }
+
+    /// A long return to the newest row lands on new rows every frame, so only
+    /// the rows on screen join the window until it is near the end.
+    private func attachWindow() {
+        let crossing = scrolling != nil && abs(bottomOrigin.y - contentView.bounds.minY) > reach
+        document.attach(around: contentView.bounds, margin: crossing ? 0 : attachMargin)
     }
 
     func retire() {
         generation &+= 1; contentGeneration &+= 1
-        delivery?.cancel(); delivery = nil; sizing?.cancel(); sizing = nil
+        retired = true
+        delivery?.cancel(); delivery = nil; windowing?.cancel(); windowing = nil
+        document.retire()
         onMetrics = nil
         onBeginSelection = nil
         onLayout = nil
@@ -333,16 +406,7 @@ final class IslandReaderScrollView: NSScrollView {
     }
     private func placeDocument() {
         viewportSize = contentView.bounds.size
-        let frame = CGRect(x: 0, y: 0, width: contentWidth, height: measuredHeight)
-        if host.frame != frame { host.frame = frame }
         let size = CGSize(width: contentWidth, height: max(measuredHeight, viewportSize.height))
         if document.frame.size != size { document.setFrameSize(size) }
     }
-}
-
-/// Keeping the native hosting child at its intrinsic height avoids SwiftUI
-/// centering a short greeting or draft inside a tall reading viewport.
-@MainActor
-final class IslandReaderDocumentView: NSView {
-    override var isFlipped: Bool { true }
 }

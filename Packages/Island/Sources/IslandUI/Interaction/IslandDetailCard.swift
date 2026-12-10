@@ -65,35 +65,35 @@ struct IslandReaderContentKey: Equatable {
 struct IslandDetailCard: View {
     @ObservedObject var controller: IslandController
     var includesTopBand = true
-    @State private var metrics = IslandReaderMetrics()
+    @State private var chrome = IslandReaderChrome()
     @State private var scrollRequest: UUID?
     @State private var scrollButtonHovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var snapshot: IslandActivitySnapshot { controller.state.snapshot }
-    private var content: IslandDetailContent { .init(snapshot) }
     private var commanding: Bool { controller.commandQuery != nil }
-    private var showScrollButton: Bool { metrics.hasMoreBelow && !commanding && (metrics.userScrolling || scrollButtonHovered) }
+    private var showScrollButton: Bool { chrome.hasMoreBelow && !commanding && (chrome.userScrolling || scrollButtonHovered) }
 
     @ViewBuilder var body: some View {
         if let onboarding = controller.onboardingCard, controller.state.snapshot.requestPrompt == nil {
             onboarding
-        } else { conversationBody }
+        } else { conversationBody(IslandDetailContent(snapshot)) }
     }
 
-    private var conversationBody: some View {
+    private func conversationBody(_ content: IslandDetailContent) -> some View {
         VStack(spacing: 0) {
             if includesTopBand { IslandTopBand(controller: controller, cameraWidth: 0, height: 32) }
             IslandReader(identity: snapshot.conversationID, contentKey: .init(content: content),
-                         width: IslandLayout.readerWidth, content: AnyView(readerContent),
+                         width: IslandLayout.readerWidth, pages: pages(content), footer: footer(content),
                          scrollRequest: scrollRequest, reduceMotion: reduceMotion,
                          viewportRange: min(controller.readerViewportHeight, controller.readingHeight)...controller.readingHeight,
                          onLayout: controller.onReaderLayout,
                          onBeginSelection: controller.focusComposerEditor, onMetrics: { next in
-                             metrics = next; controller.measureReader(next.contentHeight)
+                             if next.chrome != chrome { chrome = next.chrome }
+                             controller.measureReader(next.contentHeight)
                          })
                 .frame(width: IslandLayout.readerWidth, height: controller.readerViewportHeight)
                 .animation(reduceMotion ? nil : SignatureMotion.arrive(0.32), value: controller.readerViewportHeight)
-                .maskedScrollEdges(top: metrics.offset > 2, bottom: metrics.hasMoreBelow, topHeight: 14, bottomHeight: 18)
+                .maskedScrollEdges(top: chrome.topFaded, bottom: chrome.hasMoreBelow, topHeight: 14, bottomHeight: 18)
                 .overlay(alignment: .bottom) {
                     Button { scrollRequest = UUID() } label: {
                         SignatureIcon(.scrollDown).frame(width: 30, height: 30)
@@ -138,72 +138,154 @@ struct IslandDetailCard: View {
         .accessibilityIdentifier("island.details")
     }
 
-    private var readerContent: some View {
+    /// Rows in fixed pages from the start of the thread:
+    ///
+    ///     messages  u0 a0 u1 x1 a1 u2 a2 u3 │ a3 u4 …
+    ///     pages     ───────── 0 ───────────┘ └── 1 …
+    ///
+    /// Each page carries the kind of the row before it, which sets its first
+    /// row's spacing, so a page renders the same alone as in one stack.
+    private func pages(_ content: IslandDetailContent) -> [IslandReaderPage] {
+        let rows = content.messages
+        let live = controller.state.presentation == .details
+        return stride(from: 0, to: rows.count, by: IslandReaderPage.rowCount).map { start in
+            let page = IslandRowPage(rows: Array(rows[start..<min(rows.count, start + IslandReaderPage.rowCount)]),
+                                     previous: start > 0 ? rows[start - 1].kind : nil, live: live)
+            return IslandReaderPage(key: page) { [controller] in
+                AnyView(IslandRowPageView(page: page, controller: controller))
+            }
+        }
+    }
+
+    private func footer(_ content: IslandDetailContent) -> IslandReaderPage {
+        let footer = IslandDetailFooter(content: content, snapshot: snapshot, live: controller.state.presentation == .details)
+        return IslandReaderPage(key: footer) { [controller] in AnyView(IslandDetailFooterView(footer: footer, controller: controller)) }
+    }
+}
+
+/// One page of conversation rows. The first page carries the reader's top inset.
+struct IslandRowPage: Equatable {
+    let rows: [IslandMessage]
+    let previous: IslandMessage.Kind?
+    let live: Bool
+}
+
+struct IslandRowPageView: View {
+    let page: IslandRowPage
+    let controller: IslandController
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(content.messages.enumerated()), id: \.element.id) { index, message in
-                Group {
-                    switch message.kind {
-                    case .user:
-                        VStack(alignment: .trailing, spacing: 4) {
-                            IslandRequestText(text: message.text, availableWidth: IslandLayout.readerWidth)
-                            if let detail = message.detail {
-                                Text(detail).font(SignatureTypography.font(size: 10.5, mono: true))
-                                    .foregroundStyle(IslandNotchStyle.secondary).textSelection(.enabled)
-                            }
-                            if let status = message.status {
-                                IslandMessageStatusLabel(status: status).font(SignatureTypography.font(size: 10.5, mono: true))
-                                    .foregroundStyle(IslandNotchStyle.secondary)
-                                    .padding(.trailing, 2)
-                            }
-                        }.frame(maxWidth: .infinity, alignment: .trailing)
-                    case .assistant:
-                        VStack(alignment: .leading, spacing: 10) {
-                            if !message.text.isEmpty {
-                                controller.responseContent(message.text)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            if let draft = message.draft {
-                                IslandDraftCard(draft: draft) {
-                                    controller.copyDraft(messageID: message.id)
-                                }
-                            }
-                            if !message.keptCanvases.isEmpty {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    ForEach(message.keptCanvases) { canvas in
-                                        IslandKeptCanvasPill(canvas: canvas) {
-                                            controller.focusCanvas(id: canvas.id)
-                                        }
-                                    }
-                                }
-                            }
-                            if let detail = message.detail {
-                                Text(detail).font(SignatureTypography.font(size: 10.5, mono: true))
-                                    .foregroundStyle(IslandNotchStyle.secondary).textSelection(.enabled)
-                                    .accessibilityIdentifier("island.message.actions")
-                            }
-                        }.padding(.horizontal, 4)
-                    case .notice:
-                        Text(message.text).foregroundStyle(IslandNotchStyle.secondary)
-                            .textSelection(.enabled).padding(.horizontal, 4)
-                    case .failure:
-                        SignatureIssueRow { Text(message.text).textSelection(.enabled) }
-                            .padding(.horizontal, 4)
-                    case .activity:
-                        if let block = message.activity {
-                            IslandActivityRow(block: block, isLive: controller.state.presentation == .details)
-                                .padding(.horizontal, 4)
-                        }
-                    case .userAction:
-                        if let action = message.userAction {
-                            IslandUserActionEcho(action: action)
-                                .padding(.horizontal, 4)
-                        }
-                    }
-                }.padding(.top, rowTopSpacing(at: index))
+            ForEach(Array(page.rows.enumerated()), id: \.element.id) { index, message in
+                row(message)
+                    .padding(.top, Self.spacing(message.kind, after: index == 0 ? page.previous : page.rows[index - 1].kind))
                     .id(message.id).accessibilityIdentifier("island.message." + message.id)
                     .modifier(IslandMessageEntrance())
             }
+        }.frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, page.previous == nil ? 10 : 0)
+            .foregroundStyle(IslandNotchStyle.text).environment(\.colorScheme, .dark)
+    }
+
+    @ViewBuilder private func row(_ message: IslandMessage) -> some View {
+        switch message.kind {
+        case .user:
+            VStack(alignment: .trailing, spacing: 4) {
+                IslandRequestText(text: message.text, availableWidth: IslandLayout.readerWidth)
+                if let detail = message.detail {
+                    Text(detail).font(SignatureTypography.font(size: 10.5, mono: true))
+                        .foregroundStyle(IslandNotchStyle.secondary).textSelection(.enabled)
+                }
+                if let status = message.status {
+                    IslandMessageStatusLabel(status: status).font(SignatureTypography.font(size: 10.5, mono: true))
+                        .foregroundStyle(IslandNotchStyle.secondary)
+                        .padding(.trailing, 2)
+                }
+            }.frame(maxWidth: .infinity, alignment: .trailing)
+        case .assistant:
+            VStack(alignment: .leading, spacing: 10) {
+                if !message.text.isEmpty {
+                    controller.responseContent(message.text)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let draft = message.draft {
+                    IslandDraftCard(draft: draft) {
+                        controller.copyDraft(messageID: message.id)
+                    }
+                }
+                if !message.keptCanvases.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(message.keptCanvases) { canvas in
+                            IslandKeptCanvasPill(canvas: canvas) {
+                                controller.focusCanvas(id: canvas.id)
+                            }
+                        }
+                    }
+                }
+                if let detail = message.detail {
+                    Text(detail).font(SignatureTypography.font(size: 10.5, mono: true))
+                        .foregroundStyle(IslandNotchStyle.secondary).textSelection(.enabled)
+                        .accessibilityIdentifier("island.message.actions")
+                }
+            }.padding(.horizontal, 4)
+        case .notice:
+            Text(message.text).foregroundStyle(IslandNotchStyle.secondary)
+                .textSelection(.enabled).padding(.horizontal, 4)
+        case .failure:
+            SignatureIssueRow { Text(message.text).textSelection(.enabled) }
+                .padding(.horizontal, 4)
+        case .activity:
+            if let block = message.activity {
+                IslandActivityRow(block: block, isLive: page.live)
+                    .padding(.horizontal, 4)
+            }
+        case .userAction:
+            if let action = message.userAction {
+                IslandUserActionEcho(action: action)
+                    .padding(.horizontal, 4)
+            }
+        }
+    }
+
+    static func spacing(_ kind: IslandMessage.Kind, after previous: IslandMessage.Kind?) -> CGFloat {
+        guard let previous else { return 0 }
+        if kind == .user { return 24 }
+        if kind == .userAction { return 10 }
+        if kind == .activity { return 12 }
+        if kind == .assistant && previous == .activity { return 8 }
+        return 14
+    }
+}
+
+/// What follows the last row: a pending request, its receipt, the current
+/// action, status and issues, or the greeting when there is nothing yet.
+struct IslandDetailFooter: Equatable {
+    let content: IslandDetailContent
+    let leadsDocument: Bool
+    let showsGreeting: Bool
+    let greeting: String
+    let live: Bool
+
+    init(content: IslandDetailContent, snapshot: IslandActivitySnapshot, live: Bool) {
+        // Rows render in their own pages; the footer depends only on whether any exist.
+        var trailing = content
+        trailing.messages = []
+        self.content = trailing
+        leadsDocument = content.messages.isEmpty
+        showsGreeting = content.greeting != nil || (content.messages.isEmpty && content.promptID == nil && snapshot.isVoiceDraft)
+        greeting = content.greeting ?? snapshot.greeting
+        self.live = live
+    }
+}
+
+struct IslandDetailFooterView: View {
+    let footer: IslandDetailFooter
+    let controller: IslandController
+
+    var body: some View {
+        let content = footer.content
+        VStack(alignment: .leading, spacing: 0) {
             if let promptID = content.promptID { controller.requestContent(promptID).padding(.horizontal, 4).padding(.top, 20) }
             if let receipt = content.receipt {
                 HStack(spacing: 8) {
@@ -215,7 +297,7 @@ struct IslandDetailCard: View {
             }
             if let work = content.work {
                 HStack(spacing: 8) {
-                    SignatureIcon(.init(toolSymbol: work.symbol), live: controller.state.presentation == .details)
+                    SignatureIcon(.init(toolSymbol: work.symbol), live: footer.live)
                     Text(work.title).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }.font(SignatureTypography.font(size: 12)).foregroundStyle(IslandNotchStyle.secondary)
                     .padding(.horizontal, 4).padding(.top, 16).accessibilityIdentifier("island.current-action")
@@ -228,23 +310,12 @@ struct IslandDetailCard: View {
                 SignatureIssueRow(warning: true) { Text(warning).textSelection(.enabled) }
                     .padding(.horizontal, 4).padding(.top, 12)
             }
-            if content.greeting != nil || (content.messages.isEmpty && content.promptID == nil && snapshot.isVoiceDraft) {
-                IslandIdleMascotView(controller: controller, greeting: content.greeting ?? snapshot.greeting)
+            if footer.showsGreeting {
+                IslandIdleMascotView(controller: controller, greeting: footer.greeting)
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 10).padding(.bottom, 24)
+            .padding(.top, footer.leadsDocument ? 10 : 0).padding(.bottom, 24)
             .foregroundStyle(IslandNotchStyle.text).environment(\.colorScheme, .dark)
-    }
-
-    private func rowTopSpacing(at index: Int) -> CGFloat {
-        guard index > 0 else { return 0 }
-        let message = content.messages[index]
-        let previous = content.messages[index - 1]
-        if message.kind == .user { return 24 }
-        if message.kind == .userAction { return 10 }
-        if message.kind == .activity { return 12 }
-        if message.kind == .assistant && previous.kind == .activity { return 8 }
-        return 14
     }
 }
 
@@ -570,8 +641,10 @@ private struct IslandDeliveryPendingView: View {
 private struct IslandMessageEntrance: ViewModifier {
     @State private var appeared = false
     @Environment(\.accessibilityReduceMotion) private var reduced
+    @Environment(\.islandReaderRestoresHistory) private var restoresHistory
     func body(content: Content) -> some View {
-        content.opacity(appeared || reduced ? 1 : 0).offset(y: appeared || reduced ? 0 : 4)
+        let shown = appeared || reduced || restoresHistory
+        return content.opacity(shown ? 1 : 0).offset(y: shown ? 0 : 4)
             .onAppear { withAnimation(reduced ? nil : SignatureMotion.arrive(0.32)) { appeared = true } }
     }
 }
