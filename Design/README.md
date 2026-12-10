@@ -13,6 +13,7 @@ Start with the [signature contract](SIGNATURE.md). This directory owns the inter
 | [present/](present/index.html) | Live screen-presentation simulator (`say`, `ring`, `frame`, `arrow`, `point`, `clear`) with beat-synced draw-in, Beat-TTL dimming, smoked-glass pills, and scroll/barge-in edge cases. [present/ideas/](present/ideas/index.html) loops proposed stroke ideas on mock screens, each with what it needs to reach the app; its [stroke lab](present/ideas/stroke.html) tunes the shared pen and copies it out as Swift. [present/canvas/](present/canvas/README.md) renders the [canvas functions](../docs/oko-alive/canvas.md) the model writes to build visuals, for the specimens and the eval viewer. |
 | [observability/](observability/README.md) | Agent observability dashboard: overview, turns and the turn timeline over made-up turns. |
 | [kit/](kit/README.md) | Portable exports and replay fixtures for other platforms. |
+| [installer/](installer/README.md) | The disk image window: artwork rendered by `scripts/render-dmg-artwork.swift`, and a screenshot of the real Finder window. |
 
 Run the `design` configuration in `.claude/launch.json` or run this from the repository root:
 
