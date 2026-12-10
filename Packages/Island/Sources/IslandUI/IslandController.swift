@@ -61,6 +61,8 @@ public final class IslandController: ObservableObject {
     }
     @Published var onboardingCard: AnyView?
     @Published private(set) var setupDownload: IslandSetupDownload?
+    /// What setup waits for outside its card, as the host last reported it.
+    private var setupWait: IslandLiveActivity?
     var quitOnboarding: (() -> Void)?
     public func presentOnboarding(_ card: AnyView?, quit: (() -> Void)? = nil) {
         if card == nil {
@@ -68,16 +70,26 @@ public final class IslandController: ObservableObject {
         }
         onboardingCard = card
         quitOnboarding = quit
-        if card == nil { setupDownload = nil }
-        dispatch(.interaction(.setupChanged(card == nil ? .none : setupDownload?.isActive == true ? .background : .required)))
+        if card == nil { setupDownload = nil; setupWait = nil }
+        dispatch(.interaction(.setupChanged(hostSetupMode)))
         requestRender()
     }
-    public func updateOnboardingDownload(_ download: IslandSetupDownload?) {
-        setupDownload = download
+    /// The host's view of setup: the voice download's line, and what setup waits for
+    /// outside its card. With nothing to wait for, the card asks and stays open.
+    public func updateOnboarding(download: IslandSetupDownload?, waiting: IslandLiveActivity?) {
+        setupDownload = download; setupWait = waiting
         guard onboardingCard != nil else { return }
-        dispatch(.interaction(.setupChanged(download?.isActive == true ? .background : .required)))
+        dispatch(.interaction(.setupChanged(hostSetupMode)))
     }
-    func openCompactSurface() { dispatch(.interaction(.compactSelected)) }
+    private var hostSetupMode: IslandSetupMode {
+        guard onboardingCard != nil else { return .none }
+        return setupWait.map(IslandSetupMode.waiting) ?? .required
+    }
+    /// Hover is read first, so a click is never mistaken for a press without the pointer.
+    func openCompactSurface() {
+        reconcilePointer()
+        dispatch(.interaction(.compactSelected))
+    }
     public func toggleDetails(focusComposer: Bool = true) {
         if state.presentation == .details {
             collapseDetails()
@@ -185,7 +197,7 @@ public final class IslandController: ObservableObject {
         requestRender()
     }
     public func stop() {
-        running = false; onboardingCard = nil; setupDownload = nil; quitOnboarding = nil; lifecycle &+= 1; approachFrame = nil
+        running = false; onboardingCard = nil; setupDownload = nil; setupWait = nil; quitOnboarding = nil; lifecycle &+= 1; approachFrame = nil
         sourceTask?.cancel(); sourceTask = nil; renderTask?.cancel(); renderTask = nil
         timers.values.forEach { $0.cancel() }; timers.removeAll()
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }; screenObserver = nil

@@ -107,7 +107,7 @@ final class IslandAnswerLineTests: XCTestCase {
         XCTAssertEqual(state.presentation, .hidden)
 
         var setup = run(IslandViewState(displayKind: .physicalNotch), answer(1, .working)).state
-        setup = run(setup, .interaction(.setupChanged(.background))).state
+        setup = run(setup, .interaction(.setupChanged(.waiting(.init(id: "voice-setup", title: "Preparing voice", symbol: "speaker.wave.2", kind: .voiceSetup))))).state
         XCTAssertNotNil(setup.answerLine)
         XCTAssertNil(setup.compactAnswerLine, "Voice setup keeps its own shell line")
     }

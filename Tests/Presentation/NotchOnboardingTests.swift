@@ -84,6 +84,61 @@ final class NotchOnboardingTests: XCTestCase {
         XCTAssertFalse(setup.valid(permissionRequest), "A late permission callback cannot start the previous setup recording")
     }
 
+    func testSetupWaitsOnlyForWhatItSentThePersonTo() throws {
+        let defaults = UserDefaults(suiteName: "SetupWait." + UUID().uuidString)!
+        defaults.set(try JSONEncoder().encode(SetupCheckpoint(step: .think)), forKey: NotchOnboarding.key)
+        let setup = NotchOnboarding(defaults, readPrerequisites: { .init() })
+        XCTAssertNil(setup.wait(awaitingLogin: true), "Nothing waits while setup is not shown")
+        setup.show()
+        XCTAssertNil(setup.wait(awaitingLogin: false), "The card asks")
+        let signIn = try XCTUnwrap(setup.wait(awaitingLogin: true))
+        XCTAssertEqual(signIn.kind, .waitingForUser)
+        XCTAssertEqual(signIn.title, "Finish signing in")
+        setup.awaitSettings()
+        XCTAssertNil(setup.settingsStep, "Only permission steps send the person to System Settings")
+        setup.hide()
+
+        for (step, title) in [(SetupStep.hear, "Turn on the microphone"), (.see, "Turn on Screen Recording"), (.touch, "Turn on Accessibility")] {
+            defaults.set(try JSONEncoder().encode(SetupCheckpoint(step: step)), forKey: NotchOnboarding.key)
+            var current = SetupPrerequisites.readyFixture
+            current.microphone = step != .hear; current.screen = step != .see; current.accessibility = step != .touch
+            let permission = NotchOnboarding(defaults, readPrerequisites: { current })
+            permission.show()
+            XCTAssertEqual(permission.step, step)
+            XCTAssertNil(permission.wait(awaitingLogin: true), "Sign-in is not this step's wait")
+            permission.awaitSettings()
+            XCTAssertEqual(permission.wait(awaitingLogin: false)?.title, title)
+            XCTAssertEqual(permission.wait(awaitingLogin: false)?.kind, .waitingForUser)
+            permission.hide()
+            XCTAssertNil(permission.settingsStep, "Hiding setup ends the wait")
+        }
+    }
+
+    func testGrantIsNoticedWhileTheCardIsFoldedAndReopensItClean() async throws {
+        let defaults = UserDefaults(suiteName: "SetupGrant." + UUID().uuidString)!
+        defaults.set(try JSONEncoder().encode(SetupCheckpoint(step: .touch)), forKey: NotchOnboarding.key)
+        var current = SetupPrerequisites.readyFixture; current.accessibility = false
+        let setup = NotchOnboarding(defaults, settingsCheckInterval: .milliseconds(20), readPrerequisites: { current })
+        setup.show()
+        var surfaceChanges = 0
+        setup.onSurfaceChange = { surfaceChanges += 1 }
+        setup.note = "Enable Oko in Accessibility"
+        setup.awaitSettings()
+        XCTAssertEqual(setup.settingsStep, .touch)
+        XCTAssertEqual(surfaceChanges, 1, "The island hears that setup waits")
+        try await Task.sleep(for: .milliseconds(80))
+        XCTAssertNotNil(setup.wait(awaitingLogin: false), "Still off: still waiting")
+        // No card view is mounted: setup itself notices the switch.
+        current.accessibility = true
+        for _ in 0..<100 where setup.settingsStep != nil { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertNil(setup.settingsStep)
+        XCTAssertNil(setup.wait(awaitingLogin: false), "The card asks its next question")
+        XCTAssertNil(setup.note, "The instruction to turn it on is gone")
+        XCTAssertEqual(setup.step, .touch, "The step still needs its proof")
+        XCTAssertEqual(surfaceChanges, 2)
+        setup.hide()
+    }
+
     func testNativeCardsFitSharedSurface() throws {
         let suite = UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

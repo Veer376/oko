@@ -11,6 +11,12 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
         if state.setupMode == .none && state.presentation != .details { state.presentation = .attention }
         effects.append(.attentionExpiry(token: id, after: event.duration ?? timing.attention))
     }
+    /// Closing by key or click keeps `hovered`: a pointer resting on the notch has
+    /// not arrived again, so it must leave before hover can reopen it. A hidden
+    /// surface has nothing under the pointer.
+    func releaseHoverIfHidden() {
+        if state.presentation == .hidden { state.hovered = false }
+    }
     func scheduleExit() {
         let id = token(); state.exitToken = id
         effects.append(.hoverCollapse(token: id, after: timing.hoverExitGrace))
@@ -109,11 +115,13 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
         switch event {
         case .setupChanged(let mode):
             guard state.setupMode != mode else { break }
-            state.setupMode = mode; state.setupToken = nil
+            // Waiting on something else keeps the current explanation, tuck and hover.
+            if state.setupMode.isWaiting, mode.isWaiting { state.setupMode = mode; break }
+            state.setupMode = mode; state.setupToken = nil; state.pinnedByShortcut = false
             if mode != .none {
                 state.attention = nil; state.attentionToken = nil; state.queuedNotifications.removeAll()
             }
-            if mode == .background {
+            if mode.isWaiting {
                 state.presentation = .details
                 let id = token(); state.setupToken = id
                 effects.append(.setupTuck(token: id, after: timing.setupTuck))
@@ -121,11 +129,11 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
                 state.presentation = mode == .required || state.hovered ? .details : state.defaultPresentation
             }
         case .setupTuckDeadlineReached(let id):
-            guard state.setupMode == .background, state.setupToken == id else { break }
+            guard state.setupMode.isWaiting, state.setupToken == id else { break }
             state.setupToken = nil
-            // The pointer owns an open surface. A background timer may tuck
+            // The pointer owns an open surface. A waiting setup may tuck
             // it only after the person leaves, using the usual exit grace.
-            if !state.hovered, state.exitToken == nil { state.presentation = state.defaultPresentation }
+            if !state.hovered, state.exitToken == nil, !state.pinnedByShortcut { state.presentation = state.defaultPresentation }
         case .answerLineDeadlineReached(let id):
             guard state.answerLineToken == id else { break }
             state.answerLineToken = nil; state.answerLine = nil; state.answerLineSpent = true
@@ -133,16 +141,20 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
         case .compactSelected:
             if state.setupMode != .none {
                 state.presentation = .details
-                if state.setupMode == .background, !state.hovered { scheduleExit() }
+                // Opened without the pointer (VoiceOver, Switch Control): nothing will
+                // leave to fold it, so it stays open until it is put away.
+                if state.setupMode.isWaiting, !state.hovered {
+                    state.pinnedByShortcut = true; state.setupToken = nil; state.exitToken = nil
+                }
             } else {
                 effects.append(.hostAction(.openConversation))
             }
         case .toggleDetails:
             state.dwellToken = nil; state.exitToken = nil
             if state.presentation == .details {
-                state.hovered = false
                 state.pinnedByShortcut = false
                 state.presentation = state.defaultPresentation
+                releaseHoverIfHidden()
             } else {
                 state.pinnedByShortcut = true
                 state.presentation = .details
@@ -153,12 +165,15 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             state.presentation = .details
         case .collapseDetails:
             state.dwellToken = nil; state.exitToken = nil
-            state.hovered = false
             state.pinnedByShortcut = false
             if state.presentation == .details { state.presentation = state.defaultPresentation }
+            releaseHoverIfHidden()
         case .pointerEntered:
             guard state.presentation != .hidden, !state.hovered else { break }
             state.hovered = true; state.exitToken = nil
+            // A setup card held open for a press without the pointer is the
+            // pointer's again once the pointer arrives: leaving folds it.
+            if state.setupMode.isWaiting { state.pinnedByShortcut = false }
             let id = token(); state.dwellToken = id
             effects.append(.hoverExpansion(token: id, after: timing.hoverDwell))
         case .pointerExited:

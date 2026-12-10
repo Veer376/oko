@@ -313,7 +313,7 @@ final class AppCoordinator: NSObject, ObservableObject {
                          screen: CGPreflightScreenCaptureAccess(), accessibility: AXIsProcessTrusted())
         })
         setup.onChange = { [weak self] in self?.setupReadinessChanged() }
-        setup.onVoiceChange = { [weak self] in self?.updateSetupDownload() }
+        setup.onSurfaceChange = { [weak self] in self?.syncSetupSurface() }
         return setup
     }()
     private var setupObservers: [NSObjectProtocol] = []
@@ -342,7 +342,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     private func setupReadinessChanged() {
         guard !isQuitting else { return }
-        updateSetupDownload()
+        syncSetupSurface()
         setupTask?.cancel(); setupTask = nil
         objectWillChange.send()
         DiagnosticStore.shared.emit(onboarding.step.diagnosticEvent, subsystem: .ui,
@@ -778,9 +778,13 @@ final class AppCoordinator: NSObject, ObservableObject {
         if let setup {
             onboarding = setup
             setup.onChange = { [weak self] in self?.setupReadinessChanged() }
-            setup.onVoiceChange = { [weak self] in self?.updateSetupDownload() }
+            setup.onSurfaceChange = { [weak self] in self?.syncSetupSurface() }
         }
-        if let account { self.account = account; account.onIdentityChange = { [weak self] in self?.accountIdentityChanged() } }
+        if let account {
+            self.account = account
+            account.onIdentityChange = { [weak self] in self?.accountIdentityChanged() }
+            account.onLoginWaitChange = { [weak self] in self?.syncSetupSurface() }
+        }
         if let agent { self.agent = agent; agentDisplay = agent.display }
         if let speech {
             self.speech = speech
@@ -819,6 +823,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         applyAudioBarAppearance()
         stage.setCanvasStyle(canvasStyle)
         account.onIdentityChange = { [weak self] in self?.accountIdentityChanged() }
+        account.onLoginWaitChange = { [weak self] in self?.syncSetupSurface() }
         account.onLoginComplete = { [weak self] in
             guard let self, !isQuitting else { return }
             preferredSettingsSection = .account
@@ -1893,13 +1898,16 @@ extension AppCoordinator {
                 self?.onboarding.note = nil
                 self?.account.signIn(switching: true)
             })), quit: { [weak self] in self?.quit() })
-        updateSetupDownload()
+        syncSetupSurface()
         if account.identityState == .unchecked { account.refresh(includeDetails: false) }
     }
 
-    private func updateSetupDownload() {
+    /// The one writer of setup's surface: the download line, and what setup waits
+    /// for outside its card (the voice, the browser sign-in, a switch in System Settings).
+    private func syncSetupSurface() {
         guard !isQuitting else { return }
-        island.updateOnboardingDownload(onboarding.voiceDownload)
+        island.updateOnboarding(download: onboarding.voiceDownload,
+                                waiting: onboarding.wait(awaitingLogin: account.isAwaitingLogin))
     }
 
     private func cancelSetupStep() {
@@ -2044,5 +2052,6 @@ extension AppCoordinator {
     }
     private func openSetupSettings(_ pane: String) {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_" + pane) { NSWorkspace.shared.open(url) }
+        onboarding.awaitSettings()
     }
 }

@@ -338,7 +338,25 @@ public enum IslandHostAction: Equatable, Sendable {
     case focusCanvas(id: String)
 }
 
-public enum IslandSetupMode: Equatable, Sendable { case none, required, background }
+/// Who holds the notch while setup runs.
+///
+///   none                 the everyday rules
+///   required             setup asks a question in its card; the card stays open
+///   waiting(activity)    setup waits on something outside its card (the voice download,
+///                        the browser, System Settings): the card explains itself, folds
+///                        into the notch showing `activity`, and opens again on hover or
+///                        when setup changes to `required`. A press without the pointer
+///                        keeps it open until it is put away or the pointer arrives.
+public enum IslandSetupMode: Equatable, Sendable {
+    case none, required
+    case waiting(IslandLiveActivity)
+
+    /// What setup is waiting for, while it waits.
+    public var waitingActivity: IslandLiveActivity? {
+        if case .waiting(let activity) = self { activity } else { nil }
+    }
+    var isWaiting: Bool { waitingActivity != nil }
+}
 
 public struct IslandViewState: Equatable, Sendable {
     public var displayKind: IslandDisplayKind
@@ -367,8 +385,8 @@ public struct IslandViewState: Equatable, Sendable {
         self.presentation = displayKind == .physicalNotch ? .compact : .hidden
     }
     public var defaultPresentation: IslandPresentation {
-        if setupMode == .required || (setupMode == .background && setupToken != nil) { return .details }
-        return setupMode == .background || displayKind == .physicalNotch || headerCue != nil || liveActivity != nil
+        if setupMode == .required || (setupMode.isWaiting && setupToken != nil) { return .details }
+        return setupMode.isWaiting || displayKind == .physicalNotch || headerCue != nil || liveActivity != nil
             || compactAnswerLine != nil ? .compact : .hidden
     }
 
@@ -378,16 +396,14 @@ public struct IslandViewState: Equatable, Sendable {
     /// A notification temporarily occupies the header. Its expiry never owns
     /// the lifetime of capture, playback, work or unresolved host requests.
     public var headerCue: IslandHeaderCue? {
-        guard setupMode != .background, let attention else { return nil }
+        guard !setupMode.isWaiting, let attention else { return nil }
         return .init(id: attention.id, title: attention.title, detail: attention.detail,
                      indicator: attention.indicator, severity: attention.severity,
                      requiresAttention: attention.requiresAttention, warns: attention.warns)
     }
 
     public var liveActivity: IslandLiveActivity? {
-        if setupMode == .background {
-            return .init(id: "voice-setup", title: "Preparing voice", symbol: "speaker.wave.2", kind: .voiceSetup)
-        }
+        if let waiting = setupMode.waitingActivity { return waiting }
         if snapshot.microphoneActive {
             return .init(id: "\(snapshot.id):listening", title: "Listening", symbol: "waveform", kind: .listening)
         }

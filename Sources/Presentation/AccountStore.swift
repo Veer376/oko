@@ -8,7 +8,10 @@ final class AccountStore: ObservableObject {
     @Published private(set) var snapshot: AccountSnapshot?
     @Published private(set) var isRefreshing = false
     @Published private(set) var isChangingAccount = false
-    @Published private(set) var isAwaitingLogin = false
+    /// True from opening the browser sign-in until it completes, fails or is cancelled.
+    @Published private(set) var isAwaitingLogin = false {
+        didSet { if oldValue != isAwaitingLogin { onLoginWaitChange?() } }
+    }
     enum IdentityState: Equatable { case unchecked, checking, signedOut, connected, failed(String) }
     @Published private(set) var identityState = IdentityState.unchecked {
         didSet { if oldValue != identityState { onIdentityChange?() } }
@@ -16,6 +19,7 @@ final class AccountStore: ObservableObject {
     var requiresSignIn: Bool { identityState == .signedOut }
     var onIdentityChange: (() -> Void)?
     var onLoginComplete: (() -> Void)?
+    var onLoginWaitChange: (() -> Void)?
     @Published private(set) var error: String?
     @Published private(set) var message: String?
 

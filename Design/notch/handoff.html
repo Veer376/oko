@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Who holds the notch — Oko</title>
+  <link rel="icon" href="../brand/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="../signature.css">
+  <link rel="stylesheet" href="../icons/icons.css">
+  <link rel="stylesheet" href="../icons/icon-motion.css">
+  <link rel="stylesheet" href="../onboarding/onboarding.css">
+  <link rel="stylesheet" href="handoff.css">
+</head>
+<body>
+  <header class="bar"><b>Oko</b><span>Lab · Who holds the notch</span><a class="back" href="./">Notch &amp; panel</a></header>
+  <main>
+    <h1 class="title">Who holds the notch</h1>
+    <p class="lede">Setup sends you to your browser to sign in and to System Settings to switch things on. Until 10 December 2026 its card stayed open on top of both. The voice download already stepped aside properly: it explains itself, folds into the notch, and opens again when it has news. These rules give every place setup sends you that same behaviour, with no new notch state, and the app runs them. Play them, then set Compare to Before.</p>
+
+    <div class="play">
+      <div class="screen" id="screen" data-notch="yes">
+        <div class="desk" aria-hidden="true"></div>
+        <div class="menubar"><span><b>Preview</b> File Edit View</span><span class="menubar__end"><button class="cc" id="cc" type="button" aria-label="Control Centre (stand-in)" title="Control Centre (stand-in)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="4" rx="2"/><rect x="2" y="9" width="12" height="4" rx="2"/><circle cx="5" cy="5" r="1.1"/><circle cx="11" cy="11" r="1.1"/></svg></button><span>9:41</span></span></div>
+
+        <figure class="win" id="win">
+          <div class="win__bar" aria-hidden="true"><i></i><i></i><i></i><span>Lease agreement.pdf</span></div>
+          <div class="win__body">
+            <p>7.2 The landlord shall keep the structure and exterior of the premises in good repair throughout the term.</p>
+            <p>7.3 The tenant shall indemnify the landlord against all claims arising from the tenant’s use of the premises, save where such claims result from the landlord’s negligence.</p>
+            <p>7.4 Either party may end this agreement by giving two months’ notice in writing.</p>
+          </div>
+        </figure>
+
+        <!-- Stand-ins for what macOS and the browser show, where macOS would put them. -->
+        <div class="sys" id="sys" hidden></div>
+
+        <div class="isle" id="isle" data-state="bare">
+          <div class="shell" id="shell">
+            <div class="stage" id="stage"></div>
+            <span class="glyph" id="glyph" aria-hidden="true"></span>
+            <div class="inner" id="inner">
+              <div class="card" id="card" aria-live="polite"></div>
+              <div class="foot">
+                <span class="label" id="caption"></span>
+                <div class="senses" id="senses" role="list" aria-label="Senses"></div>
+              </div>
+            </div>
+            <button class="x" id="x" type="button" aria-label="Quit Oko" title="Quit Oko. Setup picks up here next time."><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.75 2.75l6.5 6.5M9.25 2.75l-6.5 6.5"/></svg></button>
+            <i class="lip" id="lip"></i>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector" aria-label="The island's state">
+        <p class="label">IslandViewState</p>
+        <dl class="fields" id="fields"></dl>
+        <p class="label">Timers</p>
+        <div class="timers" id="timers"></div>
+        <p class="label">Inputs, newest first</p>
+        <ol class="log" id="log"></ol>
+      </aside>
+    </div>
+
+    <p class="try" id="try"></p>
+
+    <div class="tools">
+      <div class="group" role="group" aria-label="Setup step"><span class="label">Setup</span><div class="switch" id="steps"></div></div>
+      <div class="group" role="group" aria-label="After setup"><span class="label">After setup</span><div class="switch" id="chat"></div></div>
+      <div class="group" role="group" aria-label="Compare"><span class="label">Compare</span><div class="switch" id="compare"></div></div>
+      <div class="group" role="group" aria-label="What if"><span class="label">What if</span><div class="switch" id="cases"></div></div>
+      <div class="group" role="group" aria-label="Keys"><span class="label">Keys</span><div class="switch"><button type="button" id="toggle">⌃Space</button><button type="button" id="escape">Esc</button></div></div>
+    </div>
+
+    <div class="why">
+      <div><h3>One rule for every wait</h3><p>Signing in, a switch in System Settings and the voice download are all waits. Each shows the card for 2.6 seconds, folds into the notch, and opens again when Oko needs an answer. The rule existed and was tested; it used to cover only the download.</p></div>
+      <div><h3>Waiting looks like waiting</h3><p>While you are somewhere else, the eyes turn amber and the pointer glyph sits beside them. It is the face Oko already shows when a task waits for you to do something. Point at the notch to see what it needs.</p></div>
+      <div><h3>Closing is not leaving</h3><p>When a key or a click closes the notch, the pointer is still there, and Oko keeps knowing it. The notch opens again only after the pointer leaves and comes back. Before, Oko forgot, and the notch reopened under a pointer that never moved.</p></div>
+      <div><h3>No Hide button</h3><p>Oko always knows when its card would cover something, because it sent you there. While it needs an answer in the card, the card stays, and the cross quits as before.</p></div>
+    </div>
+
+    <section class="code" aria-labelledby="code">
+      <h2 id="code">In the code: no new state</h2>
+      <p class="intro">One enum case changes shape and two lines go. The rest is the setup host telling the island what it is waiting for, from one place.</p>
+      <div class="diffs">
+<pre class="diff"><span class="file">IslandCore · IslandState.swift</span>
+ public enum IslandSetupMode: Equatable, Sendable {
+     case none, required
+<del>-    case background</del>
+<ins>+    case waiting(IslandLiveActivity)  // the voice, a sign-in, a switch</ins>
+ }
+
+ public var liveActivity: IslandLiveActivity? {
+<del>-    if setupMode == .background { return .init(… "Preparing voice" …) }</del>
+<ins>+    if case .waiting(let activity) = setupMode { return activity }</ins>
+     …
+ }
+</pre>
+<pre class="diff"><span class="file">IslandCore · IslandReducer.swift</span>
+ case .setupChanged(let mode):
+     guard state.setupMode != mode else { break }
+<ins>+    // A new payload for the same wait moves nothing.</ins>
+<ins>+    if state.setupMode.isWaiting, mode.isWaiting { state.setupMode = mode; break }</ins>
+     …
+ case .compactSelected:              // a press without the pointer
+<del>-    if state.setupMode.isWaiting, !state.hovered { scheduleExit() }</del>
+<ins>+    if state.setupMode.isWaiting, !state.hovered { state.pinnedByShortcut = true … }</ins>
+ case .pointerEntered:
+<ins>+    if state.setupMode.isWaiting { state.pinnedByShortcut = false }</ins>
+ case .collapseDetails:              // and .toggleDetails
+     state.dwellToken = nil; state.exitToken = nil
+<del>-    state.hovered = false</del>
+     state.pinnedByShortcut = false
+<ins>+    releaseHoverIfHidden()</ins>
+</pre>
+<pre class="diff"><span class="file">App · NotchOnboarding.swift, AppCoordinator.swift</span>
+<ins>+ func wait(awaitingLogin: Bool) -> IslandLiveActivity?</ins>   // the one owner
+<ins>+ private func syncSetupSurface()</ins>                         // the one writer
+<del>- private func updateSetupDownload()</del>
+</pre>
+      </div>
+      <div class="notes">
+        <h3>The setup host</h3>
+        <ul>
+          <li><code>wait(awaitingLogin:)</code> names what setup waits for: the voice while it downloads, sign-in while the browser is open, a permission after Oko opened System Settings for it and it is still off. Anything else is a question in the card.</li>
+          <li><code>syncSetupSurface()</code> sends <code>.none</code>, <code>.required</code> or <code>.waiting(…)</code>. It runs from the existing hooks and when <code>isAwaitingLogin</code> changes.</li>
+          <li>A one-second permission check owned by <code>NotchOnboarding</code> runs from the moment it opens System Settings until the switch is on. It keeps running while the card is folded. The first pass ran it inside the card’s view, which is removed while folded, so a grant went unseen.</li>
+          <li>Sign-in ends when <code>AccountStore</code> reports it, through its existing four-second check. <code>onLoginWaitChange</code> tells the coordinator when the browser opens and when the wait ends.</li>
+          <li><code>IslandController.updateOnboarding(download:waiting:)</code> replaces the mode guessed from <code>download.isActive</code>. The compact inset for the download line keys on a <code>.voiceSetup</code> wait; the VoiceOver label and hint (“Open setup”) key on any setup wait. A press without the pointer (VoiceOver, Switch Control) keeps the card open until it is put away.</li>
+        </ul>
+        <h3>Tests</h3>
+        <ul>
+          <li>The three <code>IslandSetupTests</code> keep their meaning with <code>.waiting(…)</code>.</li>
+          <li>New: a hand-off folds after its explanation; a new payload moves nothing; closing under the pointer keeps <code>hovered</code>, and closing to hidden releases it; a table for <code>wait(awaitingLogin:)</code>; a grant noticed with no card view mounted; the controller folding a hand-off and reopening it.</li>
+          <li>This page plays the same rules: <code>node --test Design/notch/handoff-core.test.mjs</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="more">
+      <div>
+        <h3>Where else it applies</h3>
+        <ul>
+          <li><b>Chat.</b> ⌃Space or Esc with the pointer on the notch no longer reopens it 150 ms later. Same two lines.</li>
+          <li><b>Guided steps.</b> When a task waits for you to click something, Oko already shows <code>.waitingForUser</code>. Setup now uses that face. Try After setup › Guided step.</li>
+          <li><b>Not reused:</b> Oko opening its own card. Only setup does that. In chat the contract forbids it: a request never opens the notch and finished work is silent. Background work keeps its shoulders and answer line, and canvases are their own windows.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>From the first pass</h3>
+        <ul>
+          <li><b>Dropped:</b> the Hide button, <code>.setupTucked</code> and <code>.setupExpanded</code>, sixteen expand and tuck calls across the coordinator, “Preparing voice” shown for sign-in and permissions, the check inside the card’s view, outside clicks folding setup, the “parked” dot.</li>
+          <li><b>Left for later:</b> the instant sign-in push to <code>AccountStore</code>. It changes the account states, and the four-second check already ends the wait.</li>
+          <li><b>Separate slices:</b> the DMG and the Applications-folder check, and a relaunch after Screen Recording, which waits for a check on a real Mac.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Still to check on a real Mac</h3>
+        <ul>
+          <li>Whether Screen Recording reads as on before Quit &amp; Reopen. This study assumes it does not, so Oko keeps waiting until it reopens.</li>
+          <li>Whether 2.6 seconds feels right after a hand-off. It is one number for every wait, so tune it once.</li>
+          <li>A permission switched off again while Oko waits, and Oko quitting mid-wait: both must resend the current wait.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="handoff.js"></script>
+</body>
+</html>

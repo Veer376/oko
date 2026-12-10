@@ -1,6 +1,7 @@
 import SwiftUI
 import AVFoundation
 import ApplicationServices
+import IslandCore
 import IslandUI
 
 enum SetupStep: String, Codable, CaseIterable {
@@ -73,6 +74,15 @@ struct SetupPrerequisites: Equatable {
         if !accessibility { return .touch }
         return nil
     }
+    /// Whether macOS allows the access a permission step asks for.
+    func allows(_ step: SetupStep) -> Bool {
+        switch step {
+        case .hear: microphone
+        case .see: screen
+        case .touch: accessibility
+        default: false
+        }
+    }
 }
 
 @MainActor
@@ -91,7 +101,12 @@ final class NotchOnboarding: ObservableObject {
     var recordingID: UUID?
     var questionID: UUID?
     var onChange: (() -> Void)?
-    var onVoiceChange: (() -> Void)?
+    /// The island's view of setup changed: the download line or what setup waits for.
+    var onSurfaceChange: (() -> Void)?
+    /// The permission step Oko opened System Settings for, until macOS allows it.
+    @Published private(set) var settingsStep: SetupStep?
+    private var settingsWatch: Task<Void, Never>?
+    private let settingsCheckInterval: Duration
     private let readPrerequisites: @MainActor () -> SetupPrerequisites
     private let voiceInstaller: VoiceModelInstaller
     @Published private var voiceJob: Task<Void, Never>?
@@ -122,8 +137,10 @@ final class NotchOnboarding: ObservableObject {
     }
     private var generation = 0
     init(_ defaults: UserDefaults, voicePaths: VoiceModelPaths = .bundled, voiceInstaller: VoiceModelInstaller? = nil,
+         settingsCheckInterval: Duration = .seconds(1),
          readPrerequisites: @escaping @MainActor () -> SetupPrerequisites = { .init() }) {
         self.defaults = defaults; self.readPrerequisites = readPrerequisites
+        self.settingsCheckInterval = settingsCheckInterval
         self.voicePaths = voicePaths
         self.voiceInstaller = voiceInstaller ?? VoiceModelInstaller(paths: voicePaths)
         voiceIntent = defaults.string(forKey: Self.voiceIntentKey).flatMap(VoiceIntent.init(rawValue:))
@@ -143,11 +160,61 @@ final class NotchOnboarding: ObservableObject {
         guard updated != prerequisites else { return }
         let old = step
         prerequisites = updated
+        // The switch Oko sent the person to is on: the card asks its next question.
+        if let waited = settingsStep, updated.allows(waited) { endSettingsWait(); note = nil }
         if old != step {
             if step != .speak { voiceProgress = nil; voiceError = nil }
             resetTransient(); stopVoicePreparation(); onChange?()
         }
         resumeVoiceIfNeeded()
+        onSurfaceChange?()
+    }
+    /// What setup waits for outside its card, or nil when the card asks a question.
+    ///
+    ///   speak               while the voice downloads              → the voice, with its line
+    ///   think               while the browser sign-in is open      → "Finish signing in"
+    ///   hear, see, touch    after Oko opened System Settings for
+    ///                       it, until macOS allows it               → "Turn on …"
+    func wait(awaitingLogin: Bool) -> IslandLiveActivity? {
+        guard shown else { return nil }
+        switch step {
+        case .speak:
+            guard voiceDownload?.isActive == true else { return nil }
+            return .init(id: "voice-setup", title: "Preparing voice", symbol: "speaker.wave.2", kind: .voiceSetup)
+        case .think:
+            return awaitingLogin ? handOff("Finish signing in") : nil
+        case .hear, .see, .touch:
+            guard settingsStep == step, !prerequisites.allows(step) else { return nil }
+            let access = step == .hear ? "the microphone" : step == .see ? "Screen Recording" : "Accessibility"
+            return handOff("Turn on " + access)
+        default:
+            return nil
+        }
+    }
+    /// The person is somewhere else doing what the card asked: Oko waits for them.
+    private func handOff(_ title: String) -> IslandLiveActivity {
+        .init(id: "setup:" + step.rawValue, title: title, symbol: "wait.cursor", kind: .waitingForUser)
+    }
+    /// Oko opened System Settings for this step's access. Setup waits for the switch,
+    /// checking every second. The check belongs to setup, not to the card's view,
+    /// so it keeps running while the card is folded into the notch.
+    func awaitSettings() {
+        refreshPrerequisites() // the live check that sent the person there, not a stale copy
+        guard shown, [.hear, .see, .touch].contains(step), !prerequisites.allows(step) else { return }
+        settingsStep = step
+        settingsWatch?.cancel()
+        let interval = settingsCheckInterval
+        settingsWatch = Task { [weak self] in
+            while true {
+                do { try await Task.sleep(for: interval) } catch { return }
+                guard let self, self.settingsStep != nil else { return }
+                self.refreshPrerequisites()
+            }
+        }
+        onSurfaceChange?()
+    }
+    private func endSettingsWait() {
+        settingsStep = nil; settingsWatch?.cancel(); settingsWatch = nil
     }
     func show() {
         refreshPrerequisites()
@@ -162,6 +229,7 @@ final class NotchOnboarding: ObservableObject {
         shown = false; resetTransient(); stopVoicePreparation()
     }
     private func resetTransient() {
+        endSettingsWait()
         generation += 1; proof = nil; note = nil; busy = false; listening = false; recordingID = nil; questionID = nil
     }
     func move() {
@@ -186,7 +254,7 @@ final class NotchOnboarding: ObservableObject {
     }
     private func stopVoicePreparation() {
         voiceGeneration = UUID(); voiceJob?.cancel()
-        onVoiceChange?()
+        onSurfaceChange?()
     }
     private func resumeVoiceIfNeeded() {
         if shown, step == .speak, !prerequisites.voice, voiceIntent == .running, voiceJob == nil { prepareVoice() }
@@ -205,7 +273,7 @@ final class NotchOnboarding: ObservableObject {
                 for await progress in updates {
                     guard let self, self.voiceGeneration == generation else { return }
                     self.voiceProgress = progress
-                    self.onVoiceChange?()
+                    self.onSurfaceChange?()
                 }
             }
             let result: Result<Void, Error>
@@ -215,7 +283,7 @@ final class NotchOnboarding: ObservableObject {
             guard let self else { return }
             self.voiceJob = nil
             guard self.shown, self.voiceGeneration == generation, !Task.isCancelled else {
-                self.onVoiceChange?(); self.resumeVoiceIfNeeded(); return
+                self.onSurfaceChange?(); self.resumeVoiceIfNeeded(); return
             }
             switch result {
             case .success:
@@ -224,9 +292,9 @@ final class NotchOnboarding: ObservableObject {
             case .failure(let error):
                 self.setVoiceIntent(.paused); self.voiceError = error.localizedDescription
             }
-            self.onVoiceChange?()
+            self.onSurfaceChange?()
         }
-        onVoiceChange?()
+        onSurfaceChange?()
     }
 }
 
@@ -310,6 +378,7 @@ struct NotchSetupCard: View {
                     // Asleep until the notch opens, then the eyes wake on their own.
                     SignatureEyes(state: setup.step == .wake && wakePhase == 0 && !reduced ? .sleep :
                                       setup.listening ? .listening : setup.busy ? .loading : .idle,
+                                  signal: setup.wait(awaitingLogin: account.isAwaitingLogin)?.kind == .waitingForUser ? .attention : nil,
                                   outcome: setup.step == .wake && wakePhase == 1 ? .init(.wake, id: "wake") : nil)
                         .frame(width: 93, height: 56)
                 }

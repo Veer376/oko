@@ -16,6 +16,8 @@ Prototype new notch or floating panel behavior here first. Add the relevant scen
 | `attachments.js`, `attachments.css`, `fixtures/` | Attachment rows, one click-open preview, and synthetic preview content. |
 | `styles.css`, `glass.html`, `glass.css`, `glass.js` | Surface layout and the notch material study. |
 | `main.js` | Scenario selection, turn playback, shared attachment ownership, and composition of the two surfaces. |
+| `handoff.html`, `handoff.css`, `handoff.js` | Who holds the notch: setup's hand-offs and the hover rules, played against the island's live state. |
+| `handoff-core.js`, `handoff-core.test.mjs` | The pure rules that study plays, ported from `IslandReducer` and `NotchOnboarding`, with their tests. |
 
 ## Notch and floating panel
 
@@ -48,5 +50,11 @@ Open [`/notch/listening-glow.html`](listening-glow.html) to compare four ways li
 `listening-glow.js` owns the turn, the meter, presence springs and the per-screen palettes; it writes shared values (`--p`, `--lv`, `--b`, and per-beam `--p0…3`, `--l0…3`) on the grid each frame. `listening-glow.css` turns them into each option's shape. Controls cover Loop or Hold to talk (letting go before the mic opens never shows light), Talking, Silent and Loud input, Citrus Tide, Ink and Aurora colour, slow motion, and Reduce Motion.
 
 Bloom is the chosen option. Its source sits behind the shell's lower edge, so the light hangs under the notch; beside the notch it rises from nothing at the top of the screen to full at the shell's bottom, so the top corners never show an edge. `BloomGlowCanvas` in `Packages/Island/Sources/IslandUI/Notch/IslandListeningGlow.swift` ports this shape and its numbers; change them here first.
+
+## Who holds the notch
+
+Open [`/notch/handoff.html`](handoff.html) to play setup's hand-offs and the everyday hover rules while the island's state, timers and inputs update beside it. Setup sends you to the browser to sign in and to System Settings to switch things on. Each is a wait with the voice download's rules: the card explains itself for 2.6 seconds, folds into the notch with amber eyes and the pointer glyph, and opens again when setup needs an answer. Closing the notch no longer resets `hovered`, so it cannot reopen under a pointer that has not moved. A press without the pointer keeps the card open until it is put away. Compare › Before plays the rules the app ran until 10 December 2026.
+
+`handoff-core.js` holds the rules as pure functions, ported from `IslandReducer.swift` and `NotchOnboarding`. Run `node --test Design/notch/handoff-core.test.mjs`; its cases become the XCTest cases of the port. `handoff.js` plays the controller (pointer checks against the measured frame, timers, keys) and the setup host around them, and reuses the stand-ins and notch look of the [first-run study](../onboarding/). The app runs these rules since 10 December 2026; the shipping contract is [the setup contract](../../docs/ui/NOTCH_ONBOARDING.md). Change them here first.
 
 Open `/notch/glass.html` to compare surface materials over sample windows. See the [native notch contract](../../docs/ui/NOTCH_PANEL.md) for production behavior.

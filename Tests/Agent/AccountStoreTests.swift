@@ -37,15 +37,19 @@ final class AccountStoreTests: XCTestCase {
             cancelLogin: { cancelled = true },
             openLoginURL: { opened = $0; return true }
         )
+        var waits: [Bool] = []
+        store.onLoginWaitChange = { [unowned store] in waits.append(store.isAwaitingLogin) }
         store.signIn()
         for _ in 0..<100 where store.isChangingAccount { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertEqual(opened?.absoluteString, "https://chatgpt.com/auth/login")
         XCTAssertTrue(store.isAwaitingLogin)
+        XCTAssertEqual(waits, [true], "Setup hears that the browser is open")
 
         store.cancelSignIn()
         for _ in 0..<100 where store.isChangingAccount || store.isRefreshing { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertTrue(cancelled)
         XCTAssertFalse(store.isAwaitingLogin)
+        XCTAssertEqual(waits, [true, false])
     }
 
     func testRefreshClearsAwaitingLoginBeforePublishingConnectedIdentity() async throws {

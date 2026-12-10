@@ -103,15 +103,19 @@ final class VoiceModelInstallerTests: XCTestCase {
             ready.voice = (try? fixture.paths.manifest().packs.allSatisfy { fixture.paths.isInstalled($0) }) == true
             return ready
         })
+        XCTAssertNil(setup.wait(awaitingLogin: false), "Nothing waits before setup is shown")
         setup.show(); setup.prepareVoice()
         await gate.waitUntilStarted()
+        XCTAssertEqual(setup.wait(awaitingLogin: false)?.kind, .voiceSetup, "The card folds into the notch while the voice downloads")
         setup.cancelVoicePreparation(); setup.move()
+        XCTAssertNil(setup.wait(awaitingLogin: false), "Paused: the card asks to resume")
         XCTAssertEqual(setup.step, .speak); XCTAssertFalse(setup.isReady)
         await gate.release(); await setup.waitForVoicePreparationToStop()
         XCTAssertTrue(setup.voicePaused); XCTAssertNotNil(setup.voiceProgress); XCTAssertNil(setup.voiceError)
         XCTAssertFalse(setup.prerequisites.voice)
         setup.prepareVoice(); await setup.waitForVoicePreparationToStop()
         XCTAssertTrue(setup.prerequisites.voice)
+        XCTAssertNil(setup.wait(awaitingLogin: false), "Ready: the card opens with its confirmation")
         XCTAssertEqual(setup.step, .speak, "Download completion does not skip its confirmation")
         setup.move(); XCTAssertEqual(setup.step, .hear)
     }

@@ -10,6 +10,8 @@ func activityFixture(voice: VoiceDisplay, agent: AgentDisplay) -> IslandActivity
         speechPlaying: false, speechBusy: false, preparingSubmission: false, preview: agent.answer)
 }
 
+private let preparingVoice = IslandLiveActivity(id: "voice-setup", title: "Preparing voice", symbol: "speaker.wave.2", kind: .voiceSetup)
+
 @MainActor
 final class IslandIntegrationTests: XCTestCase {
     func testSetupUsesOwnedHoverTimersAndRetiresThemOnStop() async throws {
@@ -19,10 +21,10 @@ final class IslandIntegrationTests: XCTestCase {
         controller.start(observeDesktop: false)
         defer { controller.stop() }
         controller.presentOnboarding(AnyView(Text("Setup")))
-        controller.updateOnboardingDownload(.init(phase: .downloading, fraction: 0.2, detail: "Downloading"))
+        controller.updateOnboarding(download: .init(phase: .downloading, fraction: 0.2, detail: "Downloading"), waiting: preparingVoice)
         let deadline = controller.state.setupToken
         controller.dispatch(.interaction(.pointerEntered))
-        controller.updateOnboardingDownload(.init(phase: .downloading, fraction: 0.4, detail: "Downloading"))
+        controller.updateOnboarding(download: .init(phase: .downloading, fraction: 0.4, detail: "Downloading"), waiting: preparingVoice)
         XCTAssertEqual(controller.state.setupToken, deadline)
         try await Task.sleep(for: .milliseconds(100))
         XCTAssertNil(controller.state.setupToken)
@@ -33,16 +35,34 @@ final class IslandIntegrationTests: XCTestCase {
         controller.dispatch(.interaction(.pointerEntered))
         try await Task.sleep(for: .milliseconds(100))
         XCTAssertEqual(controller.state.presentation, .details)
-        controller.updateOnboardingDownload(.init(phase: .ready, fraction: 1, detail: "Ready"))
+        controller.updateOnboarding(download: .init(phase: .ready, fraction: 1, detail: "Ready"), waiting: nil)
         controller.dispatch(.interaction(.pointerExited))
         try await Task.sleep(for: .milliseconds(100))
         XCTAssertEqual(controller.state.presentation, .details)
-        controller.updateOnboardingDownload(.init(phase: .downloading, fraction: 0.5, detail: "Downloading"))
+        controller.updateOnboarding(download: .init(phase: .downloading, fraction: 0.5, detail: "Downloading"), waiting: preparingVoice)
         XCTAssertGreaterThan(controller.pendingTimerCount, 0)
         controller.stop()
         XCTAssertEqual(controller.pendingTimerCount, 0)
         try await Task.sleep(for: .milliseconds(60))
         XCTAssertEqual(controller.state.setupMode, .none)
+    }
+    func testSetupHandOffFoldsIntoTheNotchAndReopensWhenTheWaitEnds() async throws {
+        let controller = IslandController(eventSource: IslandActivitySource(),
+            timing: .init(hoverDwell: .milliseconds(10), hoverExitGrace: .milliseconds(10), setupTuck: .milliseconds(30))) { _ in }
+        controller.start(observeDesktop: false)
+        defer { controller.stop() }
+        controller.presentOnboarding(AnyView(Text("Setup")))
+        XCTAssertEqual(controller.state.setupMode, .required)
+        XCTAssertEqual(controller.state.presentation, .details)
+        let signIn = IslandLiveActivity(id: "setup:think", title: "Finish signing in", symbol: "wait.cursor", kind: .waitingForUser)
+        controller.updateOnboarding(download: nil, waiting: signIn)
+        XCTAssertEqual(controller.state.presentation, .details, "The card explains the hand-off first")
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(controller.state.presentation, .compact)
+        XCTAssertEqual(controller.state.liveActivity, signIn)
+        controller.updateOnboarding(download: nil, waiting: nil)
+        XCTAssertEqual(controller.state.setupMode, .required)
+        XCTAssertEqual(controller.state.presentation, .details, "The wait is over: the card opens with its question")
     }
     func testNotchConversationRetainsAllMessagesAndVoiceInvocationIdentity() {
         let invocation = UUID()

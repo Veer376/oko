@@ -59,7 +59,8 @@ final class NotchSurface {
         // Rest keeps a physical-notch hover target, without empty black wings.
         // The answer pill detaches below the notch, so the top shoulders stay tight.
         let width = CompactWingContent(state)?.shoulderWidth ?? wingMotion.shoulderWidth
-        let bottomInset = state.setupMode == .background ? IslandLiveActivityProgress.compactExtension : 0
+        // The voice download draws its line under the compact shell.
+        let bottomInset = state.setupMode.waitingActivity?.kind == .voiceSetup ? IslandLiveActivityProgress.compactExtension : 0
         if notch.compactBottomInset != bottomInset { notch.compactBottomInset = bottomInset }
         if notch.compactContentWidth != width {
             withAnimation(CompactWingMotion.shape(reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)) {
@@ -139,9 +140,9 @@ struct CompactLeadingWing: View {
         // Eye motion can cross the mark's layout box. The notch shell clips the reveal.
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(motion.activity?.kind == .voiceSetup ? motion.title : "Open conversation")
+        .accessibilityLabel(controller.state.setupMode.waitingActivity != nil ? motion.title : "Open conversation")
         .accessibilityHidden(!motion.expanded || motion.cue != nil)
-        .accessibilityHint(motion.activity?.kind == .voiceSetup ? "Open voice setup" : "Open conversation")
+        .accessibilityHint(controller.state.setupMode.waitingActivity != nil ? "Open setup" : "Open conversation")
         .accessibilityAddTraits(.isButton)
         .onTapGesture { controller.openCompactSurface() }
     }
@@ -178,7 +179,7 @@ struct CompactTrailingWing: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(motion.title).accessibilityValue(motion.detail)
         .accessibilityHidden(!motion.expanded || (motion.cue == nil && motion.activity == nil))
-        .accessibilityHint(motion.activity?.kind == .voiceSetup ? "Open voice setup" : "Open conversation")
+        .accessibilityHint(controller.state.setupMode.waitingActivity != nil ? "Open setup" : "Open conversation")
         .accessibilityAddTraits(.isButton)
         .onTapGesture { controller.openCompactSurface() }
     }

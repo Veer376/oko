@@ -15,7 +15,23 @@ One required-step cursor is persisted, together with the voice transfer's runnin
 
 The quit cross sits in the open shell's top-right corner. Its 28-point button starts 6 points from the top and 16 points in from the straight right edge, clear of the camera. It has a tooltip and accessibility label. It quits the app; it does not bypass setup. Download size is available from “What will it ask for?” on Wake. Speak uses calm duration guidance rather than per-file sizes.
 
-During download, the card tucks after 2.6 seconds unless hovered. The compact activity shows the eyes on the left and speech icon on the right. Click or hover to reopen; the existing 150 ms entry dwell and 220 ms exit grace apply. Progress reports do not reset these timers. Pause, error and readiness open the card. Pause retains partial bytes and stays on Speak. Quitting during a transfer preserves running intent and resumes after account readiness on relaunch. An explicit pause stays paused across relaunch. The ready card acknowledges permissions already granted and keeps the required capability tests. See [local voice packaging](../voice/LOCAL_VOICE_PACKAGING.md).
+Pause, error and readiness open the voice card. Pause retains partial bytes and stays on Speak. Quitting during a transfer preserves running intent and resumes after account readiness on relaunch. An explicit pause stays paused across relaunch. The ready card acknowledges permissions already granted and keeps the required capability tests. See [local voice packaging](../voice/LOCAL_VOICE_PACKAGING.md).
+
+## Waiting outside the card
+
+Setup asks in its card, and the card stays open while it needs an answer there. When setup sends the person somewhere else, it waits instead, and the card gets out of the way. There are three waits:
+
+| Step | Waits while | Compact face |
+| --- | --- | --- |
+| Speak | the voice downloads | the eyes and the speech icon, with the progress line |
+| Think | the browser sign-in is open | amber eyes and the pointer icon (“Finish signing in”) |
+| Hear, See, Touch | Oko opened System Settings for that access and macOS does not allow it yet | amber eyes and the pointer icon (“Turn on …”) |
+
+Every wait follows one rule. The card explains itself for 2.6 seconds, then folds into the notch, unless the pointer is on it; then it folds 220 ms after the pointer leaves. Leaving early does not cut the explanation short. Click or hover to see the card again; the existing 150 ms entry dwell and 220 ms exit grace apply. Progress reports and a change of what setup waits for do not reset these timers. When the wait ends, the card opens with its next question. Requests and finished work never open it in normal use; only setup does.
+
+`NotchOnboarding.wait(awaitingLogin:)` decides what setup waits for, and `AppCoordinator.syncSetupSurface()` is the only place that tells the island (`IslandSetupMode.waiting`). After Oko opens System Settings, setup checks the permission once a second until it is allowed. The check belongs to setup, not to the card's view, so it keeps running while the card is folded. A grant clears the instruction to turn it on; the step still asks for its proof. Sign-in ends when the account owner reports it: its four-second check confirms the sign-in, or gives up after about five minutes and the card opens with “Sign-in not confirmed”. Closing the browser window tells Oko nothing, so setup keeps waiting until then; the card still offers Cancel sign-in. A press on the folded notch without the pointer (VoiceOver, Switch Control) opens the card and keeps it open until it is put away or the pointer arrives. Quitting ends a sign-in or System Settings wait, and a new launch asks in the card; a running voice download resumes its wait. The behaviour was designed in the [Who holds the notch study](../../Design/notch/handoff.html), whose rules run as `node --test Design/notch/handoff-core.test.mjs`.
+
+## Gate and verification
 
 Normal panel, settings, attachment, recording, history, model-selection and submission paths share the gate. Menu entries change with readiness; shortcuts and direct action callbacks still enforce the gate underneath. Stop and Quit remain available. Native account changes and authentication rejections cause the existing account owner to recheck; readers suppress self-generated account notifications to avoid refresh loops.
 
