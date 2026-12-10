@@ -98,26 +98,46 @@ targets:
         product: cmark-gfm-extensions
       - package: SwiftMath
         product: SwiftMath
+    # These scripts run on every build and write into the signed app. Xcode re-signs the app only
+    # when a file it tracks changes, so each script declares the files it writes that can change;
+    # an undeclared write leaves the app's seal stale and codesign verification fails.
     postBuildScripts:
       - name: Embed JavaScriptCore host
         basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(WRAPPER_NAME)/Contents/Helpers/OkoScriptHost
         script: |
           mkdir -p "${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/Helpers"
           /usr/bin/ditto "${BUILT_PRODUCTS_DIR}/OkoScriptHost" "${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/Helpers/OkoScriptHost"
       - name: Embed pinned computer-use driver
         basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(WRAPPER_NAME)/Contents/Helpers/cua-driver
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/CuaDriver/manifest.json
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/CuaDriver/LICENSE.md
         script: |
           /usr/bin/python3 "${SRCROOT}/ComputerUse/scripts/embed-native-driver.py" \
             "${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/Helpers" \
             "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CuaDriver"
       - name: Embed native voice workers
         basedOnDependencyAnalysis: false
+        # The script rewrites each worker's executable on every run, so it stands for the whole worker.
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(WRAPPER_NAME)/Contents/Helpers/ParakeetWorker.app/Contents/MacOS/ParakeetWorker
+          - $(TARGET_BUILD_DIR)/$(WRAPPER_NAME)/Contents/Helpers/PhononWorker.app/Contents/MacOS/PhononWorker
         script: |
           "${SRCROOT}/scripts/voice/build-workers.sh" \
             "${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/Helpers" \
             "${OBJROOT}/OkoVoiceWorkers"
       - name: Bundle canvas web renderer
         basedOnDependencyAnalysis: false
+        # vendor/ (pinned by hash in bundle.mjs) and fonts/ (from the Island package) are not listed.
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/CanvasWeb/renderer.js
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/CanvasWeb/native.html
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/CanvasWeb/canvas.css
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/CanvasWeb/spec.json
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/CanvasWeb/oko.css
         script: |
           set -euo pipefail
           # Xcode does not read shell profiles, so a Node.js from nvm or similar needs OKO_NODE.
