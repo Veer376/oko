@@ -26,11 +26,12 @@
 //
 // Component tags (<card>, <stat>, <steps>, <note>, <icon>) are built by components.js. Two things in
 // a part can be pressed, and the part's owner hears of each through build()'s `onAction`:
-//   <button ask="Make it 5,000 a month">…</button>   ─► onAction({ kind: 'ask', text })
-//   <a href="https://…">…</a>                         ─► onAction({ kind: 'link', url })
+//   <button ask="Make it 5,000 a month">…</button>   ─► onAction({ kind: 'ask', text, pressed: true })
+//   <a href="https://…">…</a>                         ─► onAction({ kind: 'link', url, pressed: true })
 //   <button reveal="#maths">…</button>                ─► shows or hides #maths in the same part, then
-//                                                        onAction({ kind: 'resize' }): the part is taller
-//                                                        or shorter, so what is stacked under it must move
+//                                                        onAction({ kind: 'resize', pressed: true }): the part
+//                                                        is taller or shorter, so what is stacked under it must move
+// A part that changes height on its own (a picture loading) sends { kind: 'resize' } without `pressed`.
 // Any other button is removed, and a link that is not a plain web address becomes its text.
 
 export { HTML_PART_BASE } from './html-base.js';
@@ -59,6 +60,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
  *
  *   <a href="https://x">Go</a>                              → <a data-href="https://x/" role="link">Go</a>
  *   <a href="javascript:…">Go</a>, <a href="/path">Go</a>     → Go
+ *   ([bbc.com](https://www.bbc.com/news)) in text            → (<a data-href="https://www.bbc.com/news" role="link">bbc.com</a>)
+ *   <img src="https://not-allowed" alt="Logo">               → <span class="oko-no-picture">[picture] Logo</span>
  *   <button onclick="…">Go</button>                          → removed
  *   <use href="#shape"/>, <use href="https://x/a.svg#b"/>     → kept, href dropped
  *   fill="url(https://x/p.svg#g)", fill="u\72l(…)"            → attribute dropped
@@ -88,6 +91,7 @@ export function sanitizeFragment(html, { svgContext = false } = {}) {
     root = t.content;
   }
   root.querySelectorAll(ACTIVE).forEach((n) => n.remove());
+  linkMarkdownAddresses(root);
   root.querySelectorAll('button').forEach((b) => {
     if (b.hasAttribute('ask') || b.hasAttribute('reveal')) b.setAttribute('type', 'button');
     else b.remove();
@@ -122,13 +126,109 @@ export function sanitizeFragment(html, { svgContext = false } = {}) {
         n.removeAttribute(a.name);
       }
     }
-    if (tag === 'img' && !n.hasAttribute('src')) { n.remove(); return; }
-    if (tag === 'image' && !n.hasAttribute('href') && !n.hasAttribute('xlink:href')) { n.remove(); return; }
+    if (tag === 'img' && !n.hasAttribute('src')) { n.replaceWith(pictureStandIn(n)); return; }
+    if (tag === 'image' && !n.hasAttribute('href') && !n.hasAttribute('xlink:href')) {
+      const frame = svgPictureStandIn(n);
+      if (frame) n.replaceWith(frame); else n.remove();
+      return;
+    }
   });
   root.querySelectorAll('a').forEach((a) => { if (webAddress(a.dataset.href) !== a.dataset.href) a.replaceWith(...a.childNodes); });
   root.querySelectorAll('style').forEach((st) => { st.textContent = safeSheet(st.textContent); });
   expandComponents(root);
   return root;
+}
+
+/** Where Markdown links are left as they are: code shows source, and a link or a picture's words can't hold one. */
+const LITERAL_TEXT = 'a, code, pre, kbd, samp, style, title, button, svg';
+const MARKDOWN_LINK = /\[([^\[\]\n]{1,300})\]\((https?:\/\/[^\s()]+(?:\([^\s()]*\)[^\s()]*)*)\)/g;
+
+/**
+ * Turns a Markdown link written into the part's text, as a web search's citations come, into a link,
+ * which the sanitizer then checks like any <a href>:
+ *   "Sources: ([netflix.com](https://www.netflix.com/title/1))"  → "Sources: (" <a href=…>netflix.com</a> ")"
+ */
+function linkMarkdownAddresses(root) {
+  const doc = root.ownerDocument || document;
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const found = [];
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+    if (t.data.includes('](http') && !t.parentElement?.closest(LITERAL_TEXT)) found.push(t);
+  }
+  for (const t of found) {
+    const out = [];
+    let last = 0;
+    for (const m of t.data.matchAll(MARKDOWN_LINK)) {
+      if (m.index > last) out.push(t.data.slice(last, m.index));
+      const a = doc.createElement('a');
+      a.setAttribute('href', m[2]);
+      a.textContent = m[1];
+      out.push(a);
+      last = m.index + m[0].length;
+    }
+    if (!out.length) continue;
+    if (last < t.data.length) out.push(t.data.slice(last));
+    t.replaceWith(...out);
+  }
+}
+
+/**
+ * What stands where a picture can't be shown (Oko refused its address, or it failed to load), so a
+ * header or a heading never ends in an empty gap. It keeps the picture's id and classes.
+ *   <img alt="Ada Lovelace" width="56">   → a 56 pt dashed slot with a picture glyph; the alt is its label
+ *   <img alt="Signup form">               → [picture] Signup form       (dashed, small, muted)
+ *   <img>                                 → [picture] Picture not shown
+ */
+function pictureStandIn(img) {
+  const doc = img.ownerDocument;
+  const words = (img.getAttribute('alt') || '').trim();
+  const stand = doc.createElement('span');
+  if (img.hasAttribute('style')) stand.setAttribute('style', img.getAttribute('style'));
+  if (img.id) stand.id = img.id;
+  stand.className = [...img.classList, 'oko-no-picture'].filter((c) => c !== 'plain' && c !== 'invert-dark').join(' ');
+  stand.setAttribute('role', 'img');
+  stand.setAttribute('aria-label', words || 'Picture not shown');
+  stand.title = words ? `Picture not shown: ${words}` : 'Picture not shown';
+  const glyph = doc.createElementNS(SVG_NS, 'svg');
+  glyph.setAttribute('viewBox', '0 0 16 16');
+  glyph.setAttribute('fill', 'none');
+  glyph.setAttribute('stroke', 'currentColor');
+  glyph.setAttribute('stroke-width', '1.3');
+  glyph.setAttribute('aria-hidden', 'true');
+  for (const d of ['M3 2.5h10a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12V4A1.5 1.5 0 0 1 3 2.5Z', 'm2 11.5 3.5-3.5 3 3 2-2 3.5 3.5', 'M10.5 5.5h.01']) {
+    const path = doc.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    glyph.append(path);
+  }
+  stand.append(glyph);
+  const w = parseFloat(img.getAttribute('width'));
+  const h = parseFloat(img.getAttribute('height'));
+  if (w > 0 && w <= 120) {
+    stand.classList.add('is-slot');
+    stand.style.width = `${w}px`;
+    stand.style.height = `${h > 0 ? h : w}px`;
+  } else {
+    if (w > 0) stand.style.maxWidth = `min(100%, ${w}px)`;
+    stand.append(words || 'Picture not shown');
+  }
+  return stand;
+}
+
+/** A refused SVG <image> leaves a dashed frame where it would have been, when its size is known. */
+function svgPictureStandIn(image) {
+  const w = parseFloat(image.getAttribute('width'));
+  const h = parseFloat(image.getAttribute('height'));
+  if (!(w > 0 && h > 0)) return null;
+  const frame = image.ownerDocument.createElementNS(SVG_NS, 'rect');
+  for (const k of ['x', 'y', 'width', 'height', 'id', 'class', 'transform']) {
+    if (image.hasAttribute(k)) frame.setAttribute(k, image.getAttribute(k));
+  }
+  frame.setAttribute('rx', '6');
+  frame.setAttribute('fill', 'none');
+  frame.setAttribute('stroke', 'currentColor');
+  frame.setAttribute('stroke-opacity', '.35');
+  frame.setAttribute('stroke-dasharray', '4 3');
+  return frame;
 }
 
 /** The same, as markup, for callers that need a string. */
@@ -490,15 +590,10 @@ export class HtmlParts {
   }
 }
 
-/** A picture that could not load gives way to its description, so no broken frame is left on the canvas. */
+/** A picture that could not load gives way to its stand-in, so no broken frame is left on the canvas. */
 function showAltFor(node) {
   if (node?.localName !== 'img' || !node.isConnected) return;
-  const words = (node.getAttribute('alt') || '').trim();
-  if (!words) { node.remove(); return; }
-  const stand = document.createElement('span');
-  stand.className = 'small muted';
-  stand.textContent = words;
-  node.replaceWith(stand);
+  node.replaceWith(pictureStandIn(node));
 }
 
 /**
@@ -516,17 +611,17 @@ function press(event, entry) {
     target.hidden = !target.hidden;
     hit.setAttribute('aria-expanded', String(!target.hidden));
     if (!target.hidden) arrive(target, 0);
-    entry.onAction?.({ kind: 'resize' });
+    entry.onAction?.({ kind: 'resize', pressed: true });
     entry.onSettle?.();
   } else if (hit.hasAttribute('ask')) {
     const text = (hit.getAttribute('ask') || hit.textContent).trim();
     if (!text || hit.disabled) return;
     hit.disabled = true;
     setTimeout(() => { hit.disabled = false; }, 3000);
-    entry.onAction?.({ kind: 'ask', text });
+    entry.onAction?.({ kind: 'ask', text, pressed: true });
   } else {
     const url = webAddress(hit.dataset.href);
-    if (url) entry.onAction?.({ kind: 'link', url });
+    if (url) entry.onAction?.({ kind: 'link', url, pressed: true });
   }
 }
 

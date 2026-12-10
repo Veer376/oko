@@ -18,12 +18,19 @@
 //   <button ask>      solid, in the canvas's colour: pressing it speaks to Oko
 //   <button reveal>   the card surface with a chevron that turns over when its element is open
 // An <img> gets a rim and round corners; class "plain" takes them off, "invert-dark" flips line art
-// in the dark theme.
+// in the dark theme. A picture Oko may not show, or that fails to load, leaves a dashed stand-in with
+// its alt text (html.js), so a header never ends in an empty gap.
+//
+// A .box is a bordered panel that reads as text. It becomes a tile (a short value, centred and bold)
+// when it is .big, an inline <span>, or sits in a .row or .cols without lines of its own:
+//   <div class="box">A quote or message…</div>               panel: start-aligned, body weight
+//   <div class="row"><div class="box">4</div>…</div>          tile
+//   <div class="cols"><div class="box"><b>T</b><br>…</div>    panel, stretched to its column
 //
 // Component tags (components.js builds their insides) take their look here: <card>, <stat>, <steps>
 // with <step>, <note>, <icon>, the two buttons and a link. A meaning or hue class on one colours its
 // accents, never its words:
-//   <card class="focus">   rim, wash and halo in the canvas's colour; its icon tile and tag follow
+//   <card class="focus">   rim, wash and an inner ring in the canvas's colour; its icon tile and tag follow
 //   <step class="focus">   the number's disc is filled
 //   <stat class="danger">  only the change is coloured (without a class the change's own sign decides)
 //
@@ -36,7 +43,8 @@
 //                                 ─► colour, opacity, fill, stroke fade over --canvas-tone
 //                                 ─► stroke-dashoffset runs over --canvas-draw (a line drawing itself)
 //   new and leaving elements      ─► arrive() and leave() in motion.js, played by the engine
-//   --lit is the focus halo, --dim the opacity for what the voice has moved past.
+//   --lit is the focus ring, drawn inside the edge so a part's own edge never cuts it, and --dim
+//   the opacity for what the voice has moved past.
 //   What the sentence being spoken brought (data-oko-lit) is outlined in --lit-line, the canvas's
 //   colour, with nothing filled behind it, so the model's own colours show through. The outline
 //   breathes while the sentence plays, lingers 0.3 s once it ends, then fades over 0.4 s
@@ -82,7 +90,7 @@ const ALL_TONE_SEL = ['.accent', '.focus', '.success', '.warning', '.danger', ..
 
 /** Oko's look inside an HTML part: tokens, type, defaults, a few classes, and motion. */
 export const HTML_PART_BASE = `
-:host{display:block;color:var(--oko-text);font:14px/1.45 var(--oko-font);
+:host{display:block;color:var(--oko-text);font:14px/1.45 var(--oko-font);overflow-wrap:break-word;
 --text:var(--oko-text);--secondary:var(--oko-secondary);--faint:var(--oko-faint);--line:var(--oko-line);
 --fill:color-mix(in srgb,var(--oko-text) 8%,var(--oko-surface));--fill-2:color-mix(in srgb,var(--oko-text) 16%,var(--oko-surface));
 --fill-3:color-mix(in srgb,var(--oko-text) 30%,var(--oko-surface));--tint:var(--fill-2);
@@ -91,7 +99,7 @@ ${HUE_VARS};--focus:var(--canvas-focus,var(--blue));
 --focus-soft:color-mix(in srgb,var(--focus) 16%,transparent);
 --accent:var(--oko-text);--success:var(--oko-success);--warning:var(--oko-warning);--danger:var(--oko-error);
 --error:var(--oko-error);--mono:var(--oko-font-mono);
---lit:0 0 0 3px color-mix(in srgb,var(--focus) 18%,transparent);--dim:.35;--lit-line:var(--focus);--lit-rest:color-mix(in srgb,var(--focus) 40%,transparent);--lit-gap:3px;--lit-breath:1.3s;
+--lit:inset 0 0 0 3px color-mix(in srgb,var(--focus) 18%,transparent);--dim:.35;--lit-line:var(--focus);--lit-rest:color-mix(in srgb,var(--focus) 40%,transparent);--lit-gap:3px;--lit-breath:1.3s;
 --oko-move:var(--canvas-move,520ms);--oko-tone:var(--canvas-tone,240ms);--oko-draw:var(--canvas-draw,460ms);
 --oko-ease:var(--canvas-ease,cubic-bezier(.2,.7,.2,1));--oko-spring:var(--canvas-spring,cubic-bezier(.2,.7,.2,1))}
 *,*::before,*::after{box-sizing:border-box;transition:${TRANSITION}}
@@ -113,27 +121,18 @@ svg [stroke-dasharray]:not([stroke-linecap]){stroke-linecap:butt}
 svg :is(line,polyline):not([stroke],[stroke] *){stroke:var(--secondary)}
 svg polyline:not([fill]),svg path[stroke]:not([fill]){fill:none}
 :where(.hl){background:var(--focus-soft);border-radius:4px}
-:where([data-oko-lit],[data-oko-unlit]){outline:2px solid transparent;outline-offset:var(--lit-gap);border-radius:6px}
-:where(card,stat,note,step,.card,.box,.pill):is([data-oko-lit],[data-oko-unlit]){--lit-gap:1px}
-[data-oko-lit]{outline-color:var(--lit-line);animation:oko-breathe var(--lit-breath) ease-in-out infinite alternate}
-[data-oko-unlit]{transition:${transition(['outline-color'])},outline-color .4s ease .3s,outline-offset .4s ease}
-:where(tr,thead,tbody):is([data-oko-lit],[data-oko-unlit]){outline:none;animation:none}
-:where(tr[data-oko-lit],[data-oko-lit]>tr)>*{box-shadow:inset 0 2px 0 var(--lit-line),inset 0 -2px 0 var(--lit-line);animation:oko-breathe-row var(--lit-breath) ease-in-out infinite alternate;transition:${transition(['box-shadow'])}}
-:where(tr[data-oko-lit],[data-oko-lit]>tr)>:first-child{box-shadow:inset 0 2px 0 var(--lit-line),inset 0 -2px 0 var(--lit-line),inset 2px 0 0 var(--lit-line);animation-name:oko-breathe-row-first}
-:where(tr[data-oko-lit],[data-oko-lit]>tr)>:last-child{box-shadow:inset 0 2px 0 var(--lit-line),inset 0 -2px 0 var(--lit-line),inset -2px 0 0 var(--lit-line);animation-name:oko-breathe-row-last}
-:where(tr[data-oko-unlit],[data-oko-unlit]>tr)>*{transition:${transition(['box-shadow'])},box-shadow .4s ease .3s}
 svg [data-oko-lit]{outline:none;filter:drop-shadow(0 0 3px var(--lit-line));animation:oko-breathe-glow var(--lit-breath) ease-in-out infinite alternate}
 svg [data-oko-unlit]{outline:none;transition:${TRANSITION},filter .4s ease .3s}
-@keyframes oko-breathe{to{outline-offset:calc(var(--lit-gap) + 2px)}}
-@keyframes oko-breathe-row{to{box-shadow:inset 0 2px 0 var(--lit-rest),inset 0 -2px 0 var(--lit-rest)}}
-@keyframes oko-breathe-row-first{to{box-shadow:inset 0 2px 0 var(--lit-rest),inset 0 -2px 0 var(--lit-rest),inset 2px 0 0 var(--lit-rest)}}
-@keyframes oko-breathe-row-last{to{box-shadow:inset 0 2px 0 var(--lit-rest),inset 0 -2px 0 var(--lit-rest),inset -2px 0 0 var(--lit-rest)}}
 @keyframes oko-breathe-glow{to{filter:drop-shadow(0 0 3px var(--lit-rest))}}
-@media (prefers-reduced-motion:reduce){[data-oko-lit],:where(tr[data-oko-lit],[data-oko-lit]>tr)>*{animation:none!important}}
+@media (prefers-reduced-motion:reduce){svg [data-oko-lit]{animation:none!important}}
 :where(.card){padding:9px 12px;border-radius:var(--canvas-card-radius,12px);background:var(--surface);border:1px solid var(--canvas-card-rim,var(--line))}
+:where(card){display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--canvas-card-radius,12px);background:var(--surface);border:1px solid var(--canvas-card-rim,var(--line))}
 :where(.pill){display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:var(--surface);border:1px solid var(--line)}
-:where(.box){display:inline-block;align-content:center;vertical-align:middle;min-width:2.6em;min-height:2.6em;padding:4px 10px;border-radius:calc(var(--canvas-card-radius,14px) * .7);
-border:1.5px solid var(--edge);background:var(--surface);font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;text-align:center}
+:where(.box){display:block;width:fit-content;max-width:100%;margin:0 0 8px;padding:8px 12px;border-radius:calc(var(--canvas-card-radius,14px) * .7);
+border:1.5px solid var(--edge);background:var(--surface)} :where(.box):last-child{margin-bottom:0}
+:where(.box.big,span.box,:where(.row,.cols)>.box:not(:has(br,p,div,ul,ol,table,small,.small))){display:inline-block;align-content:center;vertical-align:middle;
+min-width:2.6em;min-height:2.6em;margin:0;padding:4px 10px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;text-align:center}
+:where(.row,.col,.cols)>:where(.box){margin:0} :where(.cols)>:where(.box){width:auto}
 :where(.big){font-size:26px;font-weight:600;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 :where(.row){display:flex;gap:8px;align-items:center;flex-wrap:wrap} :where(.col){display:flex;flex-direction:column;gap:8px}
 :where(.cols){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
@@ -141,7 +140,7 @@ border:1.5px solid var(--edge);background:var(--surface);font-weight:600;line-he
 :where(.accent){--tone:var(--accent)} :where(.focus){--tone:var(--focus)} :where(.success){--tone:var(--success)}
 :where(.warning){--tone:var(--warning)} :where(.danger){--tone:var(--danger)} ${HUE_TONES}
 :where(${ALL_TONE_SEL}){color:color-mix(in oklab,var(--tone) 72%,var(--text))}
-:where(.accent,.focus):not(.card,.pill,.box){font-weight:600}
+:where(.accent,.focus):not(.card,.pill,.box,card,stat,step,note){font-weight:600}
 :where(svg) :where(${ALL_TONE_SEL}){color:var(--tone)}
 :where(.card,.pill,.box,card):where(${ALL_TONE_SEL}){color:inherit;
 border-color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,var(--surface))}
@@ -149,7 +148,6 @@ border-color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,var(--surf
 [hidden]{display:none!important}
 :where(icon){display:inline-block;flex:none;width:1.15em;height:1.15em;vertical-align:-.2em}
 :where(icon) svg{display:block;width:100%;height:100%}
-:where(card){display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--canvas-card-radius,12px);background:var(--surface);border:1px solid var(--canvas-card-rim,var(--line))}
 :where(card):not(:last-child){margin-bottom:8px} :where(.cols)>:where(card){margin-bottom:0;flex-direction:column}
 :where(card)>icon{width:32px;height:32px;padding:7px;border-radius:9px;color:color-mix(in oklab,var(--tone,var(--focus)) 80%,var(--text));background:color-mix(in srgb,var(--tone,var(--focus)) 15%,var(--surface))}
 .c-main{flex:1;min-width:0} .c-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap} .c-title{font-weight:600}
@@ -179,12 +177,15 @@ background:color-mix(in srgb,var(--tone,var(--text)) 9%,var(--surface));border:1
 color:#fff;background:color-mix(in oklab,var(--focus) 80%,#000);border:1px solid color-mix(in oklab,var(--focus) 68%,#000);box-shadow:0 1px 2px rgb(0 0 0/.16),inset 0 1px 0 rgb(255 255 255/.2)}
 :where(button):hover{background:color-mix(in oklab,var(--focus) 72%,#000)} :where(button):active{scale:.97} :where(button):disabled{opacity:.55;cursor:default}
 :where(button):focus-visible,:where(a[data-href]):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-:where(button)+:where(button){margin-left:4px}
+:where(button){margin:3px 4px 3px 0} :where(.row,.col,.cols)>:where(button){margin:0}
 :where(button[reveal]){color:var(--text);background:var(--surface);border-color:var(--edge);box-shadow:0 1px 2px rgb(0 0 0/.1)} :where(button[reveal]):hover{background:var(--fill)}
 :where(button[reveal])::after{content:"";width:6px;height:6px;margin-left:2px;border-right:1.7px solid var(--secondary);border-bottom:1.7px solid var(--secondary);rotate:45deg;translate:0 -2px}
 :where(button[reveal][aria-expanded=true])::after{rotate:225deg;translate:0 2px}
 :where(img){display:block;max-width:100%;max-height:360px;height:auto;margin:0 0 8px;border-radius:10px;border:1px solid var(--line)}
 :where(img.plain){border:0;border-radius:0} :where(img.invert-dark){filter:var(--canvas-invert,none)} :where(.row,.cols)>:where(img){flex:none;margin-bottom:0}
+.oko-no-picture{display:flex;align-items:center;gap:6px;width:fit-content;max-width:100%;min-height:30px;margin:0 0 8px;padding:5px 10px;border-radius:10px;
+border:1px dashed var(--edge);background:var(--fill);font-size:12px;line-height:1.3;color:var(--secondary)} .oko-no-picture>svg{flex:none;width:14px;height:14px}
+.oko-no-picture.is-slot{justify-content:center;min-height:0;padding:0} :where(.row,.cols)>.oko-no-picture{flex:none;margin-bottom:0}
 :where(a[data-href]){cursor:pointer;color:color-mix(in oklab,var(--focus) 76%,var(--text));text-decoration:underline;text-underline-offset:2px;
 text-decoration-color:color-mix(in srgb,var(--focus) 42%,transparent)}
 :where(a[data-href])::after{content:"↗";margin-left:2px;font-size:.8em}

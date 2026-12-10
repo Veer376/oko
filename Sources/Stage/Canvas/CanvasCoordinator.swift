@@ -81,11 +81,15 @@ protocol CanvasPresenting: AnyObject {
     /// A person pressed a control on a canvas that asks Oko something or opens a link.
     var onCanvasUserRequest: ((CanvasUserRequest) -> Void)? { get set }
     func applyCanvasStatement(_ statement: ReleasedCanvasStatement)
+    /// A new answer began and counts its beats from 0 again; a canvas starts its marks afresh.
+    func answerStarted()
     /// The voice reached `beat`; marks drawn on a canvas dim as it moves on.
     func beatStarted(_ beat: Int)
     /// The sentence being spoken changed (nil: none). A canvas lights what that sentence brought.
     func spokenBeatChanged(_ beat: Int?)
     func allowRemoteMediaURLs(from text: String)
+    /// The display the model's screen picture shows (nil: none). A canvas arrow to a screen point lands on it.
+    func setScreen(_ signature: DisplaySignature?)
     func setStyle(_ style: CanvasStyle)
     func focusCanvas(id: String)
     func turnCompleted()
@@ -94,9 +98,11 @@ protocol CanvasPresenting: AnyObject {
 }
 
 extension CanvasPresenting {
+    func answerStarted() {}
     func beatStarted(_ beat: Int) {}
     func spokenBeatChanged(_ beat: Int?) {}
     func allowRemoteMediaURLs(from text: String) {}
+    func setScreen(_ signature: DisplaySignature?) {}
     var openCanvases: [OpenCanvasSummary] { [] }
     func focusCanvas(id: String) {}
     var onSoundCue: ((ShortcutSoundPlayer.Cue) -> Void)? {
@@ -125,7 +131,11 @@ protocol CanvasWebSurface: AnyObject {
     var onUserRequest: ((CanvasUserRequest) -> Void)? { get set }
     var onUserRequestRefused: ((CanvasUserRequest.Refusal) -> Void)? { get set }
     func allowRemoteMediaURLs(from text: String)
+    /// The display the model's screen picture shows (nil: none), so the page can place screen points.
+    func setScreen(_ signature: DisplaySignature?)
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied
+    /// A new answer began: the page counts its beats from 0 again and takes the last answer's marks off.
+    func answerStarted() async throws
     func setBeat(_ beat: Int) async throws
     /// Lights what the sentence `beat` brought; nil puts everything back at rest.
     func setSpokenBeat(_ beat: Int?) async throws
@@ -142,6 +152,8 @@ protocol CanvasWebSurface: AnyObject {
 }
 
 extension CanvasWebSurface {
+    func setScreen(_ signature: DisplaySignature?) {}
+    func answerStarted() async throws {}
     func setBeat(_ beat: Int) async throws {}
     func setSpokenBeat(_ beat: Int?) async throws {}
     func allowRemoteMediaURLs(from text: String) {}
@@ -173,6 +185,7 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
     private let web: CanvasWebView
     private let panel: CanvasPanel
     private var lastViewportFrame: CGRect = .zero
+    private var screenSignature: DisplaySignature?
     private var screenObserver: NSObjectProtocol?
     private var appearanceObservation: NSKeyValueObservation?
 
@@ -263,6 +276,7 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         guard visible != lastViewportFrame else { return }
         lastViewportFrame = visible
         panel.placeFullscreen(in: visible)
+        if screenSignature != nil { pushScreen() }
         let colX = CanvasPanel.columnTopLeft(size: CGSize(width: 422, height: 400), beside: workWindow, in: visible, margin: 24).x - visible.minX
         Task { @MainActor [weak self] in
             try? await self?.web.setViewport(width: Double(visible.width), height: Double(visible.height), columnX: Double(colX))
@@ -273,8 +287,40 @@ final class LiveCanvasWebSurface: CanvasWebSurface {
         web.allowRemoteMediaURLs(from: text)
     }
 
+    func setScreen(_ signature: DisplaySignature?) {
+        guard signature != screenSignature else { return }
+        screenSignature = signature
+        pushScreen()
+    }
+
+    /// Sends the page where the model's screen lies on it; the page covers `lastViewportFrame`.
+    private func pushScreen() {
+        let rect = screenSignature.flatMap { Self.screenRect(of: $0, onPageCovering: lastViewportFrame) }
+        Task { @MainActor [weak self] in
+            try? await self?.web.setScreen(rect)
+        }
+    }
+
+    /// Where a display's `0...1000` square lies on a page covering `page` (AppKit points), in page
+    /// points from the page's top-left. The page covers a visible frame, so the menu bar sits above it:
+    ///
+    ///     display (0, 0, 1512, 982), page = visible frame (0, 0, 1512, 949)  →  (0, −33, 1512, 982)
+    ///     display on another screen                                       →  a rect off the page
+    static func screenRect(of signature: DisplaySignature, onPageCovering page: CGRect) -> CGRect? {
+        guard page.width > 0, page.height > 0,
+              let topLeft = DisplayCoordinateMapper.map(normalizedX: 0, normalizedY: 0, signature: signature)?.appKitPoint,
+              let bottomRight = DisplayCoordinateMapper.map(normalizedX: 1000, normalizedY: 1000, signature: signature)?.appKitPoint
+        else { return nil }
+        return CGRect(x: topLeft.x - page.minX, y: page.maxY - topLeft.y,
+                      width: bottomRight.x - topLeft.x, height: topLeft.y - bottomRight.y)
+    }
+
     func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied {
         try await web.apply(raw, index: index, beat: beat)
+    }
+
+    func answerStarted() async throws {
+        try await web.answerStarted()
     }
 
     func setBeat(_ beat: Int) async throws {
@@ -385,12 +431,15 @@ final class CanvasCoordinator: CanvasPresenting {
     private var surface: (any CanvasWebSurface)?
     private var startupTask: Task<Void, Never>?
     /// What waits to reach the page, in the order it happened, so the page learns that a sentence
-    /// started, then gets what it brought, then learns of the next one:
+    /// started, then gets what it brought, then learns of the next one; a new answer starts after
+    /// everything the last one brought, even what a silent answer's reading clock released late:
     ///
     ///     spokenBeat(0)  statement  statement  spokenBeat(1)  statement  spokenBeat(nil)
+    ///     answerStarted  spokenBeat(0)  statement  …
     private enum PageUpdate {
         case statement(ReleasedCanvasStatement)
         case spokenBeat(Int?)
+        case answerStarted
 
         var isStatement: Bool {
             if case .statement = self { return true }
@@ -405,6 +454,7 @@ final class CanvasCoordinator: CanvasPresenting {
     private var spokenBeat: Int?
     private var queuedSpokenBeat: Int?
     private var pendingAllowedRemoteText: [String] = []
+    private var screenSignature: DisplaySignature?
     private var isFlushing = false
     private var hasShownCanvas = false
     private var openCanvasIDs: Set<String> = []
@@ -465,6 +515,11 @@ final class CanvasCoordinator: CanvasPresenting {
         }
     }
 
+    func setScreen(_ signature: DisplaySignature?) {
+        screenSignature = signature
+        surface?.setScreen(signature)
+    }
+
     func setStyle(_ nextStyle: CanvasStyle) {
         style = nextStyle
         guard let surface else { return }
@@ -493,6 +548,13 @@ final class CanvasCoordinator: CanvasPresenting {
         queueSpokenBeatIfChanged()
         pendingUpdates.append(.statement(statement))
         ensureSurfaceAndFlush()
+    }
+
+    /// A new answer began. With no page up there is nothing to tell: a new page starts afresh.
+    func answerStarted() {
+        guard surface != nil || !pendingUpdates.isEmpty else { return }
+        pendingUpdates.append(.answerStarted)
+        flushPendingIfNeeded()
     }
 
     /// Lights what the sentence being spoken brought. With no page up the beat is only remembered;
@@ -624,6 +686,7 @@ final class CanvasCoordinator: CanvasPresenting {
 
     private func attachSurface(_ created: any CanvasWebSurface) {
         surface = created
+        created.setScreen(screenSignature)
         created.onLayout = { [weak self] layout in
             guard let self, let surface = self.surface else { return }
             if layout.canvases.isEmpty {
@@ -710,6 +773,9 @@ final class CanvasCoordinator: CanvasPresenting {
                     statement = next
                 case .spokenBeat(let beat):
                     try? await activeSurface.setSpokenBeat(beat)
+                    continue
+                case .answerStarted:
+                    try? await activeSurface.answerStarted()
                     continue
                 }
                 do {

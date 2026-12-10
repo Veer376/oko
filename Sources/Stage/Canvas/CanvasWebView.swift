@@ -293,6 +293,11 @@ final class CanvasWebView: NSObject {
         _ = try await call("okoCanvas.setStyle(style)", ["style": style.rawValue])
     }
 
+    /// A new answer began: its beats count from 0 again, and the last answer's marks come off.
+    func answerStarted() async throws {
+        _ = try await call("okoCanvas.answerStarted()", [:])
+    }
+
     func setBeat(_ beat: Int) async throws {
         _ = try await call("okoCanvas.setBeat(beat)", ["beat": beat])
     }
@@ -309,6 +314,13 @@ final class CanvasWebView: NSObject {
         var payload: [String: Any] = ["width": width, "height": height]
         if let columnX { payload["columnX"] = columnX }
         _ = try await call("okoCanvas.setViewport(payload)", ["payload": payload])
+    }
+
+    /// Where the screen the model saw lies on the page, in page points (nil: no screen picture).
+    /// The page draws an arrow or line from a canvas to a screen point through it.
+    func setScreen(_ rect: CGRect?) async throws {
+        let payload: Any = rect.map { ["x": Double($0.minX), "y": Double($0.minY), "w": Double($0.width), "h": Double($0.height)] } ?? NSNull()
+        _ = try await call("okoCanvas.setScreen(rect)", ["rect": payload])
     }
 
     func moveCanvas(id: String, x: Double, y: Double) {

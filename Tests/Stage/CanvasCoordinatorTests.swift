@@ -59,6 +59,12 @@ final class CanvasCoordinatorTests: XCTestCase {
         var hideCount = 0
         var closeCount = 0
         var placedFrames: [(width: Double, height: Double, canvases: [CGRect], workWindow: CGRect?)] = []
+        /// Every screen picture's display the page was told of, in order (nil: none).
+        var screens: [DisplaySignature?] = []
+
+        func setScreen(_ signature: DisplaySignature?) {
+            screens.append(signature)
+        }
 
         func apply(_ raw: String, index: Int, beat: Int) async throws -> CanvasApplied {
             appliedStatements.append((raw, index, beat))
@@ -81,6 +87,14 @@ final class CanvasCoordinatorTests: XCTestCase {
 
         func setSpokenBeat(_ beat: Int?) async throws {
             pageLog.append("spoken \(beat.map(String.init) ?? "nil")")
+        }
+
+        func answerStarted() async throws {
+            pageLog.append("answer started")
+        }
+
+        func turnCompleted() {
+            pageLog.append("answer ended")
         }
 
         func reset() async throws {
@@ -204,6 +218,57 @@ final class CanvasCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(surface.appliedStatements.count, 1, "Pending beat-1 canvas statement must be dropped on stop")
         XCTAssertEqual(surface.hideCount, 0, "Already-shown canvas must remain visible after interruption")
+    }
+
+    /// Each answer counts its beats from 0, so the page starts an answer's count and marks afresh when
+    /// it hears the answer start: after everything the last answer brought, even what a silent
+    /// answer's reading clock released after the answer was done, and before the new answer's first
+    /// statement:
+    ///
+    ///     silent answer:  apply 0 · answer ended · apply 1 (reading clock)   next:  answer started · apply 0
+    func testAnswerStartReachesThePageAfterWhatTheLastAnswerBrought() async throws {
+        let clock = ManualClock()
+        let surface = FakeSurface()
+        let coordinator = CanvasCoordinator(
+            clock: clock,
+            diagnostics: nil,
+            fadeDelay: 8.0,
+            idleTeardownDelay: 60.0,
+            workWindowProvider: { CGRect(x: 0, y: 0, width: 800, height: 800) },
+            surfaceFactory: { surface }
+        )
+        let pacer = StagePacer(clock: clock)
+        pacer.onEmitCanvasStatement = { coordinator.applyCanvasStatement($0) }
+        pacer.onInterruptCanvas = { coordinator.interrupt() }
+        pacer.onSpokenBeatChanged = { coordinator.spokenBeatChanged($0) }
+        pacer.onAnswerStarted = { coordinator.answerStarted() }
+        func settle() async throws { try await Task.sleep(for: .milliseconds(40)) }
+        func order() -> [String] { surface.pageLog.filter { $0.hasPrefix("apply") || $0.hasPrefix("answer") } }
+
+        // The first answer starts before any page exists: a new page needs no telling.
+        pacer.beginTurn(speechActive: false)
+        for action in try parseActions("""
+            say("Here it is.")
+            canvas(id: "c", title: "Shown", keep: true)
+            say("And the last thing.")
+            card(on: "c", text: "Last")
+            """) { pacer.receive(action) }
+        clock.advance(by: 0.01)
+        try await settle()
+        coordinator.turnCompleted() // the agent is done; the reading clock still holds sentence 1
+        clock.advance(by: 30)
+        try await settle()
+        XCTAssertEqual(order(), ["apply 0", "answer ended", "apply 1"], "\(surface.pageLog)")
+
+        // The next answer: the page hears it start before its first statement.
+        pacer.beginTurn(speechActive: false)
+        for action in try parseActions("""
+            say("A follow-up.")
+            card(on: "c", text: "More")
+            """) { pacer.receive(action) }
+        clock.advance(by: 30)
+        try await settle()
+        XCTAssertEqual(order(), ["apply 0", "answer ended", "apply 1", "answer started", "apply 0"], "\(surface.pageLog)")
     }
 
     func testSpokenBeatReachesThePageInOrderWithWhatItBrought() async throws {
@@ -620,6 +685,57 @@ final class CanvasCoordinatorTests: XCTestCase {
         // Fullscreen work window -> pinned cleanly inside right edge.
         let fullPos = CanvasPanel.columnTopLeft(size: size, beside: visible, in: visible, margin: 16)
         XCTAssertEqual(fullPos.x, 1440 - 16 - 420, accuracy: 0.5)
+    }
+
+    private static func display(frame: CGRect, quartzOrigin: CGPoint) -> DisplaySignature {
+        DisplaySignature(displayID: 1, displayBoundsCG: CGRect(origin: quartzOrigin, size: frame.size), displayFrameAppKit: frame,
+                         backingScaleFactor: 2, frontmostPID: nil, frontmostBundleID: nil, frontmostWindowID: nil, frontmostWindowBounds: nil)
+    }
+
+    /// A canvas arrow to a screen point lands where the model saw it: the page covers the visible
+    /// frame, so the screen picture starts above it, under the menu bar.
+    func testScreenRectPlacesTheModelsScreenOnThePage() throws {
+        let main = Self.display(frame: CGRect(x: 0, y: 0, width: 1512, height: 982), quartzOrigin: .zero)
+        // Visible frame: below a 33 pt menu bar, above a 60 pt Dock.
+        let page = CGRect(x: 0, y: 60, width: 1512, height: 889)
+        let rect = try XCTUnwrap(LiveCanvasWebSurface.screenRect(of: main, onPageCovering: page))
+        XCTAssertEqual(rect, CGRect(x: 0, y: -33, width: 1512, height: 982))
+
+        // A display to the right of the page's: its square lies off the page, so the page draws none of its points.
+        let right = Self.display(frame: CGRect(x: 1512, y: 0, width: 1440, height: 900), quartzOrigin: CGPoint(x: 1512, y: 82))
+        let off = try XCTUnwrap(LiveCanvasWebSurface.screenRect(of: right, onPageCovering: page))
+        XCTAssertEqual(off, CGRect(x: 1512, y: 49, width: 1440, height: 900))
+        XCTAssertNil(LiveCanvasWebSurface.screenRect(of: main, onPageCovering: .zero))
+    }
+
+    func testScreenPictureReachesThePageMadeAfterItAndEachChange() async throws {
+        let clock = ManualClock()
+        let surface = FakeSurface()
+        let coordinator = CanvasCoordinator(
+            clock: clock,
+            diagnostics: nil,
+            fadeDelay: 8.0,
+            idleTeardownDelay: 60.0,
+            workWindowProvider: { nil },
+            surfaceFactory: { surface }
+        )
+        let main = Self.display(frame: CGRect(x: 0, y: 0, width: 1512, height: 982), quartzOrigin: .zero)
+        coordinator.setScreen(main)
+        let pacer = StagePacer(clock: clock)
+        pacer.onEmitCanvasStatement = { coordinator.applyCanvasStatement($0) }
+        pacer.beginTurn(speechActive: true)
+        for action in try parseActions("""
+            say("This setting.")
+            canvas(id: "c", title: "Setting")
+            arrow(from: "c", to: [472, 332])
+            """) { pacer.receive(action) }
+        pacer.onBeatStarted(0, estimatedDuration: 1.0)
+        try await Task.sleep(for: .milliseconds(60))
+        XCTAssertEqual(surface.appliedStatements.count, 2)
+        XCTAssertEqual(surface.screens, [main], "The page learns of the screen before its first statement")
+
+        coordinator.setScreen(nil)
+        XCTAssertEqual(surface.screens, [main, nil])
     }
 
     func testCanvasAppFilesBundleModeAllowlistAndTraversalRefusal() throws {

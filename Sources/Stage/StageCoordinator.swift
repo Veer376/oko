@@ -97,6 +97,9 @@ final class StageCoordinator {
         pacer.onBeatReached = { [weak self] beat in
             self?.canvasPresenter.beatStarted(beat)
         }
+        pacer.onAnswerStarted = { [weak self] in
+            self?.canvasPresenter.answerStarted()
+        }
         pacer.onSpokenBeatChanged = { [weak self] beat in
             self?.canvasPresenter.spokenBeatChanged(beat)
         }
@@ -230,6 +233,7 @@ final class StageCoordinator {
     }
 
     private func emitCanvasStatement(_ statement: ReleasedCanvasStatement) {
+        canvasPresenter.setScreen(snapshots.current?.signature)
         canvasPresenter.applyCanvasStatement(statement)
         if statement.actionName != "clear" {
             publishNotchActivity(.presentingCanvas, holdFor: 2.4)

@@ -1,13 +1,15 @@
 // Draws canvases inside Oko's own web view. Oko (Swift) keeps a full-screen click-through panel
 // sized to the display's visible frame, per-canvas native frosted backdrops, pacing with the voice,
 // and every mark on the screen; this page draws each canvas body with Stage.buildCanvas, the marks
-// that point into a canvas (see drawCanvasInk), lays out
+// that point into a canvas (see drawCanvasInk), arrows and lines from a canvas to a screen point,
+// lays out
 // unmoved canvases in a column beside the active work window, lets each canvas be moved,
 // collapsed/expanded, scrolled, or closed independently, and tells Oko where each canvas, part
 // and #id landed.
 import { Stage, fontsReady } from './render.js';
 import { ready } from './markdown.js';
 import { parseStatement, parseName } from './spec.js';
+import { ScrollFollow } from './follow.js';
 
 const PAD = 24;      // margin from screen edges (matches drop-shadow reach so bottom canvases never clip)
 const GAP = 12;      // vertical gap between stacked canvases in the auto-column
@@ -53,10 +55,19 @@ class NativeStage extends Stage {
     this.root.classList.add('oko-native');
     this.seq = 0;
     this.lit = null; // the sentence being spoken, or null
+    this.follow = new ScrollFollow({
+      smooth: () => this.root.dataset.motion !== 'reduce' && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    });
     this.maxHeight = Infinity;
     this.viewportWidth = 1280;
     this.viewportHeight = 800;
     this.columnX = null;
+    // Where the screen the model saw lies on this page, in page points: its 0–1000 square maps onto
+    // this rect. Oko sends it with each answer's screen picture (setScreen); while it is null, a
+    // screen end isn't drawn.
+    //   page covers the visible frame below a 33 pt menu bar on a 1512×982 display:
+    //     screen = { x: 0, y: -33, w: 1512, h: 982 }     [500, 500] → page (756, 458)
+    this.screen = null;
     this.topZ = 1;
     this.dismissedIds = new Set();
     this.lastScrollNotify = 0;
@@ -85,6 +96,7 @@ class NativeStage extends Stage {
         this.placeCanvases();
         this.report();
       }
+      this.litOverlay.unmount(id);
       this.playLeave(section).then(() => {
         this.eyes.unmount(id);
         section.remove();
@@ -144,6 +156,7 @@ class NativeStage extends Stage {
     this.buildCanvas(c);
     this.placeCanvases();
     this.drawCanvasDrawings(c, c._drawings);
+    this.light(this.lit);
     this.drawCanvasInk({ quiet: true });
     this.report();
     post({ type: 'interact', kind: 'expand', id });
@@ -175,6 +188,7 @@ class NativeStage extends Stage {
     this.eyes.onCollapsed(id, c.collapsed);
     this.placeCanvases();
     if (!c.collapsed) this.drawCanvasDrawings(c);
+    this.light(this.lit);
     this.drawCanvasInk({ quiet: true });
     this.report();
     post({ type: 'interact', kind: 'minimize', id });
@@ -306,6 +320,7 @@ class NativeStage extends Stage {
       if (c.content) c.content.style.height = `${liveBodyH}px`;
       if (c.draw) c.draw.setAttribute('height', liveBodyH);
     }
+    this.litOverlay.syncCanvas(c);
     this.drawCanvasInk({ quiet: true });
   }
 
@@ -334,6 +349,7 @@ class NativeStage extends Stage {
   reset() {
     super.reset();
     this.lit = null;
+    this.follow?.answerEnded([]);
     if (this.dismissedIds) this.dismissedIds.clear();
     this.topZ = 1;
   }
@@ -437,6 +453,7 @@ class NativeStage extends Stage {
         Object.assign(c.el.style, { left: `${c.x}px`, top: `${c.y}px` });
         c.body.style.height = c.collapsed ? '0px' : `${Math.max(0, h - BAR - 2)}px`;
         this.attachScrollListener(c);
+        this.follow.grown(c);
         y += h + GAP;
       }
     }
@@ -466,6 +483,7 @@ class NativeStage extends Stage {
       Object.assign(c.el.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${w}px` });
       c.body.style.height = c.collapsed ? '0px' : `${Math.max(0, h - BAR - 2)}px`;
       this.attachScrollListener(c);
+      this.follow.grown(c);
     }
   }
 
@@ -478,6 +496,7 @@ class NativeStage extends Stage {
     c.body.onscroll = () => {
       this.drawCanvasInk({ quiet: true });
       this.report();
+      if (!this.follow.scrolled(c)) return; // Oko's own follow, not the person's touch
       const now = performance.now();
       if (now - this.lastScrollNotify > 250) {
         this.lastScrollNotify = now;
@@ -536,15 +555,69 @@ class NativeStage extends Stage {
     }
   }
 
+  /**
+   * Oko started a new answer (okoCanvas.answerStarted, sent after everything the last answer brought).
+   * Its sentences count from 0 again, so the page's beat starts over and the new answer's marks age
+   * from its own sentences, not the last answer's. The last answer's marks go, as Oko's pen clears its
+   * marks at each new turn; parts, and lines or dots on parts, stay. Scroll-following starts afresh.
+   *
+   *   answer 1 reached beat 6; answer 2 rings a part at beat 0
+   *     kept counting:  age 6 − 0 → faded out, the ring never shows
+   *     starting over:  age 0 → drawn at full strength
+   */
+  startAnswer() {
+    this.beat = undefined;
+    this.clearMarks();
+    this.inkDrawings = (this.inkDrawings || []).filter((d) => this.drawings.includes(d)); // as the next render() would
+    this.follow.answerStarted(this.canvases.values());
+    this.drawCanvasInk({ quiet: true });
+  }
+
+  /** The voice or the answer ended (turnCompleted, interrupt). A statement a silent answer's reading
+   *  clock releases later still belongs to it (follow.answerContinued). */
+  endAnswer() {
+    this.follow.answerEnded(this.canvases.values());
+  }
+
+  /** A press on a part is the person's act, like a scroll: following leaves that canvas alone. */
+  partAction(canvasId, action) {
+    const c = this.canvases.get(canvasId);
+    if (c && action.pressed) this.follow.touched(c);
+    super.partAction(canvasId, action);
+  }
+
+  /** Lights what the spoken sentence brought, then brings it on show in any canvas that scrolls. */
+  light(lit) {
+    super.light(lit);
+    if (Number.isInteger(lit) && this.follow) this.followLit();
+  }
+
+  /** Hands follow.js where each canvas's lit rows sit, in body content points; it decides whether to scroll. */
+  followLit() {
+    for (const c of this.canvases.values()) {
+      if (!c.body || !c.content || c.collapsed) continue;
+      const lit = [...c.content.querySelectorAll('.oko-part.oko-lit')];
+      for (const part of c.content.querySelectorAll('.oko-part.oko-html')) lit.push(...(part.shadowRoot?.querySelectorAll('[data-oko-lit]') ?? []));
+      const rects = lit.map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0);
+      if (!rects.length) continue;
+      const origin = c.body.getBoundingClientRect().top - c.body.scrollTop;
+      this.follow.bringIntoView(c, Math.min(...rects.map((r) => r.top)) - origin, Math.max(...rects.map((r) => r.bottom)) - origin);
+    }
+  }
+
   // Who draws a mark:
   //
   //   ring(at: "gold.price:Dec")            every end names a canvas part  ──► drawn here, moves with the canvas
   //   highlight(from: "c.p:Oct", to: …)     ”
   //   dot(at: …), arrow between two parts   ”
   //   ring(x, y, w, h), point_cursor(…)     on the screen                  ──► Oko's pen, never sent to this page
-  //   arrow(from: "c.part", to: [x, y])     one end on the screen          ──► not drawn; reported as an issue
+  //   arrow(from: "c.part", to: [x, y])     one end on the screen          ──► drawn here to where setScreen puts
+  //                                                                            the point;
+  //                                                                            with no screen picture, or a point on
+  //                                                                            another display, reported, not drawn
   //
   // A target that is collapsed away or scrolled out of its canvas is skipped until it is back in view.
+  // Rings, highlights and screen arrows last until the next answer starts (startAnswer).
   drawInk() {
     this.drawCanvasInk();
     this.report();
@@ -564,26 +637,57 @@ class NativeStage extends Stage {
     if (quiet) this.layoutIssues.length = issues;
   }
 
+  /** An end of a line or arrow, in page points. A screen point lands where `this.screen` puts it. */
+  stageEnd(end, on) {
+    if (!Array.isArray(end) || on) return super.stageEnd(end, on);
+    const p = this.screenPoint(end);
+    return p ? { point: p, canvas: null } : null;
+  }
+
+  /** A screen point [x, y] (0–1000 of the screen the model saw) on this page, or null when it isn't on it. */
+  screenPoint([x, y]) {
+    const s = this.screen;
+    if (!s || !Number.isFinite(x) || !Number.isFinite(y)) return null;
+    const px = s.x + (x / 1000) * s.w, py = s.y + (y / 1000) * s.h;
+    return px >= 0 && py >= 0 && px <= this.viewportWidth && py <= this.viewportHeight ? [px, py] : null;
+  }
+
   /** Whether every end of a mark or drawing names something this page can show right now. */
   pointsIntoCanvas(item) {
     const a = item.args, kind = item.kind || item.name;
     let names;
     if (kind === 'ring' || kind === 'highlight') names = a.at ? [a.at] : a.from && a.to ? [a.from, a.to] : a.on ? [] : null;
     else if (kind === 'dot') names = a.at ? [a.at] : null;
-    else if (kind === 'line' || kind === 'arrow') names = !a.points && typeof a.from === 'string' && typeof a.to === 'string' ? [a.from, a.to] : null;
+    else if (kind === 'line' || kind === 'arrow') names = this.lineEnds(item);
     else names = null; // screen text and the pointer belong to Oko's pen
-    if (!names) {
-      if ((kind === 'line' || kind === 'arrow') && [a.from, a.to].some((e) => typeof e === 'string')) {
-        const message = `${kind}(): an end on the screen can't be joined to a canvas yet; not drawn`;
-        if (!this.layoutIssues.some((i) => i.index === item.index && i.message === message)) this.layoutIssues.push({ index: item.index, message });
-      }
-      return false;
-    }
+    if (!names) return false;
     if (!names.length) return this.inView(this.canvases.get(a.on), null);
     return names.every((name) => {
       const r = this.resolveInCanvas(name);
       return !r || this.inView(r.canvas, r.rect); // an unresolved name goes through, so the renderer reports it
     });
+  }
+
+  /**
+   * The named ends of a line or arrow this page draws, or null when it isn't this page's to draw.
+   * One end may be a screen point when it is on this page; a line with no named end is Oko's pen's.
+   *   arrow(from: "plan.steps", to: "plan.chart")   → ["plan.steps", "plan.chart"]
+   *   arrow(from: "plan.steps", to: [472, 332])     → ["plan.steps"]   (the point is on this page)
+   *   arrow(from: "plan.steps", to: [472, 332])     → null + an issue  (no screen rect, or it's off the page)
+   */
+  lineEnds(item) {
+    const a = item.args;
+    if (a.points) return null;
+    const ends = [a.from, a.to];
+    const names = ends.filter((e) => typeof e === 'string');
+    if (!names.length) return null;
+    const points = ends.filter((e) => typeof e !== 'string');
+    if (points.every((p) => Array.isArray(p) && this.screenPoint(p))) return names;
+    const message = this.screen
+      ? `${item.kind || item.name}(): its screen end is off the screen the canvases are on; not drawn`
+      : `${item.kind || item.name}(): no screen picture to place its screen end on; not drawn`;
+    if (!this.layoutIssues.some((i) => i.index === item.index && i.message === message)) this.layoutIssues.push({ index: item.index, message });
+    return null;
   }
 
   /** Whether a rect inside a canvas (or the canvas itself) is on show: not collapsed, not scrolled out of the body. */
@@ -647,6 +751,9 @@ class NativeStage extends Stage {
 
 let stage = null;
 
+/** A screen rect from Oko ({ x, y, w, h } in page points), or null when it is missing or empty. */
+const screenRect = (r) => (r && [r.x, r.y, r.w, r.h].every(Number.isFinite) && r.w > 0 && r.h > 0 ? { x: r.x, y: r.y, w: r.w, h: r.h } : null);
+
 globalThis.okoCanvas = {
   /** Draws into the page body; resolves once fonts, Markdown and math are in. */
   async start({
@@ -658,6 +765,7 @@ globalThis.okoCanvas = {
     viewportWidth = 1280,
     viewportHeight = 800,
     columnX = null,
+    screen = null,
     settle = 'measure',
   }) {
     document.addEventListener('securitypolicyviolation', (e) => post({ type: 'blocked', uri: e.blockedURI, directive: e.effectiveDirective }), true);
@@ -668,6 +776,7 @@ globalThis.okoCanvas = {
     stage.viewportWidth = viewportWidth;
     stage.viewportHeight = viewportHeight;
     stage.columnX = columnX;
+    stage.screen = screenRect(screen);
     stage.settle = settle;
     const [, libraries] = await Promise.all([fontsReady(), ready()]);
     post({ type: 'ready', ...libraries });
@@ -695,6 +804,18 @@ globalThis.okoCanvas = {
     if (columnX !== undefined) stage.columnX = columnX;
     stage.placeCanvases();
     stage.report();
+  },
+
+  /** A new answer began: its sentences count from 0 again, and the last answer's marks come off. */
+  answerStarted() {
+    stage?.startAnswer();
+  },
+
+  /** Where the screen the model saw lies on this page ({ x, y, w, h } in page points), or null. */
+  setScreen(rect) {
+    if (!stage) return;
+    stage.screen = screenRect(rect);
+    stage.drawCanvasInk({ quiet: true });
   },
 
   moveCanvas(id, x, y) {
@@ -746,10 +867,12 @@ globalThis.okoCanvas = {
 
   turnCompleted() {
     stage?.eyes.onTurnCompleted();
+    stage?.endAnswer();
   },
 
   interrupt() {
     stage?.eyes.onInterrupted();
+    stage?.endAnswer();
   },
 
   inspectEyes(id) {
@@ -763,6 +886,7 @@ globalThis.okoCanvas = {
   /** One statement; returns its issues and how long it took to apply and render. */
   apply(raw, { index, beat } = {}) {
     const t0 = performance.now();
+    stage.follow.answerContinued();
     const result = stage.apply(raw, { index, beat, fresh: true });
     // A statement can land after the voice has moved on; the page never steps back a beat.
     stage.render({ beat: Math.max(beat ?? 0, stage.beat ?? 0) });

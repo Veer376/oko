@@ -260,6 +260,9 @@ final class StagePacer {
     ///     say → beat 1 starts   1
     ///     speech ends           nil
     var onSpokenBeatChanged: (@MainActor (Int?) -> Void)?
+    /// A new answer began: its beats count from 0 again. Sent after the last answer's pacing stopped
+    /// and before anything of the new answer is released.
+    var onAnswerStarted: (@MainActor () -> Void)?
     /// A mark the model wrote that neither the pen nor a canvas can place, by action name.
     var onMarkNotDrawn: (@MainActor (String) -> Void)?
     var onClearMarks: (@MainActor (Double) -> Void)?
@@ -292,6 +295,7 @@ final class StagePacer {
         pendingMarks.removeAll()
         pendingCanvasStatements.removeAll()
         readingClockEndTime = 0
+        onAnswerStarted?()
     }
 
     /// Calls that draw a mark. One that reaches the pen without usable coordinates is reported, not dropped unseen.

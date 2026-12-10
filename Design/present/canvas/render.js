@@ -20,6 +20,7 @@ import { diagramSvg } from './diagram.js';
 import { HtmlParts, MEDIA_URL, sanitizeHtml, forgetBeats, lightElements } from './html.js';
 import { arrive, animateChart, animateDiagramEdges, finishDrawing } from './motion.js';
 import { CanvasEyeStage } from './eyes.js';
+import { LitOverlay } from './lit-overlay.js';
 import { handLoop, roundRect } from '../ideas/hand.js';
 import { PEN_DEFAULTS, INK } from '../ideas/pen.js';
 
@@ -163,6 +164,7 @@ export class Stage {
     this.canvasNodes = new Map();     // keeps shown canvas/part/drawing DOM nodes across renders
     this.leavingParts = new Set();
     this.eyes = new CanvasEyeStage(this.root);
+    this.litOverlay = new LitOverlay(this.root);
     this.setTheme('light');
     this.reset();
   }
@@ -170,6 +172,7 @@ export class Stage {
   /** Drops all cached DOM nodes (use when rewinding or switching answers). */
   clearDomCache() {
     this.eyes.clear();
+    this.litOverlay.clear();
     this.htmlParts.cache.clear();
     this.canvasNodes.clear();
     this.leavingParts.clear();
@@ -382,8 +385,7 @@ export class Stage {
       case 'clear': {
         const target = args.at ?? args.on;
         if (!target) {
-          this.marks = [];
-          this.drawings = this.drawings.filter((d) => d.kind !== 'text' && this.isLink(d));
+          this.clearMarks();
         } else {
           this.clearTarget(target, item, meta, raw, 'clear');
         }
@@ -472,6 +474,12 @@ export class Stage {
     c.parts.push({ kind: 'card', args: { class: [] }, text: markdown, fresh: !!meta.fresh, index: meta.index, lifted: true, beat: meta.beat ?? 0 });
   }
 
+  /** Takes every mark and screen drawing off; parts, and lines or dots on parts of canvases, stay. */
+  clearMarks() {
+    this.marks = [];
+    this.drawings = this.drawings.filter((d) => d.kind !== 'text' && this.isLink(d));
+  }
+
   isLink(d) {
     const ends = [d.args.from, d.args.to, d.args.at].filter((e) => e !== undefined);
     return ends.length > 0 && ends.every((e) => typeof e === 'string');
@@ -498,6 +506,7 @@ export class Stage {
     for (const [id, cached] of [...this.canvasNodes.entries()]) {
       if (!this.canvases.has(id)) {
         this.eyes.unmount(id);
+        this.litOverlay.unmount(id);
         cached.section.remove();
         this.canvasNodes.delete(id);
       }
@@ -550,11 +559,12 @@ export class Stage {
     }
     for (const [key, entry] of this.htmlParts.cache.entries()) {
       lightElements(entry.shadow, on);
-      if (on !== null && entry.shadow?.querySelector?.('.oko-lit')) {
+      if (on !== null && entry.shadow?.querySelector?.('[data-oko-lit]')) {
         const dot = key.indexOf('.');
         if (dot > 0) speakingCanvases.add(key.slice(0, dot));
       }
     }
+    this.litOverlay.syncAll(this.canvases.values(), { track: on !== null });
     this.eyes.setSpeakingCanvases(speakingCanvases);
   }
 
@@ -821,7 +831,9 @@ export class Stage {
     }
     if (p.kind === 'card' && prev && prev.node.isConnected) {
       const node = prev.node;
+      const wasLit = node.classList.contains('oko-lit');
       node.className = ['oko-part', 'oko-card', ...classList(a.class)].join(' ');
+      if (wasLit) node.classList.add('oko-lit');
       const isHtmlCard = this.spec.formats?.[this.format]?.cardText === 'html' && !p.lifted;
       if (!isHtmlCard && p.chunks && p.chunks.length > prev.chunksLen && prev.chunksLen > 0) {
         const added = p.chunks.slice(prev.chunksLen).map((ch) => ch.text).join('\n\n');
@@ -919,6 +931,7 @@ export class Stage {
       this.buildCanvas(c);
       this.placeCanvases();
       this.drawCanvasDrawings(c, c._drawings);
+      this.light(this.lastRender?.lit);
       if (typeof this.report === 'function') this.report();
     });
   }
@@ -1525,7 +1538,10 @@ export class Stage {
         if (c.content) c.content.style.minHeight = `${c.bodyH}px`;
       }
       this.placeCanvases();
-      for (const c of this.canvases.values()) this.drawCanvasDrawings(c, c._drawings);
+      for (const c of this.canvases.values()) {
+        this.drawCanvasDrawings(c, c._drawings);
+        this.litOverlay.syncCanvas(c);
+      }
       this.drawInk();
       this.onRedraw?.();
     });

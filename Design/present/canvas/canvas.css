@@ -201,7 +201,7 @@
 .oko-stage[data-canvas-style="glass-paper"] .oko-body { box-shadow: 0 -1px 0 var(--oko-border); }
 .oko-content { position: relative; }
 .oko-draw { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.oko-part { position: absolute; box-sizing: border-box; outline: 2px solid transparent; outline-offset: 2px; border-radius: 10px; }
+.oko-part { position: absolute; box-sizing: border-box; border-radius: 10px; }
 .oko-part:not(.oko-enter):not(.oko-leave) {
   transition:
     left var(--canvas-move) var(--canvas-spring),
@@ -212,8 +212,7 @@
     background-color var(--canvas-tone) var(--canvas-ease),
     border-color var(--canvas-tone) var(--canvas-ease),
     color var(--canvas-tone) var(--canvas-ease),
-    box-shadow var(--canvas-tone) var(--canvas-ease),
-    outline-color var(--lit-fade, 0.4s) ease var(--lit-linger, 0.3s);
+    box-shadow var(--canvas-tone) var(--canvas-ease);
 }
 .oko-draw .oko-path, .oko-draw .oko-head, .oko-draw .oko-dot-fill {
   transition: stroke var(--canvas-tone) var(--canvas-ease), fill var(--canvas-tone) var(--canvas-ease), opacity var(--canvas-tone) var(--canvas-ease);
@@ -297,18 +296,43 @@
 .oko-card.is-danger, .oko-circle.is-danger { border-color: color-mix(in srgb, var(--oko-error) 60%, transparent); background: color-mix(in srgb, var(--oko-error) 8%, var(--oko-surface)); }
 .oko-card.is-outline.is-success, .oko-card.is-outline.is-warning, .oko-card.is-outline.is-danger { background: transparent; }
 .oko-part.is-dim, .oko-draw .is-dim { opacity: 0.35; }
-/* What the sentence being spoken brought: outlined in the canvas's colour, nothing filled behind
-   it. The outline breathes while the sentence plays, lingers 0.3 s, then fades over 0.4 s. */
-.oko-part.oko-lit {
-  outline-color: var(--canvas-focus);
-  --lit-fade: 0.2s;
-  --lit-linger: 0s;
-  animation: oko-part-breathe 1.3s ease-in-out infinite alternate;
+/* What the sentence being spoken brought: drawn in a dedicated overlay layer above .oko-body so
+   inner overflow/padding never truncates the breathing outline. Clipped vertically to .oko-body
+   while breathing horizontally into the canvas gutter; lingers 0.3 s then fades over 0.4 s. */
+.oko-lit-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
 }
-@keyframes oko-part-breathe { to { outline-offset: var(--lit-swell, 4px); } }
+.oko-lit-layer.is-scrolled {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16px);
+  mask-image: linear-gradient(to bottom, transparent, #000 16px);
+}
+.oko-lit-box {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  background: transparent;
+  border: 0;
+  border-radius: var(--lit-radius, 8px);
+  outline: 2px solid var(--canvas-focus);
+  outline-offset: 0px;
+  opacity: 1;
+  animation: oko-lit-breathe 1.3s ease-in-out infinite alternate;
+}
+.oko-lit-box.is-unlit {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.4s ease 0.3s;
+}
+@keyframes oko-lit-breathe { to { outline-offset: var(--lit-swell, 2px); } }
 /* Under Reduce Motion the outline is still: the breath ends where it starts. */
-@media (prefers-reduced-motion: reduce) { .oko-part { --lit-swell: 2px; } }
-.oko-stage[data-motion="reduce"] .oko-part { --lit-swell: 2px; }
+@media (prefers-reduced-motion: reduce) { .oko-lit-box { --lit-swell: 0px; animation: none; } }
+.oko-stage[data-motion="reduce"] .oko-lit-box { --lit-swell: 0px; animation: none; }
 .oko-text.is-focus, .oko-circle.is-focus .oko-circle-text { color: var(--canvas-focus); font-weight: 600; }
 .oko-card.is-focus, .oko-circle.is-focus { border-color: var(--canvas-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--canvas-focus) 18%, transparent); }
 .oko-card.is-focus { background: color-mix(in srgb, var(--canvas-focus) 13%, var(--canvas-card-fill)); }
@@ -458,8 +482,6 @@
 .oko-canvas { transform-origin: 50% 0; }
 .oko-canvas.oko-enter { animation: oko-arrive-canvas var(--canvas-enter) var(--canvas-ease) var(--oko-delay, 0ms) backwards; }
 .oko-part.oko-enter { animation: oko-arrive var(--canvas-enter) var(--canvas-ease) var(--oko-delay, 0ms) backwards; }
-/* A part lit by the sentence that brought it arrives and breathes; naming both keeps the arrival from replacing the breath. */
-.oko-part.oko-lit.oko-enter { animation: oko-arrive var(--canvas-enter) var(--canvas-ease) var(--oko-delay, 0ms) backwards, oko-part-breathe 1.3s ease-in-out infinite alternate; }
 .oko-draw g.oko-enter { animation: oko-fade var(--canvas-enter) var(--canvas-ease) var(--oko-delay, 0ms) backwards; }
 .oko-draw g.oko-enter:not(.is-dashed, .is-dotted) .oko-path[pathLength="1"] { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: oko-draw var(--canvas-draw) var(--canvas-ease) var(--oko-delay, 0ms) forwards; }
 .oko-draw g.oko-enter:not(.is-dashed, .is-dotted):has(.oko-path[pathLength="1"]) .oko-head { animation: oko-fade calc(var(--canvas-draw) * 0.35) ease-out calc(var(--oko-delay, 0ms) + var(--canvas-draw) * 0.7) backwards; }

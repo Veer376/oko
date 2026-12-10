@@ -61,26 +61,41 @@ check('an answer that is not spoken lights nothing', lit().length === 0, lit().j
 oko.setSpokenBeat(0);
 await settle();
 check('the sentence being spoken lights what it brought, a whole chart included', same(lit(), ['#figs', 'part:chart']), lit().join(' '));
-// The look: an outline in the canvas's colour that breathes, with nothing filled behind it.
+// The look: an unclipped overlay outline in the canvas's colour that breathes, with nothing filled behind it.
 const clear = (c) => c === 'transparent' || /(,|\/) 0\)$/.test(c);
 const paint = (e) => {
   for (const a of e.getAnimations()) if (a instanceof CSSTransition) a.finish();
   const s = getComputedStyle(e);
   return { outline: s.outlineStyle === 'none' || clear(s.outlineColor) ? 'clear' : s.outlineColor, fill: clear(s.backgroundColor) ? 'clear' : s.backgroundColor, breath: e.getAnimations().map((a) => a.animationName).filter(Boolean).join(' ') };
 };
-const litFig = paint(inParts('#figs')[0]);
-check('a lit element is outlined', litFig.outline !== 'clear', JSON.stringify(litFig));
-check('nothing is filled behind a lit element', litFig.fill === 'clear', JSON.stringify(litFig));
-check('the outline breathes while its sentence is spoken', litFig.breath === 'oko-breathe', JSON.stringify(litFig));
-const litChart = paint(document.querySelector('.oko-part.oko-lit'));
-check('a lit chart is outlined, unfilled and breathes too', litChart.outline !== 'clear' && litChart.fill === 'clear' && litChart.breath === 'oko-part-breathe', JSON.stringify(litChart));
+const overlayBoxes = () => [...document.querySelectorAll('.oko-lit-layer .oko-lit-box:not(.is-unlit)')];
+const boxNear = (target) => {
+  const tr = target.getBoundingClientRect();
+  return overlayBoxes().find((b) => {
+    const br = b.getBoundingClientRect();
+    return Math.abs(br.left - tr.left) <= 12 && Math.abs(br.top - tr.top) <= 12 && Math.abs(br.right - tr.right) <= 12 && Math.abs(br.bottom - tr.bottom) <= 12;
+  });
+};
+const unclipped = (box) => {
+  const lr = box.closest('.oko-lit-layer').getBoundingClientRect();
+  const br = box.getBoundingClientRect();
+  return br.left >= lr.left + 4 && br.right <= lr.right - 4 && br.top >= lr.top + 4 && br.bottom <= lr.bottom - 4;
+};
+const figBox = boxNear(inParts('#figs')[0]);
+const litFig = figBox ? paint(figBox) : null;
+check('a lit element is outlined in the overlay without clipping', !!figBox && litFig.outline !== 'clear' && unclipped(figBox), JSON.stringify(litFig));
+check('nothing is filled behind a lit element', !!figBox && litFig.fill === 'clear' && paint(inParts('#figs')[0]).fill === 'clear', JSON.stringify(litFig));
+check('the outline breathes while its sentence is spoken', !!figBox && litFig.breath === 'oko-lit-breathe', JSON.stringify(litFig));
+const chartBox = boxNear(document.querySelector('.oko-part.oko-lit'));
+const litChart = chartBox ? paint(chartBox) : null;
+check('a lit chart is outlined, unfilled, unclipped and breathes too', !!chartBox && litChart.outline !== 'clear' && litChart.fill === 'clear' && litChart.breath === 'oko-lit-breathe' && unclipped(chartBox), JSON.stringify(litChart));
 
 oko.setSpokenBeat(1);
 apply(1, 'html(on: "bill", id: "why", text: """<table><tbody id="rows"><tr id="r1"><td>AC</td><td>+₹400</td></tr></tbody></table><p id="line">Summer did most of it.</p>""")');
 await settle();
 check('the next sentence lights its own parts and rests the last one\'s', lit().includes('table') && lit().includes('#line') && !lit().includes('#figs') && !lit().includes('part:chart'), lit().join(' '));
 check('what was lit is marked so its light fades out', inParts('#figs')[0].hasAttribute('data-oko-unlit'));
-check('what is no longer lit stops breathing', paint(inParts('#figs')[0]).breath === '' && paint(document.querySelector('.oko-part.oko-chart') ?? document.querySelector('.oko-part[data-beat]')).breath === '', JSON.stringify(paint(inParts('#figs')[0])));
+check('what is no longer lit stops breathing', [...document.querySelectorAll('.oko-lit-box.is-unlit')].every((b) => paint(b).breath === ''), `${document.querySelectorAll('.oko-lit-box.is-unlit').length} unlit boxes`);
 
 oko.setSpokenBeat(2);
 await frames(3);
@@ -89,9 +104,9 @@ apply(2, 'add(to: "bill.why:#rows", text: """<tr id="r2"><td>Fridge</td><td>+₹
 await settle();
 check('a part that lands after its sentence started is lit when it lands', same(lit(), ['#r2']), lit().join(' '));
 check('a row added to a table is the only row lit', !inParts('#r1')[0].hasAttribute('data-oko-lit'));
-const litCell = inParts('#r2 > td')[0], restCell = inParts('#r1 > td')[0];
-check('a lit row is lined along its cells and breathes there', getComputedStyle(litCell).boxShadow !== 'none' && paint(litCell).breath.startsWith('oko-breathe-row') && getComputedStyle(restCell).boxShadow === 'none',
-  `${getComputedStyle(litCell).boxShadow} · ${paint(litCell).breath} · rest ${getComputedStyle(restCell).boxShadow}`);
+const rowBox = boxNear(inParts('#r2')[0]);
+check('a lit row is outlined in the overlay and breathes there', !!rowBox && paint(rowBox).outline !== 'clear' && paint(rowBox).breath === 'oko-lit-breathe' && unclipped(rowBox),
+  rowBox ? JSON.stringify(paint(rowBox)) : 'no overlay box for #r2');
 
 oko.setSpokenBeat(3);
 apply(3, 'add(to: "bill.why:#line", text: """<p id="line">Summer did most of it, and it will ease by October.</p>""")');
@@ -123,8 +138,8 @@ check('when speech ends nothing is lit', lit().length === 0, lit().join(' '));
 check('a finished answer forgets its sentence numbers', inParts('[data-oko-beat]').length === 0 && document.querySelectorAll('.oko-part[data-beat]').length === 0,
   `${inParts('[data-oko-beat]').length} elements, ${document.querySelectorAll('.oko-part[data-beat]').length} parts`);
 await pause(900);
-const faded = paint(inParts('#line')[0]);
-check('the light has faded out fully and is still', faded.outline === 'clear' && faded.fill === 'clear' && faded.breath === '', JSON.stringify(faded));
+const remaining = document.querySelectorAll('.oko-lit-box').length;
+check('the light has faded out fully and is still', remaining === 0, `${remaining} overlay boxes left`);
 
 // Answer two counts its sentences from 0 again, on the canvas answer one left.
 oko.setSpokenBeat(0);
