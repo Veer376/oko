@@ -8,15 +8,15 @@ enum CommandProcess {
     static let environmentNames = ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "TMPPREFIX", "LANG", "LC_ALL"]
     static let terminationGrace: Duration = .milliseconds(250) // Let TERM handlers flush, but bound Stop latency.
     static let outputDrain: Duration = .milliseconds(250) // Descendants may keep the leader's pipes open forever.
-    static let pollMilliseconds: Int32 = 10 // Bounds cancellation latency without a thread or timer per pipe.
     static let readChunkBytes = 16 * 1024 // Bound each drain pass so a flood cannot starve timeout/Stop.
     static let maximumOutputByteLimit = 16 * 1024 * 1024 // Defensive allocation ceiling; this is not a tool default.
 
-    static func run(_ request: CommandRequest, cancellation: CommandCancellation, onSpawn: (@Sendable (Int32) -> Void)? = nil) -> CommandResult {
+    static func run(_ request: CommandRequest, cancellation: CommandCancellation, onSpawn: (@Sendable (Int32) -> Void)? = nil,
+                    onOutput: (@Sendable (UnsafeRawBufferPointer) -> Void)? = nil) -> CommandResult {
         if request.authority?.isValid == false { return .empty(.accessRevoked) }
         if cancellation.isCancelled { return .empty(.stopped) }
         guard !request.arguments.isEmpty, !request.arguments.contains(where: { $0.contains("\0") }),
-              request.timeout > .zero, (0...maximumOutputByteLimit).contains(request.outputByteLimit),
+              request.timeout > .zero, request.pollMilliseconds > 0, (0...maximumOutputByteLimit).contains(request.outputByteLimit),
               request.environment.allSatisfy({ !$0.key.contains("\0") && !$0.value.contains("\0") && !$0.key.contains("=") }) else {
             return .empty(.couldNotStart(.invalidRequest))
         }
@@ -93,7 +93,7 @@ enum CommandProcess {
                     break
                 }
             }
-            let result = poll(&pipes, nfds_t(pipes.count), pollMilliseconds)
+            let result = poll(&pipes, nfds_t(pipes.count), request.pollMilliseconds)
             if result < 0 && errno != EINTR {
                 issues.append(.outputRead(errno))
                 // Cleanup after an I/O failure is not a user Stop; wait records the actual signal/exit.
@@ -106,6 +106,7 @@ enum CommandProcess {
                     bytes.withUnsafeBytes { all in
                         let part = UnsafeRawBufferPointer(rebasing: all[..<count])
                         buffers[index].append(part); buffers[2].append(part)
+                        onOutput?(part)
                     }
                 } else if count == 0 {
                     pipes[index].fd = -1

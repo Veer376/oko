@@ -199,6 +199,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var desktopLiveActivity: IslandWorkActivity?
     private var desktopLiveActivityClearTask: Task<Void, Never>?
     private var hostEventTask: Task<Void, Never>?
+    private var backgroundWakeups: BackgroundCommandWakeups?
     private var hostEventGeneration = 0
     @Published private(set) var composerInsertDebugStatus = "No insert run yet"
     private var composerInsertDebugTask: Task<Void, Never>?
@@ -866,6 +867,15 @@ final class AppCoordinator: NSObject, ObservableObject {
         stage.onHostEvent = { [weak self] envelope in
             self?.dispatchHostEvent(envelope, captureScreen: true)
         }
+        if let jobs = harnessRuntime.backgroundCommands {
+            let wakeups = BackgroundCommandWakeups(source: jobs, quietPeriod: IslandTiming().answerLinger,
+                isQuiet: { [weak self] in self?.isQuietForBackgroundCommands == true },
+                currentConversation: { [agent] in agent.conversationID },
+                submit: { [weak self] envelope in self?.submitHostEvent(envelope) == true })
+            backgroundWakeups = wakeups
+            jobs.onEnded = { [weak wakeups] in wakeups?.poke() }
+            wakeups.poke()
+        }
         stage.onWaitStatusChanged = { [weak self] status in
             guard let self, self.stageWaitStatus != status else { return }
             self.stageWaitStatus = status
@@ -1497,6 +1507,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()
         Task {
+            await harnessRuntime.backgroundCommands?.shutdown()
             await onboarding.waitForVoicePreparationToStop()
             await parakeetRuntime.shutdown()
             await audioDucking.shutdown()
@@ -1763,6 +1774,11 @@ final class AppCoordinator: NSObject, ObservableObject {
             lastUIDiagnostic = details
             DiagnosticStore.shared.emit("uiState", subsystem: .ui, context: activeTrace?.diagnosticContext, details: details)
         }
+        backgroundWakeups?.poke()
+    }
+
+    private var isQuietForBackgroundCommands: Bool {
+        !isQuitting && onboarding.isReady && !isWorking && !isInteractionActive && agent.canNavigate && hostEventTask == nil
     }
 
     private var currentNotchActionActivity: IslandWorkActivity? {
@@ -1821,7 +1837,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         hostEventTask = nil
     }
 
-    /// Unified wakeup entry point for guided `wait_for(...)` matches, background commands, and schedulers.
+    /// A guided step lets the target window settle before optionally capturing its new state.
     func dispatchHostEvent(_ envelope: HostEventEnvelope, captureScreen: Bool) {
         guard !isQuitting, onboarding.isReady, !isRecordingHeld else { return }
         cancelPendingHostEvent()
@@ -1831,7 +1847,12 @@ final class AppCoordinator: NSObject, ObservableObject {
 
         hostEventTask = Task { @MainActor [weak self] in
             guard let self else { return }
-            defer { if self.hostEventGeneration == generation { self.hostEventTask = nil } }
+            defer {
+                if self.hostEventGeneration == generation {
+                    self.hostEventTask = nil
+                    self.backgroundWakeups?.poke()
+                }
+            }
             // Allow the target app's UI (menus, dialogs, navigation) to settle before re-capturing.
             try? await Task.sleep(for: .milliseconds(280))
             guard !Task.isCancelled, !self.isQuitting,
@@ -1861,27 +1882,24 @@ final class AppCoordinator: NSObject, ObservableObject {
                 }
             }
 
-            let trace = InteractionTraceStore.shared.begin(
-                conversationID: self.conversationTraceID,
-                provider: "oko",
-                trigger: .system
-            )
-            self.activeTrace = trace
-            let origin = envelope.makeOrigin(id: eventID)
-            if let submitted = self.agent.submit(
-                envelope.renderedMessage,
-                trace: trace,
-                attachments: [attachmentLease].compactMap { $0 },
-                origin: .hostEvent(origin),
-                controlPolicy: self.nextControlPolicy
-            ) {
-                self.islandInteractionID = eventID.uuidString
-                self.panelPresentation.setFocus(.submission(submitted))
-                self.refreshOverlay()
-            } else {
-                attachmentLease?.discard()
-            }
+            self.submitHostEvent(envelope, eventID: eventID, attachment: attachmentLease)
         }
+        backgroundWakeups?.poke()
+    }
+
+    @discardableResult private func submitHostEvent(_ envelope: HostEventEnvelope, eventID: UUID = UUID(),
+                                                     attachment: AttachmentLease? = nil) -> Bool {
+        let trace = InteractionTraceStore.shared.begin(conversationID: conversationTraceID, provider: "oko", trigger: .system)
+        activeTrace = trace
+        guard let submitted = agent.submit(envelope.renderedMessage, trace: trace, attachments: [attachment].compactMap { $0 },
+            origin: .hostEvent(envelope.makeOrigin(id: eventID)), controlPolicy: nextControlPolicy) else {
+            attachment?.discard()
+            return false
+        }
+        islandInteractionID = eventID.uuidString
+        panelPresentation.setFocus(.submission(submitted))
+        refreshOverlay()
+        return true
     }
 }
 

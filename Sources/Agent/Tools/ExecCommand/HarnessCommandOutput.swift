@@ -53,7 +53,12 @@ struct HarnessCommandOutput: Sendable {
         text = lines.joined(separator: "\n")
     }
 
-    private init(text: String, status: String) { self.text = text; self.status = status }
+    init(text: String, status: String, exitCode: Int? = nil, processID: Int32? = nil) {
+        self.text = text
+        self.status = status
+        self.exitCode = exitCode
+        self.processID = processID
+    }
 
     static func truncate(_ text: String, bytes: Int) -> String {
         let data = Array(text.utf8)

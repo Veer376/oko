@@ -14,6 +14,7 @@ final class OkoAgentRuntime: AgentRunning {
     private var computerUseRun: ComputerUseRun?
     private var controlPolicy = ComputerControlPolicy()
     private let commands: HarnessCommandTool
+    let backgroundCommands: BackgroundCommands?
     private let hostTools: HarnessHostTools
     private let skills: SkillCatalog
     private let memory: MemoryStore?
@@ -50,9 +51,10 @@ final class OkoAgentRuntime: AgentRunning {
          modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil,
          openCanvases: (@MainActor () -> [OpenCanvasSummary])? = nil,
          hostTools: HarnessHostTools = .init(),
-         memory: MemoryStore? = nil) {
+         memory: MemoryStore? = nil, backgroundCommands: BackgroundCommands? = nil) {
         self.client = client; self.model = model; self.effort = effort
         self.commands = commands; self.hostTools = hostTools; self.skills = skills; self.memory = memory
+        self.backgroundCommands = backgroundCommands
         self.permissionStore = permissionStore; self.diagnostics = diagnostics; self.reviewer = reviewer
         self.historyStore = historyStore
         self.configuration = configuration; self.modelCatalog = modelCatalog
@@ -74,7 +76,7 @@ final class OkoAgentRuntime: AgentRunning {
               model: settings.openAIModel, effort: settings.effort.rawValue,
               commands: .init(settings: settings), skills: .standard, permissionStore: permissionStore,
               diagnostics: diagnostics, historyStore: historyStore, configuration: configuration, modelCatalog: modelCatalog,
-              openCanvases: openCanvases, memory: memory)
+              openCanvases: openCanvases, memory: memory, backgroundCommands: .init(home: settings.home))
     }
 
     /// The memory list for this chat. It is read when the chat starts or is reopened and then kept as is,
@@ -234,8 +236,9 @@ final class OkoAgentRuntime: AgentRunning {
         let bridge = computerUse, policy = controlPolicy
         let hostRun = bridge.map { _ in ComputerUseRun(id: owner.runID) }
         computerUseRun = hostRun
+        let words = HostEventEnvelope.isRenderedMessage(prompt) ? "" : prompt
         let consent = HarnessCommandConsent(store: permissionStore, context: owner, authority: permissionStore?.executionLease,
-                                            reviewer: reviewer, words: prompt, workspace: commands.workspace.path)
+                                            reviewer: reviewer, words: words, workspace: commands.workspace.path)
         let traceConnection: @Sendable (ModelConnection) -> Void = { [diagnostics, diagnosticContext] connection in
             diagnostics?.observe("harnessModelConnection", subsystem: .agent, context: diagnosticContext,
                               details: .init(modelConnection: connection))
@@ -291,7 +294,7 @@ final class OkoAgentRuntime: AgentRunning {
                 var persistedUser = false
                 var count = 0
                 // The person's own words name what `open` may open without a card; steered words add to them.
-                var hostTurn = HarnessHostTools.Turn(words: prompt,
+                var hostTurn = HarnessHostTools.Turn(words: words,
                     consent: HarnessHostConsent(store: permissionStore, context: owner), diagnosticContext: diagnosticContext)
                 let user = JSONValue.object(["type": .string("userMessage"), "id": .string("user"),
                     "content": .array([.object(["type": .string("text"), "text": .string(prompt)])])])
@@ -317,7 +320,9 @@ final class OkoAgentRuntime: AgentRunning {
                         pending.append(entry.input)
                         meter.prepared(entry.input, skills: entry.skills.count)
                         entry.markDispatched()
-                        hostTurn.words += "\n" + entry.prompt; hostTurn.opens = 0
+                        if !HostEventEnvelope.isRenderedMessage(entry.prompt) {
+                            hostTurn.words += "\n" + entry.prompt; hostTurn.opens = 0
+                        }
                     }
                     state = .streaming
                     meter.evidence.lastStage = .request
@@ -555,7 +560,21 @@ final class OkoAgentRuntime: AgentRunning {
                             content?(.item(turnID: turn, value: done.item, completed: true))
                             continue
                         }
-                        var prepared = try? commands.prepare(call)
+                        let isJob = call.name == HarnessCommandJobTool.name
+                        let action = Result { try commands.action(call) }
+                        let prepared: HarnessCommandTool.Prepared?
+                        let jobTitle: String?
+                        switch try? action.get() {
+                        case .execute(let command): prepared = command; jobTitle = nil
+                        case .job(let job): prepared = nil; jobTitle = backgroundCommands?.job(job.id, in: activeConversationID)?.description ?? "Background job"
+                        case nil: prepared = nil; jobTitle = isJob ? "Background job" : nil
+                        }
+                        @MainActor func announceCommand() {
+                            state = .runningTool
+                            let item = commands.item(call: call, prepared: prepared, jobTitle: jobTitle, outcome: nil)
+                            content?(.item(turnID: turn, value: item, completed: false))
+                            content?(.activity("commandExecution")); activity?(jobTitle ?? "Running a command")
+                        }
                         let trace = HarnessCommandTrace(diagnostics, diagnosticContext, modelCallIndex: meter.currentCallIndex)
                         let outcome: HarnessCommandOutput
                         if consent.authority?.isValid == false {
@@ -574,21 +593,20 @@ final class OkoAgentRuntime: AgentRunning {
                         } else {
                             count += 1
                             do {
-                                let command = try commands.prepare(call)
-                                prepared = command
-                                if let traceContext = trace.context {
-                                    Self.captureToolCall(command, diagnostics: diagnostics, context: traceContext)
-                                }
-                                let request = try await consent.admit(command, model: model, trace: trace) { state = .waitingOnUser }
-                                try Task.checkCancellation()
-                                state = .runningTool
-                                content?(.item(turnID: turn, value: commands.item(call: call, prepared: command, outcome: nil), completed: false))
-                                content?(.activity("commandExecution")); activity?("Running a command")
-                                // The runner observes cancellation again before spawning.
-                                let result = await runner.run(request, onSpawn: trace.spawned)
-                                outcome = .init(result: result, tokens: command.outputTokens, timeoutMS: command.timeoutMS)
-                                if result.processID != nil {
-                                    trace.ended(result, durationMS: outcome.durationMS, outputBytes: outcome.text.utf8.count, truncated: outcome.truncated)
+                                switch try action.get() {
+                                case .job(let job):
+                                    announceCommand()
+                                    try Task.checkCancellation()
+                                    outcome = await backgroundCommands?.read(job.id, in: activeConversationID, stop: job.stop,
+                                        outputTokens: job.outputTokens) ?? .notExecuted("Background commands are unavailable.")
+                                case .execute(let command):
+                                    if let traceContext = trace.context {
+                                        Self.captureToolCall(command, diagnostics: diagnostics, context: traceContext)
+                                    }
+                                    let request = try await consent.admit(command, model: model, trace: trace) { state = .waitingOnUser }
+                                    try Task.checkCancellation()
+                                    announceCommand()
+                                    outcome = await execute(command, admitted: request, runner: runner, trace: trace, conversation: activeConversationID)
                                 }
                             } catch let error as HarnessCommandConsent.Failure {
                                 replan = error.cause == .declined
@@ -607,12 +625,12 @@ final class OkoAgentRuntime: AgentRunning {
                         if !outcome.cleanupConfirmed {
                             cleanupFailure = "Previous command cleanup could not be confirmed. Restart Oko before running another request."
                         }
-                        if outcome.processID == nil {
+                        if !isJob && outcome.processID == nil {
                             trace.emit("harnessCommandNotStarted", .init(outcome: outcome.status == "interrupted" ? .cancelled : .rejected, running: false))
                         }
                         let toolResponse = call.response(outcome.text)
                         pending.append(toolResponse)
-                        let item = commands.item(call: call, prepared: prepared, outcome: outcome)
+                        let item = commands.item(call: call, prepared: prepared, jobTitle: jobTitle, outcome: outcome)
                         let commandRow = AgentTimelineProjection.item(item, turnID: turn)
                         if let commandRow { timeline.append(commandRow) }
                         if let historyStore {
@@ -737,6 +755,20 @@ final class OkoAgentRuntime: AgentRunning {
     func retirePermissions() async throws {
         await shutdown()
         if let cleanupFailure { throw AgentError.localRequestFailed(cleanupFailure) }
+    }
+
+    private func execute(_ command: HarnessCommandTool.Prepared, admitted request: CommandRequest, runner: CommandRunner,
+                         trace: HarnessCommandTrace, conversation: UUID) async -> HarnessCommandOutput {
+        if command.background, let description = command.description {
+            return await backgroundCommands?.start(request, command: command.command, description: description,
+                conversation: conversation, trace: trace) ?? .notExecuted("Background commands are unavailable.")
+        }
+        let result = await runner.run(request, onSpawn: trace.spawned)
+        let outcome = HarnessCommandOutput(result: result, tokens: command.outputTokens, timeoutMS: command.timeoutMS)
+        if result.processID != nil {
+            trace.ended(result, durationMS: outcome.durationMS, outputBytes: outcome.text.utf8.count, truncated: outcome.truncated)
+        }
+        return outcome
     }
 
     private static func captureWebSearch(_ search: ModelWebSearch, diagnostics: DiagnosticStore?, context: DiagnosticContext) {

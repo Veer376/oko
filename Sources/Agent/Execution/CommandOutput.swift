@@ -9,6 +9,21 @@ struct CommandOutput: Sendable {
         if droppedBytes == 0 { return String(decoding: head + tail, as: UTF8.self) }
         return String(decoding: head, as: UTF8.self) + "\n[\(droppedBytes) bytes omitted]\n" + String(decoding: tail, as: UTF8.self)
     }
+
+    /// A clipped tail starts on a complete line when possible. Keep the last bytes of a single long line.
+    func latest(bytes: Int, wholeLines: Bool = false) -> String {
+        guard bytes > 0 else { return "" }
+        let contiguous = droppedBytes == 0 ? head + tail : tail
+        var suffix = contiguous.suffix(bytes)
+        let clippedLine = suffix.startIndex > contiguous.startIndex ? contiguous[suffix.startIndex - 1] != 10 : droppedBytes > 0
+        if wholeLines, clippedLine, let newline = suffix.firstIndex(of: 10), newline != suffix.index(before: suffix.endIndex) {
+            suffix = suffix.suffix(from: newline + 1)
+        }
+        if suffix.count < totalBytes {
+            suffix = suffix.drop(while: { $0 & 0xC0 == 0x80 })
+        }
+        return String(decoding: suffix, as: UTF8.self)
+    }
 }
 
 /// Fixed head plus a circular tail; allocation is bounded even during an unending flood.

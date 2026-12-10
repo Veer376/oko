@@ -21,7 +21,8 @@ struct HarnessTestModel {
                                   retry: ModelRetryPolicy = .disabled, reviewer: (any CommandReviewing)? = nil,
                                   configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
                                   modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil,
-                                  hostTools: HarnessHostTools = .init(), memory: MemoryStore? = nil) -> OkoAgentRuntime {
+                                  hostTools: HarnessHostTools = .init(), memory: MemoryStore? = nil,
+                                  backgroundCommands: BackgroundCommands? = nil) -> OkoAgentRuntime {
         let sessionConfiguration = URLSessionConfiguration.ephemeral
         sessionConfiguration.protocolClasses = [StubModelProtocol.self]
         let client = ModelClient(authorizer: Endpoints(replies.map(StubModelProtocol.register)), configuration: sessionConfiguration, retry: retry)
@@ -29,6 +30,7 @@ struct HarnessTestModel {
         return .init(client: client, model: "fixture", effort: "low", commands: commands ?? .init(workspace: work,
             environment: ["PATH": "/usr/bin:/bin", "HOME": work.path, "SHELL": "/bin/sh"]),
                      skills: skills, permissionStore: permissionStore, diagnostics: diagnostics, reviewer: reviewer, historyStore: historyStore,
-                     configuration: configuration, modelCatalog: modelCatalog, hostTools: hostTools, memory: memory)
+                     configuration: configuration, modelCatalog: modelCatalog, hostTools: hostTools, memory: memory,
+                     backgroundCommands: backgroundCommands)
     }
 }

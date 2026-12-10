@@ -1,6 +1,6 @@
 // File: HostEventEnvelope.swift
 // Canonical `<host_event>` wakeup envelope shared by guided `wait_for(...)` step watchers,
-// future background command completions, and scheduled triggers.
+// background command completions, and scheduled triggers.
 
 import Foundation
 
@@ -42,7 +42,21 @@ struct HostEventEnvelope: Equatable, Sendable {
         let json = (try? String(decoding: encoder.encode(JSONValue.object(payload)), as: UTF8.self)) ?? "{}"
         let safeID = id.replacingOccurrences(of: "\"", with: "'")
         let safeSource = source.replacingOccurrences(of: "\"", with: "'")
-        return "<host_event kind=\"\(kind.rawValue)\" id=\"\(safeID)\" source=\"\(safeSource)\">\n\(json)\n</host_event>"
+        let body = json.replacingOccurrences(of: "</", with: #"<\/"#)
+        return "<host_event kind=\"\(kind.rawValue)\" id=\"\(safeID)\" source=\"\(safeSource)\">\n\(body)\n</host_event>"
+    }
+
+    static func commandFinished(_ jobs: [BackgroundCommandJob]) -> Self? {
+        guard !jobs.isEmpty else { return nil }
+        let summary = jobs.map(\.summary).joined(separator: " · ")
+        return .init(kind: .commandFinished, id: jobs.map { "job_\($0.id)" }.joined(separator: ","),
+                     source: "background", summary: summary, speakResponse: false,
+                     payload: ["summary": .string(summary), "jobs": .array(jobs.map(\.eventPayload))])
+    }
+
+    static func isRenderedMessage(_ text: String) -> Bool {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.hasPrefix("<host_event ") && trimmed.hasSuffix("</host_event>")
     }
 
     func makeOrigin(id: UUID = UUID()) -> HostEventOrigin {
@@ -52,7 +66,7 @@ struct HostEventEnvelope: Equatable, Sendable {
     /// Extracts a compact human-readable label if a persisted timeline row contains a raw `<host_event>` block.
     static func displaySummary(for rawText: String) -> String? {
         let trimmed = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.hasPrefix("<host_event "), trimmed.hasSuffix("</host_event>") else { return nil }
+        guard isRenderedMessage(trimmed) else { return nil }
         guard let headerEnd = trimmed.firstIndex(of: ">") else { return "Host event" }
         let header = String(trimmed[trimmed.startIndex..<headerEnd])
         let bodyStart = trimmed.index(after: headerEnd)

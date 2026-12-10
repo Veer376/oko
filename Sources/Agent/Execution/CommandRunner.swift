@@ -7,9 +7,10 @@ struct CommandRequest: Sendable {
     /// Supply AgentRuntimeSettings.environment. The runner filters again at the boundary.
     let environment: [String: String]
     let timeout: Duration
-    /// Per stdout, stderr and combined capture. Tool-schema defaults belong to step 4.
+    /// Per stdout, stderr and combined capture.
     let outputByteLimit: Int
     var authority: ResourcePermissionLease?
+    var pollMilliseconds: Int32 = 10
 }
 
 struct CommandResult: Sendable {
@@ -48,7 +49,8 @@ final class CommandRunner: Sendable {
     private let state = Mutex(State())
     private let queue = DispatchQueue(label: "oko.harness.command", qos: .userInitiated)
 
-    func run(_ request: CommandRequest, onSpawn: (@Sendable (Int32) -> Void)? = nil) async -> CommandResult {
+    func run(_ request: CommandRequest, onSpawn: (@Sendable (Int32) -> Void)? = nil,
+             onOutput: (@Sendable (UnsafeRawBufferPointer) -> Void)? = nil) async -> CommandResult {
         let cancellation = CommandCancellation()
         return await withTaskCancellationHandler {
             if Task.isCancelled { cancellation.cancel() }
@@ -61,7 +63,7 @@ final class CommandRunner: Sendable {
                 }
                 if let failure { continuation.resume(returning: .empty(failure)); return }
                 queue.async { [self] in
-                    let result = CommandProcess.run(request, cancellation: cancellation, onSpawn: onSpawn)
+                    let result = CommandProcess.run(request, cancellation: cancellation, onSpawn: onSpawn, onOutput: onOutput)
                     let waiters = state.withLock { state in
                         state.active = nil
                         let waiters = state.shutdownWaiters

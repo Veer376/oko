@@ -91,7 +91,7 @@ final class ComputerUseModelTests: XCTestCase {
         XCTAssertEqual(done.text, "Done"); XCTAssertEqual(f.sessions.count, 1)
         XCTAssertNil(f.sessions[0].session.helperProcessIdentifier)
         let tools = posted[0]["tools"].array
-        XCTAssertEqual(tools.compactMap { $0["name"].string }, ["exec_command", "view_image", "clipboard", "open", "cua_repl_js", "cua_repl_js_reset"])
+        XCTAssertEqual(tools.compactMap { $0["name"].string }, ["exec_command", "command_job", "view_image", "clipboard", "open", "cua_repl_js", "cua_repl_js_reset"])
         XCTAssertTrue(tools.first { $0["name"].string == "cua_repl_js" }?["description"].string?.contains("## Targets and actions") == true)
         XCTAssertFalse(posted[0]["instructions"].string?.contains("computer-use tools are unavailable") == true)
         let outputs = posted.last!["input"].array.filter { $0["type"].string == "function_call_output" }

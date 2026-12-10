@@ -10,12 +10,12 @@ The prompt follows the decisions the model makes, from its situation down to syn
 
 ```
 who Oko is and where it runs
-  → What you can do        show · act on screen · run commands · search · operate an app
+  → What you can do        show · act on screen · open and copy · run commands (foreground or background) · search · operate an app
   → Choose and work        lightest reliable path first; read results; report truthfully
   → Boundaries             confirmation, untrusted content, what `open` refuses, privacy of its workings
   → How to answer          spoken style; speak or show
   → The `oko` language     ways to show and act, canvas rules, call reference, examples
-  → Automated wakeups      `<host_event>`
+  → Automated wakeups      `<host_event>`: a matched `wait_for` step, a finished background command
 ```
 
 Each fact has one owner. Tool mechanics stay in the tool's own description, the choice between tools stays here, and detail needed only for complex canvases stays in the canvas skill. The meaning of each runtime key is sent with the runtime facts, not in this cached text. Items waiting on a missing fact are in [parked prompt items](prompts.parked.md).
@@ -28,7 +28,7 @@ Both runtimes receive the same main and skills text. Native Codex receives it th
 
 **The field the user is typing in** (28 November 2026, Aryaveer). When the user calls Oko with the cursor in a text field, a request about that text is nearly always answered best in the field itself: "correct this" should correct it there, not read a correction aloud. So the rule for `insert_here` is not part of the shared text. It lives in `Sources/Agent/prompts.dictation.md` (since 28 November 2026; the earlier `prompts.insert_here.md`, without dictation, is kept beside it for comparison and not loaded) and is placed at the top of the per-turn `instructions` only in a turn that has an unprotected focused field, the same turns whose `host_actions` list `insert_here`. In every other turn the model is told nothing about writing into a field. Not yet checked against the real model.
 
-Both runtimes list `insert_here` and `open` through `AgentPrompts.hostActions`, which comes from `HostActionKind`. The harness's declared tools are `exec_command` and `web_search`; insertion and opening travel through host-action block events ([host actions](../host-actions/README.md)). Permissions and actual dispatch remain enforced by Swift.
+Both runtimes list `insert_here` and `open` through `AgentPrompts.hostActions`, which comes from `HostActionKind`. The harness's declared tools are `HarnessTools.definitions`: `exec_command`, `command_job` ([background commands](../execution/README.md#background-commands)), `view_image`, `clipboard`, `open` and `web_search`; insertion travels through host-action block events ([host actions](../host-actions/README.md)). Permissions and actual dispatch remain enforced by Swift.
 
 ## Input and history
 

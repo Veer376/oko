@@ -12,7 +12,7 @@ struct HarnessFunctionCall: Sendable {
 
 /// One registration point. Hosted tools have no local executor.
 enum HarnessTools {
-    static let definitions: [JSONValue] = [HarnessCommandTool.definition, HarnessImageTool.definition,
+    static let definitions: [JSONValue] = [HarnessCommandTool.definition, HarnessCommandJobTool.definition, HarnessImageTool.definition,
         HarnessClipboardTool.definition, HarnessOpenTool.definition, .object(["type": .string("web_search")])]
     /// The tools that act on the Mac itself and run through `HarnessHostTools`.
     static let hostToolNames: Set<String> = [HarnessClipboardTool.name, HarnessOpenTool.name]
