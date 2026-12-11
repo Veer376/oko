@@ -67,7 +67,7 @@ A background command passes the same `prepare` and `consent.admit` as a foregrou
 |---|---|
 | Oko is idle and the job's chat is open | After 4 quiet seconds (the answer line's lifetime), one `command_finished` turn starts. |
 | The user is speaking or recording | It waits. Recording never cancels the result. |
-| Oko is speaking or a turn is running | It waits for the turn and the speech to end, then for the quiet period. It is never steered into a running turn. |
+| Oko is speaking or a turn is running | It waits for the turn and the speech to end, then for the quiet period. It is never steered into a running turn, so it never talks over Oko or the user. |
 | A guided `wait_for` is armed or delivering | It waits. |
 | Another chat is open | It waits until the user returns to that chat. |
 | Several jobs ended | They arrive together in one event. |
@@ -88,7 +88,7 @@ The user's Stop, an interrupted turn, a chat switch and a runtime reset leave jo
 
 The instructions tell the agent to put the outcome in a few words on the first line, add at most one short sentence (the error if it failed), and take a next step only if the user's request called for one.
 
-**How the person finds out.** By default the woken turn is silent. Its first line appears under the compact notch as the answer line, the eyes play their done act, and the full answer is in the reader. Nothing is spoken and the notch does not expand, matching the notch contract: requests never expand it, and finished work is silent.
+**How the person finds out** (decided by the founder, 11 Dec 2026, after the first live use: the silent wake went unnoticed). The woken turn is spoken, like a voice answer: `command_finished` events carry `speakResponse: true`. Its first line also shows under the compact notch as the answer line, and the notch does not expand. If the user silenced Oko's speech, the wake stays silent until they next talk to it. In the conversation, the event reads as Oko's own row: a pill on the left (Oko's side) with the terminal glyph, the outcome and the job's description ("Finished · Building the app"). A guided `wait_for` step stays a pointer pill on the user's side, since the user did it.
 
 **Ledger.** `background-commands.json` in the harness home keeps the next job number, running jobs and the last 50 ended jobs with their event output and whether they were reported. Job numbers never repeat across launches. A lock file keeps a second Oko instance from reusing numbers; that instance gets no background jobs.
 
@@ -96,11 +96,10 @@ The instructions tell the agent to put the outcome in a few words on the first l
 
 **Open founder decisions.**
 
-1. **How a result reaches the person.** Silent answer line (built), or speak it when the job was started by voice and Oko is idle (one flag: `HostEventEnvelope.commandFinished` sets `speakResponse`).
-2. **Chat switch.** Hold until the user returns (built), or deliver into whichever chat is open.
-3. **The user's Stop.** Leaves jobs running (built), or also stops them.
-4. **Limits.** 4 jobs, 30 minutes by default and 4 hours at most, 4,000 bytes of output in the event.
-5. **Jobs lost at quit.** Wake their chat at the next launch (built), or only answer when asked.
+1. **Chat switch.** Hold until the user returns (built), or deliver into whichever chat is open.
+2. **The user's Stop.** Leaves jobs running (built), or also stops them.
+3. **Limits.** 4 jobs, 30 minutes by default and 4 hours at most, 4,000 bytes of output in the event.
+4. **Jobs lost at quit.** Wake their chat at the next launch (built), or only answer when asked.
 
 ## Decisions
 
@@ -108,7 +107,7 @@ The instructions tell the agent to put the outcome in a few words on the first l
 2. **No check before a command either, for now** (27 Nov 2026). A check that asked a model about every command was built and measured the same day: it sorted 26 of 29 sample commands as expected and added about 1.7 seconds to each command. Aryaveer's call: that delay is not acceptable in a voice turn, so the check is off for every command until he has looked at how other products handle this. Until then nothing stands between a command and the Mac.
 3. **One `description` per command** labels the command row.
 4. **Harness only.** Codex mode is being left behind.
-5. **Background commands** (11 Dec 2026), as above. The defaults wait on the founder's decisions listed there.
+5. **Background commands** (11 Dec 2026), as above. A finished command's reply is spoken (the founder's call, same day); the other defaults wait on the decisions listed there.
 
 ## The command check, switched off
 

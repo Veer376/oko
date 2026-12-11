@@ -120,4 +120,25 @@ final class OkoActionPresentationTests: XCTestCase {
         ledger.recordStep(turnKey: "t-silent", id: "s1", presentation: OkoActionPresentation.forDesktopAction(.say, action: nil))
         XCTAssertTrue(ledger.blocksByTurn().isEmpty)
     }
+
+    func testFinishedBackgroundCommandEchoesOnOkosSideWithItsOutcome() throws {
+        var job = BackgroundCommandJob(id: 4, conversation: UUID(), command: "swift build", description: "Building the app")
+        job.status = .timedOut
+        let one = try XCTUnwrap(HostEventEnvelope.commandFinished([job]))
+        XCTAssertTrue(one.speakResponse)
+        let echo = OkoActionPresentation.userAction(from: one.makeOrigin(), rawText: one.renderedMessage)
+        XCTAssertEqual(echo, IslandUserAction(verb: "Timed out", target: "Building the app", origin: .command))
+        // A restored row has no origin; the header alone marks it as a command.
+        XCTAssertEqual(OkoActionPresentation.userAction(fromRawHostEvent: one.renderedMessage, fallbackSummary: "x"), echo)
+
+        var other = BackgroundCommandJob(id: 5, conversation: job.conversation, command: "curl -O x", description: "Downloading the file")
+        other.status = .finished
+        let both = try XCTUnwrap(HostEventEnvelope.commandFinished([job, other]))
+        let batch = OkoActionPresentation.userAction(from: both.makeOrigin(), rawText: both.renderedMessage)
+        XCTAssertEqual(batch.origin, .command)
+        XCTAssertEqual(batch.verb, both.summary)
+
+        let step = HostEventOrigin(id: UUID(), kind: .stepWatch, summary: "Clicked Save", speakResponse: false)
+        XCTAssertEqual(OkoActionPresentation.userAction(from: step, rawText: "").origin, .desktop)
+    }
 }

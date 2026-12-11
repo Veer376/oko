@@ -568,7 +568,8 @@ final class HarnessCommandTests: XCTestCase {
         XCTAssertTrue(prompt.contains(#""exit_code":3"#)); XCTAssertTrue(prompt.contains("compile-error"))
         XCTAssertEqual(agent.display.answer, "Build failed.")
         let identity = try XCTUnwrap(agent.display.submissionIdentity)
-        XCTAssertFalse(ConversationSpeechPolicy().canStart(identity, microphoneBlocked: false))
+        XCTAssertTrue(ConversationSpeechPolicy().canStart(identity, microphoneBlocked: false), "A finished command is spoken")
+        XCTAssertFalse(ConversationSpeechPolicy().canStart(identity, microphoneBlocked: true))
         XCTAssertTrue(jobs.unreported(in: agent.conversationID).isEmpty)
         wakes = nil; jobs.onEnded = nil
         await jobs.shutdown(); await agent.shutdown()

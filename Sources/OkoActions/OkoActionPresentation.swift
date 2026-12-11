@@ -272,6 +272,7 @@ struct OkoActionPresentation: Equatable, Sendable {
         if let parsed = parseHostEventJSON(rawText) {
             return parsed
         }
+        if event.kind == .commandFinished { return IslandUserAction(verb: event.summary, origin: .command) }
         return userActionFromSummary(event.summary)
     }
 
@@ -291,6 +292,9 @@ struct OkoActionPresentation: Equatable, Sendable {
         let body = trimmed[bodyStart..<bodyEnd].trimmingCharacters(in: .whitespacesAndNewlines)
         guard let data = body.data(using: .utf8),
               let json = try? JSONDecoder().decode(JSONValue.self, from: data) else { return nil }
+        if trimmed[..<headerEnd].contains("kind=\"\(HostEventKind.commandFinished.rawValue)\"") {
+            return commandFinished(json)
+        }
 
         let rawEvent = json["event"].string?.lowercased()
         let appName = friendlyAppName(json["app"].string)
@@ -312,6 +316,21 @@ struct OkoActionPresentation: Equatable, Sendable {
             }
             return nil
         }
+    }
+
+    /// One job reads as its outcome and description ("Finished" · "Building the app"); several read as the summary.
+    ///
+    ///     {"jobs":[{"status":"timed_out","description":"Building the app",…}],"summary":"…"}
+    ///         → IslandUserAction(verb: "Timed out", target: "Building the app", origin: .command)
+    private static func commandFinished(_ json: JSONValue) -> IslandUserAction {
+        let jobs = json["jobs"].array
+        if jobs.count == 1, let status = jobs[0]["status"].string {
+            let verb = status == "timed_out" ? "Timed out" : status.prefix(1).uppercased() + status.dropFirst()
+            let description = jobs[0]["description"].string?.trimmingCharacters(in: .whitespacesAndNewlines)
+            return IslandUserAction(verb: verb, target: description?.isEmpty == false ? description : nil, origin: .command)
+        }
+        let summary = json["summary"].string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return IslandUserAction(verb: summary.isEmpty ? "Background commands ended" : summary, origin: .command)
     }
 
     private static func userActionFromSummary(_ summary: String, appName: String? = nil) -> IslandUserAction {

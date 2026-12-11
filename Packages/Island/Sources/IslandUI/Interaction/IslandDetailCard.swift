@@ -432,25 +432,33 @@ struct IslandActivityRow: View {
     }
 }
 
-/// Right-justified glass etched pill echoing a completed user desktop action (`wait_for` match).
+/// Glass etched pill echoing an automated event: a completed user desktop action (`wait_for` match)
+/// sits right-justified with the pointer, on the user's side; a finished background command sits
+/// left-justified with the terminal glyph, on Oko's side.
 struct IslandUserActionEcho: View {
     let action: IslandUserAction
 
     var body: some View {
         HStack(spacing: 0) {
-            Spacer(minLength: 0)
+            if action.origin == .desktop { Spacer(minLength: 0) }
             HStack(spacing: 6) {
-                Canvas { ctx, sz in
-                    let s = min(sz.width, sz.height) / 16.0
-                    ctx.scaleBy(x: s, y: s)
-                    var arrowCtx = ctx
-                    arrowCtx.translateBy(x: 2.8, y: 2.4)
-                    arrowCtx.scaleBy(x: 11.0 / 24.0, y: 11.0 / 24.0)
-                    arrowCtx.opacity = 0.85
-                    arrowCtx.fill(SignaturePointerIcon.arrowPath, with: .foreground)
+                if action.origin == .command {
+                    SignatureIcon(.terminal, live: false, size: 12)
+                        .foregroundStyle(IslandNotchStyle.secondary)
+                        .accessibilityHidden(true)
+                } else {
+                    Canvas { ctx, sz in
+                        let s = min(sz.width, sz.height) / 16.0
+                        ctx.scaleBy(x: s, y: s)
+                        var arrowCtx = ctx
+                        arrowCtx.translateBy(x: 2.8, y: 2.4)
+                        arrowCtx.scaleBy(x: 11.0 / 24.0, y: 11.0 / 24.0)
+                        arrowCtx.opacity = 0.85
+                        arrowCtx.fill(SignaturePointerIcon.arrowPath, with: .foreground)
+                    }
+                    .frame(width: 12, height: 12)
+                    .accessibilityHidden(true)
                 }
-                .frame(width: 12, height: 12)
-                .accessibilityHidden(true)
 
                 HStack(spacing: 4) {
                     Text(action.verb)
@@ -477,8 +485,9 @@ struct IslandUserActionEcho: View {
             .padding(.vertical, 5)
             .background(IslandNotchStyle.text.opacity(0.055), in: Capsule())
             .overlay(Capsule().strokeBorder(IslandNotchStyle.text.opacity(0.13), lineWidth: 1))
+            if action.origin == .command { Spacer(minLength: 0) }
         }
-        .frame(maxWidth: .infinity, alignment: .trailing)
+        .frame(maxWidth: .infinity, alignment: action.origin == .command ? .leading : .trailing)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("island.user-action-echo")
     }

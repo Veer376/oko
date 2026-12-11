@@ -50,7 +50,7 @@ struct HostEventEnvelope: Equatable, Sendable {
         guard !jobs.isEmpty else { return nil }
         let summary = jobs.map(\.summary).joined(separator: " · ")
         return .init(kind: .commandFinished, id: jobs.map { "job_\($0.id)" }.joined(separator: ","),
-                     source: "background", summary: summary, speakResponse: false,
+                     source: "background", summary: summary, speakResponse: true,
                      payload: ["summary": .string(summary), "jobs": .array(jobs.map(\.eventPayload))])
     }
 

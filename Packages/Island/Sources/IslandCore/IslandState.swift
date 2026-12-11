@@ -50,12 +50,17 @@ public struct IslandActivityBlock: Equatable, Sendable, Identifiable {
 }
 
 /// A right-justified echo of a desktop action the user completed in response to `wait_for`.
+/// An automated event echoed in the conversation. `desktop` is something the user did
+/// (a matched `wait_for` step), shown on the user's side; `command` is a background command
+/// that ended, shown on Oko's side.
 public struct IslandUserAction: Equatable, Sendable {
+    public enum Origin: Equatable, Sendable { case desktop, command }
     public let verb: String
     public let target: String?
     public let appName: String?
-    public init(verb: String, target: String? = nil, appName: String? = nil) {
-        self.verb = verb; self.target = target; self.appName = appName
+    public let origin: Origin
+    public init(verb: String, target: String? = nil, appName: String? = nil, origin: Origin = .desktop) {
+        self.verb = verb; self.target = target; self.appName = appName; self.origin = origin
     }
 }
 

@@ -106,7 +106,7 @@ final class BackgroundCommandWakeupsTests: XCTestCase {
         let event = try XCTUnwrap(submissions.first)
         XCTAssertEqual(submissions.count, 1)
         XCTAssertEqual(event.id, "job_1,job_2"); XCTAssertEqual(event.kind, .commandFinished)
-        XCTAssertEqual(event.source, "background"); XCTAssertFalse(event.speakResponse)
+        XCTAssertEqual(event.source, "background"); XCTAssertTrue(event.speakResponse)
         XCTAssertTrue(event.summary.contains("Building the app")); XCTAssertFalse(event.summary.contains("printf"))
         let message = event.renderedMessage
         XCTAssertEqual(message.components(separatedBy: "</").count, 2)
