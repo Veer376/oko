@@ -435,7 +435,7 @@ for (const [id, label] of CASES) {
   b.setAttribute('aria-pressed', 'false'); $('cases').append(b);
 }
 $('again').addEventListener('click', () => jump('wake'));
-/// Quit is always there, as a small cross. Setup picks up at the same step, and a download carries on.
+/// Quit and reopen, as from the menu bar. Setup picks up at the same step, and a download carries on.
 function quit() {
   const step = S.step;
   if (step === 'wake' || step === 'rest' || isle.dataset.state === 'bare') { jump(step); return; }
@@ -444,6 +444,5 @@ function quit() {
   reopen(() => going ? enter('speak') : say('Back where you left off.', { sub: `Next: ${LABEL[step]}.`, actions: [next(step, 'Continue')] }));
 }
 $('quit').addEventListener('click', quit);
-$('x').addEventListener('click', quit);
 
 jump('wake');

@@ -67,6 +67,11 @@ shell.addEventListener('click', (event) => {
   if (island.presentation === 'details' || event.target.closest('button')) return;
   dispatch({ type: 'compactSelected' });
 });
+// A click in a peeked, put-away card makes its question the person's again. The cross's
+// own press lands here first, then puts the card away.
+shell.addEventListener('pointerdown', () => {
+  if (running && island.presentation === 'details' && island.setupPutAway) dispatch({ type: 'compactSelected' });
+});
 // A click anywhere else on the Mac. The controller collapses on it outside setup only.
 screen.addEventListener('pointerdown', (event) => {
   if (!running || island.presentation !== 'details' || within({ x: event.clientX, y: event.clientY }, 0)) return;
@@ -77,10 +82,10 @@ addEventListener('keydown', (event) => {
   else if (event.ctrlKey && event.code === 'Space') { event.preventDefault(); shortcut(); }
 });
 $('toggle').addEventListener('click', () => shortcut());
-/// ⌃Space as the app wires it: during setup it can put the card away but not open it.
+/// ⌃Space as the app wires it: during setup it puts the card away, or brings it back.
 function shortcut() {
-  if (scene === 'setup' && island.presentation !== 'details') return;
-  dispatch({ type: 'toggleDetails' });
+  if (scene === 'setup') dispatch({ type: island.presentation === 'details' ? 'setupPutAway' : 'compactSelected' });
+  else dispatch({ type: 'toggleDetails' });
 }
 $('escape').addEventListener('click', () => dispatch({ type: 'collapseDetails' }));
 
@@ -133,6 +138,7 @@ const FIELDS = [
   ['hovered', (s) => String(s.hovered)],
   ['pinnedByShortcut', (s) => String(s.pinnedByShortcut)],
   ['setupMode', (s) => modeName(s.setupMode)],
+  ['setupPutAway', (s) => String(s.setupPutAway)],
   ['liveActivity', (s) => activityName(liveActivity(s))],
 ];
 const modeName = (mode) => (mode.kind === 'waiting' ? `.waiting(.${mode.activity.kind})` : `.${mode.kind}`);
@@ -331,8 +337,8 @@ function browser() {
   system(box, 'Stand-in for your browser');
 }
 
-/// The cross quits Oko. A new process starts with a new island; setup reads the
-/// permissions again (Screen Recording now applies) and picks up at the same step.
+/// Quit & Reopen, and the menu bar's Quit. A new process starts with a new island; setup
+/// reads the permissions again (Screen Recording now applies) and picks up at the same step.
 function quit() {
   run++; clearInterval(poll); stopFeed();
   const voice = setup.voiceActive;
@@ -350,7 +356,8 @@ function quit() {
     enterStep(setup.step);
   });
 }
-$('x').addEventListener('click', quit);
+/// The cross is Later: the host's put-away. The island folds the card; setup keeps its place.
+$('x').addEventListener('click', () => { dispatch({ type: 'setupPutAway' }); explain('later'); });
 
 // --- the setup steps: what the card says ----------------------------------------------------
 const STEP = {
@@ -495,6 +502,7 @@ const HINTS = {
   see: 'Click <b>Open System Settings</b>, turn Oko on, then choose <b>Quit &amp; Reopen</b>. Screen Recording applies after Oko reopens.',
   touch: 'Click <b>Open System Settings</b> and turn Oko on. Oko notices within a second, even while its card is folded.',
   awake: '<b>Done</b> hands the notch back to the everyday rules.',
+  later: 'Put away. Point at the notch to peek; it folds again when you leave. Click it or press <b>⌃Space</b> to bring the question back.',
   rest: 'Point at the notch until it opens, then press <b>Esc</b> without moving the pointer. It stays closed until you leave and come back.',
   guided: 'Oko waits for you to click Control Centre in the menu bar: amber eyes and the pointer glyph. It never opens by itself.',
   signIn: 'The card shows for 2.6 seconds, then folds. <b>Finish sign-in</b> brings it back.',

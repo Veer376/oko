@@ -13,7 +13,7 @@ enum SetupStep: String, Codable, CaseIterable {
         case .speak: "Next, words."
         case .hear: "Let \(AppBrand.displayName) hear."
         case .see: "A window into your Mac."
-        case .touch: "Read what you select."
+        case .touch: "Let \(AppBrand.displayName) touch."
         case .keys: "Hold ⌘ and ⌥ together."
         case .awake, .complete: "Your Mac, awake."
         }
@@ -236,7 +236,9 @@ final class NotchOnboarding: ObservableObject {
         guard shown, !busy else { return }
         refreshPrerequisites()
         let current = step
-        if [.think, .hear, .see, .touch, .keys].contains(current), proof == nil { return }
+        if [.think, .hear, .see, .keys].contains(current), proof == nil { return }
+        // Touch has no test of its own: the Accessibility switch is its proof.
+        if current == .touch && !prerequisites.accessibility { return }
         if current == .think && !prerequisites.account { return }
         if current == .speak && (voicePreparing || !prerequisites.voice) { return }
         guard current != .complete else { return }
@@ -298,6 +300,19 @@ final class NotchOnboarding: ObservableObject {
     }
 }
 
+/// macOS's own alert for Screen Recording and Accessibility ("Open System Settings" /
+/// "Deny"). While it is up, its button is the way to Settings: opening the page as
+/// well would show the person two things to answer.
+enum SystemPermissionAlert {
+    static var isShowing: Bool {
+        isShowing(in: CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? [])
+    }
+    /// The alert belongs to the system's access-warning agent, which has no other window.
+    static func isShowing(in rows: [[String: Any]]) -> Bool {
+        rows.contains { ($0[kCGWindowOwnerName as String] as? String) == "universalAccessAuthWarn" }
+    }
+}
+
 @MainActor
 struct NotchSetupCard: View {
     @ObservedObject var setup: NotchOnboarding
@@ -309,6 +324,7 @@ struct NotchSetupCard: View {
     @State private var showingRequirements = false
     @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var wakePhase = 0
+    @State private var wordsHeight: CGFloat = 0
     private var description: String {
         if let proof = setup.proof { return proof }
         if let note = setup.note { return note }
@@ -338,8 +354,14 @@ struct NotchSetupCard: View {
             if setup.voiceDownloadSize != nil { return "One download, a few minutes on Wi-Fi.\nDictation and speech stay on your Mac." }
             return "Voice setup files are missing from this build. Reinstall Oko to continue."
         case .hear: return setup.listening ? "Say hello, then finish the test." : "Try a short local microphone test. The test phrase is not sent to the agent."
-        case .see: return "Allow Screen Recording in System Settings, then switch to a window with a title. This check reads its name."
-        case .touch: return "Allow Accessibility, select a few words in another app, then click here to read them."
+        case .see:
+            return setup.prerequisites.screen
+                ? "Screen Recording is on. Open a window in any other app, and \(AppBrand.displayName) reads its name."
+                : "\(AppBrand.displayName) looks at a window only when you ask. After you allow it, choose Quit & Reopen and keep System Settings open until \(AppBrand.displayName) is back, about 3 seconds."
+        case .touch:
+            return setup.prerequisites.accessibility
+                ? "Accessibility is on. \(AppBrand.displayName) can write where your cursor is and act in apps when you ask."
+                : "\(AppBrand.displayName) writes where your cursor is and acts in apps, only when you ask. Allow Accessibility to let it."
         case .keys: return "Hold both keys, ask a question, then release. This sends a real request using your current context settings."
         case .awake, .complete: return "Click the notch to write, or use your voice shortcut. You can revisit setup from the menu bar."
         }
@@ -363,10 +385,19 @@ struct NotchSetupCard: View {
             return setup.voicePaused ? "Resume" : "Enable voice"
         case .hear: return setup.listening ? "Finish test" : "Test microphone"
         case .see: return CGPreflightScreenCaptureAccess() ? "Check window" : "Allow Screen Recording"
-        case .touch: return setup.prerequisites.accessibility ? "Read selection" : "Open System Settings"
+        case .touch: return setup.prerequisites.accessibility ? "Continue" : "Open System Settings"
         case .keys: return "Waiting for shortcut…"
         case .awake, .complete: return "Start using \(AppBrand.displayName)"
         }
+    }
+    private var words: some View {
+        Text(description).font(SignatureTypography.font(size: 13.5)).foregroundStyle(.white.opacity(0.8))
+            .multilineTextAlignment(.center).frame(maxWidth: .infinity)
+    }
+    /// Five lines, or three where the step shows something else below its words
+    /// (Wake's link, the key caps while Keys waits for the shortcut).
+    private var wordsRoom: CGFloat {
+        setup.step == .wake || (setup.step == .keys && setup.proof == nil) ? 54 : 88
     }
     var body: some View {
         VStack(spacing: 8) {
@@ -385,10 +416,15 @@ struct NotchSetupCard: View {
             }.frame(height: 58)
             Text(setup.step.title)
                 .font(SignatureTypography.font(size: 20, weight: .medium))
+            // The words keep their usual 48 points and grow only when they need more, up
+            // to the room their step leaves. Longer text scrolls under a fade, so it never
+            // stops on a cut line with no sign of more.
             ScrollView {
-                Text(description).font(SignatureTypography.font(size: 13.5)).foregroundStyle(.white.opacity(0.8))
-                    .multilineTextAlignment(.center).frame(maxWidth: .infinity)
-            }.frame(height: 48)
+                words.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { wordsHeight = $0 }
+                    .padding(.bottom, wordsHeight > wordsRoom ? 14 : 0)
+            }
+            .frame(height: min(max(wordsHeight, 48), wordsRoom))
+            .maskedScrollEdges(top: false, bottom: wordsHeight > wordsRoom, bottomHeight: 18)
             if setup.step == .keys && setup.proof == nil {
                 HStack { ForEach(["⌘", "⌥"], id: \.self) { key in
                     Text(key).font(.system(size: 17)).frame(width: 38, height: 30)

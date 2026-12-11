@@ -334,7 +334,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard !isQuitting else { return false }
         onboarding.refreshPrerequisites()
         guard onboarding.isReady else {
-            showOnboarding()
+            showOnboarding() // a refused shortcut shows why
             DiagnosticStore.shared.emit(onboarding.step.diagnosticEvent, subsystem: .ui,
                 details: .init(outcome: .rejected, generation: onboarding.token))
             return false
@@ -810,6 +810,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     var testPanelComposer: ComposerModel { panelComposer }
     var testPanelPresentation: SidePanelPresentation { panelPresentation }
     var testNotchExpanded: Bool { island.state.presentation == .details }
+    var testSetupPutAway: Bool { island.state.setupPutAway }
+    /// The XCTest host skips `init`'s launch work, the island included.
+    func testStartIsland() { island.start(observeDesktop: false) }
+    func testStopIsland() { island.stop() }
     var testSettingsVisible: Bool { settingsWindow.isVisible }
     #endif
 
@@ -1107,6 +1111,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         if onboarding.shown && onboarding.step == .keys && gesture == .hold {
             onboarding.questionID = invocationID
             onboarding.proof = nil; onboarding.note = "Listening… Release both keys to ask."
+            island.openSetupCard() // the test answers in the card
         }
         let destination: RecordingContextBinding.Destination = gesture == .composer ? .composerDraft(panelComposer.draftID) : .submit
         let shouldCaptureWindowContext = attachWindowContext && handoffAttachment == nil
@@ -1528,6 +1533,7 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     func showConversation() { expandConversation() }
     func toggleSidePanel() {
+        if onboarding.shown, island.state.presentation == .details { putSetupAway(); return }
         if island.state.presentation == .details { hideConversation() } else { expandConversation() }
     }
     private func expandConversation() {
@@ -1904,10 +1910,17 @@ final class AppCoordinator: NSObject, ObservableObject {
 }
 
 extension AppCoordinator {
+    /// Shows setup, or brings its put-away card back (the menu's Continue setup…, a refused shortcut).
     func showOnboarding() {
-        guard !onboarding.shown, !isQuitting else { return }
+        guard !isQuitting else { return }
+        guard !onboarding.shown else { island.openSetupCard(); return }
         onboarding.show()
         guard onboarding.shown else { return }
+        // See passes by itself once the person is in another app's window.
+        sceneTracker.onExternalActivation = { [weak self] in
+            guard let self, onboarding.shown, onboarding.step == .see else { return }
+            observeSetup()
+        }
         hideConversation()
         island.presentOnboarding(AnyView(NotchSetupCard(setup: onboarding, account: account,
             primary: { [weak self] in self?.setupPrimary() },
@@ -1915,7 +1928,7 @@ extension AppCoordinator {
             switchAccount: { [weak self] in
                 self?.onboarding.note = nil
                 self?.account.signIn(switching: true)
-            })), quit: { [weak self] in self?.quit() })
+            })), later: { [weak self] in self?.putSetupAway() })
         syncSetupSurface()
         if account.identityState == .unchecked { account.refresh(includeDetails: false) }
     }
@@ -1939,6 +1952,15 @@ extension AppCoordinator {
         }
     }
 
+    /// The card's cross, or ⌃Space on the open card. A folded card cannot show that Oko
+    /// is listening, so a microphone test running in it ends first.
+    private func putSetupAway() {
+        if onboarding.listening, onboarding.recordingID != nil {
+            voice.cancel(); onboarding.recordingID = nil; onboarding.listening = false; onboarding.note = nil
+        }
+        island.putSetupAway()
+    }
+
     private func dismissCompletedSetup() {
         guard onboarding.isReady, onboarding.shown else { return }
         cancelSetupStep(); onboarding.hide(); island.presentOnboarding(nil)
@@ -1956,7 +1978,9 @@ extension AppCoordinator {
         guard onboarding.shown, !onboarding.busy, onboarding.proof == nil else { return }
         if onboarding.step == .see, case .success(let window) = sceneTracker.select() {
             flashSetupWindow(window.bounds)
+            onboarding.note = nil
             onboarding.proof = "I see " + window.application + ": " + window.title
+            island.openSetupCard() // the check passed: a put-away card says so
         }
     }
 
@@ -2030,27 +2054,27 @@ extension AppCoordinator {
                 voice.press()
                 session.recordingID = voice.recordingID
                 session.listening = session.recordingID != nil
+                // Put away while macOS asked for the microphone: the test runs in the card.
+                if session.listening { island.openSetupCard() }
                 session.note = session.listening ? "Say hello, then click Finish test." : voiceDisplay.failureCategory?.guidance ?? "The recorder did not start."
             }
         case .see:
-            if !CGPreflightScreenCaptureAccess() && !CGRequestScreenCaptureAccess() { openSetupSettings("ScreenCapture") }
-            observeSetup()
-            if session.proof == nil { session.note = "Allow \(AppBrand.displayName) in Screen Recording, then switch to another app. If macOS asks to reopen \(AppBrand.displayName), setup will resume here." }
-        case .touch:
-            guard AXIsProcessTrusted() else { openSetupSettings("Accessibility"); session.note = "Enable \(AppBrand.displayName), select a few words in another app, then click Read selection."; return }
-            let source = sceneTracker.contextSource()
-            session.busy = true
-            setupTask = Task {
-                let text = await Task.detached(priority: .userInitiated) {
-                    let packet = try? ContextAXCaptureReader().read(source, invokedAt: Date(), cancellation: ContextCancellation()).packet
-                    if packet?.focusedField?.protectedContent == true { return nil as String? }
-                    return packet?.focusedField?.selection.text ?? packet?.outsideSelection?.text
-                }.value
-                guard session.valid(token), !Task.isCancelled else { return }
-                session.busy = false
-                if let text, !text.isEmpty { session.proof = "I read: " + String(text.prefix(360)) }
-                else { session.note = "No readable selection. Select some text in TextEdit or another accessible field, then retry." }
+            guard CGPreflightScreenCaptureAccess() else {
+                session.note = "Turn on \(AppBrand.displayName) in Screen Recording, then choose Quit & Reopen. Keep System Settings open until \(AppBrand.displayName) is back, about 3 seconds."
+                sendToSettings("ScreenCapture") { _ = CGRequestScreenCaptureAccess() }
+                return
             }
+            observeSetup()
+            if session.proof == nil { session.note = "Open a window in any other app, and \(AppBrand.displayName) reads its name." }
+        case .touch:
+            guard AXIsProcessTrusted() else {
+                session.note = "Turn on \(AppBrand.displayName) in Accessibility. Setup carries on here when the switch is on."
+                // "AXTrustedCheckOptionPrompt" is kAXTrustedCheckOptionPrompt's value; the
+                // imported global is not concurrency-safe to read.
+                sendToSettings("Accessibility") { _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary) }
+                return
+            }
+            advanceSetup() // the switch is the whole step: macOS reports it reliably
         case .keys, .awake: advanceSetup()
         case .complete: dismissCompletedSetup()
         }
@@ -2069,7 +2093,33 @@ extension AppCoordinator {
         }
     }
     private func openSetupSettings(_ pane: String) {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_" + pane) { NSWorkspace.shared.open(url) }
+        openPrivacyPane(pane)
         onboarding.awaitSettings()
+    }
+    private func openPrivacyPane(_ pane: String) {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_" + pane) { NSWorkspace.shared.open(url) }
+    }
+    /// Asks macOS for a permission, then gets the person to its switch. The request
+    /// lists Oko on the privacy page, switched off. When Oko was not listed, macOS also
+    /// shows its own alert, whose button opens System Settings; Oko opens the page
+    /// itself only when no alert came, so the person never has both to answer.
+    /// The alert appears near the top of the screen, so the card folds the moment it
+    /// shows, without waiting for its explanation or for the pointer to leave.
+    ///
+    ///   press ── request ── look every 0.1 s ──┬─ macOS alert is up ── the card folds now;
+    ///                                          │                       its button opens Settings
+    ///                                          └─ none after 0.8 s ─── Oko opens Settings
+    private func sendToSettings(_ pane: String, request: () -> Void) {
+        let session = onboarding, token = session.token
+        request()
+        session.awaitSettings()
+        setupTask = Task {
+            for _ in 0..<8 {
+                try? await Task.sleep(for: .milliseconds(100))
+                guard session.valid(token), !Task.isCancelled else { return }
+                if SystemPermissionAlert.isShowing { island.putSetupAway(); return }
+            }
+            openPrivacyPane(pane)
+        }
     }
 }

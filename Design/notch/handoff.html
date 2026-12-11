@@ -19,7 +19,7 @@
   <header class="bar"><b>Oko</b><span>Lab · Who holds the notch</span><a class="back" href="./">Notch &amp; panel</a></header>
   <main>
     <h1 class="title">Who holds the notch</h1>
-    <p class="lede">Setup sends you to your browser to sign in and to System Settings to switch things on. Until 10 December 2026 its card stayed open on top of both. The voice download already stepped aside properly: it explains itself, folds into the notch, and opens again when it has news. These rules give every place setup sends you that same behaviour, with no new notch state, and the app runs them. Play them, then set Compare to Before.</p>
+    <p class="lede">Setup sends you to your browser to sign in and to System Settings to switch things on. Until 10 December 2026 its card stayed open on top of both. The voice download already stepped aside properly: it explains itself, folds into the notch, and opens again when it has news. These rules give every place setup sends you that same behaviour, and the app runs them. Since 11 December a question can wait too: the cross folds it into the notch until you come back. Play them, then set Compare to Before.</p>
 
     <div class="play">
       <div class="screen" id="screen" data-notch="yes">
@@ -49,7 +49,7 @@
                 <div class="senses" id="senses" role="list" aria-label="Senses"></div>
               </div>
             </div>
-            <button class="x" id="x" type="button" aria-label="Quit Oko" title="Quit Oko. Setup picks up here next time."><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.75 2.75l6.5 6.5M9.25 2.75l-6.5 6.5"/></svg></button>
+            <button class="x" id="x" type="button" aria-label="Finish setup later" title="Fold setup into the notch. Point at the notch to finish it."><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.75 2.75l6.5 6.5M9.25 2.75l-6.5 6.5"/></svg></button>
             <i class="lip" id="lip"></i>
           </div>
         </div>
@@ -79,12 +79,12 @@
       <div><h3>One rule for every wait</h3><p>Signing in, a switch in System Settings and the voice download are all waits. Each shows the card for 2.6 seconds, folds into the notch, and opens again when Oko needs an answer. The rule existed and was tested; it used to cover only the download.</p></div>
       <div><h3>Waiting looks like waiting</h3><p>While you are somewhere else, the eyes turn amber and the pointer glyph sits beside them. It is the face Oko already shows when a task waits for you to do something. Point at the notch to see what it needs.</p></div>
       <div><h3>Closing is not leaving</h3><p>When a key or a click closes the notch, the pointer is still there, and Oko keeps knowing it. The notch opens again only after the pointer leaves and comes back. Before, Oko forgot, and the notch reopened under a pointer that never moved.</p></div>
-      <div><h3>No Hide button</h3><p>Oko always knows when its card would cover something, because it sent you there. While it needs an answer in the card, the card stays, and the cross quits as before.</p></div>
+      <div><h3>The cross means later</h3><p>A question can wait. The cross or ⌃Space folds the card into the notch with amber eyes. Point at it to peek; click it or press ⌃Space to bring the question back. Setup still has to finish before Oko works. Quitting lives in the menu bar, as it does after setup.</p></div>
     </div>
 
     <section class="code" aria-labelledby="code">
-      <h2 id="code">In the code: no new state</h2>
-      <p class="intro">One enum case changes shape and two lines go. The rest is the setup host telling the island what it is waiting for, from one place.</p>
+      <h2 id="code">In the code: one enum case, one flag</h2>
+      <p class="intro">One enum case changes shape and two lines go. The rest is the setup host telling the island what it is waiting for, from one place. Putting a question away adds one input and one flag.</p>
       <div class="diffs">
 <pre class="diff"><span class="file">IslandCore · IslandState.swift</span>
  public enum IslandSetupMode: Equatable, Sendable {
@@ -116,6 +116,13 @@
      state.pinnedByShortcut = false
 <ins>+    releaseHoverIfHidden()</ins>
 </pre>
+<pre class="diff"><span class="file">IslandCore · putting a question away</span>
+<ins>+ case setupPutAway</ins>                   // the cross, or ⌃Space on the open card
+<ins>+ public var setupPutAway = false</ins>      // .required only; a mode change clears it
+<ins>+ var setupFolds: Bool { setupMode.isWaiting || setupPutAway }</ins>
+ case .compactSelected:              // the notch, the card, ⌃Space, a refused shortcut
+<ins>+    state.setupPutAway = false</ins>
+</pre>
 <pre class="diff"><span class="file">App · NotchOnboarding.swift, AppCoordinator.swift</span>
 <ins>+ func wait(awaitingLogin: Bool) -> IslandLiveActivity?</ins>   // the one owner
 <ins>+ private func syncSetupSurface()</ins>                         // the one writer
@@ -127,8 +134,10 @@
         <ul>
           <li><code>wait(awaitingLogin:)</code> names what setup waits for: the voice while it downloads, sign-in while the browser is open, a permission after Oko opened System Settings for it and it is still off. Anything else is a question in the card.</li>
           <li><code>syncSetupSurface()</code> sends <code>.none</code>, <code>.required</code> or <code>.waiting(…)</code>. It runs from the existing hooks and when <code>isAwaitingLogin</code> changes.</li>
+          <li>Each permission step makes macOS's formal request before it opens System Settings, so Oko is in the list to switch on. Touch used to open Settings only, and an Oko removed from Accessibility never came back to the list (fixed 11 December 2026).</li>
           <li>A one-second permission check owned by <code>NotchOnboarding</code> runs from the moment it opens System Settings until the switch is on. It keeps running while the card is folded. The first pass ran it inside the card’s view, which is removed while folded, so a grant went unseen.</li>
           <li>Sign-in ends when <code>AccountStore</code> reports it, through its existing four-second check. <code>onLoginWaitChange</code> tells the coordinator when the browser opens and when the wait ends.</li>
+          <li>The cross on any open setup card calls the host's Later. It no longer quits: <b>Quit Oko</b> stays in the menu bar. The host stops a microphone test running in the card, since a folded card cannot show that Oko listens, then asks the island to put the card away. ⌃Space does the same on an open card, and on a folded one brings it back. A shortcut setup refuses (the talk keys, Settings) brings it back too, so a refusal is never silent.</li>
           <li><code>IslandController.updateOnboarding(download:waiting:)</code> replaces the mode guessed from <code>download.isActive</code>. The compact inset for the download line keys on a <code>.voiceSetup</code> wait; the VoiceOver label and hint (“Open setup”) key on any setup wait. A press without the pointer (VoiceOver, Switch Control) keeps the card open until it is put away.</li>
         </ul>
         <h3>Tests</h3>
@@ -152,7 +161,7 @@
       <div>
         <h3>From the first pass</h3>
         <ul>
-          <li><b>Dropped:</b> the Hide button, <code>.setupTucked</code> and <code>.setupExpanded</code>, sixteen expand and tuck calls across the coordinator, “Preparing voice” shown for sign-in and permissions, the check inside the card’s view, outside clicks folding setup, the “parked” dot.</li>
+          <li><b>Dropped:</b> the first pass's Hide button (the cross now folds questions), <code>.setupTucked</code> and <code>.setupExpanded</code>, sixteen expand and tuck calls across the coordinator, “Preparing voice” shown for sign-in and permissions, the check inside the card’s view, outside clicks folding setup, the “parked” dot.</li>
           <li><b>Left for later:</b> the instant sign-in push to <code>AccountStore</code>. It changes the account states, and the four-second check already ends the wait.</li>
           <li><b>Separate slices:</b> the DMG and the Applications-folder check, and a relaunch after Screen Recording, which waits for a check on a real Mac.</li>
         </ul>

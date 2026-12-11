@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   initialState, reduce, liveActivity, activity, waiting, setupWait, setupMode,
-  VOICE_SETUP, SIGN_IN, PERMISSIONS, SETUP_NONE, SETUP_REQUIRED, BEFORE,
+  VOICE_SETUP, SIGN_IN, PERMISSIONS, PUT_AWAY, SETUP_NONE, SETUP_REQUIRED, BEFORE,
 } from './handoff-core.js';
 
 const voice = waiting(VOICE_SETUP);
@@ -125,11 +125,13 @@ test('a new payload for the same wait changes nothing visible', () => {
   assert.deepEqual(liveActivity(swap.state), PERMISSIONS.see);
 });
 
-test('a required card stays through a click outside and ⌃Space: setup has no skip', () => {
+test('a question stays through collapse and toggle: only putting it away folds it', () => {
+  // The host collapses the island on every setup change, so collapse cannot mean “put away”.
   const { state } = run(initialState(), [
     { type: 'setupChanged', mode: SETUP_REQUIRED }, { type: 'collapseDetails' }, { type: 'toggleDetails' },
   ]);
   assert.equal(state.presentation, 'details');
+  assert.equal(state.setupPutAway, false);
 });
 
 for (const close of ['toggleDetails', 'collapseDetails']) {
@@ -239,4 +241,94 @@ test('a waiting card opened without the pointer stays open until it is put away'
   assert.notEqual(tokenOf(arrived.effects, 'hoverCollapse'), undefined);
   ({ state } = run(state, [{ type: 'collapseDetails' }]));
   assert.equal(state.presentation, 'compact');
+});
+
+// --- putting a question away ----------------------------------------------------------------
+
+const asking = (display) => run(initialState(display), [{ type: 'setupChanged', mode: SETUP_REQUIRED }]).state;
+const leave = (state) => {
+  ({ state } = run(state, [{ type: 'pointerExited' }]));
+  return run(state, [{ type: 'hoverGraceDeadlineReached', token: state.exitToken }]).state;
+};
+const peek = (state) => {
+  ({ state } = run(state, [{ type: 'pointerEntered' }]));
+  return run(state, [{ type: 'hoverDwellDeadlineReached', token: state.dwellToken }]).state;
+};
+
+for (const display of ['physicalNotch', 'notchless']) {
+  test(`${display}: the cross folds a question at once; hover peeks, and a click brings it back`, () => {
+    let { state, effects } = run(asking(display), [{ type: 'setupPutAway' }]);
+    assert.equal(state.presentation, 'compact', 'a notchless Mac keeps the capsule too: nothing else opens setup');
+    assert.equal(state.setupPutAway, true);
+    assert.deepEqual(liveActivity(state), PUT_AWAY);
+    assert.deepEqual(effects, [], 'no timer: it folds now');
+    state = peek(state);
+    assert.equal(state.presentation, 'details');
+    state = leave(state);
+    assert.equal(state.presentation, 'compact', 'a peek folds again when the pointer leaves');
+    ({ state, effects } = run(peek(state), [{ type: 'compactSelected' }]));
+    assert.equal(state.setupPutAway, false, 'a click in the card makes the question the person’s again');
+    assert.ok(!effects.some((e) => e.type === 'hostAction'), 'setup cannot open the conversation');
+    state = leave(state);
+    assert.equal(state.presentation, 'details', 'brought back, the question stays');
+  });
+}
+
+test('the cross under a resting pointer does not reopen until the pointer comes back', () => {
+  let { state } = run(asking(), [{ type: 'pointerEntered' }, { type: 'setupPutAway' }]);
+  assert.equal(state.presentation, 'compact');
+  assert.equal(state.hovered, true, 'the pointer has not left');
+  const again = reduce(state, recheck);
+  assert.deepEqual(again.effects, [], 'a resting pointer is not a new arrival');
+  state = peek(leave(state));
+  assert.equal(state.presentation, 'details');
+});
+
+test('a press without the pointer brings a put-away question back for good', () => {
+  let { state } = run(asking(), [{ type: 'setupPutAway' }, { type: 'compactSelected' }]);
+  assert.equal(state.presentation, 'details');
+  assert.equal(state.setupPutAway, false);
+  ({ state } = run(state, [{ type: 'pointerEntered' }]));
+  assert.equal(leave(state).presentation, 'details');
+});
+
+test('the cross on a wait folds it now, and the end of the wait opens the next question', () => {
+  let { state } = run(asking(), [{ type: 'setupChanged', mode: screenRecording }]);
+  const tuck = state.setupToken;
+  ({ state } = run(state, [{ type: 'setupPutAway' }]));
+  assert.equal(state.presentation, 'compact', 'the explanation does not hold it open');
+  assert.equal(state.setupToken, null);
+  assert.equal(state.setupPutAway, false, 'a wait is not a question: the flag belongs to .required');
+  assert.deepEqual(liveActivity(state), PERMISSIONS.see);
+  ({ state } = run(state, [{ type: 'setupTuckDeadlineReached', token: tuck }]));
+  assert.equal(state.presentation, 'compact');
+  ({ state } = run(state, [{ type: 'setupChanged', mode: SETUP_REQUIRED }]));
+  assert.equal(state.presentation, 'details');
+});
+
+test('setup moving on starts its new question open', () => {
+  let { state } = run(asking(), [{ type: 'setupPutAway' }, { type: 'setupChanged', mode: waiting(SIGN_IN) }]);
+  assert.equal(state.setupPutAway, false);
+  ({ state } = run(state, [{ type: 'setupTuckDeadlineReached', token: state.setupToken }]));
+  ({ state } = run(state, [{ type: 'setupChanged', mode: SETUP_REQUIRED }]));
+  assert.equal(state.presentation, 'details', 'sign-in ended: the card asks again');
+  ({ state } = run(state, [{ type: 'setupPutAway' }, { type: 'setupChanged', mode: SETUP_NONE }]));
+  assert.equal(state.setupPutAway, false);
+  assert.equal(liveActivity(state), null);
+});
+
+test('a live turn reads through a put-away question', () => {
+  const listening = activity('turn:listening', 'Listening', 'waveform', 'listening');
+  let { state } = run(asking(), [{ type: 'setupPutAway' }, { type: 'snapshotChanged', activity: listening }]);
+  assert.deepEqual(liveActivity(state), listening);
+  ({ state } = run(state, [{ type: 'snapshotChanged', activity: null }]));
+  assert.deepEqual(liveActivity(state), PUT_AWAY);
+});
+
+test('putting away changes nothing outside setup or on a closed card', () => {
+  const chat = run(initialState(), [{ type: 'expandDetails' }, { type: 'setupPutAway' }]).state;
+  assert.equal(chat.presentation, 'details');
+  assert.equal(chat.setupPutAway, false);
+  const folded = run(asking(), [{ type: 'setupPutAway' }]).state;
+  assert.deepEqual(reduce(folded, { type: 'setupPutAway' }).state, folded);
 });

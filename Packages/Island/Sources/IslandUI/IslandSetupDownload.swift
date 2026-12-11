@@ -232,29 +232,27 @@ struct IslandSetupLight: View {
     }
 }
 
-struct SetupQuitButton: View {
+/// The open setup card's cross. It folds the card into the notch; setup is not skipped,
+/// and quitting stays in the menu bar.
+struct SetupLaterButton: View {
     let action: () -> Void
     @State private var hovered = false
 
     var body: some View {
         Button(action: action) {
-            Text("Quit")
-                .font(SignatureTypography.font(size: 12, weight: .medium))
-                .foregroundStyle(.white.opacity(hovered ? 0.92 : 0.68))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .fill(.white.opacity(hovered ? 0.12 : 0.06))
-                )
-                .contentShape(Rectangle())
+            Image(systemName: "xmark")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.white.opacity(hovered ? 0.92 : 0.65))
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(.white.opacity(hovered ? 0.12 : 0)))
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }
-        .help("Quit Oko; setup resumes next launch")
-        .accessibilityLabel("Quit Oko")
-        .accessibilityHint("Setup resumes next launch")
-        .accessibilityIdentifier("island.setup.quit")
+        .help("Finish setup later. Point at the notch to come back.")
+        .accessibilityLabel("Finish setup later")
+        .accessibilityHint("Setup folds into the notch")
+        .accessibilityIdentifier("island.setup.later")
     }
 }
 
@@ -267,9 +265,10 @@ struct IslandSetupShellOverlay: View {
             if let download = controller.setupDownload {
                 IslandSetupLight(download: download)
             }
-            if controller.onboardingCard != nil && controller.state.presentation == .details {
-                SetupQuitButton { controller.quitOnboarding?() }
-                    .padding(.top, 8)
+            if controller.onboardingCard != nil && controller.state.presentation == .details,
+               let later = controller.laterOnboarding {
+                SetupLaterButton(action: later)
+                    .padding(.top, 6)
                     .padding(.trailing, sideInset + 16)
             }
         }

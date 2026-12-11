@@ -206,4 +206,104 @@ final class IslandSetupTests: XCTestCase {
         XCTAssertEqual(state.presentation, .hidden)
         XCTAssertFalse(state.hovered, "A hidden surface has nothing under the pointer")
     }
+
+    // MARK: Putting a question away
+
+    private func asking(_ display: IslandDisplayKind = .physicalNotch) -> IslandViewState {
+        reduce(state: .init(displayKind: display), input: .interaction(.setupChanged(.required))).state
+    }
+    private func send(_ state: IslandViewState, _ inputs: IslandInteraction...) -> IslandViewState {
+        inputs.reduce(state) { reduce(state: $0, input: .interaction($1)).state }
+    }
+    private func leave(_ state: IslandViewState) throws -> IslandViewState {
+        let left = send(state, .pointerExited)
+        return send(left, .hoverGraceDeadlineReached(token: try XCTUnwrap(left.exitToken)))
+    }
+    private func peek(_ state: IslandViewState) throws -> IslandViewState {
+        let arrived = send(state, .pointerEntered)
+        return send(arrived, .hoverDwellDeadlineReached(token: try XCTUnwrap(arrived.dwellToken)))
+    }
+
+    func testTheCrossFoldsAQuestionAtOnceAndAClickBringsItBack() throws {
+        for display in [IslandDisplayKind.physicalNotch, .notchless] {
+            let putAway = reduce(state: asking(display), input: .interaction(.setupPutAway))
+            var state = putAway.state
+            XCTAssertTrue(putAway.effects.isEmpty, "It folds now, without a timer")
+            XCTAssertEqual(state.presentation, .compact, "A Mac without a notch keeps the capsule: nothing else opens setup")
+            XCTAssertTrue(state.setupPutAway)
+            XCTAssertEqual(state.liveActivity, .finishSetup)
+            state = try peek(state)
+            XCTAssertEqual(state.presentation, .details)
+            state = try leave(state)
+            XCTAssertEqual(state.presentation, .compact, "A peek folds again when the pointer leaves")
+            let selected = reduce(state: try peek(state), input: .interaction(.compactSelected))
+            XCTAssertFalse(selected.state.setupPutAway, "A click makes the question the person's again")
+            XCTAssertFalse(selected.effects.contains(.hostAction(.openConversation)), "Setup cannot open normal interaction")
+            XCTAssertEqual(try leave(selected.state).presentation, .details, "Brought back, the question stays")
+        }
+    }
+
+    func testCollapseAndToggleLeaveAQuestionOpen() {
+        // The host collapses the island on every setup change, so collapsing cannot mean put away.
+        let state = send(asking(), .collapseDetails, .toggleDetails)
+        XCTAssertEqual(state.presentation, .details)
+        XCTAssertFalse(state.setupPutAway)
+    }
+
+    func testTheCrossUnderARestingPointerWaitsForTheNextArrival() throws {
+        var state = send(asking(), .pointerEntered, .setupPutAway)
+        XCTAssertEqual(state.presentation, .compact)
+        XCTAssertTrue(state.hovered, "The pointer has not left")
+        XCTAssertTrue(reduce(state: state, input: .interaction(.pointerEntered)).effects.isEmpty, "A resting pointer is not a new arrival")
+        state = try peek(try leave(state))
+        XCTAssertEqual(state.presentation, .details)
+    }
+
+    func testAPressWithoutThePointerBringsAPutAwayQuestionBackForGood() throws {
+        var state = send(asking(), .setupPutAway, .compactSelected)
+        XCTAssertEqual(state.presentation, .details)
+        XCTAssertFalse(state.setupPutAway)
+        state = send(state, .pointerEntered)
+        XCTAssertEqual(try leave(state).presentation, .details)
+    }
+
+    func testTheCrossOnAWaitFoldsNowAndTheEndOfTheWaitAsksOpen() throws {
+        var state = send(asking(), .setupChanged(screen))
+        let tuck = try XCTUnwrap(state.setupToken)
+        state = send(state, .setupPutAway)
+        XCTAssertEqual(state.presentation, .compact, "The explanation does not hold it open")
+        XCTAssertNil(state.setupToken)
+        XCTAssertFalse(state.setupPutAway, "A wait is not a question")
+        XCTAssertEqual(state.liveActivity?.title, "Turn on Screen Recording")
+        state = send(state, .setupTuckDeadlineReached(token: tuck))
+        XCTAssertEqual(state.presentation, .compact)
+        state = send(state, .setupChanged(.required))
+        XCTAssertEqual(state.presentation, .details)
+    }
+
+    func testSetupMovingOnStartsItsNewQuestionOpen() throws {
+        var state = send(asking(), .setupPutAway, .setupChanged(signIn))
+        XCTAssertFalse(state.setupPutAway)
+        state = send(state, .setupTuckDeadlineReached(token: try XCTUnwrap(state.setupToken)), .setupChanged(.required))
+        XCTAssertEqual(state.presentation, .details, "Sign-in ended: the card asks again")
+        state = send(state, .setupPutAway, .setupChanged(.none))
+        XCTAssertFalse(state.setupPutAway)
+        XCTAssertNil(state.liveActivity)
+    }
+
+    func testALiveTurnReadsThroughAPutAwayQuestion() {
+        var state = send(asking(), .setupPutAway)
+        state = reduce(state: state, input: .agent(.snapshotChanged(.init(id: "t", revision: 1, phase: .listening, microphoneActive: true)))).state
+        XCTAssertEqual(state.liveActivity?.kind, .listening)
+        state = reduce(state: state, input: .agent(.snapshotChanged(.init(id: "t", revision: 2)))).state
+        XCTAssertEqual(state.liveActivity, .finishSetup)
+    }
+
+    func testPuttingAwayChangesNothingOutsideSetupOrOnAClosedCard() {
+        let chat = send(.init(displayKind: .physicalNotch), .expandDetails, .setupPutAway)
+        XCTAssertEqual(chat.presentation, .details)
+        XCTAssertFalse(chat.setupPutAway)
+        let folded = send(asking(), .setupPutAway)
+        XCTAssertEqual(send(folded, .setupPutAway), folded)
+    }
 }

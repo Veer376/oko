@@ -4,7 +4,7 @@
 //   reduce()     IslandCore reduce(state:input:timing:) the open/closed decision, for the
 //                                                      inputs this study plays (no notifications)
 //
-// handoff.js is the host and the controller around them. The rules are two changes to the island:
+// handoff.js is the host and the controller around them. The rules are three changes to the island:
 //
 //   1. IslandSetupMode.background becomes .waiting(IslandLiveActivity). Every place setup
 //      sends the person (the voice download, sign-in in the browser, a switch in System
@@ -13,8 +13,11 @@
 //      when setup needs an answer (.required).
 //   2. Closing never resets `hovered`. A pointer that was on the card when it closed did
 //      not arrive, so the card cannot reopen under it until it has left.
+//   3. A question can be put away. The cross or ⌃Space folds the open card into the notch at
+//      once, showing “Finish setup”. Hover peeks; a click, ⌃Space or a refused shortcut
+//      brings it back; setup moving to a wait or out of one starts the new question open.
 //
-// No new presentation, event or stored property.
+// One new input (.setupPutAway) and one stored property (setupPutAway).
 //
 // A hand-off, input by input (the pointer is on “Open System Settings”):
 //
@@ -43,6 +46,8 @@ export const activity = (id, title, symbol, kind) => Object.freeze({ id, title, 
 export const VOICE_SETUP = activity('voice-setup', 'Preparing voice', 'speaker.wave.2', 'voiceSetup');
 const handOff = (step, title) => activity(`setup:${step}`, title, 'wait.cursor', 'waitingForUser');
 export const SIGN_IN = handOff('think', 'Finish signing in');
+/// A question the person put away: Oko waits for them to come back to it.
+export const PUT_AWAY = activity('setup:later', 'Finish setup', 'wait.cursor', 'waitingForUser');
 export const PERMISSIONS = Object.freeze({
   hear: handOff('hear', 'Turn on the microphone'),
   see: handOff('see', 'Turn on Screen Recording'),
@@ -83,19 +88,24 @@ export function initialState(displayKind = 'physicalNotch') {
     hovered: false,                   // the pointer is inside the measured region
     pinnedByShortcut: false,          // opened by a click or ⌃Space: open until put away
     setupMode: SETUP_NONE,
+    setupPutAway: false,              // the person put the question away; .required only
     snapshotActivity: null,           // the agent's live activity, from its snapshot
     answerLine: null,
     generation: 0, dwellToken: null, exitToken: null, setupToken: null,
   };
 }
 
+/// Setup is folded into the notch: it waits on something, or its question was put away.
+export const setupFolds = (s) => isWaiting(s.setupMode) || s.setupPutAway;
+/// What a live turn shows comes first: a shortcut held during a put-away question still reads as listening.
 export function liveActivity(s) {
-  return isWaiting(s.setupMode) ? s.setupMode.activity : s.snapshotActivity;
+  if (isWaiting(s.setupMode)) return s.setupMode.activity;
+  return s.snapshotActivity ?? (s.setupPutAway ? PUT_AWAY : null);
 }
 const compactAnswerLine = (s) => (s.setupMode.kind === 'none' ? s.answerLine : null);
 export function defaultPresentation(s) {
-  if (s.setupMode.kind === 'required' || (isWaiting(s.setupMode) && s.setupToken != null)) return 'details';
-  return isWaiting(s.setupMode) || s.displayKind === 'physicalNotch' || liveActivity(s) || compactAnswerLine(s) ? 'compact' : 'hidden';
+  if ((s.setupMode.kind === 'required' && !s.setupPutAway) || (isWaiting(s.setupMode) && s.setupToken != null)) return 'details';
+  return setupFolds(s) || s.displayKind === 'physicalNotch' || liveActivity(s) || compactAnswerLine(s) ? 'compact' : 'hidden';
 }
 
 export function reduce(initial, input, { timing = TIMING, rules = PORTED } = {}) {
@@ -113,7 +123,7 @@ export function reduce(initial, input, { timing = TIMING, rules = PORTED } = {})
       if (sameMode(s.setupMode, mode)) break;
       // A new payload for the same wait moves nothing: no new explanation, no reopening.
       if (isWaiting(s.setupMode) && isWaiting(mode)) { s.setupMode = mode; break; }
-      s.setupMode = mode; s.setupToken = null; s.pinnedByShortcut = false;
+      s.setupMode = mode; s.setupToken = null; s.pinnedByShortcut = false; s.setupPutAway = false;
       if (isWaiting(mode)) {
         s.presentation = 'details';
         s.setupToken = token();
@@ -132,6 +142,8 @@ export function reduce(initial, input, { timing = TIMING, rules = PORTED } = {})
       break;
     case 'compactSelected':
       if (s.setupMode.kind !== 'none') {
+        // Selecting setup (the folded notch, the open card, ⌃Space) makes its question the person's again.
+        s.setupPutAway = false;
         s.presentation = 'details';
         // Opened without the pointer (VoiceOver, Switch Control): nothing will leave
         // to fold it, so it stays open until it is put away.
@@ -139,6 +151,14 @@ export function reduce(initial, input, { timing = TIMING, rules = PORTED } = {})
       } else {
         effects.push({ type: 'hostAction', action: 'openConversation' });
       }
+      break;
+    case 'setupPutAway':
+      // The cross or ⌃Space on the open card: it folds now, explanation or not. A pointer
+      // resting on it must leave and come back before hover opens it again.
+      if (s.setupMode.kind === 'none' || s.presentation !== 'details') break;
+      s.dwellToken = null; s.exitToken = null; s.setupToken = null; s.pinnedByShortcut = false;
+      if (s.setupMode.kind === 'required') s.setupPutAway = true;
+      s.presentation = defaultPresentation(s);
       break;
     case 'toggleDetails':
       s.dwellToken = null; s.exitToken = null;
@@ -169,7 +189,7 @@ export function reduce(initial, input, { timing = TIMING, rules = PORTED } = {})
       s.hovered = true; s.exitToken = null;
       // A setup card held open for a press without the pointer is the pointer's
       // again once the pointer arrives: leaving folds it.
-      if (isWaiting(s.setupMode)) s.pinnedByShortcut = false;
+      if (setupFolds(s)) s.pinnedByShortcut = false;
       s.dwellToken = token();
       effects.push({ type: 'hoverExpansion', token: s.dwellToken, after: timing.hoverDwell });
       break;

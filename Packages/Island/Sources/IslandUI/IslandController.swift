@@ -63,13 +63,14 @@ public final class IslandController: ObservableObject {
     @Published private(set) var setupDownload: IslandSetupDownload?
     /// What setup waits for outside its card, as the host last reported it.
     private var setupWait: IslandLiveActivity?
-    var quitOnboarding: (() -> Void)?
-    public func presentOnboarding(_ card: AnyView?, quit: (() -> Void)? = nil) {
+    /// The setup card's cross: the host ends what cannot run folded, then calls `putSetupAway()`.
+    var laterOnboarding: (() -> Void)?
+    public func presentOnboarding(_ card: AnyView?, later: (() -> Void)? = nil) {
         if card == nil {
             notch?.setRequestKeyboardFocus(false); floating?.setRequestKeyboardFocus(false)
         }
         onboardingCard = card
-        quitOnboarding = quit
+        laterOnboarding = later
         if card == nil { setupDownload = nil; setupWait = nil }
         dispatch(.interaction(.setupChanged(hostSetupMode)))
         requestRender()
@@ -89,6 +90,16 @@ public final class IslandController: ObservableObject {
     func openCompactSurface() {
         reconcilePointer()
         dispatch(.interaction(.compactSelected))
+    }
+    /// Folds the open setup card into the notch until the person comes back to it.
+    public func putSetupAway() {
+        guard onboardingCard != nil else { return }
+        dispatch(.interaction(.setupPutAway))
+    }
+    /// Brings a folded setup card back: ⌃Space, or a shortcut setup refuses.
+    public func openSetupCard() {
+        guard onboardingCard != nil, state.presentation != .details else { return }
+        openCompactSurface()
     }
     public func toggleDetails(focusComposer: Bool = true) {
         if state.presentation == .details {
@@ -173,6 +184,7 @@ public final class IslandController: ObservableObject {
                 MainActor.assumeIsolated {
                     if event.type == .leftMouseDown || event.type == .rightMouseDown {
                         self?.handleOutsideClickIfNeeded()
+                        self?.handleSetupCardClickIfNeeded()
                     }
                     self?.reconcilePointer()
                 }
@@ -197,7 +209,7 @@ public final class IslandController: ObservableObject {
         requestRender()
     }
     public func stop() {
-        running = false; onboardingCard = nil; setupDownload = nil; setupWait = nil; quitOnboarding = nil; lifecycle &+= 1; approachFrame = nil
+        running = false; onboardingCard = nil; setupDownload = nil; setupWait = nil; laterOnboarding = nil; lifecycle &+= 1; approachFrame = nil
         sourceTask?.cancel(); sourceTask = nil; renderTask?.cancel(); renderTask = nil
         timers.values.forEach { $0.cancel() }; timers.removeAll()
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }; screenObserver = nil
@@ -308,6 +320,13 @@ public final class IslandController: ObservableObject {
         if expanded && IslandHoverRegion.contains(point, visibleFrame: frame, expanded: true) { approachFrame = nil }
         let inside = IslandHoverRegion.contains(point, visibleFrame: frame, expanded: expanded, approachFrame: approachFrame)
         if inside != state.hovered { dispatch(.interaction(inside ? .pointerEntered : .pointerExited)) }
+    }
+    /// A click in a peeked, put-away setup card makes its question the person's again.
+    /// The cross's own click arrives here first, then puts the card away.
+    private func handleSetupCardClickIfNeeded() {
+        guard native, running, state.setupPutAway, state.presentation == .details,
+              let frame = visibleFrame, frame.contains(NSEvent.mouseLocation) else { return }
+        dispatch(.interaction(.compactSelected))
     }
     private func handleOutsideClickIfNeeded() {
         guard native, running, state.presentation == .details, onboardingCard == nil else { return }

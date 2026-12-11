@@ -140,9 +140,9 @@ struct CompactLeadingWing: View {
         // Eye motion can cross the mark's layout box. The notch shell clips the reveal.
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(controller.state.setupMode.waitingActivity != nil ? motion.title : "Open conversation")
+        .accessibilityLabel(controller.state.setupFolds ? motion.title : "Open conversation")
         .accessibilityHidden(!motion.expanded || motion.cue != nil)
-        .accessibilityHint(controller.state.setupMode.waitingActivity != nil ? "Open setup" : "Open conversation")
+        .accessibilityHint(controller.state.setupFolds ? "Open setup" : "Open conversation")
         .accessibilityAddTraits(.isButton)
         .onTapGesture { controller.openCompactSurface() }
     }
@@ -179,7 +179,7 @@ struct CompactTrailingWing: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(motion.title).accessibilityValue(motion.detail)
         .accessibilityHidden(!motion.expanded || (motion.cue == nil && motion.activity == nil))
-        .accessibilityHint(controller.state.setupMode.waitingActivity != nil ? "Open setup" : "Open conversation")
+        .accessibilityHint(controller.state.setupFolds ? "Open setup" : "Open conversation")
         .accessibilityAddTraits(.isButton)
         .onTapGesture { controller.openCompactSurface() }
     }

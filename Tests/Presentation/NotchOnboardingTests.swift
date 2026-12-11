@@ -134,7 +134,9 @@ final class NotchOnboardingTests: XCTestCase {
         XCTAssertNil(setup.settingsStep)
         XCTAssertNil(setup.wait(awaitingLogin: false), "The card asks its next question")
         XCTAssertNil(setup.note, "The instruction to turn it on is gone")
-        XCTAssertEqual(setup.step, .touch, "The step still needs its proof")
+        XCTAssertEqual(setup.step, .touch, "The step waits for Continue")
+        setup.move()
+        XCTAssertEqual(setup.step, .keys, "The switch is the step's proof: no selection test")
         XCTAssertEqual(surfaceChanges, 2)
         setup.hide()
     }
@@ -184,6 +186,52 @@ final class NotchOnboardingTests: XCTestCase {
         XCTAssertEqual(worker.starts, 0); XCTAssertEqual(worker.preparations, 0)
         XCTAssertEqual(voice.presses, 0)
         account.shutdown(); setup.hide(); await agent.shutdown()
+    }
+
+    func testControlSpaceFoldsTheSetupCardAndTheMenuOrARefusedShortcutBringsItBack() async throws {
+        let defaults = UserDefaults(suiteName: "SetupLater." + UUID().uuidString)!
+        defaults.set(try JSONEncoder().encode(SetupCheckpoint(step: .think)), forKey: NotchOnboarding.key)
+        let setup = NotchOnboarding(defaults, readPrerequisites: { .init() })
+        let account = AccountStore(read: { throw AgentError.timedOut }, login: { XCTFail("No implicit browser login"); throw CancellationError() }, logout: {})
+        let worker = SetupGateWorker(), voice = SetupGateVoice()
+        let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, setup: setup, account: account)
+        app.testStartIsland()
+        app.showOnboarding()
+        XCTAssertTrue(app.testNotchExpanded)
+        app.toggleSidePanel() // ⌃Space on the open card
+        XCTAssertFalse(app.testNotchExpanded)
+        XCTAssertTrue(app.testSetupPutAway)
+        XCTAssertTrue(setup.shown, "Folding is not skipping")
+        app.toggleSidePanel() // ⌃Space on the folded card
+        XCTAssertTrue(app.testNotchExpanded)
+        XCTAssertFalse(app.testSetupPutAway)
+        app.toggleSidePanel()
+        app.showSettings() // refused until setup is done, and it says why
+        XCTAssertTrue(app.testNotchExpanded)
+        XCTAssertFalse(app.testSettingsVisible)
+        app.toggleSidePanel()
+        app.showOnboarding() // the menu's Continue setup…
+        XCTAssertTrue(app.testNotchExpanded)
+        XCTAssertEqual(worker.starts, 0); XCTAssertEqual(voice.presses, 0)
+        app.testStopIsland(); account.shutdown(); setup.hide(); await agent.shutdown()
+    }
+
+    func testSettingsOpensOnlyWhenMacOSShowsNoAlertOfItsOwn() {
+        let oko: [String: Any] = [kCGWindowOwnerName as String: "Oko", kCGWindowLayer as String: 25]
+        let alert: [String: Any] = [kCGWindowOwnerName as String: "universalAccessAuthWarn", kCGWindowLayer as String: 8]
+        XCTAssertFalse(SystemPermissionAlert.isShowing(in: [oko]))
+        XCTAssertTrue(SystemPermissionAlert.isShowing(in: [oko, alert]))
+    }
+
+    func testAFreshlyLaunchedOkoFindsTheAppBehindIt() {
+        func row(_ pid: Int32, layer: Int = 0, alpha: Double = 1) -> [String: Any] {
+            [kCGWindowOwnerPID as String: pid, kCGWindowLayer as String: layer, kCGWindowAlpha as String: alpha]
+        }
+        // Front to back: Oko's notch, a menu-bar item, an invisible window, then System Settings.
+        let rows = [row(7, layer: 25), row(9, layer: 24), row(11, alpha: 0), row(7), row(42), row(50)]
+        XCTAssertEqual(SceneTargetTracker.topmostExternalProcess(rows: rows, own: 7), 42)
+        XCTAssertNil(SceneTargetTracker.topmostExternalProcess(rows: [row(7), row(9, layer: 24)], own: 7))
     }
 
     func testRevokedPrerequisiteBlocksSubmissionAfterCompletedSetup() async throws {

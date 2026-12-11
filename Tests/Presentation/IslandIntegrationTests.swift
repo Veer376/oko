@@ -64,6 +64,25 @@ final class IslandIntegrationTests: XCTestCase {
         XCTAssertEqual(controller.state.setupMode, .required)
         XCTAssertEqual(controller.state.presentation, .details, "The wait is over: the card opens with its question")
     }
+    func testTheSetupCrossFoldsTheCardAndTheHostBringsItBack() async throws {
+        let controller = IslandController(eventSource: IslandActivitySource(),
+            timing: .init(hoverDwell: .milliseconds(10), hoverExitGrace: .milliseconds(10), setupTuck: .milliseconds(30))) { _ in }
+        controller.start(observeDesktop: false)
+        defer { controller.stop() }
+        controller.presentOnboarding(AnyView(Text("Setup")), later: { controller.putSetupAway() })
+        controller.putSetupAway() // what the host's Later ends with
+        XCTAssertEqual(controller.state.presentation, .compact)
+        XCTAssertEqual(controller.state.liveActivity, .finishSetup)
+        controller.openSetupCard() // ⌃Space, or a shortcut setup refuses
+        XCTAssertEqual(controller.state.presentation, .details)
+        XCTAssertFalse(controller.state.setupPutAway)
+        controller.openSetupCard()
+        XCTAssertEqual(controller.state.presentation, .details, "An open card stays as it is")
+        controller.presentOnboarding(nil)
+        XCTAssertEqual(controller.state.setupMode, .none)
+        controller.putSetupAway()
+        XCTAssertFalse(controller.state.setupPutAway, "Without setup there is nothing to put away")
+    }
     func testNotchConversationRetainsAllMessagesAndVoiceInvocationIdentity() {
         let invocation = UUID()
         let rows: [AgentTimelineItem] = [

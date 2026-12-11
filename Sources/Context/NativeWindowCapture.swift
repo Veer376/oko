@@ -7,6 +7,8 @@ import UniformTypeIdentifiers
 @MainActor
 final class SceneTargetTracker: NSObject {
     private var lastExternal: NSRunningApplication?
+    /// Another app came to the front.
+    var onExternalActivation: (() -> Void)?
     private let center = NSWorkspace.shared.notificationCenter
     override init() {
         super.init()
@@ -14,15 +16,33 @@ final class SceneTargetTracker: NSObject {
         center.addObserver(self, selector: #selector(activated(_:)), name: NSWorkspace.didActivateApplicationNotification, object: nil)
     }
     @objc private func activated(_ notification: Notification) {
-        remember(notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)
+        let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+        remember(app)
+        if let app, app.processIdentifier != ProcessInfo.processInfo.processIdentifier { onExternalActivation?() }
     }
     private func remember(_ app: NSRunningApplication?) {
         if let app, app.processIdentifier != ProcessInfo.processInfo.processIdentifier { lastExternal = app }
     }
+    /// The app the person was in when Oko is in front. Until an activation has been
+    /// seen (Oko was just launched, as after macOS reopens it for Screen Recording),
+    /// that is the owner of the topmost ordinary window that is not Oko's.
+    private var external: NSRunningApplication? {
+        if let lastExternal, !lastExternal.isTerminated { return lastExternal }
+        let rows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        return Self.topmostExternalProcess(rows: rows, own: ProcessInfo.processInfo.processIdentifier)
+            .flatMap(NSRunningApplication.init(processIdentifier:))
+    }
+    /// `rows` are front to back, as the window server lists them.
+    static func topmostExternalProcess(rows: [[String: Any]], own: Int32) -> Int32? {
+        rows.first {
+            ($0[kCGWindowLayer as String] as? Int) == 0 && ($0[kCGWindowAlpha as String] as? Double ?? 0) > 0 &&
+            ($0[kCGWindowOwnerPID as String] as? Int32).map { $0 != own } == true
+        }.flatMap { $0[kCGWindowOwnerPID as String] as? Int32 }
+    }
     /// Fix the source before Oko presents. AX acquisition can happen later.
     func contextSource() -> WindowContextSource? {
         let foreground = NSWorkspace.shared.frontmostApplication
-        let app = foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? lastExternal : foreground
+        let app = foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? external : foreground
         guard let app, !app.isTerminated, let bundle = app.bundleIdentifier, let pid = NativeProcessIdentity.processID(app),
               let launched = NativeProcessIdentity.startDate(app) else { return nil }
         let candidate = try? select().get()
@@ -35,7 +55,7 @@ final class SceneTargetTracker: NSObject {
     func select() -> Result<SceneTarget, SceneCaptureFailure> {
         guard CGPreflightScreenCaptureAccess() else { return .failure(.permissionDenied) }
         let foreground = NSWorkspace.shared.frontmostApplication
-        let app = foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? lastExternal : foreground
+        let app = foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? external : foreground
         guard let app, !app.isTerminated, let launched = NativeProcessIdentity.startDate(app),
               let bundle = app.bundleIdentifier, let pid = NativeProcessIdentity.processID(app),
               let rows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],

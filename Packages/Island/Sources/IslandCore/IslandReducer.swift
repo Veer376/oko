@@ -117,7 +117,7 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             guard state.setupMode != mode else { break }
             // Waiting on something else keeps the current explanation, tuck and hover.
             if state.setupMode.isWaiting, mode.isWaiting { state.setupMode = mode; break }
-            state.setupMode = mode; state.setupToken = nil; state.pinnedByShortcut = false
+            state.setupMode = mode; state.setupToken = nil; state.pinnedByShortcut = false; state.setupPutAway = false
             if mode != .none {
                 state.attention = nil; state.attentionToken = nil; state.queuedNotifications.removeAll()
             }
@@ -140,6 +140,8 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             if state.presentation == .compact { state.presentation = state.defaultPresentation }
         case .compactSelected:
             if state.setupMode != .none {
+                // Selecting setup (the folded notch, the open card, ⌃Space) makes its question the person's again.
+                state.setupPutAway = false
                 state.presentation = .details
                 // Opened without the pointer (VoiceOver, Switch Control): nothing will
                 // leave to fold it, so it stays open until it is put away.
@@ -149,6 +151,13 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             } else {
                 effects.append(.hostAction(.openConversation))
             }
+        case .setupPutAway:
+            // It folds now, explanation or not. A pointer resting on the card must
+            // leave and come back before hover opens it again.
+            guard state.setupMode != .none, state.presentation == .details else { break }
+            state.dwellToken = nil; state.exitToken = nil; state.setupToken = nil; state.pinnedByShortcut = false
+            if state.setupMode == .required { state.setupPutAway = true }
+            state.presentation = state.defaultPresentation
         case .toggleDetails:
             state.dwellToken = nil; state.exitToken = nil
             if state.presentation == .details {
@@ -173,7 +182,7 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             state.hovered = true; state.exitToken = nil
             // A setup card held open for a press without the pointer is the
             // pointer's again once the pointer arrives: leaving folds it.
-            if state.setupMode.isWaiting { state.pinnedByShortcut = false }
+            if state.setupFolds { state.pinnedByShortcut = false }
             let id = token(); state.dwellToken = id
             effects.append(.hoverExpansion(token: id, after: timing.hoverDwell))
         case .pointerExited:

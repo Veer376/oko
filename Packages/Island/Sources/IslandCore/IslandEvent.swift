@@ -13,6 +13,9 @@ public enum IslandInteraction: Sendable {
     case setupTuckDeadlineReached(token: UInt64)
     case answerLineDeadlineReached(token: UInt64)
     case compactSelected
+    /// The person put the open setup card away (its cross, or ⌃Space). Closing the island
+    /// otherwise leaves a setup question open.
+    case setupPutAway
     case toggleDetails, expandDetails, collapseDetails
     case actionSelected(IslandHostAction)
     case displayChanged(IslandDisplayKind)

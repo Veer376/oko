@@ -32,7 +32,7 @@ main { max-width: 1240px; }
 .screen[data-notch="no"] .glyph { top: 8px; right: 14px; }
 .isle[data-state="peek"] .shell { cursor: pointer; }
 
-/* Setup's lids and quit cross belong to setup; chat shows its conversation instead. */
+/* Setup's lids and its cross (Later) belong to setup; chat shows its conversation instead. */
 .inner[data-scene="chat"] .foot { display: none; }
 .isle[data-scene="chat"] .x { display: none; }
 .thread { display: grid; gap: 10px; padding: 0 22px 4px; text-align: left; }

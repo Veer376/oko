@@ -313,6 +313,10 @@ public struct IslandLiveActivity: Equatable, Identifiable, Sendable {
     public init(id: String, title: String, symbol: String, kind: IslandLiveActivityKind) {
         self.id = id; self.title = title; self.symbol = symbol; self.kind = kind
     }
+
+    /// A setup question the person put away: Oko waits for them to come back to it.
+    public static let finishSetup = IslandLiveActivity(id: "setup:later", title: "Finish setup",
+                                                       symbol: "wait.cursor", kind: .waitingForUser)
 }
 
 public enum IslandPermissionChoice: Equatable, Sendable { case notNow, thisChat, always }
@@ -346,7 +350,10 @@ public enum IslandHostAction: Equatable, Sendable {
 /// Who holds the notch while setup runs.
 ///
 ///   none                 the everyday rules
-///   required             setup asks a question in its card; the card stays open
+///   required             setup asks a question in its card; the card stays open until
+///                        the person puts it away (`setupPutAway`). Then it folds into
+///                        the notch showing “Finish setup”, peeks on hover, and comes back
+///                        on a click or ⌃Space, or when setup moves to or from a wait.
 ///   waiting(activity)    setup waits on something outside its card (the voice download,
 ///                        the browser, System Settings): the card explains itself, folds
 ///                        into the notch showing `activity`, and opens again on hover or
@@ -379,6 +386,8 @@ public struct IslandViewState: Equatable, Sendable {
     public var exitToken: UInt64?
     public var setupMode: IslandSetupMode = .none
     public var setupToken: UInt64?
+    /// The person put the setup question away. Only `.required` sets it; a mode change clears it.
+    public var setupPutAway = false
     /// The answer line now shown under the compact notch. The reducer owns its lifetime.
     public var answerLine: String?
     public var answerLineToken: UInt64?
@@ -390,10 +399,13 @@ public struct IslandViewState: Equatable, Sendable {
         self.presentation = displayKind == .physicalNotch ? .compact : .hidden
     }
     public var defaultPresentation: IslandPresentation {
-        if setupMode == .required || (setupMode.isWaiting && setupToken != nil) { return .details }
-        return setupMode.isWaiting || displayKind == .physicalNotch || headerCue != nil || liveActivity != nil
+        if (setupMode == .required && !setupPutAway) || (setupMode.isWaiting && setupToken != nil) { return .details }
+        return setupFolds || displayKind == .physicalNotch || headerCue != nil || liveActivity != nil
             || compactAnswerLine != nil ? .compact : .hidden
     }
+
+    /// Setup is folded into the notch: it waits on something, or its question was put away.
+    public var setupFolds: Bool { setupMode.isWaiting || setupPutAway }
 
     /// The line a compact surface draws. Setup owns the shell while it runs.
     public var compactAnswerLine: String? { setupMode == .none ? answerLine : nil }
@@ -401,14 +413,19 @@ public struct IslandViewState: Equatable, Sendable {
     /// A notification temporarily occupies the header. Its expiry never owns
     /// the lifetime of capture, playback, work or unresolved host requests.
     public var headerCue: IslandHeaderCue? {
-        guard !setupMode.isWaiting, let attention else { return nil }
+        guard !setupFolds, let attention else { return nil }
         return .init(id: attention.id, title: attention.title, detail: attention.detail,
                      indicator: attention.indicator, severity: attention.severity,
                      requiresAttention: attention.requiresAttention, warns: attention.warns)
     }
 
+    /// What setup waits for, else what the turn is doing, else a put-away setup question:
+    /// a shortcut held while the question is put away still reads as listening.
     public var liveActivity: IslandLiveActivity? {
-        if let waiting = setupMode.waitingActivity { return waiting }
+        setupMode.waitingActivity ?? turnActivity ?? (setupPutAway ? .finishSetup : nil)
+    }
+
+    private var turnActivity: IslandLiveActivity? {
         if snapshot.microphoneActive {
             return .init(id: "\(snapshot.id):listening", title: "Listening", symbol: "waveform", kind: .listening)
         }
