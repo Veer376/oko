@@ -172,7 +172,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let settings = AgentRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: root.appendingPathComponent("Scratch"))
         let runtime = OkoAgentRuntime.makeDefault(settings: settings, memory: nil)
         do { _ = try await run(runtime, "Test"); XCTFail("Missing authorization should fail locally") }
-        catch { XCTAssertEqual((error as? AgentError)?.userMessage, "OpenAI authorization for the harness is not configured.") }
+        catch { XCTAssertEqual((error as? AgentError)?.userMessage, "The selected model's account is not set up. Check Account settings.") }
         let fixture = try HarnessTestModel.recording("text")
         let ready = HarnessTestModel.runtime([reply(fixture)])
         let result = try await run(ready, "Test")

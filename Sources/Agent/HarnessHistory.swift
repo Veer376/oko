@@ -13,6 +13,8 @@ struct HarnessHistory {
     // Outgoing to "chatgpt":  [..., reasoning_O, answer B]   Outgoing to "cliproxy": [..., reasoning_G, answer A, ...]
     // Switching models mid-chat preserves each provider's own encrypted reasoning without
     // sending foreign encrypted_content blobs (which fail verification across providers).
+    // A reasoning item may name its provider itself ({type: reasoning, provider: "claude"}),
+    // which keeps it with that provider after a saved chat is reopened.
     private(set) var stored: [JSONValue] = []
     private var capturedParts: [Int: [Int: String]] = [:]
     private var attachedParts: [Int: [Int: String]] = [:]
@@ -66,6 +68,10 @@ struct HarnessHistory {
 
     var requestItems: [JSONValue] { requestItems(forProvider: nil) }
 
+    private static func taggedProvider(_ item: JSONValue) -> String? {
+        item["type"].string == "reasoning" ? item["provider"].string : nil
+    }
+
     func requestItems(forProvider targetProvider: String? = nil) -> [JSONValue] {
         let latestCurrentTurnComputerUseImage = computerUseImages
             .filter { index in latestUser.map { index > $0 } ?? true }
@@ -73,7 +79,7 @@ struct HarnessHistory {
         var result: [JSONValue] = []
         result.reserveCapacity(stored.count)
         for (index, item) in stored.enumerated() {
-            if let targetProvider, let origin = reasoningProviders[index], origin != targetProvider {
+            if let targetProvider, let origin = reasoningProviders[index] ?? Self.taggedProvider(item), origin != targetProvider {
                 continue
             }
             let earlierTurn = latestUser.map { index < $0 } ?? false

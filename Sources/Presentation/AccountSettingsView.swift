@@ -1,9 +1,11 @@
 import AppKit
 import SwiftUI
 
-/// Shows the connected ChatGPT account for Oko.
+/// Shows the connected ChatGPT account and the Claude API key for Oko.
 struct AccountSettingsView: View {
     @ObservedObject var account: AccountStore
+    @ObservedObject var claude: ClaudeKeySettings
+    @State private var claudeDraft = ""
     @State private var confirmingSignOut = false
     @AppStorage("Harness.planUsageNoticeAcknowledged") private var planNoticeAcknowledged = false
     @State private var showingPlanNotice = false
@@ -16,6 +18,7 @@ struct AccountSettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             chatGPTAccount
+            claudeAccount
         }
         .foregroundStyle(ink)
         .tint(Color(nsColor: SidePanelTokens.controlTint))
@@ -105,6 +108,57 @@ struct AccountSettingsView: View {
             }
             Link("Manage ChatGPT plan usage", destination: URL(string: "https://chatgpt.com/settings/usage")!)
                 .font(.system(size: 12))
+        }
+    }
+
+    private var claudeAccount: some View {
+        pane {
+            HStack(spacing: 11) {
+                avatar("key", tint: ink)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Claude").fontWeight(.semibold)
+                    Text(claude.hasKey ? "Using your Anthropic API key" : "Use Claude with your own Anthropic API key")
+                        .font(.system(size: 11)).foregroundStyle(secondary)
+                }
+                Spacer()
+                HStack(spacing: 5) {
+                    Circle().fill(claude.hasKey ? Color.green : secondary).frame(width: 6, height: 6)
+                    Text(claude.hasKey ? "Key saved" : "No key")
+                }.font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(claude.hasKey ? Color.green : secondary)
+            }
+            if claude.hasKey {
+                Button("Remove key", role: .destructive) { claude.remove() }
+                    .buttonStyle(AccountActionStyle(primary: false))
+            } else {
+                HStack(spacing: 10) {
+                    SecureField("Claude API key", text: $claudeDraft)
+                        .textFieldStyle(.roundedBorder).font(.system(size: 12))
+                        .onSubmit(saveClaudeKey)
+                    Button("Save key", action: saveClaudeKey)
+                        .buttonStyle(AccountActionStyle(primary: true))
+                        .disabled(claudeDraft.isEmpty || claude.isChecking)
+                }
+                description("Requests are billed to your Anthropic account. \(AppBrand.displayName) keeps the key in a file only you can read.")
+            }
+            if claude.isChecking { ProgressView("Checking the key…").controlSize(.small) }
+            if let note = claude.note {
+                if note.isError {
+                    Label(note.text, systemImage: "exclamationmark.triangle")
+                        .font(.system(size: 11)).foregroundStyle(Color(nsColor: SidePanelTokens.error))
+                } else {
+                    description(note.text)
+                }
+            }
+        }
+    }
+
+    private func saveClaudeKey() {
+        let key = claudeDraft
+        guard !key.isEmpty, !claude.isChecking else { return }
+        Task {
+            await claude.save(key)
+            if claude.hasKey { claudeDraft = "" }
         }
     }
 

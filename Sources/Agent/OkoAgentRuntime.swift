@@ -810,12 +810,14 @@ final class OkoAgentRuntime: AgentRunning {
         if let error = error as? ChatGPTAuthError { return .localRequestFailed(error.localizedDescription) }
         let message: String
         switch error as? ModelError {
-        case .authorizationNotConfigured: message = "OpenAI authorization for the harness is not configured."
+        case .authorizationNotConfigured: message = "The selected model's account is not set up. Check Account settings."
         case .signInExpired: message = "ChatGPT authorization was rejected. Check Account settings."
         case .rateLimited(let retry): message = retry.map { "The model is rate limited. Retry after " + $0.formatted() + "." } ?? "The model is rate limited. Try again later."
+        case .http(401, _): message = "The model provider did not accept its credentials. Check Account settings."
         case .http(let status, _): message = "The model endpoint returned HTTP \(status)."
         case .failed(let code, _) where code == "subscription_sharing_usage_limit_exceeded":
             message = "ChatGPT plan usage reached a limit. Open Account settings to manage usage."
+        case .failed(let code, _) where code == "refusal": message = "The model declined this request."
         case .failed: message = "The model reported a failed response."
         case .incomplete: message = "The model returned an incomplete answer."
         case .streamEndedEarly: message = "The model stream ended before the answer was complete."

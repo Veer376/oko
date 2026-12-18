@@ -58,16 +58,10 @@ enum ModelError: Error, Equatable {
     case transport(code: Int)
 }
 
-/// SSE framing operates on bytes so a UTF-8 scalar can span any two chunks.
+/// Interprets OpenAI Responses stream frames as harness events.
 struct ModelStreamParser {
-    private static let frameLimit = 8 * 1024 * 1024
     private let decoder = JSONDecoder()
-    private var line = Data()
-    private var payload = Data()
-    private var eventName: String?
-    private var hasData = false
-    private var skipLF = false
-    private var firstLine = true
+    private var reader = ServerSentEventReader()
     private var messagePhases: [String: ModelMessagePhase] = [:]
     private(set) var finished = false
 
@@ -80,50 +74,23 @@ struct ModelStreamParser {
     }
 
     mutating func append(_ byte: UInt8, record: ((JSONValue) -> Void)? = nil) throws -> ModelEvent? {
-        guard !finished else { return nil }
-        if skipLF {
-            skipLF = false
-            if byte == 10 { return nil }
-        }
-        if byte != 10 && byte != 13 {
-            guard line.count < Self.frameLimit - payload.count else { throw ModelError.malformedEvent }
-            line.append(byte)
-            return nil
-        }
-        skipLF = byte == 13
-        defer { line.removeAll(keepingCapacity: true) }
-        let content = firstLine && line.starts(with: [0xEF, 0xBB, 0xBF]) ? line.dropFirst(3) : line[...]
-        firstLine = false
-        if content.isEmpty { return try dispatch(record: record) }
-        if content.first == 58 { return nil } // SSE comment / heartbeat.
-        let colon = content.firstIndex(of: 58) ?? content.endIndex
-        var value = content[colon...].dropFirst()
-        if value.first == 32 { value = value.dropFirst() }
-        switch String(decoding: content[..<colon], as: UTF8.self) {
-        case "data":
-            if hasData { payload.append(10) }
-            payload.append(contentsOf: value)
-            hasData = true
-        case "event": eventName = String(decoding: value, as: UTF8.self)
-        default: break
-        }
-        return nil
+        guard !finished, let frame = try reader.append(byte) else { return nil }
+        return try dispatch(frame, record: record)
     }
 
     func end() throws {
         guard finished else { throw ModelError.streamEndedEarly }
     }
 
-    private mutating func dispatch(record: ((JSONValue) -> Void)?) throws -> ModelEvent? {
-        defer { payload.removeAll(keepingCapacity: true); eventName = nil; hasData = false }
-        guard hasData, !payload.isEmpty, !payload.elementsEqual("[DONE]".utf8) else { return nil }
-        let frame: JSONValue
-        do { frame = try decoder.decode(JSONValue.self, from: payload) }
+    private mutating func dispatch(_ frame: ServerSentEventReader.Frame, record: ((JSONValue) -> Void)?) throws -> ModelEvent? {
+        guard !frame.data.elementsEqual("[DONE]".utf8) else { return nil }
+        let value: JSONValue
+        do { value = try decoder.decode(JSONValue.self, from: frame.data) }
         catch {
-            if let eventName, !Self.knownEvents.contains(eventName), eventName != "message" { return nil }
+            if let name = frame.name, !Self.knownEvents.contains(name), name != "message" { return nil }
             throw ModelError.malformedEvent
         }
-        return try event(frame, name: eventName, record: record)
+        return try event(value, name: frame.name, record: record)
     }
 
     /// Interprets one decoded event. SSE frames and socket messages share this.

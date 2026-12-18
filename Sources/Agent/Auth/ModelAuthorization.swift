@@ -6,11 +6,14 @@ struct ModelAuthorization: Sendable {
     /// Providers backed by a WebSocket-capable Responses endpoint prefer one persistent socket;
     /// local HTTP-only proxies skip upgrade attempts and connect directly over HTTP.
     let supportsSocket: Bool
+    /// The request and stream format the endpoint speaks.
+    let wire: ModelWire
 
-    init(endpoint: URL, headers: [String: String], supportsSocket: Bool = true) {
+    init(endpoint: URL, headers: [String: String], supportsSocket: Bool = true, wire: ModelWire = .responses) {
         self.endpoint = endpoint
         self.headers = headers
         self.supportsSocket = supportsSocket
+        self.wire = wire
     }
 
     func redact(_ value: String?) -> String? {
@@ -18,7 +21,7 @@ struct ModelAuthorization: Sendable {
         let secrets = headers.flatMap { field, value -> [String] in
             switch field.lowercased() {
             case "authorization": [value, String(value.split(separator: " ").last ?? "")]
-            case "chatgpt-account-id": [value]
+            case "chatgpt-account-id", "x-api-key": [value]
             default: []
             }
         }

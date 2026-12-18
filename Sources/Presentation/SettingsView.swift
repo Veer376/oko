@@ -116,7 +116,7 @@ struct SettingsView: View {
                     .tracking(-0.6)
                     .accessibilityAddTraits(.isHeader)
                 switch section {
-                case .account: AccountSettingsView(account: coordinator.account)
+                case .account: AccountSettingsView(account: coordinator.account, claude: coordinator.claudeKey)
                 case .general: general
                 case .access: access
                 case .diagnostics: diagnostics

@@ -182,7 +182,7 @@ struct ModelClient: Sendable {
                          onEvent: @Sendable () -> Void) async throws {
         var request = URLRequest(url: authorization.endpoint)
         request.httpMethod = "POST"
-        request.httpBody = body
+        request.httpBody = try authorization.wire.requestBody(body)
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         for (key, value) in authorization.headers { request.setValue(value, forHTTPHeaderField: key) }
@@ -192,7 +192,7 @@ struct ModelClient: Sendable {
         defer { if !drained { task.cancel() } }
         var http: HTTPURLResponse?, details = Data()
         let errorBodyLimit = 32 * 1024
-        var parser = ModelStreamParser()
+        var parser = authorization.wire.makeDecoder()
         do {
             for try await chunk in chunks {
                 try Task.checkCancellation()
@@ -205,7 +205,7 @@ struct ModelClient: Sendable {
                     http = response
                     if let usage = Self.planUsage(response) { onPlanUsage?(usage) }
                     onHeaders?(.init(uptime: uptime, approachingRateLimit: Self.nearLimit(response)))
-                    if response.statusCode == 401 { throw ModelError.signInExpired }
+                    if response.statusCode == 401 { throw authorization.wire.rejectedCredentials }
                 case .body(let data):
                     guard let http else { throw ModelError.invalidResponse }
                     if !(200..<300).contains(http.statusCode) {
@@ -214,14 +214,15 @@ struct ModelClient: Sendable {
                         continue
                     }
                     guard !parser.finished else { continue }
-                    for byte in data {
-                        guard let event = try parser.append(byte, record: record) else { continue }
-                        onEvent()
-                        if case .terminated = continuation.yield(event) { throw CancellationError() }
-                        if case .finished = event {
-                            // Finish promptly, then drain the HTTP body so the connection is reusable.
-                            continuation.finish()
-                            break
+                    bytes: for byte in data {
+                        for event in try parser.decode(byte, record: record) {
+                            onEvent()
+                            if case .terminated = continuation.yield(event) { throw CancellationError() }
+                            if case .finished = event {
+                                // Finish promptly, then drain the HTTP body so the connection is reusable.
+                                continuation.finish()
+                                break bytes
+                            }
                         }
                     }
                 }

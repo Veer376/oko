@@ -676,7 +676,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     private lazy var providerRegistry = ModelProviderRegistry(
         providers: [
             ChatGPTProvider(authorization: harnessAuthorization),
-            CLIProxyProvider()
+            CLIProxyProvider(),
+            ClaudeProvider(keys: claudeKeys)
         ],
         initialModelID: initialAgentSettings.openAIModel)
     private lazy var harnessRuntime = makeHarnessRuntime()
@@ -702,6 +703,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     )
 
     lazy var account = makeAccountStore()
+    private let claudeKeys = ClaudeAPIKeyStore()
+    lazy var claudeKey = ClaudeKeySettings(store: claudeKeys) { [weak self] in self?.refreshModels() }
     private func makeAccountStore() -> AccountStore {
         let session = harnessAuthorization
         let read: @MainActor () async throws -> AccountSnapshot = { .init(summary: try await session.summary()) }
