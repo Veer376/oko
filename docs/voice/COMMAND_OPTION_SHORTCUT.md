@@ -7,6 +7,7 @@
 | Idle | Tap or hold Command + Option | Start recording at `.down` (40 ms); releasing both keys ends capture and submits if speech was recognized. |
 | Idle | Double-tap Command + Option (second press within 400 ms of the first tap's release) | Talk hands-free: recording continues after the keys are up, and Oko sends when you finish speaking. See [live mode](LIVE_MODE.md). |
 | Listening hands-free | Tap or hold Command + Option | Send now. |
+| Answering in a hands-free conversation | Tap Command + Option | Stop the answer and end the conversation; it does not listen again. |
 | Any | Control + Option | No action. This shortcut has been removed. |
 | Any | Control + Space | Open/close the conversation panel; unchanged. |
 
@@ -35,7 +36,7 @@ Ending a recording with no audio, less audio than the selected provider accepts,
   - `hostEventTask != nil` (pending host event wakeup)
 - **Snapshot before `.down` side effects**: because `onDown` and `beginRecording(.hold)` immediately silence speech and clear stage/overlay/quick-action/host-event state, `AppCoordinator` snapshots `isWorking` into `wasWorkingAtShortcutDown` at the start of `onDown` before clearing anything.
 - **Tap-to-stop**: on `.up(.tap)`, if `wasWorkingAtShortcutDown` is true OR the agent is running at release, `AppCoordinator` plays `.cancel` once (not `.release`) and calls `stopAnswer()` once, which discards the short recording, cancels pending voice handoff, stops speech, cancels pending host events and quick actions, dismisses the stage overlay, stops stage pacing, settles the active timeline turn as interrupted, and interrupts the agent without tearing down its runtime.
-- **Double tap**: the first tap is an ordinary tap (a tiny recording that ends quietly, or Stop while working). The second press starts a new recording and turns it hands-free (`RecordingGesture.live`); its own release is ignored. Any later press sends at once, and the turn detector's decision does the same through `keyUp()`.
+- **Double tap**: the first tap is an ordinary tap (a tiny recording that ends quietly, or Stop while working). The second press starts a new recording and turns it hands-free (`RecordingGesture.live`); its own release is ignored. Any later press sends at once, and the turn detector's decision does the same through `keyUp()`. After the answer and its speech, Oko starts the next hands-free recording by itself; see [live mode](LIVE_MODE.md).
 - **Manual and handoff recording**: manual and composer recordings ignore Command + Option; an active iPhone handoff recording finishes and resets the latch at `.down` so its release cannot trigger a stop.
 
 ## Delivery boundaries and diagnostics

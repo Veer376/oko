@@ -481,6 +481,66 @@ final class SpeechCoordinatorTests: XCTestCase {
         }
     }
 
+    func testLiveConversationListensAgainAfterEachSpokenAnswerUntilStopped() async throws {
+        enum Ending { case nothingSaid, stopWhileAnswering }
+        for ending in [Ending.nothingSaid, .stopWhileAnswering] {
+            let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = HandsFreeVoice()
+            let suite = "live-conversation-\(UUID())"
+            let defaults = UserDefaults(suiteName: suite)!
+            defer { defaults.removePersistentDomain(forName: suite) }
+            let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }, onRawDelta: { _ in }, publish: { _ in })
+            let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
+            app.attachWindowContext = false
+            voice.onPress = { [weak app] in app?.testVoiceDisplay(VoiceDisplay(phase: .listening)) }
+            let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
+            func tap(at start: TimeInterval) {
+                app.testShortcutSample(flags: pair, at: start)
+                app.testShortcutSample(flags: pair, at: start + 0.05)
+                app.testShortcutSample(flags: 0, at: start + 0.1)
+            }
+            app.testShortcutSample(flags: 0, at: 0)
+            tap(at: 1.0); tap(at: 1.3)
+            XCTAssertEqual([voice.presses, voice.handsFree], [2, 1])
+            XCTAssertEqual(app.sceneContextMessage, "Hands-free: no screenshot")
+            voice.endTurn(.init(reason: .judged, afterSpeech: 0.5))
+            deliverFinalTranscript("What is on my screen", recordingID: try XCTUnwrap(voice.recordingID), to: app)
+            await wait { worker.started }
+
+            if ending == .stopWhileAnswering {
+                tap(at: 5.0)
+                XCTAssertEqual(worker.stops, 1, "A tap while Oko answers is Stop")
+                for _ in 0..<10 { await Task.yield() }
+                XCTAssertFalse(app.isRecordingHeld, "Stop ends the conversation: nothing listens again")
+                XCTAssertEqual(voice.handsFree, 1)
+                await agent.shutdown(); continue
+            }
+
+            worker.answerItem("answer", text: "A spoken answer.", completed: false)
+            worker.answerDelta("answer", text: "A spoken answer. ")
+            worker.answerItem("answer", text: "A spoken answer.", completed: true)
+            worker.complete("A spoken answer.")
+            await wait { setup.provider.sessions.count == 1 && agent.display.phase == .completed }
+            for _ in 0..<10 { await Task.yield() }
+            XCTAssertFalse(app.isRecordingHeld, "The microphone stays closed while Oko speaks")
+            XCTAssertEqual(voice.presses, 2)
+
+            setup.speech.cancel()
+            app.testSpeechFinished()
+            await wait { voice.handsFree == 2 }
+            XCTAssertTrue(app.isRecordingHeld, "Once the answer has been spoken, Oko listens again hands-free")
+            XCTAssertEqual(voice.presses, 3)
+            XCTAssertEqual(app.sceneContextMessage, "Hands-free: no screenshot")
+
+            voice.endTurn(.init(reason: .nothingSaid, afterSpeech: 0))
+            XCTAssertFalse(app.isRecordingHeld)
+            XCTAssertEqual(voice.cancellations, 1)
+            app.testSpeechFinished()
+            for _ in 0..<10 { await Task.yield() }
+            XCTAssertEqual(voice.presses, 3, "Saying nothing ends the conversation")
+            await agent.shutdown()
+        }
+    }
+
     func testActualShortcutTapStartsListeningAndSecondPressSendsWithoutStoppingAgent() async {
         for (speaking, running) in [(true, true), (true, false), (false, true), (false, false)] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()

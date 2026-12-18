@@ -570,6 +570,12 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var wasWorkingAtShortcutDown = false
     /// The press that began hands-free listening; its release must not end it.
     private var liveArmingPress = false
+    /// A hands-free conversation, begun by a double tap. `.listening` while its recording runs,
+    /// `.answering` from the send until Oko has finished answering, speech included; then it
+    /// listens again. Saying nothing, Stop, Esc, a failed answer or another recording ends it.
+    private enum LiveConversation { case listening, answering }
+    private var liveConversation: LiveConversation?
+    private var liveContinuation: Task<Void, Never>?
     #if DEBUG
     private(set) var testShortcutCues: [ShortcutSoundPlayer.Cue] = []
     private(set) var testStopAnswerCount = 0
@@ -648,14 +654,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard let self else { return }
             speechWarning = warning; panelPresentation.updatePlaying(messageID: playingMessageID, warning: warning); refreshOverlay()
         },
-        onFinished: { [weak self] in
-            guard let self else { return }
-            narrationPolicy.end(); panelPresentation.updatePlaying(messageID: nil, warning: speechWarning)
-            stage.turnCompleted()
-            okoTimeline.settleActiveTurn(status: .completed)
-            rebuildNotchMessages()
-            refreshOverlay()
-        }
+        onFinished: { [weak self] in self?.speechFinished() }
     )
     private var initialAgentSettings: AgentRuntimeSettings {
         var settings = AgentRuntimeSettings.standard
@@ -725,6 +724,15 @@ final class AppCoordinator: NSObject, ObservableObject {
         conversationTraceID = UUID(); activeTrace = nil
     }
 
+    private func speechFinished() {
+        narrationPolicy.end(); panelPresentation.updatePlaying(messageID: nil, warning: speechWarning)
+        stage.turnCompleted()
+        okoTimeline.settleActiveTurn(status: .completed)
+        rebuildNotchMessages()
+        refreshOverlay()
+        scheduleLiveContinuation()
+    }
+
     private func receiveAgentDisplay(_ next: AgentDisplay) {
         agentDisplay = next
         if onboarding.shown, onboarding.step == .keys, let identity = next.submissionIdentity,
@@ -735,6 +743,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
         panelPresentation.update(timeline: panelTimeline, agent: next)
         refreshOverlay()
+        // A failed or stopped answer ends a hands-free conversation; the person reads what happened.
+        if liveConversation == .answering, [.failed, .interrupted].contains(next.phase) { endLiveConversation() }
+        scheduleLiveContinuation()
     }
 
     private var voiceController: (any VoiceInteractionHandling)?
@@ -794,6 +805,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     func testVoiceTranscript(_ text: String, recordingID: UUID) { receiveVoiceTranscript(text, recordingID: recordingID) }
     func testVoiceDisplay(_ display: VoiceDisplay) { publishConversationVoice(display) }
+    /// An injected speech coordinator reports to its own test callback; this stands in for its finish.
+    func testSpeechFinished() { speechFinished() }
     func testModelCatalog(_ models: [AgentModel]) { openAIModels = models.filter { !$0.hidden } }
     func testAgentDisplay(_ display: AgentDisplay) { receiveAgentDisplay(display) }
     func testSubmitPanelDraft() { submitPanelDraft() }
@@ -1033,6 +1046,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             // Also ends a hands-free recording that failed: no key release will come for it.
             recordingGesture = nil
             liveArmingPress = false
+            if liveConversation == .listening { endLiveConversation() }
             shortcut.resetHeldState()
         }
     }
@@ -1075,7 +1089,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         return recordingGesture == .handoff ? .accepted : .unavailable
     }
 
-    private func beginRecording(_ gesture: RecordingGesture, handoffAttachment: AttachmentLease? = nil) {
+    /// `withScreen: false` sends the request without the window screenshot, as hands-free turns do.
+    private func beginRecording(_ gesture: RecordingGesture, handoffAttachment: AttachmentLease? = nil, withScreen: Bool = true) {
         guard !isQuitting, recordingGesture == nil else {
             handoffAttachment?.discard()
             return
@@ -1087,6 +1102,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             return
         }
         recordingGesture = gesture
+        // Any new recording leaves a hands-free conversation; a hands-free one rejoins it.
+        endLiveConversation()
         // Stop local audio at the very start of the shortcut callback: overlay
         // layout and other work must never delay audible interruption.
         stopSpeech()
@@ -1110,10 +1127,12 @@ final class AppCoordinator: NSObject, ObservableObject {
             island.openSetupCard() // the test answers in the card
         }
         let destination: RecordingContextBinding.Destination = gesture == .composer ? .composerDraft(panelComposer.draftID) : .submit
-        let shouldCaptureWindowContext = attachWindowContext && handoffAttachment == nil
+        let shouldCaptureWindowContext = attachWindowContext && handoffAttachment == nil && withScreen
         let source = shouldCaptureWindowContext ? sceneTracker.contextSource() : nil
         if handoffAttachment != nil {
             sceneContextMessage = "iPhone screenshot attached"
+        } else if !withScreen {
+            sceneContextMessage = "Hands-free: no screenshot"
         } else {
             sceneContextMessage = shouldCaptureWindowContext ? "Capturing invocation context…" : "Voice context is off"
         }
@@ -1187,7 +1206,8 @@ final class AppCoordinator: NSObject, ObservableObject {
            voiceDisplay.phase != .finalizing || replacesFirstTap, voiceSubmissionTask == nil {
             wasWorkingAtShortcutDown = workingAtDown
             shortcutSounds.play(.press)
-            beginRecording(.hold)
+            // Hands-free turns skip the screenshot: its upload is the largest wait before the answer.
+            beginRecording(.hold, withScreen: !doubleTap)
             if doubleTap { liveArmingPress = beginLiveListening() }
         } else if workingAtDown {
             wasWorkingAtShortcutDown = true
@@ -1199,9 +1219,37 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard recordingGesture == .hold,
               voice.listenHandsFree(onTurnEnd: { [weak self] end in self?.liveTurnEnded(end) }) else { return false }
         recordingGesture = .live
+        liveConversation = .listening
         activeTrace?.event(.liveListeningStarted)
         refreshOverlay()
         return true
+    }
+
+    /// Listens again once Oko has finished answering a hands-free turn, speech included.
+    /// Runs after the current callback, so the answer's last state changes have all landed.
+    private func scheduleLiveContinuation() {
+        guard liveConversation == .answering, liveContinuation == nil else { return }
+        liveContinuation = Task { @MainActor [weak self] in
+            guard let self, !Task.isCancelled else { return }
+            liveContinuation = nil
+            // Drawing that stays on screen does not hold the conversation; the answer and its speech do.
+            let answering = [agent.display.phase, agentDisplay.phase].contains { $0.isRunning || $0 == .stopping }
+            guard liveConversation == .answering, !isQuitting, !answering, !speech.isBusy,
+                  recordingGesture == nil, voiceSubmissionTask == nil, !quickActions.isRunning, hostEventTask == nil,
+                  ![.preparing, .listening, .finalizing].contains(voiceDisplay.phase) else { return }
+            beginRecording(.hold, withScreen: false)
+            guard beginLiveListening() else {
+                endLiveConversation()
+                if recordingGesture != nil { cancelVoiceInput() }
+                return
+            }
+            shortcutSounds.play(.press)
+        }
+    }
+
+    private func endLiveConversation() {
+        liveConversation = nil
+        liveContinuation?.cancel(); liveContinuation = nil
     }
 
     /// The turn detector decided. `frameCount` records the silence it waited, in 16 kHz frames.
@@ -1210,6 +1258,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         liveArmingPress = false
         activeTrace?.event(.liveTurnEnded, frameCount: Int(end.afterSpeech * Double(WAVEncoding.rate)))
         if end.reason == .nothingSaid {
+            // Quiet for the whole listen: the conversation is over.
             shortcutSounds.play(.cancel)
             cancelVoiceInput()
         } else {
@@ -1220,6 +1269,7 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     func keyUp() {
         guard recordingGesture != nil else { return }
+        if recordingGesture == .live { liveConversation = .answering }
         activeTrace?.event(manualRecording ? .manualStop : .shortcutReleased)
         recordingGesture = nil
         voice.release()
@@ -1234,6 +1284,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             activeTrace?.event(.interactionCancelled, failure: .shortcutReset)
         }
         recordingGesture = nil
+        endLiveConversation()
         wasWorkingAtShortcutDown = false
         shortcut.resetHeldState()
         voice.cancel()
@@ -1393,6 +1444,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             defer {
                 if narrationPolicy.latestVoice == id {
                     voiceSubmissionTask = nil; panelPresentation.updateVoiceContext(nil); refreshOverlay()
+                    // Nothing was sent (an empty transcript): a hands-free conversation listens again.
+                    scheduleLiveContinuation()
                 }
             }
             guard !Task.isCancelled, !isQuitting, narrationPolicy.latestVoice == id,
@@ -1513,6 +1566,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     private func cancelVoiceInput() {
         wasWorkingAtShortcutDown = false
+        endLiveConversation()
         // Stop includes capture/finalization, without resetting the runtime or
         // taking the base draft. Late provider callbacks remain generation fenced.
         if isRecordingHeld || voiceDisplay.microphoneActive || [.preparing, .listening, .finalizing].contains(voiceDisplay.phase) {
