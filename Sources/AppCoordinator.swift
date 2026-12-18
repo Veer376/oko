@@ -32,8 +32,8 @@ final class AppCoordinator: NSObject, ObservableObject {
 
         }
     )
-    private func makeMicrophoneCapture() -> MicrophoneCapture {
-        MicrophoneCapture(onNativeCapture: { [weak self] id, active in
+    private func makeMicrophoneCapture(echoCancelled: Bool = false) -> MicrophoneCapture {
+        MicrophoneCapture(engine: NativeMicrophoneAudioEngine(echoCancelled: echoCancelled), onNativeCapture: { [weak self] id, active in
             guard let self else { return }
             if active { audioDucking.acquire(id, reason: .recording) } else { audioDucking.release(id) }
         })
@@ -572,10 +572,18 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var liveArmingPress = false
     /// A hands-free conversation, begun by a double tap. `.listening` while its recording runs,
     /// `.answering` from the send until Oko has finished answering, speech included; then it
-    /// listens again. Saying nothing, Stop, Esc, a failed answer or another recording ends it.
+    /// listens again. The microphone stays open through the answer, and talking over it starts
+    /// the next listening at once. Saying nothing, Stop, Esc, a failed answer or another
+    /// recording ends it.
+    ///
+    ///   double tap ─► listening ─ turn ends ─► answering ─ answer and speech done ─► listening …
+    ///                                             └─ the person talks ─► Oko goes quiet ─► listening …
     private enum LiveConversation { case listening, answering }
     private var liveConversation: LiveConversation?
     private var liveContinuation: Task<Void, Never>?
+    /// Hands-free turns in a row that held no words; the second ends the conversation, so
+    /// noise alone cannot keep the microphone open.
+    private var liveWordlessTurns = 0
     #if DEBUG
     private(set) var testShortcutCues: [ShortcutSoundPlayer.Cue] = []
     private(set) var testStopAnswerCount = 0
@@ -764,8 +772,10 @@ final class AppCoordinator: NSObject, ObservableObject {
         let transcriptReady: @MainActor (String, UUID) -> Void = { [weak self] text, id in
             self?.receiveVoiceTranscript(text, recordingID: id)
         }
+        let microphone = ConversationMicrophone(plain: makeMicrophoneCapture(),
+                                                echoCancelled: makeMicrophoneCapture(echoCancelled: true))
         let controller = StreamingVoiceController(
-            recorder: makeMicrophoneCapture(),
+            recorder: microphone, interruptions: microphone,
             provider: ParakeetTranscriber(runtime: parakeetRuntime),
             publish: publish, onFinalTranscript: transcriptReady
         )
@@ -1031,6 +1041,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private func receiveVoiceDisplay(_ display: VoiceDisplay) {
+        let previous = voiceDisplay.phase
         voiceDisplay = display
         if onboarding.shown, onboarding.step == .keys, onboarding.questionID != nil {
             onboarding.listening = display.microphoneActive
@@ -1048,6 +1059,14 @@ final class AppCoordinator: NSObject, ObservableObject {
             liveArmingPress = false
             if liveConversation == .listening { endLiveConversation() }
             shortcut.resetHeldState()
+        }
+        guard liveConversation == .answering else { return }
+        if display.phase == .failed {
+            endLiveConversation()
+        } else if [.preparing, .listening, .finalizing].contains(previous), display.phase == .idle {
+            // The turn held no words, so no answer is coming: listen again, once.
+            liveWordlessTurns += 1
+            if liveWordlessTurns < 2 { scheduleLiveContinuation() } else { endLiveConversation() }
         }
     }
 
@@ -1090,7 +1109,9 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     /// `withScreen: false` sends the request without the window screenshot, as hands-free turns do.
-    private func beginRecording(_ gesture: RecordingGesture, handoffAttachment: AttachmentLease? = nil, withScreen: Bool = true) {
+    /// `inConversation` marks a hands-free conversation's own next turn, which keeps it going.
+    private func beginRecording(_ gesture: RecordingGesture, handoffAttachment: AttachmentLease? = nil, withScreen: Bool = true,
+                                inConversation: Bool = false) {
         guard !isQuitting, recordingGesture == nil else {
             handoffAttachment?.discard()
             return
@@ -1102,8 +1123,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             return
         }
         recordingGesture = gesture
-        // Any new recording leaves a hands-free conversation; a hands-free one rejoins it.
-        endLiveConversation()
+        // Any other recording leaves a hands-free conversation; a double tap then begins a new one.
+        if !inConversation { endLiveConversation() }
         // Stop local audio at the very start of the shortcut callback: overlay
         // layout and other work must never delay audible interruption.
         stopSpeech()
@@ -1237,19 +1258,38 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard liveConversation == .answering, !isQuitting, !answering, !speech.isBusy,
                   recordingGesture == nil, voiceSubmissionTask == nil, !quickActions.isRunning, hostEventTask == nil,
                   ![.preparing, .listening, .finalizing].contains(voiceDisplay.phase) else { return }
-            beginRecording(.hold, withScreen: false)
-            guard beginLiveListening() else {
-                endLiveConversation()
-                if recordingGesture != nil { cancelVoiceInput() }
-                return
-            }
-            shortcutSounds.play(.press)
+            if listenInLiveConversation() { shortcutSounds.play(.press) }
         }
+    }
+
+    /// The person is talking over a hands-free answer: Oko goes quiet and listens. Their words
+    /// reach the turn in progress, as they do when the keys are held during an answer.
+    private func interruptedBySpeech() {
+        let answering = [agent.display.phase, agentDisplay.phase].contains { $0.isRunning } || speech.isBusy
+        // While the last turn's words are still on their way to the agent, a new recording would drop them.
+        guard liveConversation == .answering, !isQuitting, answering, recordingGesture == nil, voiceSubmissionTask == nil,
+              ![.preparing, .listening, .finalizing].contains(voiceDisplay.phase) else { return }
+        stopSpeech()
+        narrationPolicy.silence()
+        if listenInLiveConversation() { activeTrace?.event(.liveInterrupted) }
+    }
+
+    /// Starts the conversation's next listening turn. Failing to ends the conversation.
+    private func listenInLiveConversation() -> Bool {
+        beginRecording(.hold, withScreen: false, inConversation: true)
+        guard beginLiveListening() else {
+            endLiveConversation()
+            if recordingGesture != nil { cancelVoiceInput() }
+            return false
+        }
+        return true
     }
 
     private func endLiveConversation() {
         liveConversation = nil
         liveContinuation?.cancel(); liveContinuation = nil
+        liveWordlessTurns = 0
+        voiceController?.standDown()
     }
 
     /// The turn detector decided. `frameCount` records the silence it waited, in 16 kHz frames.
@@ -1269,10 +1309,13 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     func keyUp() {
         guard recordingGesture != nil else { return }
-        if recordingGesture == .live { liveConversation = .answering }
+        let live = recordingGesture == .live
+        if live { liveConversation = .answering }
         activeTrace?.event(manualRecording ? .manualStop : .shortcutReleased)
         recordingGesture = nil
         voice.release()
+        // The conversation's microphone stays open through the answer, so it can be talked over.
+        if live { voice.standBy(onSpeech: { [weak self] in self?.interruptedBySpeech() }) }
         refreshOverlay()
     }
 
@@ -1432,6 +1475,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private func acceptVoiceTranscript(_ text: String, request: RecordingContextBinding.Request) {
+        liveWordlessTurns = 0
         let extraAttachments = request.extraAttachments
         onboarding.refreshPrerequisites()
         guard onboarding.isReady || (onboarding.shown && onboarding.step == .keys && onboarding.questionID == request.invocationID) else {

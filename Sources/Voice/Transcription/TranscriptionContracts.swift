@@ -11,10 +11,16 @@ protocol VoiceInteractionHandling: AnyObject {
     /// Keeps the current recording going without the keys and ends it at the turn's end.
     /// Returns false when there is no recording to continue.
     func listenHandsFree(onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool
+    /// Keeps the microphone open between recordings and calls `onSpeech` while a person is
+    /// talking. The next recording continues from that microphone, first words included.
+    func standBy(onSpeech: @escaping @MainActor () -> Void)
+    func standDown()
 }
 
 extension VoiceInteractionHandling {
     func listenHandsFree(onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool { false }
+    func standBy(onSpeech: @escaping @MainActor () -> Void) {}
+    func standDown() {}
 }
 
 enum LiveTranscriptEvent: Sendable, Equatable {

@@ -8,6 +8,7 @@
 | Idle | Double-tap Command + Option (second press within 400 ms of the first tap's release) | Talk hands-free: recording continues after the keys are up, and Oko sends when you finish speaking. See [live mode](LIVE_MODE.md). |
 | Listening hands-free | Tap or hold Command + Option | Send now. |
 | Answering in a hands-free conversation | Tap Command + Option | Stop the answer and end the conversation; it does not listen again. |
+| Answering in a hands-free conversation | Start talking (no keys) | Oko goes quiet and listens; the conversation goes on. |
 | Any | Control + Option | No action. This shortcut has been removed. |
 | Any | Control + Space | Open/close the conversation panel; unchanged. |
 

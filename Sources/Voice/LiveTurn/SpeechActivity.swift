@@ -10,8 +10,8 @@ import Foundation
 ///
 /// All times are audio time (samples heard), not wall-clock time.
 struct SpeechActivity {
-    static let sampleRate = 16_000
-    static let window = 320 // 20 ms
+    static let sampleRate = PCMLevels.sampleRate
+    static let window = PCMLevels.window
     static let margin: Float = 10
     static let quietest: Float = -55
     /// The floor before the room is heard: someone already talking must not become the floor.
@@ -23,7 +23,7 @@ struct SpeechActivity {
     private var speechSamples = 0
     private var floor: Float?
     private var run = 0
-    private var carry = [Int16]()
+    private var levels = PCMLevels()
 
     var heard: TimeInterval { Self.seconds(heardSamples) }
     /// Audio time at the end of the last speech window; nil until speech is heard.
@@ -36,24 +36,10 @@ struct SpeechActivity {
     private static func seconds(_ samples: Int) -> TimeInterval { Double(samples) / Double(sampleRate) }
 
     mutating func append(_ pcm: Data) {
-        var samples = carry
-        samples.reserveCapacity(carry.count + pcm.count / 2)
-        pcm.withUnsafeBytes { raw in
-            for index in stride(from: 0, to: raw.count - 1, by: 2) {
-                samples.append(Int16(littleEndian: raw.loadUnaligned(fromByteOffset: index, as: Int16.self)))
-            }
-        }
-        var start = 0
-        while start + Self.window <= samples.count {
-            measure(samples[start..<start + Self.window])
-            start += Self.window
-        }
-        carry = Array(samples[start...])
+        for level in levels.append(pcm) { measure(level) }
     }
 
-    private mutating func measure(_ window: ArraySlice<Int16>) {
-        let energy = window.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(window.count)
-        let level = Float(10 * log10(max(energy, 1) / (32768.0 * 32768.0)))
+    private mutating func measure(_ level: Float) {
         heardSamples += Self.window
         let current = floor ?? min(level, Self.assumedFloor)
         floor = level < current ? level : current + 0.02
@@ -63,5 +49,32 @@ struct SpeechActivity {
         // The first loud window of a run counts once the second confirms it.
         speechSamples += Self.window * (run == 2 ? 2 : 1)
         lastSpeechSample = heardSamples
+    }
+}
+
+/// Loudness of 16 kHz mono PCM16: one level in dBFS for each 20 ms window. Samples that do
+/// not fill a window wait for the next chunk, so chunk sizes do not change the result.
+struct PCMLevels {
+    static let sampleRate = 16_000
+    static let window = 320 // 20 ms
+    private var carry = [Int16]()
+
+    mutating func append(_ pcm: Data) -> [Float] {
+        var samples = carry
+        samples.reserveCapacity(carry.count + pcm.count / 2)
+        pcm.withUnsafeBytes { raw in
+            for index in stride(from: 0, to: raw.count - 1, by: 2) {
+                samples.append(Int16(littleEndian: raw.loadUnaligned(fromByteOffset: index, as: Int16.self)))
+            }
+        }
+        var levels = [Float](), start = 0
+        while start + Self.window <= samples.count {
+            let window = samples[start..<start + Self.window]
+            let energy = window.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(window.count)
+            levels.append(Float(10 * log10(max(energy, 1) / (32768.0 * 32768.0))))
+            start += Self.window
+        }
+        carry = Array(samples[start...])
+        return levels
     }
 }

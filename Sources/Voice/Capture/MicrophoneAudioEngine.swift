@@ -169,6 +169,15 @@ protocol MicrophoneAudioEngine: AnyObject {
 /// directly on Bus 1 before `AudioUnitInitialize` avoids `AVAudioEngine.inputNode`'s
 /// macOS cross-rate stall (16 kHz BT default -> 48 kHz Built-in) and prevents macOS
 /// from dropping Bluetooth headphones out of A2DP into low-bandwidth HFP/SCO mode.
+///
+/// `echoCancelled` opens Apple's voice-processing unit instead, which removes from the
+/// microphone what this Mac is playing, Oko's own voice included, so the microphone can
+/// stay open while Oko speaks. It needs the output device as its reference and nothing
+/// rendered through it. Measured on 18 Dec 2026 (MacBook speakers at 25% volume, nobody
+/// talking, a 7 s spoken sentence playing): the plain unit delivered the sentence at a
+/// median of -37 dBFS; this one left the room's own level, with blips of at most -39 dBFS
+/// that never lasted beyond 0.04 s above -50 dBFS. It takes about 0.2–0.3 s to start, and
+/// while it is open macOS hands every other client of the microphone a quieter signal.
 @MainActor
 final class NativeMicrophoneAudioEngine: MicrophoneAudioEngine {
     private final class HALCaptureContext: @unchecked Sendable {
@@ -244,6 +253,7 @@ final class NativeMicrophoneAudioEngine: MicrophoneAudioEngine {
     }
 
     private let inputPolicy: AudioInputDevicePolicy
+    private let echoCancelled: Bool
     // Written on MainActor, torn down in dispose() / nonisolated deinit after stopping I/O.
     nonisolated(unsafe) private var audioUnit: AudioUnit?
     nonisolated(unsafe) private var isInitialized = false
@@ -255,8 +265,9 @@ final class NativeMicrophoneAudioEngine: MicrophoneAudioEngine {
     nonisolated(unsafe) private var configClientData: UnsafeMutableRawPointer?
     nonisolated(unsafe) private var observedDeviceID: AudioDeviceID?
 
-    init(inputPolicy: AudioInputDevicePolicy = .preferNonBluetooth) {
+    init(inputPolicy: AudioInputDevicePolicy = .preferNonBluetooth, echoCancelled: Bool = false) {
         self.inputPolicy = inputPolicy
+        self.echoCancelled = echoCancelled
     }
 
     var inputFormat: AVAudioFormat? { activeFormat }
@@ -272,7 +283,7 @@ final class NativeMicrophoneAudioEngine: MicrophoneAudioEngine {
         }
         var desc = AudioComponentDescription(
             componentType: kAudioUnitType_Output,
-            componentSubType: kAudioUnitSubType_HALOutput,
+            componentSubType: echoCancelled ? kAudioUnitSubType_VoiceProcessingIO : kAudioUnitSubType_HALOutput,
             componentManufacturer: kAudioUnitManufacturer_Apple,
             componentFlags: 0,
             componentFlagsMask: 0
@@ -282,25 +293,10 @@ final class NativeMicrophoneAudioEngine: MicrophoneAudioEngine {
         guard AudioComponentInstanceNew(component, &createdUnit) == noErr,
               let unit = createdUnit else { return }
 
-        var enableInput: UInt32 = 1
-        var disableOutput: UInt32 = 0
         var deviceID = targetID
-        let setupOK =
-            AudioUnitSetProperty(
-                unit, kAudioOutputUnitProperty_EnableIO,
-                kAudioUnitScope_Input, 1,
-                &enableInput, UInt32(MemoryLayout<UInt32>.size)
-            ) == noErr &&
-            AudioUnitSetProperty(
-                unit, kAudioOutputUnitProperty_EnableIO,
-                kAudioUnitScope_Output, 0,
-                &disableOutput, UInt32(MemoryLayout<UInt32>.size)
-            ) == noErr &&
-            AudioUnitSetProperty(
-                unit, kAudioOutputUnitProperty_CurrentDevice,
-                kAudioUnitScope_Global, 0,
-                &deviceID, UInt32(MemoryLayout<AudioDeviceID>.size)
-            ) == noErr
+        let setupOK = echoCancelled
+            ? Self.bindEchoCancelledDevices(unit, input: targetID)
+            : Self.bindInputOnlyDevice(unit, input: &deviceID)
 
         guard setupOK else {
             _ = AudioComponentInstanceDispose(unit)
@@ -318,7 +314,9 @@ final class NativeMicrophoneAudioEngine: MicrophoneAudioEngine {
               let format = AVAudioFormat(
                   commonFormat: .pcmFormatFloat32,
                   sampleRate: hwASBD.mSampleRate,
-                  channels: hwASBD.mChannelsPerFrame,
+                  // The voice unit reports its microphone array and reference channels
+                  // on the hardware side; what it delivers is one cleaned channel.
+                  channels: echoCancelled ? 1 : hwASBD.mChannelsPerFrame,
                   interleaved: false
               ) else {
             _ = AudioComponentInstanceDispose(unit)
@@ -326,11 +324,18 @@ final class NativeMicrophoneAudioEngine: MicrophoneAudioEngine {
         }
 
         var clientASBD = format.streamDescription.pointee
+        let clientSize = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
         guard AudioUnitSetProperty(
             unit, kAudioUnitProperty_StreamFormat,
             kAudioUnitScope_Output, 1,
-            &clientASBD, UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
-        ) == noErr else {
+            &clientASBD, clientSize
+        ) == noErr,
+            // The voice unit does not initialize unless its unused output side has a format too.
+            !echoCancelled || AudioUnitSetProperty(
+                unit, kAudioUnitProperty_StreamFormat,
+                kAudioUnitScope_Input, 0,
+                &clientASBD, clientSize
+            ) == noErr else {
             _ = AudioComponentInstanceDispose(unit)
             return
         }
@@ -340,6 +345,44 @@ final class NativeMicrophoneAudioEngine: MicrophoneAudioEngine {
         activeFormat = format
         isInitialized = false
         runningState = false
+    }
+
+    private static func bindInputOnlyDevice(_ unit: AudioUnit, input deviceID: inout AudioDeviceID) -> Bool {
+        var enableInput: UInt32 = 1
+        var disableOutput: UInt32 = 0
+        return AudioUnitSetProperty(
+            unit, kAudioOutputUnitProperty_EnableIO,
+            kAudioUnitScope_Input, 1,
+            &enableInput, UInt32(MemoryLayout<UInt32>.size)
+        ) == noErr &&
+        AudioUnitSetProperty(
+            unit, kAudioOutputUnitProperty_EnableIO,
+            kAudioUnitScope_Output, 0,
+            &disableOutput, UInt32(MemoryLayout<UInt32>.size)
+        ) == noErr &&
+        AudioUnitSetProperty(
+            unit, kAudioOutputUnitProperty_CurrentDevice,
+            kAudioUnitScope_Global, 0,
+            &deviceID, UInt32(MemoryLayout<AudioDeviceID>.size)
+        ) == noErr
+    }
+
+    /// The voice unit keeps both sides enabled: element 1 is the microphone, element 0 the
+    /// output device whose sound it removes. Other audio is lowered as little as macOS allows,
+    /// because Oko's own speech plays outside this unit and counts as other audio.
+    private static func bindEchoCancelledDevices(_ unit: AudioUnit, input: AudioDeviceID) -> Bool {
+        guard var output = AudioDeviceDiagnostic.defaultDevice(input: false)?.id else { return false }
+        var input = input
+        let size = UInt32(MemoryLayout<AudioDeviceID>.size)
+        guard AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice,
+                                   kAudioUnitScope_Global, 1, &input, size) == noErr,
+              AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice,
+                                   kAudioUnitScope_Global, 0, &output, size) == noErr else { return false }
+        var ducking = AUVoiceIOOtherAudioDuckingConfiguration(mEnableAdvancedDucking: false, mDuckingLevel: .min)
+        // Best effort: capture still works where macOS refuses the setting.
+        _ = AudioUnitSetProperty(unit, kAUVoiceIOProperty_OtherAudioDuckingConfiguration, kAudioUnitScope_Global, 0,
+                                 &ducking, UInt32(MemoryLayout<AUVoiceIOOtherAudioDuckingConfiguration>.size))
+        return true
     }
 
     func installTap(format: AVAudioFormat, worker: AudioSampleWorker) throws {

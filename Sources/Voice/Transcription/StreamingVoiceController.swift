@@ -11,6 +11,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     private var loggedFirstInterim = false
     private var loggedFirstFinal = false
     private let recorder: any VoiceCapturing
+    private let interruptions: (any SpeechInterruptionListening)?
     private let capture: VoiceCaptureLifecycle
     private let provider: any LiveTranscriptionProvider
     private let publish: @MainActor (VoiceDisplay) -> Void
@@ -44,6 +45,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
 
     init(
         recorder: any VoiceCapturing,
+        interruptions: (any SpeechInterruptionListening)? = nil,
         provider: any LiveTranscriptionProvider,
         maxPendingBytes: Int = 120 * 16_000 * 2,
         turnJudge: any TurnJudging = AppleTurnJudge(),
@@ -52,6 +54,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         onFinalTranscript: @escaping @MainActor (String, UUID) -> Void = { _, _ in }
     ) {
         self.recorder = recorder
+        self.interruptions = interruptions
         self.capture = VoiceCaptureLifecycle(recorder: recorder)
         self.provider = provider
         self.maxPendingBytes = maxPendingBytes
@@ -81,6 +84,9 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         })
         return true
     }
+
+    func standBy(onSpeech: @escaping @MainActor () -> Void) { interruptions?.standBy(onSpeech: onSpeech) }
+    func standDown() { interruptions?.standDown() }
 
     func setTrace(_ trace: InteractionTraceSession?) {
         self.trace = trace

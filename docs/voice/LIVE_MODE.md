@@ -1,8 +1,8 @@
 # Live mode: a hands-free conversation
 
-**Double-tap ⌘⌥** and talk. You can release the keys and pause mid-sentence; Oko sends when you have finished, answers, and then listens again, so the conversation goes on without the keys. A tap or hold of ⌘⌥ while it listens sends at once. Holding ⌘⌥ still works as push-to-talk, and a single tap still stops a running answer.
+**Double-tap ⌘⌥** and talk. You can release the keys and pause mid-sentence; Oko sends when you have finished, answers, and then listens again, so the conversation goes on without the keys. The microphone stays on while Oko answers: start talking and Oko goes quiet and listens. A tap or hold of ⌘⌥ while it listens sends at once. Holding ⌘⌥ still works as push-to-talk, and a single tap still stops a running answer.
 
-The conversation ends when you say nothing for 8 s after Oko starts listening again, when you tap ⌘⌥ while Oko is answering (Stop) or press Esc, when an answer fails, or when you start an ordinary recording.
+The conversation ends when you say nothing for 8 s after Oko starts listening again, when two turns in a row hold no words, when you tap ⌘⌥ while Oko is answering (Stop) or press Esc, when an answer fails, or when you start an ordinary recording.
 
 Hands-free turns send no screenshot: its upload was the largest wait between the end of speech and the answer (about 0.6 s of it with Claude, measured 18 December). Ask with a hold of ⌘⌥ when the screen matters.
 
@@ -12,12 +12,34 @@ Deciding when you have finished runs on the Mac: Oko's own microphone audio, Par
 
 ```text
 double tap ─► listening ─► turn ends (judged or silence) ─► answering
-                  ▲                                             │ the answer and its speech finish
-                  └─────────── listening again, with a press sound ◄┘
+                  ▲                                             │ the answer and its speech finish,
+                  │                                             │ or the person talks over them
+                  └─────────────────── listening again ◄────────┘
 listening: nothing said for 8 s ─► over        answering: Stop, Esc or a failed answer ─► over
 ```
 
-The microphone stays closed while Oko speaks, so it never hears its own answer; talking over Oko is not supported yet. `AppCoordinator.liveConversation` holds the state (`listening`, `answering`); `scheduleLiveContinuation()` reopens the microphone on the main actor after the callback that finished the answer, once the agent is idle, speech is done and no recording or submission is pending. Drawing that stays on screen does not hold the conversation.
+`AppCoordinator.liveConversation` holds the state (`listening`, `answering`). `scheduleLiveContinuation()` starts the next listening on the main actor after the callback that finished the answer, once the agent is idle, speech is done and no recording or submission is pending; it plays the press sound. Drawing that stays on screen does not hold the conversation.
+
+## Talking over Oko
+
+```text
+turn sent ─► echo-cancelled microphone opens (standby) ─► Oko thinks, then speaks
+                 │ 20 ms loudness windows of what is left after Oko's own voice is removed
+                 │ talking: 0.16 s within 0.3 s at -45 dBFS or more
+                 ▼
+             Oko's speech stops ─► the same microphone becomes the next recording,
+                                   starting 0.6 s before the talking was confirmed
+```
+
+From a hands-free turn's send until the conversation ends, one microphone stays open ([ConversationMicrophone](../../Sources/Voice/Capture/ConversationMicrophone.swift)). It is Apple's voice-processing unit, which removes from the microphone what the Mac is playing. While Oko answers it stands by and watches for a person's voice ([SpeechOnset](../../Sources/Voice/LiveTurn/SpeechOnset.swift)). The next recording, whether the person cut in or the answer simply finished, continues from that open microphone: closing one and opening another takes 0.1–0.3 s, which is a person's first word. When nobody cut in, the recording begins with the last 0.3 s heard.
+
+Cutting in stops Oko's speech at once and does not stop the answer itself. The new words reach the turn in progress, exactly as when ⌘⌥ is held during an answer. No sound plays, because the person is talking. Talking while the previous turn's words are still being transcribed or sent starts nothing; the microphone keeps reporting for as long as the person talks, so the interruption takes effect as soon as the answer is under way.
+
+A conversation's first turn and every push-to-talk recording still use the plain microphone. The two never run together: while the voice-processing unit is open, macOS gives every other client of the microphone a much quieter signal.
+
+Measured on 18 December (MacBook speakers at 25% volume, nobody talking, a 7 s spoken sentence): the plain microphone heard the sentence at a median of -37 dBFS, and the turn detector counted 6.2 s of it as speech. Echo-cancelled, the level stayed at the room's own, with blips of at most -39 dBFS that reached -45 dBFS in 2 of 350 windows. `scripts/test-integration.sh native-mic` repeats this in the app's own microphone path: it speaks a sentence from the Mac and fails if that is heard as a person.
+
+Not measured: louder speaker volumes, other rooms and microphones, how well Parakeet reads voice-processed audio, and whether macOS lowers Oko's speech while that microphone is open (it is asked to lower other audio as little as it can). A cough or a loud noise of 0.16 s counts as talking and silences the answer.
 
 ## How a turn ends
 
@@ -42,6 +64,9 @@ Sending is the same path as releasing the keys (`keyUp()`): the recording stops,
 | `StreamingVoiceController.listenHandsFree` | the recording | Feeds the detector the same PCM it sends to Parakeet and asks the channel for the text so far, after the queued audio has reached it. |
 | `AppCoordinator.shortcutPressed(doubleTap:)` | the keys | Turns a double tap's recording into a hands-free one (`RecordingGesture.live`) and ends it on the detector's decision or the next press. |
 | `AppCoordinator.scheduleLiveContinuation()` | the conversation | Starts the next hands-free recording once the answer and its speech have finished. |
+| [ConversationMicrophone](../../Sources/Voice/Capture/ConversationMicrophone.swift) | the open microphone | Stands by, echo-cancelled, while Oko answers; becomes the next recording with the audio it already heard. |
+| [SpeechOnset](../../Sources/Voice/LiveTurn/SpeechOnset.swift) | a person over Oko's voice | 8 of the last 15 windows at -45 dBFS or more. |
+| `AppCoordinator.interruptedBySpeech()` | cutting in | Stops the speech and starts the next hands-free recording. |
 
 ## Measured, and what is not yet
 
@@ -53,6 +78,6 @@ From the 18 December measurements ([live-mode evaluation](../../evaluations/live
 
 First in-app turns, 18 December (one real voice, Claude Haiku 5.5 at low effort, with a screenshot): the detector decided 0.70–0.96 s after the last speech; the answer's first word came about 3.8 s after the person stopped. Of that, sending the request took 1.55 s (a new connection to the Claude API plus the 238 KB screenshot), the model 1.19 s. Since then the screenshot is left out of hands-free turns and the connection opens as the recording starts ([Claude provider](../agent/CLAUDE_PROVIDER.md)); the new total is not yet measured.
 
-The trace records `liveListeningStarted` and `liveTurnEnded`; the latter's frame count is the silence waited after the last speech, in 16 kHz frames.
+The trace records `liveListeningStarted` and `liveTurnEnded`; the latter's frame count is the silence waited after the last speech, in 16 kHz frames. A turn that began with the person cutting in also records `liveInterrupted`; one that then ends in `transcriptionNoSpeech` was a false alarm.
 
-Not built yet: talking over Oko while it speaks (needs echo handling), the "Hey Oko" wake word, and sending speculatively at the pause.
+Not built yet: a short spoken acknowledgement at the send, the "Hey Oko" wake word, and sending speculatively at the pause.

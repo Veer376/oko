@@ -28,6 +28,26 @@ final class LiveTurnTests: XCTestCase {
         XCTAssertEqual(whole.lastSpeech ?? -1, pieces.lastSpeech ?? -2, accuracy: 0.001)
     }
 
+    // MARK: Talking over Oko
+
+    func testWhatIsLeftOfOkosVoiceIsNotAPersonTalking() {
+        var onset = SpeechOnset()
+        // Steady leftover below the level of a voice, then loud blips of two windows each.
+        XCTAssertFalse(onset.append(Self.audio(.leftover, seconds: 2)))
+        for _ in 0..<10 {
+            XCTAssertFalse(onset.append(Self.audio(.loud, seconds: 0.04) + Self.audio(.leftover, seconds: 0.3)))
+        }
+    }
+
+    func testAPersonTalkingIsHeardWithinAThirdOfASecond() {
+        var onset = SpeechOnset()
+        XCTAssertFalse(onset.append(Self.audio(.leftover, seconds: 1)))
+        XCTAssertFalse(onset.append(Self.audio(.loud, seconds: 0.14)))
+        XCTAssertTrue(onset.append(Self.audio(.loud, seconds: 0.02)), "0.16 s of voice within 0.3 s is talking")
+        _ = onset.append(Self.audio(.quiet, seconds: 0.3))
+        XCTAssertFalse(onset.append(Self.audio(.quiet, seconds: 0.2)), "It ends once the voice has")
+    }
+
     // MARK: Detector
 
     func testAFinishedRequestIsSentAtTheFirstPause() async {
@@ -176,15 +196,18 @@ final class TurnJudgeFixture: TurnJudging, @unchecked Sendable {
 
 /// 16 kHz PCM16 for hands-free tests: quiet is faint noise, loud is a 220 Hz tone well above it.
 enum LiveTurnAudio {
-    enum Loudness { case quiet, loud }
+    /// `leftover` is about -50 dBFS: what echo cancellation leaves of Oko's own voice.
+    enum Loudness { case quiet, leftover, loud }
 
     static func pcm(_ loudness: Loudness, seconds: Double) -> Data {
         let count = Int((seconds * 16_000).rounded())
         var samples = [Int16](repeating: 0, count: count)
         for index in 0..<count {
-            samples[index] = loudness == .loud
-                ? Int16(8_000 * sin(Double(index) * 2 * .pi * 220 / 16_000))
-                : Int16(index % 7 - 3)
+            samples[index] = switch loudness {
+            case .loud: Int16(8_000 * sin(Double(index) * 2 * .pi * 220 / 16_000))
+            case .leftover: Int16(150 * sin(Double(index) * 2 * .pi * 220 / 16_000))
+            case .quiet: Int16(index % 7 - 3)
+            }
         }
         return samples.withUnsafeBytes { Data($0) }
     }

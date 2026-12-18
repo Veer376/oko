@@ -482,8 +482,8 @@ final class SpeechCoordinatorTests: XCTestCase {
     }
 
     func testLiveConversationListensAgainAfterEachSpokenAnswerUntilStopped() async throws {
-        enum Ending { case nothingSaid, stopWhileAnswering }
-        for ending in [Ending.nothingSaid, .stopWhileAnswering] {
+        enum Ending { case nothingSaid, stopWhileAnswering, talkedOver }
+        for ending in [Ending.nothingSaid, .stopWhileAnswering, .talkedOver] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = HandsFreeVoice()
             let suite = "live-conversation-\(UUID())"
             let defaults = UserDefaults(suiteName: suite)!
@@ -503,6 +503,10 @@ final class SpeechCoordinatorTests: XCTestCase {
             XCTAssertEqual([voice.presses, voice.handsFree], [2, 1])
             XCTAssertEqual(app.sceneContextMessage, "Hands-free: no screenshot")
             voice.endTurn(.init(reason: .judged, afterSpeech: 0.5))
+            XCTAssertTrue(voice.standingBy, "The microphone stays open from the send, so the answer can be talked over")
+            app.testVoiceDisplay(VoiceDisplay(phase: .finalizing))
+            voice.talk()
+            XCTAssertEqual(voice.presses, 2, "Talking while the turn's words are still being read starts nothing")
             deliverFinalTranscript("What is on my screen", recordingID: try XCTUnwrap(voice.recordingID), to: app)
             await wait { worker.started }
 
@@ -512,6 +516,7 @@ final class SpeechCoordinatorTests: XCTestCase {
                 for _ in 0..<10 { await Task.yield() }
                 XCTAssertFalse(app.isRecordingHeld, "Stop ends the conversation: nothing listens again")
                 XCTAssertEqual(voice.handsFree, 1)
+                XCTAssertFalse(voice.standingBy, "The microphone closes with the conversation")
                 await agent.shutdown(); continue
             }
 
@@ -521,8 +526,38 @@ final class SpeechCoordinatorTests: XCTestCase {
             worker.complete("A spoken answer.")
             await wait { setup.provider.sessions.count == 1 && agent.display.phase == .completed }
             for _ in 0..<10 { await Task.yield() }
-            XCTAssertFalse(app.isRecordingHeld, "The microphone stays closed while Oko speaks")
+            XCTAssertFalse(app.isRecordingHeld, "Oko's own voice starts no recording")
             XCTAssertEqual(voice.presses, 2)
+
+            if ending == .talkedOver {
+                let cues = app.testShortcutCues.count
+                XCTAssertTrue(setup.speech.isBusy)
+                voice.talk()
+                XCTAssertFalse(setup.speech.isBusy, "Oko goes quiet the moment the person talks")
+                XCTAssertEqual([voice.presses, voice.handsFree], [3, 2], "and listens, still hands-free")
+                XCTAssertTrue(app.isRecordingHeld)
+                XCTAssertEqual(app.sceneContextMessage, "Hands-free: no screenshot")
+                XCTAssertEqual(app.testShortcutCues.count, cues, "No cue plays over the person's words")
+                XCTAssertEqual(worker.stops, 0, "Their words go to the turn in progress")
+                voice.talk()
+                XCTAssertEqual(voice.presses, 3, "A recording is not interrupted by its own speaker")
+
+                // A turn without words listens again; a second one in a row ends the conversation.
+                func endWithoutWords() {
+                    voice.endTurn(.init(reason: .silence, afterSpeech: 2))
+                    app.testVoiceDisplay(VoiceDisplay(phase: .finalizing))
+                    app.testVoiceDisplay(VoiceDisplay())
+                }
+                endWithoutWords()
+                await wait { voice.handsFree == 3 }
+                XCTAssertTrue(app.isRecordingHeld)
+                endWithoutWords()
+                for _ in 0..<10 { await Task.yield() }
+                XCTAssertEqual(voice.handsFree, 3)
+                XCTAssertFalse(app.isRecordingHeld)
+                XCTAssertFalse(voice.standingBy, "Noise alone cannot keep the microphone open")
+                await agent.shutdown(); continue
+            }
 
             setup.speech.cancel()
             app.testSpeechFinished()
@@ -537,6 +572,7 @@ final class SpeechCoordinatorTests: XCTestCase {
             app.testSpeechFinished()
             for _ in 0..<10 { await Task.yield() }
             XCTAssertEqual(voice.presses, 3, "Saying nothing ends the conversation")
+            XCTAssertFalse(voice.standingBy)
             await agent.shutdown()
         }
     }
@@ -1210,6 +1246,12 @@ private final class HandsFreeVoice: VoiceInteractionHandling {
         handsFree += 1; turnEnd = onTurnEnd; return true
     }
     func endTurn(_ end: LiveTurnEnd) { turnEnd?(end) }
+    private var onSpeech: (@MainActor () -> Void)?
+    var standingBy: Bool { onSpeech != nil }
+    func standBy(onSpeech: @escaping @MainActor () -> Void) { self.onSpeech = onSpeech }
+    func standDown() { onSpeech = nil }
+    /// A person talks while the microphone stands by.
+    func talk() { onSpeech?() }
 }
 
 private final class ShortcutStopVoice: VoiceInteractionHandling {
