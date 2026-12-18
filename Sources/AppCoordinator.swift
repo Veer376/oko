@@ -35,7 +35,12 @@ final class AppCoordinator: NSObject, ObservableObject {
     private func makeMicrophoneCapture(echoCancelled: Bool = false) -> MicrophoneCapture {
         MicrophoneCapture(engine: NativeMicrophoneAudioEngine(echoCancelled: echoCancelled), onNativeCapture: { [weak self] id, active in
             guard let self else { return }
-            if active { audioDucking.acquire(id, reason: .recording) } else { audioDucking.release(id) }
+            if echoCancelled {
+                // Apple's voice processing lowers other audio itself while this microphone is open,
+                // and Oko's own lowering cannot run beside it: it failed within about a second, at
+                // every send and every spoken answer (18 Dec 2026).
+                audioDucking.setEnabled(!active && audioDuckingSupported && !Self.isTestHost)
+            } else if active { audioDucking.acquire(id, reason: .recording) } else { audioDucking.release(id) }
         })
     }
     @Published private(set) var selectedOpenAIModel = AppCoordinator.preferences.string(forKey: "Agent.openAIModel") ?? AgentRuntimeSettings.model
