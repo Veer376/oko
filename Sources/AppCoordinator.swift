@@ -781,9 +781,13 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
         let microphone = ConversationMicrophone(plain: makeMicrophoneCapture(),
                                                 echoCancelled: makeMicrophoneCapture(echoCancelled: true))
+        nonisolated(unsafe) let preferences = Self.preferences // UserDefaults is thread-safe.
         let controller = StreamingVoiceController(
             recorder: microphone, interruptions: microphone,
             provider: ParakeetTranscriber(runtime: parakeetRuntime),
+            // `defaults write <bundle id> LiveMode.turnJudge -bool NO` turns the judge off: every
+            // hands-free turn then ends on silence alone, from the next listening.
+            turnJudge: AppleTurnJudge(isEnabled: { preferences.object(forKey: "LiveMode.turnJudge") as? Bool ?? true }),
             publish: publish, onFinalTranscript: transcriptReady
         )
         voiceController = controller

@@ -56,6 +56,8 @@ double tap ─► recording (as for a hold) ─► keys up, still recording
    8 s heard, under 0.25 s of it speech ───────────────────► stop quietly (nothing said)
 ```
 
+To compare without the Apple judge, `defaults write dev.macvoicecompanion.prototype LiveMode.turnJudge -bool NO` ends every turn on 1.2 s of silence, from the next listening; deleting the key turns it back on.
+
 Sending is the same path as releasing the keys (`keyUp()`): the recording stops, Parakeet transcribes the whole clip once more (or reuses the pause's text when no audio came after it), and the request goes to the model without a screenshot.
 
 | Piece | Owner | What it does |

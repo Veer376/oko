@@ -149,7 +149,19 @@ final class LiveTurnTests: XCTestCase {
         XCTAssertFalse(tap(at: 5.2))
     }
 
+    func testATurnedOffAppleJudgeIsNotAvailableSoTurnsEndOnSilence() {
+        let on = TurnSwitch(value: true)
+        let judge = AppleTurnJudge(isEnabled: { on.value })
+        on.value = false
+        XCTAssertFalse(judge.isAvailable, "Read when each listening starts, so turning it off takes effect on the next turn")
+    }
+
     // MARK: Fixtures
+
+    private final class TurnSwitch: @unchecked Sendable {
+        var value: Bool
+        init(value: Bool) { self.value = value }
+    }
 
     private static func audio(_ loudness: LiveTurnAudio.Loudness, seconds: Double) -> Data {
         LiveTurnAudio.pcm(loudness, seconds: seconds)

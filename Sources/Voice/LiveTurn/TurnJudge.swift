@@ -7,7 +7,7 @@ import FoundationModels
 enum TurnVerdict: Sendable, Equatable { case send, wait }
 
 protocol TurnJudging: Sendable {
-    /// False when no judge can run on this Mac; turns then end on a longer silence.
+    /// False when no judge can run on this Mac or it is turned off; turns then end on a longer silence.
     var isAvailable: Bool { get }
     /// Loads the model before the first pause, so the first verdict is not a cold start.
     func prepare() async
@@ -40,8 +40,15 @@ final class AppleTurnJudge: TurnJudging, @unchecked Sendable {
     /// The next verdict's session, created and warmed ahead of time. Guarded by `lock`.
     private var ready: AnyObject?
     private let lock = NSLock()
+    private let isEnabled: @Sendable () -> Bool
+
+    /// `isEnabled` is read as each hands-free listening starts; false leaves that turn to silence alone.
+    init(isEnabled: @escaping @Sendable () -> Bool = { true }) {
+        self.isEnabled = isEnabled
+    }
 
     var isAvailable: Bool {
+        guard isEnabled() else { return false }
         #if canImport(FoundationModels)
         if #available(macOS 26.0, *) { return SystemLanguageModel.default.isAvailable }
         #endif
