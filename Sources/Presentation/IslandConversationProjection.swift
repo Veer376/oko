@@ -34,7 +34,13 @@ struct IslandConversationProjection {
             return turnID ?? fallbackUserID
         }
 
-        func flushTools(endedByAssistant: Bool) {
+        /// One group of steps becomes one activity block. In a running turn only the
+        /// newest group is live: a group cut off by a follow-up (`endedByFollowUp`) has
+        /// been left behind, and stays live only while one of its own steps still runs.
+        ///
+        ///   user ─ step ─ step ─ follow-up ─ step …      (one turn, still in progress)
+        ///          └─ "Worked" ──┘           └─ "Thinking"
+        func flushTools(endedByAssistant: Bool, endedByFollowUp: Bool = false) {
             guard !pendingTools.isEmpty else { return }
             let batch = pendingTools
             pendingTools.removeAll(keepingCapacity: true)
@@ -46,6 +52,8 @@ struct IslandConversationProjection {
             let status: IslandActivityBlock.Status
             if endedByAssistant {
                 status = .completed
+            } else if endedByFollowUp, owner?.status == "inProgress" {
+                status = batch.contains { $0.status == "inProgress" } ? .working : .completed
             } else if owner?.status == "inProgress" || (owner == nil && batch.contains(where: { $0.status == "inProgress" })) {
                 status = .working
             } else if owner?.status == "failed" {
@@ -69,7 +77,7 @@ struct IslandConversationProjection {
         for item in items {
             switch item.kind {
             case .user:
-                flushTools(endedByAssistant: false)
+                flushTools(endedByAssistant: false, endedByFollowUp: item.turnID != nil && item.turnID == pendingTools.first?.turnID)
                 flushOkoBlockIfNeeded(for: resolveTurnKey(turnID: lastUserTurnID, fallbackUserID: lastUserID))
                 let id: String
                 switch item.origin {

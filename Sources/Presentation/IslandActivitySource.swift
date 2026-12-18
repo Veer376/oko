@@ -39,7 +39,13 @@ enum IslandActivityProjection {
         } else if voiceRelevant && voice.phase == .failed {
             usesInvocationIdentity = true
             phase = .failed; title = "Voice unavailable"
-            detail = [voice.warning, voice.failureCategory?.guidance].compactMap { $0 }.joined(separator: ". ")
+            let parts = [voice.warning, voice.failureCategory?.guidance]
+                .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+            detail = parts.enumerated().map { index, part in
+                guard index < parts.count - 1 else { return part }
+                return part.last.map { ".!?…".contains($0) } == true ? part : part + "."
+            }.joined(separator: " ")
         } else if let requestPrompt, requestPrompt.blocking {
             phase = .awaitingInput; title = requestPrompt.title; detail = requestPrompt.detail
         } else if agent.phase == .awaitingInput {

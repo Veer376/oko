@@ -102,6 +102,30 @@ final class IslandIntegrationTests: XCTestCase {
         XCTAssertFalse(messages[4].canSpeak)
     }
 
+    func testAFollowUpSettlesTheStepsBeforeItWhileTheTurnRuns() {
+        let turn = AgentTurnInfo(id: "t1", status: "inProgress")
+        func tool(_ id: String, _ title: String, _ status: String) -> AgentTimelineItem {
+            .init(id: id, turnID: "t1", itemID: id, kind: .tool, title: "raw", text: "", status: status,
+                  tool: .init(family: "commandExecution", presentation: .init(kind: .command, title: title)))
+        }
+        let user = AgentTimelineItem(id: "u1", turnID: "t1", itemID: "u1", kind: .user, text: "Send the installer")
+        let followUp = AgentTimelineItem(id: "u2", turnID: "t1", itemID: "u2", kind: .user, text: "What's up?")
+        let located = tool("tool1", "Locate the installer", "completed")
+        // Every earlier step finished: the group is left behind, only the new one is live.
+        let done = IslandConversationProjection.conversation(
+            [user, located, tool("tool2", "Check Messages", "completed"), followUp, tool("tool3", "Read the chat", "inProgress")], turns: [turn])
+        XCTAssertEqual(done.map(\.id), ["u1", "activity:u1", "u2", "activity:u2"])
+        XCTAssertEqual(done[1].activity?.status, .completed)
+        XCTAssertEqual(done[3].activity?.status, .working)
+        // A step still running when the follow-up arrived keeps its group live until it ends.
+        let running = IslandConversationProjection.conversation(
+            [user, located, tool("tool2", "Check Messages", "inProgress"), followUp], turns: [turn])
+        XCTAssertEqual(running[1].activity?.status, .working)
+        // With no follow-up the group of a running turn stays live, as before.
+        let plain = IslandConversationProjection.conversation([user, located], turns: [turn])
+        XCTAssertEqual(plain[1].activity?.status, .working)
+    }
+
     func testNotchActivityGroupsToolsSequentiallyAndCollapsesWhenAnswerStreams() {
         let turn = AgentTurnInfo(id: "t1", status: "inProgress")
         let user = AgentTimelineItem(id: "u1", turnID: "t1", itemID: "u1", kind: .user, text: "Run checks")
