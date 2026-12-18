@@ -8,6 +8,13 @@ protocol VoiceInteractionHandling: AnyObject {
     func press()
     func release()
     func cancel()
+    /// Keeps the current recording going without the keys and ends it at the turn's end.
+    /// Returns false when there is no recording to continue.
+    func listenHandsFree(onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool
+}
+
+extension VoiceInteractionHandling {
+    func listenHandsFree(onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool { false }
 }
 
 enum LiveTranscriptEvent: Sendable, Equatable {
@@ -29,8 +36,14 @@ enum LiveTranscriptionResult: Sendable, Equatable {
 /// Session-specific and strictly ordered. The provider owns transport.
 protocol LiveTranscriptionChannel: Sendable {
     func sendPCM(_ bytes: Data) async throws
+    /// The text of all audio sent so far, while the recording goes on.
+    func transcriptSoFar() async throws -> String
     func finish() async throws -> LiveTranscriptionResult
     func cancel() async
+}
+
+extension LiveTranscriptionChannel {
+    func transcriptSoFar() async throws -> String { throw TranscriptionError.localInference }
 }
 
 protocol LiveTranscriptionProvider: Sendable {

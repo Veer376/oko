@@ -25,6 +25,9 @@ enum TraceEvent: String, Codable, Sendable {
     case agentCompleted, agentInterrupted, interactionCancelled, interactionFailed
     case interactionCompleted, conversationRestarted, shortcutPollingStarted
     case shortcutPollingUnavailable
+    /// A double tap continued the recording hands-free; `liveTurnEnded` carries the silence
+    /// waited after the last speech, as 16 kHz frames.
+    case liveListeningStarted, liveTurnEnded
 }
 
 enum TraceFailure: String, Codable, Sendable {

@@ -445,6 +445,42 @@ final class SpeechCoordinatorTests: XCTestCase {
         app.stopAnswer(); await agent.shutdown()
     }
 
+    func testDoubleTapListensHandsFreeUntilTheTurnEndsOrAnotherTap() async {
+        enum Ending { case judged, tap, nothingSaid }
+        for ending in [Ending.judged, .tap, .nothingSaid] {
+            let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = HandsFreeVoice()
+            let suite = "double-tap-\(UUID())"
+            let defaults = UserDefaults(suiteName: suite)!
+            defer { defaults.removePersistentDomain(forName: suite) }
+            let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }, onRawDelta: { _ in }, publish: { _ in })
+            let coordinator = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
+            coordinator.attachWindowContext = false
+            voice.onPress = { [weak coordinator] in coordinator?.testVoiceDisplay(VoiceDisplay(phase: .listening)) }
+            let pair = CGEventFlags.maskCommand.rawValue | CGEventFlags.maskAlternate.rawValue
+            func tap(at start: TimeInterval) {
+                coordinator.testShortcutSample(flags: pair, at: start)
+                coordinator.testShortcutSample(flags: pair, at: start + 0.05)
+                coordinator.testShortcutSample(flags: 0, at: start + 0.1)
+            }
+            coordinator.testShortcutSample(flags: 0, at: 0)
+            tap(at: 1.0)
+            XCTAssertEqual([voice.presses, voice.releases, voice.handsFree], [1, 1, 0], "A single tap is a tiny recording that ends at once")
+            tap(at: 1.3)
+            XCTAssertEqual([voice.presses, voice.releases, voice.handsFree], [2, 1, 1], "The second tap's release keeps listening")
+            XCTAssertTrue(coordinator.isRecordingHeld)
+            switch ending {
+            case .judged: voice.endTurn(.init(reason: .judged, afterSpeech: 0.3))
+            case .tap: tap(at: 3.0)
+            case .nothingSaid: voice.endTurn(.init(reason: .nothingSaid, afterSpeech: 0))
+            }
+            XCTAssertFalse(coordinator.isRecordingHeld)
+            XCTAssertEqual(voice.presses, 2)
+            XCTAssertEqual(voice.releases, ending == .nothingSaid ? 1 : 2)
+            XCTAssertEqual(voice.cancellations, ending == .nothingSaid ? 1 : 0)
+            await agent.shutdown()
+        }
+    }
+
     func testActualShortcutTapStartsListeningAndSecondPressSendsWithoutStoppingAgent() async {
         for (speaking, running) in [(true, true), (true, false), (false, true), (false, false)] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
@@ -1101,6 +1137,21 @@ private final class FakeAudioOutputRouteMonitor: AudioOutputRouteMonitoring {
 }
 
 @MainActor
+private final class HandsFreeVoice: VoiceInteractionHandling {
+    var recordingID: UUID?
+    var presses = 0, releases = 0, cancellations = 0, handsFree = 0
+    var onPress: (() -> Void)?
+    private var turnEnd: (@MainActor (LiveTurnEnd) -> Void)?
+    func setTrace(_ trace: InteractionTraceSession?) {}
+    func press() { presses += 1; recordingID = UUID(); onPress?() }
+    func release() { releases += 1 }
+    func cancel() { cancellations += 1; recordingID = nil }
+    func listenHandsFree(onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool {
+        handsFree += 1; turnEnd = onTurnEnd; return true
+    }
+    func endTurn(_ end: LiveTurnEnd) { turnEnd?(end) }
+}
+
 private final class ShortcutStopVoice: VoiceInteractionHandling {
     var recordingID: UUID?
     var presses = 0, releases = 0, cancellations = 0

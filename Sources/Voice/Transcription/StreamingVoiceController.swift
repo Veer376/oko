@@ -37,11 +37,17 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     private var connectTask: Task<(any LiveTranscriptionChannel)?, Never>?
     private var senderTask: Task<Void, Never>?
     private var finishingTask: Task<Void, Never>?
+    private let turnJudge: any TurnJudging
+    private let turnTiming: LiveTurnDetector.Timing
+    /// Present while the current recording continues hands-free.
+    private var handsFree: LiveTurnDetector?
 
     init(
         recorder: any VoiceCapturing,
         provider: any LiveTranscriptionProvider,
         maxPendingBytes: Int = 120 * 16_000 * 2,
+        turnJudge: any TurnJudging = AppleTurnJudge(),
+        turnTiming: LiveTurnDetector.Timing = .init(),
         publish: @escaping @MainActor (VoiceDisplay) -> Void,
         onFinalTranscript: @escaping @MainActor (String, UUID) -> Void = { _, _ in }
     ) {
@@ -49,8 +55,31 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         self.capture = VoiceCaptureLifecycle(recorder: recorder)
         self.provider = provider
         self.maxPendingBytes = maxPendingBytes
+        self.turnJudge = turnJudge
+        self.turnTiming = turnTiming
         self.publish = publish
         self.onFinalTranscript = onFinalTranscript
+    }
+
+    /// Hands-free: the recording goes on after the keys are released, and the detector
+    /// decides when the person has finished. Its transcript at each pause comes from the
+    /// same channel, after the audio queued so far has reached it.
+    ///
+    ///   frames ─► enqueue ─► channel            (as when the keys are held)
+    ///          └► detector ─ pause ─► transcriptSoFar ─► judge ─► onTurnEnd
+    func listenHandsFree(onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool {
+        guard held, let id = sessionID, display.phase != .failed, handsFree == nil else { return false }
+        handsFree = LiveTurnDetector(timing: turnTiming, judge: turnJudge, transcribe: { [weak self] in
+            guard let self, sessionID == id, let open = channel else { throw TranscriptionError.localInference }
+            await senderTask?.value
+            guard sessionID == id else { throw CancellationError() }
+            return try await open.transcriptSoFar()
+        }, onEnd: { [weak self] end in
+            guard let self, sessionID == id else { return }
+            handsFree = nil
+            onTurnEnd(end)
+        })
+        return true
     }
 
     func setTrace(_ trace: InteractionTraceSession?) {
@@ -112,6 +141,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
 
     func release() {
         guard held, let id = sessionID else { return }
+        stopHandsFree()
         trace?.event(.transcriptionFinalizing)
         guard capture.release(id: id) else {
             endWithoutTranscript(.transcriptionNoAudio, frameCount: 0)
@@ -237,6 +267,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
                 display.warning = nil
             }
             enqueue(pcm, id: id)
+            handsFree?.receive(pcm)
         }
     }
 
@@ -317,6 +348,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
 
     private func fail(_ id: UUID, _ message: String, reason: TraceFailure = .unknown) {
         guard capture.fail(id: id) else { return }
+        stopHandsFree()
         trace?.event(.interactionFailed, failure: reason)
         cancelProviderTasks()
         display.phase = .failed
@@ -329,8 +361,14 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     }
 
     private func cancelCurrent() {
+        stopHandsFree()
         capture.cancel()
         cancelProviderTasks()
+    }
+
+    private func stopHandsFree() {
+        handsFree?.cancel()
+        handsFree = nil
     }
 
     private func cancelProviderTasks() {

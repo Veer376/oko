@@ -5,6 +5,8 @@
 | Working | Tap Command + Option (held >= 40 ms, released within 250 ms of chord start) | Discard the short recording, play the cancel sound once, and stop everything via `stopAnswer()`. Nothing is submitted. |
 | Working | Hold Command + Option (>= 250 ms) and speak | Start recording at `.down` (40 ms); releasing both keys submits the transcript to steer the active turn. |
 | Idle | Tap or hold Command + Option | Start recording at `.down` (40 ms); releasing both keys ends capture and submits if speech was recognized. |
+| Idle | Double-tap Command + Option (second press within 400 ms of the first tap's release) | Talk hands-free: recording continues after the keys are up, and Oko sends when you finish speaking. See [live mode](LIVE_MODE.md). |
+| Listening hands-free | Tap or hold Command + Option | Send now. |
 | Any | Control + Option | No action. This shortcut has been removed. |
 | Any | Control + Space | Open/close the conversation panel; unchanged. |
 
@@ -20,6 +22,7 @@ Ending a recording with no audio, less audio than the selected provider accepts,
 - **Start confirmation (`40 ms`)**: both Command and Option must be held without Shift or Control for `0.04 s` before emitting `.down`. Shorter brushes are ignored.
 - **Tap vs. hold (`250 ms`)**: `pressedAt` records when the exact chord was first observed. Once `.down` has fired, capture stays active while either Command or Option remains held. When both keys are released, the latch emits `.up(.tap)` if `releaseTime - pressedAt < 0.25 s`, or `.up(.hold)` otherwise. If a delayed or missed poll crosses `250 ms`, the release is reported as `.up(.hold)`.
 - **Invalidation**: adding Shift or Control, or pressing any non-modifier key during the chord (detected via an increment in `CGEventSource.counterForEventType(.combinedSessionState, eventType: .keyDown)`, such as Command + Option + V in Finder or Command + Option + Arrow in a browser), invalidates the gesture. During confirmation this aborts silently; once held it emits `.invalidated`, which discards capture without submitting and never stops a running turn.
+- **Double tap (`400 ms`)**: a tap's release time is kept. A press whose chord starts within `0.4 s` of it sets `pressFollowsTap`, and the monitor reports it through `onDoubleTap` in place of `onDown`. The tap that completes a double tap starts no third; a hold or an invalidation forgets the tap.
 - **Re-arming**: after an aborted candidate, invalidation, cancellation, or startup-held chord, both Command and Option must return to neutral before a new chord is accepted.
 
 `AppCoordinator` (`Sources/AppCoordinator.swift`) owns the meaning of `.down`, `.up(.tap)`, `.up(.hold)`, and `.invalidated`:
@@ -32,6 +35,7 @@ Ending a recording with no audio, less audio than the selected provider accepts,
   - `hostEventTask != nil` (pending host event wakeup)
 - **Snapshot before `.down` side effects**: because `onDown` and `beginRecording(.hold)` immediately silence speech and clear stage/overlay/quick-action/host-event state, `AppCoordinator` snapshots `isWorking` into `wasWorkingAtShortcutDown` at the start of `onDown` before clearing anything.
 - **Tap-to-stop**: on `.up(.tap)`, if `wasWorkingAtShortcutDown` is true OR the agent is running at release, `AppCoordinator` plays `.cancel` once (not `.release`) and calls `stopAnswer()` once, which discards the short recording, cancels pending voice handoff, stops speech, cancels pending host events and quick actions, dismisses the stage overlay, stops stage pacing, settles the active timeline turn as interrupted, and interrupts the agent without tearing down its runtime.
+- **Double tap**: the first tap is an ordinary tap (a tiny recording that ends quietly, or Stop while working). The second press starts a new recording and turns it hands-free (`RecordingGesture.live`); its own release is ignored. Any later press sends at once, and the turn detector's decision does the same through `keyUp()`.
 - **Manual and handoff recording**: manual and composer recordings ignore Command + Option; an active iPhone handoff recording finishes and resets the latch at `.down` so its release cannot trigger a stop.
 
 ## Delivery boundaries and diagnostics

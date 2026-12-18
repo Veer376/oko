@@ -430,6 +430,49 @@ final class StreamingVoiceControllerTests: XCTestCase {
         controller.cancel()
     }
 
+    func testHandsFreeKeepsRecordingAndEndsWhenTheJudgeHearsAFinishedRequest() async {
+        let recorder = CaptureFixture()
+        let channel = FakeLiveChannel()
+        let judge = TurnJudgeFixture(verdicts: [.send])
+        var delivered = [String](), ends = [LiveTurnEnd]()
+        let controller = StreamingVoiceController(recorder: recorder, provider: TranscriberFixture(channel: channel),
+                                                  turnJudge: judge) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
+        XCTAssertFalse(controller.listenHandsFree { _ in }, "Nothing to continue before a recording starts")
+        controller.press()
+        await wait { recorder.didStart }
+        recorder.emit(.frames(duration: 0.2, rms: 0.2, hasSignal: true, pcm: LiveTurnAudio.pcm(.quiet, seconds: 0.2)))
+        await wait { controller.display.phase == .listening }
+        XCTAssertTrue(controller.listenHandsFree { ends.append($0) })
+        recorder.emit(.frames(duration: 1.0, rms: 0.4, hasSignal: true, pcm: LiveTurnAudio.pcm(.loud, seconds: 0.8)))
+        recorder.emit(.frames(duration: 1.2, rms: 0.0, hasSignal: true, pcm: LiveTurnAudio.pcm(.quiet, seconds: 0.2)))
+        XCTAssertTrue(ends.isEmpty, "0.2 s is not yet a pause")
+        recorder.emit(.frames(duration: 1.4, rms: 0.0, hasSignal: true, pcm: LiveTurnAudio.pcm(.quiet, seconds: 0.2)))
+        await wait { !ends.isEmpty }
+        XCTAssertEqual(ends.first?.reason, .judged)
+        XCTAssertEqual(judge.heard, ["Text so far"])
+        let asked = await channel.soFarCount()
+        XCTAssertEqual(asked, 1)
+        XCTAssertTrue(recorder.didStart && !recorder.halted, "The detector decides; the owner of the keys releases")
+        controller.release()
+        await wait { controller.display.phase == .ready }
+        XCTAssertEqual(delivered, ["Final local transcript"])
+        controller.cancel()
+    }
+
+    func testCancelEndsHandsFreeListeningWithoutATurnEnd() async {
+        let recorder = CaptureFixture()
+        var ends = [LiveTurnEnd]()
+        let controller = StreamingVoiceController(recorder: recorder, provider: TranscriberFixture(channel: FakeLiveChannel()),
+                                                  turnJudge: TurnJudgeFixture(verdicts: [.send])) { _ in }
+        controller.press()
+        await wait { recorder.didStart }
+        XCTAssertTrue(controller.listenHandsFree { ends.append($0) })
+        controller.cancel()
+        recorder.emit(.frames(duration: 9, rms: 0, hasSignal: true, pcm: LiveTurnAudio.pcm(.quiet, seconds: 9)))
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertTrue(ends.isEmpty)
+    }
+
     func testVoiceFailureProjectionJoinsWarningAndGuidanceWithoutDoublePeriod() {
         let voice = VoiceDisplay(
             phase: .failed,
@@ -543,7 +586,10 @@ private actor FakeLiveChannel: LiveTranscriptionChannel {
         self.finishDelayMillis = finishDelayMillis
         self.finalText = finalText
     }
+    private var soFar = 0
     func sendPCM(_ data: Data) { bytes += data.count }
+    func transcriptSoFar() async throws -> String { soFar += 1; return "Text so far" }
+    func soFarCount() -> Int { soFar }
     func finish() async throws -> LiveTranscriptionResult {
         finishes += 1
         // Deliberately return even after cancellation to exercise the controller's guard.

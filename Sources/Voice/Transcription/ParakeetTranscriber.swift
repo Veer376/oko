@@ -16,11 +16,14 @@ struct ParakeetTranscriber: LiveTranscriptionProvider {
 
 /// Buffers all 16 kHz mono PCM for the active session and runs one full-recording
 /// recognition pass on `finish()`, giving Parakeet complete audio context without
-/// intermediate preview passes.
+/// intermediate preview passes. Hands-free listening also asks for the text so far at
+/// each pause; `finish()` reuses that text when no audio has arrived since.
 private actor ParakeetChannel: LiveTranscriptionChannel {
     private let session: UUID
     private let runtime: ParakeetWorkerRuntime
     private var audio = Data()
+    /// The latest text so far and how many audio bytes it covers.
+    private var latest: (bytes: Int, text: String)?
     private var finished = false
     private var cancelled = false
     private var released = false
@@ -38,6 +41,16 @@ private actor ParakeetChannel: LiveTranscriptionChannel {
         audio.append(bytes)
     }
 
+    func transcriptSoFar() async throws -> String {
+        guard !cancelled, !finished else { throw CancellationError() }
+        if let latest, latest.bytes == audio.count { return latest.text }
+        let heard = audio
+        let text = try await runtime.transcribe(heard, session: session)
+        guard !cancelled else { throw CancellationError() }
+        if heard.count >= (latest?.bytes ?? 0) { latest = (heard.count, text) }
+        return text
+    }
+
     func finish() async throws -> LiveTranscriptionResult {
         guard !finished, !cancelled else { throw CancellationError() }
         finished = true
@@ -47,7 +60,9 @@ private actor ParakeetChannel: LiveTranscriptionChannel {
             return .noSpeech
         }
         do {
-            let text = try await runtime.transcribe(audio, session: session)
+            let text: String
+            if let latest, latest.bytes == audio.count { text = latest.text }
+            else { text = try await runtime.transcribe(audio, session: session) }
             guard !cancelled, !Task.isCancelled else { throw CancellationError() }
             await release(keepWarm: true)
             guard !cancelled, !Task.isCancelled else { throw CancellationError() }
