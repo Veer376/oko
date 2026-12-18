@@ -382,6 +382,78 @@ final class StreamingVoiceControllerTests: XCTestCase {
         controller.cancel()
     }
 
+    func testSlowWorkerStartupBuffersLongRecordingPastOldNineSecondLimit() async {
+        let recorder = CaptureFixture()
+        let twentySecondsBytes = 20 * 16_000 * 2
+        recorder.fixture = WAVEncoding.encode(ArraySlice(repeating: 0.25, count: 20 * 16_000))
+        let channel = FakeLiveChannel()
+        var delivered = [String]()
+        let controller = StreamingVoiceController(
+            recorder: recorder,
+            provider: TranscriberFixture(channel: channel, connectionDelayMillis: 200),
+            publish: { _ in },
+            onFinalTranscript: { text, _ in delivered.append(text) }
+        )
+        controller.press()
+        await wait { recorder.didStart }
+        // Stream 20 seconds of PCM while the local worker is still cold-starting.
+        let oneSecondPCM = Data(repeating: 4, count: 16_000 * 2)
+        for second in 1...20 {
+            recorder.emit(.frames(duration: Double(second), rms: 0.25, hasSignal: true, pcm: oneSecondPCM))
+        }
+        XCTAssertNotEqual(controller.display.phase, .failed)
+        await wait { controller.display.phase == .listening }
+        controller.release()
+        await wait { controller.display.phase == .ready }
+        XCTAssertEqual(delivered, ["Final local transcript"])
+        let sent = await channel.totalAudioBytes()
+        XCTAssertEqual(sent, twentySecondsBytes)
+        controller.cancel()
+    }
+
+    func testExceedingPendingBufferFailsWithLocalBacklog() async {
+        let recorder = CaptureFixture()
+        let controller = StreamingVoiceController(
+            recorder: recorder,
+            provider: TranscriberFixture(channel: FakeLiveChannel(), connectionDelayMillis: 60_000),
+            maxPendingBytes: 1_000,
+            publish: { _ in }
+        )
+        controller.press()
+        await wait { recorder.didStart }
+        recorder.emit(.frames(duration: 0.5, rms: 0.2, hasSignal: true, pcm: Data(repeating: 3, count: 1_200)))
+        XCTAssertEqual(controller.display.phase, .failed)
+        XCTAssertTrue(recorder.halted)
+        XCTAssertFalse(controller.display.microphoneActive)
+        XCTAssertEqual(controller.display.warning, TranscriptionError.localBacklog.userMessage)
+        XCTAssertEqual(controller.display.failureCategory, .localTranscription)
+        controller.cancel()
+    }
+
+    func testVoiceFailureProjectionJoinsWarningAndGuidanceWithoutDoublePeriod() {
+        let voice = VoiceDisplay(
+            phase: .failed,
+            warning: TranscriptionError.localBacklog.userMessage,
+            failureCategory: .localTranscription
+        )
+        let snapshot = IslandActivityProjection.snapshot(
+            id: "voice-failure",
+            revision: 1,
+            voice: voice,
+            voiceRelevant: true,
+            agent: AgentDisplay(),
+            speechPlaying: false,
+            speechBusy: false,
+            preparingSubmission: false,
+            preview: ""
+        )
+        XCTAssertFalse(snapshot.detail.contains(".."))
+        XCTAssertEqual(
+            snapshot.detail,
+            "\(TranscriptionError.localBacklog.userMessage) \(VoiceFailureCategory.localTranscription.guidance)"
+        )
+    }
+
     private func wait(
         _ condition: @escaping @MainActor () async -> Bool,
         file: StaticString = #filePath, line: UInt = #line

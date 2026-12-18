@@ -17,7 +17,7 @@ enum VoiceFailureCategory: Equatable, Sendable {
         case .microphonePermission: "Allow microphone access in System Settings"
         case .microphoneInput: "Check the selected input device and try again"
         case .transcription: "Retry transcription or open setup to check the voice models"
-        case .localTranscription: "Check the local model setup or retry transcription"
+        case .localTranscription: "Try again, or open setup if this keeps happening."
         }
     }
 

@@ -57,7 +57,7 @@ enum TranscriptionError: Error, Equatable, Sendable {
         case .localModelLoad: "The local transcription model could not load. Open setup to check it."
         case .localInference: "Local transcription failed. Please repeat."
         case .localTimeout: "Local transcription timed out. Please retry."
-        case .localBacklog: "Local transcription could not keep up with recording. Please repeat."
+        case .localBacklog: "Local transcription is busy and couldn’t buffer more audio."
         }
     }
 }

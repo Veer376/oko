@@ -33,7 +33,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     private var pendingBytes = 0
     private var queuedAudioBytes = 0
     private var sentAudioBytes = 0
-    private let maxPendingBytes = 9 * 16_000 * 2
+    private let maxPendingBytes: Int
     private var connectTask: Task<(any LiveTranscriptionChannel)?, Never>?
     private var senderTask: Task<Void, Never>?
     private var finishingTask: Task<Void, Never>?
@@ -41,12 +41,14 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     init(
         recorder: any VoiceCapturing,
         provider: any LiveTranscriptionProvider,
+        maxPendingBytes: Int = 120 * 16_000 * 2,
         publish: @escaping @MainActor (VoiceDisplay) -> Void,
         onFinalTranscript: @escaping @MainActor (String, UUID) -> Void = { _, _ in }
     ) {
         self.recorder = recorder
         self.capture = VoiceCaptureLifecycle(recorder: recorder)
         self.provider = provider
+        self.maxPendingBytes = maxPendingBytes
         self.publish = publish
         self.onFinalTranscript = onFinalTranscript
     }
