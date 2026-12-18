@@ -23,6 +23,8 @@ Responses body ── ClaudeRequest ──► POST /v1/messages (HTTP, streamed)
 | Claude's own earlier answer | its original content blocks, replayed unchanged |
 | another provider's answer | text and `tool_use`; its reasoning and hosted searches are dropped |
 
+Claude takes no persistent socket, so each request is an HTTP POST. When a recording starts, `ModelClient.prepareConnection()` sends a bare `HEAD` to the API's origin, without the key, and the request that follows reuses that connection. On 18 December a new connection cost about 0.3 s, and twice 1.8 s and 3.3 s, on the person's network.
+
 Sonnet 5.5 requests ask for server-side refusal fallback (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`). Haiku 5.5 has none. A whole request is cached through a top-level `cache_control`.
 
 ## Claude's answer in the history

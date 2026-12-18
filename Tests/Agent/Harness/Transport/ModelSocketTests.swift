@@ -100,6 +100,22 @@ final class ModelSocketTests: XCTestCase {
         await client.closeConnection()
     }
 
+    func testPreparationForAProviderWithoutASocketOpensItsHTTPConnectionWithoutCredentials() async throws {
+        let sockets = FakeSockets([])
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [WarmUpProtocol.self]
+        WarmUpProtocol.requests.withLock { $0 = [] }
+        let client = ModelClient(authorizer: HTTPOnlyCredentials(), configuration: configuration,
+                                 socket: ModelSocket(connector: sockets.connector))
+        await client.prepareConnection()
+        try await Self.until { !WarmUpProtocol.requests.withLock(\.isEmpty) }
+        let warm = try XCTUnwrap(WarmUpProtocol.requests.withLock(\.first))
+        XCTAssertEqual(warm.httpMethod, "HEAD")
+        XCTAssertEqual(warm.url?.absoluteString, "https://warm.invalid/")
+        XCTAssertNil(warm.value(forHTTPHeaderField: "x-api-key"), "Warming the connection never sends the key")
+        XCTAssertTrue(sockets.requests.isEmpty)
+    }
+
     func testClosingWhilePreparationAuthorizesCannotReopenTheSocket() async throws {
         let sockets = FakeSockets([[Self.turn]])
         let authorization = HeldPreparationAuthorization()
@@ -401,6 +417,27 @@ private actor Credentials: ModelAuthorizing {
 }
 
 /// Ignores cancellation intentionally, to reproduce a late authorization callback.
+private struct HTTPOnlyCredentials: ModelAuthorizing {
+    func authorization() async throws -> ModelAuthorization {
+        .init(endpoint: URL(string: "https://warm.invalid/v1/messages?beta=true")!,
+              headers: ["x-api-key": "fixture-secret"], supportsSocket: false)
+    }
+}
+
+/// Records each request to `warm.invalid` and answers it with an empty 404.
+private final class WarmUpProtocol: URLProtocol, @unchecked Sendable {
+    static let requests = Mutex<[URLRequest]>([])
+    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "warm.invalid" }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        Self.requests.withLock { $0.append(request) }
+        let response = HTTPURLResponse(url: request.url!, statusCode: 404, httpVersion: "HTTP/2", headerFields: nil)!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
+}
+
 private actor HeldPreparationAuthorization: ModelAuthorizing {
     private var continuation: CheckedContinuation<ModelAuthorization, Never>?
     private(set) var calls = 0

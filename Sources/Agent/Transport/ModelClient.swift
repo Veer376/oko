@@ -80,9 +80,12 @@ struct ModelClient: Sendable {
         self.socket = socket
     }
 
-    /// Opens the persistent connection ahead of a request, so its sign-in check overlaps
-    /// speech or typing. Does nothing without a socket.
-    func prepareConnection() async { await socket?.prepare(using: authorizer) }
+    /// Opens the connection ahead of a request, so its sign-in check and setup overlap speech
+    /// or typing: the persistent socket, or for a provider without one, the HTTP connection its
+    /// request will reuse. Does nothing without a socket.
+    func prepareConnection() async {
+        await socket?.prepare(using: authorizer, httpOnly: { [transport] in transport.warm($0.endpoint) })
+    }
 
     func closeConnection() async { await socket?.close() }
 
@@ -320,6 +323,18 @@ private final class ModelTransport: Sendable {
     }
 
     deinit { session.invalidateAndCancel() }
+
+    /// Opens a connection to the endpoint's server with a bare HEAD request, without credentials,
+    /// so the next request reuses it instead of paying for DNS, TCP and TLS while the person waits.
+    /// The answer is ignored.
+    func warm(_ endpoint: URL) {
+        guard var origin = URLComponents(url: endpoint, resolvingAgainstBaseURL: false) else { return }
+        origin.path = "/"; origin.query = nil; origin.fragment = nil
+        guard let url = origin.url else { return }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
+        request.httpMethod = "HEAD"
+        session.dataTask(with: request) { _, _, _ in }.resume()
+    }
 
     func start(_ request: URLRequest) -> (Chunks, URLSessionDataTask) {
         let pair = Chunks.makeStream()

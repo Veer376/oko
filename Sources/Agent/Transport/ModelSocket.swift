@@ -88,23 +88,28 @@ actor ModelSocket {
 
     /// Opens the socket ahead of a request. An open socket is kept for another idle period
     /// and checked, because sockets can die quietly; a dead one is reopened while the person speaks.
-    func prepare(using authorizer: any ModelAuthorizing) {
+    /// A provider that takes no socket is handed to `httpOnly`, which can open its HTTP connection instead.
+    func prepare(using authorizer: any ModelAuthorizing,
+                 httpOnly: @escaping @Sendable (ModelAuthorization) -> Void = { _ in }) {
         guard !busy, !coolingDown, preparation == nil else { return }
         let id = UUID()
         let task = Task { [weak self] in
             let authorization = try? await authorizer.authorization()
             guard !Task.isCancelled else { return }
-            await self?.finishPreparation(id, authorization: authorization)
+            await self?.finishPreparation(id, authorization: authorization, httpOnly: httpOnly)
         }
         preparation = (id, task)
     }
 
-    private func finishPreparation(_ id: UUID, authorization: ModelAuthorization?) {
+    private func finishPreparation(_ id: UUID, authorization: ModelAuthorization?,
+                                   httpOnly: @Sendable (ModelAuthorization) -> Void) {
         guard preparation?.id == id else { return }
         preparation = nil
         guard !busy else { return }
-        // Signed out, unavailable, or HTTP-only: release a socket opened with prior credentials.
-        guard let authorization, authorization.supportsSocket else { close(); return }
+        // Signed out or unavailable: release a socket opened with prior credentials.
+        guard let authorization else { close(); return }
+        // HTTP-only: the same release, then the request's own connection opens early.
+        guard authorization.supportsSocket else { close(); httpOnly(authorization); return }
         prepare(authorization)
     }
 
