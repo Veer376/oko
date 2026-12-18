@@ -11,15 +11,24 @@ protocol VoiceInteractionHandling: AnyObject {
     /// Keeps the current recording going without the keys and ends it at the turn's end.
     /// Returns false when there is no recording to continue.
     func listenHandsFree(onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool
-    /// Keeps the microphone open between recordings and calls `onSpeech` while a person is
-    /// talking. The next recording continues from that microphone, first words included.
-    func standBy(onSpeech: @escaping @MainActor () -> Void)
+    /// Keeps the microphone open while Oko answers and reports talking over the answer once its
+    /// words show whose voice it is; `saying` is what Oko is saying. The next recording
+    /// continues from that microphone, first words included.
+    func standBy(saying: @escaping @MainActor () -> String, onHeard: @escaping @MainActor (TalkOver) -> Void)
     func standDown()
+}
+
+/// Talking heard over Oko's answer, judged by its words.
+enum TalkOver: Equatable, Sendable {
+    /// Someone other than Oko: the answer should give way.
+    case person
+    /// Oko's own voice getting past echo cancellation, with the words heard.
+    case ownVoice(String)
 }
 
 extension VoiceInteractionHandling {
     func listenHandsFree(onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool { false }
-    func standBy(onSpeech: @escaping @MainActor () -> Void) {}
+    func standBy(saying: @escaping @MainActor () -> String, onHeard: @escaping @MainActor (TalkOver) -> Void) {}
     func standDown() {}
 }
 

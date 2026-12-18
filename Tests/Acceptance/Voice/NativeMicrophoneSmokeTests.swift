@@ -55,7 +55,7 @@ final class NativeMicrophoneSmokeTests: XCTestCase {
             plain: MicrophoneCapture(),
             echoCancelled: MicrophoneCapture(engine: NativeMicrophoneAudioEngine(echoCancelled: true)))
         var reports = 0
-        microphone.standBy { reports += 1 }
+        microphone.standBy { _ in reports += 1 }
         defer { microphone.standDown() }
         try await Task.sleep(for: .seconds(1))
 

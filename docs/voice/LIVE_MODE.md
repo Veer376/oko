@@ -27,11 +27,17 @@ turn sent ─► echo-cancelled microphone opens (standby) ─► Oko thinks, th
                  │ 20 ms loudness windows of what is left after Oko's own voice is removed
                  │ talking: 0.16 s within 0.3 s at -45 dBFS or more
                  ▼
+             Parakeet: the talking so far, from 0.6 s before it was confirmed (latest 4 s)
+                 │ fewer than two words ─────────────► wait for the next 0.2 s
+                 │ a stretch of what Oko is saying ──► ignored (liveOwnVoiceIgnored)
+                 ▼ other words
              Oko's speech stops ─► the same microphone becomes the next recording,
                                    starting 0.6 s before the talking was confirmed
 ```
 
 From a hands-free turn's send until the conversation ends, one microphone stays open ([ConversationMicrophone](../../Sources/Voice/Capture/ConversationMicrophone.swift)). It is Apple's voice-processing unit, which removes from the microphone what the Mac is playing. While Oko answers it stands by and watches for a person's voice ([SpeechOnset](../../Sources/Voice/LiveTurn/SpeechOnset.swift)). The next recording, whether the person cut in or the answer simply finished, continues from that open microphone: closing one and opening another takes 0.1–0.3 s, which is a person's first word. When nobody cut in, the recording begins with the last 0.3 s heard.
+
+Echo cancellation does not remove all of Oko's voice. In the first real conversation on MacBook speakers (18 December), Oko cut itself off twice, each time about 0.6 s into a sentence, and sent its own words back as the person's: "Hey then" for its "Hey there!", and "I can explain" from its answer. So talking over the answer counts only once its words are known ([OwnVoice](../../Sources/Voice/LiveTurn/OwnVoice.swift)). Every pair of neighbouring words heard must appear in what Oko has handed its voice this turn, with at most a third of the letters different, for the talking to be Oko's own. One word alone is too little to tell a misheard echo from a person, so a lone "stop" waits for the next word; tap ⌘⌥ to stop at once. The check adds about 0.1 s for Parakeet, and more while the first words are still under two. Parakeet serves one session at a time, so a check waits for the last turn's final transcript, and the next recording waits for a running check.
 
 Cutting in stops Oko's speech at once and does not stop the answer itself. The new words reach the turn in progress, exactly as when ⌘⌥ is held during an answer. No sound plays, because the person is talking. Talking while the previous turn's words are still being transcribed or sent starts nothing; the microphone keeps reporting for as long as the person talks, so the interruption takes effect as soon as the answer is under way.
 
@@ -41,7 +47,7 @@ To compare a conversation without it, `defaults write dev.macvoicecompanion.prot
 
 Measured on 18 December (MacBook speakers at 25% volume, nobody talking, a 7 s spoken sentence): the plain microphone heard the sentence at a median of -37 dBFS, and the turn detector counted 6.2 s of it as speech. Echo-cancelled, the level stayed at the room's own, with blips of at most -39 dBFS that reached -45 dBFS in 2 of 350 windows. `scripts/test-integration.sh native-mic` repeats this in the app's own microphone path: it speaks a sentence from the Mac and fails if that is heard as a person.
 
-Not measured: louder speaker volumes, other rooms and microphones, how well Parakeet reads voice-processed audio, and whether macOS lowers Oko's speech while that microphone is open (it is asked to lower other audio as little as it can). A cough or a loud noise of 0.16 s counts as talking and silences the answer.
+Not measured: louder speaker volumes, other rooms and microphones, and whether macOS lowers Oko's speech while that microphone is open (it is asked to lower other audio as little as it can). Echo that Parakeet mishears badly, or a number Oko writes as digits and says as words, can still pass for a person.
 
 ## How a turn ends
 
@@ -70,6 +76,8 @@ Sending is the same path as releasing the keys (`keyUp()`): the recording stops,
 | `AppCoordinator.scheduleLiveContinuation()` | the conversation | Starts the next hands-free recording once the answer and its speech have finished. |
 | [ConversationMicrophone](../../Sources/Voice/Capture/ConversationMicrophone.swift) | the open microphone | Stands by, echo-cancelled, while Oko answers; becomes the next recording with the audio it already heard. |
 | [SpeechOnset](../../Sources/Voice/LiveTurn/SpeechOnset.swift) | a person over Oko's voice | 8 of the last 15 windows at -45 dBFS or more. |
+| [OwnVoice](../../Sources/Voice/LiveTurn/OwnVoice.swift) | a person, not Oko's echo | Every pair of heard words must run along what Oko is saying for the talking to be Oko's own. |
+| `StreamingVoiceController.standBy(saying:onHeard:)` | the check | Transcribes the talking over the answer in a Parakeet session between recordings and reports a person once. |
 | `AppCoordinator.interruptedBySpeech()` | cutting in | Stops the speech and starts the next hands-free recording. |
 
 ## Measured, and what is not yet

@@ -22,8 +22,8 @@ final class ConversationMicrophoneTests: XCTestCase {
     func testTalkingOverTheAnswerBecomesTheNextRecordingWithItsFirstWords() async throws {
         let plain = MicrophoneFixture(), echoCancelled = MicrophoneFixture()
         let microphone = ConversationMicrophone(plain: plain, echoCancelled: echoCancelled)
-        var spoken = 0
-        microphone.standBy { spoken += 1 }
+        var spoken = 0, heard = [Data]()
+        microphone.standBy { spoken += 1; heard.append($0) }
         await wait { echoCancelled.starts == 1 }
 
         // Oko answers for two seconds; what is left of its voice is not a person.
@@ -32,6 +32,9 @@ final class ConversationMicrophoneTests: XCTestCase {
         echoCancelled.deliver(Self.audio(.loud, seconds: 0.2))
         echoCancelled.deliver(Self.audio(.loud, seconds: 0.2))
         XCTAssertEqual(spoken, 2, "It reports for as long as the person talks, so a listener that was busy can still act")
+        let leftover = Self.audio(.leftover, seconds: 0.2), loud = Self.audio(.loud, seconds: 0.2)
+        XCTAssertEqual(heard, [leftover + leftover + leftover + loud, leftover + leftover + leftover + loud + loud],
+                       "Each report carries the talking so far, from 0.6 s before it was confirmed")
 
         let session = UUID()
         var events = [MicrophoneEvent]()
@@ -42,7 +45,6 @@ final class ConversationMicrophoneTests: XCTestCase {
         }
         // From 0.6 s before the chunk that confirmed the talking, to now.
         XCTAssertEqual(duration, 1.0, accuracy: 0.001)
-        let leftover = Self.audio(.leftover, seconds: 0.2), loud = Self.audio(.loud, seconds: 0.2)
         XCTAssertEqual(opening, leftover + leftover + leftover + loud + loud)
 
         echoCancelled.deliver(Self.audio(.loud, seconds: 0.2))
@@ -52,7 +54,7 @@ final class ConversationMicrophoneTests: XCTestCase {
 
         // The next answer's standby is asked for at key-up, before the recording has stopped.
         microphone.halt(sessionID: session)
-        microphone.standBy { spoken += 1 }
+        microphone.standBy { _ in spoken += 1 }
         XCTAssertEqual(echoCancelled.starts, 1)
         // The capture's own clip holds everything since the standby began, plus 0.1 s not yet delivered.
         echoCancelled.clip = Self.clip(Self.audio(.leftover, seconds: 2) + Self.audio(.loud, seconds: 0.6) + Self.audio(.quiet, seconds: 0.1))
@@ -66,7 +68,7 @@ final class ConversationMicrophoneTests: XCTestCase {
     func testAnAnswerNobodyInterruptedHandsOverItsLastMoment() async throws {
         let plain = MicrophoneFixture(), echoCancelled = MicrophoneFixture()
         let microphone = ConversationMicrophone(plain: plain, echoCancelled: echoCancelled)
-        microphone.standBy {}
+        microphone.standBy { _ in }
         await wait { echoCancelled.starts == 1 }
         var answer = Data()
         for _ in 0..<5 { answer += Self.audio(.leftover, seconds: 0.2); echoCancelled.deliver(Self.audio(.leftover, seconds: 0.2)) }
@@ -79,7 +81,7 @@ final class ConversationMicrophoneTests: XCTestCase {
     func testTalkingThatEndedLongAgoIsNotCarriedIntoTheRecording() async throws {
         let plain = MicrophoneFixture(), echoCancelled = MicrophoneFixture()
         let microphone = ConversationMicrophone(plain: plain, echoCancelled: echoCancelled)
-        microphone.standBy {}
+        microphone.standBy { _ in }
         await wait { echoCancelled.starts == 1 }
         echoCancelled.deliver(Self.audio(.loud, seconds: 0.4))
         for _ in 0..<6 { echoCancelled.deliver(Self.audio(.quiet, seconds: 0.2)) }
@@ -92,7 +94,7 @@ final class ConversationMicrophoneTests: XCTestCase {
         let plain = MicrophoneFixture(), echoCancelled = MicrophoneFixture()
         let microphone = ConversationMicrophone(plain: plain, echoCancelled: echoCancelled)
         var spoken = 0
-        microphone.standBy { spoken += 1 }
+        microphone.standBy { _ in spoken += 1 }
         await wait { echoCancelled.starts == 1 }
         echoCancelled.deliver(Self.audio(.leftover, seconds: 0.2))
         microphone.standDown()
@@ -106,7 +108,7 @@ final class ConversationMicrophoneTests: XCTestCase {
     func testAStandbyThatHasHeardNothingYetGivesWayToThePlainMicrophone() async throws {
         let plain = MicrophoneFixture(), echoCancelled = MicrophoneFixture()
         let microphone = ConversationMicrophone(plain: plain, echoCancelled: echoCancelled)
-        microphone.standBy {}
+        microphone.standBy { _ in }
         await wait { echoCancelled.starts == 1 }
         try await microphone.start(sessionID: UUID()) { _ in }
         XCTAssertEqual([plain.starts, echoCancelled.aborts], [1, 1], "Two microphones never run at once")
@@ -116,7 +118,7 @@ final class ConversationMicrophoneTests: XCTestCase {
         let plain = MicrophoneFixture(), echoCancelled = MicrophoneFixture()
         echoCancelled.failsToStart = true
         let microphone = ConversationMicrophone(plain: plain, echoCancelled: echoCancelled)
-        microphone.standBy {}
+        microphone.standBy { _ in }
         await wait { echoCancelled.starts == 1 }
         await wait { echoCancelled.aborts == 1 }
         try await microphone.start(sessionID: UUID()) { _ in }

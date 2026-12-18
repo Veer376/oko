@@ -532,6 +532,10 @@ final class SpeechCoordinatorTests: XCTestCase {
             if ending == .talkedOver {
                 let cues = app.testShortcutCues.count
                 XCTAssertTrue(setup.speech.isBusy)
+                XCTAssertEqual(voice.saying?(), "A spoken answer. ", "The check hears against what Oko has said")
+                voice.echo("a spoken")
+                XCTAssertTrue(setup.speech.isBusy, "Oko's own words do not stop it")
+                XCTAssertEqual(voice.presses, 2)
                 voice.talk()
                 XCTAssertFalse(setup.speech.isBusy, "Oko goes quiet the moment the person talks")
                 XCTAssertEqual([voice.presses, voice.handsFree], [3, 2], "and listens, still hands-free")
@@ -1285,12 +1289,17 @@ private final class HandsFreeVoice: VoiceInteractionHandling {
         handsFree += 1; turnEnd = onTurnEnd; return true
     }
     func endTurn(_ end: LiveTurnEnd) { turnEnd?(end) }
-    private var onSpeech: (@MainActor () -> Void)?
-    var standingBy: Bool { onSpeech != nil }
-    func standBy(onSpeech: @escaping @MainActor () -> Void) { self.onSpeech = onSpeech }
-    func standDown() { onSpeech = nil }
+    private var onHeard: (@MainActor (TalkOver) -> Void)?
+    private(set) var saying: (@MainActor () -> String)?
+    var standingBy: Bool { onHeard != nil }
+    func standBy(saying: @escaping @MainActor () -> String, onHeard: @escaping @MainActor (TalkOver) -> Void) {
+        self.saying = saying; self.onHeard = onHeard
+    }
+    func standDown() { onHeard = nil; saying = nil }
     /// A person talks while the microphone stands by.
-    func talk() { onSpeech?() }
+    func talk() { onHeard?(.person) }
+    /// Oko's own voice gets past echo cancellation.
+    func echo(_ words: String) { onHeard?(.ownVoice(words)) }
 }
 
 private final class ShortcutStopVoice: VoiceInteractionHandling {

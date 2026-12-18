@@ -1326,7 +1326,14 @@ final class AppCoordinator: NSObject, ObservableObject {
         recordingGesture = nil
         voice.release()
         // The conversation's microphone stays open through the answer, so it can be talked over.
-        if live, listensWhileAnswering { voice.standBy(onSpeech: { [weak self] in self?.interruptedBySpeech() }) }
+        if live, listensWhileAnswering {
+            voice.standBy(saying: { [weak self] in self?.speech.voicedText ?? "" }, onHeard: { [weak self] heard in
+                switch heard {
+                case .person: self?.interruptedBySpeech()
+                case .ownVoice: self?.activeTrace?.event(.liveOwnVoiceIgnored)
+                }
+            })
+        }
         refreshOverlay()
     }
 

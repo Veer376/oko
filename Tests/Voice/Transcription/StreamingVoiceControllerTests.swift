@@ -36,6 +36,42 @@ final class StreamingVoiceControllerTests: XCTestCase {
         }
     }
 
+    func testTalkingOverTheAnswerIsReportedOnlyWhenItsWordsAreNotOkosOwn() async {
+        let script = TalkOverScript(["Hey then", "uh", "wait what about tomorrow"])
+        let interruptions = InterruptionsFixture()
+        let voice = StreamingVoiceController(recorder: CaptureFixture(), interruptions: interruptions,
+                                             provider: TalkOverTranscriber(script: script), publish: { _ in })
+        var heard = [TalkOver]()
+        voice.standBy(saying: { "Hey there! What can I help you with? " }, onHeard: { heard.append($0) })
+        interruptions.talk(Data(count: 3_200))
+        await wait { heard == [.ownVoice("Hey then")] }
+        interruptions.talk(Data(count: 6_400))
+        interruptions.talk(Data(count: 9_600)) // Waits for the running check, then is checked itself.
+        await wait { heard.count == 2 }
+        XCTAssertEqual(heard, [.ownVoice("Hey then"), .person], "One unclear word reports nothing")
+        interruptions.talk(Data(count: 12_800))
+        for _ in 0..<20 { await Task.yield() }
+        let checked = await script.checked
+        XCTAssertEqual(checked, [3_200, 6_400, 9_600], "A person is reported once; later talking belongs to the next recording")
+        XCTAssertEqual(heard.count, 2)
+    }
+
+    func testTheNextRecordingWaitsForARunningCheckBecauseParakeetServesOneSession() async {
+        let script = TalkOverScript(["Hey then"], finishDelayMillis: 80)
+        let interruptions = InterruptionsFixture()
+        let microphone = CaptureFixture()
+        let voice = StreamingVoiceController(recorder: microphone, interruptions: interruptions,
+                                             provider: TalkOverTranscriber(script: script), publish: { _ in })
+        voice.standBy(saying: { "Hey there! " }, onHeard: { _ in })
+        interruptions.talk(Data(count: 3_200))
+        await wait { await script.steps == ["connect"] }
+        voice.press()
+        await wait { await script.steps.count == 3 }
+        let steps = await script.steps
+        XCTAssertEqual(steps, ["connect", "finish", "connect"])
+        voice.cancel()
+    }
+
     func testNoFrameReleaseCancelsWithoutFinalizationOrSubmissionAndCanRepress() async {
         let microphone = CaptureFixture()
         microphone.fixture = WAVEncoding.encode([])
@@ -600,4 +636,51 @@ private actor FakeLiveChannel: LiveTranscriptionChannel {
     func cancel() {}
     func totalAudioBytes() -> Int { bytes }
     func finishCount() -> Int { finishes }
+}
+
+/// A standby that reports whatever talking the test gives it.
+@MainActor
+private final class InterruptionsFixture: SpeechInterruptionListening {
+    private var onSpeech: (@MainActor (Data) -> Void)?
+    func standBy(onSpeech: @escaping @MainActor (Data) -> Void) { self.onSpeech = onSpeech }
+    func standDown() { onSpeech = nil }
+    func talk(_ audio: Data) { onSpeech?(audio) }
+}
+
+/// Answers each Parakeet session with the next scripted text, and records the order of
+/// sessions opened and finished.
+private actor TalkOverScript {
+    private var texts: [String]
+    private let finishDelayMillis: Int
+    private(set) var checked = [Int]()
+    private(set) var steps = [String]()
+    init(_ texts: [String], finishDelayMillis: Int = 0) { self.texts = texts; self.finishDelayMillis = finishDelayMillis }
+    func connected() { steps.append("connect") }
+    func finish(bytes: Int) async -> String {
+        if finishDelayMillis > 0 { try? await Task.sleep(for: .milliseconds(finishDelayMillis)) }
+        checked.append(bytes)
+        steps.append("finish")
+        return texts.isEmpty ? "" : texts.removeFirst()
+    }
+}
+
+private struct TalkOverTranscriber: LiveTranscriptionProvider {
+    let script: TalkOverScript
+    var configurationIssue: TranscriptionError? { nil }
+    func connect(sessionID: UUID, onEvent: @escaping @Sendable (LiveTranscriptEvent) -> Void) async throws -> any LiveTranscriptionChannel {
+        await script.connected()
+        return TalkOverChannel(script: script)
+    }
+}
+
+private actor TalkOverChannel: LiveTranscriptionChannel {
+    let script: TalkOverScript
+    private var bytes = 0
+    init(script: TalkOverScript) { self.script = script }
+    func sendPCM(_ data: Data) { bytes += data.count }
+    func finish() async throws -> LiveTranscriptionResult {
+        let text = await script.finish(bytes: bytes)
+        return text.isEmpty ? .noSpeech : .transcript(text)
+    }
+    func cancel() {}
 }

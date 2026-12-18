@@ -3,9 +3,10 @@ import Foundation
 /// What a hands-free conversation listens with while Oko answers.
 @MainActor
 protocol SpeechInterruptionListening: AnyObject {
-    /// Opens the microphone and calls `onSpeech` for as long as a person is talking. It ends
-    /// at `standDown`, or when the next recording starts and takes that microphone over.
-    func standBy(onSpeech: @escaping @MainActor () -> Void)
+    /// Opens the microphone and, with each chunk for as long as someone is talking, calls
+    /// `onSpeech` with the audio since the talking began (16 kHz mono PCM16, lead-in included).
+    /// It ends at `standDown`, or when the next recording starts and takes that microphone over.
+    func standBy(onSpeech: @escaping @MainActor (Data) -> Void)
     func standDown()
 }
 
@@ -17,7 +18,7 @@ protocol SpeechInterruptionListening: AnyObject {
 ///
 ///   from that turn's send, until the conversation ends:
 ///     standBy ─► echo-cancelled microphone opens ─► Oko answers
-///                  └─ a person talks over the answer ─► onSpeech, again with each chunk
+///                  └─ talking over the answer ─► onSpeech(its audio so far), with each chunk
 ///     start   ─► the open microphone becomes the recording. Its first audio is what was
 ///                heard from 0.6 s before the talking was confirmed, or the last 0.3 s
 ///                when nobody cut in.
@@ -38,7 +39,7 @@ final class ConversationMicrophone: VoiceCapturing, SpeechInterruptionListening 
 
     private struct Standby {
         let capture: UUID
-        var onSpeech: @MainActor () -> Void
+        var onSpeech: @MainActor (Data) -> Void
         var onset = SpeechOnset()
         /// The last `remembered` seconds this capture delivered.
         var audio = Data()
@@ -91,7 +92,7 @@ final class ConversationMicrophone: VoiceCapturing, SpeechInterruptionListening 
     private let echoCancelled: any VoiceCapturing
     private var state = EchoCancelled.closed
     /// A standby asked for while a recording still held the echo-cancelled microphone.
-    private var requested: (@MainActor () -> Void)?
+    private var requested: (@MainActor (Data) -> Void)?
 
     init(plain: any VoiceCapturing, echoCancelled: any VoiceCapturing) {
         self.plain = plain
@@ -100,7 +101,7 @@ final class ConversationMicrophone: VoiceCapturing, SpeechInterruptionListening 
 
     // MARK: Standing by
 
-    func standBy(onSpeech: @escaping @MainActor () -> Void) {
+    func standBy(onSpeech: @escaping @MainActor (Data) -> Void) {
         switch state {
         case .closed: open(onSpeech)
         case .standingBy(var standby):
@@ -117,7 +118,7 @@ final class ConversationMicrophone: VoiceCapturing, SpeechInterruptionListening 
         echoCancelled.abort(sessionID: standby.capture)
     }
 
-    private func open(_ onSpeech: @escaping @MainActor () -> Void) {
+    private func open(_ onSpeech: @escaping @MainActor (Data) -> Void) {
         let capture = UUID()
         state = .standingBy(Standby(capture: capture, onSpeech: onSpeech))
         Task { [weak self, echoCancelled] in
@@ -145,7 +146,7 @@ final class ConversationMicrophone: VoiceCapturing, SpeechInterruptionListening 
             case .frames(_, _, _, let pcm):
                 let talking = standby.hear(pcm)
                 state = .standingBy(standby)
-                if talking { standby.onSpeech() }
+                if talking { standby.onSpeech(standby.opening) }
             case .failure: closeStandby(capture)
             case .captureStarted, .recovering: break
             }

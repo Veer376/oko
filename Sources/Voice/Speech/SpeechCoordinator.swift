@@ -34,6 +34,8 @@ final class SpeechCoordinator {
     private(set) var failure: SpeechFailure?
     private var omittedPrefix = ""
     private(set) var turnID: UUID?
+    /// What this turn has handed to the voice so far. Heard over the answer, it is Oko's own voice.
+    private(set) var voicedText = ""
     private var input: AsyncStream<SpeechCommand>.Continuation?
     private var senderTask: Task<Void, Never>?
     private var wordTimer: Task<Void, Never>?
@@ -95,7 +97,7 @@ final class SpeechCoordinator {
     func begin(context: DiagnosticContext? = nil, preload: Bool = false, automaticSubmissionID: UUID? = nil, omittingPrefix: String = "") {
         cancel()
         self.automaticSubmissionID = automaticSubmissionID; failure = nil; omittedPrefix = omittingPrefix
-        messageID = nil; completedMessages = []; messageMode = false; inputCharacters = 0
+        messageID = nil; completedMessages = []; messageMode = false; inputCharacters = 0; voicedText = ""
         let id = UUID()
         turnID = id
         diagnosticContext = context; diagnosticContext?.playbackID = id
@@ -260,6 +262,7 @@ final class SpeechCoordinator {
         firstPhraseSent = true
         let estimated = StagePacer.estimateReadingDuration(for: frozen)
         if isFirst { diagnostic("speechFirstPhraseReady", bytes: frozen.utf8.count) }
+        voicedText += frozen + " "
         input?.yield(.beat(beatIndex, SpeechPhrase(text: frozen, boundary: .sentence), estimatedDuration: estimated, flush: isFirst))
         if isFirst, let timeout = firstAudioTimeout {
             let wait = firstAudioWait
@@ -286,6 +289,7 @@ final class SpeechCoordinator {
             let isFirst = !firstPhraseSent
             firstPhraseSent = true
             if isFirst { diagnostic("speechFirstPhraseReady", bytes: phrase.text.utf8.count) }
+            voicedText += phrase.text + " "
             // The first sentence forces prompt audio; later phrases use the
             // provider's continuity schedule until final completion.
             input?.yield(.phrase(phrase, flush: isFirst))

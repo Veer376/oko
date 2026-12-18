@@ -149,6 +149,27 @@ final class LiveTurnTests: XCTestCase {
         XCTAssertFalse(tap(at: 5.2))
     }
 
+    func testOkosOwnWordsHeardOverItsAnswerAreNotAPersonTalking() {
+        // Heard over Oko's answers on MacBook speakers, 18 Dec 2026.
+        XCTAssertEqual(OwnVoice.verdict(heard: "Hey then", saying: "Hey there! What can I help you with? "), .ownVoice)
+        let capabilities = "I can do a lot. I can explain what's on your screen, point at things, and walk you through tasks step by step. "
+        XCTAssertEqual(OwnVoice.verdict(heard: "I can explain", saying: capabilities), .ownVoice)
+        XCTAssertEqual(OwnVoice.verdict(heard: "I can explain whats on you screen", saying: capabilities), .ownVoice,
+                       "A misheard sound or two is still Oko")
+        XCTAssertEqual(OwnVoice.verdict(heard: "What you can do?", saying: "Hey! I'm here whenever you're ready. Just tell me what you'd like to do, or ask about something on your screen. "),
+                       .person)
+        XCTAssertEqual(OwnVoice.verdict(heard: "wait, stop for a second", saying: capabilities), .person)
+        XCTAssertEqual(OwnVoice.verdict(heard: "explain what can you do", saying: capabilities), .person,
+                       "A person's words after a scrap of Oko's are a person")
+        XCTAssertEqual(OwnVoice.verdict(heard: "what about tomorrow", saying: ""), .person)
+    }
+
+    func testOneWordOverTheAnswerIsTooLittleToTell() {
+        XCTAssertEqual(OwnVoice.verdict(heard: "stop", saying: "Walk you through it step by step. "), .unclear)
+        XCTAssertEqual(OwnVoice.verdict(heard: "Hey", saying: "Hey there! "), .unclear)
+        XCTAssertEqual(OwnVoice.verdict(heard: "", saying: "Hey there! "), .unclear)
+    }
+
     func testATurnedOffAppleJudgeIsNotAvailableSoTurnsEndOnSilence() {
         let on = TurnSwitch(value: true)
         let judge = AppleTurnJudge(isEnabled: { on.value })
